@@ -1,0 +1,75 @@
+# ──────────────────────────────────────────────────────────────────────
+# ArogyaRakshak — the full local stack: application, monitoring and hub.
+# An override: the last of three files (a fourth, docker-compose.demo.yml, is optional).
+#
+#   .\scripts\stack.ps1 up            # or, by hand:
+#   docker compose -f docker-compose.yml -f docker-compose.observability.yml \
+#                  -f docker-compose.stack.yml up -d --build
+#
+# Adds to those two files: production web build, API without --reload, a movable
+# Postgres host port, and `hub`, one page linking every UI and the code analysis reports.
+# Every published port stays on 127.0.0.1. Local use only.
+# ──────────────────────────────────────────────────────────────────────
+
+name: arogyarakshak
+
+services:
+  postgres:
+    # 5432 is often taken by a Postgres installed on the host.
+    ports: !override
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"
+
+  api:
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "20", "--no-access-log"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      target: runtime
+    command: ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # The API runs in this stack, so the "API on the host" scrape target must stay down:
+  # through host.docker.internal it would reach this same API's published port and count
+  # every request twice.
+  prometheus:
+    extra_hosts: !override
+      - "host.docker.internal:127.0.0.1"
+
+  # ── Hub: static links page + code analysis reports ─────────────────
+  hub:
+    image: python:3.13-slim
+    restart: unless-stopped
+    command: ["python", "-m", "http.server", "8088", "--directory", "/srv"]
+    user: "65534:65534"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - ./infrastructure/hub/index.html:/srv/index.html:ro
+      # The HTML viewers are git-ignored: re-run Archify to have them on a fresh clone
+      # (docs/architecture/code-analysis/README.md).
+      - ./docs/architecture/code-analysis:/srv/reports:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M

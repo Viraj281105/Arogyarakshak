@@ -2,6 +2,22 @@
 
 Supported target: one machine, Docker Compose, localhost only (ADR-013).
 
+## Full local stack (app, monitoring and hub)
+
+One Compose project, `arogyarakshak`, from three files (`docker-compose.yml`,
+`docker-compose.observability.yml`, `docker-compose.stack.yml`). From the repository root:
+
+```powershell
+.\scripts\stack.ps1 up
+```
+
+`down`, `status` and `logs` are the other actions; `down` keeps the data volumes. Add `-Demo` for
+demo mode (needs `CLINICAL_GOVERNANCE_ADMIN_KEY`). Start at the hub, `http://localhost:8088`, which
+links every UI: web `:3000`, API `:8000/docs`, Grafana `:3001` (dashboards, Loki logs, Tempo traces),
+Prometheus `:9090`, Alertmanager `:9093`, and the Archify code analysis reports. Postgres is on host
+port `5434`. The reports are static snapshots, not a live scan. The hub page lists the
+2026-12-04 snapshot by path; edit `infrastructure/hub/index.html` after a newer run.
+
 ## 1. Start
 
 ```powershell
