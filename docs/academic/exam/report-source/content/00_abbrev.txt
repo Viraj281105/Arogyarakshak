@@ -1,0 +1,34 @@
+!plaintable | 22,78
+| Term | Expansion |
+| ABDM | Ayushman Bharat Digital Mission |
+| ADR | Architecture Decision Record |
+| API | Application Programming Interface |
+| BMA | Benchmark Mapping Accuracy |
+| BYOD | Bring Your Own Document (no file retention) |
+| CER / WER | Character / Word Error Rate |
+| CGHS | Central Government Health Scheme |
+| CI | Continuous Integration |
+| CRMA | Claim Rejection Mapping Accuracy |
+| DFD | Data Flow Diagram |
+| DPDP | Digital Personal Data Protection Act, 2023 |
+| ERD | Entity Relationship Diagram |
+| FHIR | Fast Healthcare Interoperability Resources |
+| GRO | Grievance Redressal Officer (of an insurer) |
+| GST | Goods and Services Tax |
+| HMAC | Hash-based Message Authentication Code |
+| ICD-10 | International Classification of Diseases, 10th Revision |
+| IRDAI | Insurance Regulatory and Development Authority of India |
+| LLM | Large Language Model |
+| MJPJAY | Mahatma Jyotirao Phule Jan Arogya Yojana |
+| MRP | Maximum Retail Price |
+| NPPA | National Pharmaceutical Pricing Authority |
+| OCR | Optical Character Recognition |
+| ORM | Object-Relational Mapping |
+| PEA | Procedure Extraction Accuracy |
+| PII | Personally Identifiable Information |
+| PM-JAY | Ayushman Bharat Pradhan Mantri Jan Arogya Yojana |
+| SBERT | Sentence-BERT |
+| SRS | Software Requirement Specification |
+| SSE | Server-Sent Events |
+| TTL | Time To Live (automatic expiry) |
+| UML | Unified Modeling Language |

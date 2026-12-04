@@ -1,0 +1,57 @@
+@appendix A | Mathematical Model and Feasibility
+
+## A.1 Mathematical Model
+
+Let the system be S = { I, O, F, C }.
+
+!table Elements of the model | 11,89
+| Symbol | Meaning |
+| I | Inputs: documents d, facts stated by the user q, dated reference tables R and rules Ω |
+| O | Outputs: entities E, audit findings A, verdicts V, letters L and explanations X |
+| F | Functions: f1 extract, f2 resolve, f3 audit bill, f4 price medicine, f5 check denial, f6 eligibility, f7 draft |
+| C | Constraints: consent for cross-module reads, no file retention, abstain when the basis is unknown, 90-day expiry |
+
+!eq f1 : d → E′,   f2 : E′ × E → E,   f3 … f6 : E × q × R × Ω → (A, V, X),   f7 : (A, V) → L
+
+For a price with stated amount a, basis b, stated unit count n, per-unit ceiling c and tax rate g = 0.05:
+
+!eq u = a / n  if b is a pack and n is a stated positive integer;   u = a  if b is one unit
+!eq verdict = ABOVE if u > c(1 + g);  otherwise WITHIN;  CANNOT_COMPARE if u is undefined
+
+Entity resolution combines signal scores as in Section 5.1.1 and decides
+
+!eq d = MERGE if c_lp ≥ 0.90 and not G;   ASK if (c ≥ 0.70 or s_sem ≥ 0.80) and not G;   NEW otherwise
+
+where c_lp uses the lexical and phonetic signals only and G is true when a hard guard conflicts. Where an empirical rate p̂ from n decided disputes is reported, its 95% interval is Wilson's [44]:
+
+!eq ( p̂ + z²/2n ± z √( p̂(1 − p̂)/n + z²/4n² ) ) / ( 1 + z²/n ),   z = 1.96
+
+## A.2 Complexity
+
+The problems are not NP-hard. For L text lines, parsing is O(L). Resolution compares N mentions only with the E_t entities of the same type in one case, costing O(N · E_t · ℓ²) for strings of length ℓ. Bill auditing is O(L · K) for K = 48 reference rows; eligibility and date computation are O(1). OCR and model calls dominate run time, and the practical limit is architectural: the single process required by zero retention.
+
+## A.3 Feasibility
+
+**Technical:** all components are open source and run on commodity hardware without a GPU; the uncertain parts are real-document OCR and model-written text. **Economic:** the software and reference publications are free; model inference is the only possible running cost and is optional. **Operational and legal:** feasible only within the adopted privacy limits, as decision support and drafting, not legal or medical advice. **Schedule:** the first three phases are complete; the remaining work is mainly validation that five members can share.
+
+@appendix B | Architecture Decision Records
+
+!table Index of the 33 architecture decision records | 8,42,8,42
+| No. | Decision | No. | Decision |
+| 001 | Monorepo structure | 018 | Service layer and import contracts |
+| 002 | Kadi shared layer | 019 | Reliability without a broker |
+| 003 | Bring-your-own-document privacy | 020 | Alembic migrations |
+| 004 | Groq model selection | 021 | Modular monolith topology |
+| 005 | Pre-claim and post-denial split | 022 | Vendored shared client code |
+| 006 | Entity resolution | 023 | Self-hosted telemetry |
+| 007 | Federated consent (design only) | 024 | Resilient model client and evaluation gate |
+| 008 | No authentication (superseded) | 025 | Job queue (proposal only) |
+| 009 | Per-case access token | 026 | Accounts and case ownership |
+| 010 | Retention and erasure | 027 | Privacy leaf package |
+| 011 | Clinical review and safety | 028 | Deep Forest visual design |
+| 012 | Price basis before comparison | 029 | Mandatory sign-in |
+| 013 | Local deployment target | 030 | Account e-mail through Gmail |
+| 014 | Client-side package encryption | 031 | Action and resolution records |
+| 015 | Claim Pack | 032 | Dated, cited reference prices |
+| 016 | On-device read-aloud | 033 | Three denial outcomes |
+| 017 | Explanation trail | | |

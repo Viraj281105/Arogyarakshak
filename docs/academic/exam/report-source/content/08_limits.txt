@@ -1,0 +1,31 @@
+@chapter 8 | Limitations, Challenges and Future Scope
+
+## 8.1 Technical and Domain Challenges
+
+Indian bills range from clean printouts to faded sheets with handwriting, and no accuracy figure in this report comes from a real scan. Some Indic models cannot be installed on a current stack. CGHS and NPPA publish mostly PDFs whose layout changes between revisions, so the tables are curated subsets that go out of date. Zero retention rules out a durable queue and limits the system to one process. A language-model pipeline needs the same adversarial testing as security code: our audits found a judge with constant scores, a template implying a physician's endorsement and prompt delimiters a document could forge.
+
+## 8.2 Known Open Defects
+
+These were verified against the code on 4 December 2026 and are not yet fixed.
+
+1) **Unmasked text to the model provider.** With a Groq key set, extraction sends the first 6,000 characters of the document after removing hidden characters but without masking identifiers. Stored excerpts are redacted; the outbound call is not.
+2) **Invented denial facts on the fallback path.** When the model is unavailable or fails, the appeal chain can proceed with canned facts (`DEN-999`, a room-limit exclusion, general-ward treatment). Only `denial_facts_extracted = false` and a notice in the web client mark it.
+3) **SchemeSetu "Mumbai" inconsistency.** MJPJAY is reported eligible while the trace shows the residence criterion unmet.
+4) **Scanned PDF pages are skipped**, not recognised; the user must upload an image.
+5) One grievance route of BillNyay is not called by either client.
+
+## 8.3 Limitations of the Current Build
+
+Coverage is 48 CGHS rows, 11 NPPA formulations and two schemes. Rules, synonym tables and prices have not been reviewed by a clinician, pharmacist or insurance-law practitioner. BimaNyay does not read the insurer's reasons. Deadline periods of 15 days are unverified. Hindi and Marathi text is machine-translated and unreviewed. Devanagari OCR is unmeasured. The mobile client has not run on a device, the model path has not been run with a real key, and Gmail delivery has never been tried against Google. Evaluation sets are small, synthetic and partly relabelled without independent review. The supported deployment is local.
+
+## 8.4 Future Scope
+
+A research paper on the work is in progress; nothing has been submitted or published. Figure 8.1 arranges the planned work, drawn from the backlog and decision records, in three horizons.
+
+!figure fig_roadmap.png | Roadmap across three horizons | 6.0
+
+**Near term:** mask text before any model call; remove the canned denial fallback; fix the SchemeSetu inconsistency; recognise scanned PDF pages; measure Devanagari OCR and real-document error rates on consented, de-identified samples; extend CGHS and NPPA coverage (issue #13); read the insurer's reason text; device testing and native-speaker review (#37).
+
+**Medium term:** ABDM sandbox integration (#46, #56); verified insurer templates and a field-mapping measure (#48, #105); IndicXlit when dependencies allow (#29); clinical named-entity recognition (#85); outcome base rates once cited dispute data exists (#90); hosted deployment after transport security and a data-protection review.
+
+**Long term:** privacy-preserving consent verification across institutions (ADR-007, design only); voice intake in regional languages; medicine-strip screening models (#75, #77); and, as ideas of this team not yet in the backlog, a consented public bill-rate observatory and a workspace for legal-aid organisations.

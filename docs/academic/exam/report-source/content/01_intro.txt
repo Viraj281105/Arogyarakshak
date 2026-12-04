@@ -1,0 +1,49 @@
+@chapter 1 | Introduction
+
+## 1.1 Overview of the Project
+
+Most discussions of healthcare technology in India start with diagnosis. ArogyaRakshak starts at the billing counter, on the day a patient is discharged, when a family is handed a stack of papers and asked to pay, to claim or to appeal. The medical part of the episode may be over; the administrative part is just beginning, and much of the financial harm of an illness is decided there.
+
+India's health financing makes that layer consequential. According to the National Health Accounts estimates for 2022–23, out-of-pocket expenditure was about 43.4% of total health expenditure [1], and the ICMR–INDIAB study estimated that more than 100 million Indians were living with diabetes in 2021 [2], a population with repeated admissions and recurring prescriptions. The rules that govern these costs are public: CGHS publishes the rates it pays empanelled hospitals [3]; NPPA notifies ceiling prices for scheduled formulations [4]; IRDAI consolidated its health-insurance instructions in a Master Circular of 29 May 2024 [5]; grievances run from the insurer to Bima Bharosa and the Insurance Ombudsman [6]; and PM-JAY and MJPJAY publish eligibility criteria [7]–[10]. Public is not the same as usable. The sources are scattered, written in English administrative language and not connected to the document a patient is holding.
+
+ArogyaRakshak ("protector of health") reads that document and connects it to the rule. This report describes the project as built on 4 December 2026.
+
+## 1.2 Detailed Problem Definition and Justification
+
+Figure 1.1 follows one hospital episode from the patient's side.
+
+!figure fig_problem.png | The administrative journey of a hospital episode and the module that addresses each step | 6.0
+
+Five difficulties recur. An itemised **bill** lists room rent, nursing, consumables and procedures with no reference against which to judge them. A **cashless pre-authorisation** needs specific documents and clinical facts, and an incomplete request is delayed. A **denial** cites a clause that the policyholder cannot easily test, and deadlines run meanwhile. **Medicines** are bought at retail price even where a ceiling price applies. Across all four, families may not know whether **PM-JAY or MJPJAY** covers them.
+
+These are not separate problems. They share inputs (the patient's documents), entities (hospital, diagnosis, procedure, medicines, amounts) and a need: compare a document with a public rule and decide what to do. Separate tools would make the patient upload and retype the same facts. Two further observations justify the design. First, a wrong answer is costly: an early build of ours reported a strip of fifteen tablets as a 1,335% overcharge against a per-tablet ceiling, so a useful system must know when not to answer. Second, the data is sensitive, so a design that accumulates documents on a server creates a liability larger than the problem it solves.
+
+## 1.3 Motivation and Need for the New System
+
+The reference data needed to check a bill, a price or a denial already exists. What is missing is a layer that reads the patient's own document, finds the right reference, compares honestly and explains the result in a language the patient reads. Large language models make reading and drafting feasible for a student team, but they also make it easy to produce fluent, confident and wrong text. Much of the engineering described here therefore goes the other way: deterministic comparisons, explicit refusals, a source on every finding and human review wherever clinical judgement is needed.
+
+## 1.4 Presently Available Systems and Advances Proposed
+
+Government portals (the PM-JAY beneficiary portal, Bima Bharosa, NPPA's price lookup, Jan Aushadhi Sugam) are authoritative but each answers one question from details the citizen must already know and type. Commercial pharmacy and insurer applications serve the seller or the insurer. The project grew out of a hackathon prototype of a bill auditor called BillGuard; the advances over it are a shared extraction layer used by five modules, deterministic audit rules in place of free model output, accounts and owner-only access, per-case consent, an explanation on every finding, and web and mobile clients. Chapter 2 compares existing systems in detail.
+
+## 1.5 Problem Statement
+
+To design and build a decision-support platform that reads a signed-in person's own healthcare documents once, without keeping the files, and, with consent, produces evidence-grounded outputs on five concerns: a line-by-line bill audit against dated CGHS rates; a pre-authorisation readiness check; a check of claim denials against provisions of the IRDAI Master Circular with drafted escalations; a provisional PM-JAY and MJPJAY eligibility assessment; and a per-unit comparison of medicine prices with NPPA ceilings, stating the rule and data behind every finding and declining to produce a finding when the evidence does not support one.
+
+## 1.6 Objectives
+
+1) Build a shared layer (Kadi) for text extraction, line items, entities, identifier redaction and entity resolution, usable by all modules under a per-case consent boundary.
+2) Audit hospital bills against a dated, cited subset of CGHS rates, respecting each rate's billing unit, and draft dispute letters (BillNyay).
+3) Separate pre-claim preparation (DaaviSetu) from post-denial dispute handling (BimaNyay).
+4) Report PM-JAY and MJPJAY eligibility from cited criteria with a reasoning trace (SchemeSetu).
+5) Compare medicine prices with NPPA ceilings only on an established per-unit basis (DawaCheck).
+6) Provide web and mobile clients in English, Hindi and Marathi, with sign-in, deletion and expiry of data.
+7) Validate through automated tests, architecture contracts, continuous integration and evaluation harnesses whose limits are reported with their results.
+
+## 1.7 Scope
+
+ArogyaRakshak handles administrative and financial questions; it does not diagnose, recommend treatment or decide medical necessity, and it does not give legal advice. It sends nothing to a hospital, insurer or authority. Benchmarks are limited to a curated table of 48 CGHS rows and 11 NPPA formulations; eligibility is limited to PM-JAY and MJPJAY. The supported deployment is a local, single-machine demonstration (ADR-013). Public hosting, real-document accuracy measurement and native-speaker review of Hindi and Marathi text are outside the current build.
+
+## 1.8 Organisation of the Report
+
+Chapter 2 surveys existing systems and research. Chapters 3 to 7 give the design details in five phases: requirement analysis (Chapter 3), the development paradigm and system design (Chapter 4), module design (Chapter 5), project planning (Chapter 6) and the prototype with its test and evaluation results (Chapter 7). Chapter 8 states limitations, risks and future scope, and Chapter 9 concludes. Appendix A gives the mathematical model and feasibility assessment and Appendix B indexes the architecture decisions.

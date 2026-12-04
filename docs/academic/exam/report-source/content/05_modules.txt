@@ -1,0 +1,81 @@
+@chapter 5 | Detailed Module Design
+
+This chapter continues Phase III with the design of each module: its problem, design, algorithm, and what remains. Section 5.7 consolidates the status.
+
+## 5.1 Kadi: Shared Document Intelligence
+
+In the hackathon prototype every feature parsed its own documents and two parsers produced different results from one text. ADR-002 replaced this with one shared layer. Kadi is not a sixth user-facing module; it is what makes the other five agree on what a document says.
+
+!figure fig_kadi.png | The Kadi document pipeline and its side paths | 6.0
+
+**Read.** A PDF with a usable text layer is read with PyMuPDF; a page without one is skipped, not recognised, so a scanned page has to be uploaded as an image. Images are recognised with EasyOCR [43], which reports a confidence per segment. Recognition is English by default; a Devanagari reader can be switched on through the `OCR_LANGUAGES` setting, but its accuracy has not been measured. **Line items.** One parser turns text lines into billing items, understands rupee prefixes and Indian digit grouping and drops summary rows. **Extract.** With a Groq key, a model named by `GROQ_MODEL` (default `openai/gpt-oss-120b`) returns structured JSON; without one, a deterministic heuristic returns the same schema and the API reports that it is running degraded. All model calls go through one client with retries and a circuit breaker (ADR-024). Text is screened for prompt-injection markers and hidden characters first. **Ground and redact.** Each extracted medicine is tied to its source line so that price facts such as "strip of 15" survive; the stored excerpt is passed through direct-identifier removal, a dependency-free package of its own (ADR-027). **Resolve and persist.** Mentions are reconciled with the case, the file digest is checked, and consented checks run. Kadi also accepts a client-supplied HL7 FHIR R4 bundle, and builds the case timeline only from persisted records.
+
+### 5.1.1 Entity resolution across scripts
+
+The resolver (ADR-006) decides whether a new mention is something the case already holds. Candidates are first blocked to the same case and entity type. Bill lines are never resolved.
+
+!figure fig_resolution.png | Entity resolution: signals, guards, noisy-OR and three-way decision | 6.0
+
+The **lexical** signal combines normalised Levenshtein similarity with token overlap after removing numbers, units and dosage forms. The **phonetic** signal romanises Devanagari and builds an Indic phonetic key that folds the variations which make the Devanagari spelling of Crocin, Crosin and Crocin one word. The optional **semantic** signal uses IndicSBERT. The signals are combined by a weighted noisy-OR:
+
+!eq c = 1 − ∏ᵢ (1 − wᵢ · sᵢ),   w_lex = 0.9,  w_phon = 0.7,  w_sem = 0.5
+
+Hard guards override the score: a conflict of strength, dosage form, side, variant letter or opposite prefix (hyper-, hypo-) forces a new entity. A mention merges only if the lexical and phonetic confidence alone reaches 0.90. The person is asked if confidence reaches 0.70, if semantic similarity of at least 0.80 raises it, or if several candidates qualify. "Semantic may ask but never merge" was added after an evaluation merged Prednisone with Prednisolone. Thresholds are reasoned defaults; they may be recalibrated from the person's answers only with at least 30 labels and by at most 0.05 per step.
+
+### 5.1.2 Human review, trust and safety
+
+If an uncertain OCR reading links to one medicine, a transcription task is created with the redacted reading, a masked line of context and a bounding box, never an image, and the medicine is withheld from price checks until two blind readings agree. A patient may delegate one clinical review to a reviewer who declares conflicts of interest first; the statement is versioned and enters an appeal only verbatim. Reviewers are shown at most as self-declared, because no medical register interface is available. Safety escalation rules become active only after independent approval (ADR-011).
+
+## 5.2 BillNyay: Hospital Bill Auditing
+
+BillNyay asks whether a bill is reasonable. It has two halves (Figure 5.3).
+
+!figure fig_billnyay.png | BillNyay: deterministic audit and appeal drafting chain | 6.0
+
+**Deterministic audit.** The reference is a table of **48 CGHS rows** taken from the Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI) issued on 3 October 2025 and effective from 13 October 2025, for an NABH hospital in a Tier I city and a semi-private ward; six rows are bundled items, and each row records its code, page and billing unit. A line matches a row only on whole words, after a small engineer-written synonym table, which is not clinically reviewed. Words that change what is billed refuse the match, and two rows with different rates give no match. This replaced a substring test that applied the PPE-kit rate to "appendectomy". A per-day or per-visit rate is applied only to a count the line states. Each line ends as within reference, above reference, usually included elsewhere or *not benchmarked*. A separate check compares procedures with a curated ICD-10 table for six diagnosis groups and reports plausibility only, never medical necessity (ADR-032 governs dated references).
+
+**Appeal chain.** An Auditor extracts structured dispute facts, a Clinician writes a standard-of-care rationale with unverifiable citations stripped, a Regulatory agent retrieves entries from a law library that records source and verification status, a Barrister drafts in English, Hindi or Marathi, and a Judge runs deterministic checks of the draft against the case's own facts, returning it for a bounded number of revisions. The letter is compiled to PDF with a digest and an HMAC. Without a Groq key an offline template is used. Both clients call the appeal route. An outcome estimator refuses to give a probability unless a cited, non-synthetic dataset of decided disputes is loaded, which it is not.
+
+**Open defect.** On the offline or failed path, a fallback returns invented denial facts (a code `DEN-999` about a room limit). Only a flag, `denial_facts_extracted = false`, marks it, and the offline letter also asserts clinical monitoring and an unverified 30-day limit. Such a letter must be read and corrected before use.
+
+## 5.3 DaaviSetu: Pre-Authorisation Preparation
+
+Many claims stall because a request is incomplete. DaaviSetu helps assemble it **before** submission (ADR-005). A readiness check compares case evidence with a checklist, optionally extended by an institution's private playbook, and marks each item present, missing or needing clinical confirmation; software never marks a clinical fact satisfied. A generator fills an Annexure-B-style request with ReportLab and a generic form filler handles fillable PDFs; no insurer's own form is shipped, because the project holds no verified copy. A package ZIP carries the request, a redacted summary and a manifest, with optional browser-side encryption (ADR-014). It submits nothing. Insurer templates and a field-mapping accuracy measure remain open.
+
+!figure fig_scheme_ready.png | SchemeSetu rule engine and DaaviSetu readiness flow | 6.0
+
+## 5.4 BimaNyay: Insurance Denial Check
+
+An early version marked whole categories of denial as wrongful with a hand-assigned score. ADR-033 replaced this: a check now returns one of **three outcomes**, *grounds found*, *needs more information* or *no grounds found*, with no score and no "wrongful" flag.
+
+!figure fig_bimanyay.png | BimaNyay: three outcomes, two grounds and escalation drafts | 6.0
+
+Only **two grounds** exist, both read from the IRDAI Master Circular [5]: the *moratorium* ground (paragraph 13), for a pre-existing-disease or non-disclosure denial after at least 60 months of continuous cover where fraud is not alleged; and *no policy term named* (paragraph 17(b)), for any category. An unknown answer never counts as favourable. Everything else is returned as facts to find out and written questions to the insurer. A draft alleges something only when a ground was found. Drafts are produced for the insurer's Grievance Redressal Officer, the Bima Bharosa portal and the Insurance Ombudsman in three languages. The deadline tracker computes 15-day, further 15-day and one-year dates [6]; the 15-day timelines have **not** been verified against a read source. The insurer's reason text is still not read, and no insurance-law practitioner has reviewed the rules.
+
+## 5.5 SchemeSetu: Government Health Schemes
+
+The original design proposed retrieval over scheme documents. A rule engine replaced it after the team found that income limits used in early prototypes had no official source. PM-JAY eligibility rests on deprivation and occupational criteria, state databases, families of ASHA, Anganwadi workers and helpers, and all persons aged 70 and above [8], [9]; MJPJAY, under a Government of Maharashtra resolution of 28 July 2023, covers residents of the state [10]. Income is recorded but does not decide. PM-JAY is always reported as *verification needed*, never "not eligible"; MJPJAY follows state of residence. A normaliser maps the Devanagari spelling of Maharashtra, misspellings or a city to the state, and each result carries a reasoning trace, criterion provenance, cited sources and a provisional ranking. Hindi and Marathi explanation sentences are fixed templates whose figures are checked against the cited text; a transition adviser covers moves into or out of Maharashtra.
+
+**Open defect.** For the input "Mumbai", the verdict says MJPJAY *eligible* while the reasoning trace marks the Maharashtra residence criterion as not satisfied, because the trace and the trigger rules use the unnormalised value.
+
+## 5.6 DawaCheck: Medicine Price Check
+
+NPPA ceilings apply per tablet, capsule or vial, while patients pay per strip or bill line. ADR-012 requires the basis to come from a statement: the user's declaration, the bill line ("strip of 15") or a document heading. A pack price is converted only with a stated whole unit count; dosing schedules and strengths are never read as quantities.
+
+!figure fig_pricebasis.png | DawaCheck's convert-or-refuse price-basis rule | 6.0
+
+The reference holds **11 formulations** with ceilings from S.O. 1575(E) of 25 March 2026, effective 1 April 2026. Ceilings exclude tax, so a price is flagged only above the ceiling plus 5% GST. Each strength has its own ceiling and none is scaled; combinations and modified-release forms that have no matching entry are refused. Brand names are matched through aliases and a Double Metaphone code [36]. A shorthand translator explains standard abbreviations in three languages and lists unknown ones. A medicine held by the trust gate is never priced. Full Schedule-I coverage is future work.
+
+## 5.7 Cross-Cutting Features
+
+Every finding has a deterministic **explanation** (ADR-017): evidence and its provenance class, the rule or reference row, the trust status of inputs and what could not be determined; no language model writes it. The person can record **actions and outcomes** for a case (ADR-031); these are the person's own record, since the system sends nothing, and there is no "submitted" or "accepted" status. A **Claim Pack** bundles all outputs in memory (ADR-015). Read-aloud uses on-device voices only (ADR-016). Shared TypeScript code, design tokens and translations are copied into both clients by a checked script (ADR-022).
+
+!table Implementation status on 4 December 2026 | 16,48,36
+| Component | Implemented and tested | Partial or planned |
+| Kadi | Pipeline, redaction, resolution, injection screening, FHIR import, timeline, review, safety rules, transcription, accounts, actions | Masking before the model call; measured Devanagari OCR; IndicXlit |
+| BillNyay | Dated CGHS audit, plausibility, agent chain, PDF integrity, both clients | Full schedule; fallback defect; practitioner review |
+| DaaviSetu | Readiness, playbooks, confirmation, PDF and ZIP | Insurer templates; field-mapping accuracy |
+| BimaNyay | Three outcomes, two grounds, drafts, dates | Reading reason text; verifying timelines |
+| SchemeSetu | Rules, trace, ranking, normaliser, adviser | Mumbai inconsistency; other states |
+| DawaCheck | Price basis, matching, translator, trust gate | Full Schedule-I; prescription OCR accuracy |
+| Clients | Web public site and workspace; mobile with sign-in, camera, five modules | Mobile not run on a device; native review of Hindi and Marathi |

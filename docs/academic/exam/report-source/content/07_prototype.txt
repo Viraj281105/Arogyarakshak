@@ -1,0 +1,88 @@
+@chapter 7 | Design Details: Prototyping and Results
+
+!phase Phase V: Prototyping
+
+## 7.1 Algorithms and Coding Practice
+
+The central algorithm of the upload path is summarised below; the per-module algorithms are in Chapter 5.
+
+1) Read the file into memory and compute its SHA-256 digest.
+2) Obtain text from the PDF text layer or by OCR of an image; screen it for injection markers.
+3) Parse bill lines; extract entities with the model or the heuristic.
+4) Tie medicines to source lines; remove direct identifiers from the stored excerpt.
+5) For each mention, compare with same-type entities of the case; merge, ask or create.
+6) Persist; if the case has consent, run the ready read-only checks; discard the bytes.
+
+Coding style is enforced by tools: Ruff for Python, ESLint and the TypeScript compiler for the clients, import contracts for architecture and a guardrail script for eight project rules (no file retention, model grounding, package and table naming, secrets, CPU-only PyTorch and local-only port bindings). Configuration comes from environment variables, and the production profile refuses insecure defaults and demonstration mode.
+
+## 7.2 The Working Prototype
+
+The screenshots below were taken on 4 December 2026 from the application running locally against a temporary SQLite database, in demonstration mode, with synthetic data and **no Groq key**, so extraction used the heuristic path. They are shown in the application's own colours.
+
+!figure 01_landing.png | Public landing page of the web client | 4.8
+
+!figure 02_case.png | Case desk after processing the synthetic Scenario A documents | 4.8
+
+!figure 03_billnyay.png | BillNyay audit of the synthetic Scenario A bill | 4.8
+
+!figure 04_dawacheck.png | DawaCheck per-unit comparison with the stated price basis | 4.8
+
+In the Scenario A audit, of ₹1,47,750 billed, five lines (₹96,800) were compared with the reference (₹50,050), a difference of ₹46,750 with four deviations; four lines totalling ₹50,950 were reported *not benchmarked*. Room rent was within reference, nursing was marked as usually included, and ultrasound of the abdomen, MRI of the brain and laparoscopic appendectomy were above their rows. In DawaCheck, "Dolo 650" at ₹33 for a strip of 15 is ₹2.20 per tablet against a ceiling of ₹2.05 (₹2.15 with 5% GST), so it is flagged above the ceiling.
+
+## 7.3 Test Plan and Test Results
+
+Testing is at four levels: unit tests of each package; integration tests of the API, including security, migration, contract and architecture tests; static gates in continuous integration; and runtime verification against a running stack and browser. A demonstration smoke script drives five synthetic scenarios (A: bill and discharge summary; B: pre-authorisation; C: uncertain handwriting; D: denial letter; E: diabetes admission). It was not re-run for this report.
+
+!table Representative test cases | 8,52,40
+| ID | Input and action | Expected result |
+| T1 | Open a case without a session | Refused (401) |
+| T2 | Open another user's case | Refused |
+| T3 | Bill line "Appendectomy" | Never priced at the PPE-kit rate |
+| T4 | Medicine price with unknown basis | CANNOT_COMPARE, no percentage |
+| T5 | Pre-existing-disease denial, 60 months, fraud not alleged | Grounds found (moratorium) |
+| T6 | Denial with unknown facts | Needs more information |
+| T7 | Delete a case | All derived records removed |
+| T8 | Restart during processing | Job marked interrupted |
+
+!table Verification run on 4 December 2026 | 36,26,38
+| Check | Result | Note |
+| Backend tests (`pytest`, one run) | 2,686 passed, 9 skipped, 0 failed | SQLite; `PYTHONPATH` set as in CI; no Groq key |
+| Web tests and lint, type check | 346 passed; 0 problems | |
+| Mobile tests | 236 passed | Not run on a device |
+| Shared tooling tests | 79 passed | |
+| Architecture contracts | 6 kept, 0 broken | 281 files |
+| CI guardrails | 8 of 8 | |
+| Evaluation regression gate | Passed | Compares with the committed baseline |
+| Latency, 20 runs | median 0.032 s, p95 0.038 s, max 0.044 s | Offline extraction, small text files, SQLite |
+
+PostgreSQL, Docker and a real Groq call were not exercised in this run.
+
+## 7.4 Test Data and Evaluation Results
+
+Evaluation uses small **synthetic** data sets written by the team and marked as synthetic in the files. Labels in several sets were revised after the November baseline by an AI coding assistant without independent review, and the reference tables and rules also changed, so figures are **not comparable** with earlier ones and are not claims of real-world accuracy. All were re-run on 4 December 2026 except the IndicSBERT row.
+
+!figure fig_eval.png | Evaluation results on synthetic development sets | 6.0
+
+!table Evaluation results | 34,42,24
+| Measure | Result | Data |
+| Benchmark mapping (BMA) | accuracy 0.923; mapping P 1.000, R 0.800, F1 0.889 | 78 bill lines |
+| Procedure and medicine extraction (PEA) | F1 1.000 | 28 mock bills |
+| Billing anomaly | line F1 0.952; bill F1 0.947; 2 misses, both abstentions | synthetic bills |
+| Denial scenarios (CRMA) | fully correct 0.480; grounds P 1.000, R 0.235; clauses 0.333 | 25 scenarios |
+| Medicine mapping | accuracy 0.942 (49 of 52) | 52 queries |
+| Appeal completeness | 0.551; no letter fully complete | 75 letters |
+| Letter grounding detector | P 1.000, R 0.882, F1 0.938 | synthetic letters |
+| Passage retrieval (not used in the product) | MRR 0.607; abstention 0.952 | 63 queries (42 answerable) |
+| Context reuse (modelled) | document reuse 0.829 | 5 scenarios |
+| OCR error utility (simulated errors) | WER 0.381; CER 0.089 | not real OCR |
+
+The low denial recall follows from ADR-033: most denials now answer "needs more information", while the labels were written for the earlier behaviour. Appeal completeness fell for the same reason, since no draft now demands a response window. The grounding detector found no ungrounded statement in 891 claims of 225 generated template letters; this does not measure model-written text.
+
+!table Entity resolution on 100 synthetic mention pairs | 34,13,13,13,14,13
+| Configuration | Precision | Recall | F1 | Review recall | Silent misses |
+| Lexical only | 1.000 | 0.542 | 0.703 | 0.746 | 15 |
+| Lexical + phonetic | 1.000 | 0.729 | 0.843 | 0.780 | 13 |
+| With IndicSBERT (13 Sep 2026) | 1.000 | 0.729 | 0.843 | 0.831 | 10 |
+| Baseline: Soundex | 0.667 | 0.576 | 0.618 | – | 17 false merges |
+
+The phonetic key raised recall without any false merge. IndicSBERT added no merges, by design, but turned three silent misses into questions, at about 64 ms per comparison on a CPU, which is why it is off by default.

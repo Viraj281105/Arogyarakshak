@@ -1,0 +1,7 @@
+We are grateful to our guide, **Prof. Dr. Deipali V. Gore**, for approving a project of this scope and for repeatedly asking the question that shaped most of our engineering decisions: *how do you know that output is correct?* We thank **Prof. Dr. Mrs. S. A. Itkar**, Head of the Department of Computer Engineering, and the Principal of PES's Modern College of Engineering for the facilities and academic environment that made the work possible, and the department's faculty and laboratory staff for their support.
+
+The project relies on public work done by others: the Indic-language models released by L3Cube Pune and AI4Bharat, the open-source OCR and web frameworks listed in Chapter 6, and the rate schedules, price orders and circulars published by CGHS, NPPA, the National Health Authority, the Government of Maharashtra and IRDAI. Without that public information there would be nothing for a patient-facing audit tool to compare against. AI coding assistants were used during development under the rules described in Chapter 4.
+
+Finally, we thank our families for their patience during the many late evenings this build required.
+
+Viraj Jadhao · Anurag Pawar · Sanjali Paygude · Raj Janvekar · Arya Chandak

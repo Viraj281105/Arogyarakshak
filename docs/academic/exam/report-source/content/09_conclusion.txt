@@ -1,0 +1,5 @@
+@chapter 9 | Conclusion
+
+ArogyaRakshak addresses the documents a patient is handed after treatment and the public rules against which they could be checked. The work done so far shows that one shared, consent-bounded case context can serve five different checks, from a web browser or a phone, without keeping the uploaded files. Bill lines are compared with dated and cited CGHS rows, medicine prices with notified ceilings on an established unit basis, denials with two provisions that were actually read, and scheme eligibility with cited criteria. Where the evidence is insufficient the system says so, and each finding explains itself.
+
+The prototype is substantial and tested, but it is not ready for real patients. Document reading has not been measured on real scans, the reference tables are small subsets, no professional has reviewed the rules, evaluation data are synthetic, and the defects in Section 8.2 are open. Closing these, rather than adding features, is the work of the next phase.

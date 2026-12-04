@@ -1,0 +1,63 @@
+@chapter 2 | Literature Survey
+
+## 2.1 Approach
+
+The survey asked whether the problem had already been solved by a government portal or a product, and which techniques a solution would build on, with their known failure modes. It is organised by theme, because the gaps that matter appear between themes.
+
+## 2.2 Market Survey: Similar Systems
+
+The PM-JAY beneficiary portal lets a family check whether it appears in the beneficiary database [11]. IRDAI's Bima Bharosa accepts and tracks complaints [12]. NPPA's *Pharma Sahi Daam* looks up the notified price of a formulation [13], and *Jan Aushadhi Sugam* lists generic medicines and stores [14]. ABDM provides health accounts and consent-based record exchange [15]. These services are authoritative and are the destinations a patient should eventually reach, but each answers one question from information the citizen must already know. E-pharmacy applications exist to sell medicines rather than to test a price against a ceiling. Insurer and third-party-administrator applications help file and track claims but do not audit a denial. Machine-learning billing analytics are sold to payers and providers [16], [17], not to patients.
+
+!table Existing systems: primary strengths and limitations | 26,35,39
+| System | Strength (pros) | Limitation (cons) |
+| PM-JAY beneficiary portal [11] | Authoritative eligibility record | Needs identifiers; one scheme; no document reading |
+| IRDAI Bima Bharosa [12] | Official complaint route | Filing and tracking only; no check of the denial |
+| NPPA Pharma Sahi Daam [13] | Official notified prices | User must know the formulation; no bill reading |
+| Jan Aushadhi Sugam [14] | Generic medicines and stores | No price audit of what was bought |
+| E-pharmacy and price applications | Convenient retail comparison | Commercial purpose; no statutory ceiling check |
+| Insurer / TPA applications | Claim upload and status | Insurer's side of the transaction |
+| Payer-side billing analytics [16], [17] | Detects anomalies at scale | Institutional data; not available to patients |
+| ArogyaRakshak (this project) | Reads the person's own documents and links five checks | Small reference subsets; not validated on real documents |
+
+## 2.3 Document Intelligence and OCR
+
+Smith's description of Tesseract [18] remains the reference for open-source OCR: it performs well on clean print and degrades on noisy scans, unusual layouts and handwriting. Gîfu's study of OCR on clinical notes [19] shows that handwriting and medical shorthand produce errors that look plausible, and Prakash and Hanumanthaiah's comparison of OCR for text in natural scenes [20] is relevant to bills photographed on a phone. LayoutLM [21] models text and its position jointly and is a natural future direction, but needs labelled data that does not exist for Indian hospital bills. Carchiolo et al. [22] classified prescriptions sent to a health-insurance service, in an institutional, Latin-script setting. The lesson we drew is that OCR errors must stay *visible downstream*: an uncertain reading should not silently become a priced medicine. This led to the trust gate and human transcription workflow (Section 5.1).
+
+## 2.4 AI in Claims and Healthcare Administration
+
+Du Preez et al. [16] and Azad and William [17] review machine learning for fraud detection in healthcare claims and note class imbalance, scarce labels and limited interpretability. Xie et al. [23] model insurers' claim histories, and Ly et al. [24] survey NLP in insurance. Almost all of this assumes large institution-held datasets, which a patient holding one bill does not have; ArogyaRakshak therefore relies on published reference rates rather than learned models of normal billing. The reviews also stress interpretability, which motivates the explanation attached to every finding. Mustafa et al. [25] found large language models competitive but inconsistent on clinical document classification, and Singhal et al. [26] showed that models with substantial clinical knowledge still make errors experts consider harmful. Together these support a narrow role for language models here: reading and drafting, not deciding.
+
+The project's base paper, selected at project approval and **still to be confirmed with the guide**, is Rahulprasath et al.'s work on simplifying medical reports for patients [27], which combines OCR with retrieval-augmented generation to summarise a report. ArogyaRakshak follows the same extract-then-ground pattern and extends it to several linked documents, languages beyond English, actionable outputs and explicit checks on generated text.
+
+## 2.5 Language Models, Grounding and Multi-Agent Reasoning
+
+Retrieval-augmented generation [28] conditions a generator on retrieved documents and reduces, but does not remove, unsupported statements; Ji et al. [29] catalogue hallucination and the weakness of faithfulness metrics. AutoGen [30] decomposes tasks among cooperating agents, Du et al. [31] report that multi-model debate improves factuality, and Zheng et al. [32] find language-model judges reasonably consistent with humans but biased. These informed BillNyay's appeal chain of separate agents passing typed objects. Our own audit found that a first "judge" whose scores were not computed from the evidence gave false assurance, so it was rewritten to run deterministic checks. The OWASP guidance on LLM applications [33] ranks prompt injection first; every uploaded document is untrusted text, which led to the injection screening in Kadi and random per-call text boundaries.
+
+## 2.6 Entity Resolution and Indic Language Processing
+
+Fellegi and Sunter [34] formalised record linkage as a three-way choice between match, possible match and non-match, the same choice Kadi makes as merge, ask or new. String measures such as Levenshtein distance [35] and phonetic codes such as Double Metaphone [36] are standard, but the latter was designed for Latin script. Sentence-BERT [37] produces embeddings suited to similarity, and L3Cube's IndicSBERT [38] covers Indian languages. AI4Bharat's Aksharantar and IndicXlit [39] provide transliteration. In this project IndicSBERT is an optional signal that is off by default; IndicXlit could not be installed on Python 3.11 because of its fairseq dependency, so a rule-based romaniser and Indic phonetic key are used instead.
+
+## 2.7 Regulatory and Data-Protection Foundations
+
+The modules encode a small number of public sources: the IRDAI Master Circular [5]; the Insurance Ombudsman Rules [6]; the Drugs (Prices Control) Order, 2013 [4] with NPPA's ceiling notification S.O. 1575(E) of 25 March 2026; the CGHS Office Memorandum of 3 October 2025 revising rates from 13 October 2025 [3]; PM-JAY's cover of up to ₹5 lakh per family per year [7], extended in 2024 to all citizens aged 70 and above [8], [9]; and MJPJAY in Maharashtra [10]. The Digital Personal Data Protection Act, 2023 [40] frames consent and purpose limitation, and ABDM uses HL7 FHIR [41] for health records.
+
+## 2.8 Comparative Analysis of Related Work
+
+!table Surveyed work and its bearing on the project | 27,35,38
+| Work | Limitation for our setting | Use in ArogyaRakshak |
+| Rahulprasath et al. [27] (base paper) | English; single document; summary only | Extract-then-ground, made actionable |
+| OCR studies [18], [19], [20] | Plausible errors on handwriting and photos | Confidence feeds a trust gate |
+| LayoutLM [21] | Needs labelled Indian bill data | Future work |
+| Claims analytics [16], [17], [23], [24] | Payer-side and data-hungry | Rule-based benchmarks with explanations |
+| LLMs on clinical text [26], [25] | Inconsistent, sometimes harmful | Models read and draft; never decide |
+| Grounding and agents [28]–[32] | Errors remain; judges biased | Typed agents; deterministic judge |
+| Record linkage and Indic NLP [34]–[37], [38], [39] | English-centric phonetics; dependencies | Indic phonetic key; optional IndicSBERT |
+
+## 2.9 Identified Gaps
+
+- **G1, no patient-side, document-first tool.** Addressed by own-document intake and Kadi extraction.
+- **G2, no linkage across concerns.** Addressed by a shared, consent-bounded case context.
+- **G3, fluency without accountability.** Addressed by deterministic comparisons and an explanation trail.
+- **G4, no principled abstention.** Addressed by convert-or-refuse price rules, "not benchmarked" lines and "needs more information" outcomes.
+- **G5, cross-script blind spots.** Addressed by Indic phonetic keys and optional IndicSBERT.
+- **G6, clinical authority by implication.** Addressed by a review layer in which only an attributable human statement enters an appeal.

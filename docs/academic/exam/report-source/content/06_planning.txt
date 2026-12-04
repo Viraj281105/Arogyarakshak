@@ -1,0 +1,87 @@
+@chapter 6 | Design Details: Project Planning
+
+!phase Phase IV: Planning
+
+## 6.1 Front End and Back End, with Justification
+
+!table Technology choices and why | 20,38,42
+| Layer | Choice (pinned versions) | Justification |
+| Web front end | Next.js 16.4.6 (App Router), React 19.2.4, TypeScript, CSS design tokens | Server and client rendering, mature routing, one language with the mobile client |
+| Mobile front end | Expo SDK 52, React Native 0.76.7, React 18.3.1 | One codebase for Android and iOS; camera access |
+| API | FastAPI 0.148.0, Starlette 1.9.0, Uvicorn 0.34.3, Pydantic 2 | Typed asynchronous API, validation, Server-Sent Events, Python document libraries |
+| Database | PostgreSQL 16, SQLAlchemy 2.0.38, Alembic 1.14.0; SQLite for tests | Relational integrity, cascading erasure, migrations |
+| Documents | PyMuPDF, EasyOCR (CPU), ReportLab, pypdf | Open source, run locally |
+| Models | Groq API, model from `GROQ_MODEL` (default `openai/gpt-oss-120b`); IndicSBERT optional | Hosted inference without a GPU; everything works without a key |
+
+## 6.2 Database Structure and Normalisation
+
+The 33 tables comprise the 24 shared Kadi tables, in three groups (accounts and sessions, 3; cases and their records, 10; clinical review, safety and transcription, 11), and 9 module tables: pre-authorisation (3), denials (3), and one each for appeals, scheme profiles and generic mappings. The design and normal form are given in Section 4.7.
+
+## 6.3 Programming Language and Methodology
+
+Python 3.11 carries the domain logic and API, and TypeScript the clients. Domain packages follow an object-oriented style at their interfaces (typed Pydantic models) and a functional style for rules, which keeps rules testable without a database. The methodology is the iterative cycle of Section 4.1, with code review, static checks and continuous integration.
+
+## 6.4 Estimates: Size, Classes and Reuse
+
+!table Size of the codebase on 4 December 2026 (tracked files, excluding tests and generated code) | 46,54
+| Measure | Value |
+| Python (API and six packages) | about 34,500 lines in 225 files |
+| Web client | about 28,100 lines |
+| Mobile client | about 11,400 lines |
+| Python classes (including data models) | 343 |
+| Database tables / API operations | 33 / 126 |
+| Architecture decision records | 33 (two are design only) |
+
+These are measured values, not an up-front estimate; no formal effort model was used. **Reuse:** the original BillGuard pipeline was restructured into BillNyay; all five modules reuse Kadi; the line-item parser, explanation type and resilient model client are shared; the clients share generated API types, design tokens and translations; and third-party open-source components provide OCR, PDF handling, the web frameworks and the database.
+
+## 6.5 Software and Hardware Requirements
+
+!table Software requirements | 28,72
+| Component | Requirement |
+| Operating system | Windows 10/11, Linux or macOS for development; Linux containers |
+| Runtimes | Python 3.11; Node.js 20 or later |
+| Database and containers | PostgreSQL 16; Docker with Compose v2 |
+| External services | Optional Groq key; optional Gmail OAuth credentials |
+| Tools | Git, GitHub issues and Actions, pytest, Ruff, import-linter, ESLint, TypeScript compiler |
+
+!table Hardware requirements (engineering estimates) | 28,36,36
+| Use | Minimum | Recommended |
+| Development and local demonstration | 4-core x86-64, 8 GB RAM, 15 GB disk | 8-core, 16 GB RAM, 30 GB SSD |
+| With IndicSBERT | about 1 GB more disk, 2 GB more RAM | 16 GB RAM; no GPU |
+| Patient device | Modern browser, or Android/iOS supported by Expo SDK 52 | Phone camera with autofocus |
+
+## 6.6 Project Plan and Milestones
+
+The group has five members: Viraj Jadhao, Anurag Pawar, Sanjali Paygude, Raj Janvekar and Arya Chandak, guided by Prof. Dr. Deipali V. Gore. The commit history starts on 14 July 2026 and holds 344 commits; the tracker holds 141 issues (87 closed, 54 open), and 40 pull requests have been merged.
+
+!figure fig_gantt.png | Project timeline: completed work and indicative plans | 6.0
+
+!table Milestones | 46,22,32
+| Milestone | Period | Status |
+| Phase 0: scoping, monorepo, model change | Jul to Aug 2026 | Complete |
+| Phase 1: Kadi, first modules, CI | Jul to Aug 2026 | Complete |
+| Phase 2: BimaNyay, mobile, integration | Aug to Sep 2026 | Complete |
+| Phase 3: entity resolution, triggers | Aug to Sep 2026 | Complete |
+| Phase 4: multilingual output, evaluation, hardening, accounts, redesign | Sep to Dec 2026 | In progress |
+| Validation on real data, device testing, native review | Jan to Feb 2027 | Planned |
+| Deployment decision, final demonstration and report | Mar to Apr 2027 | Planned |
+
+**Completion date.** The planned date of completion is April 2027; later dates are indicative.
+
+## 6.7 Scope of the Remaining Plan
+
+The next phase is mostly validation and data work: real-document accuracy, fuller reference tables, the open defects, practitioner and native-speaker review, and a device run. A hosted deployment is outside the plan unless transport security and a data-protection review are completed first.
+
+## 6.8 Risk Assessment
+
+!table Risk register | 28,13,10,49
+| Risk | Likelihood | Impact | Mitigation in place or planned |
+| A finding is wrong and acted upon | Medium | High | Deterministic rules, refusal, explanations, drafts only |
+| OCR misreads a medicine or amount | High | High | Confidence-based trust gate; two blind readings |
+| Model produces unsupported text | Medium | High | Drafting only; judge checks; template fallback |
+| Identifiers reach the model provider | High with a key | High | Open: mask text before the call; run without a key until then |
+| Prompt injection through a document | Medium | Medium | Screening, random boundaries, typed output, no tools |
+| Unauthorised access to a case | Low | High | Sign-in, owner-only cases, throttling; local deployment |
+| Reference data goes out of date | High | Medium | Version and date on each table; outdated flag |
+| Regional-language text is inaccurate | Medium | Medium | Marked unreviewed; native review planned |
+| Scope exceeds remaining time | Medium | Medium | Remaining phase limited to validation and documentation |
