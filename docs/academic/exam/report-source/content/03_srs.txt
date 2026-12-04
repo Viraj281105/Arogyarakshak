@@ -1,0 +1,75 @@
+@chapter 3 | Design Details: Requirement Analysis
+
+!phase Phase I: Software Requirement Specification
+
+## 3.1 Detailed Problem Definition
+
+The product must let a signed-in patient or caregiver create a **case**, add a document to it, see what was read, and run five kinds of checks on it, from a web browser or a phone. The file is processed in memory and discarded. Facts extracted from it are stored against the case, shared between modules only if the person consented, and erased when the person deletes the case or when it expires. Every output is a draft or a finding with its basis; nothing is sent to any third party on the person's behalf.
+
+## 3.2 Requirements from the User's Point of View
+
+!table Initial requirements (user's view) | 16,84
+| Category | Requirement |
+| Necessary | Upload a bill, letter or prescription; audit bill lines; check a medicine price; check a claim denial; check scheme eligibility; check pre-authorisation readiness; protect and delete personal data |
+| Desirable | Hindi and Marathi interface and letters; mobile camera capture; explanation of each finding; one downloadable pack of results; tracking of what the person did next |
+| Others | Human review of clinical facts and unclear readings; read-aloud; account e-mail for verification and password reset |
+
+## 3.3 Modified Requirements after the Feasibility Study
+
+The feasibility study (Appendix A) and development changed the list. Requirements remain open to additions, because each module is an independent package behind a versioned API.
+
+!table Modified requirements (developer's view) | 16,84
+| Category | Requirement after feasibility |
+| Necessary | Mandatory sign-in with owner-only cases; in-memory processing; redaction of direct identifiers before storage; consent-gated cross-module reads; deterministic audit rules; refusal when the basis is unknown; deletion and 90-day expiry |
+| Desirable | Optional language-model extraction and drafting with an offline fallback; machine-translated Hindi and Marathi pending native review; Claim Pack; action and outcome records; optional Gmail account e-mail |
+| Others | Optional IndicSBERT similarity; clinical review and safety governance; FHIR R4 bundle import; self-hosted metrics and tracing |
+| Deferred | Retrieval-augmented scheme reasoning; FAISS or pgvector search; IndicXlit; full CGHS and NPPA schedules; ABDM record retrieval; public hosting |
+
+## 3.4 External Interface Requirements
+
+**User interfaces.** A public website, sign-in and registration pages, a signed-in workspace (case list, case desk, one view per module, reports and settings), a separate reviewer page, and a mobile application with sign-in, home, camera and five module screens. Layouts work from 320 px, in light and dark themes, in English, Hindi and Marathi.
+
+**Hardware interfaces.** A computer to run the services and, for the client, any device with a modern browser or an Android or iOS phone with a camera. No special hardware or GPU is needed.
+
+**Software interfaces.** PostgreSQL 16 through an asynchronous object-relational mapper; PyMuPDF, EasyOCR, ReportLab and pypdf for documents; optionally the Groq inference API for extraction and drafting, the Hugging Face Hub for IndicSBERT weights, and the Gmail API for account e-mail.
+
+**Communication interfaces.** REST with JSON over HTTP under `/api/v1/<module>/`; Server-Sent Events for processing progress; a session in an httpOnly, SameSite=Strict cookie on the web and a bearer token on mobile.
+
+## 3.5 System Features
+
+!table System features and functional requirements | 8,62,30
+| ID | Feature and requirement | Realised by |
+| F1 | Register, sign in, sign out, change or reset password, delete account | Accounts (ADR-026, ADR-029) |
+| F2 | Create a case with an explicit cross-module consent choice; only its owner can open it | Case routes |
+| F3 | Accept PDF, image or text, process in memory and stream progress | Upload, document jobs, SSE |
+| F4 | Extract hospital, diagnoses, procedures, medicines, amounts and bill lines | Kadi extraction |
+| F5 | Resolve mentions, asking the person when identity is uncertain | Kadi resolution |
+| F6 | Audit each bill line against dated CGHS rates with billing units | BillNyay |
+| F7 | Draft a dispute or appeal letter and compile a verifiable PDF | BillNyay agents |
+| F8 | Report pre-authorisation readiness and generate a request package | DaaviSetu |
+| F9 | Check a denial, report one of three outcomes, draft escalations and dates | BimaNyay |
+| F10 | Report PM-JAY and MJPJAY eligibility with a cited trace | SchemeSetu |
+| F11 | Compare a medicine price per unit with its ceiling, or refuse | DawaCheck |
+| F12 | Explain every finding; record the person's actions and outcomes | Explanation trail; action records |
+| F13 | Delegated clinical review, transcription and governed safety rules | Review layer (ADR-011) |
+| F14 | Download all outputs; delete a case with everything derived from it | Claim Pack; purge |
+
+## 3.6 Other Non-Functional Requirements
+
+**Performance requirements.** The reference path (offline extraction of a one-page text document) should complete within 10 s; progress must be visible while processing. The API runs as one process (ADR-019), so it is not designed for high load.
+
+**Safety requirements.** The system must not give medical or legal advice, must not imply a clinician's opinion, must not show a probability of success without a cited dataset, and must show "not benchmarked", "cannot compare" or "needs more information" instead of guessing.
+
+**Security requirements.** Deny-by-default sign-in on every route except an explicit public list; passwords hashed with scrypt; session tokens stored only as hashes; stricter rate limits on authentication routes; no internal error text returned to clients; screening of document text for prompt-injection markers.
+
+**Software quality attributes.**
+
+!table Quality attributes and their verification | 18,52,30
+| Attribute | Requirement | Verification |
+| Privacy | No uploaded file written to disk or database; identifiers redacted from stored excerpts | CI guardrail; redaction and purge tests |
+| Correctness | No verdict without an established basis | Price-basis and outcome tests |
+| Transparency | Each finding names its rule, reference row and inputs | Explanation tests |
+| Reliability | Interrupted jobs are detected and the person told to upload again | Document-job tests |
+| Usability | Mobile-first layout, large touch targets, WCAG 2.1 AA contrast aims [42] | Contrast check; browser checks |
+| Maintainability | Domain packages independent of the web framework; schema changes by migration | Import contracts; migration test |
+| Portability | Containers with CPU-only ML dependencies | Docker builds; guardrails |

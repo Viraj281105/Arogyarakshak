@@ -1,0 +1,95 @@
+@chapter 4 | Design Details: Analysis and System Design
+
+!phase Phase II: Paradigm
+
+## 4.1 Development Paradigm
+
+The project follows an **iterative and incremental** paradigm driven by an issue tracker. It is justified by Phase I: requirements changed as feasibility became known (retrieval was replaced by rules, a transliteration library could not be installed, and sign-in became mandatory), which a single-pass waterfall model could not absorb.
+
+!figure fig_method.png | Iterative, issue-driven development cycle | 6.0
+
+Each increment passes through six stages: **plan** (a labelled issue and phase milestone), **build** (the smallest change in the owning package), **test** (backend, client and contract tests), **verify** (a running stack and a browser), **audit** (an adversarial review for false claims, misleading labels and security gaps) and **record** (decision record, project log and changelog). Audits after Phase 1, after the clinical-review layer and before the release candidate produced many of the design rules in Chapter 5. AI coding assistants worked under the same rules, written in the repository's agent manual: fixed naming, no deprecated model names, verification before completion, and the code as the source of truth.
+
+!phase Phase III: Design
+
+The core of the system is a flow of data from a document to a finding, so a **structured, data-flow** design is used, with data flow diagrams at levels 0 to 2 and an entity relationship diagram, supplemented by use-case, sequence and deployment views in UML notation.
+
+## 4.2 Data Flow Diagrams
+
+Figure 4.2 shows the system as one process with its external entities, Figure 4.3 expands it into five processes and the data stores, and Figure 4.4 expands process 2.
+
+!figure fig_dfd0.png | DFD level 0: context diagram | 5.8
+
+!figure fig_dfd1.png | DFD level 1: main processes and data stores | 6.0
+
+!figure fig_dfd2.png | DFD level 2: expansion of process 2, ingest and resolve a document | 6.0
+
+## 4.3 Use-Case View
+
+The patient or caregiver is the primary actor. A clinical reviewer, a pharmacist or medical transcriptionist, a safety-board member and, in demonstrations only, an operator take part where a human decision is required.
+
+!figure fig_usecase.png | Use-case diagram | 6.0
+
+## 4.4 System Architecture
+
+ArogyaRakshak is a **modular monolith**: one deployable API process with strict internal boundaries and no network hops between modules.
+
+!figure fig_arch.png | High-level architecture as implemented | 6.0
+
+Extraction of an OCR worker behind a queue was rejected (ADR-021) because it would place patient documents in durable storage. For the same reason the API runs as exactly one process and replica (ADR-019): job status and rate-limit counters live in memory. A queue design exists only on paper (ADR-025).
+
+## 4.5 Component Layers and Boundaries
+
+ADR-018 defines the layers and the allowed import direction. The `import-linter` tool checks six contracts: domain packages do not import the API or web framework; Kadi depends on no domain module; domain modules do not import each other; application code does not import route modules; route modules do not import each other; and Kadi's language-model and privacy sub-packages sit below its other modules. On 4 December 2026 it analysed 281 files and 1,388 dependencies and kept all six.
+
+!figure fig_layers.png | Layers and permitted import direction | 5.6
+
+## 4.6 Behaviour: Document Upload
+
+The upload route reads the file into memory, records a job, returns `202 Accepted` and processes the bytes in a background task. The file is never stored, so a job interrupted by a restart cannot resume; start-up marks it `interrupted` and the client is told to upload again.
+
+!figure fig_sequence.png | Sequence diagram of a document upload and a module call | 6.0
+
+## 4.7 Database Design and Entity Relationship Diagram
+
+PostgreSQL stores **33 tables**, each prefixed with its owning module: kadi (24), daavisetu (3), bimanyay (3), billnyay (1), schemesetu (1) and dawacheck (1). Figure 4.9 shows the core entities.
+
+!figure fig_erd.png | Entity relationship diagram of the core tables | 6.0
+
+**Normalisation.** The schema is in third normal form for its relational parts: every table has a single-column or composite primary key (1NF); non-key columns depend on the whole key, including the association table `kadi_case_entities` (2NF); and users, cases, entities, documents, decisions and actions are separate tables linked by foreign keys, so no non-key column depends on another non-key column (3NF). There are two deliberate exceptions. Semi-structured results (entity metadata, module insight results, form data and traces) are kept as JSON documents because their shape differs by module and they are read whole; and `case_id` is repeated on some child tables, for example review and transcription records, so that access checks and erasure need no multi-table join.
+
+Three further decisions matter. The only trace of an uploaded file is its SHA-256 digest, used to detect a repeat upload. Identical bill lines are never merged, because two identical charges may be evidence of double billing. Schema changes go only through five Alembic migrations (ADR-020), and a test compares the migrated schema with the models.
+
+## 4.8 API Design
+
+The committed OpenAPI description has 113 paths and 126 operations.
+
+!table API route groups | 18,15,67
+| Prefix | Operations | Responsibilities |
+| `/kadi` | 84 | Accounts and sessions, cases, upload, progress stream, timeline, resolution, actions, FHIR import, Claim Pack, review, safety, transcription |
+| `/daavisetu` | 16 | Readiness, institutions and playbooks, fact confirmation, claim files |
+| `/billnyay` | 9 | Case audit, plausibility, appeal, PDF compile and verify, outcome estimate |
+| `/schemesetu` | 8 | Eligibility, income profile, transition advice |
+| `/bimanyay` | 3 | Denial analysis, timeline, clinical statements |
+| `/dawacheck` | 3 | Manual and case price checks, shorthand |
+| `/health` | 3 | Health, liveness, readiness |
+
+## 4.9 Module Interaction
+
+Modules never call each other. They share the case context held by Kadi, and Kadi's declarative trigger rules report which read-only checks a case has enough context for. With consent, the bill audit, diagnosis and procedure check, medicine benchmark and eligibility check run automatically through the same service functions their routes use. Claim generation is never automatic.
+
+## 4.10 Security and Privacy Design
+
+Figure 4.10 shows the checks on a request. Sign-in is denied by default at the router: only an explicit public list and staff-credential routes pass without a live session (ADR-029). A case is open only to its owner. Older guest cases can only be claimed into an account with their original case token.
+
+!figure fig_security.png | Request-path checks and data-minimisation controls | 6.0
+
+Passwords are hashed with scrypt; sessions are random tokens stored only as hashes, with a seven-day cap and a two-hour idle timeout; authentication routes have a stricter rate limit and repeated failures are throttled. Account tables hold an e-mail address and no name, phone number or address. Optional account e-mail is sent through the Gmail API with no healthcare content; it is off by default and has not been run against Google.
+
+Uploaded bytes are read in memory, and a guardrail scans for code that would write them to disk. The excerpt kept for drafting is passed through direct-identifier removal; this is not anonymisation, since a diagnosis with a hospital name may still identify a person. Cross-module consent defaults to off and is re-read before any automatic check. A case can be deleted with everything derived from it and otherwise expires after 90 days. **One gap remains: when a Groq key is configured, up to 6,000 characters of document text are sent to the extraction model without identifier masking** (Section 8.2).
+
+## 4.11 Deployment View
+
+The supported deployment is a local demonstration with Docker Compose: non-root containers, one API worker and ports bound to the local machine. An optional override adds self-hosted Prometheus, Grafana, log and trace collection with no outbound export (ADR-023). A Kubernetes description is rendered and policy-tested in CI but has not been deployed.
+
+!figure fig_deploy.png | Supported local deployment and the validated, not deployed, Kubernetes path | 6.0
