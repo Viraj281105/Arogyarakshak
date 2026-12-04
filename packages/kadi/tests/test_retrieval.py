@@ -233,7 +233,9 @@ def test_adversarial_inputs_chunk_and_tokenize_in_linear_time(name):
     start = time.perf_counter()
     chunk_document(text, "d", 1)
     tokenize(text)
-    assert time.perf_counter() - start < 0.5, name
+    # Generous on purpose: CI runners with coverage tracing take over 0.5 s on linear code,
+    # while a quadratic scan of these ~100k-character inputs would take tens of seconds or more.
+    assert time.perf_counter() - start < 3.0, name
 
 
 # ---- BM25 --------------------------------------------------------------------
