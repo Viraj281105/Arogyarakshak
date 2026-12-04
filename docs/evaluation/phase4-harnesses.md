@@ -34,11 +34,25 @@ hand-computed expected values. Measured on 2026-10-19 on the `main` code at 16e2
 | **BMA** (bill line → CGHS rate key) | 78 lines | mapping accuracy | **0.705** (55/78); mapping P/R/F1 0.820 / 0.732 / 0.774 |
 | **PEA** (bill text → procedure lines) | 28 mock bills, 72 gold line items | procedure P/R/F1 | **0.950 / 0.934 / 0.942** (57 tp, 3 fp, 4 fn) |
 | **Billing anomaly** | 39 bills, 70 lines | line-level P/R/F1 | **0.895 / 0.739 / 0.810** (bill-level 0.875 / 0.700 / 0.778) |
-| **CRMA** (scenario → dispute outcome) | 25 scenarios | fully-correct share | **0.560** (14/25) |
+| **CRMA** (scenario → dispute outcome) | 25 scenarios | fully-correct share | **0.480** (12/25) since ADR-033, see section 4 |
 | **OCR WER/CER** | 15 reference/hypothesis pairs | corpus WER / CER | 0.381 / 0.089 — **utility check only, see below** |
 | **DawaCheck mapping** | 52 queries vs a 7-drug table | mapping accuracy | **0.865** (45/52); mapping P/R/F1 0.909 / 0.857 / 0.882 |
-| **Appeal completeness** (#107) | the 25 CRMA scenarios x en/hi/mr = 75 BimaNyay GRO letters | weighted checklist score | **0.888** mean (max reachable 0.900, see section 7); 0/75 fully complete |
-| **Letter grounding** (#115) | 18 labelled letters (detector) + 225 BimaNyay drafts | hallucination rate / grounding score | drafts **0 / 1,484 claims ungrounded** (template check, see section 8); detector P/R 1.000 / 0.882 |
+| **Appeal completeness** (#107) | the 25 CRMA scenarios x en/hi/mr = 75 BimaNyay GRO letters | weighted checklist score | **0.551** mean since ADR-033, see section 7; 0/75 fully complete |
+| **Letter grounding** (#115) | 18 labelled letters (detector) + 225 BimaNyay drafts | hallucination rate / grounding score | drafts **0 / 891 claims ungrounded** (template check, see section 8); detector P/R 1.000 / 0.882 |
+
+## 0. Update 2026-11-25: new reference tables and relabelled sets (ADR-032)
+
+The CGHS and NPPA tables were replaced, so the three table-dependent sets were relabelled (mapping lines kept;
+36 anomaly bills partly rewritten) by the AI assistant maintaining the code, before the matchers were run on the
+new tables, and with no independent review. Figures below this section describe the old tables and are not
+comparable.
+
+| Harness | Result | Note |
+|---|---|---|
+| BMA accuracy (78) | 0.923 (72/78) | no wrong or false match; 6 wording variants missed |
+| BMA mapping F1 | 0.889 | fewer lines have a counterpart, so each miss weighs more |
+| Anomaly line / bill F1 (70 lines, 39 bills) | 0.952 / 0.947 | the 2 misses state no count |
+| DawaCheck mapping (52) | 0.942, ceiling selection 1.000 | 3 unlisted brand names missed |
 
 ## 1. BMA — Benchmark Mapping Accuracy
 Scored on the production matcher (`_match_cghs_key` in the BillNyay endpoint — the same
@@ -126,36 +140,47 @@ means this harness cannot measure how many real overcharges fall outside the tab
 
 ## 4. CRMA — Claim-Rejection Mapping Accuracy
 BimaNyay's `audit_claim_denial` + `assess_clinical_review_need` on 25 invented repudiation
-scenarios. A scenario is correct only if (a) `is_wrongful` matches, (b) where the gold names
-one, a returned violation cites the expected clause, and (c) the clinical-review flag
-matches. **Labels are the team's reading of the IRDAI 29-May-2024 Master Circular, not legal
-advice and not lawyer-verified.**
+scenarios. A scenario is correct only if (a) "grounds found" matches the gold `expected_is_wrongful`,
+(b) where the gold names one, a returned provision contains the expected text, and (c) the
+clinical-review flag matches. **Labels are the team's reading of the rules, not legal advice and not
+lawyer-verified.**
 
-**CRMA = 0.560 (14/25).** Wrongful-denial P/R/F1 = 0.667 / 0.706 / 0.686 (tp 12, fp 6, fn 5, tn 2);
-clause-citation accuracy 0.833 (10/12 checks); clinical-review flag accuracy 1.000 (25/25).
+On 2026-11-25 the engine changed to three outcomes (ADR-033). The gold labels were **not** edited, so
+they now measure the distance between the new rules and the team's earlier reading. Each input gained
+`fraud_alleged` (true only for the one scenario whose reason text alleges fraud).
+
+| Measure | Before ADR-033 | After |
+|---|---|---|
+| CRMA (fully correct) | 0.560 (14/25) | **0.480** (12/25) |
+| "Wrongful" precision / recall / F1 | 0.667 / 0.706 / 0.686 (tp 12, fp 6, fn 5, tn 2) | **1.000 / 0.235 / 0.381** (tp 4, fp 0, fn 13, tn 8) |
+| Clause-citation accuracy | 0.833 (10/12) | **0.333** (4/12) |
+| Clinical-review flag | 1.000 | 1.000 |
 
 | Group | Scenarios | Correct |
 |---|---|---|
 | moratorium (PED, policy ≥ 5 y) | 4 | 4 |
-| PED under 5 y | 3 | 1 |
-| proven fraud | 1 | 0 |
-| investigation-only | 4 | 3 |
+| PED under 5 y | 3 | 2 |
+| fraud alleged | 1 | 1 |
+| investigation-only | 4 | 1 |
 | room-rent | 2 | 1 |
-| delayed intimation | 4 | 3 |
+| delayed intimation | 4 | 1 |
 | general exclusion | 4 | 2 |
 | category mis-filed (PED reason under `EXCLUSION_CLAUSE`) | 1 | 0 |
 | out-of-contract category strings (`PRE-EXISTING`, `ROOM RENT CAPPING`) | 2 | 0 |
 
-**Findings.** The engine decides **only from the category string and policy age; it never reads
-the insurer's reason text.** Consequences, each visible in the failures:
-1. Every denial in a rule-covered category is called wrongful, even when the stated reason
-   is documented and valid (a pre-policy prescription, a genuine investigation-only stay, a
-   room-only deduction the policy allows, a forged proposal). 6 false positives.
-2. A wrongful denial filed under `EXCLUSION_CLAUSE` or under a category spelling outside the
-   five documented ones is never flagged (5 false negatives) — including a PED denial in
-   year 7 filed as a general exclusion.
-3. The clinical-review flag (regex over the reason + category) matched all 25 labels, but the
-   labels for it were also mine and the patterns are simple.
+**Findings.**
+1. No scenario is now reported as having a ground when the gold says it has none (6 false positives
+   before, 0 now).
+2. Most gold positives are now answered "needs more information": the engine states a ground only for
+   the moratorium (60 months, no fraud alleged) and for a letter that names no policy term. The second
+   is never exercised here, because no scenario states whether the letter names one.
+3. The clause checks that fail expect provisions that are no longer cited because their text was not
+   verified (standard health definitions) or is cited only as a question to the insurer (the
+   delayed-intimation circular).
+4. The engine still decides from the category string, policy age and the two yes/no facts. It does not
+   read the insurer's reason text, and an unrecognised category spelling falls through to a question
+   about policy wording.
+5. These scenarios cannot show whether the new rules are legally right. That needs a practitioner.
 
 ## 5. OCR WER / CER — utility only
 `evaluate_ocr` computes corpus WER/CER (total edits ÷ total reference length). **The 15
@@ -227,22 +252,20 @@ the remaining weights renormalised, so a letter is not penalised for a citation 
 | patient (15 %) | diagnosis stated, both amounts stated, policyholder name filled | 0.667 |
 | policy (20 %) | policy number, insurer named, claim reference filled, insurer's reason quoted | 0.750 |
 | clauses (30 %) | each audit violation's clause **and** statute appear in the letter | 1.000 |
-| justification (25 %) | grounds stated, relief amount restated, 15-day window demanded | 1.000 |
+| justification (25 %) | grounds stated and relief amount restated (only when a ground was found), 15-day window demanded | 0.107 |
 | references (10 %) | Master Circular cited, its date cited, Bima Bharosa **and** Ombudsman named | 1.000 |
 
-**Mean score 0.888; the score is identical across the three languages.**
+**Mean score 0.551 (0.888 before ADR-033); identical across the three languages.**
 
 **Findings.**
 1. **Two checks fail on all 75 letters, by design:** the templates leave `[POLICYHOLDER NAME]`
-   (and its Hindi/Marathi equivalents) unfilled — the app is bring-your-own-document and does
-   not collect the name — and carry no claim number (`Claim No. [CLAIM_NO]` in English; no claim
-   number field at all in Hindi/Marathi, because `ClaimDenialInput` has no such field). The best
-   score a letter can reach today is therefore **0.900**, and `fully_complete_share` is 0.0. This is
-   a disclosed gap (the patient must fill these before sending), not a template bug.
-2. **6 letters cite an `UNVERIFIED` clause** (the two room-rent scenarios x 3 languages). They
-   score full marks on `clauses` because the auditor *does* put its citation in the letter, but
-   the citation says "UNVERIFIED — no primary-source citation". Completeness is not correctness;
-   the harness reports the count (`unverified_clause_citations`) rather than hiding it.
+   (and its Hindi/Marathi equivalents) unfilled and carry no claim number. `fully_complete_share` is 0.0.
+2. **The 15-day window check now fails on all 75 letters.** The drafts no longer demand a 15-day
+   resolution window because that timeline has not been verified against a primary source. For a letter
+   with no ground it is the only applicable justification check, so that category scores 0 for it. This
+   accounts for most of the drop. Verifying the Policyholders' Interests Master Circular would settle
+   whether the demand can return.
+3. `clauses` applies only to letters with a ground; no letter cites an unverified provision.
 
 **What this does not measure:** legal correctness, tone, whether a cited provision supports the
 ground, Hindi/Marathi language quality, the Ombudsman and Bima Bharosa drafts (only the GRO
@@ -253,8 +276,9 @@ letter is scored), or the BillNyay (Groq) appeal letter.
 clause/section/rule references, percentages, day counts, dates (English, Hindi and Marathi
 months; Devanagari digits), and clinician assertions ("Dr. X", "the treating physician certified")
 — and checks each against an allowed set built from the facts of the letter's own case (denial
-input and audit result) plus a small static reference (`STATIC_REFERENCE`: the Master Circular date,
-Bank Rate + 2 %, the 15-day window, Rule 14(1)(b)). A clinician claim can never be grounded
+input and audit result) plus a small static reference (`STATIC_REFERENCE`: the Master Circular and its
+date, the 2011 guidance date named by circular 149/06/2017, Rule 14(1)(b), and two statements the older
+templates made, Bank Rate + 2 % and the 15-day window, kept because the labelled detector letters use them). A clinician claim can never be grounded
 (ADR-011: the system never supplies a named clinician's opinion).
 
     grounding score    = grounded claims / extracted claims
@@ -302,8 +326,8 @@ of fact); legal correctness. To score an LLM letter, call `ground_letter(text, f
    small synonym table (USG/sonography, Xray, PTCA, haemodialysis...).
 2. Kadi line-item parser: tolerate a hyphen separator and trailing text after the amount; make
    `Total - N` a summary line.
-3. BimaNyay: use the denial reason text (e.g. documented evidence, proven fraud), don't treat
-   all rule-covered categories as wrongful, and normalise category spellings.
+3. BimaNyay: read the denial reason text and normalise category spellings (issue 185 / ADR-033 covers
+   the over-claiming only).
 4. DawaCheck: match a combination product to a combination entry or refuse; avoid phonetic
    matches that skip the dosage rule. (Touches `reference_data.py` / `checker.py`, which open
    PRs #145/#150 also modify.)

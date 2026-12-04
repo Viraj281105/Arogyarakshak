@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "baseline": null,
+  "comparison": null,
+  "findings": {
+    "COMP-d292ca1dd569": {
+      "status": "open"
+    },
+    "COMP-eb99877107df": {
+      "status": "open"
+    },
+    "COMP-4ae433d6f074": {
+      "status": "open"
+    },
+    "COMP-7afcfc665082": {
+      "status": "open"
+    },
+    "COMP-78b0dc1fa966": {
+      "status": "open"
+    },
+    "COMP-896f3c7125b5": {
+      "status": "open"
+    },
+    "COMP-222350544139": {
+      "status": "open"
+    },
+    "COMP-242514446a9e": {
+      "status": "open"
+    },
+    "COMP-9007e27d49ad": {
+      "status": "open"
+    },
+    "COMP-63f3cc30ed66": {
+      "status": "open"
+    },
+    "COMP-9ae19258c59c": {
+      "status": "open"
+    },
+    "COMP-ed63752fddb1": {
+      "status": "open"
+    },
+    "COMP-d9691c98ed08": {
+      "status": "open"
+    },
+    "COMP-c31f4a4f49db": {
+      "status": "open"
+    },
+    "COMP-457a7a0f40e8": {
+      "status": "open"
+    },
+    "COMP-bcb32fe41bcf": {
+      "status": "open"
+    },
+    "COMP-9ec49dc7c475": {
+      "status": "open"
+    },
+    "COMP-232511b3b268": {
+      "status": "open"
+    },
+    "COMP-3ee2ea7aed9c": {
+      "status": "open"
+    },
+    "COMP-57bd08e56dd9": {
+      "status": "open"
+    },
+    "COMP-2c0403b1fdd2": {
+      "status": "open"
+    },
+    "COMP-11055f167d11": {
+      "status": "open"
+    },
+    "COMP-078461e7a923": {
+      "status": "open"
+    },
+    "COUP-b062224dbc3a": {
+      "status": "open"
+    },
+    "COUP-2b971a639d90": {
+      "status": "open"
+    },
+    "COUP-bdf1ec6dd471": {
+      "status": "open"
+    },
+    "COUP-010095ea6236": {
+      "status": "open"
+    },
+    "COUP-dce307e7c336": {
+      "status": "open"
+    },
+    "COUP-d6deb4af3ce5": {
+      "status": "open"
+    },
+    "COUP-124374328f34": {
+      "status": "open"
+    },
+    "COUP-a4b3d1d87d1e": {
+      "status": "open"
+    },
+    "COUP-ccc624797468": {
+      "status": "open"
+    }
+  }
+}

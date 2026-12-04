@@ -29,7 +29,7 @@ Every contributor must adhere strictly to the project's foundational constraints
   - Python packages are strictly lowercase: `kadi`, `billnyay`, `daavisetu`, `bimanyay`, `schemesetu`, `dawacheck`.
   - Database tables use module prefixes: `kadi_*`, `billnyay_*`, `daavisetu_*`, `bimanyay_*`, `schemesetu_*`, `dawacheck_*`.
   - API endpoints follow versioned routing: `/api/v1/<module>/...`.
-- **Kadi Layer Exclusivity**: Cross-module entity extraction, phonetic transliteration (IndicXlit), and semantic cross-lingual matching (IndicSBERT) belong **exclusively in `packages/kadi`**. Do not duplicate extraction pipelines inside individual module packages.
+- **Kadi Layer Exclusivity**: Cross-module entity extraction, transliteration and cross-lingual matching belong **exclusively in `packages/kadi`** (rule-based matching today; IndicSBERT is optional and off by default; IndicXlit is not used). Do not duplicate extraction pipelines inside individual module packages.
 
 ---
 
@@ -42,9 +42,9 @@ arogyarakshak/
 ├── apps/
 │   ├── api/             # FastAPI asynchronous backend application
 │   ├── web/             # Next.js 16 App Router web client
-│   └── mobile/          # React Native / Expo mobile application (planned)
+│   └── mobile/          # React Native / Expo mobile client (SDK 52; not store-published)
 ├── packages/            # Domain logic libraries (editable python packages)
-│   ├── kadi/            # Shared context, entity resolution, vector stores
+│   ├── kadi/            # Shared context, entity resolution, redaction
 │   ├── billnyay/        # Hospital bill audit vs CGHS rates
 │   ├── daavisetu/       # Pre-authorization & claim form filling
 │   ├── bimanyay/        # Insurance claim denial audit, IRDAI appeals & SLA tracking

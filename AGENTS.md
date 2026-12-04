@@ -84,7 +84,7 @@ arogyarakshak/
 │   │   ├── app/                 # Next.js pages, layouts, globals.css
 │   │   ├── package.json         # React 19, Next.js dependencies
 │   │   └── tsconfig.json        # TypeScript configuration
-│   └── mobile/                  # React Native / Expo cross-platform mobile client (planned)
+│   └── mobile/                  # React Native / Expo mobile client (SDK 52; not published to any store)
 ├── packages/                    # Independent domain logic libraries (installed via pip -e)
 │   ├── kadi/                    # Shared context: OCR, extraction, redaction, line-item parsing
 │   ├── billnyay/                # Hospital bill line-item audit vs CGHS benchmarks (5-agent chain)

@@ -25,7 +25,7 @@ arogyarakshak/
 │   │   │   ├── config.py        # Pydantic Settings (GROQ_MODEL, DATABASE_URL)
 │   │   │   ├── database.py      # Async SQLAlchemy engine & session factory
 │   │   │   ├── main.py          # FastAPI application entrypoint & middleware
-│   │   │   └── models.py        # SQLAlchemy ORM models (kadi_*, bimanyay_*, etc.)
+│   │   │   └── models/          # SQLAlchemy ORM models, one module per owning domain
 │   │   ├── Dockerfile           # Backend production container definition
 │   │   ├── requirements.txt     # Runtime dependencies
 │   │   └── tests/               # Backend integration and endpoint tests
@@ -33,17 +33,19 @@ arogyarakshak/
 │   │   ├── app/                 # App Router pages and layout
 │   │   │   ├── components/      # UI components and module views
 │   │   │   │   ├── modules/     # Feature-specific views (BillNyay, BimaNyay, etc.)
-│   │   │   │   ├── Header.tsx   # Trilingual navigation & BYOD privacy badge
-│   │   │   │   ├── Footer.tsx   # Statutory citations & DPDP compliance note
+│   │   │   │   ├── workspace/   # Signed-in case workspace
+│   │   │   │   ├── public/      # Public pages
 │   │   │   │   ├── DocumentUploader.tsx # BYOD drag/drop & camera input
 │   │   │   │   └── AgentStreamVisualizer.tsx # SSE live pipeline streamer
 │   │   │   ├── globals.css      # Mobile-first design tokens, fluid typography
-│   │   │   ├── layout.tsx       # Viewport & semantic metadata
-│   │   │   ├── page.tsx         # Central multi-agent dashboard
-│   │   │   └── translations.ts  # Trilingual dictionary (EN, HI, MR)
+│   │   │   ├── shell/           # Header, footer and navigation
+│   │   │   ├── i18n/            # Hindi and Marathi catalogs (machine translated, unreviewed)
+│   │   │   ├── layout.tsx       # Root layout
+│   │   │   ├── page.tsx         # Landing page
+│   │   │   └── translations.ts  # Older keyed dictionary (EN, HI, MR)
 │   │   ├── Dockerfile           # Frontend container definition
 │   │   └── package.json         # React 19 / Next.js scripts
-│   └── mobile/                  # React Native / Expo client (planned)
+│   └── mobile/                  # React Native / Expo client (SDK 52)
 ├── packages/                    # Independent domain logic libraries (pip -e)
 │   ├── kadi/                    # Shared context: OCR, entity resolution (rule-based cross-script, optional IndicSBERT; IndicXlit/FAISS not used)
 │   ├── billnyay/                # Hospital bill line-item audit vs CGHS tariffs (5 agents)

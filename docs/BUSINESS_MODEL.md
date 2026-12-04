@@ -1,8 +1,10 @@
 # Business model (proposal)
 
 **Status, 2026-11-25:** a planning note. Nothing here is implemented: the product has no payments,
-paywall, plans or billing. **No market research, user interview, pricing test or legal opinion has
-been done.** Everything below is an assumption to test, and contains no revenue or market figures.
+paywall, plans or billing. Desk research on demand, alternatives and positioning is in
+[the business strategy](business/BUSINESS_STRATEGY_2026-11-25.md), which takes precedence where they
+differ. **No user interview, pricing test or legal opinion has been done.** Everything below is an
+assumption to test, and contains no revenue or market figures.
 
 ## 1. Problem and value
 

@@ -1,0 +1,2243 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "2c14fe9662f4fcfdb54b6d5e4642d783429cc895",
+    "sourceKind": "working-tree",
+    "root": "packages",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "9321f81d5e003ef77e17649b1f9e56f30d7d99acfbf4e75e8714785fc339329b"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 13,
+    "info": 30,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "configDigest": "6352ac7c60ad60d648d6bc7c05bf1960a6db7ad20370d972b422f9e8c9d446a2",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "coverage": {
+      "files": 105,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-aca53f4001ea",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "extract_first_json in billnyay/billnyay/agents/auditor.py has nesting depth 5 (24 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/agents/auditor.py",
+        "function": "extract_first_json",
+        "line": 65,
+        "endLine": 88
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 9,
+        "nesting": 5,
+        "deepestLine": 84,
+        "length": 24
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/agents/auditor.py"
+        ],
+        "lines": [
+          65,
+          88
+        ],
+        "sha256": "017610276a1a7e6008e5ca13e9399aa9ff4ee35745a0e72890358fe28d49774e"
+      }
+    },
+    {
+      "id": "COMP-190f88872d44",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_extract_first_json in billnyay/billnyay/agents/clinician.py has nesting depth 5 (27 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/agents/clinician.py",
+        "function": "_extract_first_json",
+        "line": 45,
+        "endLine": 71
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 11,
+        "nesting": 5,
+        "deepestLine": 67,
+        "length": 27
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/agents/clinician.py"
+        ],
+        "lines": [
+          45,
+          71
+        ],
+        "sha256": "ca6f37c612e2138bd08b4554b3dc0afd05591260ec876af725935d5282cad384"
+      }
+    },
+    {
+      "id": "COMP-b83e10564015",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "run_clinician_agent in billnyay/billnyay/agents/clinician.py has nesting depth 5 (77 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/agents/clinician.py",
+        "function": "run_clinician_agent",
+        "line": 74,
+        "endLine": 150
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 9,
+        "nesting": 5,
+        "deepestLine": 134,
+        "length": 77
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/agents/clinician.py"
+        ],
+        "lines": [
+          74,
+          150
+        ],
+        "sha256": "0c358fe362bd490f24d1e6ace155862658d374ea1ba29447945529567ef0b2b9"
+      }
+    },
+    {
+      "id": "COMP-1c2ba2c36bf1",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explain_audit_line in billnyay/billnyay/explain.py has cyclomatic complexity 21 (138 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/explain.py",
+        "function": "explain_audit_line",
+        "line": 29,
+        "endLine": 166
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 2,
+        "deepestLine": 91,
+        "length": 138
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/explain.py"
+        ],
+        "lines": [
+          29,
+          166
+        ],
+        "sha256": "7a8f7b19554379e681d540b1ef2cf53c251ee5bf6b063b8d3e60c67133f7be6b"
+      }
+    },
+    {
+      "id": "COMP-4c8b66b9dfb3",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "match_key in billnyay/billnyay/matching.py has cyclomatic complexity 21 (34 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/matching.py",
+        "function": "match_key",
+        "line": 100,
+        "endLine": 133
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 1,
+        "deepestLine": 105,
+        "length": 34
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/matching.py"
+        ],
+        "lines": [
+          100,
+          133
+        ],
+        "sha256": "c81fbc069a644c4995c117df89e0190c647af4bff11557a8ff849825a08bc54b"
+      }
+    },
+    {
+      "id": "COMP-27a37f1d4f82",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "temporal_holdout_evaluation in billnyay/billnyay/outcome/evaluation.py has cyclomatic complexity 26 (57 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/outcome/evaluation.py",
+        "function": "temporal_holdout_evaluation",
+        "line": 80,
+        "endLine": 136
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 26,
+        "nesting": 2,
+        "deepestLine": 100,
+        "length": 57
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/outcome/evaluation.py"
+        ],
+        "lines": [
+          80,
+          136
+        ],
+        "sha256": "962f3ed51a0288680e348fbe90d8d5f6089d92918da86d171d51efaf99d66e98"
+      }
+    },
+    {
+      "id": "COMP-3edf980babcf",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "assess_clinical_plausibility in billnyay/billnyay/plausibility.py has cyclomatic complexity 73 (172 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/billnyay/plausibility.py",
+        "function": "assess_clinical_plausibility",
+        "line": 153,
+        "endLine": 324
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 73,
+        "nesting": 3,
+        "deepestLine": 200,
+        "length": 172
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/billnyay/plausibility.py"
+        ],
+        "lines": [
+          153,
+          324
+        ],
+        "sha256": "4185a3f6a9e740f10db0070eaee63f22bf2d13f051ffe16998b8314faac59f90"
+      }
+    },
+    {
+      "id": "COMP-0a054fda4741",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "audit_claim_denial in bimanyay/bimanyay/clause_auditor.py has cyclomatic complexity 19 (61 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "bimanyay/bimanyay/clause_auditor.py",
+        "function": "audit_claim_denial",
+        "line": 29,
+        "endLine": 89
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 2,
+        "deepestLine": 44,
+        "length": 61
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "bimanyay/bimanyay/clause_auditor.py"
+        ],
+        "lines": [
+          29,
+          89
+        ],
+        "sha256": "84829a3e8bfb5a69488dae266cdfa3513e6ead8191b270d420ab2302f9866ddb"
+      }
+    },
+    {
+      "id": "COMP-69b63108448c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "evaluate_readiness in daavisetu/daavisetu/readiness.py has cyclomatic complexity 34 (87 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "daavisetu/daavisetu/readiness.py",
+        "function": "evaluate_readiness",
+        "line": 391,
+        "endLine": 477
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 34,
+        "nesting": 2,
+        "deepestLine": 411,
+        "length": 87
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "daavisetu/daavisetu/readiness.py"
+        ],
+        "lines": [
+          391,
+          477
+        ],
+        "sha256": "7bb0f363c2af4e46e9a4ea6faa45d307965aa4d39f61b12af08d6448ff4ce171"
+      }
+    },
+    {
+      "id": "COMP-6cc076199d0c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explain_item in daavisetu/daavisetu/readiness.py has cyclomatic complexity 15 (98 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "daavisetu/daavisetu/readiness.py",
+        "function": "explain_item",
+        "line": 291,
+        "endLine": 388
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 2,
+        "deepestLine": 351,
+        "length": 98
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "daavisetu/daavisetu/readiness.py"
+        ],
+        "lines": [
+          291,
+          388
+        ],
+        "sha256": "e40d4b054ee6fb3f403c2e44c84f104d07a7ff274cf6b087886daaaf5bf86f6b"
+      }
+    },
+    {
+      "id": "COMP-dd399c236b71",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "benchmark_medicine in dawacheck/dawacheck/checker.py has cyclomatic complexity 23 (150 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/checker.py",
+        "function": "benchmark_medicine",
+        "line": 170,
+        "endLine": 319
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 4,
+        "deepestLine": 227,
+        "length": 150
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/checker.py"
+        ],
+        "lines": [
+          170,
+          319
+        ],
+        "sha256": "b20ab9b3cb357632bec2fc27d4bb1725ab2c287283d069b47c278d3ea3e5eb3a"
+      }
+    },
+    {
+      "id": "COMP-d2b79c53551d",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explain_medicine in dawacheck/dawacheck/explain.py has cyclomatic complexity 22 (149 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/explain.py",
+        "function": "explain_medicine",
+        "line": 60,
+        "endLine": 208
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 2,
+        "deepestLine": 106,
+        "length": 149
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/explain.py"
+        ],
+        "lines": [
+          60,
+          208
+        ],
+        "sha256": "4c5acae81921f71350cacf5c9bf40cef6d3adfd0cc6e4f0713b4bfd1cc5227fd"
+      }
+    },
+    {
+      "id": "COMP-4ce69481a204",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "double_metaphone in dawacheck/dawacheck/metaphone.py has cyclomatic complexity 74 (194 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/metaphone.py",
+        "function": "double_metaphone",
+        "line": 29,
+        "endLine": 222
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 74,
+        "nesting": 5,
+        "deepestLine": 108,
+        "length": 194
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/metaphone.py"
+        ],
+        "lines": [
+          29,
+          222
+        ],
+        "sha256": "21c91f83f4219ab3fd6c78c5ad679384888eb3f877dd9d8820ea87c9db41948d"
+      }
+    },
+    {
+      "id": "COMP-2f2f1fc59078",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "compare_with_ceiling in dawacheck/dawacheck/price_basis.py has cyclomatic complexity 15 (60 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/price_basis.py",
+        "function": "compare_with_ceiling",
+        "line": 423,
+        "endLine": 482
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 439,
+        "length": 60
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/price_basis.py"
+        ],
+        "lines": [
+          423,
+          482
+        ],
+        "sha256": "93f81b0d6d667587ae7d53c339de6ff4b179ef5f142ff7d5b9da63673e2250e0"
+      }
+    },
+    {
+      "id": "COMP-673c92c4e144",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parse_quantity_text in dawacheck/dawacheck/price_basis.py has cyclomatic complexity 34 (77 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/price_basis.py",
+        "function": "parse_quantity_text",
+        "line": 113,
+        "endLine": 189
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 34,
+        "nesting": 4,
+        "deepestLine": 125,
+        "length": 77
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/price_basis.py"
+        ],
+        "lines": [
+          113,
+          189
+        ],
+        "sha256": "ee4b447d5444db395681b772e2c4d8c7bfb39c4f6903e46035d1e9752a89201c"
+      }
+    },
+    {
+      "id": "COMP-5ba98ccd100e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "resolve_billed_price in dawacheck/dawacheck/price_basis.py has cyclomatic complexity 42 (110 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/price_basis.py",
+        "function": "resolve_billed_price",
+        "line": 276,
+        "endLine": 385
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 42,
+        "nesting": 3,
+        "deepestLine": 336,
+        "length": 110
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/price_basis.py"
+        ],
+        "lines": [
+          276,
+          385
+        ],
+        "sha256": "4751f3bb03fc33effe90debe2b89c9bba192e78fda535951a532a55c915e575d"
+      }
+    },
+    {
+      "id": "COMP-323342ab086a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "find_phonetic_match in dawacheck/dawacheck/reference_data.py has cyclomatic complexity 21 (45 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/dawacheck/reference_data.py",
+        "function": "find_phonetic_match",
+        "line": 269,
+        "endLine": 313
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 3,
+        "deepestLine": 307,
+        "length": 45
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/dawacheck/reference_data.py"
+        ],
+        "lines": [
+          269,
+          313
+        ],
+        "sha256": "263aacdd9fee6365a4b9d14087b0044c512c90a940f3b6736726a9c8c2b78ad5"
+      }
+    },
+    {
+      "id": "COMP-618ffd673394",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_display_value in kadi/kadi/clinical_review/evidence.py has cyclomatic complexity 20 (24 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/clinical_review/evidence.py",
+        "function": "_display_value",
+        "line": 95,
+        "endLine": 118
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 2,
+        "deepestLine": 99,
+        "length": 24
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/clinical_review/evidence.py"
+        ],
+        "lines": [
+          95,
+          118
+        ],
+        "sha256": "62e860bee896cdfd0332db062f043807b736b81d41900aadbc43018669b5e59e"
+      }
+    },
+    {
+      "id": "COMP-bc00b3abffd1",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "decide_medicine_trust in kadi/kadi/clinical_review/medicine_trust.py has cyclomatic complexity 18 (81 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/clinical_review/medicine_trust.py",
+        "function": "decide_medicine_trust",
+        "line": 79,
+        "endLine": 159
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 2,
+        "deepestLine": 102,
+        "length": 81
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/clinical_review/medicine_trust.py"
+        ],
+        "lines": [
+          79,
+          159
+        ],
+        "sha256": "10b8b5da2d73707b629c599369f93a6669bc9a4168df00ebb343cf411f277c49"
+      }
+    },
+    {
+      "id": "COMP-b42662e58572",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "plan_ocr_uncertainty in kadi/kadi/clinical_review/transcription.py has cyclomatic complexity 22 (64 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/clinical_review/transcription.py",
+        "function": "plan_ocr_uncertainty",
+        "line": 423,
+        "endLine": 486
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 4,
+        "deepestLine": 484,
+        "length": 64
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/clinical_review/transcription.py"
+        ],
+        "lines": [
+          423,
+          486
+        ],
+        "sha256": "a7a461f2acafdd1aff8e7bf6c866d8a6e42f42ed812473edefb0762645a402cc"
+      }
+    },
+    {
+      "id": "COMP-ab10fc452b6f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "select_uncertain_segments in kadi/kadi/clinical_review/transcription.py has cyclomatic complexity 18 (58 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/clinical_review/transcription.py",
+        "function": "select_uncertain_segments",
+        "line": 173,
+        "endLine": 230
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 3,
+        "deepestLine": 212,
+        "length": 58
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/clinical_review/transcription.py"
+        ],
+        "lines": [
+          173,
+          230
+        ],
+        "sha256": "71da9b441880d0429c7cdbcc9a23168d2ddc596824690cb2199baab25b149451"
+      }
+    },
+    {
+      "id": "COMP-a7282799c610",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parse_fhir_bundle in kadi/kadi/fhir_import.py has cyclomatic complexity 51 (130 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/fhir_import.py",
+        "function": "parse_fhir_bundle",
+        "line": 119,
+        "endLine": 248
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 51,
+        "nesting": 4,
+        "deepestLine": 175,
+        "length": 130
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/fhir_import.py"
+        ],
+        "lines": [
+          119,
+          248
+        ],
+        "sha256": "783631d4de8a44494b51c3b9e969edd08f6e2a1c6089a6baa7e107cca7d5f534"
+      }
+    },
+    {
+      "id": "COMP-8edfccc095c7",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "build_case_graph in kadi/kadi/graph.py has cyclomatic complexity 20 (102 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/graph.py",
+        "function": "build_case_graph",
+        "line": 118,
+        "endLine": 219
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 3,
+        "deepestLine": 169,
+        "length": 102
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/graph.py"
+        ],
+        "lines": [
+          118,
+          219
+        ],
+        "sha256": "748bc1bb15bb59f95774fe95260a8d0fc1a99ac5a227f989b90839ad4c56ce56"
+      }
+    },
+    {
+      "id": "COMP-c7d699972504",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "ground_medicine_source_lines in kadi/kadi/line_items.py has cyclomatic complexity 15 (32 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/line_items.py",
+        "function": "ground_medicine_source_lines",
+        "line": 358,
+        "endLine": 389
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 2,
+        "deepestLine": 371,
+        "length": 32
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/line_items.py"
+        ],
+        "lines": [
+          358,
+          389
+        ],
+        "sha256": "9c5392cc7dd938775bee2c38bc0b8914a09f8ecc1fca0ac3e3b51d665ab8c110"
+      }
+    },
+    {
+      "id": "COMP-c5833c02a57d",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "ResilientLlmClient._complete in kadi/kadi/llm/client.py has cyclomatic complexity 20 (49 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/llm/client.py",
+        "function": "ResilientLlmClient._complete",
+        "line": 229,
+        "endLine": 277
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 3,
+        "deepestLine": 265,
+        "length": 49
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/llm/client.py"
+        ],
+        "lines": [
+          229,
+          277
+        ],
+        "sha256": "5b2a44e57f792c7613d0df0d18c9eb4904f64780ab85a5dfb06f8e5e072f2e52"
+      }
+    },
+    {
+      "id": "COMP-e7467ecb79bb",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "agreement in kadi/kadi/llm/shadow.py has cyclomatic complexity 15 (27 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/llm/shadow.py",
+        "function": "agreement",
+        "line": 33,
+        "endLine": 59
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 3,
+        "deepestLine": 51,
+        "length": 27
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/llm/shadow.py"
+        ],
+        "lines": [
+          33,
+          59
+        ],
+        "sha256": "0db95b6950b81e8718dba1476b583d248745d589fe41f4cf498cae5bffc27c4c"
+      }
+    },
+    {
+      "id": "COMP-141cf6b6036f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_parse_pdf in kadi/kadi/ocr/ocr_parser.py has cyclomatic complexity 16 (76 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/ocr/ocr_parser.py",
+        "function": "_parse_pdf",
+        "line": 447,
+        "endLine": 522
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 4,
+        "deepestLine": 469,
+        "length": 76
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/ocr/ocr_parser.py"
+        ],
+        "lines": [
+          447,
+          522
+        ],
+        "sha256": "32c95ce05a47f765a6dac6793113863e45b82f5b49b3779049e3cfcd1a645c6e"
+      }
+    },
+    {
+      "id": "COMP-5dbd58b482e2",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "assess_text_layer in kadi/kadi/pdf_text_quality.py has cyclomatic complexity 54 (89 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/pdf_text_quality.py",
+        "function": "assess_text_layer",
+        "line": 211,
+        "endLine": 299
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 54,
+        "nesting": 2,
+        "deepestLine": 220,
+        "length": 89
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/pdf_text_quality.py"
+        ],
+        "lines": [
+          211,
+          299
+        ],
+        "sha256": "74aebb05b6f59808a185bec99cc5c56dc98c57e3c2b6040998acc90631cd6d5b"
+      }
+    },
+    {
+      "id": "COMP-9fbd2f2e1f82",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "calibrate_thresholds in kadi/kadi/resolution/calibration.py has cyclomatic complexity 26 (88 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/calibration.py",
+        "function": "calibrate_thresholds",
+        "line": 167,
+        "endLine": 254
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 26,
+        "nesting": 2,
+        "deepestLine": 218,
+        "length": 88
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/calibration.py"
+        ],
+        "lines": [
+          167,
+          254
+        ],
+        "sha256": "e20b9f6ad21f839b5e48650572d9d4dbac4e8f289364542b4a05304d7c86a318"
+      }
+    },
+    {
+      "id": "COMP-907830dd1160",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "compute_metrics in kadi/kadi/resolution/calibration.py has cyclomatic complexity 16 (21 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/calibration.py",
+        "function": "compute_metrics",
+        "line": 107,
+        "endLine": 127
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 0,
+        "deepestLine": 107,
+        "length": 21
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/calibration.py"
+        ],
+        "lines": [
+          107,
+          127
+        ],
+        "sha256": "7db0f465b66a92c0c6588f5b169212794d35f031bbf65c6a08132a992673c6f0"
+      }
+    },
+    {
+      "id": "COMP-10825f15f806",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "evaluate_pairs in kadi/kadi/resolution/evaluation.py has cyclomatic complexity 21 (112 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/evaluation.py",
+        "function": "evaluate_pairs",
+        "line": 142,
+        "endLine": 253
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 3,
+        "deepestLine": 173,
+        "length": 112
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/evaluation.py"
+        ],
+        "lines": [
+          142,
+          253
+        ],
+        "sha256": "71a50c5d3e769f94a51b9b00a17ef01b1be5ffad998460f1ea2fa81769cb2950"
+      }
+    },
+    {
+      "id": "COMP-c4fb0e13401c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "resolve_mention in kadi/kadi/resolution/resolver.py has cyclomatic complexity 30 (100 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/resolver.py",
+        "function": "resolve_mention",
+        "line": 239,
+        "endLine": 338
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 30,
+        "nesting": 3,
+        "deepestLine": 268,
+        "length": 100
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/resolver.py"
+        ],
+        "lines": [
+          239,
+          338
+        ],
+        "sha256": "4bdad46613d4b8880526e7ef2ab4f5f55005fd9def8b595c7c41da70e47bf86d"
+      }
+    },
+    {
+      "id": "COMP-bafb1de0527f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "jaro_winkler in kadi/kadi/resolution/similarity.py has cyclomatic complexity 16 (28 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/similarity.py",
+        "function": "jaro_winkler",
+        "line": 146,
+        "endLine": 173
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 3,
+        "deepestLine": 158,
+        "length": 28
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/similarity.py"
+        ],
+        "lines": [
+          146,
+          173
+        ],
+        "sha256": "f052bb3b413a430e8f4ca78e0686498a3106896aeecdb1ea36bd142d802e9570"
+      }
+    },
+    {
+      "id": "COMP-bd04c95bcf3b",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "opposing_prefix_conflict in kadi/kadi/resolution/similarity.py has nesting depth 5 (16 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/similarity.py",
+        "function": "opposing_prefix_conflict",
+        "line": 238,
+        "endLine": 253
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 11,
+        "nesting": 5,
+        "deepestLine": 251,
+        "length": 16
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/similarity.py"
+        ],
+        "lines": [
+          238,
+          253
+        ],
+        "sha256": "4df69d08f6a493c19a2b5573c45e69114871bdbe0fb4c474488f21cdf61c1acc"
+      }
+    },
+    {
+      "id": "COMP-5286cdab50c5",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_delete_schwas in kadi/kadi/resolution/transliteration.py has cyclomatic complexity 17 (23 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/transliteration.py",
+        "function": "_delete_schwas",
+        "line": 102,
+        "endLine": 124
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 2,
+        "deepestLine": 117,
+        "length": 23
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/transliteration.py"
+        ],
+        "lines": [
+          102,
+          124
+        ],
+        "sha256": "7b41a87d3e5b1dda614e06966588edaed5533dee152b61930d4d0e03ae033c88"
+      }
+    },
+    {
+      "id": "COMP-de5e92ae0a13",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_romanize_run in kadi/kadi/resolution/transliteration.py has cyclomatic complexity 20 (63 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/resolution/transliteration.py",
+        "function": "_romanize_run",
+        "line": 140,
+        "endLine": 202
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 3,
+        "deepestLine": 167,
+        "length": 63
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/resolution/transliteration.py"
+        ],
+        "lines": [
+          140,
+          202
+        ],
+        "sha256": "1145ea9e27eb77c863a7bd58b1de0d295bd67ad10423d7767e94aec54ead3e70"
+      }
+    },
+    {
+      "id": "COMP-d1624942e59b",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_sentence_spans in kadi/kadi/retrieval/chunking.py has cyclomatic complexity 15 (22 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/retrieval/chunking.py",
+        "function": "_sentence_spans",
+        "line": 83,
+        "endLine": 104
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 3,
+        "deepestLine": 98,
+        "length": 22
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/retrieval/chunking.py"
+        ],
+        "lines": [
+          83,
+          104
+        ],
+        "sha256": "5663d21b955884d1eac69e645be533a84e150a66b964e9b8d25b98e2b9625ee9"
+      }
+    },
+    {
+      "id": "COMP-32e8a77152b5",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "chunk_document in kadi/kadi/retrieval/chunking.py has cyclomatic complexity 16 (40 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/retrieval/chunking.py",
+        "function": "chunk_document",
+        "line": 142,
+        "endLine": 181
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 4,
+        "deepestLine": 173,
+        "length": 40
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/retrieval/chunking.py"
+        ],
+        "lines": [
+          142,
+          181
+        ],
+        "sha256": "a54be2988362afec48a32294e81152e7dd890844ae0b830c4d5288d99f2aa034"
+      }
+    },
+    {
+      "id": "COMP-4e24f92ea303",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "tokenize in kadi/kadi/retrieval/tokens.py has cyclomatic complexity 15 (23 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/retrieval/tokens.py",
+        "function": "tokenize",
+        "line": 101,
+        "endLine": 123
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 2,
+        "deepestLine": 107,
+        "length": 23
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/retrieval/tokens.py"
+        ],
+        "lines": [
+          101,
+          123
+        ],
+        "sha256": "a392cd495d9d08e7acc84235c71fc61f41875de732eaa86f00d3e96b6371f351"
+      }
+    },
+    {
+      "id": "COMP-e75a99bc6c3f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "build_case_timeline in kadi/kadi/timeline.py has cyclomatic complexity 35 (99 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "kadi/kadi/timeline.py",
+        "function": "build_case_timeline",
+        "line": 127,
+        "endLine": 225
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 35,
+        "nesting": 3,
+        "deepestLine": 153,
+        "length": 99
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/timeline.py"
+        ],
+        "lines": [
+          127,
+          225
+        ],
+        "sha256": "9b3197bb2aa26d83900e7db6895ecba717102d16c561dd71c0e20bb6f3b030a7"
+      }
+    },
+    {
+      "id": "COMP-723a9ecb283c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "verify_citation in schemesetu/schemesetu/citations.py has cyclomatic complexity 29 (65 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "schemesetu/schemesetu/citations.py",
+        "function": "verify_citation",
+        "line": 211,
+        "endLine": 275
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 29,
+        "nesting": 3,
+        "deepestLine": 243,
+        "length": 65
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "schemesetu/schemesetu/citations.py"
+        ],
+        "lines": [
+          211,
+          275
+        ],
+        "sha256": "bd63fb350e6f5d1c0e488c27dfc750b952b58d7a7fafc1e5bcc9cb2152533006"
+      }
+    },
+    {
+      "id": "COMP-82a8eb4ae063",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explain_eligibility in schemesetu/schemesetu/explain_i18n.py has cyclomatic complexity 16 (38 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "schemesetu/schemesetu/explain_i18n.py",
+        "function": "explain_eligibility",
+        "line": 112,
+        "endLine": 149
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 3,
+        "deepestLine": 137,
+        "length": 38
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "schemesetu/schemesetu/explain_i18n.py"
+        ],
+        "lines": [
+          112,
+          149
+        ],
+        "sha256": "303a0a4e4a8148a463adc9c169f64d9d4abd8a03f01322b36478ad84ccf12651"
+      }
+    },
+    {
+      "id": "COUP-93ecd82371a2",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "kadi/kadi: it holds 52% of the analyzed source lines (8694 of 16819, in 51 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "kadi-kadi"
+      },
+      "evidence": {
+        "reasons": [
+          "size"
+        ],
+        "size": {
+          "loc": 8694,
+          "totalLoc": 16819,
+          "files": 51,
+          "share": 0.52
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "list the reasons this module changes; parts that change for different reasons are candidates to separate",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "kadi/kadi/__init__.py",
+          "kadi/kadi/clinical_review/__init__.py",
+          "kadi/kadi/clinical_review/annex.py",
+          "kadi/kadi/clinical_review/evidence.py",
+          "kadi/kadi/clinical_review/lifecycle.py",
+          "kadi/kadi/clinical_review/medicine_trust.py",
+          "kadi/kadi/clinical_review/safety.py",
+          "kadi/kadi/clinical_review/transcription.py",
+          "kadi/kadi/clinical_review/types.py",
+          "kadi/kadi/clinical_review/verification.py",
+          "kadi/kadi/explanation.py",
+          "kadi/kadi/extraction.py",
+          "kadi/kadi/fhir_import.py",
+          "kadi/kadi/graph.py",
+          "kadi/kadi/injection.py",
+          "kadi/kadi/line_items.py",
+          "kadi/kadi/llm/__init__.py",
+          "kadi/kadi/llm/breaker.py",
+          "kadi/kadi/llm/budget.py",
+          "kadi/kadi/llm/cache.py",
+          "kadi/kadi/llm/client.py",
+          "kadi/kadi/llm/config.py",
+          "kadi/kadi/llm/errors.py",
+          "kadi/kadi/llm/observer.py",
+          "kadi/kadi/llm/prompts.py",
+          "kadi/kadi/llm/retry.py",
+          "kadi/kadi/llm/shadow.py",
+          "kadi/kadi/llm/transport.py",
+          "kadi/kadi/ocr/__init__.py",
+          "kadi/kadi/ocr/ocr_parser.py",
+          "kadi/kadi/pdf_text_quality.py",
+          "kadi/kadi/privacy/__init__.py",
+          "kadi/kadi/privacy/redaction.py",
+          "kadi/kadi/redaction.py",
+          "kadi/kadi/resolution/__init__.py",
+          "kadi/kadi/resolution/calibration.py",
+          "kadi/kadi/resolution/evaluation.py",
+          "kadi/kadi/resolution/phonetic.py",
+          "kadi/kadi/resolution/resolver.py",
+          "kadi/kadi/resolution/semantic.py",
+          "kadi/kadi/resolution/similarity.py",
+          "kadi/kadi/resolution/transliteration.py",
+          "kadi/kadi/resolution/types.py",
+          "kadi/kadi/resolution_tracking.py",
+          "kadi/kadi/retrieval/__init__.py",
+          "kadi/kadi/retrieval/bm25.py",
+          "kadi/kadi/retrieval/case_index.py",
+          "kadi/kadi/retrieval/chunking.py",
+          "kadi/kadi/retrieval/tokens.py",
+          "kadi/kadi/timeline.py",
+          "kadi/kadi/triggers.py"
+        ],
+        "sha256": "1aef48ab6da82f89744c0aa388fd591984dac6affdaa768a4c4aa1f15ea31ee3"
+      }
+    }
+  ]
+}

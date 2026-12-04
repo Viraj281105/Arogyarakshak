@@ -20,7 +20,14 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-11-25, dependency triage — branch `security/dependency-triage`):** fixed the dependency findings that have compatible upgrades; `npm audit` shows root 0, web 0, mobile 17 (all build tooling, none in the shipped app, waiting on an Expo SDK upgrade). Do not merge Dependabot PR 177: it moves `react-native` out of SDK 52. Record: `docs/operations/dependency-triage-2026-11-25.md`.
+- **Newest (2026-11-25, stabilization phase — branch `phase/stabilization`, uncommitted):** repository cleanup,
+  accuracy disclosures, a Bima Bharosa link, optional Gmail secrets in Kubernetes, a business strategy
+  (`docs/business/BUSINESS_STRATEGY_2026-11-25.md`: not viable as a consumer business today; test a narrow
+  claim-dispute preparation tool first) and an issue-tracker review. Record:
+  `docs/operations/cleanup-and-stabilization-2026-11-25.md`. **Not safe for real users:** reference prices were
+  replaced with dated, cited values later that day (ADR-032), and BimaNyay no longer marks denials wrongful
+  by category: it returns one of three outcomes (ADR-033). Neither has had independent or practitioner review.
+- **Previous (2026-11-25, dependency triage — branch `security/dependency-triage`):** fixed the dependency findings that have compatible upgrades; `npm audit` shows root 0, web 0, mobile 17 (all build tooling, none in the shipped app, waiting on an Expo SDK upgrade). Do not merge Dependabot PR 177: it moves `react-native` out of SDK 52. Record: `docs/operations/dependency-triage-2026-11-25.md`.
 - **Previous (2026-11-25, product evolution — merged to `main` by PR #180):** sign-in is now required for every case and module (ADR-029; the guest flow is gone, old guest cases can only be claimed); optional Gmail delivery for account email (ADR-030, never run against Google); a synthetic demo account (`docs/DEMO_GUIDE.md`); user-recorded action and outcome tracking (ADR-031, migration `0004_case_actions`) with an outcome-led result layout on the web; Hindi and Marathi for all marked web and mobile strings (**machine translation, unreviewed**); accessibility fixes from automated checks (**screen reader not tested**). Not production-ready: see section 18.
 - **Latest (2026-11-25, review follow-ups — branch `wave3/transformation`):** fixed the open items from the review: (1) the API's 429 responses now carry CORS headers and expose `Retry-After` (rate limiter registered before `CORSMiddleware`; preflights no longer rate-limited; 2 tests, both fail on the old order); (2) `MetricCard` has a third basis, `"document"` ("From your document"), used for BillNyay's "Total billed". Also exercised what the first pass had not: DaaviSetu PDF and ZIP downloads (ZIP holds manifest, form, redacted summary, readiness; no original document; wrong token 403); `/reset-password` and `/verify` with a `#token=` link (token removed from the address bar; invalid link reported; "email cannot be sent" notice); `/review` refuses a wrong credential; and every account/ownership/deletion/no-retention check plus the ICD, CGHS and reasoning endpoints against **PostgreSQL 16 with Alembic migrations** (`0003_accounts`) in a throwaway local container. Still needs people: native-speaker hi/mr copy for the new strings, a screen-reader pass, Stitch parity (needs the maintainer's sign-in). Details: `docs/transformation/IMPLEMENTATION_STATUS.md` section 5.
 - **Previous (2026-11-25, post-Antigravity independent review and hardening — branch `wave3/transformation`, uncommitted):** Antigravity built the pages (24 files on top of foundation commit `1080110`); Claude Code reviewed every change and fixed what it found. Full record: `docs/transformation/IMPLEMENTATION_STATUS.md` section 4.
@@ -179,16 +186,16 @@ arogyarakshak/
 | Layer | Component | Version / Provider | Notes |
 |---|---|---|---|
 | **Language Runtime** | Python | `3.11.x` | Production runtime & CI standard. |
-| **Language Runtime** | Node.js | `>= 18.x / 20.x` | Frontend runtime for Next.js & Expo. |
-| **Backend Framework** | FastAPI | `0.115.12` | Asynchronous REST & SSE endpoints. |
+| **Language Runtime** | Node.js | `20` | CI and web container; one Lighthouse CI job uses 22. |
+| **Backend Framework** | FastAPI | `0.148.0` | Asynchronous REST & SSE endpoints. |
 | **Database ORM** | SQLAlchemy | `2.0.38` | Async sessions with `asyncpg`. |
 | **Database** | PostgreSQL | `pg16` | Containerized with `pgvector/pgvector:pg16`. |
-| **Vector Engine** | FAISS | *planned* | Unwired scaffold; not used. |
+| **Vector Engine** | FAISS | *planned* | No code (the unwired scaffold was removed). |
 | **LLM Inference** | Groq API | `openai/gpt-oss-120b` | High-throughput cloud inference. |
 | **Cross-Script Matching** | Rule-based (Kadi) | — | Devanagari romanization + Indic phonetic keys. IndicXlit is not used (#29). |
 | **Embeddings** | IndicSBERT | L3Cube Pune, optional | Cross-lingual similarity; off unless `KADI_SEMANTIC_MATCHING=true`. |
-| **Web Client** | Next.js | `16.3.0` / React `19.2.4` | App Router, mobile-first, trilingual UI. |
-| **Mobile Client** | Expo / React Native | TypeScript | Document scanner & SLA push alerts. |
+| **Web Client** | Next.js | `16.4.6` / React `19.2.4` | App Router, mobile-first, trilingual UI. |
+| **Mobile Client** | Expo / React Native | SDK `52` / `0.76.7` | Camera capture; no notifications; not published or device-tested. |
 
 ---
 
@@ -207,20 +214,75 @@ arogyarakshak/
 | **FastAPI Gateway & Models** | Complete | `apps/api/app/` | `apps/api/README.md` | Yes (`test_api.py`) |
 | **BimaNyay IRDAI Engine** | Complete | `packages/bimanyay/` | `packages/bimanyay/README.md` | Yes (`test_bimanyay.py`, `test_api.py`) |
 | **Mobile-First Trilingual Web App**| Complete | `apps/web/` | `docs/architecture/repository-structure.md` | Yes (`npm run lint`, `npm run build`) |
-| **ArogyaRakshak Mobile App** | Complete | `apps/mobile/` | `docs/architecture/bimanyay-and-mobile.md` | Yes (`npm test`) |
+| **ArogyaRakshak Mobile App** | Implemented; not device-tested or published | `apps/mobile/` | `docs/architecture/bimanyay-and-mobile.md` | Yes (`npm test`) |
 | **Clinical Review Layer (ADR-011)** | Complete (no registry verification — adapter reports unavailable) | `packages/kadi/kadi/clinical_review/`, `apps/api/app/clinical/`, `endpoints/clinical_*.py` | `docs/architecture/clinical-review.md` | Yes (`test_clinical_review.py`, `test_clinical_security.py`, `test_clinical_demo_scenarios.py`) |
 | **Clinical Safety Governance** | Complete (rules are a disclosed floor) | `kadi/clinical_review/safety.py`, `app/clinical/safety_service.py` | same | Yes (`test_clinical_safety.py`) |
 | **Human OCR Resolution** | Complete (text-only, no image retention) | `kadi/clinical_review/transcription.py`, `app/clinical/transcription_service.py` | same | Yes (`test_clinical_transcription.py`) |
 | **BillNyay Clinical Plausibility** | Complete (not a necessity determination) | `packages/billnyay/billnyay/plausibility.py` | same | Yes (`test_plausibility.py`) |
 | **DaaviSetu Preauth Readiness & Private Playbooks** | Complete (no approval claims) | `packages/daavisetu/daavisetu/readiness.py`, `app/daavisetu_playbooks.py` | same | Yes (`test_readiness.py`, `test_daavisetu_readiness.py`) |
 | **Price basis (DawaCheck per unit, BillNyay per day/visit/bottle)** | Complete (convert only from stated counts, else "cannot compare") | `packages/dawacheck/dawacheck/price_basis.py`, `packages/billnyay/billnyay/rate_basis.py`, `kadi.line_items.ground_medicine_source_lines` | ADR-012 | Yes (`test_price_basis.py`, `test_rate_basis.py`, `test_dawacheck_price_basis_pipeline.py`) |
-| **Case timeline** | Complete (persisted records only) | `packages/kadi/kadi/timeline.py`, `apps/api/app/case_timeline.py`, web `CaseTimeline.tsx` | `clinical-review.md` §10.7 | Yes (`test_case_timeline.py`, `test_case_timeline_api.py`) |
+| **Case timeline** | Complete (persisted records only) | `packages/kadi/kadi/timeline.py`, `apps/api/app/case_timeline.py`, web `components/workspace/TimelineExplorer.tsx` | `clinical-review.md` §10.7 | Yes (`test_case_timeline.py`, `test_case_timeline_api.py`) |
 | **Demo kit controls** | Complete, demo-only | `apps/api/app/clinical/demo_control.py`, `endpoints/clinical_demo.py`, web `components/demo/*` | `docs/JUDGE_DEMO.md`, `demo/README.md` | Yes (`test_demo_control.py`, `scripts/demo_runtime_smoke.py`) |
 
 
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-04) — Full local Docker stack and hub (uncommitted)
+
+One Compose project `arogyarakshak` (10 containers) started with `.\scripts\stack.ps1 up`; hub at
+`http://localhost:8088`; details in `docs/development/deployment.md`. Verified: HTTP 200 on every hub
+application and report URL, four Grafana dashboards, API logs in Loki, traces in Tempo, `alembic check`
+clean, policy checks and stack tests (173 passed, 2 skipped). Not verified: sign-in or a document upload
+in this stack, `-Demo` start (config only), `down`. Open: `GROQ_API_KEY` is not set in `.env` (degraded
+mode); the API image logs that the httpx tracing instrumentor found no `httpx`.
+
+### Task (2026-12-04) — BE exam poster, work book and report audit (uncommitted)
+
+**Update, same day:** the report was rewritten to `docs/academic/exam/ArogyaRakshak_C2_Project_Report.docx`/`.pdf`
+(56 pages, black Times New Roman, sources in `docs/academic/exam/report-source/`); this supersedes the "not edited"
+note below. Open: LaTeX and the 25-40 page preference, plagiarism report, signatures, two exam numbers. All exam documents now carry the synopsis
+title. Test and latency figures re-run once and aligned across the report and both decks: backend and package suite
+2,686 passed, 9 skipped; latency (20 offline runs) median 0.032 s, p95 0.038 s, max 0.044 s.
+
+Done: `docs/academic/exam/ArogyaRakshak_C2_Poster.pptx`/`.pdf` (A3, college template; needs guide approval) and
+`docs/academic/exam/ArogyaRakshak_C2_Work_Book_2026-27.pdf` (names, title, guide, year only; marks, reviews and
+signatures left blank). Open: the preliminary report still describes the 4 November build (sign-in, denial
+outcomes, reference data, figures, screenshots), uses coloured text, and does not meet the work book's format rules
+(LaTeX, preferably 25-40 pages, margins, spacing). Report not edited; the team has to ask the guide about format.
+
+### Task (2026-12-04) — BE exam presentation (uncommitted)
+
+Done: `docs/academic/presentations/ArogyaRakshak_BE_Exam_Presentation.pptx`, 25 slides for the 10 December 2026
+term-work oral. Speaker notes name each presenter in one block of five: Raj 1-5, Viraj 6-10, Sanjali 11-15,
+Anurag 16-20, Arya 21-25. The 78-slide version with the detailed flowcharts is kept beside it as
+`ArogyaRakshak_BE_Exam_Backup_Slides.pptx` for examiner questions (its notes mark that presenter split as superseded). Both decks use Times New Roman only.
+Code analysis run the same day, reports in `docs/architecture/code-analysis/2026-12-04/`. Demo: without a Groq key
+do not open appeal or grievance drafting; enter the state as "Maharashtra". Open: confirm the base paper record,
+missing roll numbers and the presenter split; rehearse for time.
+
+Found while tracing code for the flowcharts, verified, **not fixed**:
+- BillNyay: the offline or failed-call Groq fallback returns canned denial facts (`DEN-999`) that parse as a real
+  denial, so they reach the grievance text and agent prompts; only `denial_facts_extracted=False` records it. UI
+  warning not checked.
+- SchemeSetu: `check_eligibility` normalises the state but `reasoning_agent._is_maharashtra` and
+  `triggers.applicable_schemes` use the raw value ("Mumbai": MJPJAY eligible, trace says not a resident).
+- With `GROQ_API_KEY` set, entity extraction sends document text to Groq without PII masking
+  (`kadi/extraction.py`; masking covers stored excerpts).
+
+### Task (2026-11-25) — Denial outcomes, issue 185 (branch `phase/stabilization`, uncommitted)
+
+Done: three outcomes, two grounds, cited provisions, drafts that allege nothing without a ground, API, migration
+`0005_denial_outcome`, web, mobile, evaluation sets and baseline, ADR-033. Open: practitioner review, the
+deadline tracker's unverified day counts, and rules for the other denial types. Issue 185 stays open.
+
+### Task (2026-11-25) — Stabilization phase (branch `phase/stabilization`, uncommitted)
+
+Done in the working tree: cleanup, document corrections, disclosures for stale reference data, strategy
+document, verification. Waiting on the maintainer: commit and pull request; pull request 181 (dependencies,
+contained in this branch) is open and unmerged by instruction; the decision on replacing the CGHS and NPPA
+values. Not verified: signed-in screens in a browser, a device, a real Groq or Gmail run.
 
 ### Task (2026-11-25) — Product evolution: sign-in, demo, tracking, localisation, accessibility (merged, PR #180)
 - [x] Mandatory sign-in on the API, web and mobile (ADR-029); Gmail transport (ADR-030); demo account; action tracking (ADR-031); outcome-led result pages.
@@ -366,6 +428,15 @@ None. Ready for Product Phase 2 when directed by user.
 ---
 
 ## 9. Next Tasks
+
+### After the 2026-11-25 stabilization phase (tracked as GitHub issues)
+
+1. P0: practitioner review of the denial rules (ADR-033 done in the working tree). Verify the Policyholders'
+   Interests Master Circular (grievance timelines used by the tracker, and whether letters may demand 15 days).
+2. Done in the working tree (ADR-032): dated, cited CGHS and NPPA values. Still needed: an independent check of
+   the values and relabelled sets, a yearly update owner (NPPA revises 1 April), and wider coverage (#13).
+3. P0: measure extraction on real, consented rejection letters.
+4. Interviews and a 30-case concierge test before new features (strategy, section 12).
 
 ### After the 2026-11-25 product evolution
 - [x] Pushed and merged to `main` by PR #180 (15 checks passing).
@@ -550,6 +621,8 @@ Phase 5: Submission & Demo Polish (FUTURE)
 - **ADR-029 (Mandatory sign-in):** every `/api/v1` route needs a session except public account routes and staff-credential routes; cases open only for their owner. Supersedes the guest flow of ADR-008/009/026.
 - **ADR-030 (Gmail account email):** optional `MAIL_TRANSPORT=gmail_api`; a new outbound boundary to Google; no healthcare data in mail.
 - **ADR-031 (Action records):** the person records actions and outcomes; no "submitted" state; nothing is sent for them.
+- **ADR-032 (Reference prices):** every CGHS and NPPA row is dated and cited; exact names and listed strengths only; NPPA flags above ceiling plus 5% GST; no inferred or fallback figures.
+- **ADR-033 (Denial outcomes):** grounds found, more information needed, or no ground found; no score or "wrongful" flag; only provisions read at the source are cited.
 - **ADR-001 (Monorepo Architecture):** Unified monorepo with editable packages (`pip install -e`) chosen over 7+ fragmented micro-repos for atomic PRs and zero publishing overhead.
 - **ADR-002 (Kadi as Shared Infrastructure):** Kadi is the central data extraction and entity resolution foundation, not an isolated 4th module. Document parsing is de-duplicated.
 - **ADR-003 (Bring-Your-Own-Document Privacy):** Zero persistent storage of patient health documents. Raw files exist only in transient memory during extraction.
@@ -584,7 +657,18 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 15. Testing Status
 
-- **Current totals (2026-11-25, product evolution):** one combined backend `pytest` (`PYTHONPATH=apps/api`, PostgreSQL migration tests on) **2,546 passed, 8 skipped, 0 failed**; web `tsc` and lint clean, tests **343/343**, build and bundle budget PASS; mobile type-check clean, **226/226**, Android export 2.50 MB (budget 2.6 MB); root **79/79**, `check:generated` 3/3; Ruff gate, `lint-imports` 6/6, `ci_guardrails`, evaluation regression PASS; demo smoke on PostgreSQL 60/60. GitHub CI, Docker image builds and k6 load tests were not run.
+- **After the denial outcomes (2026-11-25, ADR-033, uncommitted):** backend **2,687 passed, 8 skipped** (PostgreSQL 16);
+  migration upgrade, drift check, downgrade; web **346/346**; mobile **236/236**; infrastructure **237**; root **79/79**;
+  Ruff, `lint-imports` 6/6, guardrails, evaluation gate (new baseline), web build and budget, Android export
+  (2,506,270 B), runtime smoke **60/60**. Not tested: the signed-in denial result in a browser, a device.
+- **After the reference price update (2026-11-25, ADR-032, uncommitted):** backend **2,689 passed, 8 skipped**; web
+  **352/352**; mobile **236/236**; infrastructure **237**; root **79/79**; runtime smoke **60/60**; budgets PASS.
+- **Current totals (2026-11-25, stabilization phase, `phase/stabilization`, uncommitted):** one backend `pytest` on
+  PostgreSQL 16 **2,548 passed, 8 skipped**; web `tsc`, lint, tests **352/352**, build and budget PASS; mobile
+  type check, tests **235/235**, Android export within budget; root **79/79**; infrastructure **237**; evaluation
+  gate, Ruff, `lint-imports` 6/6, guardrails PASS; runtime smoke **60/60**. Not tested: signed-in screens in a
+  browser, a device, model or Gmail calls. Full table: `docs/operations/cleanup-and-stabilization-2026-11-25.md`.
+- **Previous totals (2026-11-25, product evolution):** one combined backend `pytest` (`PYTHONPATH=apps/api`, PostgreSQL migration tests on) **2,546 passed, 8 skipped, 0 failed**; web `tsc` and lint clean, tests **343/343**, build and bundle budget PASS; mobile type-check clean, **226/226**, Android export 2.50 MB (budget 2.6 MB); root **79/79**, `check:generated` 3/3; Ruff gate, `lint-imports` 6/6, `ci_guardrails`, evaluation regression PASS; demo smoke on PostgreSQL 60/60. GitHub CI, Docker image builds and k6 load tests were not run.
 - **Current totals (2026-11-21, `wave1/integration`, multilingual QA uncommitted):** `pytest apps/api` with `PYTHONPATH=apps/api` **648 passed, 3 skipped**; `pytest packages` **755 passed, 6 skipped**; Ruff gate, `lint-imports` 5/5, `ci_guardrails` and `check_eval_regression.py` pass. Web, mobile and root `npm test` were not re-run (untouched). New suites: `packages/kadi/tests/test_injection_multilingual.py` (42), `packages/billnyay/tests/test_prompt_safety_multilingual.py` (4), `apps/api/tests/test_evaluation_terminology.py` (17).
 - **Previous totals (2026-11-21, `wave1/integration`, with the #107/#115 harnesses uncommitted):** `pytest apps/api` with `PYTHONPATH=apps/api` **631 passed, 3 skipped**; `pytest packages` unchanged at 709 passed, 6 skipped (not re-run after the harness work, which does not touch `packages/`); web `tsc` 0, lint 0, `next build` OK, `check:web-budget` PASS; mobile Android export 2,397,694 B vs the 2,600,000 B budget PASS; root `npm test` 61/61; Ruff gate, `lint-imports` 5/5, `ci_guardrails` and `check_eval_regression.py` pass. New suite: `apps/api/tests/test_evaluation_appeal_grounding.py`.
 - **Previous totals (2026-11-20, `wave1/integration` @ `04acb3b`, measured today):** `pytest packages` **709 passed, 6 skipped**; `pytest apps/api` with `PYTHONPATH=apps/api` **611 passed, 3 skipped** (the order-dependent `test_llm_metrics_wiring.py` failure was fixed; see section 2); web `npm test` **233**, lint 0; mobile `npm test` **194**, `tsc` 0; `lint-imports` 5/5; `ci_guardrails` pass; `check:generated` 3/3. Not re-run: web `tsc`/build/budget/Lighthouse, mobile export/budget, root `npm test`, Ruff gate. Local note: `pip install -r apps/api/requirements.txt` is required after WS1 (adds `prometheus-client` and OpenTelemetry), otherwise `apps/api` fails at collection. New suites: `apps/api/tests/test_telemetry_metrics.py`, `test_telemetry_tracing.py`, `test_observability_stack_config.py`, `test_llm_metrics_wiring.py`, `test_no_live_network.py`, `test_eval_regression.py`, `packages/kadi/tests/test_llm_*.py` (including `test_llm_review_fixes.py`), `apps/web/tests/shell.test.ts`, `apps/mobile/tests/shell.test.ts`.
@@ -668,6 +752,19 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 17. Recent Changes
+
+### 2026-12-04 — Full local stack (uncommitted)
+- **Added**: `docker-compose.stack.yml`, `scripts/stack.ps1`, `infrastructure/hub/index.html`, `POSTGRES_HOST_PORT`.
+- **Fixed**: the web runtime image did not copy `public/` (logo and icons 404); in the full stack the host-run
+  scrape target also reached the container API, counting every request twice.
+- **Removed**: the stopped `arogya-obs` containers and network and the `arogya-api:wave2` image; the five `arogya-obs_*` volumes were deleted at the maintainer's request.
+
+### 2026-11-25 — Stabilization phase (branch `phase/stabilization`, uncommitted)
+
+Removed `CaseTimeline.tsx` (replaced by `TimelineExplorer`), `ModuleTabs.tsx`, `shell/Page.tsx`,
+`motion/index.ts`, their styles and translations, three one-off issue scripts and `@shopify/flash-list`.
+Added disclosures for stale price references, removed unsourced medicine prices, hedged denial wording, added
+the Bima Bharosa link and Kubernetes Gmail secrets, corrected current documents, wrote the business strategy.
 
 ### 2026-11-25 — Product evolution (branch `wave3/transformation`)
 - **Added**: `app/auth_gate.py`, `services/mail_gmail.py`, `services/case_actions.py`, `clinical/demo_account.py`, `scripts/demo_account.py`, `kadi/resolution_tracking.py`, migration `0004_case_actions`, web `app/i18n/`, `components/actions/`, mobile sign-in; ADR-029 to ADR-031.
@@ -928,6 +1025,17 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 18. Agent Handoff Notes
+
+### Latest handoff (2026-12-04, full local stack)
+- Use `scripts/stack.ps1`. It reuses the `arogyarakshak_pgdata` volume, which was created by the old
+  `create_all` start-up and was stamped at `0001_baseline` and upgraded on first start (`alembic check` clean).
+
+### Latest handoff (2026-11-25, denial outcomes, issue 185)
+- **State**: uncommitted on `phase/stabilization`, on top of the stabilization and reference-price changes. Read ADR-033.
+- **Rules for the next agent**: add a provision to `bimanyay/catalogue.py` only after reading it at the source, and
+  record it in the ADR; unknown (`null`) never satisfies a ground; drafts allege nothing without a ground. The CRMA
+  gold labels were deliberately left unchanged: do not edit them to raise the score.
+- **Open**: practitioner review (needs a person), the tracker's unverified day counts, hi/mr review.
 
 ### Latest handoff (2026-11-25, product evolution)
 - **State**: merged to `main` by PR #180. Follow-up dependency triage is on `security/dependency-triage`. Commit, push, pull request and merge each need an explicit request. Record: `docs/transformation/IMPLEMENTATION_STATUS.md` section 6.

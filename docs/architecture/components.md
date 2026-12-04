@@ -31,17 +31,17 @@ Kadi (कड़ी — "link in a chain") is the connective infrastructure that 
 
 ## 2. BillNyay — Hospital Bill Auditing (`packages/billnyay`)
 
-BillNyay audits itemized hospital bills against government benchmarks and clinical necessity guidelines.
+BillNyay compares itemized hospital bills with a small curated set of government rates and drafts a representation letter.
 
 ### Core Responsibilities
-- **CGHS Rate Benchmarking**: Compares line items against official Central Government Health Scheme (CGHS) price caps for NABH-accredited and non-NABH hospitals across Tier-1, Tier-2, and Tier-3 cities.
-- **Billing Anomaly Heuristics**: Flags unbundled procedures, excessive room rent compounding, and non-allowable consumable charges.
+- **CGHS Rate Benchmarking**: Compares line items with selected Central Government Health Scheme (CGHS) rates effective 13 October 2025, NABH, Tier I (`billnyay/data/cghs_rates.json`, ADR-032). Only a name that identifies one official rate is compared; the full list, other tiers and hospital types are not loaded.
+- **Comparison Basis and Plausibility** (`rate_basis.py`, `plausibility.py`): compares per unit only when the line's units are known, and holds back lines whose figures do not add up.
 - **5-Agent Multi-Agent Chain**:
   1. `DocumentAuditor`: Categorizes and benchmarks bill charges against CGHS codes.
-  2. `ClinicalReviewer`: Audits medical necessity and identifies duplicate charges.
-  3. `RegulatoryAdvisor`: Flags violations of hospital pricing notifications and Consumer Protection regulations.
+  2. `ClinicalReviewer`: Drafts medical-justification points with a language model. It has no literature lookup, and no clinician has verified its output.
+  3. `RegulatoryAdvisor`: Retrieves provisions from a curated law library whose entries carry a verification status.
   4. `AppealDrafter / Barrister`: Formats an evidence-backed overcharge representation letter addressed to hospital billing management.
-  5. `QAJudge`: Evaluates factual precision, eliminates hallucinations, and ensures consensus before outputting the final PDF report.
+  5. `QAJudge`: Checks the draft against the other agents' structured output and sends issues back for revision. It reduces unsupported statements and cannot guarantee their absence.
 
 ---
 
@@ -51,7 +51,7 @@ DaaviSetu governs the **pre-claim submission lifecycle** for private commercial 
 
 ### Core Responsibilities
 - **Cashless Pre-Authorization Pre-Filling**: Ingests patient details, treating doctor diagnosis, and estimated hospitalization costs from Kadi and auto-populates standardized cashless pre-auth request templates.
-- **Reimbursement Claim Assembler**: Maps patient bills and diagnostic summaries into insurer reimbursement claim schemas (Star Health, Care Health, HDFC Ergo, ICICI Lombard, etc.).
+- **Claim Package** (`package_assembler.py`): Assembles the generated form and a checklist of the documents to attach. No insurer's own template or schema ships with the project; `form_filler.py` can fill a PDF template the caller supplies.
 - **Boundary**: DaaviSetu only generates initial claim application packages. If an insurer subsequently rejects or reduces the claim, the case is handed off to **BimaNyay**.
 
 ---
@@ -63,9 +63,9 @@ BimaNyay governs the **post-denial dispute and grievance escalation lifecycle**.
 ### Core Responsibilities
 - **Repudiation Letter OCR & Clause Matching**: Ingests insurance rejection letters and policy schedules, extracting cited exclusion codes.
 - **IRDAI Regulatory Violation Audit**: Audits repudiations against the **IRDAI Master Circular (May 29, 2024)**:
-  - **5-Year Moratorium Rule**: Bars contesting pre-existing conditions after 5 continuous policy years.
-  - **Claims Review Committee (CRC) Mandate**: Ensures repudiation had formal CRC approval.
-  - **Cashless Turnaround Times**: Checks if pre-auth (1 hour) or final discharge (3 hours) exceeded statutory SLAs.
+  - **Moratorium (60 months)**: bars contesting non-disclosure after 60 months of continuous coverage, except for established fraud.
+  - **Claims Review Committee approval**: asked of the insurer in writing; not treated as a finding.
+  - **Rules applied today** (`clause_auditor.py`, ADR-033): three outcomes (grounds found, more information needed, no ground found). A ground is stated only for the 60-month moratorium with no fraud alleged, or for a letter that names no policy term. Investigation-only, room-rent and delayed-intimation denials, and pre-existing disease under 60 months, return the facts to find out. Cashless turnaround times are not checked. No practitioner review yet.
 - **3-Tier Statutory Appeal Drafter**:
   - **Tier 1**: Formal appeal to Insurer Grievance Redressal Officer (GRO).
   - **Tier 2**: Pre-formatted 2,000-character complaint for IRDAI Bima Bharosa portal.
@@ -95,7 +95,7 @@ DawaCheck empowers patients to reduce recurring pharmaceutical expenses.
 ### Core Responsibilities
 - **NPPA Schedule-I Price Verification**: Compares retail drug MRP against ceiling prices fixed by the National Pharmaceutical Pricing Authority (NPPA) under the Drugs (Prices Control) Order (DPCO).
 - **Active Ingredient Normalization**: Maps branded formulations to their active chemical salt and dosage strength.
-- **Jan Aushadhi Generic Substitutes**: Suggests bioequivalent generic alternatives available at Pradhan Mantri Bhartiya Janaushadhi Kendras (PMBJP), typically saving 50% to 90%.
+- **Jan Aushadhi Note**: For the formulations in the reference list, says that a generic may be stocked at Pradhan Mantri Bhartiya Janaushadhi Kendras. No price, stock or bioequivalence data is held.
 
 ---
 
@@ -104,17 +104,17 @@ DawaCheck empowers patients to reduce recurring pharmaceutical expenses.
 ### `apps/api` (FastAPI Backend)
 - Exposes versioned `/api/v1` REST endpoints for all modules.
 - Provides real-time Server-Sent Events (SSE) progress streams via `/api/v1/kadi/cases/{case_id}/stream`.
-- Manages asynchronous PostgreSQL sessions and startup schema synchronization.
+- Manages asynchronous PostgreSQL sessions; the schema is managed by Alembic migrations (ADR-020).
 
-### `apps/web` (Next.js 15 Client)
+### `apps/web` (Next.js 16 Client)
 - Responsive web portal built with Next.js App Router and React 19.
 - Subscribes to live SSE status events to render multi-agent reasoning progress in real time.
-- Trilingual scaffolding supporting English, Hindi, and Marathi.
+- English, Hindi and Marathi interface; Hindi and Marathi are machine translated and unreviewed.
 
 ### `apps/mobile` (React Native / Expo Client)
-- Native mobile application designed for patients at hospital billing desks.
-- Edge-detection camera scanner with perspective correction for crumpled receipts and prescription strips.
-- Plain-language dispute cards and background push notification alerts for statutory grievance SLAs.
+- Expo client for patients, with sign-in, the five checks and a camera capture screen with framing guides.
+- No edge detection or perspective correction, and no notifications: the reminder planner (`services/slaReminders.ts`) is not connected to a notification service.
+- Not published to an app store; device testing is outstanding.
 
 ---
 

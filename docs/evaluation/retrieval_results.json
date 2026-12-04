@@ -1,7 +1,7 @@
 {
  "note": "SYNTHETIC hand-labelled sets written by the retriever's author. 'tuning' is the set the floors were chosen on (optimistic); 'heldout' is reported separately. Not real-world accuracy.",
  "corpus_passages": 27,
- "corpus_meta_name": "retrieval_corpus_synthetic_v2",
+ "corpus_meta_name": "retrieval_corpus_synthetic_v3",
  "defaults": {
   "min_score": 0.0,
   "min_coverage": 0.5,
@@ -10,16 +10,16 @@
  "tuning": {
   "meta_name": "retrieval_queries_synthetic_v2",
   "queries": 63,
-  "answerable": 46,
-  "unanswerable": 17,
-  "mrr": 0.717391,
-  "recall_at_k": 0.585507,
-  "pcra": 0.483871,
-  "precision": 0.818182,
-  "abstention_rate": 0.941176,
-  "hit_rate_at_1": 0.717391,
-  "hit_rate_at_3": 0.717391,
-  "hit_rate_at_5": 0.717391,
+  "answerable": 42,
+  "unanswerable": 21,
+  "mrr": 0.607143,
+  "recall_at_k": 0.498413,
+  "pcra": 0.433735,
+  "precision": 0.765957,
+  "abstention_rate": 0.952381,
+  "hit_rate_at_1": 0.595238,
+  "hit_rate_at_3": 0.619048,
+  "hit_rate_at_5": 0.619048,
   "failures": [
    {
     "id": "RET-002",
@@ -52,11 +52,45 @@
     "returned": []
    },
    {
+    "id": "RET-017",
+    "kind": "miss",
+    "relevant": [
+     "bimanyay.clause_auditor#1"
+    ],
+    "returned": []
+   },
+   {
+    "id": "RET-019",
+    "kind": "miss",
+    "relevant": [
+     "bimanyay.clause_auditor#2"
+    ],
+    "returned": [
+     "daavisetu.readiness#2"
+    ]
+   },
+   {
+    "id": "RET-022",
+    "kind": "miss",
+    "relevant": [
+     "bimanyay.clause_auditor#5",
+     "bimanyay.clinical_triggers#1"
+    ],
+    "returned": []
+   },
+   {
     "id": "RET-025",
     "kind": "miss",
     "relevant": [
-     "bimanyay.tracker#1",
-     "bimanyay.drafter#1"
+     "bimanyay.tracker#1"
+    ],
+    "returned": []
+   },
+   {
+    "id": "RET-031",
+    "kind": "miss",
+    "relevant": [
+     "bimanyay.clause_auditor#5"
     ],
     "returned": []
    },
@@ -91,20 +125,10 @@
     "returned": []
    },
    {
-    "id": "RET-040",
-    "kind": "miss",
-    "relevant": [
-     "bimanyay.drafter#1",
-     "bimanyay.clause_auditor#1"
-    ],
-    "returned": []
-   },
-   {
     "id": "RET-041",
     "kind": "miss",
     "relevant": [
-     "bimanyay.clause_auditor#6",
-     "bimanyay.drafter#1"
+     "bimanyay.clause_auditor#6"
     ],
     "returned": []
    },
@@ -156,16 +180,16 @@
  "heldout": {
   "meta_name": "retrieval_heldout_synthetic_v1",
   "queries": 20,
-  "answerable": 15,
-  "unanswerable": 5,
-  "mrr": 0.733333,
-  "recall_at_k": 0.588889,
-  "pcra": 0.458333,
-  "precision": 0.647059,
-  "abstention_rate": 0.8,
-  "hit_rate_at_1": 0.733333,
-  "hit_rate_at_3": 0.733333,
-  "hit_rate_at_5": 0.733333,
+  "answerable": 13,
+  "unanswerable": 7,
+  "mrr": 0.692308,
+  "recall_at_k": 0.564103,
+  "pcra": 0.428571,
+  "precision": 0.6,
+  "abstention_rate": 0.714286,
+  "hit_rate_at_1": 0.692308,
+  "hit_rate_at_3": 0.692308,
+  "hit_rate_at_5": 0.692308,
   "failures": [
    {
     "id": "HLD-001",
@@ -196,14 +220,18 @@
     "returned": []
    },
    {
-    "id": "HLD-011",
+    "id": "HLD-010",
     "kind": "miss",
     "relevant": [
-     "bimanyay.clause_auditor#2"
+     "bimanyay.clause_auditor#5"
     ],
+    "returned": []
+   },
+   {
+    "id": "HLD-011",
+    "kind": "answered_out_of_corpus",
     "returned": [
      "bimanyay.clinical_triggers#3",
-     "bimanyay.clause_auditor#1",
      "bimanyay.clinical_triggers#1"
     ]
    },
@@ -221,84 +249,84 @@
    {
     "value": 0.0,
     "tuning": {
-     "mrr": 0.826087,
-     "hit_rate_at_3": 0.826087,
-     "pcra": 0.591398,
-     "precision": 0.597826,
-     "abstention_rate": 0.705882
+     "mrr": 0.785714,
+     "hit_rate_at_3": 0.809524,
+     "pcra": 0.578313,
+     "precision": 0.578313,
+     "abstention_rate": 0.666667
     },
     "heldout": {
-     "mrr": 0.75,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.541667,
-     "precision": 0.464286,
-     "abstention_rate": 0.6
+     "mrr": 0.846154,
+     "hit_rate_at_3": 0.846154,
+     "pcra": 0.619048,
+     "precision": 0.481481,
+     "abstention_rate": 0.428571
     }
    },
    {
     "value": 0.34,
     "tuning": {
-     "mrr": 0.804348,
-     "hit_rate_at_3": 0.804348,
-     "pcra": 0.569892,
-     "precision": 0.716216,
-     "abstention_rate": 0.764706
+     "mrr": 0.72619,
+     "hit_rate_at_3": 0.738095,
+     "pcra": 0.518072,
+     "precision": 0.68254,
+     "abstention_rate": 0.809524
     },
     "heldout": {
-     "mrr": 0.75,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.541667,
-     "precision": 0.541667,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.52381,
+     "precision": 0.52381,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.5,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.67,
     "tuning": {
-     "mrr": 0.521739,
-     "hit_rate_at_3": 0.521739,
-     "pcra": 0.301075,
-     "precision": 0.965517,
-     "abstention_rate": 0.941176
+     "mrr": 0.369048,
+     "hit_rate_at_3": 0.380952,
+     "pcra": 0.240964,
+     "precision": 0.909091,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.2,
-     "hit_rate_at_3": 0.2,
-     "pcra": 0.125,
+     "mrr": 0.230769,
+     "hit_rate_at_3": 0.230769,
+     "pcra": 0.142857,
      "precision": 0.75,
-     "abstention_rate": 1.0
+     "abstention_rate": 0.857143
     }
    },
    {
     "value": 1.0,
     "tuning": {
-     "mrr": 0.152174,
-     "hit_rate_at_3": 0.152174,
-     "pcra": 0.086022,
-     "precision": 1.0,
+     "mrr": 0.130952,
+     "hit_rate_at_3": 0.142857,
+     "pcra": 0.084337,
+     "precision": 0.875,
      "abstention_rate": 1.0
     },
     "heldout": {
-     "mrr": 0.133333,
-     "hit_rate_at_3": 0.133333,
-     "pcra": 0.083333,
+     "mrr": 0.153846,
+     "hit_rate_at_3": 0.153846,
+     "pcra": 0.095238,
      "precision": 1.0,
      "abstention_rate": 1.0
     }
@@ -308,84 +336,84 @@
    {
     "value": 0.0,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.1,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.25,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.5,
     "tuning": {
-     "mrr": 0.630435,
-     "hit_rate_at_3": 0.630435,
-     "pcra": 0.397849,
-     "precision": 0.973684,
-     "abstention_rate": 0.941176
+     "mrr": 0.583333,
+     "hit_rate_at_3": 0.595238,
+     "pcra": 0.385542,
+     "precision": 0.914286,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.466667,
-     "hit_rate_at_3": 0.466667,
-     "pcra": 0.291667,
-     "precision": 0.7,
-     "abstention_rate": 0.8
+     "mrr": 0.461538,
+     "hit_rate_at_3": 0.461538,
+     "pcra": 0.285714,
+     "precision": 0.666667,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.75,
     "tuning": {
-     "mrr": 0.413043,
-     "hit_rate_at_3": 0.413043,
-     "pcra": 0.225806,
-     "precision": 0.954545,
-     "abstention_rate": 0.941176
+     "mrr": 0.297619,
+     "hit_rate_at_3": 0.309524,
+     "pcra": 0.180723,
+     "precision": 0.882353,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.2,
-     "hit_rate_at_3": 0.2,
-     "pcra": 0.125,
+     "mrr": 0.230769,
+     "hit_rate_at_3": 0.230769,
+     "pcra": 0.142857,
      "precision": 1.0,
      "abstention_rate": 1.0
     }
@@ -395,69 +423,69 @@
    {
     "value": 0.0,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 0.5,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 1.0,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    },
    {
     "value": 2.0,
     "tuning": {
-     "mrr": 0.717391,
-     "hit_rate_at_3": 0.717391,
-     "pcra": 0.483871,
-     "precision": 0.818182,
-     "abstention_rate": 0.941176
+     "mrr": 0.607143,
+     "hit_rate_at_3": 0.619048,
+     "pcra": 0.433735,
+     "precision": 0.765957,
+     "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.733333,
-     "hit_rate_at_3": 0.733333,
-     "pcra": 0.458333,
-     "precision": 0.647059,
-     "abstention_rate": 0.8
+     "mrr": 0.692308,
+     "hit_rate_at_3": 0.692308,
+     "pcra": 0.428571,
+     "precision": 0.6,
+     "abstention_rate": 0.714286
     }
    }
   ]

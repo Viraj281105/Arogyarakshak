@@ -2,14 +2,14 @@
   "schema_version": 1,
   "repository": {
     "revision": null,
-    "baseRevision": "4b37e4eb9d84dbf37cda5828aa3f949d2324cd27",
+    "baseRevision": "2c14fe9662f4fcfdb54b6d5e4642d783429cc895",
     "sourceKind": "working-tree",
     "root": "apps/api/app",
     "url": "https://github.com/Viraj281105/Arogyarakshak.git",
     "language": "py",
     "adapter": "pyright-parser@1.1.414/python-3.14",
     "adapterRevision": 17,
-    "snapshotId": "f83265812310c77c5f98430a2031b9be04018b3f3dcbe132ef0a56d9d9a68e40"
+    "snapshotId": "1a191e1b148eba72ca326e69360824cf5343ea3b60aa46b4735eb914b8037660"
   },
   "rules": [
     "coupling/import-cycle",

@@ -35,8 +35,10 @@ The root and web findings are in development tools (`@lhci/cli`, ESLint).
 | `typescript-eslint` family (brings `minimatch` 11) | 8.70.0 → 8.74.0 | web |
 | `zod` | 4.6.2 → 4.6.7 | web |
 
-`npm audit` afterwards: root 0, web 0, mobile 17 advisories. Expected Dependabot result once this is
-on `main`: 51 alerts close and 17 remain (not yet observed).
+`npm audit` afterwards: root 0, web 0, mobile 17 advisories. Observed after pull request 181 merged
+on 2026-11-25: 17 Dependabot alerts open. Pull requests 177 and 171 are closed. Dependabot then opened
+pull request 182, which moves Expo 52 to 58 and `react-native` to 0.88 with a failing check; treat it as
+the SDK upgrade project, not a routine merge.
 
 Notes: `node-forge` 1.4.4 was two days old when adopted. `minimatch` 11 adds one new package,
 `@isaacs/nonrecursive-glob-match`, from the same maintainer, with no install script. `quickjs-wasi`

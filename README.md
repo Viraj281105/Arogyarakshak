@@ -67,7 +67,7 @@ Domain packages are pure Python and DB-agnostic; persistence lives in `apps/api`
 |---|---|---|
 | **Kadi** (`packages/kadi`) | Transient OCR (EasyOCR/PyMuPDF), rule-based or Groq extraction, cross-script entity resolution, OCR-uncertainty plan, medicine trust gate, clinical-review domain, case timeline | — |
 | **BillNyay** | Line-by-line bill audit, clinical plausibility (not necessity), 5-agent appeal letter, signed PDF | CGHS rate subset (curated JSON) |
-| **DawaCheck** | Medicine price vs NPPA ceiling **per tablet/capsule/vial**, with an explicit price basis; generic suggestions | 7-formulation curated NPPA subset |
+| **DawaCheck** | Medicine price vs NPPA ceiling **per tablet/capsule/vial**, with an explicit price basis; generic suggestions | 11 formulations, NPPA ceilings of 1 April 2026 |
 | **DaaviSetu** | Pre-authorization documentation readiness (never approval odds), institution playbooks, Annexure-B PDF | Generic checklist + private playbooks |
 | **BimaNyay** | Denial clause audit, 3-tier appeals (GRO → Bima Bharosa → Ombudsman), SLA tracker | IRDAI Master Circular 2024 (cited clauses) |
 | **SchemeSetu** | Provisional PM-JAY / MJPJAY eligibility with sources (income is non-determinative) | Cited official criteria |
@@ -150,7 +150,7 @@ Scripts: [demo/scenarios/](demo/scenarios/). Each is also an automated test.
 
 ## 13. Limitations (said out loud)
 
-- Reference data are **curated subsets** (7 NPPA formulations, a CGHS subset, a 6-code plausibility table) — absence from them proves nothing.
+- Reference data are **curated subsets** (11 NPPA formulations at the April 2026 ceilings, selected CGHS rows of October 2025 for NABH Tier I, a 6-code plausibility table) — absence from them proves nothing, and most bill lines are not compared. BimaNyay states a ground in only two situations (moratorium, or no policy term named) and otherwise says what it still needs to know; no insurance-law practitioner has reviewed the rules. Not safe for real users yet: see `docs/business/BUSINESS_STRATEGY_2026-11-25.md`.
 - A **confidently misread** OCR word is not detectable; only low-confidence readings are routed to humans.
 - Conservative name matching can hold back legitimate abbreviations (safe, but more human work).
 - Live processing progress is **in memory per API process**. A restart mid-processing is now recorded and the user is told to re-upload (ADR-019), but the document itself is never stored, so it cannot be retried server-side. The API must therefore run as **one process**.

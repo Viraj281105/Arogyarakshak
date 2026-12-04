@@ -1,0 +1,919 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 43,
+    "error": 0,
+    "warning": 13,
+    "info": 30,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 42,
+      "ids": [
+        "COMP-4ce69481a204",
+        "COMP-3edf980babcf",
+        "COMP-5dbd58b482e2",
+        "COMP-a7282799c610",
+        "COMP-5ba98ccd100e",
+        "COMP-e75a99bc6c3f",
+        "COMP-673c92c4e144",
+        "COMP-69b63108448c",
+        "COMP-c4fb0e13401c",
+        "COMP-723a9ecb283c",
+        "COMP-9fbd2f2e1f82",
+        "COMP-27a37f1d4f82",
+        "COMP-dd399c236b71",
+        "COMP-b42662e58572",
+        "COMP-d2b79c53551d",
+        "COMP-10825f15f806",
+        "COMP-1c2ba2c36bf1",
+        "COMP-4c8b66b9dfb3",
+        "COMP-323342ab086a",
+        "COMP-618ffd673394",
+        "COMP-8edfccc095c7",
+        "COMP-c5833c02a57d",
+        "COMP-de5e92ae0a13",
+        "COMP-0a054fda4741",
+        "COMP-ab10fc452b6f",
+        "COMP-bc00b3abffd1",
+        "COMP-5286cdab50c5",
+        "COMP-141cf6b6036f",
+        "COMP-32e8a77152b5",
+        "COMP-907830dd1160",
+        "COMP-bafb1de0527f",
+        "COMP-82a8eb4ae063",
+        "COMP-4e24f92ea303",
+        "COMP-c7d699972504",
+        "COMP-d1624942e59b",
+        "COMP-e7467ecb79bb",
+        "COMP-2f2f1fc59078",
+        "COMP-6cc076199d0c",
+        "COMP-bd04c95bcf3b",
+        "COMP-190f88872d44",
+        "COMP-aca53f4001ea",
+        "COMP-b83e10564015"
+      ]
+    },
+    {
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "count": 1,
+      "ids": [
+        "COUP-93ecd82371a2"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-4ce69481a204",
+    "COUP-93ecd82371a2",
+    "COMP-3edf980babcf"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-4ce69481a204",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "double_metaphone in dawacheck/dawacheck/metaphone.py has cyclomatic complexity 74 (194 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "dawacheck/dawacheck/metaphone.py:29",
+        "symbol": "double_metaphone",
+        "impact": {
+          "modules": 1,
+          "size": 74,
+          "fanIn": 0,
+          "files": 7
+        }
+      },
+      {
+        "id": "COUP-93ecd82371a2",
+        "code": "coupling/concentration",
+        "severity": "warning",
+        "message": "kadi/kadi: it holds 52% of the analyzed source lines (8694 of 16819, in 51 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+        "where": "module kadi-kadi",
+        "symbol": null,
+        "impact": {
+          "modules": 1,
+          "size": 0,
+          "fanIn": 0,
+          "files": 51
+        }
+      },
+      {
+        "id": "COMP-3edf980babcf",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "assess_clinical_plausibility in billnyay/billnyay/plausibility.py has cyclomatic complexity 73 (172 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "billnyay/billnyay/plausibility.py:153",
+        "symbol": "assess_clinical_plausibility",
+        "impact": {
+          "modules": 1,
+          "size": 73,
+          "fanIn": 0,
+          "files": 23
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 6,
+      "edges": 0,
+      "hotspots": [],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [],
+      "structuralSignals": []
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-4ce69481a204",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 74,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-3edf980babcf",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 73,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-5dbd58b482e2",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 54,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-a7282799c610",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 51,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-5ba98ccd100e",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 42,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-e75a99bc6c3f",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 35,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-673c92c4e144",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 34,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-69b63108448c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "daavisetu-daavisetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 34,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c4fb0e13401c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 30,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-723a9ecb283c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "schemesetu-schemesetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 29,
+        "fanIn": 0,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-9fbd2f2e1f82",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 26,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-27a37f1d4f82",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 26,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-93ecd82371a2",
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-dd399c236b71",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 23,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b42662e58572",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 22,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d2b79c53551d",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 22,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-10825f15f806",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-1c2ba2c36bf1",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4c8b66b9dfb3",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-323342ab086a",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-618ffd673394",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-8edfccc095c7",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c5833c02a57d",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-de5e92ae0a13",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-0a054fda4741",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "bimanyay-bimanyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-ab10fc452b6f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 18,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-bc00b3abffd1",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 18,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-5286cdab50c5",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-141cf6b6036f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-32e8a77152b5",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-907830dd1160",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-bafb1de0527f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-82a8eb4ae063",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "schemesetu-schemesetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4e24f92ea303",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c7d699972504",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d1624942e59b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-e7467ecb79bb",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-2f2f1fc59078",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "dawacheck-dawacheck"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-6cc076199d0c",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "daavisetu-daavisetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-bd04c95bcf3b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "kadi-kadi"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 11,
+        "fanIn": 0,
+        "files": 51
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-190f88872d44",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 11,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-aca53f4001ea",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 9,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b83e10564015",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 9,
+        "fanIn": 0,
+        "files": 23
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "files": {
+      "analyzed": 105,
+      "excludedByRole": 82,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [
+      {
+        "adapter": "ts",
+        "files": 19
+      }
+    ],
+    "unresolved": {
+      "external": 489,
+      "outside": 0,
+      "unknown": 292,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

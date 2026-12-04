@@ -63,70 +63,76 @@ module, **not a PDF page**. The real downloaded Marathi/Hindi PDFs have corrupte
 
 - `retrieval_queries_synthetic.jsonl`: 63 **tuning** queries (`"tuning": true`): 38 written close to passage wording,
   8 paraphrase / vocabulary-mismatch ("people over seventy", "salary", "pre-authorisation"), 17 out-of-corpus
-  (12 share words with the corpus). Every passage that states the answer fact is labelled relevant (usually 1-5), so a passage
+  (12 share words with the corpus); since 2026-11-25 four more queries have no answering passage (21 in all). Every passage that states the answer fact is labelled relevant (usually 1-5), so a passage
   the retriever finds but the label missed would count against precision; the labels were re-done after the first run, and the
   first set was mostly passage-wording queries, which inflates MRR/hit@1, hence the paraphrase additions.
-- `retrieval_heldout_synthetic.jsonl`: 20 **held-out** queries (15 answerable, 5 out-of-corpus),
+- `retrieval_heldout_synthetic.jsonl`: 20 **held-out** queries (13 answerable, 7 without an answer since 2026-11-25),
   written before the retriever was run on them and never used for tuning. Same author, same corpus.
 
 ## Measured (offline, deterministic, defaults)
 
-**Tuning set** (n=63: 46 answerable, 17 out-of-corpus; **floors were chosen on this set: optimistic**)
+**2026-11-25:** the BimaNyay passages were rewritten with the three-outcome rules (ADR-033). They are
+shorter and word things differently ("60 months" where the old text said "5 years"), and some old facts
+(penal interest, a verification note) are gone, so queries RET-024, RET-029, RET-030, RET-040, HLD-009
+and HLD-011 now have no passage that answers them. The retriever and its floors are unchanged. Tuning MRR
+fell from 0.717 to 0.607 and held-out MRR from 0.733 to 0.692; the two sets are not
+comparable with the earlier figures.
+
+**Tuning set** (n=63: 42 answerable, 21 without an answer; **floors were chosen on this set: optimistic**)
 
 | Metric | Value |
 |---|---|
-| MRR | 0.717 |
-| hit_rate@1 / @3 / @5 | 0.717 / 0.717 / 0.717 |
-| recall@3 | 0.586 |
-| PCRA@3 (= micro recall) | 0.484 |
-| precision@3 (micro) | 0.818 |
-| abstention_rate | 0.941 |
+| MRR | 0.607 |
+| hit_rate@1 / @3 / @5 | 0.595 / 0.619 / 0.619 |
+| recall@3 | 0.498 |
+| PCRA@3 (= micro recall) | 0.434 |
+| precision@3 (micro) | 0.766 |
+| abstention_rate | 0.952 |
 
-**Held-out slice** (n=20: 15 answerable, 5 out-of-corpus; synthetic; small)
+**Held-out slice** (n=20: 13 answerable, 7 without an answer; synthetic; small)
 
 | Metric | Value |
 |---|---|
-| MRR | 0.733 |
-| hit_rate@1 / @3 / @5 | 0.733 / 0.733 / 0.733 |
-| recall@3 | 0.589 |
-| PCRA@3 (= micro recall) | 0.458 |
-| precision@3 (micro) | 0.647 |
-| abstention_rate | 0.800 |
+| MRR | 0.692 |
+| hit_rate@1 / @3 / @5 | 0.692 / 0.692 / 0.692 |
+| recall@3 | 0.564 |
+| PCRA@3 (= micro recall) | 0.429 |
+| precision@3 (micro) | 0.600 |
+| abstention_rate | 0.714 |
 
-Failures (all in `retrieval_results.json`): tuning 13 misses (13 of them returned nothing, i.e. the retriever abstained) and
-1 out-of-corpus answer(s); held-out 4 misses (3 returned nothing) and 1 out-of-corpus answer(s). The
-out-of-corpus answers are queries sharing several words with a passage ("Income tax slab for senior citizens" matches the
-senior-citizen coverage passage on three terms), which a lexical retriever cannot tell apart. Precision is the micro-average
-over every returned passage in the top 3, so it falls when a query has fewer relevant passages than returned ones.
+Failures (all in `retrieval_results.json`): tuning 16 misses (15 of them returned nothing, i.e. the retriever abstained) and
+1 answer(s) to a query with no answer; held-out 4 misses (4 returned nothing) and 2 such answer(s). The
+wrong answers are queries sharing several words with a passage, which a lexical retriever cannot tell apart. Precision is the
+micro-average over every returned passage in the top 3, so it falls when a query has fewer relevant passages than returned ones.
 
 ### Sensitivity (same data, one parameter at a time; both sets; regenerated, not hand-copied)
 
 | min_coverage | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | 0.826 | 0.826 | 0.591 | 0.598 | 0.706 | 0.750 | 0.733 | 0.542 | 0.464 | 0.600 |
-| 0.34 | 0.804 | 0.804 | 0.570 | 0.716 | 0.765 | 0.750 | 0.733 | 0.542 | 0.542 | 0.800 |
-| 0.5 (default) | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 0.67 | 0.522 | 0.522 | 0.301 | 0.966 | 0.941 | 0.200 | 0.200 | 0.125 | 0.750 | 1.000 |
-| 1.0 | 0.152 | 0.152 | 0.086 | 1.000 | 1.000 | 0.133 | 0.133 | 0.083 | 1.000 | 1.000 |
+| 0.0 | 0.786 | 0.810 | 0.578 | 0.578 | 0.667 | 0.846 | 0.846 | 0.619 | 0.481 | 0.429 |
+| 0.34 | 0.726 | 0.738 | 0.518 | 0.683 | 0.810 | 0.692 | 0.692 | 0.524 | 0.524 | 0.714 |
+| 0.5 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 0.67 | 0.369 | 0.381 | 0.241 | 0.909 | 0.952 | 0.231 | 0.231 | 0.143 | 0.750 | 0.857 |
+| 1.0 | 0.131 | 0.143 | 0.084 | 0.875 | 1.000 | 0.154 | 0.154 | 0.095 | 1.000 | 1.000 |
 
 | min_score_ratio | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 0.1 | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 0.25 (default) | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 0.5 | 0.630 | 0.630 | 0.398 | 0.974 | 0.941 | 0.467 | 0.467 | 0.292 | 0.700 | 0.800 |
-| 0.75 | 0.413 | 0.413 | 0.226 | 0.955 | 0.941 | 0.200 | 0.200 | 0.125 | 1.000 | 1.000 |
+| 0.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 0.1 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 0.25 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 0.5 | 0.583 | 0.595 | 0.386 | 0.914 | 0.952 | 0.462 | 0.462 | 0.286 | 0.667 | 0.714 |
+| 0.75 | 0.298 | 0.310 | 0.181 | 0.882 | 0.952 | 0.231 | 0.231 | 0.143 | 1.000 | 1.000 |
 
 | min_score | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 (default) | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 0.5 | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 1.0 | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
-| 2.0 | 0.717 | 0.717 | 0.484 | 0.818 | 0.941 | 0.733 | 0.733 | 0.458 | 0.647 | 0.800 |
+| 0.0 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 0.5 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 1.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 2.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
 
 Reading the first table: loosening the coverage floor raises hit rate and PCRA but lowers abstention and precision (the PAN-card
 and similar out-of-corpus queries start to match); tightening it does the reverse and collapses recall. The 0.5 default was
-chosen from this table on the tuning set, which is why the tuning figures are optimistic. The defaults also follow from a
+chosen from the earlier version of this table, on the tuning set, which is why the tuning figures are optimistic. The defaults also follow from a
 review finding (short queries must match all their terms) rather than from maximising these numbers. Earlier figures in this
 file (MRR 0.851 on 47 queries) were superseded: they came from a smaller, passage-worded query set with fewer labels and a
 different floor, and are not comparable.

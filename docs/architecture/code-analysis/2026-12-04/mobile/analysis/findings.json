@@ -1,0 +1,3407 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "2c14fe9662f4fcfdb54b6d5e4642d783429cc895",
+    "sourceKind": "working-tree",
+    "root": "apps/mobile",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "snapshotId": "6f4f81dc37b08136c6fc2a48b63faf7b262c0caaa97b4e2daba4f3d14d7e802c"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 10,
+    "info": 24,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "configDigest": "84c732a1362d2dc09714b5416b0a47b9ea8b8f9c6cfe5e33473d4b4868eb4aac",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "tsProjects": [
+      {
+        "config": "tsconfig.json",
+        "optionsDigest": "b4d5371148d8dbea924c1586bcf3909c4cf48967c9e087953a5530cb4b3fac72",
+        "selectionDigest": "07be7ee8f75509ee8032bca6c670ff213c9e19297c513290d1a3d5fdd18b978e",
+        "files": [
+          "App.tsx",
+          "src/api/caseAuth.ts",
+          "src/api/client.ts",
+          "src/api/download.ts",
+          "src/api/endpoints.ts",
+          "src/api/index.ts",
+          "src/api/session.ts",
+          "src/api/types/billnyay.ts",
+          "src/api/types/bimanyay.ts",
+          "src/api/types/clinical.ts",
+          "src/api/types/core.ts",
+          "src/api/types/daavisetu.ts",
+          "src/api/types/dawacheck.ts",
+          "src/api/types/index.ts",
+          "src/api/types/schemesetu.ts",
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/Badge.tsx",
+          "src/components/Button.tsx",
+          "src/components/Card.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/EmptyState.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/Header.tsx",
+          "src/components/OfflineBanner.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/TabBar.tsx",
+          "src/components/index.ts",
+          "src/components/ui/Badges.tsx",
+          "src/components/ui/Icon.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/Steps.tsx",
+          "src/components/ui/Toast.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/index.ts",
+          "src/components/ui/logic.ts",
+          "src/components/ui/tones.ts",
+          "src/config/env.ts",
+          "src/dev/PrimitivesGallery.tsx",
+          "src/generated/tokens.ts",
+          "src/hooks/fontGate.ts",
+          "src/hooks/useActiveCase.ts",
+          "src/hooks/useAppFonts.ts",
+          "src/hooks/useCaseProcessing.ts",
+          "src/hooks/useLanguage.ts",
+          "src/hooks/useNetworkStatus.ts",
+          "src/hooks/useOfflineQueue.ts",
+          "src/hooks/useOfflineStorage.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/icons/glyphs.ts",
+          "src/logging.ts",
+          "src/motion/CountUp.tsx",
+          "src/motion/Parallax.tsx",
+          "src/motion/Pressable.tsx",
+          "src/motion/Pulse.tsx",
+          "src/motion/Reveal.tsx",
+          "src/motion/SlidingIndicator.tsx",
+          "src/motion/driver.ts",
+          "src/motion/haptics.ts",
+          "src/motion/index.ts",
+          "src/motion/logic.ts",
+          "src/motion/store.ts",
+          "src/motion/useReducedMotion.ts",
+          "src/navigation/BottomTabNavigator.tsx",
+          "src/navigation/RootNavigator.tsx",
+          "src/navigation/index.ts",
+          "src/navigation/types.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/styles.ts",
+          "src/screens/camera/useScanUpload.ts",
+          "src/screens/index.ts",
+          "src/services/activeCase.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/resolution.ts",
+          "src/services/scanner.ts",
+          "src/services/secureValue.ts",
+          "src/services/slaReminders.ts",
+          "src/shared/api-client/accounts.ts",
+          "src/shared/api-client/createClient.ts",
+          "src/shared/api-client/errors.ts",
+          "src/shared/api-client/index.ts",
+          "src/shared/i18n/common.ts",
+          "src/shared/i18n/index.ts",
+          "src/shared/i18n/types.ts",
+          "src/shell/logic.ts",
+          "src/theme/ThemeContext.tsx",
+          "src/theme/colors.ts",
+          "src/theme/contrast.ts",
+          "src/theme/fontFamily.ts",
+          "src/theme/index.ts",
+          "src/theme/spacing.ts",
+          "src/theme/typography.ts",
+          "src/translations/index.ts",
+          "src/translations/strings.ts",
+          "src/translations/tr.ts",
+          "src/translations/ui.ts",
+          "tests/api_client_delegation.test.ts",
+          "tests/billnyay_appeal_and_claim_package.test.ts",
+          "tests/bimanyay_wording.test.ts",
+          "tests/byod_and_api.test.ts",
+          "tests/case_auth.test.ts",
+          "tests/case_processing.test.ts",
+          "tests/case_token_persistence_and_pdf_download.test.ts",
+          "tests/clinical_review.test.ts",
+          "tests/contrast.test.ts",
+          "tests/explanation.test.ts",
+          "tests/fonts.test.ts",
+          "tests/i18n.test.ts",
+          "tests/i18nScan.ts",
+          "tests/motion.test.ts",
+          "tests/price_check.test.ts",
+          "tests/primitives.test.ts",
+          "tests/scanner.test.ts",
+          "tests/screen_and_flow.test.ts",
+          "tests/session.test.ts",
+          "tests/shell.test.ts",
+          "tests/sla_reminders.test.ts",
+          "tests/sourceTree.ts",
+          "tests/tokens_adoption.test.ts"
+        ],
+        "members": [
+          "App.tsx",
+          "src/api/caseAuth.ts",
+          "src/api/client.ts",
+          "src/api/download.ts",
+          "src/api/endpoints.ts",
+          "src/api/index.ts",
+          "src/api/session.ts",
+          "src/api/types/billnyay.ts",
+          "src/api/types/bimanyay.ts",
+          "src/api/types/clinical.ts",
+          "src/api/types/core.ts",
+          "src/api/types/daavisetu.ts",
+          "src/api/types/dawacheck.ts",
+          "src/api/types/index.ts",
+          "src/api/types/schemesetu.ts",
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/Badge.tsx",
+          "src/components/Button.tsx",
+          "src/components/Card.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/EmptyState.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/Header.tsx",
+          "src/components/OfflineBanner.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/TabBar.tsx",
+          "src/components/index.ts",
+          "src/components/ui/Badges.tsx",
+          "src/components/ui/Icon.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/Steps.tsx",
+          "src/components/ui/Toast.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/index.ts",
+          "src/components/ui/logic.ts",
+          "src/components/ui/tones.ts",
+          "src/config/env.ts",
+          "src/dev/PrimitivesGallery.tsx",
+          "src/generated/tokens.ts",
+          "src/hooks/fontGate.ts",
+          "src/hooks/useActiveCase.ts",
+          "src/hooks/useAppFonts.ts",
+          "src/hooks/useCaseProcessing.ts",
+          "src/hooks/useLanguage.ts",
+          "src/hooks/useNetworkStatus.ts",
+          "src/hooks/useOfflineQueue.ts",
+          "src/hooks/useOfflineStorage.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/icons/glyphs.ts",
+          "src/logging.ts",
+          "src/motion/CountUp.tsx",
+          "src/motion/Parallax.tsx",
+          "src/motion/Pressable.tsx",
+          "src/motion/Pulse.tsx",
+          "src/motion/Reveal.tsx",
+          "src/motion/SlidingIndicator.tsx",
+          "src/motion/driver.ts",
+          "src/motion/haptics.ts",
+          "src/motion/index.ts",
+          "src/motion/logic.ts",
+          "src/motion/store.ts",
+          "src/motion/useReducedMotion.ts",
+          "src/navigation/BottomTabNavigator.tsx",
+          "src/navigation/RootNavigator.tsx",
+          "src/navigation/index.ts",
+          "src/navigation/types.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/styles.ts",
+          "src/screens/camera/useScanUpload.ts",
+          "src/screens/index.ts",
+          "src/services/activeCase.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/resolution.ts",
+          "src/services/scanner.ts",
+          "src/services/secureValue.ts",
+          "src/services/slaReminders.ts",
+          "src/shared/api-client/accounts.ts",
+          "src/shared/api-client/createClient.ts",
+          "src/shared/api-client/errors.ts",
+          "src/shared/api-client/index.ts",
+          "src/shared/i18n/common.ts",
+          "src/shared/i18n/index.ts",
+          "src/shared/i18n/types.ts",
+          "src/shell/logic.ts",
+          "src/theme/ThemeContext.tsx",
+          "src/theme/colors.ts",
+          "src/theme/contrast.ts",
+          "src/theme/fontFamily.ts",
+          "src/theme/index.ts",
+          "src/theme/spacing.ts",
+          "src/theme/typography.ts",
+          "src/translations/index.ts",
+          "src/translations/strings.ts",
+          "src/translations/tr.ts",
+          "src/translations/ui.ts",
+          "tests/api_client_delegation.test.ts",
+          "tests/billnyay_appeal_and_claim_package.test.ts",
+          "tests/bimanyay_wording.test.ts",
+          "tests/byod_and_api.test.ts",
+          "tests/case_auth.test.ts",
+          "tests/case_processing.test.ts",
+          "tests/case_token_persistence_and_pdf_download.test.ts",
+          "tests/clinical_review.test.ts",
+          "tests/contrast.test.ts",
+          "tests/explanation.test.ts",
+          "tests/fonts.test.ts",
+          "tests/i18n.test.ts",
+          "tests/i18nScan.ts",
+          "tests/motion.test.ts",
+          "tests/price_check.test.ts",
+          "tests/primitives.test.ts",
+          "tests/scanner.test.ts",
+          "tests/screen_and_flow.test.ts",
+          "tests/session.test.ts",
+          "tests/shell.test.ts",
+          "tests/sla_reminders.test.ts",
+          "tests/sourceTree.ts",
+          "tests/tokens_adoption.test.ts"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      },
+      {
+        "config": null,
+        "optionsDigest": "9167281fd736d5b33fbf5d47ebaf96e43bc05c1e45b269faf80a3020c23a13fd",
+        "files": [
+          "babel.config.js"
+        ],
+        "members": [
+          "babel.config.js"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      }
+    ],
+    "tsSdks": [
+      {
+        "version": "5.9.3",
+        "source": "bundled",
+        "status": "fallback",
+        "packagePath": null
+      }
+    ],
+    "coverage": {
+      "files": 117,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-bac18e0ade5f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "AgentStreamVisualizer in src/components/AgentStreamVisualizer.tsx has cyclomatic complexity 17 (112 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/components/AgentStreamVisualizer.tsx",
+        "function": "AgentStreamVisualizer",
+        "line": 16,
+        "endLine": 127
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 0,
+        "deepestLine": 16,
+        "length": 112
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/AgentStreamVisualizer.tsx"
+        ],
+        "lines": [
+          16,
+          127
+        ],
+        "sha256": "b70ac92c6384dc51591b118da5f92559b12e545e4c9da7681de60513c896fd63"
+      }
+    },
+    {
+      "id": "COMP-ee9ba600cc05",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "CaseMedicinesCard in src/components/CaseMedicinesCard.tsx has cyclomatic complexity 31 (105 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/components/CaseMedicinesCard.tsx",
+        "function": "CaseMedicinesCard",
+        "line": 29,
+        "endLine": 133
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 31,
+        "nesting": 1,
+        "deepestLine": 39,
+        "length": 105
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/CaseMedicinesCard.tsx"
+        ],
+        "lines": [
+          29,
+          133
+        ],
+        "sha256": "2124803b32e207f78ce6164ef8c1dab31513a26c36d7eb5b53652b465ec299b9"
+      }
+    },
+    {
+      "id": "COMP-b2477ca032f3",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "ClinicalReviewCard in src/components/ClinicalReviewCard.tsx has cyclomatic complexity 20 (139 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/components/ClinicalReviewCard.tsx",
+        "function": "ClinicalReviewCard",
+        "line": 156,
+        "endLine": 294
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 1,
+        "deepestLine": 173,
+        "length": 139
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/ClinicalReviewCard.tsx"
+        ],
+        "lines": [
+          156,
+          294
+        ],
+        "sha256": "74330579233ed50b2c58be6126d082fddea79bab95f8a21920036201e8fab3f4"
+      }
+    },
+    {
+      "id": "COMP-6b477a7f2006",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "ReadinessCard in src/components/ClinicalWorkflowCards.tsx has cyclomatic complexity 15 (98 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/components/ClinicalWorkflowCards.tsx",
+        "function": "ReadinessCard",
+        "line": 94,
+        "endLine": 191
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 104,
+        "length": 98
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/ClinicalWorkflowCards.tsx"
+        ],
+        "lines": [
+          94,
+          191
+        ],
+        "sha256": "4a2268e91d98f174168ee67f8de84685501b2e486618393fc37ca1e42eb8e014"
+      }
+    },
+    {
+      "id": "COMP-e7d7c04d77b3",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "TranscriptionCard in src/components/ClinicalWorkflowCards.tsx has cyclomatic complexity 22 (109 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/components/ClinicalWorkflowCards.tsx",
+        "function": "TranscriptionCard",
+        "line": 206,
+        "endLine": 314
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 2,
+        "deepestLine": 220,
+        "length": 109
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/ClinicalWorkflowCards.tsx"
+        ],
+        "lines": [
+          206,
+          314
+        ],
+        "sha256": "d95b1207ea73023f6ca8d3922c06d8035fa11db4a61328f2d7baee9c081e77c5"
+      }
+    },
+    {
+      "id": "COMP-9c25c9aee705",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "contrastPairs in src/components/ui/tones.ts has cyclomatic complexity 15 (89 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/components/ui/tones.ts",
+        "function": "contrastPairs",
+        "line": 184,
+        "endLine": 272
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 2,
+        "deepestLine": 189,
+        "length": 89
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/ui/tones.ts"
+        ],
+        "lines": [
+          184,
+          272
+        ],
+        "sha256": "365ac1ef665ff397c85971ef230207f997b149cf6d010d376d985c0ab2133c86"
+      }
+    },
+    {
+      "id": "COMP-13c6389950e8",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "useOfflineQueue in src/hooks/useOfflineQueue.ts has cyclomatic complexity 22 (175 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/hooks/useOfflineQueue.ts",
+        "function": "useOfflineQueue",
+        "line": 22,
+        "endLine": 196
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 4,
+        "deepestLine": 139,
+        "length": 175
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/hooks/useOfflineQueue.ts"
+        ],
+        "lines": [
+          22,
+          196
+        ],
+        "sha256": "145fabd8e81a1e988a4f91e7677e64851b20747b4cc0d81244d46ddaa2aa64d2"
+      }
+    },
+    {
+      "id": "COMP-89ab1edac2e1",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "useSSEStream in src/hooks/useSSEStream.ts has cyclomatic complexity 26 (148 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/hooks/useSSEStream.ts",
+        "function": "useSSEStream",
+        "line": 27,
+        "endLine": 174
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 26,
+        "nesting": 5,
+        "deepestLine": 125,
+        "length": 148
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/hooks/useSSEStream.ts"
+        ],
+        "lines": [
+          27,
+          174
+        ],
+        "sha256": "694c329e4b6b2909a970cc89370631f6762603f899a0a4d5b653145d3bd3ad14"
+      }
+    },
+    {
+      "id": "COMP-b1463df202cb",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "BillNyayScreen in src/screens/BillNyayScreen.tsx has cyclomatic complexity 25 (231 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/screens/BillNyayScreen.tsx",
+        "function": "BillNyayScreen",
+        "line": 29,
+        "endLine": 259
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 1,
+        "deepestLine": 68,
+        "length": 231
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/screens/BillNyayScreen.tsx"
+        ],
+        "lines": [
+          29,
+          259
+        ],
+        "sha256": "eeae343af6629cce7da0b33df4f2d0b7ec26a241737a14bfd2a03786d81f2674"
+      }
+    },
+    {
+      "id": "COMP-0dfd58277745",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "BimaNyayScreen in src/screens/BimaNyayScreen.tsx has cyclomatic complexity 25 (373 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/screens/BimaNyayScreen.tsx",
+        "function": "BimaNyayScreen",
+        "line": 43,
+        "endLine": 415
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 0,
+        "deepestLine": 43,
+        "length": 373
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/screens/BimaNyayScreen.tsx"
+        ],
+        "lines": [
+          43,
+          415
+        ],
+        "sha256": "0d0bea6079b2b84be9d39c0585e96626d6843d71df0b51b9d8d8c9f147134d52"
+      }
+    },
+    {
+      "id": "COMP-62069a050059",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "DawaCheckScreen in src/screens/DawaCheckScreen.tsx has cyclomatic complexity 25 (335 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/screens/DawaCheckScreen.tsx",
+        "function": "DawaCheckScreen",
+        "line": 38,
+        "endLine": 372
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 1,
+        "deepestLine": 59,
+        "length": 335
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/screens/DawaCheckScreen.tsx"
+        ],
+        "lines": [
+          38,
+          372
+        ],
+        "sha256": "5bae2670344405830cb29605ffbc80f311327291d09ed6fa7fc005562e6cdd65"
+      }
+    },
+    {
+      "id": "COMP-6880b4171498",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "SchemeSetuScreen in src/screens/SchemeSetuScreen.tsx has cyclomatic complexity 21 (194 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/screens/SchemeSetuScreen.tsx",
+        "function": "SchemeSetuScreen",
+        "line": 11,
+        "endLine": 204
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 0,
+        "deepestLine": 11,
+        "length": 194
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/screens/SchemeSetuScreen.tsx"
+        ],
+        "lines": [
+          11,
+          204
+        ],
+        "sha256": "1229a6c750b27ff790451782175d5e4d3a1f7f0906f5ba103b0f0c0dda953bbc"
+      }
+    },
+    {
+      "id": "COMP-0403adcbbdb9",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "reduceProcessing in src/services/caseProcessing.ts has cyclomatic complexity 16 (31 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/services/caseProcessing.ts",
+        "function": "reduceProcessing",
+        "line": 47,
+        "endLine": 77
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 2,
+        "deepestLine": 67,
+        "length": 31
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/services/caseProcessing.ts"
+        ],
+        "lines": [
+          47,
+          77
+        ],
+        "sha256": "5ac629ff790f127cd126ef569d4732156eb7027e6092b28a1d730338e3ed2333"
+      }
+    },
+    {
+      "id": "COMP-6f40dec7e5cd",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explanationToText in src/services/explanation.ts has cyclomatic complexity 16 (24 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/services/explanation.ts",
+        "function": "explanationToText",
+        "line": 45,
+        "endLine": 68
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 3,
+        "deepestLine": 59,
+        "length": 24
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/services/explanation.ts"
+        ],
+        "lines": [
+          45,
+          68
+        ],
+        "sha256": "07c53df2aac386a189e66b06207367fd7d6fe7105a83b053cc1efc6d41c93b17"
+      }
+    },
+    {
+      "id": "COMP-f2c6cbeb28a0",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "describePriceCheck in src/services/priceCheck.ts has cyclomatic complexity 15 (38 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/services/priceCheck.ts",
+        "function": "describePriceCheck",
+        "line": 50,
+        "endLine": 87
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 64,
+        "length": 38
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/services/priceCheck.ts"
+        ],
+        "lines": [
+          50,
+          87
+        ],
+        "sha256": "38d367f62fcd2807615887fa1e8947a09b7eb9f893d2e14af09dddc90a04b681"
+      }
+    },
+    {
+      "id": "COMP-c6c7a732f200",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "createClient.<locals>.request in src/shared/api-client/createClient.ts has cyclomatic complexity 22 (64 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/shared/api-client/createClient.ts",
+        "function": "createClient.<locals>.request",
+        "line": 74,
+        "endLine": 137
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 2,
+        "deepestLine": 97,
+        "length": 64
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/shared/api-client/createClient.ts"
+        ],
+        "lines": [
+          74,
+          137
+        ],
+        "sha256": "87be8ca04f90dbfc6e9ca9db7b12ab21726197ffea9c81c2dbbf3c4b9838cdfb"
+      }
+    },
+    {
+      "id": "COUP-3b1649d3dbef",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "src/api: 9 of the other 17 modules depend on it directly or through other modules (53%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "src-api"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 9,
+          "direct": 5,
+          "dependencies": 4,
+          "modules": 17,
+          "share": 0.53,
+          "sample": [
+            "app",
+            "src-components",
+            "src-dev",
+            "src-hooks",
+            "src-icons",
+            "src-navigation",
+            "src-screens",
+            "src-services",
+            "src-translations"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/api/caseAuth.ts",
+          "src/api/client.ts",
+          "src/api/download.ts",
+          "src/api/endpoints.ts",
+          "src/api/index.ts",
+          "src/api/session.ts",
+          "src/api/types/billnyay.ts",
+          "src/api/types/bimanyay.ts",
+          "src/api/types/clinical.ts",
+          "src/api/types/core.ts",
+          "src/api/types/daavisetu.ts",
+          "src/api/types/dawacheck.ts",
+          "src/api/types/index.ts",
+          "src/api/types/schemesetu.ts"
+        ],
+        "sha256": "bc29fd72c97a6d3f27c8257471b61444b5ca8004a8941e25709c79a5461e645f"
+      }
+    },
+    {
+      "id": "COUP-2de4c8a5264d",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/config: 10 of the other 17 modules depend on it directly or through other modules (59%). It depends on no other module, the usual shape of a shared kernel: keep it small and stable.",
+      "subject": {
+        "module": "src-config"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 10,
+          "direct": 2,
+          "dependencies": 0,
+          "modules": 17,
+          "share": 0.59,
+          "sample": [
+            "app",
+            "src-api",
+            "src-components",
+            "src-dev",
+            "src-hooks",
+            "src-icons",
+            "src-navigation",
+            "src-screens",
+            "src-services",
+            "src-translations"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/config/env.ts"
+        ],
+        "sha256": "f431d8aaaa82ddae84baad8d98cee24e1621e11e8592bc9115fca23876a92099"
+      }
+    },
+    {
+      "id": "COUP-4d36b4d347a4",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/generated: 9 of the other 17 modules depend on it directly or through other modules (53%). It depends on no other module, the usual shape of a shared kernel: keep it small and stable.",
+      "subject": {
+        "module": "src-generated"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 9,
+          "direct": 5,
+          "dependencies": 0,
+          "modules": 17,
+          "share": 0.53,
+          "sample": [
+            "app",
+            "src-components",
+            "src-dev",
+            "src-icons",
+            "src-motion",
+            "src-navigation",
+            "src-screens",
+            "src-shell",
+            "src-theme"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/generated/tokens.ts"
+        ],
+        "sha256": "6b2bdce5af0e6800fd73b331233fcd0f41fb16685fdc6db0644f374ec6ba97e6"
+      }
+    },
+    {
+      "id": "COUP-345102f68453",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "src/services: 9 of the other 17 modules depend on it directly or through other modules (53%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "src-services"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 9,
+          "direct": 7,
+          "dependencies": 2,
+          "modules": 17,
+          "share": 0.53,
+          "sample": [
+            "app",
+            "src-api",
+            "src-components",
+            "src-dev",
+            "src-hooks",
+            "src-icons",
+            "src-navigation",
+            "src-screens",
+            "src-translations"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/services/activeCase.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/resolution.ts",
+          "src/services/scanner.ts",
+          "src/services/secureValue.ts",
+          "src/services/slaReminders.ts"
+        ],
+        "sha256": "41b8ae47914fc137698467d5a7d044774e2705d523b101cc3474b14fc1c4f8f8"
+      }
+    },
+    {
+      "id": "COUP-e4306fd9ecef",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/shared: 10 of the other 17 modules depend on it directly or through other modules (59%). It depends on no other module, the usual shape of a shared kernel: keep it small and stable.",
+      "subject": {
+        "module": "src-shared"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 10,
+          "direct": 3,
+          "dependencies": 0,
+          "modules": 17,
+          "share": 0.59,
+          "sample": [
+            "app",
+            "src-api",
+            "src-components",
+            "src-dev",
+            "src-hooks",
+            "src-icons",
+            "src-navigation",
+            "src-screens",
+            "src-services",
+            "src-translations"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/shared/api-client/accounts.ts",
+          "src/shared/api-client/createClient.ts",
+          "src/shared/api-client/errors.ts",
+          "src/shared/api-client/index.ts",
+          "src/shared/i18n/common.ts",
+          "src/shared/i18n/index.ts",
+          "src/shared/i18n/types.ts"
+        ],
+        "sha256": "252d56be457177ff70d92c13a5fe3a375008ccabfc9c279825fc81e837d4f7b6"
+      }
+    },
+    {
+      "id": "COUP-21745497b7bb",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "src/translations: 9 of the other 17 modules depend on it directly or through other modules (53%). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "src-translations"
+      },
+      "evidence": {
+        "reasons": [
+          "reach"
+        ],
+        "reach": {
+          "dependents": 9,
+          "direct": 5,
+          "dependencies": 2,
+          "modules": 17,
+          "share": 0.53,
+          "sample": [
+            "app",
+            "src-api",
+            "src-components",
+            "src-dev",
+            "src-hooks",
+            "src-icons",
+            "src-navigation",
+            "src-screens",
+            "src-services"
+          ]
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "keep what dependents use small and stable: every change to it has to be checked against all of them",
+        "check whether most dependents need everything in it; a part only one or two modules use can live next to them",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/translations/index.ts",
+          "src/translations/strings.ts",
+          "src/translations/tr.ts",
+          "src/translations/ui.ts"
+        ],
+        "sha256": "fbbad3b36343ff6fc0264dfb2070238d207dd1caaa81caaea4ecca7bfc0c5310"
+      }
+    },
+    {
+      "id": "COUP-9e6d23dc1b10",
+      "code": "coupling/cycle",
+      "dimension": "coupling",
+      "severity": "error",
+      "confidence": 1,
+      "message": "3 modules depend on each other at package level: src/api → src/services → src/api. See coupling/import-cycle for whether any file actually cycles.",
+      "subject": {
+        "modules": [
+          "src-api",
+          "src-services",
+          "src-translations"
+        ]
+      },
+      "evidence": {
+        "kind": "eager",
+        "path": [
+          "src-api",
+          "src-services"
+        ],
+        "edges": [
+          {
+            "from": "src-api",
+            "to": "src-services",
+            "weight": 4,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-api",
+            "to": "src-translations",
+            "weight": 2,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-services",
+            "to": "src-api",
+            "weight": 3,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-services",
+            "to": "src-translations",
+            "weight": 7,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-translations",
+            "to": "src-services",
+            "weight": 1,
+            "lazy": 0,
+            "deferred": false
+          }
+        ],
+        "closingLazyImports": [],
+        "imports": [
+          {
+            "file": "src/api/session.ts",
+            "line": 9,
+            "to": "src/services/secureValue.ts"
+          },
+          {
+            "file": "src/api/types/billnyay.ts",
+            "line": 2,
+            "to": "src/services/explanation.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/api/download.ts",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/api/session.ts",
+            "line": 11,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/scanner.ts",
+            "line": 1,
+            "to": "src/api/index.ts"
+          },
+          {
+            "file": "src/services/scanner.ts",
+            "line": 2,
+            "to": "src/api/types/index.ts"
+          },
+          {
+            "file": "src/services/caseProcessing.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/explanation.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/translations/tr.ts",
+            "line": 15,
+            "to": "src/services/languageStore.ts"
+          }
+        ],
+        "totalImports": 17,
+        "threshold": null
+      },
+      "supportedFixes": [
+        "move the shared piece both sides need into a new leaf module",
+        "invert one edge by passing the dependency in as a parameter",
+        "if one direction is a single import, check whether it is a convenience re-export that can be dropped"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/api/caseAuth.ts",
+          "src/api/client.ts",
+          "src/api/download.ts",
+          "src/api/endpoints.ts",
+          "src/api/index.ts",
+          "src/api/session.ts",
+          "src/api/types/billnyay.ts",
+          "src/api/types/bimanyay.ts",
+          "src/api/types/clinical.ts",
+          "src/api/types/core.ts",
+          "src/api/types/daavisetu.ts",
+          "src/api/types/dawacheck.ts",
+          "src/api/types/index.ts",
+          "src/api/types/schemesetu.ts",
+          "src/services/activeCase.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/resolution.ts",
+          "src/services/scanner.ts",
+          "src/services/secureValue.ts",
+          "src/services/slaReminders.ts",
+          "src/translations/index.ts",
+          "src/translations/strings.ts",
+          "src/translations/tr.ts",
+          "src/translations/ui.ts"
+        ],
+        "sha256": "48201687620a769099a81b4ce269fb653d460f7f28bb5d046f63f2558643dbbe"
+      }
+    },
+    {
+      "id": "COUP-cbe16b418c21",
+      "code": "coupling/cycle",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "2 modules form a package-level dependency component containing deferred, conditional, or type-only edges: src/components → src/icons → src/components. This grouping does not establish initialization behavior; it may also contain module-scope subcycles.",
+      "subject": {
+        "modules": [
+          "src-components",
+          "src-icons"
+        ]
+      },
+      "evidence": {
+        "kind": "mixed",
+        "path": [
+          "src-components",
+          "src-icons"
+        ],
+        "edges": [
+          {
+            "from": "src-components",
+            "to": "src-icons",
+            "weight": 1,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-icons",
+            "to": "src-components",
+            "weight": 1,
+            "lazy": 0,
+            "deferred": true
+          }
+        ],
+        "closingLazyImports": [],
+        "imports": [
+          {
+            "file": "src/components/ui/Icon.tsx",
+            "line": 3,
+            "to": "src/icons/glyphs.ts"
+          },
+          {
+            "file": "src/icons/glyphs.ts",
+            "line": 16,
+            "to": "src/components/ui/evidence.ts",
+            "typeOnly": true
+          }
+        ],
+        "totalImports": 2,
+        "threshold": null
+      },
+      "supportedFixes": [
+        "move the shared piece both sides need into a new leaf module",
+        "invert one edge by passing the dependency in as a parameter",
+        "if one direction is a single import, check whether it is a convenience re-export that can be dropped"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/Badge.tsx",
+          "src/components/Button.tsx",
+          "src/components/Card.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/EmptyState.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/Header.tsx",
+          "src/components/OfflineBanner.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/TabBar.tsx",
+          "src/components/index.ts",
+          "src/components/ui/Badges.tsx",
+          "src/components/ui/Icon.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/Steps.tsx",
+          "src/components/ui/Toast.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/index.ts",
+          "src/components/ui/logic.ts",
+          "src/components/ui/tones.ts",
+          "src/icons/glyphs.ts"
+        ],
+        "sha256": "9d53cb0f25d3e2e92c84acc271822e0350d760c43701f5d300f07b38aafcb14e"
+      }
+    },
+    {
+      "id": "COUP-79fbeff00952",
+      "code": "coupling/cycle",
+      "dimension": "coupling",
+      "severity": "error",
+      "confidence": 1,
+      "message": "2 modules depend on each other at package level: src/navigation → src/screens → src/navigation. See coupling/import-cycle for whether any file actually cycles.",
+      "subject": {
+        "modules": [
+          "src-navigation",
+          "src-screens"
+        ]
+      },
+      "evidence": {
+        "kind": "eager",
+        "path": [
+          "src-navigation",
+          "src-screens"
+        ],
+        "edges": [
+          {
+            "from": "src-navigation",
+            "to": "src-screens",
+            "weight": 2,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-screens",
+            "to": "src-navigation",
+            "weight": 7,
+            "lazy": 0,
+            "deferred": false
+          }
+        ],
+        "closingLazyImports": [],
+        "imports": [
+          {
+            "file": "src/navigation/BottomTabNavigator.tsx",
+            "line": 11,
+            "to": "src/screens/index.ts"
+          },
+          {
+            "file": "src/navigation/RootNavigator.tsx",
+            "line": 5,
+            "to": "src/screens/index.ts"
+          },
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 5,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 12,
+            "to": "src/navigation/types.ts"
+          }
+        ],
+        "totalImports": 9,
+        "threshold": null
+      },
+      "supportedFixes": [
+        "move the shared piece both sides need into a new leaf module",
+        "invert one edge by passing the dependency in as a parameter",
+        "if one direction is a single import, check whether it is a convenience re-export that can be dropped"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/navigation/BottomTabNavigator.tsx",
+          "src/navigation/RootNavigator.tsx",
+          "src/navigation/index.ts",
+          "src/navigation/types.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/styles.ts",
+          "src/screens/camera/useScanUpload.ts",
+          "src/screens/index.ts"
+        ],
+        "sha256": "287ba15b168d523538e53c397ee1e5a523ac582cdd5f80bc15d48046f7f5af0a"
+      }
+    },
+    {
+      "id": "COUP-59f2e7bab3c2",
+      "code": "coupling/hub",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "src/components is a hub: 5 modules depend on it and it depends on 9.",
+      "subject": {
+        "module": "src-components"
+      },
+      "evidence": {
+        "fanIn": 5,
+        "fanOut": 9,
+        "instability": 0.643,
+        "dependents": [
+          "app",
+          "src-dev",
+          "src-icons",
+          "src-navigation",
+          "src-screens"
+        ],
+        "dependencies": [
+          "src-api",
+          "src-generated",
+          "src-hooks",
+          "src-icons",
+          "src-motion",
+          "src-services",
+          "src-shell",
+          "src-theme",
+          "src-translations"
+        ],
+        "threshold": {
+          "fanIn": 5,
+          "fanOut": 5
+        }
+      },
+      "supportedFixes": [
+        "split the module by the reasons it changes; the dependents list usually clusters",
+        "move outgoing dependencies behind an interface the hub owns"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/Badge.tsx",
+          "src/components/Button.tsx",
+          "src/components/Card.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/EmptyState.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/Header.tsx",
+          "src/components/OfflineBanner.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/TabBar.tsx",
+          "src/components/index.ts",
+          "src/components/ui/Badges.tsx",
+          "src/components/ui/Icon.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/Steps.tsx",
+          "src/components/ui/Toast.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/index.ts",
+          "src/components/ui/logic.ts",
+          "src/components/ui/tones.ts"
+        ],
+        "sha256": "5b996987542adca787233d0e8c1c32ed328098f7f7c1d91f4e5949d6f3588936"
+      }
+    },
+    {
+      "id": "COUP-b7aa2c46d261",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/api has an entry point (src/api/index.ts), but 17 imports from 5 modules reach 5 of its internal files directly.",
+      "subject": {
+        "module": "src-api"
+      },
+      "evidence": {
+        "entries": [
+          "src/api/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/api/caseAuth.ts",
+          "src/api/download.ts",
+          "src/api/endpoints.ts",
+          "src/api/session.ts",
+          "src/api/types/index.ts"
+        ],
+        "moduleFiles": 14,
+        "consumers": [
+          "app",
+          "src-components",
+          "src-hooks",
+          "src-screens",
+          "src-services"
+        ],
+        "viaEntry": 10,
+        "totalImports": 17,
+        "files": [
+          "App.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/hooks/useOfflineQueue.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/services/scanner.ts",
+          "src/services/slaReminders.ts"
+        ],
+        "imports": [
+          {
+            "file": "App.tsx",
+            "line": 14,
+            "to": "src/api/session.ts"
+          },
+          {
+            "file": "src/components/CaseMedicinesCard.tsx",
+            "line": 7,
+            "to": "src/api/endpoints.ts"
+          },
+          {
+            "file": "src/components/CaseMedicinesCard.tsx",
+            "line": 8,
+            "to": "src/api/types/index.ts"
+          },
+          {
+            "file": "src/components/ClinicalReviewCard.tsx",
+            "line": 8,
+            "to": "src/api/endpoints.ts"
+          },
+          {
+            "file": "src/components/ClinicalReviewCard.tsx",
+            "line": 9,
+            "to": "src/api/types/index.ts"
+          },
+          {
+            "file": "src/components/ClinicalWorkflowCards.tsx",
+            "line": 10,
+            "to": "src/api/endpoints.ts"
+          },
+          {
+            "file": "src/components/ClinicalWorkflowCards.tsx",
+            "line": 11,
+            "to": "src/api/types/index.ts"
+          },
+          {
+            "file": "src/components/ResolutionReviewCard.tsx",
+            "line": 7,
+            "to": "src/api/endpoints.ts"
+          },
+          {
+            "file": "src/components/ResolutionReviewCard.tsx",
+            "line": 8,
+            "to": "src/api/types/index.ts"
+          },
+          {
+            "file": "src/hooks/useOfflineQueue.ts",
+            "line": 5,
+            "to": "src/api/caseAuth.ts"
+          },
+          {
+            "file": "src/hooks/useSSEStream.ts",
+            "line": 3,
+            "to": "src/api/session.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 17,
+            "to": "src/api/caseAuth.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 11,
+            "to": "src/api/download.ts"
+          },
+          {
+            "file": "src/screens/SignInScreen.tsx",
+            "line": 3,
+            "to": "src/api/session.ts"
+          },
+          {
+            "file": "src/screens/billnyay/AppealCard.tsx",
+            "line": 7,
+            "to": "src/api/download.ts"
+          },
+          {
+            "file": "src/services/scanner.ts",
+            "line": 2,
+            "to": "src/api/types/index.ts"
+          },
+          {
+            "file": "src/services/slaReminders.ts",
+            "line": 12,
+            "to": "src/api/types/index.ts",
+            "typeOnly": true
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/api/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "App.tsx",
+          "src/api/caseAuth.ts",
+          "src/api/download.ts",
+          "src/api/endpoints.ts",
+          "src/api/session.ts",
+          "src/api/types/index.ts",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/hooks/useOfflineQueue.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/services/scanner.ts",
+          "src/services/slaReminders.ts"
+        ],
+        "sha256": "89f9c1c83a2b26c4e85666021a5bf084eb326ed4b7f90ca1a81504b3ccc329f1"
+      }
+    },
+    {
+      "id": "COUP-9cba5b4e4de2",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/components has an entry point (src/components/index.ts), but 10 imports from 4 modules reach 10 of its internal files directly.",
+      "subject": {
+        "module": "src-components"
+      },
+      "evidence": {
+        "entries": [
+          "src/components/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/components/Badge.tsx",
+          "src/components/Button.tsx",
+          "src/components/Card.tsx",
+          "src/components/EmptyState.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/TabBar.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/index.ts",
+          "src/components/ui/tones.ts"
+        ],
+        "moduleFiles": 26,
+        "consumers": [
+          "app",
+          "src-dev",
+          "src-icons",
+          "src-navigation"
+        ],
+        "viaEntry": 14,
+        "totalImports": 10,
+        "files": [
+          "App.tsx",
+          "src/dev/PrimitivesGallery.tsx",
+          "src/icons/glyphs.ts",
+          "src/navigation/BottomTabNavigator.tsx"
+        ],
+        "imports": [
+          {
+            "file": "App.tsx",
+            "line": 17,
+            "to": "src/components/ui/States.tsx"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 11,
+            "to": "src/components/Button.tsx"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 12,
+            "to": "src/components/Badge.tsx"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 13,
+            "to": "src/components/Card.tsx"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 14,
+            "to": "src/components/EmptyState.tsx"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 15,
+            "to": "src/components/Skeleton.tsx"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 16,
+            "to": "src/components/ui/index.ts"
+          },
+          {
+            "file": "src/dev/PrimitivesGallery.tsx",
+            "line": 36,
+            "to": "src/components/ui/tones.ts"
+          },
+          {
+            "file": "src/icons/glyphs.ts",
+            "line": 16,
+            "to": "src/components/ui/evidence.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/navigation/BottomTabNavigator.tsx",
+            "line": 7,
+            "to": "src/components/TabBar.tsx"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/components/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "App.tsx",
+          "src/components/Badge.tsx",
+          "src/components/Button.tsx",
+          "src/components/Card.tsx",
+          "src/components/EmptyState.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/TabBar.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/index.ts",
+          "src/components/ui/tones.ts",
+          "src/dev/PrimitivesGallery.tsx",
+          "src/icons/glyphs.ts",
+          "src/navigation/BottomTabNavigator.tsx"
+        ],
+        "sha256": "b0c01498a6cefab8027ea989946675b9e2c1932b7916111fa65288c761ffa941"
+      }
+    },
+    {
+      "id": "COUP-f8c104e3cf53",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/hooks has no entry file: 4 modules import 7 of its 9 files directly (36 imports).",
+      "subject": {
+        "module": "src-hooks"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "src/hooks/useActiveCase.ts",
+          "src/hooks/useAppFonts.ts",
+          "src/hooks/useCaseProcessing.ts",
+          "src/hooks/useLanguage.ts",
+          "src/hooks/useNetworkStatus.ts",
+          "src/hooks/useOfflineQueue.ts",
+          "src/hooks/useSSEStream.ts"
+        ],
+        "moduleFiles": 9,
+        "consumers": [
+          "app",
+          "src-components",
+          "src-navigation",
+          "src-screens"
+        ],
+        "viaEntry": 0,
+        "totalImports": 36,
+        "files": [
+          "App.tsx",
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/OfflineBanner.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/navigation/BottomTabNavigator.tsx",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx"
+        ],
+        "imports": [
+          {
+            "file": "App.tsx",
+            "line": 8,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "App.tsx",
+            "line": 9,
+            "to": "src/hooks/useAppFonts.ts"
+          },
+          {
+            "file": "src/components/AgentStreamVisualizer.tsx",
+            "line": 4,
+            "to": "src/hooks/useSSEStream.ts"
+          },
+          {
+            "file": "src/components/OfflineBanner.tsx",
+            "line": 5,
+            "to": "src/hooks/useNetworkStatus.ts"
+          },
+          {
+            "file": "src/components/OfflineBanner.tsx",
+            "line": 6,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/components/ProcessingStatusCard.tsx",
+            "line": 7,
+            "to": "src/hooks/useCaseProcessing.ts"
+          },
+          {
+            "file": "src/components/ResolutionReviewCard.tsx",
+            "line": 4,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/navigation/BottomTabNavigator.tsx",
+            "line": 6,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 7,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 18,
+            "to": "src/hooks/useCaseProcessing.ts"
+          },
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 19,
+            "to": "src/hooks/useActiveCase.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 14,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 18,
+            "to": "src/hooks/useOfflineQueue.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 19,
+            "to": "src/hooks/useNetworkStatus.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 20,
+            "to": "src/hooks/useCaseProcessing.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 21,
+            "to": "src/hooks/useActiveCase.ts"
+          },
+          {
+            "file": "src/screens/CameraScanScreen.tsx",
+            "line": 8,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 8,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 12,
+            "to": "src/hooks/useOfflineQueue.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 13,
+            "to": "src/hooks/useNetworkStatus.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 14,
+            "to": "src/hooks/useCaseProcessing.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 15,
+            "to": "src/hooks/useActiveCase.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 7,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 10,
+            "to": "src/hooks/useOfflineQueue.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 11,
+            "to": "src/hooks/useNetworkStatus.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 12,
+            "to": "src/hooks/useCaseProcessing.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 13,
+            "to": "src/hooks/useActiveCase.ts"
+          },
+          {
+            "file": "src/screens/HomeScreen.tsx",
+            "line": 7,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/SchemeSetuScreen.tsx",
+            "line": 4,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/SchemeSetuScreen.tsx",
+            "line": 7,
+            "to": "src/hooks/useOfflineQueue.ts"
+          },
+          {
+            "file": "src/screens/SchemeSetuScreen.tsx",
+            "line": 8,
+            "to": "src/hooks/useNetworkStatus.ts"
+          },
+          {
+            "file": "src/screens/SignInScreen.tsx",
+            "line": 5,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/billnyay/AppealCard.tsx",
+            "line": 4,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/billnyay/AuditResultsCard.tsx",
+            "line": 4,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/camera/PermissionGate.tsx",
+            "line": 4,
+            "to": "src/hooks/useLanguage.ts"
+          },
+          {
+            "file": "src/screens/camera/ScanOverlays.tsx",
+            "line": 4,
+            "to": "src/hooks/useLanguage.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to src/hooks that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "App.tsx",
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/OfflineBanner.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/hooks/useActiveCase.ts",
+          "src/hooks/useAppFonts.ts",
+          "src/hooks/useCaseProcessing.ts",
+          "src/hooks/useLanguage.ts",
+          "src/hooks/useNetworkStatus.ts",
+          "src/hooks/useOfflineQueue.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/navigation/BottomTabNavigator.tsx",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/SignInScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx"
+        ],
+        "sha256": "639ea8e6f8293713ec1ca8e280fe33d91fb35e440dc9b058a6783e957519a839"
+      }
+    },
+    {
+      "id": "COUP-f11848bb094a",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/motion has an entry point (src/motion/index.ts), but 2 imports from 2 modules reach 2 of its internal files directly.",
+      "subject": {
+        "module": "src-motion"
+      },
+      "evidence": {
+        "entries": [
+          "src/motion/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/motion/driver.ts",
+          "src/motion/store.ts"
+        ],
+        "moduleFiles": 12,
+        "consumers": [
+          "app",
+          "src-components"
+        ],
+        "viaEntry": 12,
+        "totalImports": 2,
+        "files": [
+          "App.tsx",
+          "src/components/ui/Overlays.tsx"
+        ],
+        "imports": [
+          {
+            "file": "App.tsx",
+            "line": 12,
+            "to": "src/motion/store.ts"
+          },
+          {
+            "file": "src/components/ui/Overlays.tsx",
+            "line": 7,
+            "to": "src/motion/driver.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/motion/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "App.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/motion/driver.ts",
+          "src/motion/store.ts"
+        ],
+        "sha256": "44373e3f247608e90553407b1e2bdf9df2298d98a662724aba3515a97c28d63e"
+      }
+    },
+    {
+      "id": "COUP-0f505ab84a7d",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/navigation has an entry point (src/navigation/index.ts), but 7 imports from 1 module reach 1 of its internal files directly.",
+      "subject": {
+        "module": "src-navigation"
+      },
+      "evidence": {
+        "entries": [
+          "src/navigation/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/navigation/types.ts"
+        ],
+        "moduleFiles": 4,
+        "consumers": [
+          "src-screens"
+        ],
+        "viaEntry": 1,
+        "totalImports": 7,
+        "files": [
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/camera/useScanUpload.ts"
+        ],
+        "imports": [
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 5,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 12,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/CameraScanScreen.tsx",
+            "line": 5,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 6,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 5,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/HomeScreen.tsx",
+            "line": 5,
+            "to": "src/navigation/types.ts"
+          },
+          {
+            "file": "src/screens/camera/useScanUpload.ts",
+            "line": 4,
+            "to": "src/navigation/types.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/navigation/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/navigation/types.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/camera/useScanUpload.ts"
+        ],
+        "sha256": "6517a43710cc52792bf026e87e996eec4ac9aa46689b492b01b94acf00d62535"
+      }
+    },
+    {
+      "id": "COUP-4a3e6c13980b",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/screens has an entry point (src/screens/index.ts), but 1 import from 1 module reach 1 of its internal files directly.",
+      "subject": {
+        "module": "src-screens"
+      },
+      "evidence": {
+        "entries": [
+          "src/screens/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/screens/SignInScreen.tsx"
+        ],
+        "moduleFiles": 16,
+        "consumers": [
+          "app"
+        ],
+        "viaEntry": 2,
+        "totalImports": 1,
+        "files": [
+          "App.tsx"
+        ],
+        "imports": [
+          {
+            "file": "App.tsx",
+            "line": 16,
+            "to": "src/screens/SignInScreen.tsx"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/screens/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "App.tsx",
+          "src/screens/SignInScreen.tsx"
+        ],
+        "sha256": "635166276249230c59fa81289be3803c355677cbfe4bf463558013f00bd9d934"
+      }
+    },
+    {
+      "id": "COUP-919b01fdddea",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/services has no entry file: 7 modules import 9 of its 10 files directly (30 imports).",
+      "subject": {
+        "module": "src-services"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "src/services/activeCase.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/resolution.ts",
+          "src/services/scanner.ts",
+          "src/services/secureValue.ts"
+        ],
+        "moduleFiles": 10,
+        "consumers": [
+          "app",
+          "src-api",
+          "src-components",
+          "src-hooks",
+          "src-navigation",
+          "src-screens",
+          "src-translations"
+        ],
+        "viaEntry": 0,
+        "totalImports": 30,
+        "files": [
+          "App.tsx",
+          "src/api/session.ts",
+          "src/api/types/billnyay.ts",
+          "src/api/types/bimanyay.ts",
+          "src/api/types/dawacheck.ts",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/hooks/useActiveCase.ts",
+          "src/hooks/useCaseProcessing.ts",
+          "src/hooks/useLanguage.ts",
+          "src/navigation/types.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/useScanUpload.ts",
+          "src/translations/tr.ts"
+        ],
+        "imports": [
+          {
+            "file": "App.tsx",
+            "line": 15,
+            "to": "src/services/languageStore.ts"
+          },
+          {
+            "file": "src/api/session.ts",
+            "line": 9,
+            "to": "src/services/secureValue.ts"
+          },
+          {
+            "file": "src/api/types/billnyay.ts",
+            "line": 2,
+            "to": "src/services/explanation.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/api/types/bimanyay.ts",
+            "line": 2,
+            "to": "src/services/explanation.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/api/types/dawacheck.ts",
+            "line": 2,
+            "to": "src/services/explanation.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/components/CaseMedicinesCard.tsx",
+            "line": 9,
+            "to": "src/services/caseProcessing.ts"
+          },
+          {
+            "file": "src/components/CaseMedicinesCard.tsx",
+            "line": 10,
+            "to": "src/services/labels.ts"
+          },
+          {
+            "file": "src/components/CaseMedicinesCard.tsx",
+            "line": 12,
+            "to": "src/services/priceCheck.ts"
+          },
+          {
+            "file": "src/components/ClinicalReviewCard.tsx",
+            "line": 7,
+            "to": "src/services/labels.ts"
+          },
+          {
+            "file": "src/components/ClinicalWorkflowCards.tsx",
+            "line": 4,
+            "to": "src/services/caseProcessing.ts"
+          },
+          {
+            "file": "src/components/ClinicalWorkflowCards.tsx",
+            "line": 5,
+            "to": "src/services/labels.ts"
+          },
+          {
+            "file": "src/components/ExplainToggle.tsx",
+            "line": 4,
+            "to": "src/services/explanation.ts"
+          },
+          {
+            "file": "src/components/ResolutionReviewCard.tsx",
+            "line": 9,
+            "to": "src/services/resolution.ts"
+          },
+          {
+            "file": "src/hooks/useActiveCase.ts",
+            "line": 2,
+            "to": "src/services/activeCase.ts"
+          },
+          {
+            "file": "src/hooks/useCaseProcessing.ts",
+            "line": 3,
+            "to": "src/services/caseProcessing.ts"
+          },
+          {
+            "file": "src/hooks/useLanguage.ts",
+            "line": 2,
+            "to": "src/services/languageStore.ts"
+          },
+          {
+            "file": "src/navigation/types.ts",
+            "line": 2,
+            "to": "src/services/scanner.ts"
+          },
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 20,
+            "to": "src/services/activeCase.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 22,
+            "to": "src/services/activeCase.ts"
+          },
+          {
+            "file": "src/screens/CameraScanScreen.tsx",
+            "line": 6,
+            "to": "src/services/scanner.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 2,
+            "to": "src/services/labels.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 16,
+            "to": "src/services/activeCase.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 14,
+            "to": "src/services/activeCase.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 15,
+            "to": "src/services/caseProcessing.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 16,
+            "to": "src/services/priceCheck.ts"
+          },
+          {
+            "file": "src/screens/billnyay/PlausibilityCard.tsx",
+            "line": 6,
+            "to": "src/services/labels.ts"
+          },
+          {
+            "file": "src/screens/camera/ScanOverlays.tsx",
+            "line": 6,
+            "to": "src/services/scanner.ts"
+          },
+          {
+            "file": "src/screens/camera/useScanUpload.ts",
+            "line": 5,
+            "to": "src/services/scanner.ts"
+          },
+          {
+            "file": "src/screens/camera/useScanUpload.ts",
+            "line": 6,
+            "to": "src/services/activeCase.ts"
+          },
+          {
+            "file": "src/translations/tr.ts",
+            "line": 15,
+            "to": "src/services/languageStore.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to src/services that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "App.tsx",
+          "src/api/session.ts",
+          "src/api/types/billnyay.ts",
+          "src/api/types/bimanyay.ts",
+          "src/api/types/dawacheck.ts",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/hooks/useActiveCase.ts",
+          "src/hooks/useCaseProcessing.ts",
+          "src/hooks/useLanguage.ts",
+          "src/navigation/types.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/useScanUpload.ts",
+          "src/services/activeCase.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/resolution.ts",
+          "src/services/scanner.ts",
+          "src/services/secureValue.ts",
+          "src/translations/tr.ts"
+        ],
+        "sha256": "d5e5ada93efe297068f7ec7b58218caf6cecf7c0b18b27726e0e25210312f39d"
+      }
+    },
+    {
+      "id": "COUP-4243761cb91c",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/shared has no entry file: 3 modules import 4 of its 7 files directly (6 imports).",
+      "subject": {
+        "module": "src-shared"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "src/shared/api-client/accounts.ts",
+          "src/shared/api-client/index.ts",
+          "src/shared/i18n/common.ts",
+          "src/shared/i18n/types.ts"
+        ],
+        "moduleFiles": 7,
+        "consumers": [
+          "src-api",
+          "src-screens",
+          "src-translations"
+        ],
+        "viaEntry": 0,
+        "totalImports": 6,
+        "files": [
+          "src/api/client.ts",
+          "src/api/session.ts",
+          "src/screens/SignInScreen.tsx",
+          "src/translations/strings.ts"
+        ],
+        "imports": [
+          {
+            "file": "src/api/client.ts",
+            "line": 2,
+            "to": "src/shared/api-client/index.ts"
+          },
+          {
+            "file": "src/api/session.ts",
+            "line": 7,
+            "to": "src/shared/api-client/index.ts"
+          },
+          {
+            "file": "src/api/session.ts",
+            "line": 8,
+            "to": "src/shared/api-client/accounts.ts"
+          },
+          {
+            "file": "src/screens/SignInScreen.tsx",
+            "line": 6,
+            "to": "src/shared/api-client/accounts.ts"
+          },
+          {
+            "file": "src/translations/strings.ts",
+            "line": 1,
+            "to": "src/shared/i18n/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/translations/strings.ts",
+            "line": 2,
+            "to": "src/shared/i18n/common.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to src/shared that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/api/client.ts",
+          "src/api/session.ts",
+          "src/screens/SignInScreen.tsx",
+          "src/shared/api-client/accounts.ts",
+          "src/shared/api-client/index.ts",
+          "src/shared/i18n/common.ts",
+          "src/shared/i18n/types.ts",
+          "src/translations/strings.ts"
+        ],
+        "sha256": "4773743414b390615095d099093b10857e5c4155f6669dd96901fc36385298ee"
+      }
+    },
+    {
+      "id": "COUP-fc4bbe5a085e",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/theme has an entry point (src/theme/index.ts), but 3 imports from 2 modules reach 2 of its internal files directly.",
+      "subject": {
+        "module": "src-theme"
+      },
+      "evidence": {
+        "entries": [
+          "src/theme/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/theme/colors.ts",
+          "src/theme/fontFamily.ts"
+        ],
+        "moduleFiles": 7,
+        "consumers": [
+          "src-components",
+          "src-shell"
+        ],
+        "viaEntry": 37,
+        "totalImports": 3,
+        "files": [
+          "src/components/ui/tones.ts",
+          "src/shell/logic.ts"
+        ],
+        "imports": [
+          {
+            "file": "src/components/ui/tones.ts",
+            "line": 10,
+            "to": "src/theme/colors.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/shell/logic.ts",
+            "line": 4,
+            "to": "src/theme/fontFamily.ts"
+          },
+          {
+            "file": "src/shell/logic.ts",
+            "line": 5,
+            "to": "src/theme/colors.ts",
+            "typeOnly": true
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/theme/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/components/ui/tones.ts",
+          "src/shell/logic.ts",
+          "src/theme/colors.ts",
+          "src/theme/fontFamily.ts"
+        ],
+        "sha256": "723521d956a74eb32260a27f60cc9962d704e1869c94bc6240930243daf09b82"
+      }
+    },
+    {
+      "id": "COUP-7b837f901c86",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/translations has an entry point (src/translations/index.ts), but 39 imports from 5 modules reach 2 of its internal files directly.",
+      "subject": {
+        "module": "src-translations"
+      },
+      "evidence": {
+        "entries": [
+          "src/translations/index.ts"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/translations/strings.ts",
+          "src/translations/tr.ts"
+        ],
+        "moduleFiles": 4,
+        "consumers": [
+          "src-api",
+          "src-components",
+          "src-hooks",
+          "src-screens",
+          "src-services"
+        ],
+        "viaEntry": 2,
+        "totalImports": 39,
+        "files": [
+          "src/api/download.ts",
+          "src/api/session.ts",
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/Header.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/ui/Badges.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/Steps.tsx",
+          "src/components/ui/Toast.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/logic.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/useScanUpload.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/scanner.ts",
+          "src/services/slaReminders.ts"
+        ],
+        "imports": [
+          {
+            "file": "src/api/download.ts",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/api/session.ts",
+            "line": 11,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/AgentStreamVisualizer.tsx",
+            "line": 6,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/CaseMedicinesCard.tsx",
+            "line": 13,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ClinicalReviewCard.tsx",
+            "line": 10,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ClinicalWorkflowCards.tsx",
+            "line": 12,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ExplainToggle.tsx",
+            "line": 5,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/Header.tsx",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ProcessingStatusCard.tsx",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ResolutionReviewCard.tsx",
+            "line": 10,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/Skeleton.tsx",
+            "line": 5,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/Badges.tsx",
+            "line": 15,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/Overlays.tsx",
+            "line": 12,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/States.tsx",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/Steps.tsx",
+            "line": 7,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/Toast.tsx",
+            "line": 9,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/evidence.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/components/ui/logic.ts",
+            "line": 4,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/hooks/useSSEStream.ts",
+            "line": 4,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/BillNyayScreen.tsx",
+            "line": 24,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/BimaNyayScreen.tsx",
+            "line": 23,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/CameraScanScreen.tsx",
+            "line": 14,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/DaaviSetuScreen.tsx",
+            "line": 17,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/DawaCheckScreen.tsx",
+            "line": 17,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/HomeScreen.tsx",
+            "line": 9,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/SchemeSetuScreen.tsx",
+            "line": 9,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/billnyay/AppealCard.tsx",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/billnyay/AuditResultsCard.tsx",
+            "line": 7,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/billnyay/PlausibilityCard.tsx",
+            "line": 7,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/camera/PermissionGate.tsx",
+            "line": 7,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/camera/ScanOverlays.tsx",
+            "line": 8,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/screens/camera/useScanUpload.ts",
+            "line": 7,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/caseProcessing.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/explanation.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/labels.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/languageStore.ts",
+            "line": 2,
+            "to": "src/translations/strings.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/services/priceCheck.ts",
+            "line": 2,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/scanner.ts",
+            "line": 3,
+            "to": "src/translations/tr.ts"
+          },
+          {
+            "file": "src/services/slaReminders.ts",
+            "line": 13,
+            "to": "src/translations/tr.ts"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/translations/index.ts and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/api/download.ts",
+          "src/api/session.ts",
+          "src/components/AgentStreamVisualizer.tsx",
+          "src/components/CaseMedicinesCard.tsx",
+          "src/components/ClinicalReviewCard.tsx",
+          "src/components/ClinicalWorkflowCards.tsx",
+          "src/components/ExplainToggle.tsx",
+          "src/components/Header.tsx",
+          "src/components/ProcessingStatusCard.tsx",
+          "src/components/ResolutionReviewCard.tsx",
+          "src/components/Skeleton.tsx",
+          "src/components/ui/Badges.tsx",
+          "src/components/ui/Overlays.tsx",
+          "src/components/ui/States.tsx",
+          "src/components/ui/Steps.tsx",
+          "src/components/ui/Toast.tsx",
+          "src/components/ui/evidence.ts",
+          "src/components/ui/logic.ts",
+          "src/hooks/useSSEStream.ts",
+          "src/screens/BillNyayScreen.tsx",
+          "src/screens/BimaNyayScreen.tsx",
+          "src/screens/CameraScanScreen.tsx",
+          "src/screens/DaaviSetuScreen.tsx",
+          "src/screens/DawaCheckScreen.tsx",
+          "src/screens/HomeScreen.tsx",
+          "src/screens/SchemeSetuScreen.tsx",
+          "src/screens/billnyay/AppealCard.tsx",
+          "src/screens/billnyay/AuditResultsCard.tsx",
+          "src/screens/billnyay/PlausibilityCard.tsx",
+          "src/screens/camera/PermissionGate.tsx",
+          "src/screens/camera/ScanOverlays.tsx",
+          "src/screens/camera/useScanUpload.ts",
+          "src/services/caseProcessing.ts",
+          "src/services/explanation.ts",
+          "src/services/labels.ts",
+          "src/services/languageStore.ts",
+          "src/services/priceCheck.ts",
+          "src/services/scanner.ts",
+          "src/services/slaReminders.ts",
+          "src/translations/strings.ts",
+          "src/translations/tr.ts"
+        ],
+        "sha256": "bf6c8ca30f37915e0841f1cecf5425b6aa7a8be972c7839419d8d195e9f5febe"
+      }
+    }
+  ]
+}
