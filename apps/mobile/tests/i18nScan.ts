@@ -20,7 +20,7 @@ const TEXT_ATTRS = new Set([
 /** Shown as written in every language: names, identifiers and units. */
 const NOT_TRANSLATED = new Set([
   'ArogyaRakshak', '| आरोग्यरक्षक', 'BYOD', 'BillNyay', 'DaaviSetu', 'BimaNyay', 'SchemeSetu', 'DawaCheck', 'Kadi',
-  'CGHS 2024', 'IRDAI 2024', 'PMJAY / MJPJAY', 'EN', 'MJPJAY', 'PM-JAY', 'Rule v', '· Rule v', 'ID', 'OCR',
+  'CGHS 2025', 'IRDAI 2024', 'PMJAY / MJPJAY', 'EN', 'MJPJAY', 'PM-JAY', 'Rule v', '· Rule v', 'ID', 'OCR',
   // Programmer errors and the development-only gallery menu.
   'useToast must be used inside <ToastProvider>', 'Primitives gallery',
   // HTTP details, not prose.

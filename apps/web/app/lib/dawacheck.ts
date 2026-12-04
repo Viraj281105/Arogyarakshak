@@ -14,6 +14,8 @@ export interface PriceCheck {
   active_ingredient: string;
   mrp: number;
   nppa_ceiling_price: number;
+  /** The ceiling plus the highest GST that may apply; only a price above this is flagged. */
+  max_price_with_gst?: number;
   is_overcharged: boolean | null;
   deviation_percentage: number | null;
   reference_entry_count: number;
@@ -35,7 +37,7 @@ export interface PriceCheckView {
   tone: "danger" | "success" | "warning";
   /** "₹33.00 billed per strip of 15 → ₹2.20 per tablet" */
   billed: string;
-  /** "NPPA ceiling ₹2.30 per tablet" */
+  /** "NPPA ceiling ₹2.05 per tablet, before GST (up to ₹2.15 with GST)" */
   ceiling: string;
   /** Where the basis came from, when it came from the document or a default. */
   basisNote: string | null;
@@ -54,7 +56,11 @@ const BASIS_SOURCE_NOTE: Record<string, string> = {
 
 export function describePriceCheck(b: PriceCheck, tr: Translate = (key, vars) => format(key, vars)): PriceCheckView {
   const unit = b.unit_label || tr("unit");
-  const ceiling = tr("NPPA ceiling {amount} per {unit}", { amount: rupees(b.nppa_ceiling_price), unit });
+  const ceiling = tr("NPPA ceiling {amount} per {unit}, before GST (up to {max} with GST)", {
+    amount: rupees(b.nppa_ceiling_price),
+    unit,
+    max: rupees(b.max_price_with_gst ?? b.nppa_ceiling_price),
+  });
   const basisLabel = b.price_basis_label || tr("basis not stated");
   const compared = b.comparison_status === "COMPARED" && typeof b.billed_unit_price === "number" && typeof b.is_overcharged === "boolean";
 

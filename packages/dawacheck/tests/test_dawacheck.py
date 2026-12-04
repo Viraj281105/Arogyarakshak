@@ -1,4 +1,5 @@
 from dawacheck.checker import benchmark_medicine
+from dawacheck.reference_data import NPPA_REFERENCE_DATA
 
 
 def test_benchmark_medicine_overcharged():
@@ -38,7 +39,7 @@ def test_benchmark_medicine_fuzzy_phonetic_spelling_variant():
     assert result is not None
     assert result.match_method == "fuzzy_phonetic"
     assert result.active_ingredient == "Amoxicillin 500mg"
-    assert result.nppa_ceiling_price == 7.50
+    assert result.nppa_ceiling_price == 7.54
 
 
 def test_benchmark_medicine_fuzzy_match_does_not_false_positive():
@@ -47,32 +48,29 @@ def test_benchmark_medicine_fuzzy_match_does_not_false_positive():
     assert result is None
 
 
-def test_benchmark_medicine_dosage_normalization_scales_price_down():
-    """Issue #73: a lower-strength variant of a known ingredient is benchmarked against
-    a proportionally scaled ceiling price, not rejected or matched at the wrong strength."""
+def test_a_listed_strength_variant_uses_its_own_notified_ceiling():
+    """Issue #73, revised: another strength is compared with the ceiling notified for it."""
     result = benchmark_medicine(brand_name="Paracetamol 500mg", mrp=2.0)
     assert result is not None
-    assert result.match_method == "ingredient_dosage_variant"
-    assert result.dosage_normalized is True
-    assert result.reference_dosage_mg == 650.0
-    assert result.queried_dosage_mg == 500.0
-    # 2.30 * (500/650) = 1.769... -> 1.77
-    assert result.nppa_ceiling_price == 1.77
+    assert result.reference_dosage_mg == 500.0 and result.queried_dosage_mg == 500.0
+    assert result.nppa_ceiling_price == 0.93 and result.dosage_normalized is False
     assert result.is_overcharged is True
 
 
-def test_benchmark_medicine_dosage_normalization_scales_price_up():
-    result = benchmark_medicine(brand_name="Paracetamol 1000mg", mrp=3.0)
-    assert result is not None
-    assert result.dosage_normalized is True
-    # 2.30 * (1000/650) = 3.538... -> 3.54
-    assert result.nppa_ceiling_price == 3.54
-    assert result.is_overcharged is False
+def test_an_unlisted_strength_is_not_scaled():
+    assert benchmark_medicine(brand_name="Paracetamol 1000mg", mrp=3.0) is None
 
 
 def test_benchmark_medicine_dosage_hint_used_when_brand_name_has_no_strength():
     """Kadi-extracted medicine entities carry dosage separately from the brand name."""
     result = benchmark_medicine(brand_name="Paracetamol", mrp=2.0, dosage_hint="500mg")
     assert result is not None
-    assert result.queried_dosage_mg == 500.0
-    assert result.dosage_normalized is True
+    assert result.queried_dosage_mg == 500.0 and result.nppa_ceiling_price == 0.93
+
+
+def test_generic_note_states_no_price_or_saving_without_a_source():
+    """No Jan Aushadhi price list is stored with a source and date, so none may be quoted."""
+    for key, entry in NPPA_REFERENCE_DATA.items():
+        note = entry["generic_info"]
+        assert "₹" not in note and "%" not in note, key
+        assert "Jan Aushadhi" in note and "check" in note.lower(), key

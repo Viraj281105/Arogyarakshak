@@ -108,7 +108,7 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
     <div className="module-panel">
       <header className="ws-mod-hero ws-mod-billnyay">
         <div className="ws-mod-hero-copy">
-          <p className="lp-kicker">{tr("BillNyay · compared with CGHS 2024 rates")}</p>
+          <p className="lp-kicker">{tr("BillNyay · compared with CGHS rates of 13 October 2025")}</p>
           <h2>{t.title}</h2>
           <p>{t.desc}</p>
           <div className="ws-kadi-badges">

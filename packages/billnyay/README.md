@@ -6,19 +6,25 @@
 
 ## Capabilities & Architecture
 
-BillNyay audits itemized hospital bills against government-mandated **Central Government Health Scheme (CGHS)** price schedules and clinical necessity standards using a specialized 5-agent pipeline:
+BillNyay compares itemized hospital bills with a small curated set of **Central Government Health Scheme (CGHS)** rates and drafts a letter using a 5-agent pipeline.
+
+> **Reference data (updated 2026-11-25, ADR-032).** `billnyay/data/cghs_rates.json` holds selected rows of the
+> CGHS rates effective 13 October 2025 (`data/raw/cghs_rates.pdf`), NABH, Tier I; each row cites its code or page.
+> Only a name that identifies one official rate is compared, so most bill lines are not. Implants are extra to
+> procedure rates. CGHS rates are set for CGHS-empanelled hospitals and beneficiaries; they are not a legal cap on
+> other private patients' bills. Results say so.
 
 1. **Document Auditor (`billnyay/agents/auditor.py`)**:
    - Parses line items, classifies charges into room rent, ICU, procedures, consultations, and consumables.
-   - Benchmarks charged rates against CGHS tier-1/tier-2 rate schedules.
+   - Compares charged rates with the curated rows. City tiers are not modelled.
 2. **Clinical Reviewer (`billnyay/agents/clinician.py`)**:
-   - Validates procedural necessity and flags duplicate or medically incompatible line items.
+   - Drafts medical-justification points with a language model; it does not verify medical necessity.
 3. **Regulatory Advisor (`billnyay/agents/regulatory.py`)**:
-   - Matches inflated charges with government ceiling guidelines and hospital billing compliance circulars.
+   - Retrieves provisions from a curated law library whose entries carry a verification status.
 4. **Appeal Drafter / Barrister (`billnyay/agents/barrister.py`)**:
    - Drafts a formal, evidence-backed overcharge representation letter addressed to hospital management.
 5. **QA Judge (`billnyay/agents/judge.py`)**:
-   - Evaluates factual correctness, removes hallucinations, and scores draft completeness before PDF generation.
+   - Checks the draft against the other agents' structured output before PDF generation.
 
 ---
 

@@ -6,19 +6,21 @@
 
 ## Capabilities & Architecture
 
-BimaNyay empowers policyholders facing unfair health insurance claim rejections or arbitrary deductions:
-- **Repudiation Clause Auditor (`bimanyay/clause_auditor.py`)**:
-  - Validates rejection reasons against statutory protections in the **IRDAI Master Circular (May 29, 2024)**.
-  - Enforces the **5-Year Moratorium Rule** (claims cannot be rejected for pre-existing disease non-disclosure after 5 continuous policy renewal years).
-  - Flags improper room rent proportionate deductions applied to ICU or medications.
-- **Regulatory Advisor (`bimanyay/regulatory_advisor.py`)**:
-  - Gathers formal circular clauses, Section 45 Insurance Act citations, and Insurance Ombudsman Rules 2017.
-- **3-Tier Appeal Drafter (`bimanyay/drafter.py`)**:
-  - Tier 1: Insurer Grievance Redressal Officer (GRO) representation.
-  - Tier 2: Pre-formatted 2,000-character description for the IRDAI Bima Bharosa online portal.
-  - Tier 3: Insurance Ombudsman Form VI (Rule 14(1)(b)) petition package.
-- **Grievance SLA Tracker (`bimanyay/tracker.py`)**:
-  - Manages statutory timelines: Day 3 acknowledgment, Day 15 GRO deadline, Day 30 Bima Bharosa window, 1-year Ombudsman limitation period.
+> **Limits.** The rules state a ground in only two situations (ADR-033) and have **not** been reviewed by an
+> insurance-law practitioner. Most denials answer "needs more information". The reason text is not read, and no
+> outcome data exists.
+
+- **Denial check (`bimanyay/clause_auditor.py`)** returns `GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION` or
+  `NO_GROUNDS_FOUND`, with the facts still needed and questions to put to the insurer in writing.
+  - Ground 1: the 60-month moratorium (paragraph 13), only when fraud is not alleged.
+  - Ground 2: the letter points to no specific policy term (paragraph 17(b)).
+  - Pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials state no
+    ground by themselves.
+- **Clinical flag (`bimanyay/clinical_triggers.py`)**: says whether the denial turns on clinical judgment.
+- **3-tier drafts (`bimanyay/drafter.py`)**: Grievance Redressal Officer letter, Bima Bharosa text (under 2,000
+  characters) and Insurance Ombudsman statement. They allege nothing unless a ground was found.
+- **Deadline tracker (`bimanyay/tracker.py`)**: GRO, Bima Bharosa and Ombudsman dates counted from a date the
+  user gives. Its day counts are not verified against a primary source.
 
 ---
 
@@ -26,14 +28,14 @@ BimaNyay empowers policyholders facing unfair health insurance claim rejections 
 ```text
 packages/bimanyay/
 ├── bimanyay/
-│   ├── clause_auditor.py    # Repudiation clause verification vs IRDAI circulars
-│   ├── regulatory_advisor.py# Statutory circular and legal citations
-│   ├── drafter.py           # 3-tier appeal generator (GRO, Bima Bharosa, Ombudsman)
-│   ├── tracker.py           # Statutory SLA calculation and milestone management
+│   ├── clause_auditor.py    # Three-outcome denial check
+│   ├── catalogue.py         # Wording and cited provisions (en/hi/mr; hi/mr unreviewed)
+│   ├── clinical_triggers.py # Does the denial turn on clinical judgment?
+│   ├── drafter.py           # 3-tier drafts
+│   ├── tracker.py           # Grievance deadline dates
 │   ├── models.py            # Pydantic schemas
 │   └── __init__.py
 ├── tests/
-│   └── test_bimanyay.py     # Unit test suite
 ├── pyproject.toml
 └── README.md
 ```

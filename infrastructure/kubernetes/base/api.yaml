@@ -60,6 +60,19 @@ spec:
             - name: CLINICAL_GOVERNANCE_ADMIN_KEY
               valueFrom:
                 secretKeyRef: {name: arogyarakshak-api, key: CLINICAL_GOVERNANCE_ADMIN_KEY, optional: true}
+            # Verification and password-reset email (ADR-030). Without all four, no mail is sent.
+            - name: GMAIL_SENDER
+              valueFrom:
+                secretKeyRef: {name: arogyarakshak-api, key: GMAIL_SENDER, optional: true}
+            - name: GMAIL_CLIENT_ID
+              valueFrom:
+                secretKeyRef: {name: arogyarakshak-api, key: GMAIL_CLIENT_ID, optional: true}
+            - name: GMAIL_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: arogyarakshak-api, key: GMAIL_CLIENT_SECRET, optional: true}
+            - name: GMAIL_REFRESH_TOKEN
+              valueFrom:
+                secretKeyRef: {name: arogyarakshak-api, key: GMAIL_REFRESH_TOKEN, optional: true}
           # Unmeasured assumptions — see docs/operations/kubernetes.md#resources. EasyOCR
           # and torch dominate memory. A local run with OCR_LANGUAGES=hi,mr,en reached a ~4.3 GB
           # process high-water mark (not isolated per configuration): raise the memory limit

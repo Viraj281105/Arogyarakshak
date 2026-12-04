@@ -200,10 +200,9 @@ describe('Phase 3 Review and Disclosure Copy', () => {
     });
   });
 
-  test('heuristic probability disclosure and income opt-in copy exist in every language', () => {
+  test('income opt-in copy exists in every language', () => {
     phase3Languages.forEach((lang) => {
       const modules = translations[lang].modules;
-      assert.ok(modules.bimanyay.heuristicDisclosure.trim().length > 0, `Missing heuristicDisclosure in ${lang}`);
       for (const key of ['saveToCaseLabel', 'savedTriggered', 'savedNotReady', 'savedNoChange'] as const) {
         assert.ok(modules.schemesetu[key].trim().length > 0, `Missing schemesetu.${key} in ${lang}`);
       }

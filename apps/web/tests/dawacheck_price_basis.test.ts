@@ -9,7 +9,8 @@ const read = (...p: string[]) => readFileSync(join(process.cwd(), ...p), 'utf-8'
 const base: PriceCheck = {
   active_ingredient: 'Paracetamol 650mg',
   mrp: 33,
-  nppa_ceiling_price: 2.3,
+  nppa_ceiling_price: 2.05,
+  max_price_with_gst: 2.15,
   is_overcharged: null,
   deviation_percentage: null,
   reference_entry_count: 7,
@@ -25,13 +26,13 @@ describe('DawaCheck price basis (web)', () => {
       price_basis_label: 'per strip of 15',
       basis_source: 'DOCUMENT_LINE',
       basis_evidence: 'strip of 15',
-      billed_unit_price: 2.2,
+      billed_unit_price: 2.1,
       is_overcharged: false,
       deviation_percentage: 0,
     });
     assert.strictEqual(v.verdict, 'within');
-    assert.strictEqual(v.billed, '₹33.00 billed per strip of 15 → ₹2.20 per tablet');
-    assert.strictEqual(v.ceiling, 'NPPA ceiling ₹2.30 per tablet');
+    assert.strictEqual(v.billed, '₹33.00 billed per strip of 15 → ₹2.10 per tablet');
+    assert.strictEqual(v.ceiling, 'NPPA ceiling ₹2.05 per tablet, before GST (up to ₹2.15 with GST)');
     assert.match(v.basisNote ?? '', /bill line: “strip of 15”/);
   });
 

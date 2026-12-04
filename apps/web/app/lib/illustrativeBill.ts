@@ -32,9 +32,9 @@ interface RawLine {
 
 const RAW: RawLine[] = [
   { id: "ward", label: "General ward bed", quantity: "3 days × ₹2,400", count: 3, billed: 7200, rate: CGHS_EXAMPLE_RATES.ward },
-  { id: "nursing", label: "Routine nursing", quantity: "3 days × ₹600", count: 3, billed: 1800, rate: CGHS_EXAMPLE_RATES.nursing },
+  { id: "nursing", label: "Nursing charges", quantity: "3 days × ₹600", count: 3, billed: 1800, rate: CGHS_EXAMPLE_RATES.nursing },
   { id: "cbc", label: "Complete blood count", quantity: "1 test", count: 1, billed: 600, rate: CGHS_EXAMPLE_RATES.bloodTest },
-  { id: "xray", label: "Chest X-ray", quantity: "1 film", count: 1, billed: 350, rate: CGHS_EXAMPLE_RATES.xray },
+  { id: "xray", label: "Chest X-ray", quantity: "1 film", count: 1, billed: 220, rate: CGHS_EXAMPLE_RATES.xray },
   { id: "kit", label: "Admission kit", quantity: "1 kit", count: 1, billed: 1200, rate: null },
 ];
 

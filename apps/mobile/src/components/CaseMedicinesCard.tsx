@@ -85,6 +85,11 @@ export const CaseMedicinesCard: React.FC<{
           {tr("No medicines were extracted from this case's documents. You can still check one by name below.")}
         </Text>
       )}
+      {(rows?.length ?? 0) > 0 && (
+        <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>
+          {tr("These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.")}
+        </Text>
+      )}
       {(rows ?? []).map((r) => {
         const state = r.trust?.state ?? '';
         const blocked = BLOCKED.has(state);

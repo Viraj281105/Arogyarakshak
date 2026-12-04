@@ -1,0 +1,62 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { translations } from '../src/translations';
+
+// A denial result is one of three outcomes. It carries no score and no finding of wrongdoing (ADR-033).
+describe('mobile BimaNyay shows an outcome, what is missing and what to ask', () => {
+  const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'BimaNyayScreen.tsx'), 'utf8');
+
+  it('renders no score or wrongful flag', () => {
+    assert.doesNotMatch(screen, /reversal|wrongful|\/ 100|heuristic/i);
+  });
+
+  it('renders the three outcomes, missing facts, questions and the review limit', () => {
+    for (const label of ['Grounds to contest found', 'More information needed', 'No ground found by these rules',
+      'What would change the answer', 'Ask the insurer in writing', 'have not been reviewed by an insurance lawyer'])
+      assert.ok(screen.includes(label), label);
+    assert.match(screen, /result\.information_needed/);
+    assert.match(screen, /result\.questions_for_insurer/);
+  });
+
+  it('asks the two facts the rules need and sends unknown as null', () => {
+    assert.match(screen, /fraud_alleged: answer\(fraudAlleged\)/);
+    assert.match(screen, /policy_clause_cited: answer\(clauseCited\)/);
+  });
+});
+
+describe('mobile BimaNyay portal link', () => {
+  it('the second tier opens the official Bima Bharosa portal', () => {
+    const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'BimaNyayScreen.tsx'), 'utf8');
+    assert.match(screen, /BIMA_BHAROSA_URL = 'https:\/\/bimabharosa\.irdai\.gov\.in\/'/);
+    assert.match(screen, /activeTab === 'bimabharosa' && \([\s\S]{0,300}Linking\.openURL\(BIMA_BHAROSA_URL\)/);
+  });
+});
+
+describe('mobile BillNyay says which reference rates it used', () => {
+  it('the audit card names the date, tier and hospital type, and that private charges are not capped', () => {
+    const card = readFileSync(join(__dirname, '..', 'src', 'screens', 'billnyay', 'AuditResultsCard.tsx'), 'utf8');
+    assert.match(card, /tr\('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities\.[^']*do not cap what a private hospital may charge\.'\)/);
+  });
+});
+
+describe('mobile DawaCheck says which ceiling prices it used', () => {
+  for (const lang of ['en', 'hi', 'mr'] as const) {
+    it(`${lang}: the single check names the April 2026 ceilings and GST`, () => {
+      const notice = translations[lang].modules.dawacheck.dataSourceNotice;
+      assert.match(notice, /2026/);
+      assert.match(notice, /GST/);
+    });
+  }
+
+  it('the case medicine card shows the same statement', () => {
+    const card = readFileSync(join(__dirname, '..', 'src', 'components', 'CaseMedicinesCard.tsx'), 'utf8');
+    assert.match(card, /tr\("These are NPPA ceilings effective 1 April 2026\./);
+  });
+
+  it('claims neither a generic dispensing duty nor bioequivalence', () => {
+    const m = translations.en.modules.dawacheck;
+    assert.doesNotMatch(`${m.desc} ${m.statutoryNoticeBody}`, /bioequivalent|required to dispense|punishable/i);
+  });
+});

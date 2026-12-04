@@ -34,7 +34,7 @@ def test_unit_price_vs_unit_ceiling_is_compared_directly():
     assert r.price_basis == PriceBasis.PER_UNIT
     assert r.basis_source == "DECLARED"
     assert r.billed_unit_price == 2.10
-    assert r.nppa_ceiling_price == 2.30
+    assert r.nppa_ceiling_price == 2.05 and r.max_price_with_gst == 2.15
     assert r.unit_label == "tablet"
     assert r.price_basis_label == "per tablet"
     assert r.is_overcharged is False
@@ -42,10 +42,10 @@ def test_unit_price_vs_unit_ceiling_is_compared_directly():
 
 
 def test_strip_price_with_stated_size_is_converted_before_comparison():
-    r = _bench("Dolo 650", 33.0, price_basis="PER_STRIP", units_per_pack=15)
+    r = _bench("Dolo 650", 31.5, price_basis="PER_STRIP", units_per_pack=15)
     assert r.comparison_status == ComparisonStatus.COMPARED
-    assert r.mrp == 33.0  # as billed
-    assert r.billed_unit_price == 2.2
+    assert r.mrp == 31.5  # as billed
+    assert r.billed_unit_price == 2.1
     assert r.price_basis_label == "per strip of 15"
     assert r.is_overcharged is False
 
@@ -53,11 +53,11 @@ def test_strip_price_with_stated_size_is_converted_before_comparison():
 def test_two_strip_prices_of_the_same_size_compare_consistently():
     # Strip vs strip: the same strip price always maps to the same unit verdict, and a
     # dearer strip is above the ceiling by exactly its per-unit excess.
-    cheap = _bench("Pan 40", 45.0, price_basis="PER_STRIP", units_per_pack=15)
-    dear = _bench("Pan 40", 60.0, price_basis="PER_STRIP", units_per_pack=15)
-    assert cheap.billed_unit_price == 3.0 and cheap.is_overcharged is False
-    assert dear.billed_unit_price == 4.0 and dear.is_overcharged is True
-    assert dear.deviation_percentage == 25.0  # (4.00 - 3.20) / 3.20
+    cheap = _bench("Azithral 500", 72.0, price_basis="PER_STRIP", units_per_pack=3)
+    dear = _bench("Azithral 500", 90.0, price_basis="PER_STRIP", units_per_pack=3)
+    assert cheap.billed_unit_price == 24.0 and cheap.is_overcharged is False
+    assert dear.billed_unit_price == 30.0 and dear.is_overcharged is True
+    assert dear.deviation_percentage == pytest.approx(18.34, abs=0.01)  # (30.00 - 25.35) / 25.35
 
 
 def test_pack_price_with_stated_size_is_converted():
@@ -65,15 +65,15 @@ def test_pack_price_with_stated_size_is_converted():
     assert r.billed_unit_price == 22.0
     assert r.price_basis_label == "per pack of 10"
     assert r.is_overcharged is True
-    assert r.deviation_percentage == pytest.approx(9.45, abs=0.01)
+    assert r.deviation_percentage == pytest.approx(11.79, abs=0.01)  # (22.00 - 19.68) / 19.68
 
 
 def test_pack_notation_in_the_name_is_read_as_a_pack():
-    # "(15s)" is Indian pack notation; ₹33.50 for 15 tablets is ₹2.23 each (within).
-    r = _bench("Dolo 650mg Tablet (15s)", 33.5)
+    # "(15s)" is Indian pack notation; ₹31.50 for 15 tablets is ₹2.10 each (within).
+    r = _bench("Dolo 650mg Tablet (15s)", 31.5)
     assert r.price_basis == PriceBasis.PER_PACK
     assert r.basis_source == "DOCUMENT_LINE"
-    assert r.billed_unit_price == 2.23
+    assert r.billed_unit_price == 2.1
     assert r.is_overcharged is False
 
 
@@ -90,7 +90,7 @@ def test_legacy_manual_contract_is_labelled_not_hidden():
     r = _bench("Dolo 650", 3.5)
     assert r.basis_source == "API_DEFAULT"
     assert r.is_overcharged is True
-    assert r.deviation_percentage == 52.17
+    assert r.deviation_percentage == 62.79
 
 
 # --- Incompatible or missing information -> CANNOT_COMPARE -----------------------------
@@ -143,16 +143,16 @@ def test_per_unit_declaration_contradicted_by_the_name_is_refused():
 
 def test_quantity_and_pack_size_together_are_ambiguous():
     # "Qty 2" beside "strip of 10": bills differ on whether the 2 counts strips or tablets.
-    _assert_cannot_compare(_bench("Pan 40 strip of 10 Qty 2", 120.0, allow_api_default=False), "CONFLICTING_QUANTITY")
+    _assert_cannot_compare(_bench("Azithral 500 strip of 10 Qty 2", 120.0, allow_api_default=False), "CONFLICTING_QUANTITY")
 
 
 def test_two_different_pack_sizes_are_a_conflict():
-    _assert_cannot_compare(_bench("Pan 40 strip of 10 pack of 15", 120.0, allow_api_default=False), "CONFLICTING_QUANTITY")
+    _assert_cannot_compare(_bench("Azithral 500 strip of 10 pack of 15", 120.0, allow_api_default=False), "CONFLICTING_QUANTITY")
 
 
 def test_dosage_form_mismatch_is_not_compared():
     # A tablet ceiling says nothing about an injection's price.
-    _assert_cannot_compare(_bench("Inj Pan 40", 45.0, price_basis="PER_UNIT"), "DOSAGE_FORM_MISMATCH")
+    _assert_cannot_compare(_bench("Inj Azithral 500", 45.0, price_basis="PER_UNIT"), "DOSAGE_FORM_MISMATCH")
     _assert_cannot_compare(_bench("Tab Meropenem 1g", 900.0, price_basis="PER_UNIT"), "DOSAGE_FORM_MISMATCH")
 
 
@@ -218,10 +218,10 @@ def test_a_document_stating_two_bases_does_not_speak_for_every_line():
 
 
 def test_stored_facts_drive_the_case_comparison():
-    facts = parse_quantity_text("Tab Pan 40 (Strip of 15)").model_dump(mode="json")
-    r = _bench("Pan 40", 60.0, price_facts=facts, read_name_for_quantity=False, allow_api_default=False)
+    facts = parse_quantity_text("Tab Azithral 500 (Strip of 3)").model_dump(mode="json")
+    r = _bench("Azithral 500", 90.0, price_facts=facts, read_name_for_quantity=False, allow_api_default=False)
     assert r.basis_source == "DOCUMENT_LINE"
-    assert r.billed_unit_price == 4.0
+    assert r.billed_unit_price == 30.0
     assert r.is_overcharged is True
 
 

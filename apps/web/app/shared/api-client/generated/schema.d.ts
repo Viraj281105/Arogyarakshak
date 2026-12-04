@@ -2951,6 +2951,11 @@ export interface components {
              */
             diagnosis: string;
             /**
+             * Fraud Alleged
+             * @description Whether the insurer's letter alleges fraud. None means not known.
+             */
+            fraud_alleged?: boolean | null;
+            /**
              * Insurer Name
              * @description Name of insurance provider
              */
@@ -2960,6 +2965,11 @@ export interface components {
              * @description Continuous renewal tenure in years
              */
             policy_age_years: number;
+            /**
+             * Policy Clause Cited
+             * @description Whether the insurer's letter points to specific policy terms. None means not known.
+             */
+            policy_clause_cited?: boolean | null;
             /**
              * Policy Number
              * @description Insurance policy number
@@ -3093,36 +3103,41 @@ export interface components {
         };
         /**
          * DisputeAuditResult
-         * @description Outcome of legal and regulatory analysis on a claim denial.
+         * @description What the rules say about a claim decision. No score: there is no outcome data (#90).
          */
         DisputeAuditResult: {
             clinical_review?: components["schemas"]["ClinicalReviewTrigger"] | null;
-            /** Is Wrongful Denial */
-            is_wrongful_denial: boolean;
+            /**
+             * Information Needed
+             * @description Facts that would change the answer.
+             */
+            information_needed?: string[];
             /** Level 1 Gro Appeal */
             level_1_gro_appeal: string;
             /** Level 2 Bimabharosa Text */
             level_2_bimabharosa_text: string;
             /** Level 3 Ombudsman Grounds */
             level_3_ombudsman_grounds: string;
-            /** Primary Dispute Grounds */
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "GROUNDS_FOUND" | "NEEDS_MORE_INFORMATION" | "NO_GROUNDS_FOUND";
+            /**
+             * Primary Dispute Grounds
+             * @description The grounds found, or why none can be stated.
+             */
             primary_dispute_grounds: string;
             /**
-             * Probability Basis
-             * @default HEURISTIC_PRIOR_NOT_HISTORICAL
-             * @constant
+             * Questions For Insurer
+             * @description What to ask the insurer in writing.
              */
-            probability_basis: "HEURISTIC_PRIOR_NOT_HISTORICAL";
+            questions_for_insurer?: string[];
             /**
              * Regulatory Violations
-             * @default []
+             * @description Provisions a stated ground rests on. Empty unless outcome is GROUNDS_FOUND.
              */
-            regulatory_violations: components["schemas"]["RegulatoryViolation"][];
-            /**
-             * Reversal Probability Score
-             * @description Hand-assigned prior for the matched denial-category rule. It is NOT derived from historical dispute outcomes (no such dataset exists; see BillNyay's outcome estimator, #90) and must not be presented as a statistical probability.
-             */
-            reversal_probability_score: number;
+            regulatory_violations?: components["schemas"]["RegulatoryViolation"][];
         };
         /** EdgeEvidence */
         EdgeEvidence: {
@@ -3257,7 +3272,7 @@ export interface components {
             /**
              * Data Source
              * @description Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.
-             * @default NPPA Schedule-I (curated subset)
+             * @default NPPA ceiling prices effective 1 April 2026 (curated subset)
              */
             data_source: string;
             /** Deviation Percentage */
@@ -3282,13 +3297,24 @@ export interface components {
              */
             match_method: string;
             /**
+             * Max Price With Gst
+             * @description The ceiling plus the highest GST that may apply; only a price above this is flagged.
+             * @default 0
+             */
+            max_price_with_gst: number;
+            /**
              * Mrp
              * @description The amount as billed/entered, on the basis in `price_basis` (not necessarily per unit). The per-unit figure compared with the ceiling is `billed_unit_price`.
              */
             mrp: number;
             /**
+             * Notification
+             * @description The gazette notification that set this ceiling.
+             */
+            notification?: string | null;
+            /**
              * Nppa Ceiling Price
-             * @description Reference ceiling per `unit_label` (one tablet/capsule/vial).
+             * @description Notified ceiling per `unit_label` (one tablet/capsule/vial), before GST.
              */
             nppa_ceiling_price: number;
             /** @default PER_UNIT */
@@ -3314,6 +3340,12 @@ export interface components {
              * @default 0
              */
             reference_entry_count: number;
+            /**
+             * Reference Outdated
+             * @description True from the next 1 April revision onwards.
+             * @default false
+             */
+            reference_outdated: boolean;
             /**
              * Unit Label
              * @default unit
@@ -3700,7 +3732,7 @@ export interface components {
             /**
              * Data Source
              * @description Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.
-             * @default NPPA Schedule-I (curated subset)
+             * @default NPPA ceiling prices effective 1 April 2026 (curated subset)
              */
             data_source: string;
             /** Deviation Percentage */
@@ -3724,13 +3756,24 @@ export interface components {
              */
             match_method: string;
             /**
+             * Max Price With Gst
+             * @description The ceiling plus the highest GST that may apply; only a price above this is flagged.
+             * @default 0
+             */
+            max_price_with_gst: number;
+            /**
              * Mrp
              * @description The amount as billed/entered, on the basis in `price_basis` (not necessarily per unit). The per-unit figure compared with the ceiling is `billed_unit_price`.
              */
             mrp: number;
             /**
+             * Notification
+             * @description The gazette notification that set this ceiling.
+             */
+            notification?: string | null;
+            /**
              * Nppa Ceiling Price
-             * @description Reference ceiling per `unit_label` (one tablet/capsule/vial).
+             * @description Notified ceiling per `unit_label` (one tablet/capsule/vial), before GST.
              */
             nppa_ceiling_price: number;
             /** @default PER_UNIT */
@@ -3756,6 +3799,12 @@ export interface components {
              * @default 0
              */
             reference_entry_count: number;
+            /**
+             * Reference Outdated
+             * @description True from the next 1 April revision onwards.
+             * @default false
+             */
+            reference_outdated: boolean;
             /**
              * Unit Label
              * @default unit

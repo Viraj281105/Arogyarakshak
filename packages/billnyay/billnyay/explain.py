@@ -77,6 +77,14 @@ def explain_audit_line(
                     fact("How the line was matched", "exact name" if exact_match else "the longest reference name contained in the line"),
                     fact("CGHS procedure code", entry.get("code")),
                     fact("Reference note", entry.get("notes")),
+                ]
+                + [
+                    fact(label, value)
+                    for label, value in (
+                        ("Not included in this rate", entry.get("excludes_note")),
+                        ("Page of the notification file", (entry.get("source") or {}).get("page")),
+                    )
+                    if value
                 ],
             )
         )

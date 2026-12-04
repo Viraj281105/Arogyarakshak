@@ -55,7 +55,7 @@ describe('Landing-page reference figures match the shipped reference data', () =
     );
     const c = composeBill(ILLUSTRATIVE_LINES);
     assert.strictEqual(c.withinReference + c.aboveReference + c.bundled + c.notCompared, c.billed);
-    assert.deepStrictEqual(c, { billed: 11150, withinReference: 5100, aboveReference: 3050, bundled: 1800, notCompared: 1200 });
+    assert.deepStrictEqual(c, { billed: 11020, withinReference: 5020, aboveReference: 3000, bundled: 1800, notCompared: 1200 });
   });
 
   it('NPPA reference formulation count', () => {

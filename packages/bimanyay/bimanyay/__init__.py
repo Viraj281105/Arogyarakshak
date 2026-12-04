@@ -27,16 +27,17 @@ def analyze_insurance_denial(input_data: ClaimDenialInput, language: str = "en")
     End-to-end analysis of an insurance repudiation or deduction.
     Audits clauses against IRDAI regulations and drafts 3-tier appeals in English, Hindi, or Marathi.
     """
-    is_wrongful, prob, grounds, violations = audit_claim_denial(input_data, language=language)
-    gro_letter = draft_gro_appeal_letter(input_data, grounds, violations, language=language)
-    bimabharosa_text = draft_bimabharosa_summary(input_data, grounds, language=language)
-    ombudsman_statement = draft_ombudsman_statement(input_data, grounds, language=language)
+    finding = audit_claim_denial(input_data, language=language)
+    gro_letter = draft_gro_appeal_letter(input_data, finding, language=language)
+    bimabharosa_text = draft_bimabharosa_summary(input_data, finding, language=language)
+    ombudsman_statement = draft_ombudsman_statement(input_data, finding, language=language)
 
     return DisputeAuditResult(
-        is_wrongful_denial=is_wrongful,
-        reversal_probability_score=prob,
-        primary_dispute_grounds=grounds,
-        regulatory_violations=violations,
+        outcome=finding.outcome,
+        primary_dispute_grounds=finding.grounds,
+        regulatory_violations=finding.violations,
+        information_needed=finding.information_needed,
+        questions_for_insurer=finding.questions_for_insurer,
         level_1_gro_appeal=gro_letter,
         level_2_bimabharosa_text=bimabharosa_text,
         level_3_ombudsman_grounds=ombudsman_statement,

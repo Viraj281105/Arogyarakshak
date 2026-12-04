@@ -279,7 +279,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
                 activeIngredient: result.active_ingredient,
                 verdict: price.verdict,
                 billedUnitPrice: result.billed_unit_price,
-                ceilingUnitPrice: result.nppa_ceiling_price,
+                ceilingUnitPrice: result.max_price_with_gst ?? result.nppa_ceiling_price,
                 genericAvailable: result.generic_substitute_available,
               },
               currentLang

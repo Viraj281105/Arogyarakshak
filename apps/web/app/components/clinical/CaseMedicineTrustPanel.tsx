@@ -114,6 +114,7 @@ export const CaseMedicineTrustPanel: React.FC<{
             ? tr("1 medicine was not price-checked because part of the entry is not settled. ArogyaRakshak never price-checks a medicine it may have misread.")
             : tr("{count} medicines were not price-checked because part of the entry is not settled. ArogyaRakshak never price-checks a medicine it may have misread.", { count: blocked.length })}</StatePanel>
       )}
+      {rows && rows.length > 0 && <p className="bn-fine">{tr("These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.")}</p>}
       {rows && rows.length > 0 && (
         <ul className="dc-meds">
           {rows.map((r) => {

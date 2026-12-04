@@ -166,13 +166,6 @@ describe("plain-language copy parity (en/hi/mr)", () => {
     assert.ok(src.includes("hi: {\n    // NEEDS NATIVE-SPEAKER QA"));
     assert.ok(src.includes("mr: {\n    // NEEDS NATIVE-SPEAKER QA"));
   });
-
-  test("the heuristic-estimate caveat keeps its figure in every language and register", () => {
-    for (const l of LANGS) {
-      assert.ok(listenCopy[l].appeal.estimate.standard.includes("{pct}"));
-      assert.ok(listenCopy[l].appeal.estimate.simple.includes("{pct}"));
-    }
-  });
 });
 
 describe("summary builders", () => {
@@ -210,22 +203,27 @@ describe("summary builders", () => {
   test("medicine summary refuses to state a verdict without figures", () => {
     const base = { brandName: "Dolo", activeIngredient: "Paracetamol" };
     const above = buildMedicineSummary({ ...base, verdict: "above", billedUnitPrice: 3.5, ceilingUnitPrice: 2.3 }, "en");
-    assert.ok(above.standard.includes("3.50") && above.standard.includes("above the ceiling"));
+    assert.ok(above.standard.includes("3.50") && above.standard.includes("above that"));
     const none = buildMedicineSummary({ ...base, verdict: "above" }, "en");
-    assert.ok(!none.standard.includes("above the ceiling"));
+    assert.ok(!none.standard.includes("above that"));
     assert.ok(none.standard.includes("no comparison"));
     const cannot = buildMedicineSummary({ ...base, verdict: "cannot_compare", billedUnitPrice: 1, ceilingUnitPrice: 1 }, "hi");
     assert.ok(!cannot.standard.includes("1.00"));
   });
 
-  test("appeal summary only speaks the percentage when it is a labelled heuristic", () => {
-    const heuristic = buildAppealSummary({ isWrongfulDenial: true, violationCount: 2, reversalScore: 0.72, heuristic: true }, "en");
-    assert.ok(heuristic.standard.includes("72 percent") && heuristic.standard.includes("not a probability from past cases"));
-    const unlabelled = buildAppealSummary({ isWrongfulDenial: false, violationCount: 0, reversalScore: 0.72, heuristic: false }, "en");
-    assert.ok(!unlabelled.standard.includes("72"));
+  test("appeal summary speaks the outcome and never a score", () => {
+    const found = buildAppealSummary({ outcome: "GROUNDS_FOUND", violationCount: 1, questionCount: 2 }, "en");
+    assert.match(found.standard, /may be a ground to contest/);
+    const more = buildAppealSummary({ outcome: "NEEDS_MORE_INFORMATION", violationCount: 0, questionCount: 2 }, "en");
+    assert.match(more.standard, /cannot yet say/);
+    const none = buildAppealSummary({ outcome: "NO_GROUNDS_FOUND", violationCount: 0, questionCount: 1 }, "en");
+    assert.match(none.standard, /does not mean the decision is correct/);
+    for (const s of [found, more, none]) assert.doesNotMatch(s.standard + s.simple, /percent|probability|violat|wrongful/i);
     for (const l of LANGS) {
-      const s = buildAppealSummary({ isWrongfulDenial: true, violationCount: 1, reversalScore: 0.5, heuristic: true }, l);
-      assert.ok(!/\{\w+\}/.test(s.standard + s.simple));
+      for (const outcome of ["GROUNDS_FOUND", "NEEDS_MORE_INFORMATION", "NO_GROUNDS_FOUND"] as const) {
+        const s = buildAppealSummary({ outcome, violationCount: 1, questionCount: 2 }, l);
+        assert.ok(!/\{\w+\}/.test(s.standard + s.simple));
+      }
     }
   });
 });

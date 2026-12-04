@@ -22,7 +22,7 @@ def test_amoxicillin_clavulanate_maps_to_the_combination_entry_not_plain_amoxici
     r = benchmark_medicine("Amoxicillin Clavulanate 625", 25.0)
     assert r is not None
     assert r.active_ingredient == "Amoxicillin (500mg) + Clavulanic Acid (125mg)"
-    assert r.nppa_ceiling_price == 20.10
+    assert r.nppa_ceiling_price == 18.74
 
 
 def test_amoxicillin_plus_clavulanate_maps_to_the_combination_entry():
@@ -46,29 +46,27 @@ def test_extra_unrelated_drug_word_blocks_a_phonetic_match():
 def test_single_drug_formats_still_map():
     assert benchmark_medicine("Crocin 650mg tablet", 2.0).active_ingredient == "Paracetamol 650mg"
     assert benchmark_medicine("Inj Meropenem 1g", 800.0).active_ingredient.startswith("Meropenem")
-    assert benchmark_medicine("Metformin 500mg SR", 2.0) is not None
+    assert benchmark_medicine("Metformin 500mg", 2.0) is not None
 
 
-def test_phonetic_match_applies_the_dosage_rule_to_a_bare_strength():
+def test_a_bare_strength_selects_that_strengths_own_ceiling():
     r = benchmark_medicine("Dolo 500", 2.0)
-    assert r is not None and r.match_method == "fuzzy_phonetic"
-    assert r.dosage_normalized is True
-    assert r.queried_dosage_mg == 500.0
-    assert r.nppa_ceiling_price == 1.77  # 2.30 * 500/650, not the 650 mg ceiling
+    assert r is not None and r.queried_dosage_mg in (None, 500.0)
+    assert r.nppa_ceiling_price == 0.93 and r.dosage_normalized is False
 
 
-def test_phonetic_match_with_the_reference_strength_is_not_rescaled():
+def test_a_name_with_the_listed_strength_uses_that_row():
     r = benchmark_medicine("Dolo650", 2.0)
     assert r is not None and r.dosage_normalized is False
-    assert r.nppa_ceiling_price == 2.30
+    assert r.nppa_ceiling_price == 2.05
 
 
 # --- combination strengths are never scaled from one component ------------------------
 def test_component_strengths_that_sum_to_the_reference_are_not_scaled():
-    r = benchmark_medicine("Amoxicillin 500mg + Clavulanate 125mg", 20.0)
+    r = benchmark_medicine("Amoxicillin 500mg + Clavulanate 125mg", 19.5)
     assert r is not None
-    assert r.nppa_ceiling_price == 20.10 and r.dosage_normalized is False
-    assert r.is_overcharged is False  # 20.00 <= 20.10; scaling by 500/625 used to flag it
+    assert r.nppa_ceiling_price == 18.74 and r.dosage_normalized is False
+    assert r.is_overcharged is False  # 19.50 <= 18.74 plus GST (19.68)
 
 
 @pytest.mark.parametrize("name", [
@@ -81,7 +79,7 @@ def test_other_combination_strengths_are_refused_not_scaled_linearly(name):
 
 
 def test_reference_combination_strength_forms_still_map():
-    assert benchmark_medicine("Amoxicillin + Clavulanate 625", 20.0).nppa_ceiling_price == 20.10
+    assert benchmark_medicine("Amoxicillin + Clavulanate 625", 20.0).nppa_ceiling_price == 18.74
     assert benchmark_medicine("Augmentin 625 Duo", 20.0).match_method == "exact_or_alias"
 
 
@@ -101,18 +99,19 @@ def test_unmarked_or_plus_combinations_are_refused(name):
 
 
 # --- pack sizes and codes are not strengths -------------------------------------------
-@pytest.mark.parametrize("name", [
-    "Dolo 15s", "Dolo 650 x 15", "Dolo strip of 10", "Dolo 650 10's", "Dolo 500 650", "Dolo 5",
-    "Paracetmol 10 tablets", "Paracetmol qty 30", "Paracetmol 15 strips", "Paracetmol 10 caps",
-    "Paracetmol b12",
-])
-def test_a_pack_size_or_code_never_rescales_the_ceiling(name):
+@pytest.mark.parametrize("name", ["Dolo 650 x 15", "Dolo 650 10's", "Paracetamol 650 strip of 10"])
+def test_a_pack_size_does_not_change_the_stated_strength(name):
     r = benchmark_medicine(name, 5.0)
-    assert r is not None and r.dosage_normalized is False and r.nppa_ceiling_price == 2.30
+    assert r is not None and r.nppa_ceiling_price == 2.05
 
 
-def test_a_single_bare_strength_still_scales_and_dolo_1000_scales_up():
-    assert benchmark_medicine("Dolo 1000", 5.0).nppa_ceiling_price == 3.54  # 2.30 * 1000/650
+@pytest.mark.parametrize("name", [
+    "Dolo 15s", "Dolo strip of 10", "Dolo 500 650", "Dolo 5", "Dolo 1000",
+    "Paracetmol 10 tablets", "Paracetmol qty 30", "Paracetmol 15 strips", "Paracetmol 10 caps", "Paracetmol b12",
+])
+def test_an_unstated_or_unlisted_strength_is_not_compared(name):
+    # Paracetamol has two notified strengths; neither may be assumed and neither is scaled.
+    assert benchmark_medicine(name, 5.0) is None
 
 
 # --- false refusals / intended refusals, pinned ----------------------------------------

@@ -198,8 +198,10 @@ def test_appeal_and_grounding_run_on_the_real_bimanyay_drafts(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     out = run_all("appeal")["appeal"]
     assert out["scenarios"] == 25 and out["letters"] == 75
-    # templates leave the policyholder name and the claim number to the patient: a disclosed gap
-    assert set(out["failed_check_counts"]) == {"patient.policyholder_name_filled", "policy.claim_reference_filled"}
+    # templates leave the policyholder name and the claim number to the patient: a disclosed gap.
+    # They also demand no 15-day window: that timeline is not verified against a primary source (ADR-033).
+    assert set(out["failed_check_counts"]) == {"patient.policyholder_name_filled", "policy.claim_reference_filled",
+                                               "justification.resolution_window_demanded"}
     assert out["per_category"]["clauses"] == 1.0 and out["per_category"]["references"] == 1.0
     g = run_all("grounding")["grounding"]["production"]
     assert g["letters"] == 225 and g["claims"] > 0

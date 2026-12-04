@@ -24,6 +24,8 @@ from typing import Any, Dict, FrozenSet, Iterable, List, Mapping, Optional, Tupl
 
 from pydantic import BaseModel, Field
 
+from dawacheck.reference_data import max_price_with_gst
+
 
 class PriceBasis(str, Enum):
     PER_UNIT = "PER_UNIT"  # one tablet / capsule / vial
@@ -467,8 +469,10 @@ def compare_with_ceiling(
 
     unit_price = round(billed.amount / divisor, 2)
     ceiling = round(ceiling_per_unit, 2)
-    over = unit_price > ceiling
-    deviation = round(((unit_price - ceiling) / ceiling) * 100, 2) if over and ceiling > 0 else 0.0
+    # The notified ceiling excludes GST, so only a price above ceiling plus tax counts as above.
+    allowed = max_price_with_gst(ceiling)
+    over = unit_price > allowed
+    deviation = round(((unit_price - allowed) / allowed) * 100, 2) if over and allowed > 0 else 0.0
     return PriceComparison(
         status=ComparisonStatus.COMPARED,
         billed_unit_price=unit_price,

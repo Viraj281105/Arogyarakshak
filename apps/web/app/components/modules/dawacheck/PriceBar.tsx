@@ -14,10 +14,12 @@ export const PriceBar: React.FC<{ check: PriceCheck; view: PriceCheckView }> = (
   const tr = useT();
   const unit = check.unit_label || tr("unit");
   const ceiling = check.nppa_ceiling_price;
+  // The line a price must cross to be flagged: the ceiling plus GST.
+  const allowed = check.max_price_with_gst ?? ceiling;
   const billed = view.verdict === "cannot_compare" ? null : (check.billed_unit_price ?? null);
-  const scale = Math.max(ceiling, billed ?? 0) * 1.15 || 1;
+  const scale = Math.max(allowed, billed ?? 0) * 1.15 || 1;
   const pct = (n: number) => `${((n / scale) * 100).toFixed(2)}%`;
-  const over = billed !== null && billed > ceiling;
+  const over = billed !== null && billed > allowed;
 
   return (
     <figure className="dc-bar">
@@ -30,9 +32,9 @@ export const PriceBar: React.FC<{ check: PriceCheck; view: PriceCheckView }> = (
             : tr("Paid {billed} per {unit}; NPPA ceiling {ceiling} per {unit}.", { billed: rupees(billed), ceiling: rupees(ceiling), unit })
         }
       >
-        {billed !== null && <span className="lp-bar-base" style={{ width: pct(over ? ceiling : billed) }} />}
-        {over && billed !== null && <span className="lp-bar-excess" style={{ left: pct(ceiling), width: pct(billed - ceiling) }} />}
-        <span className="lp-bar-ref" style={{ left: pct(ceiling) }} />
+        {billed !== null && <span className="lp-bar-base" style={{ width: pct(over ? allowed : billed) }} />}
+        {over && billed !== null && <span className="lp-bar-excess" style={{ left: pct(allowed), width: pct(billed - allowed) }} />}
+        <span className="lp-bar-ref" style={{ left: pct(allowed) }} />
       </div>
       <figcaption className="dc-bar-legend">
         <span>

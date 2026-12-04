@@ -27,8 +27,7 @@ logger = logging.getLogger("arogyarakshak.dawacheck.explain")
 _MATCH_METHOD_TEXT = {
     "exact_or_alias": "Direct match on the reference name or a listed brand alias.",
     "ingredient_dosage_variant": (
-        "Same active ingredient as a reference entry but a different strength; the reference ceiling was "
-        "scaled in proportion to the strength."
+        "Same active ingredient as the entry first matched; the ceiling notified for your strength was used."
     ),
     "fuzzy_phonetic": (
         "Spelling/sound-alike match (lowest confidence) — a suggestion, not a certain identification."
@@ -141,13 +140,13 @@ def explain_medicine(
             name=f"{b.data_source}: {b.active_ingredient}",
             source=b.data_source,
             facts=[
-                fact("Ceiling price", f"{_money(b.nppa_ceiling_price)} per {b.unit_label}"),
+                fact("Ceiling price", f"{_money(b.nppa_ceiling_price)} per {b.unit_label}, before GST"),
+                fact("Highest price not flagged (ceiling plus 5 percent GST)", _money(b.max_price_with_gst)),
                 fact("Reference strength (mg)", f"{b.reference_dosage_mg:g}" if b.reference_dosage_mg else None),
                 fact("Strength parsed from your medicine name (mg)", f"{b.queried_dosage_mg:g}" if b.queried_dosage_mg else None),
-                fact("Ceiling scaled to your strength", "yes" if b.dosage_normalized else "no"),
                 fact("How the name was matched", _MATCH_METHOD_TEXT.get(b.match_method, b.match_method)),
                 fact("Formulations in the reference table", b.reference_entry_count or None),
-                fact("NPPA notification / serial number for this row", None),
+                fact("NPPA notification / serial number for this row", b.notification),
             ],
         )
     )
@@ -175,12 +174,12 @@ def explain_medicine(
     elif b.is_overcharged:
         headline = (
             f"The billed price per {b.unit_label} ({_money(b.billed_unit_price)}) is above the reference ceiling "
-            f"({_money(b.nppa_ceiling_price)}) by {b.deviation_percentage:g}%."
+            f"plus GST ({_money(b.max_price_with_gst)}) by {b.deviation_percentage:g}%."
         )
     else:
         headline = (
             f"The billed price per {b.unit_label} ({_money(b.billed_unit_price)}) is within the reference "
-            f"ceiling ({_money(b.nppa_ceiling_price)})."
+            f"ceiling plus GST ({_money(b.max_price_with_gst)})."
         )
 
     if b.match_method == "fuzzy_phonetic":

@@ -502,7 +502,7 @@ def test_outcome_estimate_refuses_without_historical_data():
     assert body["admissibility_checks"] == "UNEVALUATED"
 
 
-def test_bimanyay_analysis_discloses_the_heuristic_probability_basis():
+def test_bimanyay_analysis_asks_before_claiming_the_moratorium():
     body = client.post(
         "/api/v1/bimanyay/analyze",
         json={
@@ -516,7 +516,9 @@ def test_bimanyay_analysis_discloses_the_heuristic_probability_basis():
             "diagnosis": "Type 2 diabetes mellitus",
         },
     ).json()
-    assert body["probability_basis"] == "HEURISTIC_PRIOR_NOT_HISTORICAL"
+    # Six years of cover is not enough on its own: fraud was neither alleged nor ruled out.
+    assert body["outcome"] == "NEEDS_MORE_INFORMATION"
+    assert body["regulatory_violations"] == [] and body["information_needed"]
 
 
 def test_database_url_password_is_masked_for_logging():

@@ -58,7 +58,7 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
           label={t.cghsBenchmark}
           value={inr(audit.total_benchmark)}
           basis="estimate"
-          source={tr("CGHS-2024-REVISED ({benchmarked_count} line(s) compared, billed {value})", { benchmarked_count: audit.benchmarked_count, value: inr(audit.benchmarked_charged) })}
+          source={tr("CGHS rates of 13 October 2025 ({benchmarked_count} line(s) compared, billed {value})", { benchmarked_count: audit.benchmarked_count, value: inr(audit.benchmarked_charged) })}
         />
         <MetricCard
           label={t.potentialSavings}
@@ -68,10 +68,12 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
         />
       </div>
 
+      <p className="bn-fine">{tr("Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that name one exact procedure are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.")}</p>
+
       {audit.total_charged > 0 && segments.length > 0 && (
         <StackedBarChart
           title={tr("Where the {value} falls", { value: inr(audit.total_charged) })}
-          source={tr("CGHS-2024-REVISED curated subset")}
+          source={tr("CGHS rates of 13 October 2025, selected rows")}
           units={tr("INR")}
           period={tr("This hospital bill")}
           basis="estimate"

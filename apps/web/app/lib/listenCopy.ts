@@ -78,14 +78,14 @@ export interface ListenCopy {
     genericListed: Register;
   };
   appeal: {
-    wrongful: Register;
-    notWrongful: Register;
+    found: Register;
+    moreNeeded: Register;
+    noneFound: Register;
     /** {n} */
-    violations: Register;
-    noViolations: Register;
+    provisions: Register;
+    /** {n} */
+    questions: Register;
     drafts: Register;
-    /** {pct} */
-    estimate: Register;
     checkBeforeSending: Register;
   };
 }
@@ -182,15 +182,15 @@ export const listenCopy: Record<Language, ListenCopy> = {
       },
       above: {
         standard:
-          "The billed price is {billed} rupees per unit. The NPPA ceiling is {ceiling} rupees per unit. The billed price is above the ceiling.",
+          "The billed price is {billed} rupees per unit. The NPPA ceiling plus GST is {ceiling} rupees per unit. The billed price is above that.",
         simple:
-          "You were charged {billed} rupees for each unit. The government limit is {ceiling} rupees. You were charged more than the limit.",
+          "You were charged {billed} rupees for each unit. The government limit with tax is {ceiling} rupees. You were charged more than that.",
       },
       within: {
         standard:
-          "The billed price is {billed} rupees per unit. The NPPA ceiling is {ceiling} rupees per unit. The billed price is within the ceiling.",
+          "The billed price is {billed} rupees per unit. The NPPA ceiling plus GST is {ceiling} rupees per unit. The billed price is within that.",
         simple:
-          "You were charged {billed} rupees for each unit. The government limit is {ceiling} rupees. You were not charged more than the limit.",
+          "You were charged {billed} rupees for each unit. The government limit with tax is {ceiling} rupees. You were not charged more than that.",
       },
       cannotCompare: {
         standard: "The price per unit could not be established, so no comparison with the ceiling was made.",
@@ -202,29 +202,29 @@ export const listenCopy: Record<Language, ListenCopy> = {
       },
     },
     appeal: {
-      wrongful: {
-        standard: "On the rules checked, this denial appears to be wrongful.",
-        simple: "On the rules we checked, this denial looks wrong.",
+      found: {
+        standard: "On the rules checked, there may be a ground to contest this decision.",
+        simple: "From the rules we checked, you may be able to challenge this decision.",
       },
-      notWrongful: {
-        standard: "The rules checked did not find a clear ground to call this denial wrongful.",
-        simple: "The rules we checked did not find a clear reason to call this denial wrong.",
+      moreNeeded: {
+        standard: "The rules cannot yet say whether there is a ground. Some facts are still needed.",
+        simple: "We cannot say yet. We need a few more facts.",
       },
-      violations: {
-        standard: "{n} possible regulatory violations were identified.",
-        simple: "We found {n} places where the insurer may have broken the rules.",
+      noneFound: {
+        standard: "These rules found no ground. That does not mean the decision is correct.",
+        simple: "We found no reason to challenge it, but that does not mean the insurer is right.",
       },
-      noViolations: {
-        standard: "No regulatory violations were identified.",
-        simple: "We did not find places where the insurer broke the rules.",
+      provisions: {
+        standard: "{n} provisions are listed as the basis.",
+        simple: "We list {n} rules this rests on.",
+      },
+      questions: {
+        standard: "There are {n} questions to ask the insurer in writing.",
+        simple: "Ask the insurance company these {n} questions in writing.",
       },
       drafts: {
-        standard: "Draft appeals are prepared for the grievance officer, Bima Bharosa and the Ombudsman.",
+        standard: "Drafts are prepared for the grievance officer, Bima Bharosa and the Ombudsman.",
         simple: "Draft letters are ready for the complaints officer, Bima Bharosa and the Ombudsman.",
-      },
-      estimate: {
-        standard: "The figure of {pct} percent is a rule-based starting estimate, not a probability from past cases.",
-        simple: "The {pct} percent figure is only a rough guess from fixed rules. It is not based on past cases.",
       },
       checkBeforeSending: {
         standard: "Check every detail of the drafts before sending them.",
@@ -325,15 +325,15 @@ export const listenCopy: Record<Language, ListenCopy> = {
       },
       above: {
         standard:
-          "बिल में प्रति इकाई कीमत {billed} रुपये है। एनपीपीए की अधिकतम सीमा प्रति इकाई {ceiling} रुपये है। बिल की कीमत सीमा से ऊपर है।",
+          "बिल में प्रति इकाई कीमत {billed} रुपये है। एनपीपीए की अधिकतम सीमा, जीएसटी सहित, प्रति इकाई {ceiling} रुपये है। बिल की कीमत सीमा से ऊपर है।",
         simple:
-          "आपसे हर एक दवा के {billed} रुपये लिए गए। सरकारी सीमा {ceiling} रुपये है। आपसे सीमा से ज़्यादा लिया गया।",
+          "आपसे हर एक दवा के {billed} रुपये लिए गए। कर सहित सरकारी सीमा {ceiling} रुपये है। आपसे सीमा से ज़्यादा लिया गया।",
       },
       within: {
         standard:
-          "बिल में प्रति इकाई कीमत {billed} रुपये है। एनपीपीए की अधिकतम सीमा प्रति इकाई {ceiling} रुपये है। बिल की कीमत सीमा के भीतर है।",
+          "बिल में प्रति इकाई कीमत {billed} रुपये है। एनपीपीए की अधिकतम सीमा, जीएसटी सहित, प्रति इकाई {ceiling} रुपये है। बिल की कीमत सीमा के भीतर है।",
         simple:
-          "आपसे हर एक दवा के {billed} रुपये लिए गए। सरकारी सीमा {ceiling} रुपये है। आपसे सीमा से ज़्यादा नहीं लिया गया।",
+          "आपसे हर एक दवा के {billed} रुपये लिए गए। कर सहित सरकारी सीमा {ceiling} रुपये है। आपसे सीमा से ज़्यादा नहीं लिया गया।",
       },
       cannotCompare: {
         standard: "प्रति इकाई कीमत तय नहीं हो सकी, इसलिए सीमा से तुलना नहीं की गई।",
@@ -345,29 +345,29 @@ export const listenCopy: Record<Language, ListenCopy> = {
       },
     },
     appeal: {
-      wrongful: {
-        standard: "जाँचे गए नियमों के अनुसार यह अस्वीकृति अनुचित प्रतीत होती है।",
-        simple: "जो नियम हमने देखे, उनके हिसाब से यह इनकार गलत लगता है।",
+      found: {
+        standard: "जाँचे गए नियमों के अनुसार इस निर्णय को चुनौती देने का आधार हो सकता है।",
+        simple: "जो नियम हमने देखे, उनके हिसाब से आप इस निर्णय को चुनौती दे सकते हैं।",
       },
-      notWrongful: {
-        standard: "जाँचे गए नियमों में इस अस्वीकृति को अनुचित कहने का कोई स्पष्ट आधार नहीं मिला।",
-        simple: "जो नियम हमने देखे, उनमें इस इनकार को गलत कहने की कोई साफ़ वजह नहीं मिली।",
+      moreNeeded: {
+        standard: "नियम अभी नहीं बता सकते कि आधार है या नहीं। कुछ तथ्य चाहिए।",
+        simple: "अभी कह नहीं सकते। कुछ और जानकारी चाहिए।",
       },
-      violations: {
-        standard: "{n} संभावित नियामकीय उल्लंघन पहचाने गए।",
-        simple: "हमें {n} जगह मिलीं जहाँ बीमा कंपनी ने नियम तोड़े हो सकते हैं।",
+      noneFound: {
+        standard: "इन नियमों को कोई आधार नहीं मिला। इसका अर्थ यह नहीं कि निर्णय सही है।",
+        simple: "हमें चुनौती देने की वजह नहीं मिली, पर इसका मतलब यह नहीं कि बीमा कंपनी सही है।",
       },
-      noViolations: {
-        standard: "कोई नियामकीय उल्लंघन नहीं पहचाना गया।",
-        simple: "हमें ऐसी कोई जगह नहीं मिली जहाँ बीमा कंपनी ने नियम तोड़े हों।",
+      provisions: {
+        standard: "आधार के रूप में {n} प्रावधान दिए गए हैं।",
+        simple: "यह {n} नियमों पर आधारित है।",
+      },
+      questions: {
+        standard: "बीमाकर्ता से लिखित में पूछने के लिए {n} प्रश्न हैं।",
+        simple: "बीमा कंपनी से ये {n} सवाल लिखकर पूछें।",
       },
       drafts: {
-        standard: "शिकायत अधिकारी, बीमा भरोसा और लोकपाल के लिए अपील के मसौदे तैयार हैं।",
+        standard: "शिकायत अधिकारी, बीमा भरोसा और लोकपाल के लिए मसौदे तैयार हैं।",
         simple: "शिकायत अधिकारी, बीमा भरोसा और लोकपाल के लिए पत्र के मसौदे तैयार हैं।",
-      },
-      estimate: {
-        standard: "{pct} प्रतिशत का आँकड़ा नियमों पर आधारित शुरुआती अनुमान है, पिछले मामलों से निकली संभावना नहीं।",
-        simple: "{pct} प्रतिशत सिर्फ़ तय नियमों से लगाया मोटा अंदाज़ा है। यह पिछले मामलों पर आधारित नहीं है।",
       },
       checkBeforeSending: {
         standard: "भेजने से पहले मसौदों की हर जानकारी जाँच लें।",
@@ -468,15 +468,15 @@ export const listenCopy: Record<Language, ListenCopy> = {
       },
       above: {
         standard:
-          "बिलातील प्रति नग किंमत {billed} रुपये आहे. एनपीपीएची कमाल मर्यादा प्रति नग {ceiling} रुपये आहे. बिलातील किंमत मर्यादेपेक्षा जास्त आहे.",
+          "बिलातील प्रति नग किंमत {billed} रुपये आहे. जीएसटीसह एनपीपीएची कमाल मर्यादा प्रति नग {ceiling} रुपये आहे. बिलातील किंमत मर्यादेपेक्षा जास्त आहे.",
         simple:
-          "तुमच्याकडून प्रत्येक नगामागे {billed} रुपये घेतले. सरकारी मर्यादा {ceiling} रुपये आहे. तुमच्याकडून मर्यादेपेक्षा जास्त घेतले.",
+          "तुमच्याकडून प्रत्येक नगामागे {billed} रुपये घेतले. करासह सरकारी मर्यादा {ceiling} रुपये आहे. तुमच्याकडून मर्यादेपेक्षा जास्त घेतले.",
       },
       within: {
         standard:
-          "बिलातील प्रति नग किंमत {billed} रुपये आहे. एनपीपीएची कमाल मर्यादा प्रति नग {ceiling} रुपये आहे. बिलातील किंमत मर्यादेत आहे.",
+          "बिलातील प्रति नग किंमत {billed} रुपये आहे. जीएसटीसह एनपीपीएची कमाल मर्यादा प्रति नग {ceiling} रुपये आहे. बिलातील किंमत मर्यादेत आहे.",
         simple:
-          "तुमच्याकडून प्रत्येक नगामागे {billed} रुपये घेतले. सरकारी मर्यादा {ceiling} रुपये आहे. तुमच्याकडून मर्यादेपेक्षा जास्त घेतले नाही.",
+          "तुमच्याकडून प्रत्येक नगामागे {billed} रुपये घेतले. करासह सरकारी मर्यादा {ceiling} रुपये आहे. तुमच्याकडून मर्यादेपेक्षा जास्त घेतले नाही.",
       },
       cannotCompare: {
         standard: "प्रति नग किंमत निश्चित करता आली नाही, म्हणून मर्यादेशी तुलना केली नाही.",
@@ -488,29 +488,29 @@ export const listenCopy: Record<Language, ListenCopy> = {
       },
     },
     appeal: {
-      wrongful: {
-        standard: "तपासलेल्या नियमांनुसार हा नकार अयोग्य दिसतो.",
-        simple: "आम्ही पाहिलेल्या नियमांनुसार हा नकार चुकीचा वाटतो.",
+      found: {
+        standard: "तपासलेल्या नियमांनुसार या निर्णयाला आव्हान देण्याचे कारण असू शकते.",
+        simple: "आम्ही पाहिलेल्या नियमांनुसार तुम्ही या निर्णयाला आव्हान देऊ शकता.",
       },
-      notWrongful: {
-        standard: "तपासलेल्या नियमांमध्ये या नकाराला अयोग्य म्हणण्याचा स्पष्ट आधार सापडला नाही.",
-        simple: "आम्ही पाहिलेल्या नियमांमध्ये या नकाराला चुकीचा म्हणण्याचे स्पष्ट कारण सापडले नाही.",
+      moreNeeded: {
+        standard: "कारण आहे की नाही हे नियम अजून सांगू शकत नाहीत. काही माहिती हवी आहे.",
+        simple: "अजून सांगता येत नाही. आणखी थोडी माहिती हवी.",
       },
-      violations: {
-        standard: "{n} संभाव्य नियामक उल्लंघने ओळखली गेली.",
-        simple: "विमा कंपनीने नियम मोडले असू शकतात अशा {n} जागा आम्हाला सापडल्या.",
+      noneFound: {
+        standard: "या नियमांना कोणतेही कारण आढळले नाही. याचा अर्थ निर्णय योग्य आहे असा नाही.",
+        simple: "आम्हाला आव्हान देण्याचे कारण सापडले नाही, पण म्हणून विमा कंपनी बरोबर आहे असे नाही.",
       },
-      noViolations: {
-        standard: "कोणतेही नियामक उल्लंघन ओळखले गेले नाही.",
-        simple: "विमा कंपनीने नियम मोडले अशी कोणतीही जागा आम्हाला सापडली नाही.",
+      provisions: {
+        standard: "आधार म्हणून {n} तरतुदी दिल्या आहेत.",
+        simple: "हे {n} नियमांवर आधारित आहे.",
+      },
+      questions: {
+        standard: "विमा कंपनीला लेखी विचारण्यासाठी {n} प्रश्न आहेत.",
+        simple: "विमा कंपनीला हे {n} प्रश्न लेखी विचारा.",
       },
       drafts: {
-        standard: "तक्रार अधिकारी, बिमा भरोसा आणि लोकपाल यांच्यासाठी अपीलचे मसुदे तयार आहेत.",
+        standard: "तक्रार अधिकारी, बिमा भरोसा आणि लोकपाल यांच्यासाठी मसुदे तयार आहेत.",
         simple: "तक्रार अधिकारी, बिमा भरोसा आणि लोकपाल यांच्यासाठी पत्रांचे मसुदे तयार आहेत.",
-      },
-      estimate: {
-        standard: "{pct} टक्के हा आकडा नियमांवर आधारित सुरुवातीचा अंदाज आहे, मागील प्रकरणांवरून काढलेली शक्यता नाही.",
-        simple: "{pct} टक्के हा फक्त ठरलेल्या नियमांवरून काढलेला ढोबळ अंदाज आहे. तो मागील प्रकरणांवर आधारित नाही.",
       },
       checkBeforeSending: {
         standard: "पाठवण्यापूर्वी मसुद्यांतील प्रत्येक तपशील तपासा.",

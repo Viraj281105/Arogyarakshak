@@ -277,3 +277,6 @@ docs/architecture/code-analysis/**/raw-facts.json
 
 # Demo account password written by scripts/demo_account.py --save. Never commit.
 demo/.demo-credentials.json
+
+# SQLite journals left by interrupted test runs
+*.db-journal

@@ -45,6 +45,9 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const [denialCategory, setDenialCategory] = useState("PED_NON_DISCLOSURE");
   const [denialReason, setDenialReason] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
+  // "unknown" is sent as null: the rules then ask for the fact instead of assuming it.
+  const [fraudAlleged, setFraudAlleged] = useState("unknown");
+  const [clauseCited, setClauseCited] = useState("unknown");
   // The day the deadlines are counted from (the timeline request's date_initiated).
   const [countedFrom, setCountedFrom] = useState<string | null>(null);
 
@@ -61,6 +64,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     (v) => v.trim() === ""
   ).length;
 
+  const answer = (value: string) => (value === "yes" ? true : value === "no" ? false : null);
+
   const handleAnalyze = async () => {
     if (!bimaNyayFormComplete) return;
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
@@ -74,6 +79,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         denial_category: denialCategory,
         denial_reason_raw: denialReason,
         diagnosis,
+        fraud_alleged: answer(fraudAlleged),
+        policy_clause_cited: answer(clauseCited),
       },
     });
 
@@ -112,6 +119,19 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         value={value}
         onChange={(e) => set(e.target.value)}
       />
+    </div>
+  );
+
+  const question = (id: string, label: string, value: string, set: (v: string) => void) => (
+    <div className="ds-field">
+      <label className="input-label" htmlFor={id}>
+        {label}
+      </label>
+      <select id={id} className="select-field" value={value} onChange={(e) => set(e.target.value)}>
+        <option value="unknown">{tr("Not sure")}</option>
+        <option value="yes">{tr("Yes")}</option>
+        <option value="no">{tr("No")}</option>
+      </select>
     </div>
   );
 
@@ -184,6 +204,10 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               </select>
             </div>
             {text("bm-diagnosis", t.diagnosis, diagnosis, setDiagnosis)}
+          </div>
+          <div className="ds-grid">
+            {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
+            {question("bm-terms", tr("Does the letter point to specific policy terms?"), clauseCited, setClauseCited)}
           </div>
           <div className="ds-field">
             <label className="input-label" htmlFor="bm-reason">

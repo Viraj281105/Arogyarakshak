@@ -6,7 +6,7 @@ Cross-platform mobile client for **ArogyaRakshak (आरोग्यरक्ष
 
 ## 1. Overview
 
-The ArogyaRakshak mobile client provides an accessible, mobile-first companion for patients at hospital billing desks, insurance claim processing, and pharmacy counters.
+The ArogyaRakshak mobile client is a companion for patients at hospital billing desks, during insurance claims and at pharmacy counters. It is not published to an app store and has not been tested on a device. Hindi and Marathi text is machine translated and unreviewed; accessibility has not been audited on a device.
 
 ### Core Foundation Features
 - **Expo SDK 52 + React Native (New Architecture enabled)**

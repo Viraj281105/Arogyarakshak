@@ -7,13 +7,13 @@ const SLA_STATUS_LABEL: Record<string, string> = {
   COMPLETED: msg('Done'),
   PENDING: msg('Later step'),
 };
-import { View, Text, StyleSheet, ScrollView, TextInput, Alert, Share } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, Alert, Share, Linking } from 'react-native';
 import { useRoute, RouteProp } from '@react-navigation/native';
 import { BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, ClinicalReviewCard, ProcessingStatusCard, ExplainToggle } from '../components';
-import { api, BimaNyayAnalysisResponse, BimaNyayTimelineResponse, ApiError } from '../api';
+import { api, BimaNyayAnalysisResponse, DisputeOutcome, BimaNyayTimelineResponse, ApiError } from '../api';
 import { getCaseAccessToken } from '../api/caseAuth';
 import { useOfflineQueue } from '../hooks/useOfflineQueue';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -21,6 +21,24 @@ import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
+
+/** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
+const BIMA_BHAROSA_URL = 'https://bimabharosa.irdai.gov.in/';
+
+const OUTCOME: Record<DisputeOutcome, { label: string; variant: 'success' | 'warning' }> = {
+  GROUNDS_FOUND: { label: msg('Grounds to contest found'), variant: 'success' },
+  NEEDS_MORE_INFORMATION: { label: msg('More information needed'), variant: 'warning' },
+  NO_GROUNDS_FOUND: { label: msg('No ground found by these rules'), variant: 'warning' },
+};
+
+const ANSWERS = [
+  ['unknown', msg('Not sure')],
+  ['yes', msg('Yes')],
+  ['no', msg('No')],
+] as const;
+type Answer = (typeof ANSWERS)[number][0];
+/** "unknown" is sent as null: the rules then ask for the fact instead of assuming it. */
+const answer = (value: Answer) => (value === 'yes' ? true : value === 'no' ? false : null);
 
 export const BimaNyayScreen: React.FC = () => {
   const route = useRoute<RouteProp<BottomTabParamList, 'BimaNyay'>>();
@@ -46,6 +64,8 @@ export const BimaNyayScreen: React.FC = () => {
   const [denialCategory, setDenialCategory] = useState('PED_NON_DISCLOSURE');
   const [denialReason, setDenialReason] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
+  const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
+  const [clauseCited, setClauseCited] = useState<Answer>('unknown');
 
   // Result state
   const [loading, setLoading] = useState(false);
@@ -69,6 +89,8 @@ export const BimaNyayScreen: React.FC = () => {
       denial_category: denialCategory,
       denial_reason_raw: denialReason,
       diagnosis,
+      fraud_alleged: answer(fraudAlleged),
+      policy_clause_cited: answer(clauseCited),
     };
 
     try {
@@ -225,6 +247,29 @@ export const BimaNyayScreen: React.FC = () => {
           onChangeText={setDiagnosis}
         />
 
+        {(
+          [
+            [tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged],
+            [tr('Does the letter point to specific policy terms?'), clauseCited, setClauseCited],
+          ] as const
+        ).map(([question, value, setValue]) => (
+          <View key={question} style={{ marginBottom: spacing.sm }}>
+            <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.xs }}>{question}</Text>
+            <View style={[styles.row, { flexWrap: 'wrap' }]}>
+              {ANSWERS.map(([option, label]) => (
+                <Button
+                  key={option}
+                  title={tr(label)}
+                  onPress={() => setValue(option)}
+                  variant={value === option ? 'primary' : 'secondary'}
+                  size="sm"
+                  style={{ marginRight: spacing.xs }}
+                />
+              ))}
+            </View>
+          </View>
+        ))}
+
         {error && <Text style={{ color: '#ef4444', fontSize: 13, marginBottom: 8 }}>⚠️ {error}</Text>}
 
         <Button
@@ -238,24 +283,34 @@ export const BimaNyayScreen: React.FC = () => {
       {/* Results */}
       {result && (
         <Card style={{ marginBottom: spacing.md }}>
-          <View style={[styles.row, { marginBottom: spacing.sm }]}>
-            <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>
-              {m.reversalScore} {(result.reversal_probability_score * 100).toFixed(0)}%
-            </Text>
-            {result.is_wrongful_denial && <Badge label={m.wrongful} variant="success" />}
-          </View>
+          <Badge label={tr(OUTCOME[result.outcome].label)} variant={OUTCOME[result.outcome].variant} />
+          <Text style={{ color: colors.textPrimary, fontSize: 13, lineHeight: 20, marginVertical: spacing.xs }}>
+            {result.primary_dispute_grounds}
+          </Text>
           <Text style={{ color: colors.textSecondary, fontSize: 12, marginBottom: spacing.sm }}>
-            {m.heuristicDisclosure}
+            {tr('These rules cover only a few situations and have not been reviewed by an insurance lawyer.')}
           </Text>
 
-          {result.regulatory_violations.length > 0 && (
-            <View style={{ marginBottom: spacing.sm }}>
-              {result.regulatory_violations.map((v, idx) => (
-                <Text key={idx} style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 4 }}>
-                  • {v.statute_or_circular}: {v.violation_summary}
-                </Text>
-              ))}
-            </View>
+          {(
+            [
+              [tr('What would change the answer'), result.information_needed],
+              [
+                m.violationsTitle,
+                result.regulatory_violations.map((v) => `${v.statute_or_circular} · ${v.clause_reference}: ${v.violation_summary}`),
+              ],
+              [tr('Ask the insurer in writing'), result.questions_for_insurer],
+            ] as const
+          ).map(([title, items]) =>
+            items.length > 0 ? (
+              <View key={title} style={{ marginBottom: spacing.sm }}>
+                <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 13, marginBottom: 4 }}>{title}</Text>
+                {items.map((item) => (
+                  <Text key={item} style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 4 }}>
+                    • {item}
+                  </Text>
+                ))}
+              </View>
+            ) : null
           )}
 
           {/* Appeal Tabs */}
@@ -290,6 +345,15 @@ export const BimaNyayScreen: React.FC = () => {
           </Text>
 
           <Button title={m.copyDraft} onPress={handleCopy} variant="secondary" size="sm" />
+          {activeTab === 'bimabharosa' && (
+            <Button
+              title={tr('Open the Bima Bharosa portal')}
+              onPress={() => Linking.openURL(BIMA_BHAROSA_URL).catch(() => Alert.alert(m.bharosaTab, BIMA_BHAROSA_URL))}
+              variant="secondary"
+              size="sm"
+              style={{ marginTop: spacing.sm }}
+            />
+          )}
         </Card>
       )}
 

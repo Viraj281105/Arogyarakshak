@@ -248,12 +248,12 @@ describe('Phase 3 Kadi Resolution & Income Profile Contracts', () => {
     assert.strictEqual(formatMatchScore(Number.NaN), null);
   });
 
-  it('has review and heuristic-disclosure copy in every language', () => {
+  it('has resolution review copy and the denial provisions heading in every language', () => {
     (['en', 'hi', 'mr'] as Language[]).forEach((lang) => {
       Object.entries(translations[lang].resolution).forEach(([key, value]) => {
         assert.ok(value.trim().length > 0, `Empty resolution.${key} in ${lang}`);
       });
-      assert.ok(translations[lang].modules.bimanyay.heuristicDisclosure.trim().length > 0);
+      assert.ok(translations[lang].modules.bimanyay.violationsTitle.trim().length > 0);
     });
   });
 });

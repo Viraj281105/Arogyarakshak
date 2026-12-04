@@ -34,7 +34,8 @@ SAMPLE_DENIAL = {
            "denial_reason_raw": "प्रस्तावाच्या वेळी उच्च रक्तदाबाची माहिती लपवली"},
 }
 SAMPLE_COMMON = {"policy_number": "SYN-0001", "policy_age_years": 6.0, "claimed_amount": 100000.0,
-                 "denied_or_deducted_amount": 60000.0, "denial_category": "PED_NON_DISCLOSURE"}
+                 "denied_or_deducted_amount": 60000.0, "denial_category": "PED_NON_DISCLOSURE",
+                 "fraud_alleged": False}
 
 
 def load_copy():
