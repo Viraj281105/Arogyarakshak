@@ -79,10 +79,11 @@ describe('BillNyay plan', () => {
 
 describe('BimaNyay plan', () => {
   const result = {
-    is_wrongful_denial: true,
-    reversal_probability_score: 70,
+    outcome: 'GROUNDS_FOUND' as const,
     primary_dispute_grounds: 'g',
     regulatory_violations: [{ statute_or_circular: 'IRDAI circular', clause_reference: 'Clause 1', violation_summary: 'Summary', legal_remedy: 'Remedy' }],
+    information_needed: ['Does the letter allege fraud?'],
+    questions_for_insurer: ['Please state the policy terms relied on.'],
     level_1_gro_appeal: 'Dear officer,',
     level_2_bimabharosa_text: '',
     level_3_ombudsman_grounds: '',
@@ -95,8 +96,17 @@ describe('BimaNyay plan', () => {
     assert.equal(step.title, 'Write to the GRO');
     assert.equal(step.why, 'Server instructions');
     assert.equal(step.draft, 'Dear officer,');
-    assert.match(plan.situation, /does not mean the insurer will change its decision/);
-    assert.ok(plan.uncertainties.some((u) => /not the chance that an appeal succeeds/.test(u)));
+    assert.match(plan.situation, /does not mean the insurer will change it/);
+    assert.ok(plan.uncertainties.some((u) => /not been reviewed by an insurance lawyer/.test(u)));
+  });
+
+  test('missing facts come first and no outcome claims more than the rules do', () => {
+    const more = bimanyayPlan({ ...result, outcome: 'NEEDS_MORE_INFORMATION', regulatory_violations: [] }, [event], english);
+    assert.match(more.situation, /cannot yet say/);
+    assert.ok(more.steps.some((s) => s.id === 'find-missing-facts' && s.prepare.includes('Does the letter allege fraud?')));
+    const none = bimanyayPlan({ ...result, outcome: 'NO_GROUNDS_FOUND', regulatory_violations: [], information_needed: [] }, [event], english);
+    assert.match(none.situation, /does not mean the decision is correct/);
+    assert.ok(!none.steps.some((s) => s.id === 'find-missing-facts'));
   });
 
   test('says the policy was not read', () => {

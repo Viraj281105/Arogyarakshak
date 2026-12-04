@@ -20,7 +20,7 @@ def m(line):
 
 # --- whole-word matching ------------------------------------------------------------
 @pytest.mark.parametrize("line", [
-    "Appendectomy (Open)", "Lap Appendicectomy", "Endoscopy Upper GI",   # 'ppe' inside a word
+    "Appendectomy (Open)", "Open Appendicectomy", "Endoscopy Upper GI",  # 'ppe' inside a word
     "Particular Care Charges", "Meticulous Dressing Charges",             # 'icu' inside a word
 ])
 def test_key_is_not_matched_inside_a_longer_word(line):
@@ -30,7 +30,7 @@ def test_key_is_not_matched_inside_a_longer_word(line):
 @pytest.mark.parametrize("line,key", [
     ("ppe kit charges", "ppe kit"),
     ("icu charges - 3 days", "icu"),
-    ("mri brain plain", "mri"),
+    ("mri brain without contrast study", "mri brain without contrast"),
 ])
 def test_whole_word_key_still_matches(line, key):
     assert m(line) == key
@@ -61,8 +61,8 @@ def test_modifier_lines_are_refused_not_mapped_to_the_parent_rate(line):
 
 
 @pytest.mark.parametrize("line,key", [
-    ("CT Scan Abdomen with contrast", "ct scan"),
-    ("CT Scan without contrast", "ct scan"),
+    ("CT Scan Brain with contrast", "ct scan brain with contrast"),
+    ("CT Head without contrast", "ct head without contrast"),
 ])
 def test_with_or_without_contrast_describes_the_scan_and_still_maps(line, key):
     assert m(line) == key
@@ -84,13 +84,12 @@ def test_known_over_refusals_are_intentional(line):
 
 # --- synonyms: every row of the table is pinned -------------------------------------
 @pytest.mark.parametrize("line,key", [
-    ("USG Abdomen", "ultrasound"), ("Sonography Pelvis", "ultrasound"),
-    ("Ultrasonography Abdomen", "ultrasound"),
-    ("X Ray Chest", "x-ray"), ("Xray Knee", "x-ray"), ("X-Ray Chest PA", "x-ray"),
-    ("ct-scan chest", "ct scan"),
-    ("Angioplasty (PTCA)", "coronary angioplasty"), ("PTCA", "coronary angioplasty"),
-    ("PTCA with 1 stent", "coronary angioplasty"),
-    ("Haemodialysis Session", "dialysis"), ("Hemodialysis", "dialysis"),
+    ("USG Whole Abdomen", "ultrasound whole abdomen"), ("Sonography Whole Abdomen", "ultrasound whole abdomen"),
+    ("Ultrasonography Whole Abdomen", "ultrasound whole abdomen"),
+    ("Xray Chest", "x ray chest"), ("X-Ray Chest PA", "x ray chest"),
+    ("PTCA without vascular closure device", "coronary angioplasty without vascular closure device"),
+    ("Hemodialysis Sero Negative", "haemodialysis sero negative"),
+    ("Lap Appendectomy", "laparoscopic appendectomy"),
 ])
 def test_small_synonym_table(line, key):
     assert m(line) == key
@@ -107,7 +106,7 @@ def test_a_bare_or_non_coronary_angioplasty_is_not_assumed_coronary(line):
 
 
 # --- ambiguity: two unrelated keys with different rates -----------------------------
-@pytest.mark.parametrize("line", ["ICU Consultation", "MRI and CT Scan", "Ward Stay and Consultation"])
+@pytest.mark.parametrize("line", ["ICU Consultation", "ICU Ventilator Charges", "General Ward and Private Ward", "OPD Consultation and Chest X Ray"])
 def test_two_unrelated_keys_with_different_rates_is_refused(line):
     assert m(line) is None
 
@@ -135,9 +134,8 @@ def test_contrast_agent_is_refused_even_after_with(line):
 
 # --- plural folding -----------------------------------------------------------------
 @pytest.mark.parametrize("line,key", [
-    ("X-Rays", "x-ray"), ("CT Scans", "ct scan"), ("Blood Tests", "blood test"),
-    ("Ultrasounds", "ultrasound"), ("Ward Stays", "ward stay"), ("MRIs", "mri"), ("ICUs", "icu"),
-    ("Hemodialysis Sessions", "dialysis"), ("USGs", "ultrasound"),
+    ("Chest X-Rays", "chest x ray"), ("OPD Consultations", "opd consultation"), ("Complete Blood Counts", "complete blood count"),
+    ("ICUs", "icu"), ("PPE Kits", "ppe kit"), ("Infusion Pumps", "infusion pump"),
 ])
 def test_plurals_map_like_the_singular(line, key):
     assert m(line) == key
@@ -151,13 +149,14 @@ def test_a_line_with_untranslatable_devanagari_is_refused(line):
     assert m(line) is None
 
 
-def test_every_synonym_row_maps_to_a_rate_key():
+def test_every_synonym_row_rewrites_to_wording_a_rate_key_uses():
     """Deleting a synonym row is also caught by the parametrized cases above; this guards the
-    table itself: each phrase must resolve to a real key in cghs_rates.json."""
+    table itself: each canonical wording must occur inside some key of cghs_rates.json."""
     with open(SYNONYM_TABLE_PATH, encoding="utf-8") as f:
         table = json.load(f)
     for row in table["synonyms"]:
-        assert m(row["phrase"]) in RATES, f"synonym {row['phrase']!r} maps to no rate key"
+        wanted = f" {row['canonical']} "
+        assert any(wanted in f" {key} " for key in RATES), f"synonym {row['phrase']!r} rewrites to no key wording"
 
 
 # --- the data file must load; a silent empty table would switch refusals off ---------

@@ -61,11 +61,11 @@ def _crma(rows):
 
     def auditor(payload: Dict[str, Any]) -> Dict[str, Any]:
         data = ClaimDenialInput(**payload)
-        wrongful, _prob, _grounds, violations = audit_claim_denial(data)
+        finding = audit_claim_denial(data)
         clinical = assess_clinical_review_need(data.denial_category, data.denial_reason_raw, data.diagnosis)
         return {
-            "is_wrongful": wrongful,
-            "citations": [f"{v.statute_or_circular} {v.clause_reference}" for v in violations],
+            "is_wrongful": finding.outcome == "GROUNDS_FOUND",
+            "citations": [f"{v.statute_or_circular} {v.clause_reference}" for v in finding.violations],
             "clinical": clinical.requires_clinical_interpretation,
         }
 
@@ -95,7 +95,8 @@ def _bimanyay_documents(payload: Dict[str, Any], language: str):
         "claimed_amount": data.claimed_amount,
         "denied_amount": data.denied_or_deducted_amount,
         "denial_reason": data.denial_reason_raw,
-        "grounds": result.primary_dispute_grounds,
+        # A draft states grounds only when some were found (ADR-033).
+        "grounds": result.primary_dispute_grounds if result.outcome == "GROUNDS_FOUND" else None,
         "violations": [v.model_dump() for v in result.regulatory_violations],
     }
     return result, facts

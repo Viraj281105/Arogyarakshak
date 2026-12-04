@@ -35,6 +35,8 @@ COPY --from=build /app/package.json /app/package-lock.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/next.config.ts ./next.config.ts
+# `next start` serves /brand and /icons from here; without it the logo and icons are 404.
+COPY --from=build /app/public ./public
 RUN mkdir -p .next/cache && chown -R app:app .next/cache
 
 USER app

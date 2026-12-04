@@ -48,6 +48,9 @@ STATIC_REFERENCE = (
     "penal interest at Bank Rate + 2%",
     "statutory 15-day resolution window",
     "Insurance Ombudsman Rules, 2017, Rule 14(1)(b)",
+    # Read from irdai.gov.in on 2026-11-25 (ADR-033).
+    "IRDAI Master Circular on Health Insurance Business, IRDAI/HLT/CIR/PRO/84/5/2024 (29 May 2024)",
+    "IRDA/NL/CIR/MISC/149/06/2017 refers to guidance of 20 September 2011 on delayed intimation and documents",
 )
 
 _DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -135,7 +138,7 @@ def allowed_claims(facts: Dict[str, Any]) -> Set[Claim]:
         ("amount", round(float(facts["denied_amount"]), 2)),
         ("policy_no", str(facts["policy_number"]).upper()),
     }
-    sources = [facts.get("grounds", ""), facts.get("denial_reason", ""), facts.get("diagnosis", ""),
+    sources = [facts.get("grounds") or "", facts.get("denial_reason", ""), facts.get("diagnosis", ""),
                *STATIC_REFERENCE]
     for v in facts.get("violations") or []:
         sources += [v.get("clause_reference", ""), v.get("statute_or_circular", "")]

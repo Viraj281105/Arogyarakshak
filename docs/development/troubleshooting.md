@@ -218,6 +218,11 @@ headers; the browser then reported a CORS failure and the web app could not read
 
 ---
 
+### Full stack: Postgres cannot bind its host port, or the hub's code analysis links give 404
+A Postgres installed on the host usually owns `5432`, so `docker-compose.stack.yml` publishes `5434`;
+change it with `POSTGRES_HOST_PORT`. The report viewers (`repo.analysis.html`) are git-ignored: on a
+fresh clone re-run Archify (`docs/architecture/code-analysis/README.md`).
+
 ## 5. Frontend & Next.js Issues
 
 ### `npm run lint` fails on React 19 / Next.js dependencies
@@ -417,6 +422,25 @@ reason rather than wrapping it.
 ### A Dependabot group update proposes a new `react-native` or `expo` version
 Do not merge it. Every `expo-*` package and `react-native` move together with the Expo SDK. Take the
 safe updates by hand (`npm update <name>` in the app) and close the rest.
+
+### A bill line or medicine says "not compared", or a price needs updating
+
+Only a name that identifies one official CGHS rate is compared, and only listed medicine strengths and plain
+release forms (ADR-032). NPPA revises ceilings every 1 April; results say when a revision is due. To change a
+value, cite the code or S.O. number and date in the row; `test_cghs_table.py` and `test_reference_currency.py`
+check the rows, and the three table-dependent evaluation sets need relabelling and a new baseline.
+
+### BimaNyay answers "More information needed" for a denial it used to call wrongful
+
+Expected (ADR-033). A ground needs facts: for the moratorium, 60 months of continuous coverage **and**
+`fraud_alleged: false`; `null` (not known) is not enough. Investigation-only, room-rent and delayed-intimation
+denials state no ground by themselves. Add a provision to `catalogue.py` only after reading it at the source,
+and record it in the ADR.
+
+### Deleting a component fails the web tests with "no translation is left over"
+
+`tests/i18n.test.ts` requires every Hindi and Marathi entry to be used. Remove the entries the deleted file
+alone used from `app/i18n/locales/{hi,mr}.ts`.
 
 ### `npm test` in `apps/mobile` passes but `tsc` fails on a file under `apps/web`
 Mobile parity tests import web modules, so those modules are type-checked with the mobile settings.

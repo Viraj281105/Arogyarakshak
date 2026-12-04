@@ -67,7 +67,7 @@ different site to the sign-in cookie. Over plain HTTP, Chrome accepts the Secure
 
 ## Say plainly
 
-- Reference data is a small curated subset (27 CGHS rows, 7 NPPA formulations).
+- Reference data is a small curated subset (selected CGHS rows of October 2025, 11 NPPA formulations at the April 2026 ceilings).
 - Without a Groq key, extraction uses local rules and appeal letters come from a template.
 - Nothing is sent to a hospital or insurer. No outcome is predicted.
 - Email delivery is off unless Gmail is configured.

@@ -9,7 +9,18 @@
     "acceptedErrors": 0,
     "offDiagram": null
   },
-  "review": null,
+  "review": {
+    "baseline": null,
+    "comparison": {
+      "comparable": true,
+      "reasons": [],
+      "new": [],
+      "notDetected": [],
+      "fixed": [],
+      "evidenceChanged": [],
+      "unchanged": 16
+    }
+  },
   "groups": [
     {
       "code": "complexity/function",
@@ -110,7 +121,8 @@
         "files": 1
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-3b635266516b",
@@ -127,7 +139,8 @@
         "files": 17
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-c917315e7c09",
@@ -144,7 +157,8 @@
         "files": 18
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-e6261db817ef",
@@ -161,7 +175,8 @@
         "files": 19
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-45fb2c85fa4d",
@@ -178,7 +193,8 @@
         "files": 17
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-61ab0f198da6",
@@ -195,7 +211,8 @@
         "files": 18
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-a012f1bb738f",
@@ -212,7 +229,8 @@
         "files": 19
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-938b4eb28932",
@@ -229,7 +247,8 @@
         "files": 18
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-debb313c00c9",
@@ -246,7 +265,8 @@
         "files": 18
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-4f954a36b718",
@@ -263,7 +283,8 @@
         "files": 1
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-1992ec251803",
@@ -280,7 +301,8 @@
         "files": 19
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-06b4e26dfabd",
@@ -297,7 +319,8 @@
         "files": 17
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-e2c9aa4a523b",
@@ -314,7 +337,8 @@
         "files": 17
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-46cc019a68b2",
@@ -331,7 +355,8 @@
         "files": 18
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-b13f4968460f",
@@ -348,7 +373,8 @@
         "files": 17
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     {
       "id": "COMP-6fe494bcc8dc",
@@ -365,7 +391,8 @@
         "files": 18
       },
       "relatedIds": [],
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     }
   ],
   "coverage": {

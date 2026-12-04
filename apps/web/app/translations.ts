@@ -78,9 +78,6 @@ export interface Translations {
       diagnosis: string;
       analyzeBtn: string;
       analyzing: string;
-      reversalScore: string;
-      heuristicDisclosure: string;
-      wrongfulBadge: string;
       violationsTitle: string;
       groTab: string;
       bimaBharosaTab: string;
@@ -241,9 +238,7 @@ export const translations: Record<Language, Translations> = {
         diagnosis: "Primary Clinical Diagnosis",
         analyzeBtn: "Check the denial and draft appeals",
         analyzing: "Checking the denial against IRDAI rules…",
-        reversalScore: "Rule-based starting estimate",
-        wrongfulBadge: "Grounds to contest found",
-        violationsTitle: "Rules this denial may conflict with",
+        violationsTitle: "Provisions this rests on",
         groTab: "Tier 1: Insurer GRO Appeal",
         bimaBharosaTab: "Tier 2: Bima Bharosa (IGMS)",
         ombudsmanTab: "Tier 3: Ombudsman Form VI",
@@ -307,7 +302,7 @@ export const translations: Record<Language, Translations> = {
         nppaCeiling: "NPPA Ceiling Price",
         statusOvercharged: "Above the NPPA ceiling",
         statusFair: "Within the NPPA ceiling",
-        dataSourceNotice: "Checked against a curated subset of {count} NPPA Schedule-I formulations, not the full national list. A medicine absent from this tool is not confirmed uncontrolled.",
+        dataSourceNotice: "Checked against a curated subset of {count} NPPA Schedule-I formulations, not the full national list. A medicine absent from this tool is not confirmed uncontrolled. These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.",
         complianceCol: "Compliance Status",
         translateBtn: "Explain the shorthand",
         recognizedBadge: "Recognized",
@@ -374,9 +369,7 @@ export const translations: Record<Language, Translations> = {
         diagnosis: "मुख्य बीमारी / निदान",
         analyzeBtn: "अस्वीकृति की विधिक जांच करें व अपील ड्राफ्ट करें",
         analyzing: "IRDAI नियमों के आधार पर जांच जारी...",
-        reversalScore: "दावा पुनः स्वीकृत होने की संभावना",
-        wrongfulBadge: "अनुचित अस्वीकृति का ठोस आधार पाया गया",
-        violationsTitle: "संवैधानिक एवं विनियामक उल्लंघन",
+        violationsTitle: "जिन प्रावधानों पर यह आधारित है",
         groTab: "स्तर 1: कंपनी GRO अपील पत्र",
         bimaBharosaTab: "स्तर 2: बीमा भरोसा (IGMS) सारांश",
         ombudsmanTab: "स्तर 3: बीमा लोकपाल फॉर्म VI",
@@ -440,7 +433,7 @@ export const translations: Record<Language, Translations> = {
         nppaCeiling: "NPPA अधिकतम कानूनी दर",
         statusOvercharged: "अधिकतम सीमा से अधिक वसूला गया",
         statusFair: "NPPA नियमों के अनुसार उचित",
-        dataSourceNotice: "यह जांच NPPA शेड्यूल-I की {count} चयनित औषधियों की सूची पर आधारित है, पूरी राष्ट्रीय सूची पर नहीं। इस सूची में न होने का अर्थ यह नहीं कि दवा मूल्य-नियंत्रण से मुक्त है।",
+        dataSourceNotice: "यह जांच NPPA शेड्यूल-I की {count} चयनित औषधियों की सूची पर आधारित है, पूरी राष्ट्रीय सूची पर नहीं। इस सूची में न होने का अर्थ यह नहीं कि दवा मूल्य-नियंत्रण से मुक्त है। ये 1 अप्रैल 2026 से लागू NPPA अधिकतम मूल्य हैं। इनमें GST शामिल नहीं है, इसलिए इनसे 5% तक अधिक कीमत को चिह्नित नहीं किया जाता। NPPA हर अप्रैल इन्हें बदलता है; किसी कीमत पर आपत्ति से पहले Pharma Sahi Daam पर पुष्टि करें।",
         complianceCol: "अनुपालन स्थिति",
         translateBtn: "निर्देश अनुवाद करें",
         recognizedBadge: "पहचाना गया",
@@ -507,9 +500,7 @@ export const translations: Record<Language, Translations> = {
         diagnosis: "मुख्य आजार / निदान",
         analyzeBtn: "नकाराची कायदेशीर तपासणी करा व अपील ड्राफ्ट मिळवा",
         analyzing: "IRDAI नियमांनुसार तपासणी सुरू आहे...",
-        reversalScore: "दावा मंजूर होण्याची शक्यता",
-        wrongfulBadge: "विमा कंपनीचा नकार बेकायदेशीर असल्याचा पुरावा",
-        violationsTitle: "कायदेशीर व विनियामक नियमभंग",
+        violationsTitle: "ज्या तरतुदींवर हे आधारित आहे",
         groTab: "स्तर 1: विमा कंपनी GRO कडे अपील",
         bimaBharosaTab: "स्तर 2: विमा भरोसा (IGMS)",
         ombudsmanTab: "स्तर 3: विमा लोकपाल फॉर्म VI",
@@ -573,7 +564,7 @@ export const translations: Record<Language, Translations> = {
         nppaCeiling: "NPPA शासकीय कमाल दर",
         statusOvercharged: "शासकीय कमाल दरापेक्षा जास्त आकारणी",
         statusFair: "NPPA नियमानुसार योग्य दर",
-        dataSourceNotice: "ही तपासणी NPPA शेड्यूल-I मधील निवडक {count} औषधांच्या यादीवर आधारित आहे, संपूर्ण राष्ट्रीय यादीवर नाही. या यादीत नसणे म्हणजे औषध किंमत-नियंत्रणमुक्त आहे असे नाही.",
+        dataSourceNotice: "ही तपासणी NPPA शेड्यूल-I मधील निवडक {count} औषधांच्या यादीवर आधारित आहे, संपूर्ण राष्ट्रीय यादीवर नाही. या यादीत नसणे म्हणजे औषध किंमत-नियंत्रणमुक्त आहे असे नाही. या 1 एप्रिल 2026 पासून लागू NPPA कमाल किमती आहेत. यात GST धरलेला नाही, म्हणून यांपेक्षा 5% पर्यंत जास्त किंमत चिन्हांकित केली जात नाही. NPPA दर एप्रिलमध्ये त्या बदलते; किमतीवर आक्षेप घेण्यापूर्वी Pharma Sahi Daam वर खात्री करा.",
         complianceCol: "अनुपालन स्थिती",
         translateBtn: "सूचनांचे भाषांतर करा",
         recognizedBadge: "ओळखले गेले",

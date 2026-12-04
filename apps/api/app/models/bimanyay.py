@@ -39,8 +39,10 @@ class BimaNyayCase(Base):
     denial_category = Column(String, nullable=False)
     denial_reason_raw = Column(String, nullable=False)
     diagnosis = Column(String, nullable=False)
-    is_wrongful = Column(Boolean, default=False)
-    reversal_probability = Column(Float, default=0.0)
+    outcome = Column(String(30), nullable=True)  # GROUNDS_FOUND, NEEDS_MORE_INFORMATION, NO_GROUNDS_FOUND
+    # Written before ADR-033 only; kept so earlier rows are not altered.
+    is_wrongful = Column(Boolean, nullable=True)
+    reversal_probability = Column(Float, nullable=True)
     primary_grounds = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 

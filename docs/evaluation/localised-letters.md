@@ -19,6 +19,9 @@ English grounds, violation summaries and statute/clause names whatever the lette
 | Grounds | `default` (general/other), `ped_moratorium`, `ped_documentary`, `investigation`, `room_rent`, `delay` |
 | Violations (statute, clause, summary, remedy) | `moratorium`, `investigation`, `room_rent`, `delay`, `crc` |
 
+**Superseded 2026-11-25 (ADR-033):** the keys, the reversal prior and the golden-letter test described here
+were replaced with the three-outcome rules. The rest of this section is history.
+
 each in `en`, `hi`, `mr`, with `str.format` parameters (`{policy_age_years}`, `{diagnosis}`).
 `audit_claim_denial(input, language="en")` reads from it; `analyze_insurance_denial` passes the
 letter language through. The decision and the reversal prior never depend on the language

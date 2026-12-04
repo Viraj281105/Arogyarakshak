@@ -87,8 +87,8 @@ flowchart TD
 
 ## 3. Credentials and authorization
 
-There are still no user accounts (ADR-008). Three bearer credentials exist, each shown
-once and stored only as a SHA-256 hash:
+Patients sign in with an account (ADR-029); reviewers do not have accounts. These credentials
+are stored only as SHA-256 hashes:
 
 | Credential | Header | Holder | Grants |
 |---|---|---|---|

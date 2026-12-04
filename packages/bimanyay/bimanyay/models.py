@@ -23,6 +23,12 @@ class ClaimDenialInput(BaseModel):
     )
     denial_reason_raw: str = Field(..., description="Exact rejection reason quoted by insurer")
     diagnosis: str = Field(..., description="Primary clinical diagnosis")
+    fraud_alleged: Optional[bool] = Field(
+        None, description="Whether the insurer's letter alleges fraud. None means not known."
+    )
+    policy_clause_cited: Optional[bool] = Field(
+        None, description="Whether the insurer's letter points to specific policy terms. None means not known."
+    )
 
 
 class RegulatoryViolation(BaseModel):
@@ -33,22 +39,18 @@ class RegulatoryViolation(BaseModel):
     legal_remedy: str
 
 
+DenialOutcome = Literal["GROUNDS_FOUND", "NEEDS_MORE_INFORMATION", "NO_GROUNDS_FOUND"]
+
+
 class DisputeAuditResult(BaseModel):
-    """Outcome of legal and regulatory analysis on a claim denial."""
-    is_wrongful_denial: bool
-    reversal_probability_score: float = Field(
-        ...,
-        ge=0.0,
-        le=1.0,
-        description=(
-            "Hand-assigned prior for the matched denial-category rule. It is NOT derived "
-            "from historical dispute outcomes (no such dataset exists; see BillNyay's "
-            "outcome estimator, #90) and must not be presented as a statistical probability."
-        ),
+    """What the rules say about a claim decision. No score: there is no outcome data (#90)."""
+    outcome: DenialOutcome
+    primary_dispute_grounds: str = Field(..., description="The grounds found, or why none can be stated.")
+    regulatory_violations: List[RegulatoryViolation] = Field(
+        default_factory=list, description="Provisions a stated ground rests on. Empty unless outcome is GROUNDS_FOUND."
     )
-    probability_basis: Literal["HEURISTIC_PRIOR_NOT_HISTORICAL"] = "HEURISTIC_PRIOR_NOT_HISTORICAL"
-    primary_dispute_grounds: str
-    regulatory_violations: List[RegulatoryViolation] = []
+    information_needed: List[str] = Field(default_factory=list, description="Facts that would change the answer.")
+    questions_for_insurer: List[str] = Field(default_factory=list, description="What to ask the insurer in writing.")
     level_1_gro_appeal: str
     level_2_bimabharosa_text: str
     level_3_ombudsman_grounds: str

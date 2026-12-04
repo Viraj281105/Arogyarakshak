@@ -1450,6 +1450,18 @@
             "title": "Diagnosis",
             "type": "string"
           },
+          "fraud_alleged": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the insurer's letter alleges fraud. None means not known.",
+            "title": "Fraud Alleged"
+          },
           "insurer_name": {
             "description": "Name of insurance provider",
             "title": "Insurer Name",
@@ -1459,6 +1471,18 @@
             "description": "Continuous renewal tenure in years",
             "title": "Policy Age Years",
             "type": "number"
+          },
+          "policy_clause_cited": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the insurer's letter points to specific policy terms. None means not known.",
+            "title": "Policy Clause Cited"
           },
           "policy_number": {
             "description": "Insurance policy number",
@@ -1789,7 +1813,7 @@
         "type": "object"
       },
       "DisputeAuditResult": {
-        "description": "Outcome of legal and regulatory analysis on a claim denial.",
+        "description": "What the rules say about a claim decision. No score: there is no outcome data (#90).",
         "properties": {
           "clinical_review": {
             "anyOf": [
@@ -1801,9 +1825,13 @@
               }
             ]
           },
-          "is_wrongful_denial": {
-            "title": "Is Wrongful Denial",
-            "type": "boolean"
+          "information_needed": {
+            "description": "Facts that would change the answer.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Information Needed",
+            "type": "array"
           },
           "level_1_gro_appeal": {
             "title": "Level 1 Gro Appeal",
@@ -1817,35 +1845,39 @@
             "title": "Level 3 Ombudsman Grounds",
             "type": "string"
           },
+          "outcome": {
+            "enum": [
+              "GROUNDS_FOUND",
+              "NEEDS_MORE_INFORMATION",
+              "NO_GROUNDS_FOUND"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
           "primary_dispute_grounds": {
+            "description": "The grounds found, or why none can be stated.",
             "title": "Primary Dispute Grounds",
             "type": "string"
           },
-          "probability_basis": {
-            "const": "HEURISTIC_PRIOR_NOT_HISTORICAL",
-            "default": "HEURISTIC_PRIOR_NOT_HISTORICAL",
-            "title": "Probability Basis",
-            "type": "string"
+          "questions_for_insurer": {
+            "description": "What to ask the insurer in writing.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions For Insurer",
+            "type": "array"
           },
           "regulatory_violations": {
-            "default": [],
+            "description": "Provisions a stated ground rests on. Empty unless outcome is GROUNDS_FOUND.",
             "items": {
               "$ref": "#/components/schemas/RegulatoryViolation"
             },
             "title": "Regulatory Violations",
             "type": "array"
-          },
-          "reversal_probability_score": {
-            "description": "Hand-assigned prior for the matched denial-category rule. It is NOT derived from historical dispute outcomes (no such dataset exists; see BillNyay's outcome estimator, #90) and must not be presented as a statistical probability.",
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Reversal Probability Score",
-            "type": "number"
           }
         },
         "required": [
-          "is_wrongful_denial",
-          "reversal_probability_score",
+          "outcome",
           "primary_dispute_grounds",
           "level_1_gro_appeal",
           "level_2_bimabharosa_text",
@@ -2172,7 +2204,7 @@
             "default": "COMPARED"
           },
           "data_source": {
-            "default": "NPPA Schedule-I (curated subset)",
+            "default": "NPPA ceiling prices effective 1 April 2026 (curated subset)",
             "description": "Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.",
             "title": "Data Source",
             "type": "string"
@@ -2229,13 +2261,31 @@
             "title": "Match Method",
             "type": "string"
           },
+          "max_price_with_gst": {
+            "default": 0.0,
+            "description": "The ceiling plus the highest GST that may apply; only a price above this is flagged.",
+            "title": "Max Price With Gst",
+            "type": "number"
+          },
           "mrp": {
             "description": "The amount as billed/entered, on the basis in `price_basis` (not necessarily per unit). The per-unit figure compared with the ceiling is `billed_unit_price`.",
             "title": "Mrp",
             "type": "number"
           },
+          "notification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The gazette notification that set this ceiling.",
+            "title": "Notification"
+          },
           "nppa_ceiling_price": {
-            "description": "Reference ceiling per `unit_label` (one tablet/capsule/vial).",
+            "description": "Notified ceiling per `unit_label` (one tablet/capsule/vial), before GST.",
             "title": "Nppa Ceiling Price",
             "type": "number"
           },
@@ -2277,6 +2327,12 @@
             "description": "Number of formulations in the reference table used for this lookup.",
             "title": "Reference Entry Count",
             "type": "integer"
+          },
+          "reference_outdated": {
+            "default": false,
+            "description": "True from the next 1 April revision onwards.",
+            "title": "Reference Outdated",
+            "type": "boolean"
           },
           "unit_label": {
             "default": "unit",
@@ -3125,7 +3181,7 @@
             "default": "COMPARED"
           },
           "data_source": {
-            "default": "NPPA Schedule-I (curated subset)",
+            "default": "NPPA ceiling prices effective 1 April 2026 (curated subset)",
             "description": "Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.",
             "title": "Data Source",
             "type": "string"
@@ -3172,13 +3228,31 @@
             "title": "Match Method",
             "type": "string"
           },
+          "max_price_with_gst": {
+            "default": 0.0,
+            "description": "The ceiling plus the highest GST that may apply; only a price above this is flagged.",
+            "title": "Max Price With Gst",
+            "type": "number"
+          },
           "mrp": {
             "description": "The amount as billed/entered, on the basis in `price_basis` (not necessarily per unit). The per-unit figure compared with the ceiling is `billed_unit_price`.",
             "title": "Mrp",
             "type": "number"
           },
+          "notification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The gazette notification that set this ceiling.",
+            "title": "Notification"
+          },
           "nppa_ceiling_price": {
-            "description": "Reference ceiling per `unit_label` (one tablet/capsule/vial).",
+            "description": "Notified ceiling per `unit_label` (one tablet/capsule/vial), before GST.",
             "title": "Nppa Ceiling Price",
             "type": "number"
           },
@@ -3220,6 +3294,12 @@
             "description": "Number of formulations in the reference table used for this lookup.",
             "title": "Reference Entry Count",
             "type": "integer"
+          },
+          "reference_outdated": {
+            "default": false,
+            "description": "True from the next 1 April revision onwards.",
+            "title": "Reference Outdated",
+            "type": "boolean"
           },
           "unit_label": {
             "default": "unit",

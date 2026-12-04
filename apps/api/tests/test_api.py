@@ -70,10 +70,10 @@ def test_dawacheck_benchmark():
     data = response.json()
     assert data["brand_name"] == "paracetamol 650mg"
     assert data["active_ingredient"] == "Paracetamol 650mg"
-    assert data["nppa_ceiling_price"] == 2.30
+    assert data["nppa_ceiling_price"] == 2.05
     assert data["is_overcharged"] is True
-    # 3.5 against a 2.30 ceiling is a 52.17% deviation.
-    assert data["deviation_percentage"] == 52.17
+    # 3.5 against 2.15 (the 2.05 ceiling plus 5% GST) is a 62.79% deviation.
+    assert data["deviation_percentage"] == 62.79
 
 
 def test_schemesetu_eligibility():
@@ -174,9 +174,11 @@ def test_bimanyay_analyze():
     response = client.post("/api/v1/bimanyay/analyze", json=payload)
     assert response.status_code == 200
     data = response.json()
-    assert data["is_wrongful_denial"] is True
-    assert data["reversal_probability_score"] >= 0.90
-    assert len(data["regulatory_violations"]) > 0
+    # Whether fraud is alleged was not said, so no ground is claimed yet.
+    assert data["outcome"] == "NEEDS_MORE_INFORMATION" and data["regulatory_violations"] == []
+    told = client.post("/api/v1/bimanyay/analyze", json={**payload, "fraud_alleged": False}).json()
+    assert told["outcome"] == "GROUNDS_FOUND" and len(told["regulatory_violations"]) == 1
+    assert "reversal_probability_score" not in told and "is_wrongful_denial" not in told
     assert "GRO" in data["level_1_gro_appeal"]
     assert "bimabharosa" in data["level_2_bimabharosa_text"].lower() or len(data["level_2_bimabharosa_text"]) > 0
 
@@ -263,7 +265,7 @@ def test_billnyay_audit():
     # 2. Upload document with line items
     # CGHS consultation rates are per visit and ward rates per day, so the bill states how
     # many (billnyay.rate_basis); a line that does not is not compared — see below.
-    files = {"file": ("bill.txt", b"Consultation (1 visit): 500\nWard Stay (1 day): 2500\nTotal: 3000")}
+    files = {"file": ("bill.txt", b"OPD Consultation (1 visit): 500\nGeneral Ward (1 day): 2500\nTotal: 3000")}
     upload_res = client.post(f"/api/v1/kadi/cases/{case_id}/upload", files=files)
     assert upload_res.status_code == 202
 
@@ -274,16 +276,16 @@ def test_billnyay_audit():
     assert data["case_id"] == case_id
 
     items = {i["item_name"]: i for i in data["audit_items"]}
-    assert set(items) == {"Consultation (1 visit)", "Ward Stay (1 day)"}, "Total must not be audited as a charge"
+    assert set(items) == {"OPD Consultation (1 visit)", "General Ward (1 day)"}, "Total must not be audited as a charge"
 
-    assert items["Consultation (1 visit)"]["charged"] == 500.0
-    assert items["Consultation (1 visit)"]["cghs_benchmark"] == 350.0
-    assert items["Consultation (1 visit)"]["status"] == "overcharged"
-    assert items["Consultation (1 visit)"]["benchmark_basis"] == "₹350 per visit × 1 visit"
+    assert items["OPD Consultation (1 visit)"]["charged"] == 500.0
+    assert items["OPD Consultation (1 visit)"]["cghs_benchmark"] == 350.0
+    assert items["OPD Consultation (1 visit)"]["status"] == "overcharged"
+    assert items["OPD Consultation (1 visit)"]["benchmark_basis"] == "₹350 per visit × 1 visit"
 
-    assert items["Ward Stay (1 day)"]["charged"] == 2500.0
-    assert items["Ward Stay (1 day)"]["cghs_benchmark"] == 1500.0
-    assert items["Ward Stay (1 day)"]["status"] == "overcharged"
+    assert items["General Ward (1 day)"]["charged"] == 2500.0
+    assert items["General Ward (1 day)"]["cghs_benchmark"] == 1500.0
+    assert items["General Ward (1 day)"]["status"] == "overcharged"
 
     assert data["total_charged"] == 3000.0
     assert data["total_benchmark"] == 1850.0
@@ -324,7 +326,7 @@ def test_dawacheck_mobile_samples():
     samples = [
         ("Dolo 650mg Tablet", 33.5),
         ("Augmentin 625 Duo Tablet", 220.0),
-        ("Metformin 500mg SR Tablet", 18.0),
+        ("Metformin 500mg Tablet", 18.0),
         ("Meropenem 1g Injection", 1850.0),
     ]
     for brand, mrp in samples:
@@ -345,7 +347,7 @@ def test_dawacheck_case_benchmark_resolves_kadi_medicine_entity():
     """'Dolo 650: 33' in AUDIT_PROBE_BILL is extracted by Kadi as a medicine entity and
     resolved against the same NPPA reference DawaCheck's standalone /benchmark route uses.
 
-    The bill does not say what ₹33 buys (one tablet? a strip of 15?). The ceiling is ₹2.30
+    The bill does not say what ₹33 buys (one tablet? a strip of 15?). The ceiling is ₹2.05
     per tablet, so this used to be reported as "overcharged +1,335%" — a strip price read
     as a tablet price. It must now be matched but NOT compared, with the reason stated."""
     case_id, _ = _audited_case()
@@ -370,14 +372,14 @@ def test_dawacheck_case_benchmark_resolves_kadi_medicine_entity():
 
 def test_dawacheck_case_benchmark_converts_a_stated_strip_to_a_unit_price():
     """When the bill line states the strip size, the strip price is converted to a price
-    per tablet before comparison: ₹33 for a strip of 15 is ₹2.20 per tablet, within the
-    ₹2.30 per-tablet ceiling — the opposite of the old "+1,335%" verdict."""
+    per tablet before comparison: ₹31.50 for a strip of 15 is ₹2.10 per tablet, within the
+    ₹2.05 per-tablet ceiling plus GST — the opposite of the old "+1,335%" verdict."""
     case_id, _ = _audited_case(
         b"Lifeline Multispeciality Hospital\n"
         b"Diagnosis: Fever\n"
-        b"Tab Dolo 650 (Strip of 15): 33\n"
-        b"Tab Pan 40 strip of 10 tablets: 60\n"
-        b"Total Amount: 93\n"
+        b"Tab Dolo 650 (Strip of 15): 31.5\n"
+        b"Tab Azithral 500 strip of 3 tablets: 90\n"
+        b"Total Amount: 121.5\n"
     )
     rows = client.get(f"/api/v1/dawacheck/cases/{case_id}/benchmark").json()
     by_ingredient = {r["benchmark"]["active_ingredient"]: r["benchmark"] for r in rows if r["benchmark"]}
@@ -387,15 +389,15 @@ def test_dawacheck_case_benchmark_converts_a_stated_strip_to_a_unit_price():
     assert dolo["price_basis"] == "PER_STRIP"
     assert dolo["basis_source"] == "DOCUMENT_LINE"
     assert dolo["price_basis_label"] == "per strip of 15"
-    assert dolo["mrp"] == 33.0
-    assert dolo["billed_unit_price"] == 2.2
+    assert dolo["mrp"] == 31.5
+    assert dolo["billed_unit_price"] == 2.1
     assert dolo["unit_label"] == "tablet"
     assert dolo["is_overcharged"] is False
 
-    pan = by_ingredient["Pantoprazole 40mg"]
-    assert pan["billed_unit_price"] == 6.0  # ₹60 / 10 tablets
-    assert pan["is_overcharged"] is True
-    assert pan["deviation_percentage"] == 87.5  # (6.00 - 3.20) / 3.20
+    azi = by_ingredient["Azithromycin 500mg"]
+    assert azi["billed_unit_price"] == 30.0  # ₹90 / 3 tablets
+    assert azi["is_overcharged"] is True
+    assert azi["deviation_percentage"] == 18.34  # (30.00 - 25.35) / 25.35
 
 
 def test_dawacheck_case_benchmark_requires_consent():
@@ -435,7 +437,7 @@ def test_dawacheck_case_benchmark_persists_generic_mapping():
     row = asyncio.run(fetch())
     assert row is not None, "resolved brand->generic mapping was not persisted"
     assert row.generic_name == "Paracetamol 650mg"
-    assert row.ceiling_price == 2.30
+    assert row.ceiling_price == 2.05
 
 
 def test_dawacheck_case_benchmark_reports_unbenchmarkable_medicine_honestly():
@@ -461,7 +463,7 @@ def test_cghs_rates_loaded_from_json():
     from app.api.v1.endpoints.billnyay import CGHS_RATES
     assert len(CGHS_RATES) > 20, f"Expected CGHS_RATES > 20 from JSON, got {len(CGHS_RATES)}"
     assert "icu" in CGHS_RATES
-    assert "specialist consultation" in CGHS_RATES
+    assert "super speciality consultation" in CGHS_RATES
     assert "laparoscopic appendectomy" in CGHS_RATES
 
 
@@ -527,7 +529,7 @@ DENIAL_DOC = (
     b"Reason: Hospitalisation deemed for investigation only.\n"
     b"Policy Clause: Section 4.1 excludes diagnostic admissions.\n"
     b"Procedure: Laparoscopic Appendectomy\n"
-    b"Consultation: 900\n"
+    b"OPD Consultation: 900\n"
     b"Total Amount: 48200\n"
 )
 
@@ -678,9 +680,9 @@ AUDIT_PROBE_BILL = (
     b"Lifeline Multispeciality Hospital\n"
     b"Patient Name: Ramesh Kulkarni\n"
     b"Diagnosis: Acute Appendicitis\n"
-    b"Consultation: 900\n"
+    b"OPD Consultation: 900\n"
     b"ICU: 18500\n"
-    b"Blood Test: 750\n"
+    b"Complete Blood Count: 750\n"
     b"Dolo 650: 33\n"
     b"Total Amount: 20183\n"
 )
@@ -692,9 +694,9 @@ AUDIT_PROBE_BILL = (
 QUANTIFIED_PROBE_BILL = (
     b"Lifeline Multispeciality Hospital\n"
     b"Diagnosis: Acute Appendicitis\n"
-    b"Consultation (1 visit): 900\n"
+    b"OPD Consultation (1 visit): 900\n"
     b"ICU (1 day): 18500\n"
-    b"Blood Test: 750\n"
+    b"Complete Blood Count: 750\n"
     b"Dolo 650: 33\n"
     b"Total Amount: 20183\n"
 )
@@ -747,7 +749,7 @@ def test_benchmarked_overcharges_still_flagged():
     assert icu["is_deviation"] is True
     assert icu["deviation_percentage"] > 200
 
-    consultation = items["Consultation (1 visit)"]
+    consultation = items["OPD Consultation (1 visit)"]
     assert consultation["status"] == "overcharged"
     assert consultation["cghs_benchmark"] == 350.0
 
@@ -758,20 +760,20 @@ def test_per_day_and_per_visit_lines_without_a_quantity_are_not_compared():
     count; otherwise the line is not benchmarked and says why."""
     _, data = _audited_case()
     items = {i["item_name"]: i for i in data["audit_items"]}
-    for name, unit in (("ICU", "day"), ("Consultation", "visit")):
+    for name, unit in (("ICU", "day"), ("OPD Consultation", "visit")):
         item = items[name]
         assert item["benchmarked"] is False and item["status"] == "not_benchmarked", name
         assert item["deviation_percentage"] == 0.0 and item["cghs_benchmark"] is None
         assert f"per {unit}" in item["not_benchmarked_reason"]
 
-    _, stay = _audited_case(b"Room Rent (Private Ward) 3 days 13500\nParacetamol IV 450\nMRI Brain 12000\n")
+    _, stay = _audited_case(b"Room Rent (Private Ward) 3 days 13500\nParacetamol IV 450\nMRI Brain Without Contrast 12000\n")
     items = {i["item_name"]: i for i in stay["audit_items"]}
     room = items["Room Rent (Private Ward) 3 days"]
     assert room["cghs_benchmark"] == 13500.0, "₹4,500 per day × 3 days"
     assert room["status"] == "within_benchmark"
     assert room["benchmark_basis"] == "₹4,500 per day × 3 days"
-    assert items["Paracetamol IV"]["status"] == "not_benchmarked", "per 100 ml bottle; count not stated"
-    assert items["MRI Brain"]["cghs_benchmark"] == 3500.0, "one scan is one service"
+    assert items["Paracetamol IV"]["status"] == "not_benchmarked", "CGHS lists no drug price"
+    assert items["MRI Brain Without Contrast"]["cghs_benchmark"] == 2750.0, "one scan is one service"
 
 
 def test_audit_totals_separate_benchmarked_from_unmatched():
@@ -781,15 +783,15 @@ def test_audit_totals_separate_benchmarked_from_unmatched():
     assert data["unmatched_amount"] == 33.0
     assert data["benchmarked_count"] == 3
     assert data["benchmarked_charged"] == 20150.0
-    assert data["total_benchmark"] == 6000.0  # 350 + 5400 + 250
+    assert data["total_benchmark"] == 6050.0  # 350 + 5400 + 300
 
     # Savings must be computed only over items that were actually compared.
-    assert data["potential_savings"] == 14150.0
+    assert data["potential_savings"] == 14100.0
     assert data["potential_savings"] == data["benchmarked_charged"] - data["total_benchmark"]
 
 
 def test_audit_never_reports_negative_savings():
-    payload = b"Consultation: 100\n"
+    payload = b"OPD Consultation: 100\n"
     _, data = _audited_case(payload)
     assert data["potential_savings"] >= 0.0
 
@@ -901,7 +903,7 @@ def test_unmatched_disclosure_invariant():
     coverage notice — gated on unmatched_count > 0 — must fire in precisely that case.
     """
     # Case A: every line benchmarked -> totals comparable, no notice needed.
-    _, matched = _audited_case(b"Consultation (1 visit): 900\nBlood Test: 750\n")
+    _, matched = _audited_case(b"OPD Consultation (1 visit): 900\nComplete Blood Count: 750\n")
     assert matched["unmatched_count"] == 0
     assert matched["total_charged"] == matched["benchmarked_charged"]
 
@@ -940,7 +942,7 @@ CLAIM_DOC = (
     b"Apollo Multi-Speciality Hospital\n"
     b"Patient Name: Ramesh Kulkarni\n"
     b"Diagnosis: Acute Appendicitis\n"
-    b"Consultation: 900\n"
+    b"OPD Consultation: 900\n"
     b"ICU: 18500\n"
 )
 
@@ -1184,7 +1186,7 @@ PII_BILL = (
     b"Address: 12 MG Road, Pune\n"
     b"Diagnosis: Acute Appendicitis\n"
     b"Denial Code: DEN-4471\n"
-    b"Consultation: 900\n"
+    b"OPD Consultation: 900\n"
     b"ICU: 18500\n"
 )
 
@@ -1225,7 +1227,7 @@ def test_clinical_and_billing_context_is_preserved():
 
     assert by_type["diagnosis"][0]["name"] == "Acute Appendicitis"
     assert by_type["hospital"][0]["name"] == "Lifeline Multispeciality Hospital"
-    assert {"Consultation", "ICU"} <= {e["name"] for e in by_type["billing_item"]}
+    assert {"OPD Consultation", "ICU"} <= {e["name"] for e in by_type["billing_item"]}
 
     excerpt = by_type["document_text"][0]["value"]
     assert "DEN-4471" in excerpt, "denial code must survive redaction for the appeal agent"
@@ -1630,7 +1632,7 @@ def test_dawacheck_result_declares_its_provenance():
     )
     assert res.status_code == 200
     data = res.json()
-    assert data["data_source"] == "NPPA Schedule-I (curated subset)"
+    assert data["data_source"] == "NPPA ceiling prices effective 1 April 2026 (curated subset)"
     assert data["reference_entry_count"] > 0
     # Availability must be derived from the reference entry, not asserted unconditionally.
     assert data["generic_substitute_available"] is True
@@ -1912,9 +1914,9 @@ INTEGRATION_BILL = (
     b"Ruby Hall Clinic\n"
     b"Patient Name: Meera Iyer\n"
     b"Diagnosis: Acute Cholecystitis\n"
-    b"Consultation: 900\n"
+    b"OPD Consultation: 900\n"
     b"ICU: 18500\n"
-    b"Blood Test: 750\n"
+    b"Complete Blood Count: 750\n"
     b"Dolo 650: 33\n"
     b"Total Amount: 20183\n"
 )
@@ -1938,7 +1940,7 @@ def test_end_to_end_document_drives_every_module_consistently():
     assert by_type["hospital"] == ["Ruby Hall Clinic"]
     assert by_type["diagnosis"] == ["Acute Cholecystitis"]
     assert "patient" not in by_type
-    assert set(by_type["billing_item"]) == {"Consultation", "ICU", "Blood Test", "Dolo 650"}
+    assert set(by_type["billing_item"]) == {"OPD Consultation", "ICU", "Complete Blood Count", "Dolo 650"}
     assert case["case"]["total_charged"] == 20183.0
 
     # 3. BillNyay: the audit total must equal the sum Kadi persisted
@@ -1949,7 +1951,7 @@ def test_end_to_end_document_drives_every_module_consistently():
     # count, so they are not compared either — never compared as if they were one unit.
     assert audit["unmatched_count"] == 3
     reasons = {i["item_name"]: i["not_benchmarked_reason"] for i in audit["audit_items"] if not i["benchmarked"]}
-    assert "per day" in reasons["ICU"] and "per visit" in reasons["Consultation"]
+    assert "per day" in reasons["ICU"] and "per visit" in reasons["OPD Consultation"]
 
     # 4. DaaviSetu: hospital/diagnosis/cost flow from Kadi without being re-invented
     claim = client.post(
@@ -2301,3 +2303,49 @@ def test_end_to_end_is_blocked_without_consent_at_every_stage():
         f"/api/v1/daavisetu/cases/{case_id}/claim",
         json={"policy_number": "P", "patient_name": "N"},
     ).status_code == 403
+
+
+def test_a_learned_brand_mapping_never_reuses_its_stored_price():
+    """The mapping table holds prices from earlier lookups; only the current notified ceiling
+    for the remembered generic may be compared, and none when that generic has no row."""
+    import asyncio
+
+    from app.models import DawaCheckGenericMapping
+    from tests.conftest import TestingSessionLocal
+
+    async def seed():
+        async with TestingSessionLocal() as session:
+            session.add(DawaCheckGenericMapping(id="MAP-old-1", brand_name="tab zzbrand 40 (strip of 10)", generic_name="Pantoprazole 40mg", ceiling_price=3.2))
+            session.add(DawaCheckGenericMapping(id="MAP-old-2", brand_name="tab qqbrand 650 (strip of 10)", generic_name="Paracetamol 650mg", ceiling_price=2.3))
+            await session.commit()
+
+    asyncio.run(seed())
+    case_id = _uploaded_case(b"Tab Zzbrand 40 (Strip of 10): 60\nTab Qqbrand 650 (Strip of 10): 40\n", consent=True)
+    rows = {r["brand_name"].lower(): r for r in client.get(f"/api/v1/dawacheck/cases/{case_id}/benchmark").json()}
+    assert rows["tab zzbrand 40 (strip of 10)"]["benchmark"] is None
+    assert rows["tab qqbrand 650 (strip of 10)"]["benchmark"]["nppa_ceiling_price"] == 2.05
+
+
+def test_bimanyay_stores_the_outcome_and_no_score():
+    import asyncio
+
+    from sqlalchemy import select as _select
+
+    from app.models import BimaNyayCase
+    from tests.conftest import TestingSessionLocal
+
+    payload = {
+        "policy_number": "POL-OUTCOME-1", "insurer_name": "Synthetic Insurer", "policy_age_years": 2.0,
+        "claimed_amount": 1000.0, "denied_or_deducted_amount": 500.0, "denial_category": "INVESTIGATION_ONLY",
+        "denial_reason_raw": "Admission for tests", "diagnosis": "Fever",
+    }
+    assert client.post("/api/v1/bimanyay/analyze", json=payload).status_code == 200
+
+    async def fetch():
+        async with TestingSessionLocal() as session:
+            found = await session.execute(_select(BimaNyayCase).where(BimaNyayCase.policy_number == "POL-OUTCOME-1"))
+            return found.scalar_one()
+
+    row = asyncio.run(fetch())
+    assert row.outcome == "NEEDS_MORE_INFORMATION"
+    assert row.is_wrongful is None and row.reversal_probability is None

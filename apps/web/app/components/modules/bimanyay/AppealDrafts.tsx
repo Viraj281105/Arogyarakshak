@@ -8,6 +8,9 @@ import { msg } from "../../../i18n/format";
 
 type Tier = "gro" | "bimabharosa" | "ombudsman";
 
+/** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
+const BIMA_BHAROSA_URL = "https://bimabharosa.irdai.gov.in/";
+
 const WHO: Record<Tier, string> = {
   gro: msg("Send first, to the insurer's Grievance Redressal Officer."),
   bimabharosa: msg("If the insurer does not resolve it, register this on IRDAI's Bima Bharosa portal."),
@@ -88,6 +91,11 @@ export function AppealDrafts({ result, currentLang }: { result: DisputeAuditResu
             </svg>
             {copied ? t.copied : t.copyDraft}
           </button>
+          {activeTab === "bimabharosa" && (
+            <a className="btn btn-secondary" href={BIMA_BHAROSA_URL} target="_blank" rel="noopener noreferrer">
+              {tr("Open the Bima Bharosa portal (new tab)")}
+            </a>
+          )}
           {copyFailed && <span className="ds-hint">{tr("Could not copy — select the text and copy it instead.")}</span>}
         </div>
       </div>

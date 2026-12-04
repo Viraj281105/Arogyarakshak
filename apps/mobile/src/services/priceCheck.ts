@@ -14,6 +14,8 @@ export interface PriceCheck {
   active_ingredient: string;
   mrp: number;
   nppa_ceiling_price: number;
+  /** The ceiling plus the highest GST that may apply; only a price above this is flagged. */
+  max_price_with_gst?: number;
   is_overcharged: boolean | null;
   deviation_percentage: number | null;
   comparison_status?: 'COMPARED' | 'CANNOT_COMPARE';
@@ -47,7 +49,11 @@ const BASIS_SOURCE_NOTE: Record<string, string> = {
 
 export function describePriceCheck(b: PriceCheck): PriceCheckView {
   const unit = b.unit_label || tr('unit');
-  const ceiling = tr('NPPA ceiling {price} per {unit}', { price: rupees(b.nppa_ceiling_price), unit });
+  const ceiling = tr('NPPA ceiling {price} per {unit}, before GST (up to {max} with GST)', {
+    price: rupees(b.nppa_ceiling_price),
+    unit,
+    max: rupees(b.max_price_with_gst ?? b.nppa_ceiling_price),
+  });
   const basisLabel = b.price_basis_label || tr('basis not stated');
   const compared =
     b.comparison_status === 'COMPARED' && typeof b.billed_unit_price === 'number' && typeof b.is_overcharged === 'boolean';

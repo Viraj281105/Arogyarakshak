@@ -8,13 +8,15 @@ the IRDAI rules — not legal advice and not lawyer-verified.
 
 Three checks per scenario:
 
-- ``wrongful``   engine's ``is_wrongful`` equals the gold label
+- ``wrongful``   "the engine found grounds" equals the gold ``expected_is_wrongful`` label. Since ADR-033
+  the engine has three outcomes; only ``GROUNDS_FOUND`` counts as positive, so a scenario where it asks for
+  more information scores as a negative. The gold labels predate that change and were not edited.
 - ``clause``     (only when gold names one) a returned violation's statute/clause text
                  contains the expected substring
 - ``clinical``   ``requires_clinical_interpretation`` equals the gold label
 
-CRMA = share of scenarios where every applicable check passes. Wrongful-denial P/R/F1 uses
-"wrongful" as the positive class.
+CRMA = share of scenarios where every applicable check passes. The ``wrongful`` P/R/F1 keeps its name so
+the baseline stays comparable; its positive class is "grounds found" against the gold "wrongful" label.
 """
 
 import logging

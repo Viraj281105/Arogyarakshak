@@ -69,15 +69,9 @@ def _load_cghs_rates() -> Dict[str, Any]:
             except Exception as e:
                 logger.warning(f"Failed to read CGHS rates from {path}: {e}")
 
-    logger.warning("Using hardcoded CGHS rate fallback; could not locate cghs_rates.json")
-    # Fallback dictionary if file not found
-    return {
-        "consultation": {"benchmark_rate": 350.0, "bundled": False},
-        "ward stay": {"benchmark_rate": 1500.0, "bundled": False},
-        "x-ray": {"benchmark_rate": 350.0, "bundled": False},
-        "blood test": {"benchmark_rate": 250.0, "bundled": False},
-        "laparoscopic surgery": {"benchmark_rate": 28000.0, "bundled": False},
-    }
+    # No stand-in figures: without the cited table every line is reported as not compared.
+    logger.error("Could not load cghs_rates.json; bill lines will not be benchmarked")
+    return {}
 
 CGHS_RATES = _load_cghs_rates()
 
@@ -240,6 +234,10 @@ def audit_billing_lines(
                 )
                 continue
             matched_rate = line.benchmark_total
+            entry = rates_source.get(matched_key) if matched_key else None
+            excluded = entry.get("excludes_note") if isinstance(entry, dict) else None
+            if excluded:
+                basis_text = f"{basis_text}. {excluded}" if basis_text else excluded
 
         if matched_rate is None:
             # No CGHS counterpart. Report this honestly as unverified rather than

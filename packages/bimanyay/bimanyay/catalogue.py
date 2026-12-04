@@ -1,236 +1,230 @@
 """
-BimaNyay message catalogue: audit grounds, violation text and statute/clause display names
-for the five denial categories in English, Hindi and Marathi.
-
-Why this exists: the audit used to return English grounds and English statute names whatever
-the letter language, so a Hindi or Marathi appeal embedded English sentences (see
-docs/evaluation/terminology-audit.md). The audit now takes a ``language`` and reads its text
-from here.
+BimaNyay message catalogue: outcome wording, missing facts, questions for the insurer and the
+provisions relied on, in English, Hindi and Marathi.
 
 Rules:
 
-* The ENGLISH entries are the original strings, character for character; a golden test
-  (``tests/test_catalogue.py``) fails if English output ever changes.
-* Hindi and Marathi entries are UNREVIEWED engineering-team text. NEEDS NATIVE-SPEAKER QA
-  (tracked in #37). Nothing here claims they are correct, idiomatic or legally precise.
-* Official instrument names and citation identifiers (``IRDA/HLTH/MISC/CIR/216/09/2011``) and
-  the acronyms IRDAI, GRO, CRC, ICU are kept in Latin script where that is how they are cited.
-  The machine marker ``UNVERIFIED`` also stays Latin: the evaluation harness counts
-  citations whose clause reference starts with it.
-* Text that asserts a fact (a date, a percentage, a day count, a clause number) must also be
-  true of the English entry; the grounding harness checks that the letter makes no claim that
-  is not in its source. Do not write a clinician word (डॉक्टर / डॉ.) into a ground: the
-  harness treats it as a clinician opinion that can never be grounded (ADR-011).
-* Parameters are ``str.format`` fields: ``{policy_age_years}``, ``{diagnosis}``.
+* A provision is listed under ``_VIOLATIONS`` only when its text was read from the regulator's own
+  publication (see ``docs/architecture/decisions/ADR-033-denial-outcomes.md``). Paragraph numbers are
+  those of IRDAI/HLT/CIR/PRO/84/5/2024, Chapter I.
+* Hindi and Marathi entries are UNREVIEWED engineering-team text. NEEDS NATIVE-SPEAKER QA (#37).
+  Nothing here claims they are correct, idiomatic or legally precise.
+* Official identifiers and the acronyms IRDAI, GRO, ICU are kept in Latin script where that is
+  how they are cited.
+* Text that asserts a fact (a date, a paragraph number, a period) must be true of the English entry;
+  the grounding harness checks that a letter makes no claim that is not in its source. Do not write a
+  clinician word (डॉक्टर / डॉ.) into a ground: the harness treats it as a clinician opinion that can
+  never be grounded (ADR-011).
+* Parameters are ``str.format`` fields: ``{policy_age_years}``.
 """
 
 from typing import Dict
 
 LANGUAGES = ("en", "hi", "mr")
 
-# Ground keys: the primary-dispute text per audit outcome.
-#   default         general/other category, nothing specific audited
-#   ped_moratorium  pre-existing disease contested after the 5-year moratorium
-#   ped_documentary pre-existing disease within 5 years: insurer needs documentary proof
-#   investigation   "hospitalised only for investigation"
-#   room_rent       proportionate deduction (no verified IRDAI provision, see clause_auditor)
-#   delay           delayed intimation / submission
+CIRCULAR = "IRDAI/HLT/CIR/PRO/84/5/2024"
+DELAY_CIRCULAR = "IRDA/NL/CIR/MISC/149/06/2017"
+
+# The summary shown for an outcome, or the ground itself when one applies.
 _GROUNDS: Dict[str, Dict[str, str]] = {
-    "default": {
-        "en": "The denial rationale was audited against general IRDAI fair practices guidelines.",
-        "hi": "बीमाकर्ता द्वारा दिए गए निरस्तीकरण कारण का सामान्य IRDAI निष्पक्ष व्यवहार दिशानिर्देशों के विरुद्ध परीक्षण किया गया।",
-        "mr": "विमा कंपनीने दिलेल्या नकाराच्या कारणाची सर्वसाधारण IRDAI निष्पक्ष व्यवहार मार्गदर्शक तत्त्वांच्या आधारे तपासणी करण्यात आली.",
-    },
-    "ped_moratorium": {
+    "moratorium": {
         "en": (
-            "Policy has been continuously active for {policy_age_years} years. "
-            "Under the IRDAI Master Circular on Health Insurance (May 29, 2024), the moratorium "
-            "period is 5 years. Contesting this claim on grounds of non-disclosure is barred by law."
+            "The policy has {policy_age_years} years of continuous coverage and no fraud is alleged. After 60 months "
+            "of continuous coverage a health policy or claim cannot be contested for non-disclosure or "
+            "misrepresentation, except for established fraud."
         ),
         "hi": (
-            "पॉलिसी {policy_age_years} वर्षों से लगातार सक्रिय है। "
-            "IRDAI स्वास्थ्य बीमा मास्टर परिपत्र (२९ मई २०२४) के अंतर्गत स्थगन अवधि (मोरेटोरियम) ५ वर्ष की है। "
-            "गैर-प्रकटीकरण के आधार पर इस दावे को चुनौती देना विधि द्वारा वर्जित है।"
+            "पॉलिसी में {policy_age_years} वर्षों का निरंतर बीमा है और धोखाधड़ी का आरोप नहीं है। 60 महीनों के निरंतर "
+            "बीमा के बाद, सिद्ध धोखाधड़ी को छोड़कर, किसी स्वास्थ्य पॉलिसी या दावे को जानकारी न देने या गलत जानकारी देने के "
+            "आधार पर चुनौती नहीं दी जा सकती।"
         ),
         "mr": (
-            "पॉलिसी {policy_age_years} वर्षे सलग सुरू आहे. "
-            "IRDAI आरोग्य विमा मास्टर परिपत्रकानुसार (२९ मे २०२४) स्थगन कालावधी (मोरेटोरियम) ५ वर्षांचा आहे. "
-            "माहिती न दिल्याच्या कारणावरून हा दावा आव्हानित करणे कायद्याने प्रतिबंधित आहे."
+            "पॉलिसीला {policy_age_years} वर्षांचे सलग विमा संरक्षण आहे आणि फसवणुकीचा आरोप नाही. 60 महिन्यांच्या सलग "
+            "विमा संरक्षणानंतर, सिद्ध फसवणूक वगळता, माहिती न दिल्याच्या किंवा चुकीची माहिती दिल्याच्या कारणावरून आरोग्य "
+            "पॉलिसी किंवा दावा आव्हानित करता येत नाही."
         ),
     },
-    "ped_documentary": {
+    "unnamed_terms": {
         "en": (
-            "Insurer must provide verifiable clinical documentary proof of pre-inception diagnosis. "
-            "Oral declarations or doctor notes without diagnostic reports prior to inception are legally insufficient."
+            "The insurer's letter does not point to specific policy terms. A rejected or part-paid claim must be "
+            "communicated to the claimant with reference to the specific terms and conditions of the policy."
         ),
         "hi": (
-            "बीमाकर्ता को पॉलिसी आरंभ से पूर्व के निदान का सत्यापन योग्य नैदानिक दस्तावेजी प्रमाण देना होगा। "
-            "पॉलिसी आरंभ से पहले की निदान रिपोर्ट के बिना मौखिक घोषणाएँ या चिकित्सकीय नोट विधिक रूप से अपर्याप्त हैं।"
+            "बीमाकर्ता के पत्र में पॉलिसी की किसी विशिष्ट शर्त का उल्लेख नहीं है। अस्वीकृत या आंशिक रूप से चुकाए गए दावे की "
+            "सूचना दावेदार को पॉलिसी की विशिष्ट शर्तों के संदर्भ के साथ दी जानी चाहिए।"
         ),
         "mr": (
-            "विमा कंपनीने पॉलिसी सुरू होण्यापूर्वीच्या निदानाचा पडताळणीयोग्य वैद्यकीय कागदोपत्री पुरावा देणे आवश्यक आहे. "
-            "पॉलिसी सुरू होण्यापूर्वीच्या निदान अहवालांशिवाय तोंडी घोषणा किंवा वैद्यकीय नोंदी कायदेशीरदृष्ट्या अपुऱ्या आहेत."
+            "विमा कंपनीच्या पत्रात पॉलिसीच्या कोणत्याही विशिष्ट अटीचा उल्लेख नाही. नाकारलेल्या किंवा अंशतः दिलेल्या दाव्याची "
+            "माहिती दावेदाराला पॉलिसीच्या विशिष्ट अटींच्या संदर्भासह दिली पाहिजे."
         ),
     },
-    "investigation": {
-        "en": (
-            "The insurer rejected the claim for '{diagnosis}' claiming hospitalization was "
-            "solely for diagnostic evaluation. However, active line of treatment and clinical stabilization "
-            "warranted inpatient medical monitoring."
-        ),
-        "hi": (
-            "बीमाकर्ता ने '{diagnosis}' के दावे को यह कहकर अस्वीकार किया कि अस्पताल में भर्ती केवल निदानात्मक मूल्यांकन के लिए थी। "
-            "किंतु सक्रिय उपचार प्रक्रिया और नैदानिक स्थिरीकरण के लिए अंतः-रोगी चिकित्सीय निगरानी आवश्यक थी।"
-        ),
-        "mr": (
-            "विमा कंपनीने '{diagnosis}' साठीचा दावा रुग्णालयातील दाखल केवळ निदानात्मक मूल्यमापनासाठी होता असे सांगून नाकारला. "
-            "मात्र सक्रिय उपचार पद्धती आणि वैद्यकीय स्थिरीकरणासाठी आंतररुग्ण वैद्यकीय देखरेख आवश्यक होती."
-        ),
+    "needs_information": {
+        "en": "These rules cannot yet say whether there is a ground to contest this decision. The points listed would change the answer.",
+        "hi": "ये नियम अभी नहीं बता सकते कि इस निर्णय को चुनौती देने का आधार है या नहीं। सूची में दी गई बातें उत्तर बदल सकती हैं।",
+        "mr": "या निर्णयाला आव्हान देण्याचे कारण आहे की नाही हे हे नियम अजून सांगू शकत नाहीत. यादीतील बाबी उत्तर बदलू शकतात.",
     },
-    "room_rent": {
+    "none_found": {
         "en": (
-            "Insurer applied proportionate deductions across medical charges. The IRDAI provision said to "
-            "limit proportionate deductions to room-linked charges (excluding ICU charges, medicines and "
-            "implants) has NOT been verified against a primary source, so it must not be cited as settled law. "
-            "Ask the insurer to identify the policy clause relied on and to show the deduction calculation."
+            "These rules found no ground to contest this decision. That does not mean the decision is correct: they cover "
+            "only a few situations and have not been reviewed by an insurance lawyer."
         ),
         "hi": (
-            "बीमाकर्ता ने सभी चिकित्सा शुल्कों पर आनुपातिक कटौती लागू की। जिस IRDAI प्रावधान के बारे में कहा जाता है कि वह "
-            "आनुपातिक कटौती को कमरे से जुड़े शुल्कों तक सीमित करता है (ICU शुल्क, दवाएँ और इम्प्लांट को छोड़कर), "
-            "उसका किसी प्राथमिक स्रोत से सत्यापन नहीं हुआ है, इसलिए उसे स्थापित विधि के रूप में उद्धृत नहीं किया जाना चाहिए। "
-            "बीमाकर्ता से कहें कि वह जिस पॉलिसी खंड पर निर्भर है उसे बताए और कटौती की गणना दिखाए।"
+            "इन नियमों को इस निर्णय को चुनौती देने का कोई आधार नहीं मिला। इसका अर्थ यह नहीं कि निर्णय सही है: ये केवल कुछ "
+            "स्थितियों पर लागू हैं और किसी बीमा वकील ने इनकी समीक्षा नहीं की है।"
         ),
         "mr": (
-            "विमा कंपनीने सर्व वैद्यकीय शुल्कांवर प्रमाणशीर कपात लागू केली. प्रमाणशीर कपात केवळ खोलीशी संबंधित शुल्कांपुरती "
-            "(ICU शुल्क, औषधे व इम्प्लांट वगळून) मर्यादित ठेवणारी IRDAI तरतूद असल्याचे सांगितले जाते, परंतु तिची "
-            "कोणत्याही प्राथमिक स्रोताद्वारे पडताळणी झालेली नाही; त्यामुळे ती प्रस्थापित कायदा म्हणून उद्धृत करू नये. "
-            "विमा कंपनीला ती कोणत्या पॉलिसी कलमावर अवलंबून आहे ते सांगण्यास व कपातीची गणना दाखवण्यास सांगा."
-        ),
-    },
-    "delay": {
-        "en": (
-            "The insurer denied the claim citing delayed submission. Under Supreme Court rulings and "
-            "IRDAI Circular Ref: IRDA/HLTH/MISC/CIR/216/09/2011, genuine claims cannot be rejected "
-            "solely on technical grounds of delayed submission when valid reasons exist."
-        ),
-        "hi": (
-            "बीमाकर्ता ने विलंबित प्रस्तुति का हवाला देकर दावा अस्वीकार किया। सर्वोच्च न्यायालय के निर्णयों और "
-            "IRDAI परिपत्र संदर्भ: IRDA/HLTH/MISC/CIR/216/09/2011 के अनुसार, वैध कारण होने पर वास्तविक दावों को "
-            "केवल विलंबित प्रस्तुति की तकनीकी आपत्ति के आधार पर अस्वीकार नहीं किया जा सकता।"
-        ),
-        "mr": (
-            "विमा कंपनीने दावा उशिरा सादर केल्याचे कारण देऊन नाकारला. सर्वोच्च न्यायालयाचे निर्णय आणि "
-            "IRDAI परिपत्रक संदर्भ: IRDA/HLTH/MISC/CIR/216/09/2011 नुसार, वैध कारणे असताना केवळ उशिरा सादरीकरणाच्या "
-            "तांत्रिक कारणावरून खरे दावे नाकारता येत नाहीत."
+            "या नियमांना या निर्णयाला आव्हान देण्याचे कोणतेही कारण आढळले नाही. याचा अर्थ निर्णय योग्य आहे असा नाही: हे नियम "
+            "फक्त काही परिस्थितींसाठी आहेत आणि कोणत्याही विमा वकिलाने त्यांचे पुनरावलोकन केलेले नाही."
         ),
     },
 }
 
-# Violation keys -> language -> the four RegulatoryViolation fields.
+# Facts the user still has to find out.
+_INFORMATION: Dict[str, Dict[str, str]] = {
+    "fraud": {
+        "en": "Does the insurer's letter allege fraud, and what does it say establishes it? The 60-month protection does not cover established fraud.",
+        "hi": "क्या बीमाकर्ता के पत्र में धोखाधड़ी का आरोप है, और वह उसे किस आधार पर सिद्ध बताता है? 60 महीनों का संरक्षण सिद्ध धोखाधड़ी पर लागू नहीं होता।",
+        "mr": "विमा कंपनीच्या पत्रात फसवणुकीचा आरोप आहे का, आणि ती कशाच्या आधारे सिद्ध असल्याचे म्हटले आहे? 60 महिन्यांचे संरक्षण सिद्ध फसवणुकीला लागू होत नाही.",
+    },
+    "pre_existing": {
+        "en": (
+            "Coverage is under 60 months, so the moratorium does not apply. Check the policy's waiting period for pre-existing "
+            "diseases, what the proposal form recorded, and what evidence the insurer relies on."
+        ),
+        "hi": (
+            "निरंतर बीमा 60 महीनों से कम है, इसलिए मोरेटोरियम लागू नहीं होता। पॉलिसी में पहले से मौजूद रोगों की प्रतीक्षा अवधि, "
+            "प्रस्ताव फ़ॉर्म में दर्ज जानकारी और बीमाकर्ता का आधार बना प्रमाण जाँचें।"
+        ),
+        "mr": (
+            "सलग विमा संरक्षण 60 महिन्यांपेक्षा कमी आहे, म्हणून मोरेटोरियम लागू होत नाही. पॉलिसीतील पूर्वीपासूनच्या आजारांचा प्रतीक्षा "
+            "कालावधी, प्रस्ताव अर्जातील नोंद आणि विमा कंपनी कोणत्या पुराव्यावर अवलंबून आहे ते तपासा."
+        ),
+    },
+    "coverage_unknown": {
+        "en": "How many months of continuous coverage does the policy have, counting ported or migrated years?",
+        "hi": "पोर्ट या माइग्रेट किए गए वर्षों सहित पॉलिसी में कितने महीनों का निरंतर बीमा है?",
+        "mr": "पोर्ट किंवा स्थलांतरित वर्षांसह पॉलिसीला किती महिन्यांचे सलग विमा संरक्षण आहे?",
+    },
+    "investigation": {
+        "en": (
+            "Was treatment given during the admission, beyond tests? Check the exact wording of any diagnostics-only exclusion "
+            "in the policy, and ask the treating doctor to record why admission was needed."
+        ),
+        "hi": (
+            "भर्ती के दौरान जाँचों के अलावा क्या उपचार हुआ? पॉलिसी में केवल जाँच वाली भर्ती के अपवर्जन के सटीक शब्द देखें, और "
+            "उपचार करने वाले चिकित्सक से भर्ती का कारण लिखवाएँ।"
+        ),
+        "mr": (
+            "दाखल असताना तपासण्यांव्यतिरिक्त कोणते उपचार झाले? पॉलिसीतील फक्त तपासणीसाठी दाखल होण्याच्या अपवादाचे नेमके शब्द "
+            "पाहा आणि उपचार करणाऱ्या वैद्यकीय व्यावसायिकाकडून दाखल होण्याचे कारण लिहून घ्या."
+        ),
+    },
+    "room_rent": {
+        "en": "What room limit does the policy state, which clause allows deductions from other charges, and how was the deduction calculated?",
+        "hi": "पॉलिसी में कमरे की क्या सीमा है, कौन-सा खंड अन्य शुल्कों से कटौती की अनुमति देता है, और कटौती की गणना कैसे हुई?",
+        "mr": "पॉलिसीत खोलीची कोणती मर्यादा आहे, कोणते कलम इतर शुल्कांतून कपातीस परवानगी देते, आणि कपातीची गणना कशी केली?",
+    },
+    "delay": {
+        "en": "Why was the claim intimated or the documents submitted late, and what shows that?",
+        "hi": "दावे की सूचना या दस्तावेज़ देर से क्यों दिए गए, और इसका क्या प्रमाण है?",
+        "mr": "दाव्याची सूचना किंवा कागदपत्रे उशिरा का दिली, आणि त्याचा पुरावा काय आहे?",
+    },
+    "policy_terms": {
+        "en": "Does the letter point to specific policy terms? Find the exact policy wording it relies on.",
+        "hi": "क्या पत्र में पॉलिसी की विशिष्ट शर्तों का उल्लेख है? वह जिन शब्दों पर निर्भर है, उन्हें पॉलिसी में खोजें।",
+        "mr": "पत्रात पॉलिसीच्या विशिष्ट अटींचा उल्लेख आहे का? ते ज्या शब्दांवर अवलंबून आहे ते पॉलिसीत शोधा.",
+    },
+}
+
+# What to ask the insurer in writing. These are requests, not findings.
+_QUESTIONS: Dict[str, Dict[str, str]] = {
+    "committee": {
+        "en": (
+            "Please confirm that the Product Management Committee, or its three-member Claims Review Committee, approved any "
+            f"repudiation ({CIRCULAR}, Chapter I, paragraph 17(a))."
+        ),
+        "hi": (
+            "कृपया पुष्टि करें कि किसी भी निरस्तीकरण को पीएमसी या उसकी तीन-सदस्यीय दावा समीक्षा समिति ने अनुमोदित किया "
+            f"({CIRCULAR}, अध्याय I, पैरा 17(a))।"
+        ),
+        "mr": (
+            "कोणताही नकार पीएमसी किंवा तिच्या तीन-सदस्यीय दावा पुनरावलोकन समितीने मंजूर केल्याची कृपया पुष्टी करा "
+            f"({CIRCULAR}, प्रकरण I, परिच्छेद 17(a))."
+        ),
+    },
+    "terms": {
+        "en": f"Please state in writing the specific policy terms and conditions relied on ({CIRCULAR}, Chapter I, paragraph 17(b)).",
+        "hi": f"कृपया जिन विशिष्ट पॉलिसी शर्तों पर निर्णय आधारित है, उन्हें लिखित में बताएँ ({CIRCULAR}, अध्याय I, पैरा 17(b))।",
+        "mr": f"निर्णय ज्या विशिष्ट पॉलिसी अटींवर आधारित आहे त्या कृपया लेखी कळवा ({CIRCULAR}, प्रकरण I, परिच्छेद 17(b)).",
+    },
+    "delay_guidance": {
+        "en": (
+            f"IRDAI circular {DELAY_CIRCULAR} tells insurers to follow its 20 September 2011 guidance on delayed intimation and "
+            "documents. Please explain how that guidance was applied."
+        ),
+        "hi": (
+            f"IRDAI परिपत्र {DELAY_CIRCULAR} बीमाकर्ताओं को देर से सूचना और दस्तावेज़ों पर 20 सितंबर 2011 के मार्गदर्शन का पालन "
+            "करने को कहता है। कृपया बताएँ कि वह मार्गदर्शन कैसे लागू किया गया।"
+        ),
+        "mr": (
+            f"IRDAI परिपत्रक {DELAY_CIRCULAR} विमा कंपन्यांना उशिरा सूचना व कागदपत्रांबाबत 20 सप्टेंबर 2011 च्या मार्गदर्शनाचे पालन "
+            "करण्यास सांगते. ते मार्गदर्शन कसे लागू केले ते कृपया सांगा."
+        ),
+    },
+    "documents": {
+        "en": f"Please say which documents were requested from the hospital ({CIRCULAR}, Chapter I, paragraph 17(c)).",
+        "hi": f"कृपया बताएँ कि अस्पताल से कौन-से दस्तावेज़ माँगे गए ({CIRCULAR}, अध्याय I, पैरा 17(c))।",
+        "mr": f"रुग्णालयाकडून कोणती कागदपत्रे मागितली ते कृपया सांगा ({CIRCULAR}, प्रकरण I, परिच्छेद 17(c)).",
+    },
+}
+
+_CIRCULAR_NAME = {
+    "en": f"IRDAI Master Circular on Health Insurance Business, {CIRCULAR} (29 May 2024)",
+    "hi": f"IRDAI स्वास्थ्य बीमा व्यवसाय मास्टर परिपत्र, {CIRCULAR} (29 मई 2024)",
+    "mr": f"IRDAI आरोग्य विमा व्यवसाय मास्टर परिपत्रक, {CIRCULAR} (29 मे 2024)",
+}
+
+# Provisions a ground may rest on: language -> the RegulatoryViolation fields.
 _VIOLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
     "moratorium": {
         "en": {
-            "statute_or_circular": "IRDAI Master Circular on Health Insurance Business (May 29, 2024)",
-            "clause_reference": "Clause 16 — Moratorium Period",
-            "violation_summary": "Insurer contested claim based on pre-existing condition after 5 continuous renewal years.",
-            "legal_remedy": "Invoke 5-year moratorium statutory bar and demand immediate claim settlement with 2% penal interest.",
+            "clause_reference": "Chapter I, paragraph 13 (Moratorium Period)",
+            "violation_summary": "The claim is contested for non-disclosure after 60 months of continuous coverage, with no fraud alleged.",
+            "legal_remedy": "Ask the insurer to withdraw this ground and reassess the claim.",
         },
         "hi": {
-            "statute_or_circular": "IRDAI स्वास्थ्य बीमा व्यवसाय मास्टर परिपत्र (२९ मई २०२४)",
-            "clause_reference": "खंड 16 — स्थगन (मोरेटोरियम) अवधि",
-            "violation_summary": "५ लगातार नवीनीकरण वर्षों के बाद बीमाकर्ता ने पूर्व-विद्यमान रोग के आधार पर दावे का विरोध किया।",
-            "legal_remedy": "५ वर्ष की स्थगन अवधि का सांविधिक निषेध लागू करें और २% दंडात्मक ब्याज सहित तत्काल दावा निपटान की माँग करें।",
+            "clause_reference": "अध्याय I, पैरा 13 (मोरेटोरियम अवधि)",
+            "violation_summary": "60 महीनों के निरंतर बीमा के बाद, धोखाधड़ी के आरोप के बिना, जानकारी न देने के आधार पर दावे का विरोध किया गया है।",
+            "legal_remedy": "बीमाकर्ता से यह आधार वापस लेने और दावे का पुनर्मूल्यांकन करने को कहें।",
         },
         "mr": {
-            "statute_or_circular": "IRDAI आरोग्य विमा व्यवसाय मास्टर परिपत्रक (२९ मे २०२४)",
-            "clause_reference": "कलम 16 — स्थगन (मोरेटोरियम) कालावधी",
-            "violation_summary": "सलग ५ नूतनीकरण वर्षांनंतर विमा कंपनीने पूर्वीपासून असलेल्या आजाराच्या कारणावरून दाव्याला विरोध केला.",
-            "legal_remedy": "५ वर्षांच्या स्थगन कालावधीचा वैधानिक प्रतिबंध लागू करा आणि २% दंडात्मक व्याजासह तत्काळ दावा निपटाऱ्याची मागणी करा.",
+            "clause_reference": "प्रकरण I, परिच्छेद 13 (मोरेटोरियम कालावधी)",
+            "violation_summary": "60 महिन्यांच्या सलग विमा संरक्षणानंतर, फसवणुकीचा आरोप नसताना, माहिती न दिल्याच्या कारणावरून दाव्याला विरोध केला आहे.",
+            "legal_remedy": "विमा कंपनीला हे कारण मागे घेऊन दाव्याचे पुनर्मूल्यांकन करण्यास सांगा.",
         },
     },
-    "investigation": {
+    "unnamed_terms": {
         "en": {
-            "statute_or_circular": "IRDAI Health Insurance Operations & Claims Circular",
-            "clause_reference": "Standard Health Definitions & Claims Settlement Guidelines",
-            "violation_summary": "Arbitrary characterization of active clinical inpatient management as diagnostic investigation.",
-            "legal_remedy": "Submit treating physician certification of medical necessity for continuous inpatient care.",
+            "clause_reference": "Chapter I, paragraph 17(b) (Settlement of Claims)",
+            "violation_summary": "The decision was communicated without reference to specific policy terms.",
+            "legal_remedy": "Ask for the specific terms and conditions relied on and a fresh written decision.",
         },
         "hi": {
-            "statute_or_circular": "IRDAI स्वास्थ्य बीमा संचालन एवं दावा परिपत्र",
-            "clause_reference": "मानक स्वास्थ्य परिभाषाएँ एवं दावा निपटान दिशानिर्देश",
-            "violation_summary": "सक्रिय नैदानिक अंतः-रोगी प्रबंधन को मनमाने ढंग से निदानात्मक मूल्यांकन बताया गया।",
-            "legal_remedy": "निरंतर अंतः-रोगी देखभाल की चिकित्सीय आवश्यकता का उपचारकर्ता चिकित्सक का प्रमाणपत्र प्रस्तुत करें।",
+            "clause_reference": "अध्याय I, पैरा 17(b) (दावों का निपटान)",
+            "violation_summary": "निर्णय पॉलिसी की विशिष्ट शर्तों के संदर्भ के बिना बताया गया।",
+            "legal_remedy": "जिन विशिष्ट शर्तों पर निर्भरता है वे और नया लिखित निर्णय माँगें।",
         },
         "mr": {
-            "statute_or_circular": "IRDAI आरोग्य विमा संचालन व दावा परिपत्रक",
-            "clause_reference": "प्रमाण आरोग्य व्याख्या व दावा निपटारा मार्गदर्शक तत्त्वे",
-            "violation_summary": "सक्रिय वैद्यकीय आंतररुग्ण व्यवस्थापनाला मनमानीपणे निदानात्मक मूल्यमापन ठरवले गेले.",
-            "legal_remedy": "सलग आंतररुग्ण उपचारांच्या वैद्यकीय आवश्यकतेचे उपचार करणाऱ्या वैद्यकीय व्यावसायिकाचे प्रमाणपत्र सादर करा.",
-        },
-    },
-    "room_rent": {
-        "en": {
-            "statute_or_circular": "IRDAI provision not verified",
-            "clause_reference": "UNVERIFIED — no primary-source citation",
-            "violation_summary": "Proportionate deduction applied to non-room-rent items (ICU/implants/medicines).",
-            "legal_remedy": "Request the insurer's itemised deduction calculation and the exact policy clause and IRDAI provision relied upon.",
-        },
-        "hi": {
-            "statute_or_circular": "IRDAI प्रावधान सत्यापित नहीं",
-            "clause_reference": "UNVERIFIED — कोई प्राथमिक-स्रोत उद्धरण नहीं",
-            "violation_summary": "कमरे के किराये से भिन्न मदों (ICU/इम्प्लांट/दवाएँ) पर आनुपातिक कटौती लागू की गई।",
-            "legal_remedy": "बीमाकर्ता से मदवार कटौती की गणना तथा जिस पॉलिसी खंड और IRDAI प्रावधान पर निर्भरता है, उसकी माँग करें।",
-        },
-        "mr": {
-            "statute_or_circular": "IRDAI तरतूद पडताळलेली नाही",
-            "clause_reference": "UNVERIFIED — प्राथमिक स्रोताचा संदर्भ नाही",
-            "violation_summary": "खोली भाड्याव्यतिरिक्त बाबींवर (ICU/इम्प्लांट/औषधे) प्रमाणशीर कपात लागू केली गेली.",
-            "legal_remedy": "विमा कंपनीकडून बाबीनिहाय कपातीची गणना तसेच ती ज्या पॉलिसी कलमावर आणि IRDAI तरतुदीवर अवलंबून आहे त्याची मागणी करा.",
-        },
-    },
-    "delay": {
-        "en": {
-            "statute_or_circular": "IRDAI Circular Ref: IRDA/HLTH/MISC/CIR/216/09/2011",
-            "clause_reference": "Claims settlement without mechanical delay rejections",
-            "violation_summary": "Repudiation solely on timeline delay without examination of substantive medical merits.",
-            "legal_remedy": "Submit affidavit of genuine circumstances causing submission delay and cite IRDAI circular.",
-        },
-        "hi": {
-            "statute_or_circular": "IRDAI परिपत्र संदर्भ: IRDA/HLTH/MISC/CIR/216/09/2011",
-            "clause_reference": "विलंब के आधार पर यांत्रिक अस्वीकृति के बिना दावा निपटान",
-            "violation_summary": "दावे के चिकित्सीय गुण-दोष का परीक्षण किए बिना केवल समय-विलंब के आधार पर दावा अस्वीकृत किया गया।",
-            "legal_remedy": "प्रस्तुति में विलंब के वास्तविक कारणों का शपथ-पत्र प्रस्तुत करें और IRDAI परिपत्र का हवाला दें।",
-        },
-        "mr": {
-            "statute_or_circular": "IRDAI परिपत्रक संदर्भ: IRDA/HLTH/MISC/CIR/216/09/2011",
-            "clause_reference": "विलंबाच्या कारणावरून यांत्रिक नकाराशिवाय दावा निपटारा",
-            "violation_summary": "दाव्याच्या वैद्यकीय गुणवत्तेची तपासणी न करता केवळ वेळेच्या विलंबावरून दावा नाकारला गेला.",
-            "legal_remedy": "सादरीकरणात विलंब होण्याच्या खऱ्या कारणांचे शपथपत्र सादर करा आणि IRDAI परिपत्रकाचा संदर्भ द्या.",
-        },
-    },
-    "crc": {
-        "en": {
-            "statute_or_circular": "IRDAI Master Circular (May 29, 2024)",
-            "clause_reference": "Claims Review Committee (CRC) Requirement",
-            "violation_summary": "No claim can be repudiated without prior approval of the 3-member Claims Review Committee.",
-            "legal_remedy": "Request proof of Claims Review Committee signed minutes authorizing the repudiation.",
-        },
-        "hi": {
-            "statute_or_circular": "IRDAI मास्टर परिपत्र (२९ मई २०२४)",
-            "clause_reference": "दावा समीक्षा समिति (CRC) की आवश्यकता",
-            "violation_summary": "३-सदस्यीय दावा समीक्षा समिति के पूर्व अनुमोदन के बिना कोई दावा निरस्त नहीं किया जा सकता।",
-            "legal_remedy": "दावा समीक्षा समिति के हस्ताक्षरित कार्यवृत्त का प्रमाण माँगें, जिसमें निरस्तीकरण को अधिकृत किया गया हो।",
-        },
-        "mr": {
-            "statute_or_circular": "IRDAI मास्टर परिपत्रक (२९ मे २०२४)",
-            "clause_reference": "दावा पुनरावलोकन समिती (CRC) ची आवश्यकता",
-            "violation_summary": "३-सदस्यीय दावा पुनरावलोकन समितीच्या पूर्व मंजुरीशिवाय कोणताही दावा नाकारता येत नाही.",
-            "legal_remedy": "दावा नाकारण्यास अधिकृत करणाऱ्या दावा पुनरावलोकन समितीच्या स्वाक्षरीत इतिवृत्ताचा पुरावा मागा.",
+            "clause_reference": "प्रकरण I, परिच्छेद 17(b) (दाव्यांचा निपटारा)",
+            "violation_summary": "पॉलिसीच्या विशिष्ट अटींचा संदर्भ न देता निर्णय कळवला.",
+            "legal_remedy": "ज्या विशिष्ट अटींवर अवलंबून आहात त्या आणि नवीन लेखी निर्णय मागा.",
         },
     },
 }
 
 GROUND_KEYS = tuple(_GROUNDS)
+INFORMATION_KEYS = tuple(_INFORMATION)
+QUESTION_KEYS = tuple(_QUESTIONS)
 VIOLATION_KEYS = tuple(_VIOLATIONS)
 
 
@@ -240,16 +234,22 @@ def normalise_language(language: str) -> str:
     return lang if lang in LANGUAGES else "en"
 
 
-def raw_grounds(key: str, language: str) -> str:
-    """The unformatted template text (placeholders intact)."""
-    return _GROUNDS[key][normalise_language(language)]
+def grounds(key: str, language: str, **params: object) -> str:
+    return _GROUNDS[key][normalise_language(language)].format(**params)
 
 
-def grounds(key: str, language: str = "en", **params) -> str:
-    """Primary-dispute text for ``key`` in ``language`` with ``params`` interpolated."""
-    return raw_grounds(key, language).format(**params)
+def information(key: str, language: str) -> str:
+    return _INFORMATION[key][normalise_language(language)]
 
 
-def violation(key: str, language: str = "en") -> Dict[str, str]:
-    """The four ``RegulatoryViolation`` fields for ``key`` in ``language`` (a copy)."""
-    return dict(_VIOLATIONS[key][normalise_language(language)])
+def question(key: str, language: str) -> str:
+    return _QUESTIONS[key][normalise_language(language)]
+
+
+def circular_name(language: str) -> str:
+    return _CIRCULAR_NAME[normalise_language(language)]
+
+
+def violation(key: str, language: str) -> Dict[str, str]:
+    lang = normalise_language(language)
+    return {"statute_or_circular": _CIRCULAR_NAME[lang], **_VIOLATIONS[key][lang]}

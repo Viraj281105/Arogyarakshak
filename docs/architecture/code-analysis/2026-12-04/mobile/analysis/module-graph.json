@@ -1,0 +1,1794 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "2c14fe9662f4fcfdb54b6d5e4642d783429cc895",
+    "sourceKind": "working-tree",
+    "root": "apps/mobile",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "snapshotId": "6f4f81dc37b08136c6fc2a48b63faf7b262c0caaa97b4e2daba4f3d14d7e802c"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 23
+  },
+  "modules": [
+    {
+      "id": "app",
+      "label": "App.tsx",
+      "path": "",
+      "files": 1,
+      "loc": 133,
+      "fanIn": 0,
+      "fanOut": 10,
+      "instability": 1,
+      "entry": [
+        "App.tsx"
+      ]
+    },
+    {
+      "id": "babel-config",
+      "label": "babel.config.js",
+      "path": "",
+      "files": 1,
+      "loc": 7,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "babel.config.js"
+      ]
+    },
+    {
+      "id": "src",
+      "label": "src",
+      "path": "src",
+      "files": 1,
+      "loc": 19,
+      "fanIn": 1,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "src/logging.ts"
+      ]
+    },
+    {
+      "id": "src-api",
+      "label": "src/api",
+      "path": "src/api",
+      "files": 14,
+      "loc": 1085,
+      "fanIn": 5,
+      "fanOut": 4,
+      "instability": 0.444,
+      "entry": [
+        "src/api/index.ts",
+        "src/api/types/index.ts",
+        "src/api/endpoints.ts"
+      ]
+    },
+    {
+      "id": "src-components",
+      "label": "src/components",
+      "path": "src/components",
+      "files": 26,
+      "loc": 3353,
+      "fanIn": 5,
+      "fanOut": 9,
+      "instability": 0.643,
+      "entry": [
+        "src/components/index.ts",
+        "src/components/ui/index.ts",
+        "src/components/Badge.tsx"
+      ]
+    },
+    {
+      "id": "src-config",
+      "label": "src/config",
+      "path": "src/config",
+      "files": 1,
+      "loc": 41,
+      "fanIn": 2,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "src/config/env.ts"
+      ]
+    },
+    {
+      "id": "src-dev",
+      "label": "src/dev",
+      "path": "src/dev",
+      "files": 1,
+      "loc": 306,
+      "fanIn": 1,
+      "fanOut": 4,
+      "instability": 0.8,
+      "entry": [
+        "src/dev/PrimitivesGallery.tsx"
+      ]
+    },
+    {
+      "id": "src-generated",
+      "label": "src/generated",
+      "path": "src/generated",
+      "files": 1,
+      "loc": 282,
+      "fanIn": 5,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "src/generated/tokens.ts"
+      ]
+    },
+    {
+      "id": "src-hooks",
+      "label": "src/hooks",
+      "path": "src/hooks",
+      "files": 9,
+      "loc": 661,
+      "fanIn": 4,
+      "fanOut": 5,
+      "instability": 0.556,
+      "entry": [
+        "src/hooks/useLanguage.ts",
+        "src/hooks/useCaseProcessing.ts",
+        "src/hooks/useNetworkStatus.ts"
+      ]
+    },
+    {
+      "id": "src-icons",
+      "label": "src/icons",
+      "path": "src/icons",
+      "files": 1,
+      "loc": 93,
+      "fanIn": 2,
+      "fanOut": 1,
+      "instability": 0.333,
+      "entry": [
+        "src/icons/glyphs.ts"
+      ]
+    },
+    {
+      "id": "src-motion",
+      "label": "src/motion",
+      "path": "src/motion",
+      "files": 12,
+      "loc": 482,
+      "fanIn": 4,
+      "fanOut": 1,
+      "instability": 0.2,
+      "entry": [
+        "src/motion/index.ts",
+        "src/motion/driver.ts",
+        "src/motion/store.ts"
+      ]
+    },
+    {
+      "id": "src-navigation",
+      "label": "src/navigation",
+      "path": "src/navigation",
+      "files": 4,
+      "loc": 130,
+      "fanIn": 2,
+      "fanOut": 8,
+      "instability": 0.8,
+      "entry": [
+        "src/navigation/types.ts",
+        "src/navigation/index.ts",
+        "src/navigation/BottomTabNavigator.tsx"
+      ]
+    },
+    {
+      "id": "src-screens",
+      "label": "src/screens",
+      "path": "src/screens",
+      "files": 16,
+      "loc": 2918,
+      "fanIn": 2,
+      "fanOut": 8,
+      "instability": 0.8,
+      "entry": [
+        "src/screens/index.ts",
+        "src/screens/SignInScreen.tsx",
+        "src/screens/BillNyayScreen.tsx"
+      ]
+    },
+    {
+      "id": "src-services",
+      "label": "src/services",
+      "path": "src/services",
+      "files": 10,
+      "loc": 662,
+      "fanIn": 7,
+      "fanOut": 2,
+      "instability": 0.222,
+      "entry": [
+        "src/services/activeCase.ts",
+        "src/services/labels.ts",
+        "src/services/caseProcessing.ts"
+      ]
+    },
+    {
+      "id": "src-shared",
+      "label": "src/shared",
+      "path": "src/shared",
+      "files": 7,
+      "loc": 490,
+      "fanIn": 3,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "src/shared/api-client/index.ts",
+        "src/shared/api-client/accounts.ts",
+        "src/shared/i18n/common.ts"
+      ]
+    },
+    {
+      "id": "src-shell",
+      "label": "src/shell",
+      "path": "src/shell",
+      "files": 1,
+      "loc": 98,
+      "fanIn": 3,
+      "fanOut": 2,
+      "instability": 0.4,
+      "entry": [
+        "src/shell/logic.ts"
+      ]
+    },
+    {
+      "id": "src-theme",
+      "label": "src/theme",
+      "path": "src/theme",
+      "files": 7,
+      "loc": 279,
+      "fanIn": 6,
+      "fanOut": 1,
+      "instability": 0.143,
+      "entry": [
+        "src/theme/index.ts",
+        "src/theme/colors.ts",
+        "src/theme/fontFamily.ts"
+      ]
+    },
+    {
+      "id": "src-translations",
+      "label": "src/translations",
+      "path": "src/translations",
+      "files": 4,
+      "loc": 1159,
+      "fanIn": 5,
+      "fanOut": 2,
+      "instability": 0.286,
+      "entry": [
+        "src/translations/tr.ts",
+        "src/translations/index.ts",
+        "src/translations/strings.ts"
+      ]
+    }
+  ],
+  "fileModules": {
+    "App.tsx": "app",
+    "babel.config.js": "babel-config",
+    "src/api/caseAuth.ts": "src-api",
+    "src/api/client.ts": "src-api",
+    "src/api/download.ts": "src-api",
+    "src/api/endpoints.ts": "src-api",
+    "src/api/index.ts": "src-api",
+    "src/api/session.ts": "src-api",
+    "src/api/types/billnyay.ts": "src-api",
+    "src/api/types/bimanyay.ts": "src-api",
+    "src/api/types/clinical.ts": "src-api",
+    "src/api/types/core.ts": "src-api",
+    "src/api/types/daavisetu.ts": "src-api",
+    "src/api/types/dawacheck.ts": "src-api",
+    "src/api/types/index.ts": "src-api",
+    "src/api/types/schemesetu.ts": "src-api",
+    "src/components/AgentStreamVisualizer.tsx": "src-components",
+    "src/components/Badge.tsx": "src-components",
+    "src/components/Button.tsx": "src-components",
+    "src/components/Card.tsx": "src-components",
+    "src/components/CaseMedicinesCard.tsx": "src-components",
+    "src/components/ClinicalReviewCard.tsx": "src-components",
+    "src/components/ClinicalWorkflowCards.tsx": "src-components",
+    "src/components/EmptyState.tsx": "src-components",
+    "src/components/ExplainToggle.tsx": "src-components",
+    "src/components/Header.tsx": "src-components",
+    "src/components/OfflineBanner.tsx": "src-components",
+    "src/components/ProcessingStatusCard.tsx": "src-components",
+    "src/components/ResolutionReviewCard.tsx": "src-components",
+    "src/components/Skeleton.tsx": "src-components",
+    "src/components/TabBar.tsx": "src-components",
+    "src/components/index.ts": "src-components",
+    "src/components/ui/Badges.tsx": "src-components",
+    "src/components/ui/Icon.tsx": "src-components",
+    "src/components/ui/Overlays.tsx": "src-components",
+    "src/components/ui/States.tsx": "src-components",
+    "src/components/ui/Steps.tsx": "src-components",
+    "src/components/ui/Toast.tsx": "src-components",
+    "src/components/ui/evidence.ts": "src-components",
+    "src/components/ui/index.ts": "src-components",
+    "src/components/ui/logic.ts": "src-components",
+    "src/components/ui/tones.ts": "src-components",
+    "src/config/env.ts": "src-config",
+    "src/dev/PrimitivesGallery.tsx": "src-dev",
+    "src/generated/tokens.ts": "src-generated",
+    "src/hooks/fontGate.ts": "src-hooks",
+    "src/hooks/useActiveCase.ts": "src-hooks",
+    "src/hooks/useAppFonts.ts": "src-hooks",
+    "src/hooks/useCaseProcessing.ts": "src-hooks",
+    "src/hooks/useLanguage.ts": "src-hooks",
+    "src/hooks/useNetworkStatus.ts": "src-hooks",
+    "src/hooks/useOfflineQueue.ts": "src-hooks",
+    "src/hooks/useOfflineStorage.ts": "src-hooks",
+    "src/hooks/useSSEStream.ts": "src-hooks",
+    "src/icons/glyphs.ts": "src-icons",
+    "src/logging.ts": "src",
+    "src/motion/CountUp.tsx": "src-motion",
+    "src/motion/Parallax.tsx": "src-motion",
+    "src/motion/Pressable.tsx": "src-motion",
+    "src/motion/Pulse.tsx": "src-motion",
+    "src/motion/Reveal.tsx": "src-motion",
+    "src/motion/SlidingIndicator.tsx": "src-motion",
+    "src/motion/driver.ts": "src-motion",
+    "src/motion/haptics.ts": "src-motion",
+    "src/motion/index.ts": "src-motion",
+    "src/motion/logic.ts": "src-motion",
+    "src/motion/store.ts": "src-motion",
+    "src/motion/useReducedMotion.ts": "src-motion",
+    "src/navigation/BottomTabNavigator.tsx": "src-navigation",
+    "src/navigation/RootNavigator.tsx": "src-navigation",
+    "src/navigation/index.ts": "src-navigation",
+    "src/navigation/types.ts": "src-navigation",
+    "src/screens/BillNyayScreen.tsx": "src-screens",
+    "src/screens/BimaNyayScreen.tsx": "src-screens",
+    "src/screens/CameraScanScreen.tsx": "src-screens",
+    "src/screens/DaaviSetuScreen.tsx": "src-screens",
+    "src/screens/DawaCheckScreen.tsx": "src-screens",
+    "src/screens/HomeScreen.tsx": "src-screens",
+    "src/screens/SchemeSetuScreen.tsx": "src-screens",
+    "src/screens/SignInScreen.tsx": "src-screens",
+    "src/screens/billnyay/AppealCard.tsx": "src-screens",
+    "src/screens/billnyay/AuditResultsCard.tsx": "src-screens",
+    "src/screens/billnyay/PlausibilityCard.tsx": "src-screens",
+    "src/screens/camera/PermissionGate.tsx": "src-screens",
+    "src/screens/camera/ScanOverlays.tsx": "src-screens",
+    "src/screens/camera/styles.ts": "src-screens",
+    "src/screens/camera/useScanUpload.ts": "src-screens",
+    "src/screens/index.ts": "src-screens",
+    "src/services/activeCase.ts": "src-services",
+    "src/services/caseProcessing.ts": "src-services",
+    "src/services/explanation.ts": "src-services",
+    "src/services/labels.ts": "src-services",
+    "src/services/languageStore.ts": "src-services",
+    "src/services/priceCheck.ts": "src-services",
+    "src/services/resolution.ts": "src-services",
+    "src/services/scanner.ts": "src-services",
+    "src/services/secureValue.ts": "src-services",
+    "src/services/slaReminders.ts": "src-services",
+    "src/shared/api-client/accounts.ts": "src-shared",
+    "src/shared/api-client/createClient.ts": "src-shared",
+    "src/shared/api-client/errors.ts": "src-shared",
+    "src/shared/api-client/index.ts": "src-shared",
+    "src/shared/i18n/common.ts": "src-shared",
+    "src/shared/i18n/index.ts": "src-shared",
+    "src/shared/i18n/types.ts": "src-shared",
+    "src/shell/logic.ts": "src-shell",
+    "src/theme/ThemeContext.tsx": "src-theme",
+    "src/theme/colors.ts": "src-theme",
+    "src/theme/contrast.ts": "src-theme",
+    "src/theme/fontFamily.ts": "src-theme",
+    "src/theme/index.ts": "src-theme",
+    "src/theme/spacing.ts": "src-theme",
+    "src/theme/typography.ts": "src-theme",
+    "src/translations/index.ts": "src-translations",
+    "src/translations/strings.ts": "src-translations",
+    "src/translations/tr.ts": "src-translations",
+    "src/translations/ui.ts": "src-translations"
+  },
+  "edges": [
+    {
+      "from": "app",
+      "to": "src-api",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 14,
+          "to": "src/api/session.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-components",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 10,
+          "to": "src/components/index.ts"
+        },
+        {
+          "file": "App.tsx",
+          "line": 17,
+          "to": "src/components/ui/States.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-dev",
+      "weight": 1,
+      "kinds": {
+        "conditional": 1,
+        "eager": 0,
+        "require": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 25,
+          "to": "src/dev/PrimitivesGallery.tsx",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-hooks",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 8,
+          "to": "src/hooks/useLanguage.ts"
+        },
+        {
+          "file": "App.tsx",
+          "line": 9,
+          "to": "src/hooks/useAppFonts.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-motion",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 12,
+          "to": "src/motion/store.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-navigation",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 11,
+          "to": "src/navigation/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-screens",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 16,
+          "to": "src/screens/SignInScreen.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-services",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 15,
+          "to": "src/services/languageStore.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 13,
+          "to": "src/shell/logic.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "src-theme",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "App.tsx",
+          "line": 7,
+          "to": "src/theme/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-api",
+      "to": "src-config",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "src/api/client.ts",
+          "line": 1,
+          "to": "src/config/env.ts"
+        },
+        {
+          "file": "src/api/download.ts",
+          "line": 6,
+          "to": "src/config/env.ts"
+        },
+        {
+          "file": "src/api/session.ts",
+          "line": 6,
+          "to": "src/config/env.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-api",
+      "to": "src-services",
+      "weight": 4,
+      "kinds": {
+        "eager": 1,
+        "static": 4,
+        "typeOnly": 3
+      },
+      "evidence": [
+        {
+          "file": "src/api/session.ts",
+          "line": 9,
+          "to": "src/services/secureValue.ts"
+        },
+        {
+          "file": "src/api/types/billnyay.ts",
+          "line": 2,
+          "to": "src/services/explanation.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "src/api/types/bimanyay.ts",
+          "line": 2,
+          "to": "src/services/explanation.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "src/api/types/dawacheck.ts",
+          "line": 2,
+          "to": "src/services/explanation.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "src-api",
+      "to": "src-shared",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "src/api/client.ts",
+          "line": 2,
+          "to": "src/shared/api-client/index.ts"
+        },
+        {
+          "file": "src/api/session.ts",
+          "line": 7,
+          "to": "src/shared/api-client/index.ts"
+        },
+        {
+          "file": "src/api/session.ts",
+          "line": 8,
+          "to": "src/shared/api-client/accounts.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-api",
+      "to": "src-translations",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/api/download.ts",
+          "line": 8,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/api/session.ts",
+          "line": 11,
+          "to": "src/translations/tr.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-api",
+      "weight": 8,
+      "kinds": {
+        "eager": 8,
+        "static": 8
+      },
+      "evidence": [
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 7,
+          "to": "src/api/endpoints.ts"
+        },
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 8,
+          "to": "src/api/types/index.ts"
+        },
+        {
+          "file": "src/components/ClinicalReviewCard.tsx",
+          "line": 8,
+          "to": "src/api/endpoints.ts"
+        },
+        {
+          "file": "src/components/ClinicalReviewCard.tsx",
+          "line": 9,
+          "to": "src/api/types/index.ts"
+        },
+        {
+          "file": "src/components/ClinicalWorkflowCards.tsx",
+          "line": 10,
+          "to": "src/api/endpoints.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-generated",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/components/ui/Overlays.tsx",
+          "line": 4,
+          "to": "src/generated/tokens.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-hooks",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "src/components/AgentStreamVisualizer.tsx",
+          "line": 4,
+          "to": "src/hooks/useSSEStream.ts"
+        },
+        {
+          "file": "src/components/OfflineBanner.tsx",
+          "line": 5,
+          "to": "src/hooks/useNetworkStatus.ts"
+        },
+        {
+          "file": "src/components/OfflineBanner.tsx",
+          "line": 6,
+          "to": "src/hooks/useLanguage.ts"
+        },
+        {
+          "file": "src/components/ProcessingStatusCard.tsx",
+          "line": 7,
+          "to": "src/hooks/useCaseProcessing.ts"
+        },
+        {
+          "file": "src/components/ResolutionReviewCard.tsx",
+          "line": 4,
+          "to": "src/hooks/useLanguage.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-icons",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/components/ui/Icon.tsx",
+          "line": 3,
+          "to": "src/icons/glyphs.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-motion",
+      "weight": 10,
+      "kinds": {
+        "eager": 10,
+        "static": 10
+      },
+      "evidence": [
+        {
+          "file": "src/components/Button.tsx",
+          "line": 11,
+          "to": "src/motion/index.ts"
+        },
+        {
+          "file": "src/components/Card.tsx",
+          "line": 4,
+          "to": "src/motion/index.ts"
+        },
+        {
+          "file": "src/components/EmptyState.tsx",
+          "line": 4,
+          "to": "src/motion/index.ts"
+        },
+        {
+          "file": "src/components/Header.tsx",
+          "line": 6,
+          "to": "src/motion/index.ts"
+        },
+        {
+          "file": "src/components/Skeleton.tsx",
+          "line": 4,
+          "to": "src/motion/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-services",
+      "weight": 8,
+      "kinds": {
+        "eager": 8,
+        "static": 8
+      },
+      "evidence": [
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 9,
+          "to": "src/services/caseProcessing.ts"
+        },
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 10,
+          "to": "src/services/labels.ts"
+        },
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 12,
+          "to": "src/services/priceCheck.ts"
+        },
+        {
+          "file": "src/components/ClinicalReviewCard.tsx",
+          "line": 7,
+          "to": "src/services/labels.ts"
+        },
+        {
+          "file": "src/components/ClinicalWorkflowCards.tsx",
+          "line": 4,
+          "to": "src/services/caseProcessing.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-shell",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/components/Card.tsx",
+          "line": 5,
+          "to": "src/shell/logic.ts"
+        },
+        {
+          "file": "src/components/TabBar.tsx",
+          "line": 6,
+          "to": "src/shell/logic.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-theme",
+      "weight": 21,
+      "kinds": {
+        "eager": 20,
+        "static": 21,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/components/AgentStreamVisualizer.tsx",
+          "line": 3,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/components/Badge.tsx",
+          "line": 3,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/components/Button.tsx",
+          "line": 10,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/components/Card.tsx",
+          "line": 3,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 3,
+          "to": "src/theme/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-components",
+      "to": "src-translations",
+      "weight": 17,
+      "kinds": {
+        "eager": 17,
+        "static": 17
+      },
+      "evidence": [
+        {
+          "file": "src/components/AgentStreamVisualizer.tsx",
+          "line": 6,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/components/CaseMedicinesCard.tsx",
+          "line": 13,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/components/ClinicalReviewCard.tsx",
+          "line": 10,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/components/ClinicalWorkflowCards.tsx",
+          "line": 12,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/components/ExplainToggle.tsx",
+          "line": 5,
+          "to": "src/translations/tr.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-dev",
+      "to": "src-components",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 11,
+          "to": "src/components/Button.tsx"
+        },
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 12,
+          "to": "src/components/Badge.tsx"
+        },
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 13,
+          "to": "src/components/Card.tsx"
+        },
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 14,
+          "to": "src/components/EmptyState.tsx"
+        },
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 15,
+          "to": "src/components/Skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "from": "src-dev",
+      "to": "src-icons",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 37,
+          "to": "src/icons/glyphs.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-dev",
+      "to": "src-motion",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 38,
+          "to": "src/motion/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-dev",
+      "to": "src-theme",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/dev/PrimitivesGallery.tsx",
+          "line": 10,
+          "to": "src/theme/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-hooks",
+      "to": "src",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/hooks/useAppFonts.ts",
+          "line": 19,
+          "to": "src/logging.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-hooks",
+      "to": "src-api",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "src/hooks/useOfflineQueue.ts",
+          "line": 4,
+          "to": "src/api/index.ts"
+        },
+        {
+          "file": "src/hooks/useOfflineQueue.ts",
+          "line": 5,
+          "to": "src/api/caseAuth.ts"
+        },
+        {
+          "file": "src/hooks/useSSEStream.ts",
+          "line": 3,
+          "to": "src/api/session.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-hooks",
+      "to": "src-config",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/hooks/useNetworkStatus.ts",
+          "line": 2,
+          "to": "src/config/env.ts"
+        },
+        {
+          "file": "src/hooks/useSSEStream.ts",
+          "line": 2,
+          "to": "src/config/env.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-hooks",
+      "to": "src-services",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "src/hooks/useActiveCase.ts",
+          "line": 2,
+          "to": "src/services/activeCase.ts"
+        },
+        {
+          "file": "src/hooks/useCaseProcessing.ts",
+          "line": 3,
+          "to": "src/services/caseProcessing.ts"
+        },
+        {
+          "file": "src/hooks/useLanguage.ts",
+          "line": 2,
+          "to": "src/services/languageStore.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-hooks",
+      "to": "src-translations",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/hooks/useLanguage.ts",
+          "line": 3,
+          "to": "src/translations/index.ts"
+        },
+        {
+          "file": "src/hooks/useSSEStream.ts",
+          "line": 4,
+          "to": "src/translations/tr.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-icons",
+      "to": "src-components",
+      "weight": 1,
+      "kinds": {
+        "eager": 0,
+        "static": 1,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/icons/glyphs.ts",
+          "line": 16,
+          "to": "src/components/ui/evidence.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "src-motion",
+      "to": "src-generated",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "src/motion/CountUp.tsx",
+          "line": 3,
+          "to": "src/generated/tokens.ts"
+        },
+        {
+          "file": "src/motion/Pressable.tsx",
+          "line": 3,
+          "to": "src/generated/tokens.ts"
+        },
+        {
+          "file": "src/motion/Pulse.tsx",
+          "line": 3,
+          "to": "src/generated/tokens.ts"
+        },
+        {
+          "file": "src/motion/Reveal.tsx",
+          "line": 3,
+          "to": "src/generated/tokens.ts"
+        },
+        {
+          "file": "src/motion/SlidingIndicator.tsx",
+          "line": 3,
+          "to": "src/generated/tokens.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-components",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 7,
+          "to": "src/components/TabBar.tsx"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-generated",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 10,
+          "to": "src/generated/tokens.ts"
+        },
+        {
+          "file": "src/navigation/RootNavigator.tsx",
+          "line": 9,
+          "to": "src/generated/tokens.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-hooks",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 6,
+          "to": "src/hooks/useLanguage.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-motion",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 8,
+          "to": "src/motion/index.ts"
+        },
+        {
+          "file": "src/navigation/RootNavigator.tsx",
+          "line": 7,
+          "to": "src/motion/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-screens",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 11,
+          "to": "src/screens/index.ts"
+        },
+        {
+          "file": "src/navigation/RootNavigator.tsx",
+          "line": 5,
+          "to": "src/screens/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-services",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/types.ts",
+          "line": 2,
+          "to": "src/services/scanner.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-shell",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 9,
+          "to": "src/shell/logic.ts"
+        },
+        {
+          "file": "src/navigation/RootNavigator.tsx",
+          "line": 8,
+          "to": "src/shell/logic.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-navigation",
+      "to": "src-theme",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "src/navigation/BottomTabNavigator.tsx",
+          "line": 5,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/navigation/RootNavigator.tsx",
+          "line": 6,
+          "to": "src/theme/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-api",
+      "weight": 12,
+      "kinds": {
+        "eager": 12,
+        "static": 12
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 17,
+          "to": "src/api/index.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 16,
+          "to": "src/api/index.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 17,
+          "to": "src/api/caseAuth.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 10,
+          "to": "src/api/index.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 11,
+          "to": "src/api/download.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-components",
+      "weight": 13,
+      "kinds": {
+        "eager": 13,
+        "static": 13
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 8,
+          "to": "src/components/index.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 15,
+          "to": "src/components/index.ts"
+        },
+        {
+          "file": "src/screens/CameraScanScreen.tsx",
+          "line": 9,
+          "to": "src/components/index.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 9,
+          "to": "src/components/index.ts"
+        },
+        {
+          "file": "src/screens/DawaCheckScreen.tsx",
+          "line": 8,
+          "to": "src/components/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-hooks",
+      "weight": 28,
+      "kinds": {
+        "eager": 28,
+        "static": 28
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 7,
+          "to": "src/hooks/useLanguage.ts"
+        },
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 18,
+          "to": "src/hooks/useCaseProcessing.ts"
+        },
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 19,
+          "to": "src/hooks/useActiveCase.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 14,
+          "to": "src/hooks/useLanguage.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 18,
+          "to": "src/hooks/useOfflineQueue.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-navigation",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 5,
+          "to": "src/navigation/types.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 12,
+          "to": "src/navigation/types.ts"
+        },
+        {
+          "file": "src/screens/CameraScanScreen.tsx",
+          "line": 5,
+          "to": "src/navigation/types.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 6,
+          "to": "src/navigation/types.ts"
+        },
+        {
+          "file": "src/screens/DawaCheckScreen.tsx",
+          "line": 5,
+          "to": "src/navigation/types.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-services",
+      "weight": 12,
+      "kinds": {
+        "eager": 12,
+        "static": 12
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 20,
+          "to": "src/services/activeCase.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 22,
+          "to": "src/services/activeCase.ts"
+        },
+        {
+          "file": "src/screens/CameraScanScreen.tsx",
+          "line": 6,
+          "to": "src/services/scanner.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 2,
+          "to": "src/services/labels.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 16,
+          "to": "src/services/activeCase.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-shared",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/screens/SignInScreen.tsx",
+          "line": 6,
+          "to": "src/shared/api-client/accounts.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-theme",
+      "weight": 13,
+      "kinds": {
+        "eager": 13,
+        "static": 13
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 6,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 13,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/screens/CameraScanScreen.tsx",
+          "line": 7,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 7,
+          "to": "src/theme/index.ts"
+        },
+        {
+          "file": "src/screens/DawaCheckScreen.tsx",
+          "line": 6,
+          "to": "src/theme/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-screens",
+      "to": "src-translations",
+      "weight": 13,
+      "kinds": {
+        "eager": 13,
+        "static": 13
+      },
+      "evidence": [
+        {
+          "file": "src/screens/BillNyayScreen.tsx",
+          "line": 24,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/screens/BimaNyayScreen.tsx",
+          "line": 23,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/screens/CameraScanScreen.tsx",
+          "line": 14,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/screens/DaaviSetuScreen.tsx",
+          "line": 17,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/screens/DawaCheckScreen.tsx",
+          "line": 17,
+          "to": "src/translations/tr.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-services",
+      "to": "src-api",
+      "weight": 3,
+      "kinds": {
+        "eager": 2,
+        "static": 3,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/services/scanner.ts",
+          "line": 1,
+          "to": "src/api/index.ts"
+        },
+        {
+          "file": "src/services/scanner.ts",
+          "line": 2,
+          "to": "src/api/types/index.ts"
+        },
+        {
+          "file": "src/services/slaReminders.ts",
+          "line": 12,
+          "to": "src/api/types/index.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "src-services",
+      "to": "src-translations",
+      "weight": 7,
+      "kinds": {
+        "eager": 6,
+        "static": 7,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/services/caseProcessing.ts",
+          "line": 2,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/services/explanation.ts",
+          "line": 2,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/services/labels.ts",
+          "line": 2,
+          "to": "src/translations/tr.ts"
+        },
+        {
+          "file": "src/services/languageStore.ts",
+          "line": 2,
+          "to": "src/translations/strings.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "src/services/priceCheck.ts",
+          "line": 2,
+          "to": "src/translations/tr.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-shell",
+      "to": "src-generated",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/shell/logic.ts",
+          "line": 3,
+          "to": "src/generated/tokens.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-shell",
+      "to": "src-theme",
+      "weight": 2,
+      "kinds": {
+        "eager": 1,
+        "static": 2,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/shell/logic.ts",
+          "line": 4,
+          "to": "src/theme/fontFamily.ts"
+        },
+        {
+          "file": "src/shell/logic.ts",
+          "line": 5,
+          "to": "src/theme/colors.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "src-theme",
+      "to": "src-generated",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "export": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/theme/colors.ts",
+          "line": 7,
+          "to": "src/generated/tokens.ts"
+        },
+        {
+          "file": "src/theme/spacing.ts",
+          "line": 6,
+          "to": "src/generated/tokens.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-translations",
+      "to": "src-services",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/translations/tr.ts",
+          "line": 15,
+          "to": "src/services/languageStore.ts"
+        }
+      ]
+    },
+    {
+      "from": "src-translations",
+      "to": "src-shared",
+      "weight": 2,
+      "kinds": {
+        "eager": 1,
+        "static": 2,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/translations/strings.ts",
+          "line": 1,
+          "to": "src/shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "src/translations/strings.ts",
+          "line": 2,
+          "to": "src/shared/i18n/common.ts"
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 231,
+    "outside": 1,
+    "unknown": 2,
+    "opaque": 0
+  }
+}

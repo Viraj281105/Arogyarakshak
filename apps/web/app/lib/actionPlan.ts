@@ -215,16 +215,29 @@ export function bimanyayPlan(result: DisputeAuditResult, timeline: GrievanceTime
       contact: tr("Your treating doctor"),
     });
 
+  if (result.outcome === "NEEDS_MORE_INFORMATION" && result.information_needed.length > 0)
+    steps.splice(1, 0, {
+      id: "find-missing-facts",
+      kind: "collect_documents",
+      title: tr("Find out the facts the rules still need"),
+      why: tr("Without them the check cannot say whether there is a ground."),
+      prepare: result.information_needed,
+      contact: tr("The insurer, your policy documents and your treating doctor"),
+    });
+
   return {
     module: "bimanyay",
-    situation: result.is_wrongful_denial
-      ? tr("The rule check found points you can raise about this denial. That does not mean the insurer will change its decision.")
-      : tr("The rule check found no clear rule conflict in what you entered. You can still ask the insurer to explain its decision."),
+    situation:
+      result.outcome === "GROUNDS_FOUND"
+        ? tr("The rule check found points you can raise about this decision. That does not mean the insurer will change it.")
+        : result.outcome === "NEEDS_MORE_INFORMATION"
+          ? tr("The rule check cannot yet say whether there is a ground. The facts listed would change the answer.")
+          : tr("These rules found no ground. That does not mean the decision is correct. You can still ask the insurer to explain it."),
     findings,
     uncertainties: [
       tr("Your policy wording was not read, so policy clauses are not assessed."),
       tr("This rests on what you typed. Check it against the insurer's letter."),
-      tr("The score is a rule-based starting estimate, not the chance that an appeal succeeds."),
+      tr("These rules cover only a few situations and have not been reviewed by an insurance lawyer."),
     ],
     steps,
     whatNext: tr("Record when you send the grievance and what comes back. The deadlines show when the next level becomes relevant."),
@@ -247,7 +260,7 @@ export function dawacheckPlan(result: MedicineResult, price: PriceCheckView, tr:
       id: "ask-pharmacist",
       kind: "ask_pharmacist",
       title: tr("Ask the pharmacy about the price of {name}", { name: result.brand_name }),
-      why: tr("The price per unit is above the NPPA ceiling used here. Pack size, strength or form can explain a difference."),
+      why: tr("The price per unit is above the NPPA ceiling plus GST used here. Pack size, strength or form can explain a difference."),
       prepare: [tr("The pharmacy receipt"), tr("The strip or pack, showing strength and number of units")],
       contact: tr("The pharmacy that sold it"),
       draft: [

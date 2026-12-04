@@ -9,6 +9,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### BimaNyay denial outcomes (2026-11-25, ADR-033, branch `phase/stabilization`)
+
+- **Breaking:** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` are gone. The result
+  has an `outcome` (grounds found, more information needed, no ground found), `information_needed` and
+  `questions_for_insurer`; the request accepts `fraud_alleged` and `policy_clause_cited`.
+- A ground is stated only for the 60-month moratorium with no fraud alleged, or a letter that names no policy
+  term. Provisions cited were read from irdai.gov.in.
+- Drafts allege nothing without a ground, and no longer claim a missed deadline, demand a 15-day window or ask
+  for penal interest.
+- Web, mobile, read-aloud and public page updated. Migration `0005_denial_outcome`. Evaluation scores fell
+  against unchanged gold labels; baseline rewritten. No practitioner review.
+
+### Dated reference prices (2026-11-25, ADR-032, branch `phase/stabilization`)
+
+- BillNyay uses CGHS rates effective 13 October 2025 (NABH, Tier I), each row cited. Vague names are no longer
+  compared; procedure results say implants are extra; the hardcoded fallback rates were removed.
+- DawaCheck uses the NPPA ceilings of S.O. 1575(E), effective 1 April 2026 (11 formulations). Flags only above
+  the ceiling plus 5% GST; no strength scaling; modified-release and oral pantoprazole are not compared; stored
+  brand mappings no longer supply prices. New response fields `max_price_with_gst`, `notification`,
+  `reference_outdated`.
+- Web, mobile, claim pack, public pages and the demo bill updated; unsupported generic-dispensing and
+  bioequivalence statements removed from mobile. Evaluation sets relabelled and the baseline rewritten.
+
+### Stabilization, accuracy disclosures and cleanup (2026-11-25, branch `phase/stabilization`)
+
+- Bill audit results (web, mobile, claim pack) now say the CGHS rows predate the 13 October 2025 revision and do
+  not cap what private hospitals charge other patients. Medicine price results say the ceilings are undated and
+  partly older than the April 2026 NPPA revision. The values themselves are unchanged.
+- Removed unsourced Jan Aushadhi prices and savings percentages from DawaCheck results.
+- The denial result no longer reads as odds or a finding of illegality in English, Hindi or Marathi, including
+  read-aloud; mobile shows the rule score out of 100.
+- Added a link to the Bima Bharosa portal beside the second-tier appeal draft (web and mobile).
+- Kubernetes manifests accept the optional Gmail secrets.
+- Removed superseded web components and styles, three one-off issue scripts and the unused
+  `@shopify/flash-list` mobile dependency.
+- Corrected stale statements in current documents. Added the business strategy
+  (`docs/business/BUSINESS_STRATEGY_2026-11-25.md`) and the cleanup record
+  (`docs/operations/cleanup-and-stabilization-2026-11-25.md`).
+
 ### Dependency security updates (2026-11-25, branch `security/dependency-triage`)
 
 - Mobile build tooling: `shell-quote`, `node-forge`, `@xmldom/xmldom` (override), `brace-expansion`, `undici`, `compression`.

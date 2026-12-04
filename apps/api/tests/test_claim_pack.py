@@ -67,7 +67,12 @@ def test_case_with_data_includes_checklist_audit_and_medicines():
     checklist = z.read("01_documentation_checklist.txt").decode()
     assert "PRE-AUTHORIZATION READINESS CHECKLIST" in checklist
     assert files["bill_audit"]["included"] is True
-    assert "CGHS" in z.read("03_bill_audit.txt").decode()
+    audit_text = z.read("03_bill_audit.txt").decode()
+    assert "CGHS" in audit_text
+    # The rates are dated, and CGHS rates do not bind private patients.
+    assert "effective 13 October 2025 for NABH hospitals in Tier I cities" in audit_text
+    assert "do not cap what a private hospital may charge." in audit_text
+    assert "effective 1 April 2026 and exclude GST" in z.read("05_medicine_price_check.txt").decode()
     assert files["medicine_price_check"]["included"] is True
     assert "OCR_EXTRACTED" in files["medicine_price_check"]["provenance"]
     # No LLM work is triggered implicitly: no appeal exists unless the patient drafted one.

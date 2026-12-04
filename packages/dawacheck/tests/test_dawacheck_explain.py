@@ -19,11 +19,10 @@ def test_compared_overcharge_explains_the_row_and_basis():
     assert exp.finding_type == "DAWACHECK_MEDICINE"
     assert "above the reference ceiling" in exp.headline
     row = _facts(exp, "REFERENCE_TABLE_ROW")
-    assert row["Ceiling price"].startswith("₹2.30")
+    assert row["Ceiling price"].startswith("₹2.05")
     assert row["How the name was matched"].startswith("Direct match")
-    # The reference table carries no NPPA serial: reported, not invented.
-    assert row["NPPA notification / serial number for this row"] is None
-    assert any("NPPA notification / serial number" in n for n in exp.not_recorded)
+    assert row["NPPA notification / serial number for this row"].startswith("S.O. 1575(E)")
+    assert row["Highest price not flagged (ceiling plus 5 percent GST)"] == "₹2.15"
 
 
 def test_cannot_compare_reports_the_recorded_reason_and_no_verdict():

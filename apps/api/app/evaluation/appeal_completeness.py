@@ -6,7 +6,8 @@ issue: Patient Details 15%, Policy Info 20%, Clauses 30%, Justification 25%, Ref
 
 Every check is a deterministic text test of the draft against the facts the draft was
 built from (the denial input and the audit result). Inside a category each applicable
-check weighs the same. A category with no applicable check (``clauses`` when the audit
+check weighs the same. ``grounds_stated`` and ``relief_amount_restated`` do not apply to a draft for which
+no ground was found (``grounds`` is None): such a letter asks for information and claims nothing. A category with no applicable check (``clauses`` when the audit
 cited no violation) is dropped and the remaining weights are renormalised, so a letter is
 never penalised for a citation that does not exist.
 
@@ -39,7 +40,7 @@ _NAME_WORDS = ("name", "नाम", "नाव")
 _CLAIM_LABEL = re.compile(r"Claim\s*No|दावा\s*(?:क्र|क्रमांक|संख्या)", re.IGNORECASE)
 _FIFTEEN_DAYS = re.compile(r"\b15\s*-?\s*(?:day|दिन|दिवस)", re.IGNORECASE)
 _CIRCULAR = re.compile(r"Master Circular|मास्टर परिपत्र")
-_CIRCULAR_DATE = re.compile(r"May 29, 2024|29 (?:मई|मे) 2024")
+_CIRCULAR_DATE = re.compile(r"May 29, 2024|29 (?:May|मई|मे) 2024")
 _BHAROSA = re.compile(r"Bima Bharosa|बीमा भरोसा|विमा भरोसा", re.IGNORECASE)
 _OMBUDSMAN = re.compile(r"Ombudsman|लोकपाल", re.IGNORECASE)
 
@@ -74,6 +75,7 @@ def run_checks(letter: str, facts: Dict[str, Any]) -> Dict[str, List[Check]]:
     text = normalise(letter)
     denied = _money(facts["denied_amount"])
     violations = facts.get("violations") or []
+    grounds = facts.get("grounds")  # None: no ground was found, so the draft asks for information only
     return {
         "patient": [
             ("diagnosis_stated", facts["diagnosis"] in text),
@@ -92,8 +94,8 @@ def run_checks(letter: str, facts: Dict[str, Any]) -> Dict[str, List[Check]]:
             for i, v in enumerate(violations)
         ],
         "justification": [
-            ("grounds_stated", normalise(facts["grounds"]) in text),
-            ("relief_amount_restated", text.count(denied) >= 2),
+            ("grounds_stated", None if grounds is None else normalise(grounds) in text),
+            ("relief_amount_restated", None if grounds is None else text.count(denied) >= 2),
             ("resolution_window_demanded", bool(_FIFTEEN_DAYS.search(text))),
         ],
         "references": [

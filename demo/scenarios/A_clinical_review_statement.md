@@ -13,11 +13,11 @@
    bill with consent ticked, then **Add another document to this case** → the discharge summary.)
 2. BillNyay tab → **Run CGHS Benchmark Audit**. Expected per line:
    *Room Rent (Private Ward) 3 days* → "₹4,500 per day × 3 days" → within reference;
-   *Specialist Consultation* and *Paracetamol IV* → **not compared** (the reference is per visit /
-   per bottle and the line does not say how many); *MRI Brain*, *Ultrasound*, *Laparoscopic
-   Appendectomy* → above the per-service reference; *Nursing Charges* → usually included in the room
-   tariff; *Registration*, *Laparoscopic Cholecystectomy* → no CGHS reference. The footer explains that
-   CGHS rates are reference rates, not a legal cap.
+   *Super Speciality Consultation* → **not compared** (the reference is per visit and the line does not
+   say how many); *MRI Brain Without Contrast*, *Ultrasound Whole Abdomen*, *Laparoscopic Appendectomy*
+   → above the NABH, Tier I reference; *Nursing Charges* → usually included in the room tariff;
+   *Registration*, *Paracetamol IV*, *Laparoscopic Cholecystectomy* → no CGHS reference in the table. The
+   screen states which rates were used and that they do not cap what a private hospital may charge.
 3. **Check clinical plausibility** → status **Clinical review recommended** (mixed result).
 4. In "Clinical Review by a Named Doctor": tick consent → **Request Clinical Review**.
 5. Assign by reviewer ID: paste **Dr. Demo Clinician A**'s `reviewer_id` from the seed output → the

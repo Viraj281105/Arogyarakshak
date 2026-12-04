@@ -2,13 +2,10 @@ import { describe, mock, test } from 'node:test';
 import assert from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
 import { nextHeaderState, type HeaderState } from '../app/shell/headerScroll';
 import { isActiveHref, moduleFromHash, moduleHash, NAV_ITEMS, MODULE_ORDER } from '../app/shell/nav';
 import { ROUTE_COMMIT_TIMEOUT_MS, routeCommitted, shouldTransition, waitForRouteCommit } from '../app/shell/routeTransition';
 import { shellCopy, HTML_LANG } from '../app/shell/shellCopy';
-import { PageContainer, PageSection } from '../app/shell/Page';
 import { translations } from '../app/translations';
 import { common } from '../app/shared/i18n/common';
 
@@ -180,16 +177,6 @@ describe('shell copy', () => {
   });
 });
 
-describe('layout primitives', () => {
-  test('PageContainer and PageSection render without hooks (server-safe)', () => {
-    const html = renderToString(
-      createElement(PageContainer, null, createElement(PageSection, { labelledBy: 'x', id: 's' }, 'hi')),
-    );
-    assert.match(html, /class="shell-container"/);
-    assert.match(html, /<section[^>]*class="shell-section"[^>]*aria-labelledby="x"/);
-  });
-});
-
 describe('root layout frame', () => {
   const layout = read('layout.tsx');
 
@@ -239,27 +226,6 @@ describe('PWA manifest', () => {
     ].join('\n');
     assert.ok(!/navigator\.serviceWorker|workbox/i.test(all), 'no service worker (zero retention)');
     for (const f of ['sw.js', 'service-worker.js']) assert.ok(!existsSync(join(webDir, 'public', f)));
-  });
-});
-
-describe('module tabs keyboard model', () => {
-  test('arrow keys wrap, Home/End jump, other keys do nothing', async () => {
-    const { nextTabForKey } = await import('../app/components/ModuleTabs');
-    const order = MODULE_ORDER;
-    assert.equal(nextTabForKey('billnyay', 'ArrowRight', order), 'daavisetu');
-    assert.equal(nextTabForKey('dawacheck', 'ArrowRight', order), 'billnyay');
-    assert.equal(nextTabForKey('billnyay', 'ArrowLeft', order), 'dawacheck');
-    assert.equal(nextTabForKey('bimanyay', 'Home', order), 'billnyay');
-    assert.equal(nextTabForKey('bimanyay', 'End', order), 'dawacheck');
-    assert.equal(nextTabForKey('bimanyay', 'Enter', order), null);
-  });
-
-  test('tabs expose ids, aria-controls and a roving tabindex, and use SVG icons, not emoji', () => {
-    const src = read('components', 'ModuleTabs.tsx');
-    assert.match(src, /id=\{`tab-\$\{id\}`\}/);
-    assert.match(src, /aria-controls=\{active === id \? `panel-\$\{id\}` : undefined\}/);
-    assert.match(src, /tabIndex=\{active === id \? 0 : -1\}/);
-    assert.ok(!/\p{Extended_Pictographic}/u.test(src), 'no emoji icons');
   });
 });
 

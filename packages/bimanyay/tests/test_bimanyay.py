@@ -23,16 +23,15 @@ def test_5_year_moratorium_protection():
         denial_category="PED_NON_DISCLOSURE",
         denial_reason_raw="Claim repudiated due to non-disclosure of hypertension at policy inception.",
         diagnosis="Acute Myocardial Infarction",
+        fraud_alleged=False,
     )
     result = analyze_insurance_denial(payload)
-    assert result.is_wrongful_denial is True
-    assert result.reversal_probability_score >= 0.90
-    assert "moratorium" in result.primary_dispute_grounds.lower()
-    assert len(result.regulatory_violations) >= 1
+    assert result.outcome == "GROUNDS_FOUND"
+    assert "60 months" in result.primary_dispute_grounds
     assert any("Moratorium" in v.clause_reference for v in result.regulatory_violations)
 
 
-def test_room_rent_illegal_deduction():
+def test_room_rent_deduction_asks_for_the_clause_and_cites_nothing_unread():
     payload = ClaimDenialInput(
         policy_number="POL-441122",
         insurer_name="Care Health Insurance",
@@ -44,14 +43,10 @@ def test_room_rent_illegal_deduction():
         diagnosis="Cholecystectomy",
     )
     result = analyze_insurance_denial(payload)
-    assert result.is_wrongful_denial is True
-    assert result.reversal_probability_score >= 0.85
-    assert "proportionate deductions" in result.primary_dispute_grounds.lower()
-    # IRDAI/HLT/REG/CIR/194/07/2020 has no proportionate-deduction clause, so it must not be
-    # cited for one; until a provision is verified the citation is marked unverified.
-    for v in result.regulatory_violations:
-        assert "194/07/2020" not in v.statute_or_circular + v.clause_reference
-    assert any("UNVERIFIED" in v.clause_reference for v in result.regulatory_violations)
+    assert result.outcome == "NEEDS_MORE_INFORMATION" and result.regulatory_violations == []
+    everything = result.model_dump_json()
+    # IRDAI/HLT/REG/CIR/194/07/2020 has no proportionate-deduction clause and must not be cited.
+    assert "194/07/2020" not in everything
 
 
 def test_ombudsman_tier_cites_award_limit():
@@ -77,9 +72,8 @@ def test_delayed_intimation_denial():
         diagnosis="Dengue Hemorrhagic Fever",
     )
     result = analyze_insurance_denial(payload)
-    assert result.is_wrongful_denial is True
-    assert result.reversal_probability_score >= 0.80
-    assert any("216/09/2011" in v.statute_or_circular for v in result.regulatory_violations)
+    assert result.outcome == "NEEDS_MORE_INFORMATION"
+    assert any("IRDA/NL/CIR/MISC/149/06/2017" in q for q in result.questions_for_insurer)
 
 
 def test_drafter_output_format():
@@ -93,10 +87,10 @@ def test_drafter_output_format():
         denial_reason_raw="Pre-existing diabetes condition not declared.",
         diagnosis="Diabetic Ketoacidosis",
     )
-    is_wrongful, prob, grounds, violations = audit_claim_denial(payload)
-    gro_letter = draft_gro_appeal_letter(payload, grounds, violations)
-    bima_text = draft_bimabharosa_summary(payload, grounds)
-    ombuds_text = draft_ombudsman_statement(payload, grounds)
+    finding = audit_claim_denial(payload)
+    gro_letter = draft_gro_appeal_letter(payload, finding)
+    bima_text = draft_bimabharosa_summary(payload, finding)
+    ombuds_text = draft_ombudsman_statement(payload, finding)
 
     assert "The Grievance Redressal Officer (GRO)" in gro_letter
     assert "Niva Bupa Health Insurance" in gro_letter
@@ -136,10 +130,10 @@ def test_drafter_hindi_output():
     result = analyze_insurance_denial(payload, language="hi")
     assert "प्रति:" in result.level_1_gro_appeal
     assert "शिकायत निवारण अधिकारी (GRO)" in result.level_1_gro_appeal
-    assert "सांविधिक अपील" in result.level_1_gro_appeal
+    assert "समीक्षा का अनुरोध" in result.level_1_gro_appeal
     assert "स्टार हेल्थ इंश्योरेंस" in result.level_1_gro_appeal
     assert len(result.level_2_bimabharosa_text) <= 2000
-    assert "बीमा भरोसा" in result.level_2_bimabharosa_text or "IRDAI" in result.level_2_bimabharosa_text
+    assert "IRDAI" in result.level_2_bimabharosa_text
     assert "बीमा लोकपाल के समक्ष शिकायत हेतु तथ्यों का विवरण" in result.level_3_ombudsman_grounds
 
 
@@ -157,7 +151,7 @@ def test_drafter_marathi_output():
     result = analyze_insurance_denial(payload, language="mr")
     assert "प्रति:" in result.level_1_gro_appeal
     assert "तक्रार निवारण अधिकारी (GRO)" in result.level_1_gro_appeal
-    assert "वैधानिक अपील" in result.level_1_gro_appeal
+    assert "पुनर्विचाराची विनंती" in result.level_1_gro_appeal
     assert "केअर हेल्थ इन्शुरन्स" in result.level_1_gro_appeal
     assert len(result.level_2_bimabharosa_text) <= 2000
     assert "विमा लोकपाल यांच्याकडे तक्रारीसाठी वस्तुस्थितीचे विवरण" in result.level_3_ombudsman_grounds

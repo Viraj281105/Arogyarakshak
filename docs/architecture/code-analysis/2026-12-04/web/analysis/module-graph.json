@@ -1,0 +1,4974 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "2c14fe9662f4fcfdb54b6d5e4642d783429cc895",
+    "sourceKind": "working-tree",
+    "root": "apps/web/app",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "snapshotId": "eb5310f81277db7969a1993f079a2a75cda8e76c0eb491f234a200f0e91aa325"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 0
+  },
+  "modules": [
+    {
+      "id": "about",
+      "label": "about",
+      "path": "about",
+      "files": 1,
+      "loc": 80,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "about/page.tsx"
+      ]
+    },
+    {
+      "id": "app",
+      "label": "app",
+      "path": "app",
+      "files": 2,
+      "loc": 28,
+      "fanIn": 0,
+      "fanOut": 4,
+      "instability": 1,
+      "entry": [
+        "app/layout.tsx",
+        "app/page.tsx"
+      ]
+    },
+    {
+      "id": "app-case",
+      "label": "app/case",
+      "path": "app/case",
+      "files": 4,
+      "loc": 71,
+      "fanIn": 0,
+      "fanOut": 4,
+      "instability": 1,
+      "entry": [
+        "app/case/[module]/page.tsx",
+        "app/case/layout.tsx",
+        "app/case/page.tsx"
+      ]
+    },
+    {
+      "id": "app-settings",
+      "label": "app/settings",
+      "path": "app/settings",
+      "files": 1,
+      "loc": 13,
+      "fanIn": 0,
+      "fanOut": 3,
+      "instability": 1,
+      "entry": [
+        "app/settings/page.tsx"
+      ]
+    },
+    {
+      "id": "components",
+      "label": "components",
+      "path": "components",
+      "files": 10,
+      "loc": 851,
+      "fanIn": 8,
+      "fanOut": 7,
+      "instability": 0.467,
+      "entry": [
+        "components/LazyPanel.tsx",
+        "components/ExplainTrail.tsx",
+        "components/ListenSummary.tsx"
+      ]
+    },
+    {
+      "id": "components-actions",
+      "label": "components/actions",
+      "path": "components/actions",
+      "files": 5,
+      "loc": 590,
+      "fanIn": 3,
+      "fanOut": 7,
+      "instability": 0.7,
+      "entry": [
+        "components/actions/LazyModulePlan.tsx",
+        "components/actions/ActionPlan.tsx",
+        "components/actions/ActionTracker.tsx"
+      ]
+    },
+    {
+      "id": "components-auth",
+      "label": "components/auth",
+      "path": "components/auth",
+      "files": 10,
+      "loc": 1155,
+      "fanIn": 8,
+      "fanOut": 9,
+      "instability": 0.529,
+      "entry": [
+        "components/auth/AuthSplit.tsx",
+        "components/auth/DemoAccountNote.tsx",
+        "components/auth/AuthShared.tsx"
+      ]
+    },
+    {
+      "id": "components-brand",
+      "label": "components/brand",
+      "path": "components/brand",
+      "files": 2,
+      "loc": 244,
+      "fanIn": 3,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "components/brand/Brand.tsx",
+        "components/brand/geometry.ts"
+      ]
+    },
+    {
+      "id": "components-clinical",
+      "label": "components/clinical",
+      "path": "components/clinical",
+      "files": 8,
+      "loc": 1322,
+      "fanIn": 6,
+      "fanOut": 8,
+      "instability": 0.571,
+      "entry": [
+        "components/clinical/StatePanel.tsx",
+        "components/clinical/Attribution.tsx",
+        "components/clinical/ClinicalReviewPanel.tsx"
+      ]
+    },
+    {
+      "id": "components-demo",
+      "label": "components/demo",
+      "path": "components/demo",
+      "files": 2,
+      "loc": 330,
+      "fanIn": 3,
+      "fanOut": 4,
+      "instability": 0.571,
+      "entry": [
+        "components/demo/DemoBanner.tsx",
+        "components/demo/DemoControls.tsx"
+      ]
+    },
+    {
+      "id": "components-illustrations",
+      "label": "components/illustrations",
+      "path": "components/illustrations",
+      "files": 2,
+      "loc": 525,
+      "fanIn": 8,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "components/illustrations/Illustrations.tsx",
+        "components/illustrations/Backgrounds.tsx"
+      ]
+    },
+    {
+      "id": "components-landing",
+      "label": "components/landing",
+      "path": "components/landing",
+      "files": 10,
+      "loc": 939,
+      "fanIn": 1,
+      "fanOut": 8,
+      "instability": 0.889,
+      "entry": [
+        "components/landing/CaseJourney.tsx",
+        "components/landing/LandingHero.tsx",
+        "components/landing/LandingPage.tsx"
+      ]
+    },
+    {
+      "id": "components-modules",
+      "label": "components/modules",
+      "path": "components/modules",
+      "files": 15,
+      "loc": 2638,
+      "fanIn": 4,
+      "fanOut": 9,
+      "instability": 0.692,
+      "entry": [
+        "components/modules/billnyay/types.ts",
+        "components/modules/bimanyay/types.ts",
+        "components/modules/BillNyayView.tsx"
+      ]
+    },
+    {
+      "id": "components-public",
+      "label": "components/public",
+      "path": "components/public",
+      "files": 11,
+      "loc": 2030,
+      "fanIn": 9,
+      "fanOut": 5,
+      "instability": 0.357,
+      "entry": [
+        "components/public/publicCopy.ts",
+        "components/public/PublicParts.tsx",
+        "components/public/publicNav.ts"
+      ]
+    },
+    {
+      "id": "components-ui",
+      "label": "components/ui",
+      "path": "components/ui",
+      "files": 11,
+      "loc": 1418,
+      "fanIn": 9,
+      "fanOut": 3,
+      "instability": 0.25,
+      "entry": [
+        "components/ui/Badges.tsx",
+        "components/ui/States.tsx",
+        "components/ui/PageHeader.tsx"
+      ]
+    },
+    {
+      "id": "components-workspace",
+      "label": "components/workspace",
+      "path": "components/workspace",
+      "files": 19,
+      "loc": 3243,
+      "fanIn": 3,
+      "fanOut": 15,
+      "instability": 0.833,
+      "entry": [
+        "components/workspace/CaseDesk.tsx",
+        "components/workspace/CaseFrame.tsx",
+        "components/workspace/CaseOverview.tsx"
+      ]
+    },
+    {
+      "id": "dev-brand",
+      "label": "(dev)/brand",
+      "path": "(dev)/brand",
+      "files": 1,
+      "loc": 67,
+      "fanIn": 0,
+      "fanOut": 3,
+      "instability": 1,
+      "entry": [
+        "(dev)/brand/page.dev.tsx"
+      ]
+    },
+    {
+      "id": "dev-motion-lab",
+      "label": "(dev)/motion-lab",
+      "path": "(dev)/motion-lab",
+      "files": 3,
+      "loc": 98,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "(dev)/motion-lab/LabCountUp.tsx",
+        "(dev)/motion-lab/LabStatus.tsx",
+        "(dev)/motion-lab/page.dev.tsx"
+      ]
+    },
+    {
+      "id": "dev-primitives",
+      "label": "(dev)/primitives",
+      "path": "(dev)/primitives",
+      "files": 2,
+      "loc": 319,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "(dev)/primitives/InteractiveDemos.tsx",
+        "(dev)/primitives/page.dev.tsx"
+      ]
+    },
+    {
+      "id": "error",
+      "label": "error.tsx",
+      "path": "",
+      "files": 1,
+      "loc": 39,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "error.tsx"
+      ]
+    },
+    {
+      "id": "fonts",
+      "label": "fonts.ts",
+      "path": "",
+      "files": 1,
+      "loc": 81,
+      "fanIn": 1,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "fonts.ts"
+      ]
+    },
+    {
+      "id": "forgot-password",
+      "label": "forgot-password",
+      "path": "forgot-password",
+      "files": 1,
+      "loc": 19,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "forgot-password/page.tsx"
+      ]
+    },
+    {
+      "id": "global-error",
+      "label": "global-error.tsx",
+      "path": "",
+      "files": 1,
+      "loc": 63,
+      "fanIn": 0,
+      "fanOut": 3,
+      "instability": 1,
+      "entry": [
+        "global-error.tsx"
+      ]
+    },
+    {
+      "id": "help",
+      "label": "help",
+      "path": "help",
+      "files": 1,
+      "loc": 99,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "help/page.tsx"
+      ]
+    },
+    {
+      "id": "hooks",
+      "label": "hooks",
+      "path": "hooks",
+      "files": 6,
+      "loc": 429,
+      "fanIn": 9,
+      "fanOut": 2,
+      "instability": 0.182,
+      "entry": [
+        "hooks/useApi.ts",
+        "hooks/useAccount.ts",
+        "hooks/useCases.ts"
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "label": "how-it-works",
+      "path": "how-it-works",
+      "files": 1,
+      "loc": 103,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "how-it-works/page.tsx"
+      ]
+    },
+    {
+      "id": "i18n",
+      "label": "i18n",
+      "path": "i18n",
+      "files": 5,
+      "loc": 127,
+      "fanIn": 34,
+      "fanOut": 3,
+      "instability": 0.081,
+      "entry": [
+        "i18n/useT.ts",
+        "i18n/format.ts",
+        "i18n/server.ts"
+      ]
+    },
+    {
+      "id": "i18n-locales",
+      "label": "i18n/locales",
+      "path": "i18n/locales",
+      "files": 2,
+      "loc": 3872,
+      "fanIn": 1,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "i18n/locales/hi.ts",
+        "i18n/locales/mr.ts"
+      ]
+    },
+    {
+      "id": "layout",
+      "label": "layout.tsx",
+      "path": "",
+      "files": 1,
+      "loc": 89,
+      "fanIn": 0,
+      "fanOut": 3,
+      "instability": 1,
+      "entry": [
+        "layout.tsx"
+      ]
+    },
+    {
+      "id": "lib",
+      "label": "lib",
+      "path": "lib",
+      "files": 25,
+      "loc": 2957,
+      "fanIn": 14,
+      "fanOut": 6,
+      "instability": 0.3,
+      "entry": [
+        "lib/clinical.ts",
+        "lib/labels.ts",
+        "lib/apiFetch.ts"
+      ]
+    },
+    {
+      "id": "login",
+      "label": "login",
+      "path": "login",
+      "files": 1,
+      "loc": 19,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "login/page.tsx"
+      ]
+    },
+    {
+      "id": "motion",
+      "label": "motion",
+      "path": "motion",
+      "files": 10,
+      "loc": 332,
+      "fanIn": 3,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "motion/useReducedMotion.ts",
+        "motion/CountUp.tsx",
+        "motion/Magnetic.tsx"
+      ]
+    },
+    {
+      "id": "not-found",
+      "label": "not-found.tsx",
+      "path": "",
+      "files": 1,
+      "loc": 39,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "not-found.tsx"
+      ]
+    },
+    {
+      "id": "page",
+      "label": "page.tsx",
+      "path": "",
+      "files": 1,
+      "loc": 41,
+      "fanIn": 0,
+      "fanOut": 3,
+      "instability": 1,
+      "entry": [
+        "page.tsx"
+      ]
+    },
+    {
+      "id": "platform",
+      "label": "platform",
+      "path": "platform",
+      "files": 1,
+      "loc": 186,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "platform/page.tsx"
+      ]
+    },
+    {
+      "id": "platform-module",
+      "label": "platform/[module]",
+      "path": "platform/[module]",
+      "files": 1,
+      "loc": 204,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "platform/[module]/page.tsx"
+      ]
+    },
+    {
+      "id": "register",
+      "label": "register",
+      "path": "register",
+      "files": 1,
+      "loc": 19,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "register/page.tsx"
+      ]
+    },
+    {
+      "id": "reset-password",
+      "label": "reset-password",
+      "path": "reset-password",
+      "files": 1,
+      "loc": 19,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "reset-password/page.tsx"
+      ]
+    },
+    {
+      "id": "review",
+      "label": "review",
+      "path": "review",
+      "files": 3,
+      "loc": 289,
+      "fanIn": 1,
+      "fanOut": 7,
+      "instability": 0.875,
+      "entry": [
+        "review/types.ts",
+        "review/layout.tsx",
+        "review/page.tsx"
+      ]
+    },
+    {
+      "id": "review-components",
+      "label": "review/components",
+      "path": "review/components",
+      "files": 8,
+      "loc": 1018,
+      "fanIn": 1,
+      "fanOut": 4,
+      "instability": 0.8,
+      "entry": [
+        "review/components/ReviewsTab.tsx",
+        "review/components/SafetyTab.tsx",
+        "review/components/SignInPanel.tsx"
+      ]
+    },
+    {
+      "id": "security",
+      "label": "security",
+      "path": "security",
+      "files": 1,
+      "loc": 102,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "security/page.tsx"
+      ]
+    },
+    {
+      "id": "shared-api-client",
+      "label": "shared/api-client",
+      "path": "shared/api-client",
+      "files": 4,
+      "loc": 297,
+      "fanIn": 5,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "shared/api-client/index.ts",
+        "shared/api-client/accounts.ts",
+        "shared/api-client/createClient.ts"
+      ]
+    },
+    {
+      "id": "shared-i18n",
+      "label": "shared/i18n",
+      "path": "shared/i18n",
+      "files": 3,
+      "loc": 193,
+      "fanIn": 9,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "shared/i18n/types.ts",
+        "shared/i18n/common.ts",
+        "shared/i18n/index.ts"
+      ]
+    },
+    {
+      "id": "shell",
+      "label": "shell",
+      "path": "shell",
+      "files": 16,
+      "loc": 1336,
+      "fanIn": 13,
+      "fanOut": 10,
+      "instability": 0.435,
+      "entry": [
+        "shell/ShellProvider.tsx",
+        "shell/nav.ts",
+        "shell/TransitionLink.tsx"
+      ]
+    },
+    {
+      "id": "shell-icons",
+      "label": "shell/icons",
+      "path": "shell/icons",
+      "files": 3,
+      "loc": 94,
+      "fanIn": 2,
+      "fanOut": 1,
+      "instability": 0.333,
+      "entry": [
+        "shell/icons/evidenceIcons.ts",
+        "shell/icons/moduleIcons.ts",
+        "shell/icons/actionIcons.ts"
+      ]
+    },
+    {
+      "id": "translations",
+      "label": "translations.ts",
+      "path": "",
+      "files": 1,
+      "loc": 575,
+      "fanIn": 4,
+      "fanOut": 3,
+      "instability": 0.429,
+      "entry": [
+        "translations.ts"
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "verify",
+      "path": "verify",
+      "files": 1,
+      "loc": 19,
+      "fanIn": 0,
+      "fanOut": 2,
+      "instability": 1,
+      "entry": [
+        "verify/page.tsx"
+      ]
+    }
+  ],
+  "fileModules": {
+    "(dev)/brand/page.dev.tsx": "dev-brand",
+    "(dev)/motion-lab/LabCountUp.tsx": "dev-motion-lab",
+    "(dev)/motion-lab/LabStatus.tsx": "dev-motion-lab",
+    "(dev)/motion-lab/page.dev.tsx": "dev-motion-lab",
+    "(dev)/primitives/InteractiveDemos.tsx": "dev-primitives",
+    "(dev)/primitives/page.dev.tsx": "dev-primitives",
+    "about/page.tsx": "about",
+    "app/case/[module]/page.tsx": "app-case",
+    "app/case/layout.tsx": "app-case",
+    "app/case/page.tsx": "app-case",
+    "app/case/reports/page.tsx": "app-case",
+    "app/layout.tsx": "app",
+    "app/page.tsx": "app",
+    "app/settings/page.tsx": "app-settings",
+    "components/AgentStreamVisualizer.tsx": "components",
+    "components/ClaimPackPanel.tsx": "components",
+    "components/DocumentLink.tsx": "components",
+    "components/DocumentUploader.tsx": "components",
+    "components/EntityResolutionReview.tsx": "components",
+    "components/ExplainTrail.tsx": "components",
+    "components/LazyPanel.tsx": "components",
+    "components/ListenSummary.tsx": "components",
+    "components/SimpleLanguageToggle.tsx": "components",
+    "components/StatusPage.tsx": "components",
+    "components/actions/ActionPlan.tsx": "components-actions",
+    "components/actions/ActionTracker.tsx": "components-actions",
+    "components/actions/LazyModulePlan.tsx": "components-actions",
+    "components/actions/ModulePlans.tsx": "components-actions",
+    "components/actions/actionLabels.ts": "components-actions",
+    "components/auth/AuthShared.tsx": "components-auth",
+    "components/auth/AuthSplit.tsx": "components-auth",
+    "components/auth/DemoAccountNote.tsx": "components-auth",
+    "components/auth/ForgotPasswordForm.tsx": "components-auth",
+    "components/auth/LoginForm.tsx": "components-auth",
+    "components/auth/RegisterForm.tsx": "components-auth",
+    "components/auth/RequireAccount.tsx": "components-auth",
+    "components/auth/ResetPasswordForm.tsx": "components-auth",
+    "components/auth/VerifyEmailForm.tsx": "components-auth",
+    "components/auth/authCopy.ts": "components-auth",
+    "components/brand/Brand.tsx": "components-brand",
+    "components/brand/geometry.ts": "components-brand",
+    "components/clinical/AssignReviewer.tsx": "components-clinical",
+    "components/clinical/Attribution.tsx": "components-clinical",
+    "components/clinical/CaseMedicineTrustPanel.tsx": "components-clinical",
+    "components/clinical/ClinicalReviewPanel.tsx": "components-clinical",
+    "components/clinical/PreauthReadinessPanel.tsx": "components-clinical",
+    "components/clinical/SafetyEscalationBanner.tsx": "components-clinical",
+    "components/clinical/StatePanel.tsx": "components-clinical",
+    "components/clinical/TranscriptionPanel.tsx": "components-clinical",
+    "components/demo/DemoBanner.tsx": "components-demo",
+    "components/demo/DemoControls.tsx": "components-demo",
+    "components/illustrations/Backgrounds.tsx": "components-illustrations",
+    "components/illustrations/Illustrations.tsx": "components-illustrations",
+    "components/landing/CaseJourney.tsx": "components-landing",
+    "components/landing/HeroIllustration.tsx": "components-landing",
+    "components/landing/Landing.tsx": "components-landing",
+    "components/landing/LandingHero.tsx": "components-landing",
+    "components/landing/LandingPage.tsx": "components-landing",
+    "components/landing/LandingSections.tsx": "components-landing",
+    "components/landing/ModuleOverview.tsx": "components-landing",
+    "components/landing/ReferenceCoverage.tsx": "components-landing",
+    "components/landing/ScrollProgressSection.tsx": "components-landing",
+    "components/landing/WorkedExample.tsx": "components-landing",
+    "components/modules/BillNyayView.tsx": "components-modules",
+    "components/modules/BimaNyayView.tsx": "components-modules",
+    "components/modules/DaaviSetuView.tsx": "components-modules",
+    "components/modules/DawaCheckView.tsx": "components-modules",
+    "components/modules/SchemeSetuView.tsx": "components-modules",
+    "components/modules/billnyay/AppealLetterCard.tsx": "components-modules",
+    "components/modules/billnyay/AuditResults.tsx": "components-modules",
+    "components/modules/billnyay/PlausibilityCard.tsx": "components-modules",
+    "components/modules/billnyay/types.ts": "components-modules",
+    "components/modules/bimanyay/AppealDrafts.tsx": "components-modules",
+    "components/modules/bimanyay/ClinicalSection.tsx": "components-modules",
+    "components/modules/bimanyay/DisputeSummary.tsx": "components-modules",
+    "components/modules/bimanyay/SlaTimeline.tsx": "components-modules",
+    "components/modules/bimanyay/types.ts": "components-modules",
+    "components/modules/dawacheck/PriceBar.tsx": "components-modules",
+    "components/public/HelpSearch.tsx": "components-public",
+    "components/public/PublicLanguageNotice.tsx": "components-public",
+    "components/public/PublicParts.tsx": "components-public",
+    "components/public/copy/en.ts": "components-public",
+    "components/public/copy/modules.ts": "components-public",
+    "components/public/copy/types.ts": "components-public",
+    "components/public/faqFilter.ts": "components-public",
+    "components/public/publicCopy.ts": "components-public",
+    "components/public/publicIcons.ts": "components-public",
+    "components/public/publicNav.ts": "components-public",
+    "components/public/publicRoutes.ts": "components-public",
+    "components/ui/Badges.tsx": "components-ui",
+    "components/ui/Charts.tsx": "components-ui",
+    "components/ui/CommandPalette.tsx": "components-ui",
+    "components/ui/DataTable.tsx": "components-ui",
+    "components/ui/Disclosure.tsx": "components-ui",
+    "components/ui/Overlays.tsx": "components-ui",
+    "components/ui/PageHeader.tsx": "components-ui",
+    "components/ui/States.tsx": "components-ui",
+    "components/ui/Steps.tsx": "components-ui",
+    "components/ui/Toast.tsx": "components-ui",
+    "components/ui/evidence.ts": "components-ui",
+    "components/workspace/CaseDesk.tsx": "components-workspace",
+    "components/workspace/CaseFrame.tsx": "components-workspace",
+    "components/workspace/CaseOverview.tsx": "components-workspace",
+    "components/workspace/CaseProvider.tsx": "components-workspace",
+    "components/workspace/DocumentsKept.tsx": "components-workspace",
+    "components/workspace/EvidenceGraph.tsx": "components-workspace",
+    "components/workspace/ModuleWorkspace.tsx": "components-workspace",
+    "components/workspace/ReportsViewer.tsx": "components-workspace",
+    "components/workspace/SettingsPage.tsx": "components-workspace",
+    "components/workspace/TimelineExplorer.tsx": "components-workspace",
+    "components/workspace/caseCopy.ts": "components-workspace",
+    "components/workspace/deskCopy.ts": "components-workspace",
+    "components/workspace/graphCopy.ts": "components-workspace",
+    "components/workspace/graphLayout.ts": "components-workspace",
+    "components/workspace/overviewCopy.ts": "components-workspace",
+    "components/workspace/reportsCopy.ts": "components-workspace",
+    "components/workspace/settingsCopy.ts": "components-workspace",
+    "components/workspace/timelineCopy.ts": "components-workspace",
+    "components/workspace/workspaceFormat.ts": "components-workspace",
+    "error.tsx": "error",
+    "fonts.ts": "fonts",
+    "forgot-password/page.tsx": "forgot-password",
+    "global-error.tsx": "global-error",
+    "help/page.tsx": "help",
+    "hooks/useAccount.ts": "hooks",
+    "hooks/useApi.ts": "hooks",
+    "hooks/useCases.ts": "hooks",
+    "hooks/useListen.ts": "hooks",
+    "hooks/useScrollMotion.ts": "hooks",
+    "hooks/useTheme.ts": "hooks",
+    "how-it-works/page.tsx": "how-it-works",
+    "i18n/T.tsx": "i18n",
+    "i18n/format.ts": "i18n",
+    "i18n/load.ts": "i18n",
+    "i18n/locales/hi.ts": "i18n-locales",
+    "i18n/locales/mr.ts": "i18n-locales",
+    "i18n/server.ts": "i18n",
+    "i18n/useT.ts": "i18n",
+    "layout.tsx": "layout",
+    "lib/actionPlan.ts": "lib",
+    "lib/actionsApi.ts": "lib",
+    "lib/apiBase.ts": "lib",
+    "lib/apiClient.ts": "lib",
+    "lib/apiFetch.ts": "lib",
+    "lib/caseApi.ts": "lib",
+    "lib/caseStore.ts": "lib",
+    "lib/claimPack.ts": "lib",
+    "lib/clinical.ts": "lib",
+    "lib/dawacheck.ts": "lib",
+    "lib/demo.ts": "lib",
+    "lib/documentAccept.ts": "lib",
+    "lib/download.ts": "lib",
+    "lib/explainStrings.ts": "lib",
+    "lib/explanation.ts": "lib",
+    "lib/illustrativeBill.ts": "lib",
+    "lib/labels.ts": "lib",
+    "lib/listenCopy.ts": "lib",
+    "lib/listenSummaries.ts": "lib",
+    "lib/packageCrypto.ts": "lib",
+    "lib/referenceSnapshot.ts": "lib",
+    "lib/resolution.ts": "lib",
+    "lib/session.ts": "lib",
+    "lib/speech.ts": "lib",
+    "lib/uploadCopy.ts": "lib",
+    "login/page.tsx": "login",
+    "motion/CountUp.tsx": "motion",
+    "motion/Magnetic.tsx": "motion",
+    "motion/Parallax.tsx": "motion",
+    "motion/Reveal.tsx": "motion",
+    "motion/ScrollScrub.tsx": "motion",
+    "motion/SmoothScroll.tsx": "motion",
+    "motion/motionFeatures.ts": "motion",
+    "motion/startSmoothScroll.ts": "motion",
+    "motion/useReducedMotion.ts": "motion",
+    "motion/viewTransition.ts": "motion",
+    "not-found.tsx": "not-found",
+    "page.tsx": "page",
+    "platform/[module]/page.tsx": "platform-module",
+    "platform/page.tsx": "platform",
+    "register/page.tsx": "register",
+    "reset-password/page.tsx": "reset-password",
+    "review/components/EvidencePanel.tsx": "review-components",
+    "review/components/FactConfirmations.tsx": "review-components",
+    "review/components/ReviewSummary.tsx": "review-components",
+    "review/components/ReviewsTab.tsx": "review-components",
+    "review/components/SafetyTab.tsx": "review-components",
+    "review/components/SignInPanel.tsx": "review-components",
+    "review/components/StatementEditor.tsx": "review-components",
+    "review/components/TranscriptionTab.tsx": "review-components",
+    "review/layout.tsx": "review",
+    "review/page.tsx": "review",
+    "review/types.ts": "review",
+    "security/page.tsx": "security",
+    "shared/api-client/accounts.ts": "shared-api-client",
+    "shared/api-client/createClient.ts": "shared-api-client",
+    "shared/api-client/errors.ts": "shared-api-client",
+    "shared/api-client/index.ts": "shared-api-client",
+    "shared/i18n/common.ts": "shared-i18n",
+    "shared/i18n/index.ts": "shared-i18n",
+    "shared/i18n/types.ts": "shared-i18n",
+    "shell/AccountMenu.tsx": "shell",
+    "shell/AccountMenuLauncher.tsx": "shell",
+    "shell/CommandPaletteLauncher.tsx": "shell",
+    "shell/LanguageSwitcher.tsx": "shell",
+    "shell/MobileNav.tsx": "shell",
+    "shell/ShellProvider.tsx": "shell",
+    "shell/SiteFooter.tsx": "shell",
+    "shell/SiteHeader.tsx": "shell",
+    "shell/SkipLink.tsx": "shell",
+    "shell/ThemeToggle.tsx": "shell",
+    "shell/TransitionLink.tsx": "shell",
+    "shell/commands.ts": "shell",
+    "shell/headerScroll.ts": "shell",
+    "shell/icons/actionIcons.ts": "shell-icons",
+    "shell/icons/evidenceIcons.ts": "shell-icons",
+    "shell/icons/moduleIcons.ts": "shell-icons",
+    "shell/nav.ts": "shell",
+    "shell/routeTransition.ts": "shell",
+    "shell/shellCopy.ts": "shell",
+    "translations.ts": "translations",
+    "verify/page.tsx": "verify"
+  },
+  "edges": [
+    {
+      "from": "about",
+      "to": "components-public",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "about/page.tsx",
+          "line": 2,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "about/page.tsx",
+          "line": 3,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "about/page.tsx",
+          "line": 4,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "about",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "about/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "components-auth",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "app/layout.tsx",
+          "line": 3,
+          "to": "components/auth/RequireAccount.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "components-illustrations",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "app/page.tsx",
+          "line": 3,
+          "to": "components/illustrations/Backgrounds.tsx"
+        },
+        {
+          "file": "app/page.tsx",
+          "line": 4,
+          "to": "components/illustrations/Illustrations.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "components-workspace",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "app/page.tsx",
+          "line": 2,
+          "to": "components/workspace/CaseDesk.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "app/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "app-case",
+      "to": "components-illustrations",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "app/case/page.tsx",
+          "line": 3,
+          "to": "components/illustrations/Backgrounds.tsx"
+        },
+        {
+          "file": "app/case/page.tsx",
+          "line": 4,
+          "to": "components/illustrations/Illustrations.tsx"
+        },
+        {
+          "file": "app/case/reports/page.tsx",
+          "line": 3,
+          "to": "components/illustrations/Illustrations.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app-case",
+      "to": "components-workspace",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "app/case/[module]/page.tsx",
+          "line": 3,
+          "to": "components/workspace/ModuleWorkspace.tsx"
+        },
+        {
+          "file": "app/case/layout.tsx",
+          "line": 1,
+          "to": "components/workspace/CaseFrame.tsx"
+        },
+        {
+          "file": "app/case/layout.tsx",
+          "line": 2,
+          "to": "components/workspace/CaseProvider.tsx"
+        },
+        {
+          "file": "app/case/page.tsx",
+          "line": 2,
+          "to": "components/workspace/CaseOverview.tsx"
+        },
+        {
+          "file": "app/case/reports/page.tsx",
+          "line": 2,
+          "to": "components/workspace/ReportsViewer.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app-case",
+      "to": "i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "app/case/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        },
+        {
+          "file": "app/case/reports/page.tsx",
+          "line": 4,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "app-case",
+      "to": "shell",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "app/case/[module]/page.tsx",
+          "line": 4,
+          "to": "shell/nav.ts"
+        },
+        {
+          "file": "app/case/[module]/page.tsx",
+          "line": 5,
+          "to": "shell/shellCopy.ts"
+        }
+      ]
+    },
+    {
+      "from": "app-settings",
+      "to": "components-illustrations",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "app/settings/page.tsx",
+          "line": 3,
+          "to": "components/illustrations/Illustrations.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app-settings",
+      "to": "components-workspace",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "app/settings/page.tsx",
+          "line": 2,
+          "to": "components/workspace/SettingsPage.tsx"
+        }
+      ]
+    },
+    {
+      "from": "app-settings",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "app/settings/page.tsx",
+          "line": 4,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "components-clinical",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 8,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "components/EntityResolutionReview.tsx",
+          "line": 7,
+          "to": "components/clinical/StatePanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "hooks",
+      "weight": 4,
+      "kinds": {
+        "eager": 4,
+        "static": 4
+      },
+      "evidence": [
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 4,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/EntityResolutionReview.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/ListenSummary.tsx",
+          "line": 8,
+          "to": "hooks/useListen.ts"
+        },
+        {
+          "file": "components/SimpleLanguageToggle.tsx",
+          "line": 6,
+          "to": "hooks/useListen.ts"
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "i18n",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "components/AgentStreamVisualizer.tsx",
+          "line": 5,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 9,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 10,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/DocumentUploader.tsx",
+          "line": 8,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/EntityResolutionReview.tsx",
+          "line": 9,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "lib",
+      "weight": 13,
+      "kinds": {
+        "eager": 13,
+        "static": 13
+      },
+      "evidence": [
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 5,
+          "to": "lib/claimPack.ts"
+        },
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 6,
+          "to": "lib/packageCrypto.ts"
+        },
+        {
+          "file": "components/ClaimPackPanel.tsx",
+          "line": 7,
+          "to": "lib/download.ts"
+        },
+        {
+          "file": "components/DocumentUploader.tsx",
+          "line": 6,
+          "to": "lib/uploadCopy.ts"
+        },
+        {
+          "file": "components/DocumentUploader.tsx",
+          "line": 7,
+          "to": "lib/documentAccept.ts"
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "shared-i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 0,
+        "static": 1,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "components/DocumentUploader.tsx",
+          "line": 4,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/DocumentUploader.tsx",
+          "line": 5,
+          "to": "shell/shellCopy.ts"
+        }
+      ]
+    },
+    {
+      "from": "components",
+      "to": "translations",
+      "weight": 5,
+      "kinds": {
+        "eager": 2,
+        "static": 5,
+        "typeOnly": 3
+      },
+      "evidence": [
+        {
+          "file": "components/AgentStreamVisualizer.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        },
+        {
+          "file": "components/EntityResolutionReview.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        },
+        {
+          "file": "components/ExplainTrail.tsx",
+          "line": 4,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/ListenSummary.tsx",
+          "line": 4,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/SimpleLanguageToggle.tsx",
+          "line": 4,
+          "to": "translations.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "components",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/actions/LazyModulePlan.tsx",
+          "line": 4,
+          "to": "components/LazyPanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "components-modules",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "components/actions/ModulePlans.tsx",
+          "line": 18,
+          "to": "components/modules/billnyay/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/actions/ModulePlans.tsx",
+          "line": 19,
+          "to": "components/modules/bimanyay/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "components-ui",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 9,
+          "to": "components/ui/Badges.tsx"
+        },
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 10,
+          "to": "components/ui/Overlays.tsx"
+        },
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 11,
+          "to": "components/ui/States.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "i18n",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "components/actions/ActionPlan.tsx",
+          "line": 4,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 4,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 5,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/actions/ModulePlans.tsx",
+          "line": 6,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/actions/actionLabels.ts",
+          "line": 3,
+          "to": "i18n/format.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "lib",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "components/actions/ActionPlan.tsx",
+          "line": 5,
+          "to": "lib/actionPlan.ts"
+        },
+        {
+          "file": "components/actions/ActionPlan.tsx",
+          "line": 6,
+          "to": "lib/actionsApi.ts"
+        },
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 6,
+          "to": "lib/actionsApi.ts"
+        },
+        {
+          "file": "components/actions/ModulePlans.tsx",
+          "line": 7,
+          "to": "lib/actionPlan.ts"
+        },
+        {
+          "file": "components/actions/ModulePlans.tsx",
+          "line": 17,
+          "to": "lib/dawacheck.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "shared-api-client",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 7,
+          "to": "shared/api-client/accounts.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/actions/actionLabels.ts",
+          "line": 4,
+          "to": "shared/api-client/accounts.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-actions",
+      "to": "shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/actions/ActionTracker.tsx",
+          "line": 8,
+          "to": "shell/ShellProvider.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "components-brand",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/auth/AuthSplit.tsx",
+          "line": 2,
+          "to": "components/brand/Brand.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "components-illustrations",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/auth/AuthSplit.tsx",
+          "line": 3,
+          "to": "components/illustrations/Backgrounds.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "components-ui",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/auth/RequireAccount.tsx",
+          "line": 10,
+          "to": "components/ui/States.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "hooks",
+      "weight": 4,
+      "kinds": {
+        "eager": 4,
+        "static": 4
+      },
+      "evidence": [
+        {
+          "file": "components/auth/DemoAccountNote.tsx",
+          "line": 3,
+          "to": "hooks/useAccount.ts"
+        },
+        {
+          "file": "components/auth/LoginForm.tsx",
+          "line": 6,
+          "to": "hooks/useAccount.ts"
+        },
+        {
+          "file": "components/auth/RequireAccount.tsx",
+          "line": 5,
+          "to": "hooks/useAccount.ts"
+        },
+        {
+          "file": "components/auth/VerifyEmailForm.tsx",
+          "line": 5,
+          "to": "hooks/useAccount.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "i18n",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/auth/AuthSplit.tsx",
+          "line": 4,
+          "to": "i18n/server.ts"
+        },
+        {
+          "file": "components/auth/DemoAccountNote.tsx",
+          "line": 4,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/auth/RequireAccount.tsx",
+          "line": 6,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "lib",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "components/auth/AuthShared.tsx",
+          "line": 7,
+          "to": "lib/apiBase.ts"
+        },
+        {
+          "file": "components/auth/AuthShared.tsx",
+          "line": 8,
+          "to": "lib/apiFetch.ts"
+        },
+        {
+          "file": "components/auth/LoginForm.tsx",
+          "line": 7,
+          "to": "lib/session.ts"
+        },
+        {
+          "file": "components/auth/RequireAccount.tsx",
+          "line": 7,
+          "to": "lib/session.ts"
+        },
+        {
+          "file": "components/auth/ResetPasswordForm.tsx",
+          "line": 5,
+          "to": "lib/session.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "shared-api-client",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "components/auth/AuthShared.tsx",
+          "line": 6,
+          "to": "shared/api-client/accounts.ts"
+        },
+        {
+          "file": "components/auth/ForgotPasswordForm.tsx",
+          "line": 4,
+          "to": "shared/api-client/index.ts"
+        },
+        {
+          "file": "components/auth/LoginForm.tsx",
+          "line": 5,
+          "to": "shared/api-client/index.ts"
+        },
+        {
+          "file": "components/auth/RegisterForm.tsx",
+          "line": 4,
+          "to": "shared/api-client/index.ts"
+        },
+        {
+          "file": "components/auth/ResetPasswordForm.tsx",
+          "line": 4,
+          "to": "shared/api-client/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "shared-i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "components/auth/AuthShared.tsx",
+          "line": 10,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/auth/authCopy.ts",
+          "line": 11,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-auth",
+      "to": "shell",
+      "weight": 15,
+      "kinds": {
+        "eager": 15,
+        "static": 15
+      },
+      "evidence": [
+        {
+          "file": "components/auth/ForgotPasswordForm.tsx",
+          "line": 5,
+          "to": "shell/nav.ts"
+        },
+        {
+          "file": "components/auth/ForgotPasswordForm.tsx",
+          "line": 6,
+          "to": "shell/ShellProvider.tsx"
+        },
+        {
+          "file": "components/auth/ForgotPasswordForm.tsx",
+          "line": 7,
+          "to": "shell/TransitionLink.tsx"
+        },
+        {
+          "file": "components/auth/LoginForm.tsx",
+          "line": 8,
+          "to": "shell/nav.ts"
+        },
+        {
+          "file": "components/auth/LoginForm.tsx",
+          "line": 9,
+          "to": "shell/ShellProvider.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "components",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/CaseMedicineTrustPanel.tsx",
+          "line": 10,
+          "to": "components/ExplainTrail.tsx"
+        },
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 9,
+          "to": "components/ExplainTrail.tsx"
+        },
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 12,
+          "to": "components/ListenSummary.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "components-actions",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 15,
+          "to": "components/actions/LazyModulePlan.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "components-modules",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/CaseMedicineTrustPanel.tsx",
+          "line": 9,
+          "to": "components/modules/dawacheck/PriceBar.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "components-ui",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 17,
+          "to": "components/ui/Charts.tsx"
+        },
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 18,
+          "to": "components/ui/Badges.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "hooks",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/clinical/TranscriptionPanel.tsx",
+          "line": 4,
+          "to": "hooks/useApi.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "i18n",
+      "weight": 9,
+      "kinds": {
+        "eager": 9,
+        "static": 9
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/AssignReviewer.tsx",
+          "line": 6,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/clinical/Attribution.tsx",
+          "line": 6,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/clinical/CaseMedicineTrustPanel.tsx",
+          "line": 13,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/clinical/ClinicalReviewPanel.tsx",
+          "line": 16,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/clinical/ClinicalReviewPanel.tsx",
+          "line": 17,
+          "to": "i18n/format.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "lib",
+      "weight": 18,
+      "kinds": {
+        "eager": 16,
+        "static": 18,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/AssignReviewer.tsx",
+          "line": 4,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "components/clinical/Attribution.tsx",
+          "line": 4,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "components/clinical/Attribution.tsx",
+          "line": 5,
+          "to": "lib/labels.ts"
+        },
+        {
+          "file": "components/clinical/CaseMedicineTrustPanel.tsx",
+          "line": 4,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "components/clinical/CaseMedicineTrustPanel.tsx",
+          "line": 5,
+          "to": "lib/labels.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-clinical",
+      "to": "translations",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "components/clinical/CaseMedicineTrustPanel.tsx",
+          "line": 12,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/clinical/PreauthReadinessPanel.tsx",
+          "line": 11,
+          "to": "translations.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-demo",
+      "to": "components-clinical",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/demo/DemoControls.tsx",
+          "line": 13,
+          "to": "components/clinical/StatePanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-demo",
+      "to": "hooks",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/demo/DemoBanner.tsx",
+          "line": 6,
+          "to": "hooks/useAccount.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-demo",
+      "to": "i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/demo/DemoBanner.tsx",
+          "line": 7,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/demo/DemoControls.tsx",
+          "line": 14,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-demo",
+      "to": "lib",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/demo/DemoBanner.tsx",
+          "line": 4,
+          "to": "lib/demo.ts"
+        },
+        {
+          "file": "components/demo/DemoBanner.tsx",
+          "line": 5,
+          "to": "lib/labels.ts"
+        },
+        {
+          "file": "components/demo/DemoControls.tsx",
+          "line": 4,
+          "to": "lib/demo.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "components-brand",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/landing/LandingHero.tsx",
+          "line": 7,
+          "to": "components/brand/Brand.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "components-demo",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/landing/LandingPage.tsx",
+          "line": 4,
+          "to": "components/demo/DemoBanner.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "components-illustrations",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/landing/LandingHero.tsx",
+          "line": 8,
+          "to": "components/illustrations/Backgrounds.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "components-public",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "components/landing/LandingHero.tsx",
+          "line": 3,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "components/landing/LandingPage.tsx",
+          "line": 6,
+          "to": "components/public/PublicLanguageNotice.tsx"
+        },
+        {
+          "file": "components/landing/LandingSections.tsx",
+          "line": 3,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "components/landing/LandingSections.tsx",
+          "line": 4,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "components/landing/LandingSections.tsx",
+          "line": 6,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "hooks",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/landing/Landing.tsx",
+          "line": 4,
+          "to": "hooks/useScrollMotion.ts"
+        },
+        {
+          "file": "components/landing/ScrollProgressSection.tsx",
+          "line": 4,
+          "to": "hooks/useScrollMotion.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "i18n",
+      "weight": 8,
+      "kinds": {
+        "eager": 8,
+        "static": 8
+      },
+      "evidence": [
+        {
+          "file": "components/landing/CaseJourney.tsx",
+          "line": 3,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/landing/CaseJourney.tsx",
+          "line": 4,
+          "to": "i18n/server.ts"
+        },
+        {
+          "file": "components/landing/HeroIllustration.tsx",
+          "line": 3,
+          "to": "i18n/T.tsx"
+        },
+        {
+          "file": "components/landing/LandingHero.tsx",
+          "line": 4,
+          "to": "i18n/server.ts"
+        },
+        {
+          "file": "components/landing/LandingSections.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "lib",
+      "weight": 4,
+      "kinds": {
+        "eager": 4,
+        "static": 4
+      },
+      "evidence": [
+        {
+          "file": "components/landing/HeroIllustration.tsx",
+          "line": 2,
+          "to": "lib/illustrativeBill.ts"
+        },
+        {
+          "file": "components/landing/ReferenceCoverage.tsx",
+          "line": 2,
+          "to": "lib/referenceSnapshot.ts"
+        },
+        {
+          "file": "components/landing/WorkedExample.tsx",
+          "line": 4,
+          "to": "lib/illustrativeBill.ts"
+        },
+        {
+          "file": "components/landing/WorkedExample.tsx",
+          "line": 11,
+          "to": "lib/referenceSnapshot.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-landing",
+      "to": "shell",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/landing/LandingHero.tsx",
+          "line": 2,
+          "to": "shell/TransitionLink.tsx"
+        },
+        {
+          "file": "components/landing/LandingPage.tsx",
+          "line": 5,
+          "to": "shell/ShellProvider.tsx"
+        },
+        {
+          "file": "components/landing/LandingSections.tsx",
+          "line": 2,
+          "to": "shell/nav.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "components",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 10,
+          "to": "components/ExplainTrail.tsx"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 12,
+          "to": "components/ListenSummary.tsx"
+        },
+        {
+          "file": "components/modules/billnyay/AuditResults.tsx",
+          "line": 5,
+          "to": "components/ExplainTrail.tsx"
+        },
+        {
+          "file": "components/modules/bimanyay/DisputeSummary.tsx",
+          "line": 5,
+          "to": "components/ListenSummary.tsx"
+        },
+        {
+          "file": "components/modules/bimanyay/SlaTimeline.tsx",
+          "line": 5,
+          "to": "components/ListenSummary.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "components-actions",
+      "weight": 4,
+      "kinds": {
+        "eager": 4,
+        "static": 4
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 9,
+          "to": "components/actions/LazyModulePlan.tsx"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 7,
+          "to": "components/actions/LazyModulePlan.tsx"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 15,
+          "to": "components/actions/LazyModulePlan.tsx"
+        },
+        {
+          "file": "components/modules/SchemeSetuView.tsx",
+          "line": 7,
+          "to": "components/actions/LazyModulePlan.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "components-clinical",
+      "weight": 16,
+      "kinds": {
+        "eager": 16,
+        "static": 16
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 7,
+          "to": "components/clinical/ClinicalReviewPanel.tsx"
+        },
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 8,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 6,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 6,
+          "to": "components/clinical/PreauthReadinessPanel.tsx"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 7,
+          "to": "components/clinical/StatePanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "components-illustrations",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 14,
+          "to": "components/illustrations/Illustrations.tsx"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 13,
+          "to": "components/illustrations/Illustrations.tsx"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 17,
+          "to": "components/illustrations/Illustrations.tsx"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 17,
+          "to": "components/illustrations/Illustrations.tsx"
+        },
+        {
+          "file": "components/modules/SchemeSetuView.tsx",
+          "line": 8,
+          "to": "components/illustrations/Illustrations.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "components-ui",
+      "weight": 8,
+      "kinds": {
+        "eager": 8,
+        "static": 8
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 15,
+          "to": "components/ui/Badges.tsx"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 14,
+          "to": "components/ui/Badges.tsx"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 18,
+          "to": "components/ui/Badges.tsx"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 18,
+          "to": "components/ui/Badges.tsx"
+        },
+        {
+          "file": "components/modules/SchemeSetuView.tsx",
+          "line": 9,
+          "to": "components/ui/Badges.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "hooks",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "components/modules/SchemeSetuView.tsx",
+          "line": 5,
+          "to": "hooks/useApi.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "i18n",
+      "weight": 19,
+      "kinds": {
+        "eager": 19,
+        "static": 19
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 16,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 17,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 15,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 19,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 19,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "lib",
+      "weight": 19,
+      "kinds": {
+        "eager": 13,
+        "static": 19,
+        "typeOnly": 6
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 6,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 8,
+          "to": "lib/download.ts"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 9,
+          "to": "lib/packageCrypto.ts"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 16,
+          "to": "lib/apiFetch.ts"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 8,
+          "to": "lib/dawacheck.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-modules",
+      "to": "translations",
+      "weight": 9,
+      "kinds": {
+        "eager": 9,
+        "static": 9
+      },
+      "evidence": [
+        {
+          "file": "components/modules/BillNyayView.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        },
+        {
+          "file": "components/modules/BimaNyayView.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        },
+        {
+          "file": "components/modules/DaaviSetuView.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        },
+        {
+          "file": "components/modules/DawaCheckView.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        },
+        {
+          "file": "components/modules/SchemeSetuView.tsx",
+          "line": 4,
+          "to": "translations.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-public",
+      "to": "components-ui",
+      "weight": 4,
+      "kinds": {
+        "eager": 3,
+        "static": 4,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "components/public/PublicParts.tsx",
+          "line": 3,
+          "to": "components/ui/PageHeader.tsx"
+        },
+        {
+          "file": "components/public/PublicParts.tsx",
+          "line": 4,
+          "to": "components/ui/evidence.ts"
+        },
+        {
+          "file": "components/public/copy/types.ts",
+          "line": 3,
+          "to": "components/ui/evidence.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/public/publicCopy.ts",
+          "line": 12,
+          "to": "components/ui/evidence.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-public",
+      "to": "i18n",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/public/PublicParts.tsx",
+          "line": 9,
+          "to": "i18n/T.tsx"
+        },
+        {
+          "file": "components/public/publicCopy.ts",
+          "line": 10,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/public/publicCopy.ts",
+          "line": 11,
+          "to": "i18n/load.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-public",
+      "to": "lib",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/public/copy/en.ts",
+          "line": 4,
+          "to": "lib/referenceSnapshot.ts"
+        },
+        {
+          "file": "components/public/copy/modules.ts",
+          "line": 5,
+          "to": "lib/referenceSnapshot.ts"
+        },
+        {
+          "file": "components/public/copy/modules.ts",
+          "line": 6,
+          "to": "lib/illustrativeBill.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-public",
+      "to": "shared-i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "components/public/publicCopy.ts",
+          "line": 13,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/public/publicNav.ts",
+          "line": 4,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-public",
+      "to": "shell",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/public/PublicLanguageNotice.tsx",
+          "line": 3,
+          "to": "shell/ShellProvider.tsx"
+        },
+        {
+          "file": "components/public/copy/en.ts",
+          "line": 5,
+          "to": "shell/nav.ts"
+        },
+        {
+          "file": "components/public/copy/modules.ts",
+          "line": 7,
+          "to": "shell/nav.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-ui",
+      "to": "i18n",
+      "weight": 10,
+      "kinds": {
+        "eager": 10,
+        "static": 10
+      },
+      "evidence": [
+        {
+          "file": "components/ui/Badges.tsx",
+          "line": 6,
+          "to": "i18n/T.tsx"
+        },
+        {
+          "file": "components/ui/Badges.tsx",
+          "line": 7,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/ui/Badges.tsx",
+          "line": 8,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/ui/Charts.tsx",
+          "line": 3,
+          "to": "i18n/T.tsx"
+        },
+        {
+          "file": "components/ui/CommandPalette.tsx",
+          "line": 9,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-ui",
+      "to": "shell",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/ui/CommandPalette.tsx",
+          "line": 7,
+          "to": "shell/ShellProvider.tsx"
+        },
+        {
+          "file": "components/ui/CommandPalette.tsx",
+          "line": 8,
+          "to": "shell/commands.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-ui",
+      "to": "shell-icons",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/ui/Badges.tsx",
+          "line": 4,
+          "to": "shell/icons/evidenceIcons.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components",
+      "weight": 11,
+      "kinds": {
+        "dynamic": 3,
+        "eager": 7,
+        "lazy": 3,
+        "static": 8,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 8,
+          "to": "components/DocumentUploader.tsx"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 10,
+          "to": "components/LazyPanel.tsx"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 9,
+          "to": "components/LazyPanel.tsx"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 21,
+          "to": "components/AgentStreamVisualizer.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "components/workspace/CaseOverview.tsx",
+          "line": 5,
+          "to": "components/LazyPanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-actions",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseOverview.tsx",
+          "line": 6,
+          "to": "components/actions/LazyModulePlan.tsx"
+        },
+        {
+          "file": "components/workspace/ModuleWorkspace.tsx",
+          "line": 7,
+          "to": "components/actions/LazyModulePlan.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-auth",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 6,
+          "to": "components/auth/DemoAccountNote.tsx"
+        },
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 6,
+          "to": "components/auth/AuthShared.tsx"
+        },
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 7,
+          "to": "components/auth/authCopy.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-clinical",
+      "weight": 3,
+      "kinds": {
+        "dynamic": 1,
+        "eager": 2,
+        "lazy": 1,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 11,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 10,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "components/workspace/CaseOverview.tsx",
+          "line": 23,
+          "to": "components/clinical/SafetyEscalationBanner.tsx",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-demo",
+      "weight": 2,
+      "kinds": {
+        "dynamic": 1,
+        "eager": 1,
+        "lazy": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 9,
+          "to": "components/demo/DemoBanner.tsx"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 32,
+          "to": "components/demo/DemoControls.tsx",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-illustrations",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/EvidenceGraph.tsx",
+          "line": 5,
+          "to": "components/illustrations/Backgrounds.tsx"
+        },
+        {
+          "file": "components/workspace/EvidenceGraph.tsx",
+          "line": 6,
+          "to": "components/illustrations/Illustrations.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-modules",
+      "weight": 5,
+      "kinds": {
+        "dynamic": 5,
+        "eager": 0,
+        "lazy": 5
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/ModuleWorkspace.tsx",
+          "line": 16,
+          "to": "components/modules/BillNyayView.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "components/workspace/ModuleWorkspace.tsx",
+          "line": 17,
+          "to": "components/modules/BimaNyayView.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "components/workspace/ModuleWorkspace.tsx",
+          "line": 18,
+          "to": "components/modules/DaaviSetuView.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "components/workspace/ModuleWorkspace.tsx",
+          "line": 19,
+          "to": "components/modules/SchemeSetuView.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "components/workspace/ModuleWorkspace.tsx",
+          "line": 20,
+          "to": "components/modules/DawaCheckView.tsx",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "components-ui",
+      "weight": 18,
+      "kinds": {
+        "eager": 18,
+        "static": 18
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 12,
+          "to": "components/ui/PageHeader.tsx"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 13,
+          "to": "components/ui/States.tsx"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 14,
+          "to": "components/ui/Badges.tsx"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 11,
+          "to": "components/ui/Overlays.tsx"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 12,
+          "to": "components/ui/Badges.tsx"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "hooks",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 15,
+          "to": "hooks/useCases.ts"
+        },
+        {
+          "file": "components/workspace/CaseProvider.tsx",
+          "line": 5,
+          "to": "hooks/useAccount.ts"
+        },
+        {
+          "file": "components/workspace/CaseProvider.tsx",
+          "line": 6,
+          "to": "hooks/useCases.ts"
+        },
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 11,
+          "to": "hooks/useAccount.ts"
+        },
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 12,
+          "to": "hooks/useCases.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "i18n",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 27,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 28,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "components/workspace/CaseOverview.tsx",
+          "line": 19,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/workspace/DocumentsKept.tsx",
+          "line": 9,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "components/workspace/EvidenceGraph.tsx",
+          "line": 14,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "lib",
+      "weight": 18,
+      "kinds": {
+        "eager": 15,
+        "static": 18,
+        "typeOnly": 3
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 16,
+          "to": "lib/caseApi.ts"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 17,
+          "to": "lib/caseStore.ts"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 18,
+          "to": "lib/demo.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 23,
+          "to": "lib/uploadCopy.ts"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 8,
+          "to": "lib/documentAccept.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "motion",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 19,
+          "to": "motion/useReducedMotion.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "shared-api-client",
+      "weight": 2,
+      "kinds": {
+        "eager": 1,
+        "static": 2,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 7,
+          "to": "shared/api-client/index.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 5,
+          "to": "shared/api-client/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "shared-i18n",
+      "weight": 9,
+      "kinds": {
+        "eager": 0,
+        "static": 9,
+        "typeOnly": 9
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/SettingsPage.tsx",
+          "line": 20,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/workspace/caseCopy.ts",
+          "line": 7,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/workspace/deskCopy.ts",
+          "line": 7,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/workspace/graphCopy.ts",
+          "line": 7,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "components/workspace/overviewCopy.ts",
+          "line": 7,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "components-workspace",
+      "to": "shell",
+      "weight": 24,
+      "kinds": {
+        "eager": 23,
+        "static": 24,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 19,
+          "to": "shell/nav.ts"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 20,
+          "to": "shell/ShellProvider.tsx"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 21,
+          "to": "shell/shellCopy.ts"
+        },
+        {
+          "file": "components/workspace/CaseDesk.tsx",
+          "line": 22,
+          "to": "shell/TransitionLink.tsx"
+        },
+        {
+          "file": "components/workspace/CaseFrame.tsx",
+          "line": 13,
+          "to": "shell/nav.ts"
+        }
+      ]
+    },
+    {
+      "from": "dev-brand",
+      "to": "components-brand",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "(dev)/brand/page.dev.tsx",
+          "line": 3,
+          "to": "components/brand/Brand.tsx"
+        }
+      ]
+    },
+    {
+      "from": "dev-brand",
+      "to": "components-illustrations",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "(dev)/brand/page.dev.tsx",
+          "line": 4,
+          "to": "components/illustrations/Backgrounds.tsx"
+        },
+        {
+          "file": "(dev)/brand/page.dev.tsx",
+          "line": 5,
+          "to": "components/illustrations/Illustrations.tsx"
+        }
+      ]
+    },
+    {
+      "from": "dev-brand",
+      "to": "components-ui",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "(dev)/brand/page.dev.tsx",
+          "line": 6,
+          "to": "components/ui/PageHeader.tsx"
+        }
+      ]
+    },
+    {
+      "from": "dev-motion-lab",
+      "to": "motion",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "(dev)/motion-lab/LabCountUp.tsx",
+          "line": 3,
+          "to": "motion/CountUp.tsx"
+        },
+        {
+          "file": "(dev)/motion-lab/LabStatus.tsx",
+          "line": 4,
+          "to": "motion/useReducedMotion.ts"
+        },
+        {
+          "file": "(dev)/motion-lab/page.dev.tsx",
+          "line": 2,
+          "to": "motion/Magnetic.tsx"
+        },
+        {
+          "file": "(dev)/motion-lab/page.dev.tsx",
+          "line": 3,
+          "to": "motion/Parallax.tsx"
+        },
+        {
+          "file": "(dev)/motion-lab/page.dev.tsx",
+          "line": 4,
+          "to": "motion/SmoothScroll.tsx"
+        }
+      ]
+    },
+    {
+      "from": "dev-primitives",
+      "to": "components-ui",
+      "weight": 11,
+      "kinds": {
+        "eager": 11,
+        "static": 11
+      },
+      "evidence": [
+        {
+          "file": "(dev)/primitives/InteractiveDemos.tsx",
+          "line": 4,
+          "to": "components/ui/DataTable.tsx"
+        },
+        {
+          "file": "(dev)/primitives/InteractiveDemos.tsx",
+          "line": 5,
+          "to": "components/ui/Disclosure.tsx"
+        },
+        {
+          "file": "(dev)/primitives/InteractiveDemos.tsx",
+          "line": 6,
+          "to": "components/ui/Overlays.tsx"
+        },
+        {
+          "file": "(dev)/primitives/InteractiveDemos.tsx",
+          "line": 7,
+          "to": "components/ui/Toast.tsx"
+        },
+        {
+          "file": "(dev)/primitives/InteractiveDemos.tsx",
+          "line": 8,
+          "to": "components/ui/Badges.tsx"
+        }
+      ]
+    },
+    {
+      "from": "error",
+      "to": "components",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "error.tsx",
+          "line": 4,
+          "to": "components/DocumentLink.tsx"
+        },
+        {
+          "file": "error.tsx",
+          "line": 5,
+          "to": "components/StatusPage.tsx"
+        }
+      ]
+    },
+    {
+      "from": "error",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "error.tsx",
+          "line": 6,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "forgot-password",
+      "to": "components-auth",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "forgot-password/page.tsx",
+          "line": 3,
+          "to": "components/auth/AuthSplit.tsx"
+        },
+        {
+          "file": "forgot-password/page.tsx",
+          "line": 4,
+          "to": "components/auth/ForgotPasswordForm.tsx"
+        }
+      ]
+    },
+    {
+      "from": "forgot-password",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "forgot-password/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "global-error",
+      "to": "components",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "global-error.tsx",
+          "line": 5,
+          "to": "components/StatusPage.tsx"
+        }
+      ]
+    },
+    {
+      "from": "global-error",
+      "to": "i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "global-error.tsx",
+          "line": 6,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "global-error.tsx",
+          "line": 7,
+          "to": "i18n/load.ts"
+        }
+      ]
+    },
+    {
+      "from": "global-error",
+      "to": "shared-i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 0,
+        "static": 1,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "global-error.tsx",
+          "line": 8,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "help",
+      "to": "components-public",
+      "weight": 4,
+      "kinds": {
+        "eager": 4,
+        "static": 4
+      },
+      "evidence": [
+        {
+          "file": "help/page.tsx",
+          "line": 2,
+          "to": "components/public/HelpSearch.tsx"
+        },
+        {
+          "file": "help/page.tsx",
+          "line": 3,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "help/page.tsx",
+          "line": 4,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "help/page.tsx",
+          "line": 5,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "help",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "help/page.tsx",
+          "line": 6,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "hooks",
+      "to": "i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "hooks/useApi.ts",
+          "line": 5,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "hooks/useApi.ts",
+          "line": 6,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "hooks",
+      "to": "lib",
+      "weight": 5,
+      "kinds": {
+        "eager": 4,
+        "static": 5,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "hooks/useAccount.ts",
+          "line": 4,
+          "to": "lib/session.ts"
+        },
+        {
+          "file": "hooks/useApi.ts",
+          "line": 7,
+          "to": "lib/apiBase.ts"
+        },
+        {
+          "file": "hooks/useApi.ts",
+          "line": 8,
+          "to": "lib/apiFetch.ts"
+        },
+        {
+          "file": "hooks/useCases.ts",
+          "line": 4,
+          "to": "lib/caseStore.ts"
+        },
+        {
+          "file": "hooks/useListen.ts",
+          "line": 4,
+          "to": "lib/speech.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "how-it-works",
+      "to": "components-public",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "how-it-works/page.tsx",
+          "line": 2,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "how-it-works/page.tsx",
+          "line": 3,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "how-it-works/page.tsx",
+          "line": 4,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "how-it-works",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "how-it-works/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "i18n",
+      "to": "i18n-locales",
+      "weight": 2,
+      "kinds": {
+        "dynamic": 2,
+        "eager": 0,
+        "lazy": 2
+      },
+      "evidence": [
+        {
+          "file": "i18n/load.ts",
+          "line": 8,
+          "to": "i18n/locales/hi.ts",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "i18n/load.ts",
+          "line": 9,
+          "to": "i18n/locales/mr.ts",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "i18n",
+      "to": "shared-i18n",
+      "weight": 4,
+      "kinds": {
+        "eager": 0,
+        "static": 4,
+        "typeOnly": 4
+      },
+      "evidence": [
+        {
+          "file": "i18n/format.ts",
+          "line": 12,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "i18n/load.ts",
+          "line": 3,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "i18n/server.ts",
+          "line": 3,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "i18n/useT.ts",
+          "line": 5,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "i18n",
+      "to": "shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "i18n/useT.ts",
+          "line": 4,
+          "to": "shell/ShellProvider.tsx"
+        }
+      ]
+    },
+    {
+      "from": "layout",
+      "to": "fonts",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "layout.tsx",
+          "line": 8,
+          "to": "fonts.ts"
+        }
+      ]
+    },
+    {
+      "from": "layout",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "layout.tsx",
+          "line": 9,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "layout",
+      "to": "shell",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "layout.tsx",
+          "line": 10,
+          "to": "shell/shellCopy.ts"
+        },
+        {
+          "file": "layout.tsx",
+          "line": 11,
+          "to": "shell/CommandPaletteLauncher.tsx"
+        },
+        {
+          "file": "layout.tsx",
+          "line": 12,
+          "to": "shell/ShellProvider.tsx"
+        },
+        {
+          "file": "layout.tsx",
+          "line": 13,
+          "to": "shell/SiteFooter.tsx"
+        },
+        {
+          "file": "layout.tsx",
+          "line": 14,
+          "to": "shell/SiteHeader.tsx"
+        }
+      ]
+    },
+    {
+      "from": "lib",
+      "to": "components-modules",
+      "weight": 2,
+      "kinds": {
+        "eager": 0,
+        "static": 2,
+        "typeOnly": 2
+      },
+      "evidence": [
+        {
+          "file": "lib/actionPlan.ts",
+          "line": 7,
+          "to": "components/modules/billnyay/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "lib/actionPlan.ts",
+          "line": 8,
+          "to": "components/modules/bimanyay/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "lib",
+      "to": "hooks",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "lib/clinical.ts",
+          "line": 14,
+          "to": "hooks/useApi.ts"
+        },
+        {
+          "file": "lib/demo.ts",
+          "line": 9,
+          "to": "hooks/useApi.ts"
+        }
+      ]
+    },
+    {
+      "from": "lib",
+      "to": "i18n",
+      "weight": 6,
+      "kinds": {
+        "eager": 6,
+        "static": 6
+      },
+      "evidence": [
+        {
+          "file": "lib/actionPlan.ts",
+          "line": 5,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "lib/claimPack.ts",
+          "line": 6,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "lib/clinical.ts",
+          "line": 16,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "lib/dawacheck.ts",
+          "line": 10,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "lib/labels.ts",
+          "line": 9,
+          "to": "i18n/format.ts"
+        }
+      ]
+    },
+    {
+      "from": "lib",
+      "to": "shared-api-client",
+      "weight": 6,
+      "kinds": {
+        "eager": 5,
+        "static": 6,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "lib/actionPlan.ts",
+          "line": 6,
+          "to": "shared/api-client/accounts.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "lib/actionsApi.ts",
+          "line": 3,
+          "to": "shared/api-client/accounts.ts"
+        },
+        {
+          "file": "lib/apiClient.ts",
+          "line": 1,
+          "to": "shared/api-client/index.ts"
+        },
+        {
+          "file": "lib/apiFetch.ts",
+          "line": 1,
+          "to": "shared/api-client/index.ts"
+        },
+        {
+          "file": "lib/caseApi.ts",
+          "line": 3,
+          "to": "shared/api-client/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "lib",
+      "to": "shared-i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 0,
+        "static": 1,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "lib/uploadCopy.ts",
+          "line": 4,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "lib",
+      "to": "translations",
+      "weight": 5,
+      "kinds": {
+        "eager": 0,
+        "static": 5,
+        "typeOnly": 5
+      },
+      "evidence": [
+        {
+          "file": "lib/explainStrings.ts",
+          "line": 1,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "lib/explanation.ts",
+          "line": 1,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "lib/listenCopy.ts",
+          "line": 15,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "lib/listenSummaries.ts",
+          "line": 7,
+          "to": "translations.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "lib/speech.ts",
+          "line": 13,
+          "to": "translations.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "login",
+      "to": "components-auth",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "login/page.tsx",
+          "line": 3,
+          "to": "components/auth/AuthSplit.tsx"
+        },
+        {
+          "file": "login/page.tsx",
+          "line": 4,
+          "to": "components/auth/LoginForm.tsx"
+        }
+      ]
+    },
+    {
+      "from": "login",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "login/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "not-found",
+      "to": "components",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "not-found.tsx",
+          "line": 2,
+          "to": "components/DocumentLink.tsx"
+        },
+        {
+          "file": "not-found.tsx",
+          "line": 3,
+          "to": "components/StatusPage.tsx"
+        }
+      ]
+    },
+    {
+      "from": "not-found",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "not-found.tsx",
+          "line": 4,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "page",
+      "to": "components-landing",
+      "weight": 5,
+      "kinds": {
+        "eager": 5,
+        "static": 5
+      },
+      "evidence": [
+        {
+          "file": "page.tsx",
+          "line": 2,
+          "to": "components/landing/CaseJourney.tsx"
+        },
+        {
+          "file": "page.tsx",
+          "line": 3,
+          "to": "components/landing/LandingHero.tsx"
+        },
+        {
+          "file": "page.tsx",
+          "line": 4,
+          "to": "components/landing/LandingPage.tsx"
+        },
+        {
+          "file": "page.tsx",
+          "line": 5,
+          "to": "components/landing/LandingSections.tsx"
+        },
+        {
+          "file": "page.tsx",
+          "line": 14,
+          "to": "components/landing/ReferenceCoverage.tsx"
+        }
+      ]
+    },
+    {
+      "from": "page",
+      "to": "components-public",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "page.tsx",
+          "line": 15,
+          "to": "components/public/publicCopy.ts"
+        }
+      ]
+    },
+    {
+      "from": "page",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "page.tsx",
+          "line": 16,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "platform",
+      "to": "components-public",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "platform/page.tsx",
+          "line": 2,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "platform/page.tsx",
+          "line": 3,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "platform/page.tsx",
+          "line": 4,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "platform",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "platform/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "platform-module",
+      "to": "components-public",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "platform/[module]/page.tsx",
+          "line": 3,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "platform/[module]/page.tsx",
+          "line": 4,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "platform/[module]/page.tsx",
+          "line": 5,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "platform-module",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "platform/[module]/page.tsx",
+          "line": 6,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "register",
+      "to": "components-auth",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "register/page.tsx",
+          "line": 3,
+          "to": "components/auth/AuthSplit.tsx"
+        },
+        {
+          "file": "register/page.tsx",
+          "line": 4,
+          "to": "components/auth/RegisterForm.tsx"
+        }
+      ]
+    },
+    {
+      "from": "register",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "register/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "reset-password",
+      "to": "components-auth",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "reset-password/page.tsx",
+          "line": 3,
+          "to": "components/auth/AuthSplit.tsx"
+        },
+        {
+          "file": "reset-password/page.tsx",
+          "line": 4,
+          "to": "components/auth/ResetPasswordForm.tsx"
+        }
+      ]
+    },
+    {
+      "from": "reset-password",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "reset-password/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "components",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "review/page.tsx",
+          "line": 11,
+          "to": "components/LazyPanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "components-clinical",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "review/page.tsx",
+          "line": 6,
+          "to": "components/clinical/Attribution.tsx"
+        },
+        {
+          "file": "review/page.tsx",
+          "line": 7,
+          "to": "components/clinical/StatePanel.tsx"
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "components-demo",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "review/page.tsx",
+          "line": 8,
+          "to": "components/demo/DemoBanner.tsx"
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "i18n",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "review/layout.tsx",
+          "line": 2,
+          "to": "i18n/server.ts"
+        },
+        {
+          "file": "review/page.tsx",
+          "line": 14,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "review/types.ts",
+          "line": 2,
+          "to": "i18n/format.ts"
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "lib",
+      "weight": 3,
+      "kinds": {
+        "eager": 2,
+        "static": 3,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "review/page.tsx",
+          "line": 5,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "review/page.tsx",
+          "line": 9,
+          "to": "lib/labels.ts"
+        },
+        {
+          "file": "review/types.ts",
+          "line": 1,
+          "to": "lib/clinical.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "review-components",
+      "weight": 4,
+      "kinds": {
+        "dynamic": 3,
+        "eager": 1,
+        "lazy": 3,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "review/page.tsx",
+          "line": 10,
+          "to": "review/components/SignInPanel.tsx"
+        },
+        {
+          "file": "review/page.tsx",
+          "line": 18,
+          "to": "review/components/ReviewsTab.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "review/page.tsx",
+          "line": 19,
+          "to": "review/components/TranscriptionTab.tsx",
+          "lazy": true,
+          "deferred": true
+        },
+        {
+          "file": "review/page.tsx",
+          "line": 22,
+          "to": "review/components/SafetyTab.tsx",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "review",
+      "to": "shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "review/page.tsx",
+          "line": 13,
+          "to": "shell/ShellProvider.tsx"
+        }
+      ]
+    },
+    {
+      "from": "review-components",
+      "to": "components-clinical",
+      "weight": 7,
+      "kinds": {
+        "eager": 7,
+        "static": 7
+      },
+      "evidence": [
+        {
+          "file": "review/components/EvidencePanel.tsx",
+          "line": 5,
+          "to": "components/clinical/Attribution.tsx"
+        },
+        {
+          "file": "review/components/EvidencePanel.tsx",
+          "line": 6,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "review/components/ReviewsTab.tsx",
+          "line": 5,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "review/components/SafetyTab.tsx",
+          "line": 5,
+          "to": "components/clinical/StatePanel.tsx"
+        },
+        {
+          "file": "review/components/StatementEditor.tsx",
+          "line": 5,
+          "to": "components/clinical/Attribution.tsx"
+        }
+      ]
+    },
+    {
+      "from": "review-components",
+      "to": "i18n",
+      "weight": 8,
+      "kinds": {
+        "eager": 8,
+        "static": 8
+      },
+      "evidence": [
+        {
+          "file": "review/components/EvidencePanel.tsx",
+          "line": 8,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "review/components/FactConfirmations.tsx",
+          "line": 7,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "review/components/ReviewSummary.tsx",
+          "line": 7,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "review/components/ReviewsTab.tsx",
+          "line": 12,
+          "to": "i18n/useT.ts"
+        },
+        {
+          "file": "review/components/SafetyTab.tsx",
+          "line": 8,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "review-components",
+      "to": "lib",
+      "weight": 14,
+      "kinds": {
+        "eager": 14,
+        "static": 14
+      },
+      "evidence": [
+        {
+          "file": "review/components/EvidencePanel.tsx",
+          "line": 4,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "review/components/FactConfirmations.tsx",
+          "line": 4,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "review/components/FactConfirmations.tsx",
+          "line": 5,
+          "to": "lib/labels.ts"
+        },
+        {
+          "file": "review/components/ReviewSummary.tsx",
+          "line": 4,
+          "to": "lib/clinical.ts"
+        },
+        {
+          "file": "review/components/ReviewSummary.tsx",
+          "line": 5,
+          "to": "lib/labels.ts"
+        }
+      ]
+    },
+    {
+      "from": "review-components",
+      "to": "review",
+      "weight": 8,
+      "kinds": {
+        "eager": 8,
+        "static": 8
+      },
+      "evidence": [
+        {
+          "file": "review/components/EvidencePanel.tsx",
+          "line": 7,
+          "to": "review/types.ts"
+        },
+        {
+          "file": "review/components/FactConfirmations.tsx",
+          "line": 6,
+          "to": "review/types.ts"
+        },
+        {
+          "file": "review/components/ReviewSummary.tsx",
+          "line": 6,
+          "to": "review/types.ts"
+        },
+        {
+          "file": "review/components/ReviewsTab.tsx",
+          "line": 7,
+          "to": "review/types.ts"
+        },
+        {
+          "file": "review/components/SafetyTab.tsx",
+          "line": 7,
+          "to": "review/types.ts"
+        }
+      ]
+    },
+    {
+      "from": "security",
+      "to": "components-public",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "security/page.tsx",
+          "line": 2,
+          "to": "components/public/PublicParts.tsx"
+        },
+        {
+          "file": "security/page.tsx",
+          "line": 3,
+          "to": "components/public/publicCopy.ts"
+        },
+        {
+          "file": "security/page.tsx",
+          "line": 4,
+          "to": "components/public/publicNav.ts"
+        }
+      ]
+    },
+    {
+      "from": "security",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "security/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "components-auth",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "shell/AccountMenu.tsx",
+          "line": 7,
+          "to": "components/auth/DemoAccountNote.tsx"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "components-public",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "shell/SiteFooter.tsx",
+          "line": 4,
+          "to": "components/public/publicRoutes.ts"
+        },
+        {
+          "file": "shell/nav.ts",
+          "line": 50,
+          "to": "components/public/publicRoutes.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "components-ui",
+      "weight": 1,
+      "kinds": {
+        "dynamic": 1,
+        "eager": 0,
+        "lazy": 1
+      },
+      "evidence": [
+        {
+          "file": "shell/CommandPaletteLauncher.tsx",
+          "line": 21,
+          "to": "components/ui/CommandPalette.tsx",
+          "lazy": true,
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "hooks",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "shell/AccountMenuLauncher.tsx",
+          "line": 5,
+          "to": "hooks/useAccount.ts"
+        },
+        {
+          "file": "shell/ThemeToggle.tsx",
+          "line": 4,
+          "to": "hooks/useTheme.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "shell/ShellProvider.tsx",
+          "line": 6,
+          "to": "i18n/format.ts"
+        },
+        {
+          "file": "shell/SiteFooter.tsx",
+          "line": 9,
+          "to": "i18n/useT.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "lib",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "shell/AccountMenu.tsx",
+          "line": 8,
+          "to": "lib/apiFetch.ts"
+        },
+        {
+          "file": "shell/AccountMenu.tsx",
+          "line": 9,
+          "to": "lib/caseStore.ts"
+        },
+        {
+          "file": "shell/AccountMenu.tsx",
+          "line": 10,
+          "to": "lib/session.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "motion",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "shell/SiteHeader.tsx",
+          "line": 5,
+          "to": "motion/useReducedMotion.ts"
+        },
+        {
+          "file": "shell/TransitionLink.tsx",
+          "line": 5,
+          "to": "motion/viewTransition.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "shared-api-client",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "shell/AccountMenu.tsx",
+          "line": 5,
+          "to": "shared/api-client/index.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "shared-i18n",
+      "weight": 6,
+      "kinds": {
+        "eager": 1,
+        "static": 6,
+        "typeOnly": 5
+      },
+      "evidence": [
+        {
+          "file": "shell/AccountMenu.tsx",
+          "line": 6,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "shell/LanguageSwitcher.tsx",
+          "line": 4,
+          "to": "shared/i18n/types.ts"
+        },
+        {
+          "file": "shell/MobileNav.tsx",
+          "line": 4,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "shell/ShellProvider.tsx",
+          "line": 5,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "shell/commands.ts",
+          "line": 4,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "shell-icons",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "shell/MobileNav.tsx",
+          "line": 6,
+          "to": "shell/icons/moduleIcons.ts"
+        }
+      ]
+    },
+    {
+      "from": "shell-icons",
+      "to": "shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 0,
+        "static": 1,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "shell/icons/moduleIcons.ts",
+          "line": 13,
+          "to": "shell/nav.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "translations",
+      "to": "lib",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "translations.ts",
+          "line": 4,
+          "to": "lib/uploadCopy.ts"
+        }
+      ]
+    },
+    {
+      "from": "translations",
+      "to": "shared-i18n",
+      "weight": 2,
+      "kinds": {
+        "eager": 1,
+        "static": 2,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "translations.ts",
+          "line": 1,
+          "to": "shared/i18n/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "translations.ts",
+          "line": 2,
+          "to": "shared/i18n/common.ts"
+        }
+      ]
+    },
+    {
+      "from": "translations",
+      "to": "shell",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "translations.ts",
+          "line": 3,
+          "to": "shell/shellCopy.ts"
+        }
+      ]
+    },
+    {
+      "from": "verify",
+      "to": "components-auth",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "verify/page.tsx",
+          "line": 3,
+          "to": "components/auth/AuthSplit.tsx"
+        },
+        {
+          "file": "verify/page.tsx",
+          "line": 4,
+          "to": "components/auth/VerifyEmailForm.tsx"
+        }
+      ]
+    },
+    {
+      "from": "verify",
+      "to": "i18n",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "verify/page.tsx",
+          "line": 5,
+          "to": "i18n/server.ts"
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 219,
+    "outside": 0,
+    "unknown": 20,
+    "opaque": 0
+  }
+}

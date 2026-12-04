@@ -21,8 +21,12 @@ from dawacheck.reference_data import (
     REFERENCE_SOURCE,
     extract_dosage_mg,
     find_exact_or_alias,
+    find_by_active_ingredient,
     find_ingredient_family,
     extract_all_dosages_mg,
+    max_price_with_gst,
+    reference_is_outdated,
+    resolve_strength,
     find_phonetic_match,
     is_combination_query,
     uncovered_drug_tokens,
@@ -41,7 +45,10 @@ class MedicineBenchmark(BaseModel):
         description="The amount as billed/entered, on the basis in `price_basis` (not necessarily "
         "per unit). The per-unit figure compared with the ceiling is `billed_unit_price`.",
     )
-    nppa_ceiling_price: float = Field(..., description="Reference ceiling per `unit_label` (one tablet/capsule/vial).")
+    nppa_ceiling_price: float = Field(..., description="Notified ceiling per `unit_label` (one tablet/capsule/vial), before GST.")
+    max_price_with_gst: float = Field(0.0, description="The ceiling plus the highest GST that may apply; only a price above this is flagged.")
+    reference_outdated: bool = Field(False, description="True from the next 1 April revision onwards.")
+    notification: Optional[str] = Field(None, description="The gazette notification that set this ceiling.")
     # None when the comparison could not be made (`comparison_status` = CANNOT_COMPARE):
     # an unknown answer is never reported as "within ceiling".
     is_overcharged: Optional[bool]
@@ -150,6 +157,16 @@ def _price_fields(comparison: PriceComparison) -> dict:
     )
 
 
+def _notification(entry: Mapping[str, Any]) -> str:
+    return f"{entry['so_number']} of {entry['so_date']}, effective {entry['effective_from']}"
+
+
+def _data_source() -> str:
+    if reference_is_outdated():
+        return f"{REFERENCE_SOURCE}; a newer revision is due, so confirm the price on Pharma Sahi Daam"
+    return REFERENCE_SOURCE
+
+
 def benchmark_medicine(
     brand_name: str,
     mrp: float,
@@ -243,6 +260,17 @@ def benchmark_medicine(
             return None
         queried_dosage_mg = matched_data.get("dosage_mg")  # full combined strength; no scaling
 
+    if not is_combination_entry:
+        # Each strength and release form has its own notified ceiling; none is ever scaled.
+        resolved = resolve_strength(norm_query, matched_key, matched_data,
+                                    queried_dosage_mg or _bare_strength_mg(norm_query))
+        if resolved is None:
+            logger.warning("[DawaCheck] No notified ceiling for the strength or form in '%s'.", brand_name)
+            return None
+        if resolved[0] != matched_key:
+            match_method = "ingredient_dosage_variant" if match_method != "fuzzy_phonetic" else match_method
+        matched_key, matched_data = resolved
+
     billed = resolve_billed_price(
         mrp,
         declared_basis=price_basis,
@@ -253,22 +281,8 @@ def benchmark_medicine(
         allow_api_default=allow_api_default,
     )
 
-    if match_method == "fuzzy_phonetic" and queried_dosage_mg is None and not is_combination_entry:
-        # A phonetic match must still go through the dosage rule: "Dolo 500" states a bare
-        # strength (no 'mg') that differs from the 650 mg reference entry.
-        queried_dosage_mg = _bare_strength_mg(norm_query)
-
     ceiling = matched_data["ceiling_price"]
     reference_dosage_mg = matched_data.get("dosage_mg")
-    dosage_normalized = False
-
-    if (
-        queried_dosage_mg
-        and reference_dosage_mg
-        and abs(queried_dosage_mg - reference_dosage_mg) > 0.01
-    ):
-        ceiling = round(ceiling * (queried_dosage_mg / reference_dosage_mg), 4)
-        dosage_normalized = True
 
     comparison = compare_with_ceiling(billed, ceiling, matched_data.get("unit_form"))
 
@@ -276,6 +290,9 @@ def benchmark_medicine(
         brand_name=brand_name,
         active_ingredient=matched_data["active_ingredient"],
         nppa_ceiling_price=round(ceiling, 2),
+        max_price_with_gst=max_price_with_gst(ceiling),
+        reference_outdated=reference_is_outdated(),
+        notification=_notification(matched_data),
         **_price_fields(comparison),
         # Derived, not asserted: only true when the reference entry actually records a
         # generic equivalent for this formulation.
@@ -284,10 +301,10 @@ def benchmark_medicine(
             "generic_info",
             "No generic equivalent is recorded for this formulation in the reference list.",
         ),
-        data_source=REFERENCE_SOURCE,
+        data_source=_data_source(),
         reference_entry_count=len(NPPA_REFERENCE_DATA),
         match_method=match_method,
-        dosage_normalized=dosage_normalized,
+        dosage_normalized=False,
         reference_dosage_mg=reference_dosage_mg,
         queried_dosage_mg=queried_dosage_mg,
     )
@@ -333,11 +350,15 @@ def benchmark_from_known_generic(
     )
     # A learned mapping records no dosage form, so none is checked.
     comparison = compare_with_ceiling(billed, ceiling_price, None)
+    current = find_by_active_ingredient(active_ingredient)
 
     return MedicineBenchmark(
         brand_name=brand_name,
         active_ingredient=active_ingredient,
         nppa_ceiling_price=round(ceiling_price, 2),
+        max_price_with_gst=max_price_with_gst(ceiling_price),
+        reference_outdated=reference_is_outdated(),
+        notification=_notification(current[1]) if current else None,
         **_price_fields(comparison),
         generic_substitute_available=False,
         generic_substitute_store_info=(

@@ -198,8 +198,8 @@ def scenario_c(api, creds):
     aug = next(r for r in rows if r["entity_id"] == tasks[0]["entity_id"])
     b = aug["benchmark"]
     check("C: agreed reading is HUMAN_REVIEWED", aug["name_provenance"] == "HUMAN_REVIEWED")
-    check("C: Augmentin ₹22.00/tablet vs ₹20.10 → above ceiling",
-          b and b["billed_unit_price"] == 22.0 and b["nppa_ceiling_price"] == 20.1 and b["is_overcharged"] is True)
+    check("C: Augmentin ₹22.00/tablet vs ₹18.74 → above ceiling",
+          b and b["billed_unit_price"] == 22.0 and b["nppa_ceiling_price"] == 18.74 and b["is_overcharged"] is True)
 
 
 def scenario_d(api, creds):

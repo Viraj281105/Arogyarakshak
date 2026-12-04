@@ -91,7 +91,7 @@ export const BillNyayScreen: React.FC = () => {
         throw new Error(t.scanner.scanFirst);
       }
 
-      // Execute CGHS 2024 line-item benchmark audit
+      // Execute the CGHS line-item audit
       const result = await api.billnyay.audit(activeId);
       setAuditResult(result);
     } catch (err) {

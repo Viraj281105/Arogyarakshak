@@ -12,6 +12,9 @@ export interface BimaNyayAnalysisRequest {
   denial_category: string;
   denial_reason_raw: string;
   diagnosis: string;
+  /** null: not known. The rules then ask for the fact instead of assuming it. */
+  fraud_alleged?: boolean | null;
+  policy_clause_cited?: boolean | null;
 }
 
 export interface RegulatoryViolation {
@@ -21,13 +24,16 @@ export interface RegulatoryViolation {
   legal_remedy: string;
 }
 
+export type DisputeOutcome = 'GROUNDS_FOUND' | 'NEEDS_MORE_INFORMATION' | 'NO_GROUNDS_FOUND';
+
 export interface BimaNyayAnalysisResponse {
-  is_wrongful_denial: boolean;
-  reversal_probability_score: number;
-  /** Always "HEURISTIC_PRIOR_NOT_HISTORICAL": a rule prior, not a probability from past outcomes. */
-  probability_basis?: 'HEURISTIC_PRIOR_NOT_HISTORICAL';
+  outcome: DisputeOutcome;
+  /** The grounds found, or why none can be stated. */
   primary_dispute_grounds: string;
+  /** Provisions a stated ground rests on; empty unless the outcome is GROUNDS_FOUND. */
   regulatory_violations: RegulatoryViolation[];
+  information_needed: string[];
+  questions_for_insurer: string[];
   level_1_gro_appeal: string;
   level_2_bimabharosa_text: string;
   level_3_ombudsman_grounds: string;

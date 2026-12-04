@@ -4,79 +4,81 @@ import React from "react";
 import { Language, translations } from "../../../translations";
 import { ListenSummary } from "../../ListenSummary";
 import { buildAppealSummary } from "../../../lib/listenSummaries";
-import type { DisputeAuditResult } from "./types";
+import type { DisputeAuditResult, DisputeOutcome } from "./types";
 import { useT } from "../../../i18n/useT";
+import { msg } from "../../../i18n/format";
 
-/** The grounds found, the heuristic score (shown as a rule-based estimate, never as a
- *  probability), the regulatory conflicts with their remedies, and the read-aloud summary. */
+const OUTCOME: Record<DisputeOutcome, { label: string; badge: string }> = {
+  GROUNDS_FOUND: { label: msg("Grounds to contest found"), badge: "badge-success" },
+  NEEDS_MORE_INFORMATION: { label: msg("More information needed"), badge: "badge-warning" },
+  NO_GROUNDS_FOUND: { label: msg("No ground found by these rules"), badge: "badge-warning" },
+};
+
+/** The outcome of the rule check, what would change it, what to ask the insurer, the provisions a
+ *  ground rests on, and the read-aloud summary. No rating: there is no outcome data. */
 export function DisputeSummary({ result, currentLang }: { result: DisputeAuditResult; currentLang: Language }) {
   const tr = useT();
   const t = translations[currentLang].modules.bimanyay;
-  const heuristic = result.probability_basis === "HEURISTIC_PRIOR_NOT_HISTORICAL";
-  const score = Math.round(result.reversal_probability_score * 100);
+  const outcome = OUTCOME[result.outcome];
+
+  const list = (title: string, items: string[]) =>
+    items.length > 0 && (
+      <>
+        <h4 className="bm-subhead">{title}</h4>
+        <ul className="bm-violations">
+          {items.map((item) => (
+            <li key={item} className="bm-violation">
+              <p>{item}</p>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
 
   return (
     <section className="case-panel bn-card" aria-labelledby="bm-grounds-title">
       <div className="case-panel-head">
         <h3 id="bm-grounds-title">{tr("What the denial check found")}</h3>
-        <span className={`badge ${result.is_wrongful_denial ? "badge-success" : "badge-warning"}`}>
-          {result.is_wrongful_denial ? t.wrongfulBadge : tr("No clear rule-based ground found")}
-        </span>
+        <span className={`badge ${outcome.badge}`}>{tr(outcome.label)}</span>
       </div>
 
-      <div className="bm-verdict">
-        <div className="bm-grounds">
-          <p className="bn-summary">{result.primary_dispute_grounds}</p>
-        </div>
-        <figure className="bm-estimate">
-          <figcaption>{t.reversalScore}</figcaption>
-          <div className="bm-estimate-value">
-            <span className="code-tabular">{score}</span>
-            <small>/ 100</small>
-          </div>
-          <div
-            className="bm-estimate-bar"
-            role="img"
-            aria-label={tr("{reversalScore}: {score} out of 100. {value}", { reversalScore: t.reversalScore, score: score, value: heuristic ? t.heuristicDisclosure : "" })}
-          >
-            <span style={{ width: `${score}%` }} />
-          </div>
-          {/* A missing basis is never upgraded to a probability; the disclosure always shows. */}
-          <p className="bn-fine">{t.heuristicDisclosure}</p>
-        </figure>
-      </div>
+      <p className="bn-summary">{result.primary_dispute_grounds}</p>
+      <p className="bn-fine">{tr("These rules cover only a few situations and have not been reviewed by an insurance lawyer.")}</p>
 
-      <h4 className="bm-subhead">{t.violationsTitle}</h4>
-      {result.regulatory_violations.length > 0 ? (
-        <ul className="bm-violations">
-          {result.regulatory_violations.map((v, idx) => (
-            <li key={idx} className="bm-violation">
-              <span className="bm-violation-source">
-                {v.statute_or_circular}
-                {v.clause_reference && <span className="code-tabular"> · {v.clause_reference}</span>}
-              </span>
-              <p>{v.violation_summary}</p>
-              {v.legal_remedy && (
-                <p className="bm-remedy">
-                  <strong>{tr("Suggested remedy:")}</strong> {v.legal_remedy}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="bn-fine">{tr("No specific rule conflict was recorded for this denial category.")}</p>
+      {list(tr("What would change the answer"), result.information_needed)}
+
+      {result.regulatory_violations.length > 0 && (
+        <>
+          <h4 className="bm-subhead">{t.violationsTitle}</h4>
+          <ul className="bm-violations">
+            {result.regulatory_violations.map((v, idx) => (
+              <li key={idx} className="bm-violation">
+                <span className="bm-violation-source">
+                  {v.statute_or_circular}
+                  {v.clause_reference && <span className="code-tabular"> · {v.clause_reference}</span>}
+                </span>
+                <p>{v.violation_summary}</p>
+                {v.legal_remedy && (
+                  <p className="bm-remedy">
+                    <strong>{tr("Suggested remedy:")}</strong> {v.legal_remedy}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
+
+      {list(tr("Ask the insurer in writing"), result.questions_for_insurer)}
 
       <ListenSummary
         lang={currentLang}
         panel="appeal"
         summary={buildAppealSummary(
           {
-            isWrongfulDenial: result.is_wrongful_denial,
+            outcome: result.outcome,
             violationCount: result.regulatory_violations.length,
-            reversalScore: result.reversal_probability_score,
-            heuristic,
+            questionCount: result.questions_for_insurer.length,
           },
           currentLang
         )}

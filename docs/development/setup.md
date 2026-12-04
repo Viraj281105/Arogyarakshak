@@ -124,8 +124,8 @@ cd ../..
 ```
 
 ### 5.2.1 Mobile motion system dependencies
-`apps/mobile` uses `@shopify/flash-list` (1.7.x) and `expo-haptics` (~14.0), at the versions Expo SDK 52 pins
-(`npx expo install <names>`; official npm registry only). Motion patterns (`Reveal`, `Parallax`, `Pressable`,
+`apps/mobile` uses `expo-haptics` (~14.0), at the version Expo SDK 52 pins
+(`npx expo install <names>`; official npm registry only). `@shopify/flash-list` was removed on 2026-11-25 because no screen used it. Motion patterns (`Reveal`, `Parallax`, `Pressable`,
 `CountUp`, `SlidingIndicator`, `Pulse`, `tap`) live in `apps/mobile/src/motion/`, animate with React Native's
 built-in `Animated` API (native driver on device) and honour the OS reduce-motion setting.
 **Updated 2026-11-18 (WS5-shell, ruling):** `react-native-reanimated` and `react-native-gesture-handler` were removed

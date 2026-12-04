@@ -115,3 +115,13 @@ def test_overlay_renders_with_kustomize():
                             "NetworkPolicy", "NetworkPolicy", "Service", "Service", "ServiceAccount"])
     assert all(d["metadata"].get("namespace") == "arogyarakshak"
                for d in yaml.safe_load_all(out) if d and d["kind"] != "Namespace")
+
+
+def test_api_accepts_the_gmail_credentials_from_the_secret_and_keeps_them_optional():
+    """Verification and password-reset email (ADR-030) must be configurable on the cluster too."""
+    api = next(d for _, d in _docs() if d.get("kind") == "Deployment" and d["metadata"]["name"].endswith("api"))
+    env = {e["name"]: e for e in api["spec"]["template"]["spec"]["containers"][0]["env"]}
+    for name in ("GMAIL_SENDER", "GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN"):
+        assert name in env, name
+        ref = env[name]["valueFrom"]["secretKeyRef"]
+        assert ref == {"name": "arogyarakshak-api", "key": name, "optional": True}

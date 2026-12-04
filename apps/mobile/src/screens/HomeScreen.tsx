@@ -203,7 +203,7 @@ export const HomeScreen: React.FC = () => {
             <Text style={[styles.moduleTitle, { color: colors.textPrimary, fontSize: typography.sizes.md }]}>
               ⚖️ {t.modules.billnyay.title}
             </Text>
-            <Badge label="CGHS 2024" variant="info" />
+            <Badge label="CGHS 2025" variant="info" />
           </View>
           <Text style={[styles.moduleDesc, { color: colors.textSecondary, fontSize: typography.sizes.sm }]}>
             {t.modules.billnyay.desc}

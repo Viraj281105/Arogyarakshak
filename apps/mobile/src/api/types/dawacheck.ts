@@ -19,6 +19,7 @@ export interface DawaCheckBenchmarkResponse {
   mrp: number;
   /** Ceiling per unit_label (one tablet/capsule/vial). */
   nppa_ceiling_price: number;
+  max_price_with_gst?: number;
   /** null when no comparison could be made (comparison_status CANNOT_COMPARE). */
   is_overcharged: boolean | null;
   deviation_percentage: number | null;

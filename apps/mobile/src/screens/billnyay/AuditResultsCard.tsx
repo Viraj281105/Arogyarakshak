@@ -4,6 +4,7 @@ import { useTheme } from '../../theme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Card, ExplainToggle } from '../../components';
 import { BillNyayAuditResponse } from '../../api';
+import { tr } from '../../translations/tr';
 
 /** CGHS audit totals, the coverage notice and each line with its explanation trail. An
  *  item with no CGHS counterpart is unverified, never "fair". */
@@ -36,6 +37,10 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
           </Text>
         </View>
       </View>
+
+      <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
+        {tr('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that name one exact procedure are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.')}
+      </Text>
 
       {auditResult.unmatched_count > 0 && (
         <Text

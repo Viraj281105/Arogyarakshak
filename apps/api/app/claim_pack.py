@@ -148,6 +148,9 @@ def _audit_section(data: ClaimPackInput) -> _Section:
     lines = [
         "HOSPITAL BILL AUDIT (billed amounts vs CGHS reference rates)",
         "A line 'above reference' is a question to put to the hospital, not proof of overcharging.",
+        "Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities.",
+        "Implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals;",
+        "for other patients they do not cap what a private hospital may charge.",
         "",
         f"Total charged on the bill lines: {_money(a.get('total_charged'))}",
         f"Lines compared with a reference rate: {a.get('benchmarked_count', 0)}",
@@ -202,6 +205,8 @@ def _medicine_section(data: ClaimPackInput) -> _Section:
     lines = [
         "MEDICINE PRICE CHECK (DawaCheck, vs NPPA reference ceiling prices)",
         "The reference list is a subset; a medicine missing from it is not necessarily uncontrolled.",
+        "Ceilings are NPPA values effective 1 April 2026 and exclude GST; NPPA revises them every April;",
+        "confirm a price on NPPA's Pharma Sahi Daam before disputing it.",
         "A medicine whose name was unclear on the scan is listed but was NOT price-checked.",
         "",
     ]

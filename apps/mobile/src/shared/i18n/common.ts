@@ -23,7 +23,6 @@
 //   modules.bimanyay.denialCategoryRoomRentCapping
 //   modules.bimanyay.denialCategoryInvestigationOnly
 //   modules.bimanyay.denialCategoryDelayedIntimation
-//   modules.bimanyay.heuristicDisclosure
 //   modules.schemesetu.criteriaEvaluated
 //   modules.schemesetu.criteriaNotEvaluated
 //   modules.schemesetu.provisionalNotice
@@ -56,7 +55,6 @@ export type CommonStrings = {
       denialCategoryRoomRentCapping: string;
       denialCategoryInvestigationOnly: string;
       denialCategoryDelayedIntimation: string;
-      heuristicDisclosure: string;
     };
     schemesetu: {
       criteriaEvaluated: string;
@@ -95,7 +93,6 @@ export const common: Record<Language, CommonStrings> = {
         denialCategoryRoomRentCapping: "Room Rent Proportionate Deduction",
         denialCategoryInvestigationOnly: "Observation / Diagnostic Hospitalization Only",
         denialCategoryDelayedIntimation: "Delayed Claim Intimation / Submission",
-        heuristicDisclosure: "Rule-based estimate for this denial category — not derived from historical dispute outcomes.",
       },
       schemesetu: {
         criteriaEvaluated: "Evaluated for this result",
@@ -132,7 +129,6 @@ export const common: Record<Language, CommonStrings> = {
         denialCategoryRoomRentCapping: "कमरे के किराए की आनुपातिक कटौती",
         denialCategoryInvestigationOnly: "केवल जांच / निदान हेतु अस्पताल में भर्ती",
         denialCategoryDelayedIntimation: "दावे की देर से सूचना / प्रस्तुति",
-        heuristicDisclosure: "इस अस्वीकृति श्रेणी के लिए नियम-आधारित अनुमान — पिछले विवादों के वास्तविक परिणामों पर आधारित नहीं।",
       },
       schemesetu: {
         criteriaEvaluated: "इस परिणाम हेतु जाँचे गए आधार",
@@ -169,7 +165,6 @@ export const common: Record<Language, CommonStrings> = {
         denialCategoryRoomRentCapping: "खोलीच्या भाड्याची प्रमाणशीर कपात",
         denialCategoryInvestigationOnly: "केवळ तपासणी / निदानासाठी रुग्णालयात दाखल",
         denialCategoryDelayedIntimation: "दाव्याची उशिरा सूचना / सादरीकरण",
-        heuristicDisclosure: "या नाकारण्याच्या प्रकारासाठी नियमांवर आधारित अंदाज — मागील वादांच्या प्रत्यक्ष निकालांवर आधारित नाही.",
       },
       schemesetu: {
         criteriaEvaluated: "या निकालासाठी तपासलेले निकष",

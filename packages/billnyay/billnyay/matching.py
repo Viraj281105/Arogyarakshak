@@ -13,6 +13,7 @@ Replaces the raw substring test (``key in name``), which applied the PPE-kit rat
   * a key must appear inside the line; a bare fragment of a key ("scan", "ward") maps to nothing;
   * conservative plural folding ("X-Rays" == "x ray");
   * a line with Devanagari text is refused (the matcher cannot read it);
+  * a row's own `exclude` words refuse it ("Bilateral Total Knee Replacement");
   * the most specific key wins; two unrelated keys with different rates ("ICU Consultation") or
     no key at all return None (never a guess).
 """
@@ -91,6 +92,11 @@ def _entry_signature(entry: Any):
     return (entry, None, False)
 
 
+def _excluded_words(entry: Any) -> set:
+    words = entry.get("exclude", []) if isinstance(entry, dict) else []
+    return {_fold(w) for w in words}
+
+
 def match_key(norm_name: str, rates_source: Dict[str, Any]) -> Optional[str]:
     """The rate key a normalised (lower-case) item name resolves to, or None.
 
@@ -114,6 +120,9 @@ def match_key(norm_name: str, rates_source: Dict[str, Any]) -> Optional[str]:
     # ("scan", "ward", "private") is ambiguous between several rates and is refused.
     hits = [(k, [_fold(t) for t in tokens(k)]) for k in rates_source]
     hits = [(k, kt) for k, kt in hits if kt and _contains(name_toks, kt)]
+    # A row may name words that make the line a differently priced item ("bilateral", "revision").
+    present = set(name_toks)
+    hits = [(k, kt) for k, kt in hits if not present & _excluded_words(rates_source[k])]
     if not hits:
         return None
     # Keep the most specific keys: drop any key that is only a part of another matching key

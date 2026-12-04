@@ -152,10 +152,8 @@ export interface MobileTranslations {
       diagnosis: string;
       auditBtn: string;
       auditing: string;
-      reversalScore: string;
-      heuristicDisclosure: string;
-      wrongful: string;
       copyDraft: string;
+      violationsTitle: string;
       groTab: string;
       bharosaTab: string;
       ombudsmanTab: string;
@@ -294,10 +292,10 @@ export const translations: Record<Language, MobileTranslations> = {
       billnyay: {
         title: 'BillNyay',
         desc: 'Audit hospital discharge bills line-by-line against CGHS government benchmark rates.',
-        statutory: 'CGHS 2024 Benchmark Tariffs',
+        statutory: "CGHS rates, 13 October 2025",
         cta: 'Audit Discharge Bill',
         cardTitle: 'Hospital Discharge Bill Audit',
-        cardBody: 'Scan any IPD/OPD hospital bill to detect inflated room rent charges, unbundled surgical consumables, and tariff rates exceeding the official CGHS 2024 benchmarks.',
+        cardBody: "Scan a hospital bill to compare lines that name an exact procedure with the CGHS rates of 13 October 2025 (NABH hospitals, Tier I cities). Other lines are shown as not compared.",
         auditing: 'Auditing Line-Items...',
         auditResults: 'CGHS Tariff Audit Results',
         charged: 'Charged',
@@ -363,9 +361,8 @@ export const translations: Record<Language, MobileTranslations> = {
         diagnosis: 'Clinical Diagnosis',
         auditBtn: '⚖️ Audit Grounds & Draft 3-Tier Appeals',
         auditing: 'Auditing Regulatory Precedents...',
-        reversalScore: 'Reversal Probability:',
-        wrongful: 'Wrongful Repudiation Detected',
         copyDraft: '📋 Copy Selected Appeal Draft',
+        violationsTitle: 'Provisions this rests on',
         groTab: 'Tier 1: GRO',
         bharosaTab: 'Tier 2: Bima Bharosa',
         ombudsmanTab: 'Tier 3: Ombudsman',
@@ -392,7 +389,7 @@ export const translations: Record<Language, MobileTranslations> = {
       dawacheck: {
         ...sharedCommon.en.modules.dawacheck,
         title: 'DawaCheck',
-        desc: 'Verify medicine MRP against NPPA ceiling price caps and find generic bioequivalents.',
+        desc: "Compare a medicine price with the NPPA ceiling and see whether a generic may be stocked at Jan Aushadhi Kendras.",
         statutory: 'NPPA Schedule-I DPCO 2013',
         cta: 'Check Medicine Pricing',
         cardTitle: 'NPPA Schedule-I Ceiling Rate Check',
@@ -409,8 +406,8 @@ export const translations: Record<Language, MobileTranslations> = {
         deviation: 'Deviation',
         genericAvailable: '💊 Low-Cost Generic Substitute Available (Jan Aushadhi)',
         statutoryNoticeTitle: '💡 Statutory Consumer Right (DPCO 2013)',
-        statutoryNoticeBody: 'Under the Drugs (Prices Control) Order, 2013 and the Essential Commodities Act, 1955, charging above the notified NPPA ceiling price is an illegal punishable offence. Retail pharmacies are statutorily required to dispense equivalent generic formulations upon request.',
-        dataSourceNotice: 'Checked against a curated subset of {count} NPPA Schedule-I formulations, not the full national list. A medicine absent from this tool is not confirmed uncontrolled.',
+        statutoryNoticeBody: "Under the Drugs (Prices Control) Order, 2013, a scheduled medicine may not be sold above its notified ceiling price plus applicable tax. You can report suspected overcharging to NPPA on 1800 111 255.",
+        dataSourceNotice: "Checked against a curated subset of {count} NPPA Schedule-I formulations, not the full national list. A medicine absent from this tool is not confirmed uncontrolled. These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.",
         translateBtn: 'Translate Instructions',
       },
     },
@@ -494,10 +491,10 @@ export const translations: Record<Language, MobileTranslations> = {
       billnyay: {
         title: 'बिलन्याय',
         desc: 'सीजीएचएस सरकारी दरों के विरुद्ध अस्पताल बिल की प्रत्येक मद की जांच करें।',
-        statutory: 'सीजीएचएस 2024 मानक दरें',
+        statutory: "CGHS दरें, 13 अक्टूबर 2025",
         cta: 'अस्पताल बिल जांचें',
         cardTitle: 'अस्पताल डिस्चार्ज बिल ऑडिट',
-        cardBody: 'अतिरिक्त रूम रेंट, अनाधिकृत सर्जिकल उपभोग्य शुल्क और सीजीएचएस 2024 से अधिक दरों का पता लगाने के लिए बिल स्कैन करें।',
+        cardBody: "अस्पताल का बिल स्कैन करें: जो पंक्तियाँ सटीक प्रक्रिया का नाम बताती हैं, उनकी तुलना 13 अक्टूबर 2025 की CGHS दरों (NABH अस्पताल, टियर I शहर) से होती है। बाकी पंक्तियाँ \"तुलना नहीं हुई\" दिखती हैं।",
         auditing: 'मदों का विश्लेषण हो रहा है...',
         auditResults: 'सीजीएचएस टैरिफ ऑडिट परिणाम',
         charged: 'वसूल किया गया',
@@ -563,9 +560,8 @@ export const translations: Record<Language, MobileTranslations> = {
         diagnosis: 'रोग का निदान',
         auditBtn: '⚖️ अस्वीकृति की जांच करें व 3-स्तरीय अपील बनाएं',
         auditing: 'विधिक नियमों की जांच हो रही है...',
-        reversalScore: 'अपील सफलता संभावना:',
-        wrongful: 'अनुचित अस्वीकृति पाई गई',
         copyDraft: '📋 चयनित अपील ड्राफ्ट कॉपी करें',
+        violationsTitle: 'जिन प्रावधानों पर यह आधारित है',
         groTab: 'स्तर 1: जीआरओ (GRO)',
         bharosaTab: 'स्तर 2: बीमा भरोसा',
         ombudsmanTab: 'स्तर 3: लोकपाल',
@@ -592,7 +588,7 @@ export const translations: Record<Language, MobileTranslations> = {
       dawacheck: {
         ...sharedCommon.hi.modules.dawacheck,
         title: 'दवाचेक',
-        desc: 'एनपीपीए अधिकतम मूल्य सीमा के विरुद्ध दवा की कीमत जांचें और जेनेरिक विकल्प खोजें।',
+        desc: "दवा की कीमत NPPA अधिकतम सीमा से मिलाएँ और देखें कि जन औषधि केंद्र पर जेनेरिक मिल सकता है या नहीं।",
         statutory: 'एनपीपीए अनुसूची-I डीपीसीओ 2013',
         cta: 'दवा की कीमत जांचें',
         cardTitle: 'एनपीपीए अनुसूची-I मूल्य सीमा जांच',
@@ -609,8 +605,8 @@ export const translations: Record<Language, MobileTranslations> = {
         deviation: 'अंतर',
         genericAvailable: '💊 कम लागत वाला जेनेरिक विकल्प उपलब्ध (जन औषधि)',
         statutoryNoticeTitle: '💡 वैधानिक उपभोक्ता अधिकार (डीपीसीओ 2013)',
-        statutoryNoticeBody: 'ड्रग्स प्राइस कंट्रोल ऑर्डर, 2013 एवं आवश्यक वस्तु अधिनियम के तहत एनपीपीए मूल्य सीमा से अधिक वसूलना एक दंडनीय अपराध है। फार्मेसी द्वारा जेनेरिक विकल्प उपलब्ध कराना अनिवार्य है।',
-        dataSourceNotice: 'यह जांच NPPA अनुसूची-I की {count} चयनित दवाओं की सूची पर आधारित है, पूरी राष्ट्रीय सूची पर नहीं। इस सूची में न होने का अर्थ यह नहीं कि दवा मूल्य-नियंत्रण से मुक्त है।',
+        statutoryNoticeBody: "ड्रग्स (प्राइस कंट्रोल) ऑर्डर, 2013 के तहत अनुसूचित दवा अपनी अधिसूचित अधिकतम कीमत और लागू कर से अधिक पर नहीं बेची जा सकती। अधिक वसूली का संदेह हो तो NPPA को 1800 111 255 पर बताएँ।",
+        dataSourceNotice: "यह जांच NPPA अनुसूची-I की {count} चयनित दवाओं की सूची पर आधारित है, पूरी राष्ट्रीय सूची पर नहीं। इस सूची में न होने का अर्थ यह नहीं कि दवा मूल्य-नियंत्रण से मुक्त है। ये 1 अप्रैल 2026 से लागू NPPA अधिकतम मूल्य हैं। इनमें GST शामिल नहीं है, इसलिए इनसे 5% तक अधिक कीमत को चिह्नित नहीं किया जाता। NPPA हर अप्रैल इन्हें बदलता है; किसी कीमत पर आपत्ति से पहले Pharma Sahi Daam पर पुष्टि करें।",
         translateBtn: 'निर्देश अनुवाद करें',
       },
     },
@@ -694,10 +690,10 @@ export const translations: Record<Language, MobileTranslations> = {
       billnyay: {
         title: 'बिलन्याय',
         desc: 'सीजीएचएस सरकारी दरांच्या आधारे रुग्णालयाच्या बिलाचे सखोल परीक्षण करा.',
-        statutory: 'सीजीएचएस २०२४ शासकीय दर',
+        statutory: "CGHS दर, 13 ऑक्टोबर 2025",
         cta: 'रुग्णालय बिल तपासा',
         cardTitle: 'रुग्णालय डिस्चार्ज बिल परीक्षण',
-        cardBody: 'वाढीव रूम भाडे, अनावश्यक सर्जिकल साहित्य शुल्क आणि सीजीएचएस २०२४ सरकारी दरांपेक्षा अधिक शुल्क तपासण्यासाठी बिल स्कॅन करा.',
+        cardBody: "रुग्णालयाचे बिल स्कॅन करा: नेमक्या प्रक्रियेचे नाव सांगणाऱ्या ओळींची 13 ऑक्टोबर 2025 च्या CGHS दरांशी (NABH रुग्णालये, टियर I शहरे) तुलना होते. इतर ओळी \"तुलना नाही\" अशा दिसतात.",
         auditing: 'दरांचे परीक्षण सुरू आहे...',
         auditResults: 'सीजीएचएस दर तपासणी निकाल',
         charged: 'आकारलेले शुल्क',
@@ -763,9 +759,8 @@ export const translations: Record<Language, MobileTranslations> = {
         diagnosis: 'रोगनिदान',
         auditBtn: '⚖️ नकाराचे परीक्षण करा व ३-स्तरीय अपील बनवा',
         auditing: 'कायदेशीर नियमांची तपासणी सुरू आहे...',
-        reversalScore: 'अपील यशाची शक्यता:',
-        wrongful: 'अयोग्य नकार आढळला',
         copyDraft: '📋 निवडलेला अपील मसुदा कॉपी करा',
+        violationsTitle: 'ज्या तरतुदींवर हे आधारित आहे',
         groTab: 'स्तर १: जीआरओ (GRO)',
         bharosaTab: 'स्तर २: विमा भरोसा',
         ombudsmanTab: 'स्तर ३: लोकपाल',
@@ -792,7 +787,7 @@ export const translations: Record<Language, MobileTranslations> = {
       dawacheck: {
         ...sharedCommon.mr.modules.dawacheck,
         title: 'दवाचेक',
-        desc: 'एनपीपीए कमाल किंमत मर्यादेनुसार औषधांचा दर तपासा आणि जेनेरिक पर्याय मिळवा.',
+        desc: "औषधाची किंमत NPPA कमाल मर्यादेशी जुळवा आणि जन औषधी केंद्रात जेनेरिक मिळू शकते का ते पाहा.",
         statutory: 'एनपीपीए अनुसूची-१ डीपीसीओ २०१३',
         cta: 'औषधांची किंमत तपासा',
         cardTitle: 'एनपीपीए अनुसूची-१ कमाल दर पडताळणी',
@@ -809,8 +804,8 @@ export const translations: Record<Language, MobileTranslations> = {
         deviation: 'फरक',
         genericAvailable: '💊 परवडणारा जेनेरिक पर्याय उपलब्ध (जन औषधी)',
         statutoryNoticeTitle: '💡 वैधानिक ग्राहक हक्क (डीपीसीओ २०१३)',
-        statutoryNoticeBody: 'औषध किंमत नियंत्रण आदेश (डीपीसीओ २०१३) आणि अत्यावश्यक वस्तू कायद्यानुसार एनपीपीए कमाल दरापेक्षा जास्त आकारणे हा गुन्हा आहे. औषध विक्रेत्यांनी विचारणा केल्यास जेनेरिक पर्याय देणे बंधनकारक आहे.',
-        dataSourceNotice: 'ही तपासणी NPPA अनुसूची-१ मधील निवडक {count} औषधांच्या यादीवर आधारित आहे, संपूर्ण राष्ट्रीय यादीवर नाही. या यादीत नसणे म्हणजे औषध किंमत-नियंत्रणमुक्त आहे असे नाही.',
+        statutoryNoticeBody: "औषधे (किंमत नियंत्रण) आदेश, 2013 नुसार अनुसूचित औषध अधिसूचित कमाल किंमत अधिक लागू कर यापेक्षा जास्त दराने विकता येत नाही. जास्त आकारणीचा संशय असल्यास NPPA ला 1800 111 255 वर कळवा.",
+        dataSourceNotice: "ही तपासणी NPPA अनुसूची-१ मधील निवडक {count} औषधांच्या यादीवर आधारित आहे, संपूर्ण राष्ट्रीय यादीवर नाही. या यादीत नसणे म्हणजे औषध किंमत-नियंत्रणमुक्त आहे असे नाही. या 1 एप्रिल 2026 पासून लागू NPPA कमाल किमती आहेत. यात GST धरलेला नाही, म्हणून यांपेक्षा 5% पर्यंत जास्त किंमत चिन्हांकित केली जात नाही. NPPA दर एप्रिलमध्ये त्या बदलते; किमतीवर आक्षेप घेण्यापूर्वी Pharma Sahi Daam वर खात्री करा.",
         translateBtn: 'सूचनांचे भाषांतर करा',
       },
     },

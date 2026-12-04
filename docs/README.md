@@ -87,6 +87,8 @@ docs/
 | **Sprint Playbook** | [Weekly Sprint Playbook](planning/weekly-sprint-playbook.md) | Scrum masters & contributors |
 | **Academic Portfolio** | [Academic & Research Index](academic/README.md) | Project guides, evaluators & viva candidates |
 | **Project Backlog** | [Task Backlog](ArogyaRakshak_Task_Backlog.md) | Project managers & team leads |
+| **Business Strategy** | [Viability and strategy](business/BUSINESS_STRATEGY_2026-11-25.md) · [Business model proposal](BUSINESS_MODEL.md) | Team and guides |
+| **Stabilization Record** | [Cleanup and stabilization](operations/cleanup-and-stabilization-2026-11-25.md) | All engineers & AI agents |
 
 ---
 

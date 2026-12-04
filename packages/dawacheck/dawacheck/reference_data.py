@@ -10,11 +10,32 @@ endpoint (#27) without duplicating the data.
 """
 
 import re
+from datetime import date
 from typing import Dict, List, Optional, Tuple
 
 from dawacheck.metaphone import phonetic_codes_match
 
-REFERENCE_SOURCE = "NPPA Schedule-I (curated subset)"
+REFERENCE_SOURCE = "NPPA ceiling prices effective 1 April 2026 (curated subset)"
+
+# Values read on 2026-11-25 from NPPA's "Ceiling Prices" dashboard (nppa.gov.in, Compendium of
+# Prices 2026). Ceilings are per unit and EXCLUDE taxes. NPPA revises them every 1 April.
+_NOTIFICATION = {"so_number": "S.O. 1575(E)", "so_date": "2026-03-25", "effective_from": "2026-04-01"}
+NEXT_REVISION = date(2027, 4, 1)
+
+# The highest GST rate on these medicines since 22 September 2025 (5 percent; some are exempt).
+# A price within the ceiling plus this tax is never called overcharging.
+MEDICINE_GST_MAX = 0.05
+
+# A modified-release tablet is a different notified product from the plain tablet.
+_MODIFIED_RELEASE = ("sr", "xr", "er", "mr", "xl", "cr", "modified", "sustained", "extended", "release")
+
+
+def max_price_with_gst(ceiling: float) -> float:
+    return round(ceiling * (1 + MEDICINE_GST_MAX), 2)
+
+
+def reference_is_outdated(today: Optional[date] = None) -> bool:
+    return (today or date.today()) >= NEXT_REVISION
 
 # Ceiling prices are PER DOSAGE UNIT of `unit_form` (one tablet, one capsule, one vial) —
 # DawaCheck.price_basis converts a billed strip/pack/line total to that unit or refuses
@@ -29,63 +50,112 @@ NPPA_REFERENCE_DATA: Dict[str, dict] = {
         "ingredient_base": "paracetamol",
         "dosage_mg": 650.0,
         "active_ingredient": "Paracetamol 650mg",
-        "ceiling_price": 2.30,
-        "generic_info": "Generic Paracetamol 650mg available at PMBJP Jan Aushadhi Kendras for ₹0.80/tablet (65% savings).",
+        "ceiling_price": 2.05,
+        **_NOTIFICATION,
+        "generic_info": "A generic Paracetamol 650mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
         "aliases": ["dolo 650", "dolo 650mg", "crocin 650", "crocin 650mg", "calpol 650", "pacimol 650"],
+    },
+    "paracetamol 500mg": {
+        "unit_form": "tablet",
+        "ingredient_base": "paracetamol",
+        "dosage_mg": 500.0,
+        "active_ingredient": "Paracetamol 500mg",
+        "ceiling_price": 0.93,
+        **_NOTIFICATION,
+        "generic_info": "A generic Paracetamol 500mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
+        "aliases": ["dolo 500", "crocin 500", "calpol 500"],
     },
     "amoxicillin 500mg": {
         "unit_form": "capsule",
         "ingredient_base": "amoxicillin",
         "dosage_mg": 500.0,
         "active_ingredient": "Amoxicillin 500mg",
-        "ceiling_price": 7.50,
-        "generic_info": "Generic Amoxicillin 500mg available at PMBJP Jan Aushadhi for ₹2.40/capsule (68% savings).",
+        "ceiling_price": 7.54,
+        **_NOTIFICATION,
+        "generic_info": "A generic Amoxicillin 500mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
         "aliases": ["mox 500", "novamox 500", "amoxil 500"],
+    },
+    "amoxicillin 250mg": {
+        "unit_form": "capsule",
+        "ingredient_base": "amoxicillin",
+        "dosage_mg": 250.0,
+        "active_ingredient": "Amoxicillin 250mg",
+        "ceiling_price": 2.50,
+        **_NOTIFICATION,
+        "generic_info": "A generic Amoxicillin 250mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
+        "aliases": ["mox 250", "novamox 250"],
     },
     "augmentin 625": {
         "unit_form": "tablet",
         "ingredient_base": "amoxicillin clavulanate",
         "dosage_mg": 625.0,
         "active_ingredient": "Amoxicillin (500mg) + Clavulanic Acid (125mg)",
-        "ceiling_price": 20.10,
-        "generic_info": "Generic Amoxyclav 625mg available at PMBJP Kendras for ₹6.50/tablet (68% savings).",
+        "ceiling_price": 18.74,
+        **_NOTIFICATION,
+        "generic_info": "A generic Amoxyclav 625mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
         "aliases": ["augmentin 625 duo", "augmentin 625 duo tablet", "moxikind cv 625", "clavum 625"],
     },
     "metformin 500mg": {
         "unit_form": "tablet",
         "ingredient_base": "metformin",
         "dosage_mg": 500.0,
-        "active_ingredient": "Metformin Hydrochloride 500mg SR",
-        "ceiling_price": 2.15,
-        "generic_info": "Generic Metformin 500mg SR available at PMBJP Jan Aushadhi for ₹0.45/tablet (79% savings).",
-        "aliases": ["metformin 500mg sr", "glycomet 500", "glyciphage 500", "metformin sr"],
+        "active_ingredient": "Metformin 500mg",
+        "ceiling_price": 2.07,
+        **_NOTIFICATION,
+        "generic_info": "A generic Metformin 500mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
+        "aliases": ["glycomet 500", "glyciphage 500"],
+        "excluded_words": _MODIFIED_RELEASE,
+    },
+    "metformin 1000mg": {
+        "unit_form": "tablet",
+        "ingredient_base": "metformin",
+        "dosage_mg": 1000.0,
+        "active_ingredient": "Metformin 1000mg",
+        "ceiling_price": 3.57,
+        **_NOTIFICATION,
+        "generic_info": "A generic Metformin 1000mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
+        "aliases": ["glycomet 1000", "glyciphage 1000"],
+        "excluded_words": _MODIFIED_RELEASE,
     },
     "meropenem 1g": {
         "unit_form": "injection",
         "ingredient_base": "meropenem",
         "dosage_mg": 1000.0,
         "active_ingredient": "Meropenem 1000mg Powder for Injection",
-        "ceiling_price": 850.00,
-        "generic_info": "Generic Meropenem 1g Injection available at Jan Aushadhi stores for ₹245.00/vial (71% savings).",
+        "ceiling_price": 975.62,
+        **_NOTIFICATION,
+        "generic_info": "A generic Meropenem 1g Injection may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
         "aliases": ["meropenem 1g injection", "meronem 1g", "meromac 1g"],
     },
-    "pantoprazole 40mg": {
-        "unit_form": "tablet",
-        "ingredient_base": "pantoprazole",
-        "dosage_mg": 40.0,
-        "active_ingredient": "Pantoprazole 40mg",
-        "ceiling_price": 3.20,
-        "generic_info": "Generic Pantoprazole 40mg available at PMBJP Kendras for ₹0.90/tablet (72% savings).",
-        "aliases": ["pan 40", "pantocid 40", "pantodac 40"],
+    "meropenem 500mg": {
+        "unit_form": "injection",
+        "ingredient_base": "meropenem",
+        "dosage_mg": 500.0,
+        "active_ingredient": "Meropenem 500mg Powder for Injection",
+        "ceiling_price": 740.37,
+        **_NOTIFICATION,
+        "generic_info": "A generic Meropenem 500mg Injection may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
+        "aliases": ["meronem 500", "meromac 500"],
     },
     "azithromycin 500mg": {
         "unit_form": "tablet",
         "ingredient_base": "azithromycin",
         "dosage_mg": 500.0,
         "active_ingredient": "Azithromycin 500mg",
-        "ceiling_price": 21.50,
-        "generic_info": "Generic Azithromycin 500mg available at PMBJP Jan Aushadhi for ₹8.00/tablet (63% savings).",
+        "ceiling_price": 24.14,
+        **_NOTIFICATION,
+        "generic_info": "A generic Azithromycin 500mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
         "aliases": ["azithral 500", "aziwok 500", "zithrox 500"],
+    },
+    "azithromycin 250mg": {
+        "unit_form": "tablet",
+        "ingredient_base": "azithromycin",
+        "dosage_mg": 250.0,
+        "active_ingredient": "Azithromycin 250mg",
+        "ceiling_price": 11.95,
+        **_NOTIFICATION,
+        "generic_info": "A generic Azithromycin 250mg may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there.",
+        "aliases": ["azithral 250", "aziwok 250"],
     },
 }
 
@@ -241,3 +311,32 @@ def find_phonetic_match(query: str, require_combination: bool = False) -> Option
         return key, entry
 
     return None
+
+
+def resolve_strength(query: str, key: str, entry: dict, stated_mg: Optional[float]) -> Optional[Tuple[str, dict]]:
+    """The row for exactly the strength and release form the name states, or None.
+
+    `query` is the lower-cased name. A strength that cannot be read is accepted only when the
+    ingredient has a single row, or when one of its listed strengths appears in the name as a
+    number of its own ("paracetamol 650 strip of 10")."""
+    family = find_ingredient_family(entry["ingredient_base"])
+    words = set(re.findall(r"[a-z]+", query))
+    if stated_mg is None:
+        seen = [(k, e) for k, e in family if re.search(rf"(?<![\d.]){int(e['dosage_mg'])}(?![\d.])", query)]
+        if len(seen) == 1:
+            stated_mg = seen[0][1]["dosage_mg"]
+        elif len(family) > 1:
+            return None
+        else:
+            stated_mg = family[0][1]["dosage_mg"]
+    for candidate_key, candidate in family:
+        if abs(candidate["dosage_mg"] - stated_mg) <= 0.01:
+            if words & set(candidate.get("excluded_words", ())):
+                return None
+            return candidate_key, candidate
+    return None
+
+
+def find_by_active_ingredient(active_ingredient: str) -> Optional[Tuple[str, dict]]:
+    """The current row for a generic recorded earlier (a learned brand mapping)."""
+    return next(((k, e) for k, e in NPPA_REFERENCE_DATA.items() if e["active_ingredient"] == active_ingredient), None)

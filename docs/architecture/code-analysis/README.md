@@ -39,7 +39,20 @@ browser after running the command to use the viewer.
 | Package | Latest run | Summary |
 |---|---|---|
 | `packages/kadi` | 2026-11-25 (no finding changed since 2026-11-24) | [kadi/README.md](kadi/README.md): error-level cycle removed in two steps (ADR-027); 0 errors, 8 warnings, 24 info; a lazy-import `kadi` ↔ `kadi/ocr` warning remains |
-| `apps/api/app` | 2026-11-25 | [api/README.md](api/README.md): 0 errors, 3 complexity warnings, 13 info; first run |
+| `apps/api/app` | 2026-11-25, rerun on the stabilization branch (0 errors, 3 warnings, 13 info) | [api/README.md](api/README.md): same counts as the first run |
+| `apps/web/app` | 2026-11-25 | [web/README.md](web/README.md): 1 package-level cycle error, 31 warnings, 45 info; first run |
+
+### Snapshot of 2026-12-04
+
+Run on the uncommitted working tree of `phase/stabilization`, in `2026-12-04/<name>/analysis/`. Nothing was fixed.
+
+| Folder | Scope | Errors / warnings / info | Note |
+|---|---|---|---|
+| `api` | `apps/api/app` | 0 / 3 / 13 | same counts as 2026-11-25; `app.*` imports do not resolve at this root, so use `lint-imports` for its module graph |
+| `packages` | `packages/` | 0 / 13 / 30 | first run |
+| `kadi` | `packages/kadi` | 0 / 8 / 24 | same counts as 2026-11-25 |
+| `web` | `apps/web/app` | 1 / 31 / 46 | error is the `review` and `review/components` cycle |
+| `mobile` | `apps/mobile/src` | 2 / 10 / 24 | first run; cycles `api` and `services`, `navigation` and `screens` |
 
 ## Re-running a report
 

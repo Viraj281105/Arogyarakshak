@@ -58,10 +58,6 @@ body {
   padding-right: max(var(--shell-gutter), env(safe-area-inset-right));
 }
 
-.shell-section {
-  padding-block: clamp(2.5rem, 6vw, 5rem) 0;
-}
-
 .shell-main {
   flex: 1 0 auto;
   position: relative;
@@ -692,26 +688,6 @@ body {
 }
 
 /* ---------- Module tabs (home page): badge, formerly inline styles ---------- */
-
-.tab-btn .site-icon {
-  opacity: 0.85;
-}
-
-.tab-badge {
-  font-size: 0.65rem;
-  font-family: var(--font-mono);
-  padding: 0.15rem 0.45rem;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface-elevated);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-}
-
-.tab-btn.active .tab-badge {
-  background: color-mix(in srgb, var(--text-on-action) 20%, transparent);
-  color: var(--text-on-action);
-  border-color: color-mix(in srgb, var(--text-on-action) 30%, transparent);
-}
 
 /* ---------- Loading placeholder for code-split panels (components/LazyPanel.tsx) ---------- */
 

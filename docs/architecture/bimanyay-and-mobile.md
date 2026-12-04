@@ -3,7 +3,12 @@
 **Module:** `bimanyay`  
 **Mobile Client:** `apps/mobile`  
 **Shared Context Layer:** `packages/kadi`  
-**Status:** Approved Architectural Specification  
+**Status:** Original design blueprint, kept for the design reasoning. It is not a description of the current build.  
+
+> **What this blueprint describes and the code does not have (checked 2026-11-25):** edge-detection or
+> multi-page scanning, push or background notifications, voice intake or voice assistance in the mobile
+> app, an empanelled-hospital map, a Jan Aushadhi store locator, insurer-specific claim templates and
+> direct portal submission. For what exists, see `components.md`, `docs/features/` and `PROJECT_CONTEXT.md`.
 
 ---
 
@@ -46,7 +51,7 @@ To preserve architectural clarity and modular cohesion across the project, each 
 | **DaaviSetu** | **Pre-claim application**: pre-populating blank cashless pre-authorization and reimbursement claim forms for major private insurers. | Does not handle claim disputes, does not appeal denials, does not audit hospital rates or scheme eligibility. | Reads patient diagnosis and bill totals from Kadi to generate submission-ready initial claim forms. |
 | **BimaNyay** | **Post-denial dispute**: auditing insurer claim repudiations & deductions against **IRDAI regulations**, drafting 3-tier statutory appeals (GRO, Bima Bharosa, Ombudsman), SLA tracking. | Does not audit hospital bills against CGHS rates (leaves to BillNyay), does not fill pre-auth forms (leaves to DaaviSetu). | Reads hospital bill context and patient records from Kadi to build an evidence-backed dispute dossier. |
 | **SchemeSetu** | Government public health welfare scheme eligibility (**PMJAY** national & **MJPJAY** Maharashtra), empanelled hospital locator. | Does not handle private commercial health insurance, does not parse insurance policy wordings. | Reads diagnosis and procedural estimate from Kadi; alerts patient if a denied private procedure is 100% free under MJPJAY. |
-| **DawaCheck** | Retail medicine pricing audit vs **NPPA Schedule-I ceiling rates**, bioequivalent generic substitute suggestions, Jan Aushadhi store locator. | Does not audit hospital procedures, does not touch insurance claim forms or government schemes. | Reads prescribed medications from Kadi; suggests generic alternatives to lower hospital pharmacy bills. |
+| **DawaCheck** | Retail medicine pricing audit vs **NPPA Schedule-I ceiling rates**, a Jan Aushadhi note (no prices, no store locator). | Does not audit hospital procedures, does not touch insurance claim forms or government schemes. | Reads prescribed medications from Kadi; suggests generic alternatives to lower hospital pharmacy bills. |
 
 ---
 
@@ -94,7 +99,11 @@ flowchart TD
 - **Cost**: **100% Free** for policyholders.
 - **Outcome**: The Ombudsman award is **fully legally binding on the insurance company** within 30 days. However, the policyholder is not bound; if dissatisfied, they can still approach the Consumer Commission.
 
-### 2.2 Key IRDAI Regulatory Grounds Enforced by BimaNyay
+### 2.2 Key IRDAI Regulatory Grounds Considered in the Design
+
+> **Not what the code enforces.** Only the moratorium and the missing-policy-terms ground exist today (ADR-033).
+> The other items were not verified against a primary source.
+
 1. **5-Year Moratorium Rule**: Contesting pre-existing diseases is barred after 5 continuous years of policy renewal (reduced from 8 years in May 2024).
 2. **Cashless SLAs**: 1 hour for initial cashless pre-authorization decision; 3 hours for final discharge approval. Any hospital room rent incurred due to insurer delays beyond 3 hours must be borne by the insurer.
 3. **Delayed Settlement Interest**: Insurers failing to settle claims within 30 days of complete document submission must pay penal interest at **Bank Rate + 2%** compounded annually.
@@ -133,7 +142,7 @@ Following the project convention, BimaNyay deploys a 5-agent sequential chain wi
 
 ### 3.2 Database Schema (`bimanyay_*`)
 - `bimanyay_cases`: Anchors policy, insurer, TPA, claim amounts, and denial classification to `kadi_cases`.
-- `bimanyay_analyses`: Retains audit findings, cited regulatory clauses, reversal probability score, and generated appeal text.
+- `bimanyay_analyses`: Retains audit findings, cited regulatory clauses and generated appeal text.
 - `bimanyay_grievances`: Manages escalation tier state (`LEVEL_1_GRO`, `LEVEL_2_BIMA_BHAROSA`, `LEVEL_3_OMBUDSMAN`), token numbers, and computed statutory deadlines.
 - `bimanyay_timeline_events`: Audit trail of user milestone updates and communications.
 

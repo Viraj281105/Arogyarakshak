@@ -6,9 +6,9 @@ Diagnosis: K35.8 Acute appendicitis
 Room Rent (Private Ward) 3 days 13500
 Nursing Charges 4500
 Registration Charges 500
-Specialist Consultation 2000
-Ultrasound Abdomen 1800
-MRI Brain 12000
+Super Speciality Consultation 2000
+Ultrasound Whole Abdomen 1800
+MRI Brain Without Contrast 12000
 Laparoscopic Appendectomy 65000
 Laparoscopic Cholecystectomy 48000
 Paracetamol IV 450

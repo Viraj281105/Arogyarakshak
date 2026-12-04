@@ -80,7 +80,7 @@ running server, so it is accurate for this configuration.
    - *Amoxicillin 500* — held back: the software "corrected" the spelling; a correction is
      not a confirmation.
    - *Dolo 650* — clearly read, price-checked: **₹2.10 billed per tablet · NPPA ceiling
-     ₹2.30 per tablet → Within ceiling**. Point at "Price basis read from the document's
+     ₹2.05 per tablet before GST → Within ceiling**. Point at "Price basis read from the document's
      rate column". *This is the per-unit rule.*
 4. In **Unclear prescription text**, tick consent and assign **Demo Pharmacist** and
    **Demo Medical Transcriptionist** by their reviewer IDs (Copy from Demo controls).
@@ -88,21 +88,21 @@ running server, so it is accurate for this configuration.
    `Tab Augmentin 625mg 1-0-1 x 5 days` → submit. Show that the reader **never sees the
    software's guess**. Repeat with the transcriptionist's token.
 6. Tab 1: the Augmentin row is now **Human-reviewed** and price-checked:
-   **₹22.00 per tablet vs ₹20.10 → Above ceiling (+9.45%)**. The timeline gains "Two
+   **₹22.00 per tablet vs ₹18.74 plus GST (₹19.68) → Above ceiling (+11.79%)**. The timeline gains "Two
    independent readers agreed".
 
 **Show the price-basis refusal (30 s):** in "Check any medicine by name" enter
-`Dolo 650mg Tablet (15s)`, amount `33.5`, choose *One tablet / capsule / vial* →
+`Dolo 650mg Tablet (15s)`, amount `31.5`, choose *One tablet / capsule / vial* →
 **Cannot compare reliably** ("the name mentions a pack"). Change to *One pack* with 15
-units → ₹2.23 per tablet, within ceiling.
+units → ₹2.10 per tablet, within the ceiling plus GST.
 
 ## 3. Scenario A — human-authored vs machine-derived (4 minutes)
 
 1. **Load Scenario A** (bill **and** discharge summary in one case). BillNyay opens.
 2. **Run CGHS Benchmark Audit**. Point at:
    - *Room Rent (Private Ward) 3 days* — **₹4,500 per day × 3 days** → within reference.
-   - *Specialist Consultation*, *Paracetamol IV* — **not compared**: the reference is per
-     visit / per bottle and the line does not say how many.
+   - *Super Speciality Consultation* — **not compared**: the reference is per visit and the line
+     does not say how many. *Paracetamol IV* — not compared: CGHS lists no drug price.
    - The footer: CGHS rates are **reference rates, not a legal cap** — a gap is a reason
      to ask for justification, not proof.
 3. **Check clinical plausibility** → **Clinical review recommended**: the bill has a
@@ -178,7 +178,7 @@ control, and the checklist wording is illustrative, not real insurer guidance.
 
 ## 9. Limitations to state before a judge finds them
 
-- Reference tables are small curated subsets (7 NPPA formulations, a CGHS subset, a 6-code plausibility table).
+- Reference tables are small curated subsets (11 NPPA formulations, selected CGHS rows, a 6-code plausibility table).
 - A *confidently* misread word is not detected — only low-confidence readings go to humans.
 - No reviewer is verified against a real council.
 - Sign in first (ADR-029): create the synthetic demo account as in [DEMO_GUIDE.md](DEMO_GUIDE.md), or register one.

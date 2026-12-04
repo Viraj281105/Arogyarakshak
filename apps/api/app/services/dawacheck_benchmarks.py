@@ -19,6 +19,7 @@ from dawacheck.checker import (
     benchmark_from_known_generic,
     benchmark_medicine,
 )
+from dawacheck.reference_data import find_by_active_ingredient
 from dawacheck.explain import explain_medicine
 from kadi.clinical_review.medicine_trust import (
     PendingTask,
@@ -185,12 +186,15 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
             # giving up — the reference table's static matcher is not the only memory
             # DawaCheck has of a brand it has already resolved once.
             learned = await _lookup_generic_mapping(db, norm_brand)
-            if learned and learned.ceiling_price:
+            # The mapping remembers which generic a brand is. Its stored price is never reused:
+            # only the current notified ceiling for that generic is, and only if one exists.
+            current = find_by_active_ingredient(learned.generic_name) if learned else None
+            if current:
                 benchmark = benchmark_from_known_generic(
                     brand_name=brand_name,
                     mrp=cost,
                     active_ingredient=learned.generic_name,
-                    ceiling_price=learned.ceiling_price,
+                    ceiling_price=current[1]["ceiling_price"],
                     dosage_hint=dosage_hint,
                     **price_kwargs,
                 )

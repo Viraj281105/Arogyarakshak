@@ -5,7 +5,7 @@ This directory contains the Next.js App Router client application for ArogyaRaks
 ## Architectural Guidelines for `apps/web/`
 
 1. **Framework & Architecture**:
-   - Built on Next.js 15/16 App Router with React 19 and TypeScript.
+   - Built on Next.js 16 App Router with React 19 and TypeScript.
    - Core styling utilizes Vanilla CSS / CSS Modules with standard design tokens (`app/globals.css`). Do NOT introduce TailwindCSS unless explicitly requested.
 
 2. **Trilingual Localization Scaffolding**:

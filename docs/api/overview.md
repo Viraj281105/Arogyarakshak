@@ -146,7 +146,7 @@ Conflict`** rather than a form containing a fabricated policy number.
 
 | Method | Route | Description | Response Code |
 |---|---|---|---|
-| `POST` | `/api/v1/bimanyay/analyze` | Audits a repudiation against IRDAI rules; drafts 3-tier appeals. Optional `?language=en\|hi\|mr` | `200 OK` |
+| `POST` | `/api/v1/bimanyay/analyze` | Checks a claim denial and drafts 3-tier appeals. Optional `?language=en\|hi\|mr`. Optional body fields `fraud_alleged`, `policy_clause_cited` (`true`, `false`, or `null` for not known). Returns `outcome` (`GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION`, `NO_GROUNDS_FOUND`), `primary_dispute_grounds`, `regulatory_violations` (only with grounds), `information_needed`, `questions_for_insurer` and three drafts. **Breaking (ADR-033):** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` were removed | `200 OK` |
 | `POST` | `/api/v1/bimanyay/timeline` | Computes statutory GRO / Bima Bharosa / Ombudsman SLA deadlines | `200 OK` |
 
 These take all input from the request body and read no Kadi case context, so they are not
@@ -176,10 +176,10 @@ with `status` `FIRE` | `NO_CHANGE` | `INSUFFICIENT_EVIDENCE`, `schemes_applicabl
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/dawacheck/benchmark` | Checks a billed medicine price against NPPA ceiling prices | `200 OK` / `404 Not Found` / `422` |
-| `GET` | `/api/v1/kadi/cases/{case_id}/claim-pack` | Claim Pack ZIP (ADR-015). Needs `X-Case-Access-Token` and consent (403 otherwise; errors are `{detail, message}`). Read-only and in-memory: no LLM or network call, no row written, no original uploaded file. Files: `README.txt`, `01_documentation_checklist.txt`, `02_deadline_timeline.txt`, `03_bill_audit.txt`, `04_appeal_draft.txt`, `05_medicine_price_check.txt`, `preauth_form.pdf` (only if claim details were submitted), `manifest.txt`, `manifest.json`. A section with no data states "Not available for this case" and `included: false` in the manifest |
+| `GET` | `/api/v1/kadi/cases/{case_id}/claim-pack` | Claim Pack ZIP (ADR-015). Needs a signed-in owner of the case (ADR-029) and consent (403 otherwise; errors are `{detail, message}`). Read-only and in-memory: no LLM or network call, no row written, no original uploaded file. Files: `README.txt`, `01_documentation_checklist.txt`, `02_deadline_timeline.txt`, `03_bill_audit.txt`, `04_appeal_draft.txt`, `05_medicine_price_check.txt`, `preauth_form.pdf` (only if claim details were submitted), `manifest.txt`, `manifest.json`. A section with no data states "Not available for this case" and `included: false` in the manifest |
 | `GET` | `/api/v1/dawacheck/cases/{case_id}/benchmark` | The case's medicines: trust decision per medicine, then a per-unit price check (consent required) | `200 OK` |
 
-Backed by a small in-code ceiling-price table (7 formulations), not the full NPPA Schedule-I
+Backed by a small in-code ceiling-price table (11 formulations, S.O. 1575(E), effective 1 April 2026), not the full NPPA Schedule-I
 list. Unknown brands return `404`.
 
 **Price basis (ADR-012).** NPPA ceilings are per tablet/capsule/vial. `/benchmark` accepts
@@ -293,7 +293,7 @@ authorization and consent rules apply unchanged; `null`/absent on clients that p
   "finding_type": "BILLNYAY_LINE",       // | DAWACHECK_MEDICINE | DAAVISETU_ITEM | BIMANYAY_DEADLINE
   "headline": "“Consultation (1 visit)” was charged ₹500; the CGHS reference for this line is ₹350 (42.86% above).",
   "evidence": [{ "label": "Bill line", "value": "…", "provenance": "OCR_EXTRACTED", "document": "bill.pdf", "source_text": null }],
-  "rules": [{ "kind": "REFERENCE_TABLE_ROW", "name": "…", "source": "CGHS rate schedule CGHS-2024-REVISED",
+  "rules": [{ "kind": "REFERENCE_TABLE_ROW", "name": "…", "source": "CGHS rate schedule CGHS-2025-10-13-NABH-TIER1",
               "facts": [{ "label": "Reference rate", "value": "₹350" }, { "label": "CGHS procedure code", "value": null }] }],
   "trust": { "code": "MACHINE_READ_LINE", "label": "Machine-read bill line", "detail": "…" },
   "undetermined": [{ "code": "REFERENCE_IS_BENCHMARK", "reason": "…" }],

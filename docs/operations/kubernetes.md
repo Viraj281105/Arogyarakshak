@@ -3,8 +3,8 @@
 Decision: ADR-021. Manifests: `infrastructure/kubernetes/` (kustomize). **Nothing in this
 repository deploys to a cluster, and these manifests have not been applied to one** — they are
 validated by rendering and by policy tests only. The supported target remains the local
-Docker Compose demo (ADR-013); a public deployment additionally needs real authentication
-(ADR-008).
+Docker Compose demo (ADR-013). Patient sign-in is mandatory (ADR-029), but a public deployment
+still needs an independent security review.
 
 ## What is there
 
@@ -41,6 +41,12 @@ kubectl -n arogyarakshak create secret generic arogyarakshak-api \
   --from-literal=CORS_ORIGINS='https://your-web-host' \
   --from-literal=GROQ_API_KEY='...'
 ```
+
+Verification and password-reset email needs four more keys in the same Secret: `GMAIL_SENDER`,
+`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` (`docs/configuration/email-gmail.md`).
+All four are optional; without them the API sends no mail. To turn mail on, an overlay must also set
+`MAIL_TRANSPORT=gmail_api` and `WEB_APP_BASE_URL` (the `https://` web address used in email links)
+in the `arogyarakshak-api-config` ConfigMap.
 
 Kubernetes Secrets are only base64-encoded in etcd. A real cluster needs etcd encryption at
 rest (or an external secret store such as a cloud KMS-backed CSI driver), RBAC that limits

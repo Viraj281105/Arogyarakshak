@@ -115,21 +115,17 @@ export function buildMedicineSummary(m: MedicineInput, lang: Language): Summary 
 // --- Appeal summary (BimaNyay) -------------------------------------------------------------------
 
 export interface AppealInput {
-  isWrongfulDenial: boolean;
+  outcome: "GROUNDS_FOUND" | "NEEDS_MORE_INFORMATION" | "NO_GROUNDS_FOUND";
   violationCount: number;
-  /** 0..1; only spoken when `heuristic` is true so it is always labelled as a rule-based estimate. */
-  reversalScore?: number | null;
-  heuristic: boolean;
+  questionCount: number;
 }
 
 export function buildAppealSummary(a: AppealInput, lang: Language): Summary {
   const c = listenCopy[lang].appeal;
-  const parts: Register[] = [a.isWrongfulDenial ? c.wrongful : c.notWrongful];
-  parts.push(a.violationCount > 0 ? apply(c.violations, { n: a.violationCount }) : c.noViolations);
+  const parts: Register[] = [a.outcome === "GROUNDS_FOUND" ? c.found : a.outcome === "NEEDS_MORE_INFORMATION" ? c.moreNeeded : c.noneFound];
+  if (a.violationCount > 0) parts.push(apply(c.provisions, { n: a.violationCount }));
+  if (a.questionCount > 0) parts.push(apply(c.questions, { n: a.questionCount }));
   parts.push(c.drafts);
-  if (a.heuristic && typeof a.reversalScore === "number") {
-    parts.push(apply(c.estimate, { pct: Math.round(a.reversalScore * 100) }));
-  }
   parts.push(c.checkBeforeSending);
   return join(parts);
 }

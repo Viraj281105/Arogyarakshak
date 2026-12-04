@@ -1,13 +1,13 @@
 # ArogyaRakshak Web Client (`apps/web`)
 
-The patient-facing web frontend for **ArogyaRakshak**, built with **Next.js 15/16 App Router**, **React 19**, and **TypeScript**. Designed with trilingual accessibility (English, Hindi, Marathi) and real-time Server-Sent Events (SSE) streaming.
+The patient-facing web frontend for **ArogyaRakshak**, built with **Next.js 16 App Router**, **React 19**, and **TypeScript**. The interface is available in English, Hindi and Marathi (Hindi and Marathi are machine translated and unreviewed), and case progress arrives over Server-Sent Events.
 
 ---
 
 ## Features
-- **Trilingual Scaffolding**: Built for plain-language accessibility across English, Hindi, and Marathi.
+- **Languages**: English, Hindi and Marathi interface (`docs/localization.md`).
 - **Document Ingestion Interface**: Drag-and-drop file upload for hospital bills, prescriptions, and claim denial letters.
-- **Real-Time Audit Streaming**: Subscribes to backend SSE event streams to visualize multi-agent auditing steps live.
+- **Progress Streaming**: Subscribes to the case's SSE stream to show auditing steps as they happen.
 - **Responsive Layout**: Designed for mobile and desktop screens.
 
 ---
@@ -29,7 +29,7 @@ apps/web/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ or 20+
+- Node.js 20 (the version the web container and CI build with)
 - npm (or yarn / pnpm)
 
 ### Development
@@ -41,9 +41,11 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the client. Routes (Wave 3): `/` landing page,
-`/app` case workspace (upload, case desk, the five checks; deep links `/app#module-<id>`), `/review` clinical
-reviewer workspace (`/clinical-review` redirects there permanently). Dev-only galleries (`next dev` only):
+Open [http://localhost:3000](http://localhost:3000). Public pages: `/`, `/about`, `/how-it-works`,
+`/platform`, `/security`, `/help`. Account pages: `/login`, `/register`, `/verify`, `/forgot-password`,
+`/reset-password`. The workspace under `/app` requires sign-in: `/app` (case desk), `/app/case`,
+`/app/case/<module>`, `/app/case/reports`, `/app/settings`. `/review` is the clinical reviewer
+workspace (`/clinical-review` redirects there). Development-only galleries (`next dev`):
 `/motion-lab`, `/primitives`.
 
 ### Building for Production

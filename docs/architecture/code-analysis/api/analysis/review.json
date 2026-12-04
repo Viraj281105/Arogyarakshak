@@ -1,55 +1,80 @@
 {
   "schema_version": 1,
   "baseline": null,
-  "comparison": null,
+  "comparison": {
+    "previousSnapshot": "f83265812310c77c5f98430a2031b9be04018b3f3dcbe132ef0a56d9d9a68e40",
+    "comparable": true,
+    "reasons": [],
+    "new": [],
+    "evidenceChanged": [],
+    "notDetected": [],
+    "fixed": [],
+    "unchanged": 16
+  },
   "findings": {
     "COMP-b8145b575d76": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-1992ec251803": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-e6261db817ef": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-a012f1bb738f": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-45fb2c85fa4d": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-06b4e26dfabd": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-3b635266516b": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-e2c9aa4a523b": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-b13f4968460f": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-4f954a36b718": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-46cc019a68b2": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-6fe494bcc8dc": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-938b4eb28932": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-debb313c00c9": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-c917315e7c09": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     },
     "COMP-61ab0f198da6": {
-      "status": "open"
+      "status": "open",
+      "since": "unchanged"
     }
   }
 }

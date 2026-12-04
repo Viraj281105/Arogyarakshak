@@ -12,5 +12,8 @@
 - **Consequences:** No external hosting is provisioned. A college server or cloud free tier
   remains possible later but is **not** supported until ADR-008 is superseded by real
   authentication and the checklist in `docs/development/deployment.md` §4 is satisfied.
+- **Update 2026-11-25:** patient sign-in is now mandatory (ADR-029), which supersedes ADR-008, so the
+  context above is out of date on authentication. The decision stands: nothing is hosted, and TLS,
+  proxy configuration, a data-protection review and an independent security review are still outstanding.
 - **Not validated at decision time:** the demo override was checked with
   `docker compose config` only; the Docker daemon was not running when it was written.

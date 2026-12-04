@@ -97,8 +97,7 @@ async def analyze_denial(
             denial_category=req.denial_category,
             denial_reason_raw=req.denial_reason_raw,
             diagnosis=req.diagnosis,
-            is_wrongful=result.is_wrongful_denial,
-            reversal_probability=result.reversal_probability_score,
+            outcome=result.outcome,
             primary_grounds=result.primary_dispute_grounds,
         )
         db.add(case_record)

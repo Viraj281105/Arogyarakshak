@@ -5,24 +5,52 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { viewSource } from './viewSource';
 
-// The reversal score is a fixed rule prior per denial category (bimanyay.clause_auditor),
-// not a probability from past outcomes — no historical dataset exists (#90).
-describe('BimaNyay never presents its rule score as a probability', () => {
-  const src = viewSource('BimaNyayView');
+// A denial result is one of three outcomes. It carries no score and no finding of wrongdoing (ADR-033).
+describe('BimaNyay shows an outcome, what is missing and what to ask', () => {
+  const summary = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'bimanyay', 'DisputeSummary.tsx'), 'utf-8');
+  const view = viewSource('BimaNyayView');
 
-  it('the English label does not call it a probability or likelihood', () => {
-    assert.ok(!/probability|likelihood/i.test(translations.en.modules.bimanyay.reversalScore));
+  it('no score, percentage or wrongful flag is rendered', () => {
+    assert.doesNotMatch(summary, /reversal|wrongful|\/ 100|score/i);
   });
 
-  it('the score is shown out of 100 with the heuristic disclosure always rendered', () => {
-    // The score lives in DisputeSummary; the form's "share of the claim denied" is a real percentage.
-    const src = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'bimanyay', 'DisputeSummary.tsx'), 'utf-8');
-    // A rendered "NN%" text node (a CSS width like `${score}%` is fine).
-    assert.ok(!/>\s*\{[^}]*\}%\s*</.test(src) && !/toFixed\(0\)\}%/.test(src), 'no percentage headline');
-    assert.ok(/<p className="bn-fine">\{t\.heuristicDisclosure\}<\/p>/.test(src), 'disclosure must not be conditional');
+  it('all three outcomes, the missing facts and the questions are rendered, with the review limit', () => {
+    for (const label of ['Grounds to contest found', 'More information needed', 'No ground found by these rules',
+      'What would change the answer', 'Ask the insurer in writing', 'have not been reviewed by an insurance lawyer'])
+      assert.ok(summary.includes(label), label);
+    assert.match(summary, /information_needed/);
+    assert.match(summary, /questions_for_insurer/);
+  });
+
+  it('the form asks the two facts the rules need and sends unknown as null', () => {
+    assert.match(view, /fraud_alleged: answer\(fraudAlleged\)/);
+    assert.match(view, /policy_clause_cited: answer\(clauseCited\)/);
+    assert.match(view, /const answer = \(value: string\) => \(value === "yes" \? true : value === "no" \? false : null\)/);
   });
 
   it('deadlines say they are counted from today', () => {
-    assert.ok(/Counted from today/.test(src));
+    assert.ok(/Counted from today/.test(view));
+  });
+});
+
+describe('BillNyay says which reference rates it used', () => {
+  it('the audit result names the date, tier and hospital type, and that private charges are not capped', () => {
+    const results = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'billnyay', 'AuditResults.tsx'), 'utf-8');
+    assert.match(results, /<p className="bn-fine">\{tr\("Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities\.[^"]*do not cap what a private hospital may charge\."\)\}<\/p>/);
+  });
+});
+
+describe('DawaCheck says which ceiling prices it used', () => {
+  for (const lang of ['en', 'hi', 'mr'] as const) {
+    it(`${lang}: the single check names the April 2026 ceilings and GST`, () => {
+      const notice = translations[lang].modules.dawacheck.dataSourceNotice;
+      assert.match(notice, /2026/);
+      assert.match(notice, /GST/);
+    });
+  }
+
+  it('the case medicine list shows the same statement', () => {
+    const panel = readFileSync(join(process.cwd(), 'app', 'components', 'clinical', 'CaseMedicineTrustPanel.tsx'), 'utf-8');
+    assert.match(panel, /tr\("These are NPPA ceilings effective 1 April 2026\./);
   });
 });

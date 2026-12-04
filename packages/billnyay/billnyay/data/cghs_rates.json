@@ -1,222 +1,707 @@
 {
-  "version": "CGHS-2024-REVISED",
+  "version": "CGHS-2025-10-13-NABH-TIER1",
+  "source": {
+    "document": "CGHS Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI)",
+    "file": "data/raw/cghs_rates.pdf",
+    "issued_on": "2025-10-03",
+    "effective_from": "2025-10-13",
+    "city_tier": "I",
+    "accreditation": "NABH",
+    "ward": "semi-private",
+    "note": "Page numbers are pages of the PDF file. Only names that identify one official rate are listed. General-ward and private-ward package rates differ by 5 percent and are not modelled."
+  },
+  "billing_unit_note": "billing_unit says what one benchmark_rate covers: per_day, per_visit, per_session, per_shift, per_bottle or per_service. Recurring units need the bill line to state a count (billnyay.rate_basis); otherwise the line is not benchmarked.",
   "rates": {
-    "consultation": {
-      "name": "OPD Consultation (General / Specialist)",
+    "opd consultation": {
+      "name": "Consultation OPD",
       "benchmark_rate": 350.0,
       "category": "Consultation",
       "bundled": false,
-      "notes": "Revised CGHS 2024 consultation ceiling.",
-      "billing_unit": "per_visit"
+      "notes": "Outpatient consultation.",
+      "billing_unit": "per_visit",
+      "source": {
+        "code": "CN001",
+        "page": 8
+      },
+      "code": "CN001"
     },
-    "specialist consultation": {
-      "name": "Specialist / Super-Specialist Consultation",
-      "benchmark_rate": 500.0,
+    "inpatient consultation": {
+      "name": "Consultation for Inpatients",
+      "benchmark_rate": 350.0,
       "category": "Consultation",
       "bundled": false,
-      "notes": "Super-specialist consultation ceiling.",
-      "billing_unit": "per_visit"
+      "notes": "Inpatient consultation.",
+      "billing_unit": "per_visit",
+      "source": {
+        "code": "CN002",
+        "page": 8
+      },
+      "code": "CN002"
+    },
+    "super speciality consultation": {
+      "name": "Consultation OPD, Super speciality or Psychiatry",
+      "benchmark_rate": 700.0,
+      "category": "Consultation",
+      "bundled": false,
+      "notes": "Super-speciality or psychiatry outpatient consultation.",
+      "billing_unit": "per_visit",
+      "source": {
+        "code": "CN003",
+        "page": 8
+      },
+      "code": "CN003"
+    },
+    "super specialist consultation": {
+      "name": "Consultation OPD, Super speciality or Psychiatry",
+      "benchmark_rate": 700.0,
+      "category": "Consultation",
+      "bundled": false,
+      "notes": "Super-speciality or psychiatry outpatient consultation.",
+      "billing_unit": "per_visit",
+      "source": {
+        "code": "CN003",
+        "page": 8
+      },
+      "code": "CN003"
     },
     "icu": {
-      "name": "ICU Charges (including nursing, monitoring, resident doctor)",
+      "name": "ICU, per day",
       "benchmark_rate": 5400.0,
       "category": "Room & Critical Care",
       "bundled": false,
-      "notes": "CGHS NABH accredited ICU ceiling cap per 24 hours.",
-      "billing_unit": "per_day"
+      "notes": "Monitoring and oxygen included; ventilator charges extra. Same for every ward and city.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 321,
+        "quote": "Ventilator charges are excluded 5400"
+      },
+      "exclude": [
+        "consultation",
+        "ventilator",
+        "visit"
+      ]
     },
     "icu day charges": {
-      "name": "ICU Day Charges (NABH)",
+      "name": "ICU, per day",
       "benchmark_rate": 5400.0,
       "category": "Room & Critical Care",
       "bundled": false,
-      "notes": "Includes resident doctor and patient monitoring.",
-      "billing_unit": "per_day"
+      "notes": "Monitoring and oxygen included; ventilator charges extra. Same for every ward and city.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 321,
+        "quote": "Ventilator charges are excluded 5400"
+      },
+      "exclude": [
+        "consultation",
+        "ventilator",
+        "visit"
+      ]
     },
-    "ward stay": {
-      "name": "General Ward Bed Charges",
+    "general ward": {
+      "name": "General ward, per day",
       "benchmark_rate": 1500.0,
       "category": "Room Tariff",
       "bundled": false,
-      "notes": "General ward daily tariff cap.",
-      "billing_unit": "per_day"
+      "notes": "Includes bed, diet, linen, nursing and duty doctor charges.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 320,
+        "quote": "accommodates four to ten patients. 1500"
+      },
+      "exclude": [
+        "consultation",
+        "visit"
+      ]
     },
     "semi private ward": {
-      "name": "Semi-Private Ward Charges",
+      "name": "Semi-private ward, per day",
       "benchmark_rate": 3000.0,
       "category": "Room Tariff",
       "bundled": false,
-      "notes": "Semi-private room ceiling cap.",
-      "billing_unit": "per_day"
+      "notes": "Includes bed, diet, linen, nursing and duty doctor charges.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 321,
+        "quote": "Room has to be Air conditioned 3000"
+      },
+      "exclude": [
+        "consultation",
+        "visit"
+      ]
     },
     "private ward": {
-      "name": "Single Private Room Charges",
+      "name": "Private ward, per day",
       "benchmark_rate": 4500.0,
       "category": "Room Tariff",
       "bundled": false,
-      "notes": "Single room ceiling cap.",
-      "billing_unit": "per_day"
-    },
-    "deluxe ward": {
-      "name": "Deluxe Room Charges",
-      "benchmark_rate": 4500.0,
-      "category": "Room Tariff",
-      "bundled": false,
-      "notes": "Room rent capping benchmark under IRDAI guidelines.",
-      "billing_unit": "per_day"
+      "notes": "Includes bed, diet, linen, nursing and duty doctor charges.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 321,
+        "quote": "Medical Officer Charges 4500"
+      },
+      "exclude": [
+        "consultation",
+        "visit"
+      ]
     },
     "nursing charges": {
-      "name": "Routine Nursing Charges",
+      "name": "Nursing care",
       "benchmark_rate": 0.0,
       "category": "Nursing",
       "bundled": true,
-      "notes": "Mandatorily bundled into room tariff under CGHS and IRDAI rules.",
-      "billing_unit": "per_day"
-    },
-    "syringe infusion pump": {
-      "name": "Syringe Infusion Pump Hire",
-      "benchmark_rate": 0.0,
-      "category": "Equipment",
-      "bundled": true,
-      "notes": "Infusion equipment is bundled into ICU day tariffs; unbundling is an irregularity.",
-      "billing_unit": "per_day"
+      "notes": "Included in ward charges under CGHS.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 320,
+        "quote": "Nursing care charges are bundled in the ward charges"
+      }
     },
     "infusion pump": {
-      "name": "Infusion Pump Charges",
+      "name": "Infusion pump",
       "benchmark_rate": 0.0,
       "category": "Equipment",
       "bundled": true,
-      "notes": "Bundled into critical care tariff.",
-      "billing_unit": "per_day"
+      "notes": "Included in room or package rates under CGHS.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 320,
+        "quote": "DVT pump, infusion pump"
+      }
+    },
+    "syringe infusion pump": {
+      "name": "Syringe pump",
+      "benchmark_rate": 0.0,
+      "category": "Equipment",
+      "bundled": true,
+      "notes": "Included in ward or package rates under CGHS.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 327,
+        "quote": "syringe pump, Flowtron Include"
+      }
+    },
+    "syringe pump": {
+      "name": "Syringe pump",
+      "benchmark_rate": 0.0,
+      "category": "Equipment",
+      "bundled": true,
+      "notes": "Included in ward or package rates under CGHS.",
+      "billing_unit": "per_day",
+      "source": {
+        "page": 327,
+        "quote": "syringe pump, Flowtron Include"
+      }
     },
     "ppe": {
-      "name": "Disposable PPE Kit (per shift)",
-      "benchmark_rate": 650.0,
+      "name": "Infection control (PPE for staff)",
+      "benchmark_rate": 0.0,
       "category": "Consumables",
-      "bundled": false,
-      "notes": "CGHS / NPPA capped rate per standard shift kit.",
-      "billing_unit": "per_shift"
+      "bundled": true,
+      "notes": "PPE for staff is included in ward or package rates under CGHS.",
+      "billing_unit": "per_shift",
+      "source": {
+        "page": 326,
+        "quote": "PPE for staff) Included Ward/Package"
+      }
     },
     "ppe kit": {
-      "name": "Disposable PPE Kit (per shift)",
-      "benchmark_rate": 650.0,
+      "name": "Infection control (PPE for staff)",
+      "benchmark_rate": 0.0,
       "category": "Consumables",
-      "bundled": false,
-      "notes": "CGHS / NPPA capped rate per standard shift kit.",
-      "billing_unit": "per_shift"
+      "bundled": true,
+      "notes": "PPE for staff is included in ward or package rates under CGHS.",
+      "billing_unit": "per_shift",
+      "source": {
+        "page": 326,
+        "quote": "PPE for staff) Included Ward/Package"
+      }
     },
-    "paracetamol iv": {
-      "name": "Paracetamol IV Infusion 100ml",
-      "benchmark_rate": 42.0,
-      "category": "Pharmacy",
-      "bundled": false,
-      "notes": "NPPA DPCO Schedule-I price ceiling.",
-      "billing_unit": "per_bottle"
-    },
-    "x-ray": {
-      "name": "Chest / General Digital X-Ray",
-      "benchmark_rate": 350.0,
+    "x ray chest": {
+      "name": "X-ray chest, one film",
+      "benchmark_rate": 230.0,
       "category": "Diagnostics",
       "bundled": false,
-      "notes": "Standard 2-view digital radiography.",
-      "billing_unit": "per_service"
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI034",
+        "page": 22
+      },
+      "code": "RI034"
     },
-    "blood test": {
-      "name": "Complete Blood Count (CBC) / Routine Panel",
-      "benchmark_rate": 250.0,
+    "chest x ray": {
+      "name": "X-ray chest, one film",
+      "benchmark_rate": 230.0,
+      "category": "Diagnostics",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI034",
+        "page": 22
+      },
+      "code": "RI034"
+    },
+    "ultrasound whole abdomen": {
+      "name": "Ultrasound, whole abdomen including pelvis",
+      "benchmark_rate": 800.0,
+      "category": "Diagnostics",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI020",
+        "page": 21
+      },
+      "code": "RI020"
+    },
+    "whole abdomen ultrasound": {
+      "name": "Ultrasound, whole abdomen including pelvis",
+      "benchmark_rate": 800.0,
+      "category": "Diagnostics",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI020",
+        "page": 21
+      },
+      "code": "RI020"
+    },
+    "complete blood count": {
+      "name": "Complete haemogram (CBC)",
+      "benchmark_rate": 300.0,
       "category": "Pathology",
       "bundled": false,
-      "notes": "Routine hematology automated panel.",
-      "billing_unit": "per_service"
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "LB012",
+        "page": 8
+      },
+      "code": "LB012"
     },
-    "mri": {
-      "name": "MRI Scan (Brain / Spine without contrast)",
-      "benchmark_rate": 3500.0,
+    "complete haemogram": {
+      "name": "Complete haemogram (CBC)",
+      "benchmark_rate": 300.0,
+      "category": "Pathology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "LB012",
+        "page": 8
+      },
+      "code": "LB012"
+    },
+    "mri brain without contrast": {
+      "name": "MRI head or brain without contrast",
+      "benchmark_rate": 2750.0,
       "category": "Radiology",
       "bundled": false,
-      "notes": "Standard 1.5T/3T MRI study.",
-      "billing_unit": "per_service"
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI089",
+        "page": 24
+      },
+      "code": "RI089"
     },
-    "ct scan": {
-      "name": "CT Scan (Brain / Abdomen without contrast)",
-      "benchmark_rate": 2000.0,
+    "mri head without contrast": {
+      "name": "MRI head or brain without contrast",
+      "benchmark_rate": 2750.0,
       "category": "Radiology",
       "bundled": false,
-      "notes": "Multi-slice helical CT.",
-      "billing_unit": "per_service"
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI089",
+        "page": 24
+      },
+      "code": "RI089"
     },
-    "ultrasound": {
-      "name": "USG Whole Abdomen & Pelvis",
-      "benchmark_rate": 700.0,
-      "category": "Diagnostics",
+    "mri brain with contrast": {
+      "name": "MRI head or brain with contrast",
+      "benchmark_rate": 5000.0,
+      "category": "Radiology",
       "bundled": false,
-      "notes": "Diagnostic abdominal sonography.",
-      "billing_unit": "per_service"
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI090",
+        "page": 24
+      },
+      "code": "RI090"
     },
-    "laparoscopic surgery": {
-      "name": "Laparoscopic Surgery (Appendectomy / Cholecystectomy)",
-      "benchmark_rate": 28000.0,
-      "category": "Surgical",
+    "mri head with contrast": {
+      "name": "MRI head or brain with contrast",
+      "benchmark_rate": 5000.0,
+      "category": "Radiology",
       "bundled": false,
-      "notes": "Comprehensive procedure package including OT charges.",
-      "billing_unit": "per_service"
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI090",
+        "page": 24
+      },
+      "code": "RI090"
+    },
+    "ct scan brain without contrast": {
+      "name": "CT head or brain without contrast",
+      "benchmark_rate": 1035.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI062",
+        "page": 23
+      },
+      "code": "RI062"
+    },
+    "ct scan head without contrast": {
+      "name": "CT head or brain without contrast",
+      "benchmark_rate": 1035.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI062",
+        "page": 23
+      },
+      "code": "RI062"
+    },
+    "ct brain without contrast": {
+      "name": "CT head or brain without contrast",
+      "benchmark_rate": 1035.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI062",
+        "page": 23
+      },
+      "code": "RI062"
+    },
+    "ct head without contrast": {
+      "name": "CT head or brain without contrast",
+      "benchmark_rate": 1035.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI062",
+        "page": 23
+      },
+      "code": "RI062"
+    },
+    "ct scan brain with contrast": {
+      "name": "CT head or brain with contrast",
+      "benchmark_rate": 2200.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI063",
+        "page": 23
+      },
+      "code": "RI063"
+    },
+    "ct scan head with contrast": {
+      "name": "CT head or brain with contrast",
+      "benchmark_rate": 2200.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI063",
+        "page": 23
+      },
+      "code": "RI063"
+    },
+    "ct brain with contrast": {
+      "name": "CT head or brain with contrast",
+      "benchmark_rate": 2200.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI063",
+        "page": 23
+      },
+      "code": "RI063"
+    },
+    "ct head with contrast": {
+      "name": "CT head or brain with contrast",
+      "benchmark_rate": 2200.0,
+      "category": "Radiology",
+      "bundled": false,
+      "notes": "Investigation rate; the same for every ward.",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "RI063",
+        "page": 23
+      },
+      "code": "RI063"
     },
     "laparoscopic appendectomy": {
-      "name": "Laparoscopic Appendectomy Package",
-      "benchmark_rate": 28000.0,
+      "name": "Laparoscopic appendectomy",
+      "benchmark_rate": 33000.0,
       "category": "Surgical",
       "bundled": false,
-      "notes": "NABH package rate.",
-      "billing_unit": "per_service"
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "AG095",
+        "page": 76
+      },
+      "code": "AG095"
     },
-    "coronary angioplasty": {
-      "name": "PTCA Coronary Angioplasty (Single Stent)",
-      "benchmark_rate": 65000.0,
-      "category": "Cardiology",
+    "laparoscopic appendicectomy": {
+      "name": "Laparoscopic appendectomy",
+      "benchmark_rate": 33000.0,
+      "category": "Surgical",
       "bundled": false,
-      "notes": "Procedure package excluding DES stent cost.",
-      "billing_unit": "per_service"
-    },
-    "coronary artery bypass": {
-      "name": "CABG (Heart Bypass Surgery)",
-      "benchmark_rate": 125000.0,
-      "category": "Cardiology",
-      "bundled": false,
-      "notes": "NABH elective bypass surgery package.",
-      "billing_unit": "per_service"
-    },
-    "cabg": {
-      "name": "CABG (Heart Bypass Surgery)",
-      "benchmark_rate": 125000.0,
-      "category": "Cardiology",
-      "bundled": false,
-      "notes": "NABH elective bypass surgery package.",
-      "billing_unit": "per_service"
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "AG095",
+        "page": 76
+      },
+      "code": "AG095"
     },
     "total knee replacement": {
-      "name": "Total Knee Replacement (Unilateral)",
-      "benchmark_rate": 95000.0,
+      "name": "Total knee replacement, one side",
+      "benchmark_rate": 152000.0,
       "category": "Orthopedics",
       "bundled": false,
-      "notes": "Package excluding NPPA-capped knee implant.",
-      "billing_unit": "per_service"
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "OR089",
+        "page": 104
+      },
+      "code": "OR089",
+      "exclude": [
+        "bilateral",
+        "both",
+        "revision"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
     },
-    "cataract surgery": {
-      "name": "Cataract Surgery with Foldable IOL",
-      "benchmark_rate": 12000.0,
+    "cabg": {
+      "name": "Coronary artery bypass graft",
+      "benchmark_rate": 180000.0,
+      "category": "Cardiology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "CV013",
+        "page": 62
+      },
+      "code": "CV013",
+      "exclude": [
+        "valve",
+        "iabp",
+        "balloon",
+        "without",
+        "off",
+        "redo",
+        "repair"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "coronary artery bypass": {
+      "name": "Coronary artery bypass graft",
+      "benchmark_rate": 180000.0,
+      "category": "Cardiology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "CV013",
+        "page": 62
+      },
+      "code": "CV013",
+      "exclude": [
+        "valve",
+        "iabp",
+        "balloon",
+        "without",
+        "off",
+        "redo",
+        "repair"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "coronary artery bypass graft": {
+      "name": "Coronary artery bypass graft",
+      "benchmark_rate": 180000.0,
+      "category": "Cardiology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "CV013",
+        "page": 62
+      },
+      "code": "CV013",
+      "exclude": [
+        "valve",
+        "iabp",
+        "balloon",
+        "without",
+        "off",
+        "redo",
+        "repair"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "coronary angioplasty with vascular closure device": {
+      "name": "PTCA with vascular closure device",
+      "benchmark_rate": 97000.0,
+      "category": "Cardiology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "CP001",
+        "page": 59
+      },
+      "code": "CP001",
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "coronary angioplasty without vascular closure device": {
+      "name": "PTCA without vascular closure device",
+      "benchmark_rate": 83725.0,
+      "category": "Cardiology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "CP002",
+        "page": 59
+      },
+      "code": "CP002",
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "phaco with foldable iol": {
+      "name": "Cataract: phaco with foldable lens, one eye",
+      "benchmark_rate": 17000.0,
       "category": "Ophthalmology",
       "bundled": false,
-      "notes": "Phacoemulsification package.",
-      "billing_unit": "per_service"
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "OP100",
+        "page": 50
+      },
+      "code": "OP100",
+      "exclude": [
+        "bilateral",
+        "both",
+        "vitrectomy"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
     },
-    "dialysis": {
-      "name": "Hemodialysis (single session)",
-      "benchmark_rate": 1800.0,
+    "small incision cataract surgery": {
+      "name": "Cataract: small incision surgery, one eye",
+      "benchmark_rate": 13400.0,
+      "category": "Ophthalmology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "OP099",
+        "page": 50
+      },
+      "code": "OP099",
+      "exclude": [
+        "bilateral",
+        "both",
+        "vitrectomy"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "extracapsular cataract extraction": {
+      "name": "Cataract: extracapsular extraction, one eye",
+      "benchmark_rate": 13400.0,
+      "category": "Ophthalmology",
+      "bundled": false,
+      "notes": "All-inclusive package rate for a semi-private ward (accommodation, medicines, consumables and fees).",
+      "billing_unit": "per_service",
+      "source": {
+        "code": "OP098",
+        "page": 50
+      },
+      "code": "OP098",
+      "exclude": [
+        "bilateral",
+        "both",
+        "vitrectomy"
+      ],
+      "excludes_note": "Implants such as stents, valves, lenses and joint implants are extra to this package rate."
+    },
+    "haemodialysis sero negative": {
+      "name": "Haemodialysis, sero-negative",
+      "benchmark_rate": 2500.0,
       "category": "Nephrology",
       "bundled": false,
-      "notes": "Per-session dialysis inclusive of consumables.",
-      "billing_unit": "per_session"
+      "notes": "Includes dialyser and consumables.",
+      "billing_unit": "per_session",
+      "source": {
+        "code": "NU122",
+        "page": 93
+      },
+      "code": "NU122"
+    },
+    "haemodialysis seronegative": {
+      "name": "Haemodialysis, sero-negative",
+      "benchmark_rate": 2500.0,
+      "category": "Nephrology",
+      "bundled": false,
+      "notes": "Includes dialyser and consumables.",
+      "billing_unit": "per_session",
+      "source": {
+        "code": "NU122",
+        "page": 93
+      },
+      "code": "NU122"
+    },
+    "haemodialysis sero positive": {
+      "name": "Haemodialysis, sero-positive",
+      "benchmark_rate": 3000.0,
+      "category": "Nephrology",
+      "bundled": false,
+      "notes": "Includes dialyser and consumables.",
+      "billing_unit": "per_session",
+      "source": {
+        "code": "NU123",
+        "page": 93
+      },
+      "code": "NU123"
+    },
+    "haemodialysis seropositive": {
+      "name": "Haemodialysis, sero-positive",
+      "benchmark_rate": 3000.0,
+      "category": "Nephrology",
+      "bundled": false,
+      "notes": "Includes dialyser and consumables.",
+      "billing_unit": "per_session",
+      "source": {
+        "code": "NU123",
+        "page": 93
+      },
+      "code": "NU123"
     }
-  },
-  "billing_unit_note": "billing_unit says what one benchmark_rate covers: per_day, per_visit, per_session, per_shift, per_bottle or per_service. Recurring units need the bill line to state a count (billnyay.rate_basis); otherwise the line is not benchmarked."
+  }
 }
