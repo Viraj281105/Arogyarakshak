@@ -63,7 +63,7 @@ def test_parse_document_line_items_regex(monkeypatch):
     )
 
     class MockPage:
-        def get_text(self):
+        def get_text(self, option=None):
             return mock_text
 
     class MockDoc(_MockDocBase):
@@ -96,7 +96,7 @@ def test_parse_document_rupee_formatting_and_exclusions(monkeypatch):
     )
 
     class MockPage:
-        def get_text(self):
+        def get_text(self, option=None):
             return mock_text
 
     class MockDoc(_MockDocBase):
@@ -126,7 +126,7 @@ def test_parse_document_noise_filtering(monkeypatch):
     )
 
     class MockPage:
-        def get_text(self):
+        def get_text(self, option=None):
             return mock_text
 
     class MockDoc(_MockDocBase):
@@ -143,11 +143,11 @@ def test_parse_document_noise_filtering(monkeypatch):
 
 def test_parse_document_multipage_pdf(monkeypatch):
     class MockPage1:
-        def get_text(self):
+        def get_text(self, option=None):
             return "Room Rent Deluxe: 6500.00\n"
 
     class MockPage2:
-        def get_text(self):
+        def get_text(self, option=None):
             return "Nursing Charges: 1200.00\n"
 
     class MockDoc(_MockDocBase):

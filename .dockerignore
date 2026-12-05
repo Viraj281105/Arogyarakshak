@@ -30,3 +30,7 @@ apps/api/tests/
 *.db
 .coverage
 .ruff_cache/
+
+# Local credential files.
+.secrets/
+**/client_secret*.json

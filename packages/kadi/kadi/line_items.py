@@ -100,6 +100,48 @@ _SUMMARY_PREFIXES = (
     "amount payable",
     "amount due",
     "balance due",
+    "claimed amount",
+    "claim amount",
+)
+
+# A diagnosis line often ends in a grade ("Chronic kidney disease, stage 5"), not a price.
+_DIAGNOSIS_LINE_RE = re.compile(r"^\s*(?:(?:final|provisional|primary|secondary)\s+)?diagnosis\b", re.IGNORECASE)
+
+# "Sample Nagar, Pune 411000": an address ending in a six-digit postal code.
+_ADDRESS_WORD_RE = re.compile(
+    r"\b(?:plot|road|marg|nagar|street|lane|sector|floor|chowk|colony|peth|society|opposite|near)\b", re.IGNORECASE
+)
+_PIN_RE = re.compile(r"^[1-9]\d{5}$")
+
+# Header fields of a bill or letter, whose number or date is not a price.
+_HEADER_FIELD_RE = re.compile(
+    r"(?:\b(?:no|number|id)\b\.?\s*:?\s*$)|^(?:gstin|sum insured)\b|^(?:date of\b|(?:admission|discharge|bill) date\b)",
+    re.IGNORECASE,
+)
+
+# A table row "<serial?> <description> <qty> <rate> <amount>", accepted only when the
+# columns multiply out; otherwise the numbers stay part of the description.
+_NUMBER = r"\d[\d,]*(?:\.\d{1,2})?"
+_SERIAL = r"(?:\d{1,3}[.)]?\s+(?=[A-Za-z]{2}))?"
+_TABLE_ROW_RE = re.compile(
+    rf"^\s*{_SERIAL}(?P<name>\S.*?)\s+(?P<qty>\d{{1,3}})\s+{_CURRENCY}?\s*(?P<rate>{_NUMBER})"
+    rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
+    re.IGNORECASE,
+)
+# The same without a rate column, used only under a "Qty ... Amount" heading.
+_QTY_ROW_RE = re.compile(
+    rf"^\s*{_SERIAL}(?P<name>\S.*?)\s+(?P<qty>\d{{1,3}})\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
+    re.IGNORECASE,
+)
+_QTY_HEADING_RE = re.compile(r"\b(?:qty|quantity)\b.*\bamount\b", re.IGNORECASE)
+_RATE_HEADING_RE = re.compile(r"\b(?:rate|price|mrp)\b", re.IGNORECASE)
+# OCR often misses a lone digit in the quantity column (and misreads its heading), leaving
+# "<serial?>  <description>  <rate>  <amount>". Columns are two or more spaces apart.
+_RATE_AMOUNT_HEADING_RE = re.compile(r"\b(?:rate|price|mrp)\b.*\bamount\b", re.IGNORECASE)
+_RATE_ROW_RE = re.compile(
+    rf"^\s*(?:\d{{1,3}}[.)]?\s{{2,}})?(?P<name>\S.*?)\s{{2,}}{_CURRENCY}?\s*(?P<rate>{_NUMBER})"
+    rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
+    re.IGNORECASE,
 )
 
 # Short clinical abbreviations that are legitimate, frequently-overcharged bill lines.
@@ -313,8 +355,64 @@ def looks_like_medicine(name: str) -> bool:
     return False
 
 
+def _charge(name: str, raw_amount: str) -> Optional[Dict[str, Any]]:
+    """``{"item", "charged"}`` when the description and amount can be a charge."""
+    if not name or is_noise_name(name) or is_summary_line(name) or is_identity_line(name):
+        return None
+    if _HEADER_FIELD_RE.search(name):
+        return None
+    if len(raw_amount.replace(",", "").split(".")[0]) >= _MAX_AMOUNT_DIGITS:
+        return None
+    try:
+        charged = normalise_amount(raw_amount)
+    except ValueError:
+        return None
+    return {"item": " ".join(name.split()), "charged": charged}
+
+
+def _table_row(line: str, headed: bool = False) -> Optional[Dict[str, Any]]:
+    """``headed``: a column heading is open. Without one, the quantity must sit behind a column gap."""
+    match = _TABLE_ROW_RE.match(line)
+    if not match or not (headed or match.start("qty") - match.end("name") >= 2):
+        return None
+    qty = int(match.group("qty"))
+    rate, amount = normalise_amount(match.group("rate")), normalise_amount(match.group("amount"))
+    if qty < 1 or abs(qty * rate - amount) > 1:
+        return None
+    item = _charge(match.group("name").strip(), match.group("amount"))
+    if item:
+        item["item"] += f" (Qty {qty})"  # the document's own column, read by the price rules
+    return item
+
+
+def _rate_row(line: str) -> Optional[Dict[str, Any]]:
+    """A row that lost its quantity: it is amount / rate, only when that is a whole number."""
+    match = _RATE_ROW_RE.match(line)
+    if not match:
+        return None
+    rate, amount = normalise_amount(match.group("rate")), normalise_amount(match.group("amount"))
+    qty = round(amount / rate) if rate > 0 else 0
+    if not 1 <= qty <= 999 or abs(qty * rate - amount) > 1:
+        return None
+    item = _charge(match.group("name").strip(), match.group("amount"))
+    if item:
+        item["item"] += f" (Qty {qty})"
+    return item
+
+
+def _squeeze(line: str) -> str:
+    """Long runs of spaces become two (still a column break), so patterns cannot backtrack over them."""
+    return re.sub(r"\s{3,}", "  ", line)
+
+
 def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
     """Parses one line into ``{"item", "charged"}``, or None if it is not a charge."""
+    line = _squeeze(line)
+    if _DIAGNOSIS_LINE_RE.match(line):
+        return None
+    row = _table_row(line)
+    if row:
+        return row
     match = _LINE_ITEM_RE.match(line)
     if not match:
         match = _LINE_ITEM_TRAILING_RE.match(line)
@@ -324,31 +422,45 @@ def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
         return None
 
     name = match.group("name").strip().rstrip(":").strip().rstrip("-–—").strip()
-    if not name or is_noise_name(name) or is_summary_line(name) or is_identity_line(name):
-        return None
-
     raw_amount = match.group("amount")
-    if len(raw_amount.replace(",", "").split(".")[0]) >= _MAX_AMOUNT_DIGITS:
+    if not match.group("cur") and _PIN_RE.match(raw_amount) and _ADDRESS_WORD_RE.search(name):
         return None
+    return _charge(name, raw_amount)
 
-    try:
-        charged = normalise_amount(raw_amount)
-    except ValueError:
-        return None
 
-    return {"item": name, "charged": charged}
+def _iter_items(text: str):
+    """Yields ``(item, source line)``, remembering which columns the last heading opened."""
+    quantity_column = rate_column = False
+    for source_line in (text or "").splitlines():
+        line = _squeeze(source_line)
+        has_rate = bool(_RATE_AMOUNT_HEADING_RE.search(line))
+        # A heading names columns and carries no figures.
+        if (has_rate or _QTY_HEADING_RE.search(line)) and not any(c.isdigit() for c in line):
+            quantity_column, rate_column = not _RATE_HEADING_RE.search(line), has_rate
+            continue
+        item = parse_line_item(line)
+        if item is None:
+            continue
+        if quantity_column:
+            match = _QTY_ROW_RE.match(line)
+            if match and int(match.group("qty")) > 0:
+                named = _charge(match.group("name").strip(), match.group("amount"))
+                if named:
+                    named["item"] += f" (Qty {int(match.group('qty'))})"
+                    item = named
+        if rate_column:
+            item = _table_row(line, headed=True) or _rate_row(line) or item
+        yield item, source_line
 
 
 def parse_line_items(text: str, max_items: int = MAX_LINE_ITEMS) -> List[Dict[str, Any]]:
     """Extracts every billable line item from a block of document text, up to
     `max_items` (SEC-09) — a pathological document cannot make this grow without bound."""
     items: List[Dict[str, Any]] = []
-    for line in (text or "").splitlines():
+    for item, _ in _iter_items(text):
         if len(items) >= max_items:
             break
-        item = parse_line_item(line)
-        if item is not None:
-            items.append(item)
+        items.append(item)
     return items
 
 
@@ -366,7 +478,7 @@ def ground_medicine_source_lines(text: str, medicines: List[Dict[str, Any]]) -> 
     the medicine's name; otherwise ``source_line`` is left unset (never guessed).
     Mutates the dicts in place; the line text is used transiently and is not a stored field.
     """
-    lines = [(parse_line_item(raw), raw) for raw in (text or "").splitlines()]
+    lines = list(_iter_items(text))
     for med in medicines:
         if med.get("source_line"):
             continue
@@ -381,8 +493,7 @@ def ground_medicine_source_lines(text: str, medicines: List[Dict[str, Any]]) -> 
         hits = [
             item["item"]
             for item, raw in lines
-            if item is not None
-            and abs(item["charged"] - cost) < 0.005
+            if abs(item["charged"] - cost) < 0.005
             and tokens & set(_NAME_TOKEN_RE.findall(raw.lower()))
         ]
         if len(hits) == 1:
