@@ -52,7 +52,7 @@ POSTGRES_PASSWORD=arogyarakshak
 POSTGRES_DB=arogyarakshak
 
 # Database URL for local connection
-DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:5432/arogyarakshak
+DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:47107/arogyarakshak
 ```
 
 ---
@@ -149,13 +149,13 @@ does not contain them. Run the preview with:
 
 ```bash
 cd apps/mobile
-EXPO_NO_TELEMETRY=1 npm run web      # Expo web on Metro, http://localhost:8081
+EXPO_NO_TELEMETRY=1 npm run web      # Expo web on Metro, http://localhost:47110
 ```
 
 It is a **preview, not a device-faithful run**: no haptics (skipped on web), no native stack/screens behaviour,
 animations run on the JS thread (no native driver), fonts load through `@font-face`, `SecureStore` and
 `FileSystem` have no web backend (the camera/upload flow is not meaningful in the browser), and text metrics come
-from the browser. The app calls `EXPO_PUBLIC_API_URL` (default `http://localhost:8000`) as on device.
+from the browser. The app calls `EXPO_PUBLIC_API_URL` (default `http://localhost:47101`) as on device.
 
 ### 5.2.2 Self-hosted fonts (web and mobile, no Google Fonts)
 Fonts are served from npm packages, never from Google at build or runtime:
@@ -196,10 +196,10 @@ Vendoring also removes files left behind in a vendored dir after a source file i
 ```bash
 docker-compose up --build
 ```
-- **Web App**: [http://localhost:3000](http://localhost:3000)
-- **FastAPI**: [http://localhost:8000](http://localhost:8000)
-- **Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **PostgreSQL**: `localhost:5432`
+- **Web App**: [http://localhost:47100](http://localhost:47100)
+- **FastAPI**: [http://localhost:47101](http://localhost:47101)
+- **Swagger Docs**: [http://localhost:47101/docs](http://localhost:47101/docs)
+- **PostgreSQL**: `localhost:47107`
 
 ### Option B: Local Services (Fast Iteration)
 1. Start only the PostgreSQL database container:
@@ -209,7 +209,7 @@ docker-compose up --build
 2. Start the FastAPI backend with hot-reload:
    ```bash
    cd apps/api
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   uvicorn app.main:app --host 0.0.0.0 --port 47101 --reload
    ```
 3. In a separate terminal, start the Next.js dev server:
    ```bash
@@ -228,7 +228,7 @@ docker-compose up --build
 
 Verify the backend and database health check:
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:47101/health
 # Expected output: {"status":"ok","version":"1.0.0","groq_configured":false,"groq_model":"openai/gpt-oss-120b"}
 ```
 

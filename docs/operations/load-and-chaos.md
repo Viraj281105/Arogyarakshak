@@ -36,9 +36,9 @@ to run the API directly:
 
 ```bash
 cd apps/api
-RATE_LIMIT_PER_MINUTE=100000 uvicorn app.main:app --host 127.0.0.1 --port 8000   # one process (ADR-019)
+RATE_LIMIT_PER_MINUTE=100000 uvicorn app.main:app --host 127.0.0.1 --port 47101   # one process (ADR-019)
 k6 run tests/load/health.js                     # from the repository root, in another shell
-BASE_URL=http://127.0.0.1:8000 k6 run tests/load/sse_stream.js
+BASE_URL=http://127.0.0.1:47101 k6 run tests/load/sse_stream.js
 ```
 
 The scripts send synthetic text only and no `GROQ_API_KEY` should be set, so extraction uses

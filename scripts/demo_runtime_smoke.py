@@ -251,7 +251,7 @@ def scenario_e(api, creds):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--api", default="http://127.0.0.1:8000")
+    ap.add_argument("--api", default="http://127.0.0.1:47101")
     ap.add_argument("--admin-key", required=True)
     args = ap.parse_args()
     api = Api(args.api, args.admin_key)

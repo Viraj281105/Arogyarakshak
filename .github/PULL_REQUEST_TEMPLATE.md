@@ -33,7 +33,7 @@ Closes:
 ## Testing & Validation Performed
 - [ ] Backend tests run and passing (`python -m pytest apps/api packages/`)
 - [ ] Frontend linting clean (`npm run lint` inside `apps/web`)
-- [ ] Manual endpoint or browser verification executed (e.g. `curl http://localhost:8000/health`)
+- [ ] Manual endpoint or browser verification executed (e.g. `curl http://localhost:47101/health`)
 - [ ] Documentation updated to reflect changes
 
 ## Screenshots / CLI Output (if applicable)

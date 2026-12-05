@@ -16,27 +16,28 @@ li{border:1px solid #8886;border-radius:.5rem;padding:.6rem .8rem}li a{font-weig
 <p>Local stack. Every service listens on this computer only.</p>
 <h2>Application</h2>
 <ul>
-<li><a href="http://localhost:3000">Web app</a><span>Sign-in required</span></li>
-<li><a href="http://localhost:8000/docs">API docs (Swagger)</a></li>
-<li><a href="http://localhost:8000/redoc">API reference (ReDoc)</a></li>
-<li><a href="http://localhost:8000/health">API health</a></li>
-<li><a href="http://localhost:8000/metrics">API metrics</a><span>Raw Prometheus text</span></li>
+<li><a href="http://localhost:47100">Web app</a><span>Sign-in required</span></li>
+<li><a href="http://localhost:47102">Mobile app (browser preview)</a><span>Not the native app; no camera or secure storage</span></li>
+<li><a href="http://localhost:47101/docs">API docs (Swagger)</a></li>
+<li><a href="http://localhost:47101/redoc">API reference (ReDoc)</a></li>
+<li><a href="http://localhost:47101/health">API health</a></li>
+<li><a href="http://localhost:47101/metrics">API metrics</a><span>Raw Prometheus text</span></li>
 </ul>
 <h2>Dashboards (Grafana, user admin)</h2>
 <ul>
-<li><a href="http://localhost:3001">Grafana home</a></li>
-<li><a href="http://localhost:3001/d/arogya-api-red">API: rate, errors, duration</a></li>
-<li><a href="http://localhost:3001/d/arogya-llm">LLM calls</a></li>
-<li><a href="http://localhost:3001/d/arogya-pipeline">Case pipeline</a></li>
-<li><a href="http://localhost:3001/d/arogya-slo">SLOs</a></li>
+<li><a href="http://localhost:47104">Grafana home</a></li>
+<li><a href="http://localhost:47104/d/arogya-api-red">API: rate, errors, duration</a></li>
+<li><a href="http://localhost:47104/d/arogya-llm">LLM calls</a></li>
+<li><a href="http://localhost:47104/d/arogya-pipeline">Case pipeline</a></li>
+<li><a href="http://localhost:47104/d/arogya-slo">SLOs</a></li>
 </ul>
 <h2>Logs, traces, alerts</h2>
 <ul>
-<li><a href="http://localhost:3001/explore?schemaVersion=1&amp;orgId=1&amp;panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22arogyarakshak-api%5C%22%7D%22%2C%22queryType%22%3A%22range%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D">API logs (Loki)</a><span>Opens in Grafana Explore</span></li>
-<li><a href="http://localhost:3001/explore?schemaVersion=1&amp;orgId=1&amp;panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceqlSearch%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D">Traces (Tempo)</a><span>Opens in Grafana Explore</span></li>
-<li><a href="http://localhost:9090">Prometheus</a></li>
-<li><a href="http://localhost:9090/targets">Prometheus targets</a><span>The host-run API target shows down; expected</span></li>
-<li><a href="http://localhost:9093">Alertmanager</a></li>
+<li><a href="http://localhost:47104/explore?schemaVersion=1&amp;orgId=1&amp;panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22uid%22%3A%22loki%22%7D%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22arogyarakshak-api%5C%22%7D%22%2C%22queryType%22%3A%22range%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D">API logs (Loki)</a><span>Opens in Grafana Explore</span></li>
+<li><a href="http://localhost:47104/explore?schemaVersion=1&amp;orgId=1&amp;panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceqlSearch%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D">Traces (Tempo)</a><span>Opens in Grafana Explore</span></li>
+<li><a href="http://localhost:47105">Prometheus</a></li>
+<li><a href="http://localhost:47105/targets">Prometheus targets</a><span>The host-run API target shows down; expected</span></li>
+<li><a href="http://localhost:47106">Alertmanager</a></li>
 </ul>
 <h2>Code analysis (Archify snapshot, 2026-12-04)</h2>
 <ul>

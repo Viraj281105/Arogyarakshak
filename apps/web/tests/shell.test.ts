@@ -81,7 +81,7 @@ describe('route transitions', () => {
     defaultPrevented: false,
     ...over,
   });
-  const here = 'http://localhost:3000/';
+  const here = 'http://localhost:47100/';
 
   test('only plain left clicks to another same-origin page are transitioned', () => {
     assert.equal(shouldTransition(click(), '/review', here), true);
@@ -93,13 +93,13 @@ describe('route transitions', () => {
     assert.equal(shouldTransition(click(), '/review', here, '_blank'), false);
     assert.equal(shouldTransition(click(), 'https://example.org/', here), false);
     assert.equal(shouldTransition(click(), '/#module-dawacheck', here), false, 'same-page hash links stay native');
-    assert.equal(shouldTransition(click(), '/app#module-dawacheck', 'http://localhost:3000/review'), true);
+    assert.equal(shouldTransition(click(), '/app#module-dawacheck', 'http://localhost:47100/review'), true);
   });
 
   test('a link to the SAME pathname (search- or hash-only change) never starts a transition', () => {
     // The transition waits for the pathname to change; these links would never change it.
     assert.equal(shouldTransition(click(), '/?module=x', here), false);
-    assert.equal(shouldTransition(click(), '/review?tab=safety', 'http://localhost:3000/review'), false);
+    assert.equal(shouldTransition(click(), '/review?tab=safety', 'http://localhost:47100/review'), false);
     assert.equal(shouldTransition(click(), '/', here), false);
   });
 

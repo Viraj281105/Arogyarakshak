@@ -1413,7 +1413,7 @@ def test_cors_default_lets_the_local_web_client_sign_in():
     from app.config import Settings
 
     default = Settings.model_fields["cors_origins"].default
-    assert default == "http://localhost:3000"
+    assert default == "http://localhost:47100"
     assert "*" not in default
 
 
@@ -1436,7 +1436,7 @@ def test_cors_allows_put_and_delete_for_income_profile_and_case_deletion():
         preflight = client.options(
             path,
             headers={
-                "Origin": "http://localhost:3000",
+                "Origin": "http://localhost:47100",
                 "Access-Control-Request-Method": method,
                 "Access-Control-Request-Headers": "X-Case-Access-Token",
             },

@@ -28,9 +28,9 @@ try {
 const getDefaultApiUrl = (): string => {
   if (platformOS === 'android') {
     // 10.0.2.2 connects the Android emulator to the host machine's localhost
-    return 'http://10.0.2.2:8000';
+    return 'http://10.0.2.2:47101';
   }
-  return 'http://localhost:8000';
+  return 'http://localhost:47101';
 };
 
 export const ENV = {

@@ -3,9 +3,9 @@ import assert from 'node:assert';
 import { API_BASE, caseAuthHeaders, normalizeErrorDetail } from '../app/hooks/useApi';
 
 describe('Web API Client & Configuration', () => {
-  test('API_BASE should default to port 8000 when NEXT_PUBLIC_API_URL is unset', () => {
+  test('API_BASE should default to port 47101 when NEXT_PUBLIC_API_URL is unset', () => {
     assert.ok(typeof API_BASE === 'string');
-    assert.ok(API_BASE.includes('8000') || API_BASE.startsWith('http'));
+    assert.ok(API_BASE.includes('47101') || API_BASE.startsWith('http'));
   });
 
   test('should format error responses correctly when given detail or message', () => {

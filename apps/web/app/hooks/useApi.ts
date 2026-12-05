@@ -141,7 +141,7 @@ export function useApi<T>() {
       } catch (err) {
         const errorMessage =
           err instanceof Error && err.message.includes("fetch")
-            ? msg("Backend server is offline or unreachable. Please ensure the API is running on port 8000.")
+            ? msg("Backend server is offline or unreachable. Please ensure the API is running on port 47101.")
             : err instanceof Error
             ? err.message
             : msg("An unexpected error occurred.");

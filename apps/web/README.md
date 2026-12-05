@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Public pages: `/`, `/about`, `/how-it-works`,
+Open [http://localhost:47100](http://localhost:47100). Public pages: `/`, `/about`, `/how-it-works`,
 `/platform`, `/security`, `/help`. Account pages: `/login`, `/register`, `/verify`, `/forgot-password`,
 `/reset-password`. The workspace under `/app` requires sign-in: `/app` (case desk), `/app/case`,
 `/app/case/<module>`, `/app/case/reports`, `/app/settings`. `/review` is the clinical reviewer

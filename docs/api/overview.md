@@ -18,9 +18,9 @@ scheme eligibility and medicine pricing endpoints.
 ## 1. Documentation & Interactive Testing
 
 When running locally, FastAPI provides automatic interactive OpenAPI documentation:
-- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-- **OpenAPI Schema (JSON)**: [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
+- **Swagger UI**: [http://localhost:47101/docs](http://localhost:47101/docs)
+- **ReDoc**: [http://localhost:47101/redoc](http://localhost:47101/redoc)
+- **OpenAPI Schema (JSON)**: [http://localhost:47101/openapi.json](http://localhost:47101/openapi.json)
 
 ---
 

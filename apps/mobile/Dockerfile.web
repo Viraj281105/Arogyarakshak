@@ -1,0 +1,15 @@
+# Browser preview of the Expo app for the local stack (docker-compose.stack.yml). Not the
+# native app: camera, secure storage and device behaviour differ or are missing on the web.
+FROM node:20-alpine AS build
+WORKDIR /app
+ENV EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 CI=1 EXPO_PUBLIC_API_URL=http://localhost:47101
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npx expo export --platform web --output-dir /out
+
+FROM python:3.13-slim
+COPY --from=build /out /srv
+USER 65534:65534
+EXPOSE 47102
+CMD ["python", "-m", "http.server", "47102", "--directory", "/srv"]

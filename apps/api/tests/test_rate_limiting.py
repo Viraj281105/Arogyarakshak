@@ -204,11 +204,11 @@ def test_429_carries_cors_headers_so_browsers_can_read_it(monkeypatch):
     of 'too many requests'. CORS must wrap the limiter."""
     limiter.reset()
     monkeypatch.setattr(settings, "rate_limit_per_minute", 1)
-    origin = {"Origin": "http://localhost:3000"}
+    origin = {"Origin": "http://localhost:47100"}
     client.get("/api/v1/kadi/cases/CASE-doesnotexist", headers=origin)
     response = client.get("/api/v1/kadi/cases/CASE-doesnotexist", headers=origin)
     assert response.status_code == 429
-    assert response.headers.get("access-control-allow-origin") in ("*", "http://localhost:3000")
+    assert response.headers.get("access-control-allow-origin") in ("*", "http://localhost:47100")
     assert "retry-after" in response.headers.get("access-control-expose-headers", "").lower()
     limiter.reset()
 
@@ -217,7 +217,7 @@ def test_cors_preflight_does_not_spend_the_rate_limit_budget(monkeypatch):
     limiter.reset()
     monkeypatch.setattr(settings, "rate_limit_per_minute", 1)
     preflight = {
-        "Origin": "http://localhost:3000",
+        "Origin": "http://localhost:47100",
         "Access-Control-Request-Method": "DELETE",
         "Access-Control-Request-Headers": "x-case-access-token",
     }

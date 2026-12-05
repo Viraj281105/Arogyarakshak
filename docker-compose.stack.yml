@@ -15,14 +15,17 @@ name: arogyarakshak
 
 services:
   postgres:
-    # 5432 is often taken by a Postgres installed on the host.
+    # The base file already uses the project's port block; this keeps it movable.
     ports: !override
-      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-47107}:5432"
 
   api:
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "20", "--no-access-log"]
+    environment:
+      # The web app and the mobile browser preview.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:47100,http://localhost:47102}
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "47101", "--timeout-graceful-shutdown", "20", "--no-access-log"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:47101/health/live', timeout=3).status == 200 else 1)"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -38,6 +41,20 @@ services:
       api:
         condition: service_healthy
 
+  # Browser preview of the mobile app (apps/mobile). Not a device or emulator test.
+  mobile:
+    build:
+      context: ./apps/mobile
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:47102:47102"
+
   # The API runs in this stack, so the "API on the host" scrape target must stay down:
   # through host.docker.internal it would reach this same API's published port and count
   # every request twice.
@@ -49,7 +66,7 @@ services:
   hub:
     image: python:3.13-slim
     restart: unless-stopped
-    command: ["python", "-m", "http.server", "8088", "--directory", "/srv"]
+    command: ["python", "-m", "http.server", "47103", "--directory", "/srv"]
     user: "65534:65534"
     read_only: true
     security_opt:
@@ -57,14 +74,14 @@ services:
     cap_drop:
       - ALL
     ports:
-      - "127.0.0.1:8088:8088"
+      - "127.0.0.1:47103:47103"
     volumes:
       - ./infrastructure/hub/index.html:/srv/index.html:ro
       # The HTML viewers are git-ignored: re-run Archify to have them on a fresh clone
       # (docs/architecture/code-analysis/README.md).
       - ./docs/architecture/code-analysis:/srv/reports:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:47103/', timeout=3)"]
       interval: 10s
       timeout: 5s
       retries: 6

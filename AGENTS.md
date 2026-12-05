@@ -56,7 +56,7 @@ An agent must **never** consider an implementation complete until the correspond
 - **Kadi Layer Exclusivity**: Kadi (`packages/kadi`) is shared infrastructure, not an isolated module. Any feature that touches document OCR ingestion, entity extraction, phonetic transliteration (IndicXlit), cross-lingual entity resolution (IndicSBERT), or cross-module case context belongs strictly in `packages/kadi`, never duplicated inside a module package.
 - **Zero Document Retention (BYOD)**: This is a **bring-your-own-document** app. No persistent storage of uploaded patient documents (PDFs, prescription photos, bills, rejection letters) beyond the active case session. Uploaded files must be processed in transient memory and expunged. Never add persistent file retention "for convenience."
 - **Verification Rule**:
-  - After any backend change, verify with `curl http://localhost:8000/health` (or the affected endpoint) and run targeted unit tests before declaring the task done.
+  - After any backend change, verify with `curl http://localhost:47101/health` (or the affected endpoint) and run targeted unit tests before declaring the task done.
   - After any frontend change, launch the dev server and verify the page in the browser — never declare a task done simply because code compiles.
 - **No Guessing**: If a task is ambiguous or you have to guess at scope, stop and ask rather than guessing silently.
 - **Network Boundaries**: Do not install or invoke any package or tool that communicates with network endpoints outside Groq, the local Postgres container, and the official package registries (PyPI / npm) without flagging it first.
@@ -134,7 +134,7 @@ docker-compose up --build
 
 # Option B: Run API locally
 cd apps/api
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 47101 --reload
 
 # Option C: Run Web locally
 cd apps/web
