@@ -60,12 +60,12 @@ pip install pytest pytest-asyncio aiosqlite httpx
 
 ### Running the Dev Server
 ```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 47101 --reload
 ```
 
 Interactive API documentation is accessible at:
-- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+- **Swagger UI**: [http://localhost:47101/docs](http://localhost:47101/docs)
+- **ReDoc**: [http://localhost:47101/redoc](http://localhost:47101/redoc)
 
 ### Running Tests
 ```bash

@@ -117,7 +117,7 @@ def test_lib_field_names_match_the_api_contract():
 
 
 def test_scripts_default_to_loopback_and_never_embed_credentials_or_phi():
-    assert "http://127.0.0.1:8000" in (LOAD / "lib.js").read_text(encoding="utf-8")
+    assert "http://127.0.0.1:47101" in (LOAD / "lib.js").read_text(encoding="utf-8")
     for path in LOAD.glob("*.js"):
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"https?://(?!127\.0\.0\.1|localhost)", text), path.name

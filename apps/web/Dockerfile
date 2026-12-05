@@ -2,7 +2,7 @@
 # ArogyaRakshak web image (Next.js). Build context: ./apps/web.
 #
 # NEXT_PUBLIC_API_URL is inlined into the browser bundle at BUILD time; pass it as a
-# build arg for anything other than the local default (http://localhost:8000).
+# build arg for anything other than the local default (http://localhost:47101).
 
 # ── build ──────────────────────────────────────────────────────────────────────────────
 # Also the target `docker compose` uses for `next dev` (full source + dev dependencies).
@@ -40,10 +40,10 @@ COPY --from=build /app/public ./public
 RUN mkdir -p .next/cache && chown -R app:app .next/cache
 
 USER app
-EXPOSE 3000
+EXPOSE 47100
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+    CMD ["node", "-e", "fetch('http://127.0.0.1:47100/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
 # Production build. docker-compose.yml overrides this with `npm run dev` for hot reload.
 CMD ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]

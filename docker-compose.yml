@@ -26,7 +26,7 @@ services:
     # Postgres (with its default arogyarakshak/arogyarakshak credentials) to the whole
     # network/internet on any host where inbound 5432 is not separately firewalled.
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:47107:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -42,7 +42,7 @@ services:
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
     # Local dev only: hot reload. The image's default CMD runs without --reload.
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "47101", "--reload", "--no-access-log"]
     # Bound to localhost only (SEC-13, same reasoning as postgres above): `web` reaches
     # `api` over the internal Docker network by service name, not through this host port
     # mapping. Exposing 8000 on 0.0.0.0 put the API directly on the network with no
@@ -50,7 +50,7 @@ services:
     # deployment shaped like this (see app/rate_limit.py::resolve_client_ip), and any
     # X-Forwarded-For a caller sends is attacker-controlled input, never a real hop.
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:47101:47101"
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://arogyarakshak:arogyarakshak@postgres:5432/arogyarakshak}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
@@ -69,16 +69,16 @@ services:
       LOG_FORMAT: ${LOG_FORMAT:-text}
       # production refuses to start together with demo mode (app.config).
       APP_ENV: ${APP_ENV:-development}
-      # Accounts (ADR-026). The web app (http://localhost:3000) calls the API (:8000) with
+      # Accounts (ADR-026). The web app (http://localhost:47100) calls the API (:47101) with
       # `credentials: "include"` while a session may exist, so the session cookie travels; a
       # browser allows that only when CORS_ORIGINS lists the web origin explicitly (a wildcard
       # disables credentials, and since sign-in is mandatory (ADR-029) nothing works then).
       # AUTH_TRUSTED_ORIGINS (empty = the explicit CORS_ORIGINS) is the Origin allow-list for
       # cookie-authenticated writes and browser logins.
-      # localhost:3000 and localhost:8000 are the same SITE, so the SameSite=Strict cookie is sent.
+      # localhost:47100 and localhost:47101 are the same SITE, so the SameSite=Strict cookie is sent.
       # Open both as `localhost`; 127.0.0.1 for one and localhost for the other are different sites.
       # Production: list the real HTTPS web origin(s) in both; never a wildcard.
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:47100}
       AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS:-}
       # true = `__Host-arogya_session`, Secure (the production setting; production refuses false).
       # Chromium and Firefox treat http://localhost as a secure context and accept it; set false only
@@ -135,7 +135,7 @@ services:
     command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
     # Localhost only, like postgres and api: the dev server is not for the network.
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:47100:47100"
 
 volumes:
   pgdata:

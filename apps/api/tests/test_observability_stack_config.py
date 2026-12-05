@@ -233,7 +233,7 @@ def test_prometheus_config_scrapes_both_api_workflows_under_one_job_and_loads_ru
     assert jobs["api"]["metrics_path"] == "/metrics"
     targets = [t for sc in jobs["api"]["static_configs"] for t in sc["targets"]]
     # in-compose API and an API started on the host (works without editing any file)
-    assert set(targets) == {"api:8000", "host.docker.internal:8000"}
+    assert set(targets) == {"api:47101", "host.docker.internal:47101"}
     assert "file_sd_configs" not in jobs["api"]
     assert "api-host" not in jobs, "dashboards and rules assume a single `api` job"
     assert {"prometheus", "alertmanager", "loki", "tempo", "otel-collector"} <= set(jobs)

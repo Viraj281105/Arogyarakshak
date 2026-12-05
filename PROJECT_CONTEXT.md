@@ -229,6 +229,26 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-05) — Audit and failure register (record only)
+
+Open, unverified and fixed items: `docs/evaluation/failure-register-2026-12-05.md`. Nothing was fixed in this
+pass. Largest open item: slow scan reading. Cause found (O1): PyTorch uses all 24 threads; 4-16 threads read the
+same scan in 6-9 s against about 270 s. Proposed, not applied: read the text boxes in parallel, one thread
+each (about 5 s), rather than only capping threads. O13: the progress stream stops at 120 s.
+
+### Task (2026-12-04) — Table-layout bills, 127.0.0.1 sign-up, port block
+
+All ports are now 47100-47110 (ADR-034): web 47100, API 47101. Table-layout bills are read (23/23 invented
+lines from PDF, scan and photo). A page opened at `127.0.0.1` moves to `localhost`, which fixes "Could not
+reach the server" on sign-up. Open: UHID, bill, claim and policy numbers are not redacted; no real documents
+tested; native mobile not run.
+
+### Task (2026-12-04) — Synthetic documents, end-to-end tests, readiness
+
+Assessment: `docs/evaluation/readiness-2026-12-04.md`. Added `scripts/synthetic_docs.py`,
+`scripts/evaluate_synthetic_docs.py`, `tests/e2e/` (Playwright, installed Chrome) and a `mobile` browser
+preview service on `:8089`. Next: parse table-layout bills (Known Issues). Native emulator not set up.
+
 ### Task (2026-12-04) — Full local Docker stack and hub (uncommitted)
 
 One Compose project `arogyarakshak` (10 containers) started with `.\scripts\stack.ps1 up`; hub at
@@ -261,6 +281,8 @@ Anurag 16-20, Arya 21-25. The 78-slide version with the detailed flowcharts is k
 Code analysis run the same day, reports in `docs/architecture/code-analysis/2026-12-04/`. Demo: without a Groq key
 do not open appeal or grievance drafting; enter the state as "Maharashtra". Open: confirm the base paper record,
 missing roll numbers and the presenter split; rehearse for time.
+Update 2026-12-05: roll numbers and PRNs added to the report, main exam deck and backup deck.
+The repository is public, so decide before committing PRNs.
 
 Found while tracing code for the flowcharts, verified, **not fixed**:
 - BillNyay: the offline or failed-call Groq fallback returns canned denial facts (`DEN-999`) that parse as a real
@@ -572,6 +594,10 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 11. Known Issues
 
+### 5. UHID, bill, claim and policy numbers survive redaction (open, 2026-12-04)
+- **Problem:** `kadi/privacy/redaction.py` has no label for them, in any layout, so they reach the stored excerpt.
+- **Next:** add labelled patterns with tests. Patient names in table cells are redacted since the 2026-12-04 fix.
+
 ### 4. Mobile build tooling carries 17 unfixable advisories (open, 2026-11-25)
 - **Problem:** `tar`, `image-size`, `glob`, `minimatch` and `uuid` inside Expo SDK 52 have fixes only in incompatible major versions.
 - **Impact:** Developer machines and CI, including the Expo development server; nothing of it is in the shipped app.
@@ -752,6 +778,33 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 17. Recent Changes
+
+### 2026-12-05 — Local .env checked; AI-on scoring
+- **Checked**: both Groq models answer; Gmail token exchange succeeds (no message sent yet).
+- **Measured** with AI on (`docs/evaluation/synthetic-e2e-ai.md`, mail paused): 23/23 lines and 15/15 flags in all
+  four variants, as rules-only. Browser tests 43 passed, 3 failed: landing-page contrast (2) and a scan that was
+  still being read after 90 s.
+- **Open**: reading one scan took about 95 s on the container's CPU (17-39 s the day before); one AI call fell back
+  after a connection error.
+
+### 2026-12-05 — Groq calls were refused; local credentials folder
+- **Fixed**: Groq refused urllib's default client name (HTTP 403 / 1010), so LLM extraction and drafting fell
+  back silently. The transport now names its client. Earlier synthetic-document scores are rule-based only.
+- **Added**: `.secrets/` and `client_secret*.json` are ignored by git and Docker.
+- **Open**: with `MAIL_TRANSPORT=gmail_api`, the registration-based test scripts would send real mail to
+  invented addresses; run them with mail disabled.
+
+### 2026-12-04 — Table bills, sign-up address, port block
+- **Fixed**: table-layout bills (`kadi/layout.py` rebuilds rows; `kadi/line_items.py` reads quantity and rate
+  columns and rejects postal codes, diagnosis grades and header fields); patient names in table cells are now
+  redacted; a long run of spaces no longer stalls parsing (2,000 spaces took 11 s before).
+- **Fixed**: sign-up from `http://127.0.0.1` failed (refused origin); the web app moves such pages to `localhost`.
+- **Changed**: ports 47100-47110 (ADR-034). Update an existing `.env`, bookmarks and mobile API URL.
+
+### 2026-12-04 — Synthetic documents and end-to-end tests
+- **Added**: the files named in section 8, `apps/mobile/Dockerfile.web` and `.dockerignore`; dev dependencies
+  `@playwright/test` and `@axe-core/playwright` in `tests/e2e/` only (the generator uses reportlab, PyMuPDF, Pillow).
+- **Changed**: stack `CORS_ORIGINS` also allows `http://localhost:8089`.
 
 ### 2026-12-04 — Full local stack (uncommitted)
 - **Added**: `docker-compose.stack.yml`, `scripts/stack.ps1`, `infrastructure/hub/index.html`, `POSTGRES_HOST_PORT`.
@@ -1025,6 +1078,12 @@ the Bima Bharosa link and Kubernetes Gmail secrets, corrected current documents,
 ---
 
 ## 18. Agent Handoff Notes
+
+### Latest handoff (2026-12-04, table bills and ports)
+- Ports: ADR-034. Rows are rebuilt in `kadi/layout.py`; its two-space column gap is what the redaction labels
+  rely on. Run `scripts/evaluate_synthetic_docs.py` and `npm --prefix tests/e2e test` after parser changes; the
+  Python suite's evaluation gate caught a regression the Kadi tests did not.
+- `apps/api` telemetry import test fails when pytest runs from the repository root and passes from `apps/api`.
 
 ### Latest handoff (2026-12-04, full local stack)
 - Use `scripts/stack.ps1`. It reuses the `arogyarakshak_pgdata` volume, which was created by the old

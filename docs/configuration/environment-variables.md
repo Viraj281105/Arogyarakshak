@@ -15,7 +15,7 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 | `POSTGRES_PASSWORD` | No | `arogyarakshak` | Password for PostgreSQL container. Change in production! |
 | `POSTGRES_DB` | No | `arogyarakshak` | Database name for PostgreSQL. |
 | `POSTGRES_HOST_PORT` | No | `5434` | Host port for Postgres in `docker-compose.stack.yml` only (loopback). The base file alone keeps `5432`. |
-| `CORS_ORIGINS` | No (production: **Yes**) | `http://localhost:3000` | Comma-separated web origins allowed to call the API with the sign-in cookie. Example: `https://arogyarakshak.in`. A wildcard `*` disables sign-in from browsers. Production refuses to start on a wildcard or when the variable is unset. |
+| `CORS_ORIGINS` | No (production: **Yes**) | `http://localhost:47100` | Comma-separated web origins allowed to call the API with the sign-in cookie. Example: `https://arogyarakshak.in`. A wildcard `*` disables sign-in from browsers. Production refuses to start on a wildcard or when the variable is unset. |
 | `MAX_UPLOAD_BYTES` | No | `10485760` (10 MB) | Maximum accepted document upload size. Larger uploads return `413`. |
 | `SSE_TIMEOUT_SECONDS` | No | `120` | Maximum lifetime of a `/stream` connection before it closes with a `timeout` event. |
 | `RATE_LIMIT_PER_MINUTE` | No | `120` | Requests allowed per client IP per 60-second window before `429 Too Many Requests`. Applies to every request; account routes also have the stricter `AUTH_RATE_LIMIT_PER_MINUTE` bucket (ADR-026). |
@@ -57,7 +57,7 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 | `SAFETY_RULE_REQUIRED_APPROVALS` | No | `1` | Independent safety-board approvals needed before a rule can be activated. The proposer's own approval never counts. |
 | `METRICS_ENABLED` | No | *(unset: on in development, off under `APP_ENV=production`)* | Serves Prometheus metrics at `GET /metrics` (not in the OpenAPI contract; internal only: the API's host port is bound to `127.0.0.1` and Prometheus scrapes it over the compose network). Labels are route templates, never raw paths or case ids. When off, `/metrics` is `404`. WS1, ADR-023. |
 | `OTEL_ENABLED` | No | `false` | Turns on OpenTelemetry tracing (FastAPI, httpx, SQLAlchemy). Off: nothing from the OpenTelemetry SDK is imported. `docker-compose.observability.yml` sets it to `true` for the `api` service. |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | `http://127.0.0.1:4318` | OTLP/HTTP base URL of the collector (`/v1/traces` is appended). Keep it on this machine or the compose stack (`otel-collector`); a warning is logged for any other host. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | `http://127.0.0.1:47108` | OTLP/HTTP base URL of the collector (`/v1/traces` is appended). Keep it on this machine or the compose stack (`otel-collector`); a warning is logged for any other host. |
 | `OTEL_SERVICE_NAME` | No | `arogyarakshak-api` | `service.name` resource attribute on spans. |
 | `OTEL_TRACES_SAMPLER_RATIO` | No | `1.0` | Head sampling ratio between 0 and 1 (parent-based). |
 | `GRAFANA_ADMIN_PASSWORD` | Production: **Yes** (when the stack is used) | `arogyarakshak-dev-only` | Grafana admin password for the observability stack. The Grafana container refuses to start under `APP_ENV=production` while this is the development default or shorter than 12 characters; `python scripts/observability_preflight.py` performs the same check first. Anonymous access is always off. |
@@ -83,8 +83,8 @@ Copy `.env.example` to `.env` in the repository root:
 ```env
 GROQ_API_KEY=gsk_your_key
 GROQ_MODEL=openai/gpt-oss-120b
-DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:5432/arogyarakshak
-CORS_ORIGINS=http://localhost:3000
+DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:47107/arogyarakshak
+CORS_ORIGINS=http://localhost:47100
 ```
 
 ### For Docker Compose

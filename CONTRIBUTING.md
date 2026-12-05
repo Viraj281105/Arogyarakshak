@@ -84,7 +84,7 @@ Populate your `.env` file with your Groq API key and database credentials:
 ```env
 GROQ_API_KEY=gsk_your_groq_api_key_here
 GROQ_MODEL=openai/gpt-oss-120b
-DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:5432/arogyarakshak
+DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:47107/arogyarakshak
 ```
 
 ### 4.3 Python Environment & Editable Packages Setup
@@ -159,7 +159,7 @@ npm run lint
 ### 6.3 Verify Local API Endpoint
 With services running (via `docker-compose up` or local `uvicorn app.main:app --reload`):
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:47101/health
 # Expected: {"status":"ok","version":"1.0.0","groq_configured":false,"groq_model":"openai/gpt-oss-120b"}
 ```
 

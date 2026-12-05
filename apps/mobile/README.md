@@ -98,9 +98,9 @@ cp .env.example .env
 
 | Variable | Description | Default (Android) | Default (iOS / Web) |
 |---|---|---|---|
-| `EXPO_PUBLIC_API_URL` | FastAPI Backend Gateway | `http://10.0.2.2:8000` | `http://localhost:8000` |
+| `EXPO_PUBLIC_API_URL` | FastAPI Backend Gateway | `http://10.0.2.2:47101` | `http://localhost:47101` |
 
-> **Note for Android Emulator:** The Android emulator uses `10.0.2.2` to access the host machine's `localhost:8000`.
+> **Note for Android Emulator:** The Android emulator uses `10.0.2.2` to access the host machine's `localhost:47101`.
 
 ### 3.4 Running the Application
 ```bash
@@ -118,7 +118,7 @@ EXPO_NO_TELEMETRY=1 npm run web
 ```
 
 #### 3.4.1 Browser preview (not a device run)
-`npm run web` serves the app through Expo web + Metro (`react-native-web`) at `http://localhost:8081`, so the shell
+`npm run web` serves the app through Expo web + Metro (`react-native-web`) at `http://localhost:47110`, so the shell
 can be looked at without a device. Use a phone-sized window (e.g. 375x812). It is **not device-faithful**: no
 haptics, animations run on the JS thread, no native screens/stack behaviour, fonts load via `@font-face`,
 SecureStore/FileSystem have no web backend (do not use it for the camera/upload flow), and browser text metrics
@@ -142,10 +142,10 @@ differ from Android/iOS. The web packages are not part of the native bundles.
 The app is unit-tested and type-checked but **has not yet been run on a device or emulator**
 (the development machine has no emulator image). For the first run:
 
-1. API in demo mode on the host: `CLINICAL_DEMO_MODE=true`, a governance key, `uvicorn app.main:app --host 0.0.0.0 --port 8000`
+1. API in demo mode on the host: `CLINICAL_DEMO_MODE=true`, a governance key, `uvicorn app.main:app --host 0.0.0.0 --port 47101`
    (bind `0.0.0.0` only on a trusted network, for a physical device).
-2. `EXPO_PUBLIC_API_URL`: emulator → `http://10.0.2.2:8000` (default on Android); physical device → `http://<host LAN IP>:8000`.
-   Allow the host firewall to accept port 8000.
+2. `EXPO_PUBLIC_API_URL`: emulator → `http://10.0.2.2:47101` (default on Android); physical device → `http://<host LAN IP>:47101`.
+   Allow the host firewall to accept port 47101.
 3. `npm install && npm start`, open in Expo Go / `npm run android`.
 4. Walk: Home → **Scan** (camera permission) → photograph `demo/documents/A_hospital_bill.txt` printed, or any bill →
    watch the processing card reach *complete* (or *taking longer than expected* → **Refresh status**) → BillNyay

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     # --- Security -------------------------------------------------------------
     # The web client signs in with a cookie, which a browser sends only to an origin listed
     # here (never with "*"). The default names the local web client; set it for any other.
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:47100"
     # HMAC key for BillNyay's document integrity signatures (#66) — proves a
     # downloaded appeal PDF is byte-for-byte what this server generated, NOT a
     # licensed digital signature certificate (DSC) under the IT Act, 2000. The

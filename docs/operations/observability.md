@@ -10,10 +10,10 @@ what is removed and what remains.
 
 | Signal | Source | Where to look |
 |---|---|---|
-| Metrics | `GET /metrics` on the API (internal; not in the OpenAPI contract) | Prometheus `http://127.0.0.1:9090`, Grafana dashboards |
+| Metrics | `GET /metrics` on the API (internal; not in the OpenAPI contract) | Prometheus `http://127.0.0.1:47105`, Grafana dashboards |
 | Logs | API JSON logs on stdout, shipped by Docker's `fluentd` log driver to the OTel Collector, then Loki | Grafana, Explore, datasource Loki: `{service_name="arogyarakshak-api"}` |
 | Traces | OpenTelemetry (FastAPI, httpx, SQLAlchemy) over OTLP/HTTP to the collector, then Tempo; scrubbed in the API and again in the collector | Grafana, Explore, datasource Tempo; the log line's `trace_id` field is the trace id. `/health*` and `/metrics` are not traced; `/api/v1/kadi/metrics/latency/*` is |
-| Alerts | Prometheus rules, delivered to Alertmanager (no outbound receiver) | `http://127.0.0.1:9093`, Grafana dashboard "SLOs" |
+| Alerts | Prometheus rules, delivered to Alertmanager (no outbound receiver) | `http://127.0.0.1:47106`, Grafana dashboard "SLOs" |
 
 The older `/api/v1/kadi/metrics/latency` endpoints still work; the same measurement now also
 feeds `arogya_case_processing_seconds`.
@@ -61,18 +61,18 @@ docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d \
   prometheus alertmanager loki tempo otel-collector grafana
 ```
 
-URLs (loopback only): Grafana `http://127.0.0.1:3001` (user `admin`, password
+URLs (loopback only): Grafana `http://127.0.0.1:47104` (user `admin`, password
 `GRAFANA_ADMIN_PASSWORD`; the dev default is `arogyarakshak-dev-only`), Prometheus
-`http://127.0.0.1:9090`, Alertmanager `http://127.0.0.1:9093`. Loki and Tempo have no host
+`http://127.0.0.1:47105`, Alertmanager `http://127.0.0.1:47106`. Loki and Tempo have no host
 port; use Grafana. The collector's OTLP/HTTP (`4318`) and fluentd (`24224`) ports are published
 on loopback for a host-run API and for the Docker daemon's log driver.
 
 **API on the host instead of in Compose.** Nothing to edit: Prometheus's `api` job already lists
-`host.docker.internal:8000` (resolved through the prometheus service's `extra_hosts`). Start the
+`host.docker.internal:47101` (resolved through the prometheus service's `extra_hosts`). Start the
 observability services only, then run (`--no-access-log` because uvicorn's own access line prints
 the raw path, unlike the API's template-only access log)
-`OTEL_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 LOG_FORMAT=json uvicorn
-app.main:app --port 8000 --no-access-log`. Host-run logs are not shipped (the Docker log driver only covers
+`OTEL_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:47108 LOG_FORMAT=json uvicorn
+app.main:app --port 47101 --no-access-log`. Host-run logs are not shipped (the Docker log driver only covers
 containers); pipe them through a container if needed, or read them from the terminal.
 
 Production: `APP_ENV=production` requires a unique `GRAFANA_ADMIN_PASSWORD` (12+ characters),
@@ -113,8 +113,8 @@ a test fails if the JSON and the generator disagree or a panel queries a metric 
 
 ## Operational notes
 
-- **Two workflows, one job.** The Prometheus job `api` has two static targets: `api:8000` (the
-  Compose container, label `workflow=compose`) and `host.docker.internal:8000` (an API started on
+- **Two workflows, one job.** The Prometheus job `api` has two static targets: `api:47101` (the
+  Compose container, label `workflow=compose`) and `host.docker.internal:47101` (an API started on
   the host, `workflow=host`). The one not running is a never-up target; dashboards and rules use no
   job or workflow filter, so both workflows show data. `ApiTargetDown` is
   `up{job="api"} == 0 and max_over_time(up{job="api"}[7d]) == 1`: it fires only for a target that

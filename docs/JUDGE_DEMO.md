@@ -23,31 +23,31 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 
 The demo override (ADR-013, `docs/development/deployment.md`) turns off hot reload and runs the web production build.
 
-- Web: http://localhost:3000 · API: http://localhost:8000/health (`"status":"ok"`).
+- Web: http://localhost:47100 · API: http://localhost:47101/health (`"status":"ok"`).
 - Leave `GROQ_API_KEY` **unset** for a deterministic demo (rule-based extraction; every
   scenario is pinned by tests with this setting).
 - `APP_ENV=production` together with demo mode is refused at start-up — that is deliberate.
 
 **Without Docker:** API from `apps/api` with the same two variables set and
-`uvicorn app.main:app --port 8000`; web from `apps/web` with `npm run dev`. The API then
+`uvicorn app.main:app --port 47101`; web from `apps/web` with `npm run dev`. The API then
 uses the `DATABASE_URL` in `.env` (Postgres) — see `docs/development/setup.md`.
 
 ### Prove it works (1 minute)
 
 ```powershell
-python scripts/demo_runtime_smoke.py --api http://127.0.0.1:8000 --admin-key choose-a-long-random-demo-key
+python scripts/demo_runtime_smoke.py --api http://127.0.0.1:47101 --admin-key choose-a-long-random-demo-key
 ```
 
 Expect every check to pass (58/58 on SQLite). It runs Scenarios A–E over HTTP and resets afterwards.
 
 ### Prepare the browser
 
-1. Tab 1: http://localhost:3000/app — the patient workspace (`/` is the landing page). A striped **DEMO MODE** banner must be
+1. Tab 1: http://localhost:47100/app — the patient workspace (`/` is the landing page). A striped **DEMO MODE** banner must be
    visible. If it is not, the API is not in demo mode: stop and fix that first.
 2. Open **Demo controls** → paste the operator key → **Reset demo**. Confirm the dialog.
    The panel lists the demo personas with **Copy** buttons (reviewer ID and token).
    *These credentials are shown once and live only in this tab — do not reload it.*
-3. Tab 2: http://localhost:3000/review — the reviewer workspace (the old `/clinical-review` address redirects here). It shows the
+3. Tab 2: http://localhost:47100/review — the reviewer workspace (the old `/clinical-review` address redirects here). It shows the
    same DEMO MODE banner.
 
 ---

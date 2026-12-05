@@ -27,14 +27,14 @@ def test_postgres_port_is_not_bound_to_all_interfaces():
 
 
 def test_guardrail_catches_an_unbound_api_port(tmp_path, monkeypatch):
-    """Adversarial: a regression back to '\"8000:8000\"' must be caught, proving the
+    """Adversarial: a regression back to '\"47101:47101\"' must be caught, proving the
     check actually inspects content rather than always passing."""
     fake_compose = tmp_path / "docker-compose.yml"
-    fake_compose.write_text('services:\n  api:\n    ports:\n      - "8000:8000"\n', encoding="utf-8")
+    fake_compose.write_text('services:\n  api:\n    ports:\n      - "47101:47101"\n', encoding="utf-8")
     monkeypatch.setattr(ci_guardrails, "ROOT_DIR", tmp_path)
     errors = ci_guardrails.check_docker_api_binding()
-    assert errors, "an all-interfaces '8000:8000' binding must be flagged"
-    assert "8000:8000" in errors[0]
+    assert errors, "an all-interfaces '47101:47101' binding must be flagged"
+    assert "47101:47101" in errors[0]
 
 
 # --- package hygiene: TypeScript source packages (ADR-022) -------------------

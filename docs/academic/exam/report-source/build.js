@@ -183,8 +183,7 @@ function cp(text, size = 24, opts = {}) {
     children: [new TextRun({ text, size, bold: opts.bold })] });
 }
 
-// Two exam numbers are not recorded anywhere in the source: left blank to be written in.
-const team = [["Viraj Jadhao", "45515"], ["Anurag Pawar", "42520"], ["Sanjali Paygude", "__________"], ["Raj Janvekar", "__________"], ["Arya Chandak", "42507"]];
+const team = [["Viraj Jadhao", "42515", "72311928H"], ["Anurag Pawar", "42540", "72312281E"], ["Sanjali Paygude", "42255", "72312308L"], ["Raj Janvekar", "42516", "72311969E"], ["Arya Chandak", "42507", "72311658L"]];
 const GUIDE = "Prof. Dr. Deipali V. Gore";
 const HOD = "Prof. Dr. Mrs. S. A. Itkar";
 const TITLE = "ArogyaRakshak: A Multi-Agent AI Decision-Support Platform for Hospital Bill Auditing, Insurance Claim Assistance, Government Scheme Discovery, and Medicine Price Verification";
@@ -193,7 +192,7 @@ const YEAR = "2026 – 27";
 const NONE = { style: BorderStyle.NONE, size: 0, color: "auto" };
 const NOB = { top: NONE, bottom: NONE, left: NONE, right: NONE };
 
-function teamLines() { return team.map(([n, r]) => cp(`${n} (Exam No: ${r})`, 26)); }
+function teamLines() { return team.map(([n, r, prn]) => cp(`${n} (Roll No: ${r}, PRN: ${prn})`, 26)); }
 
 function coverPage() {
   return [

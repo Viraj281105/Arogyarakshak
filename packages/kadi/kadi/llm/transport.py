@@ -1,7 +1,7 @@
 """HTTP transport to Groq's OpenAI-compatible chat endpoint (ADR-024).
 
 Stdlib ``urllib`` exactly as the pre-WS2 call sites used, so no dependency is added and the
-outgoing request is byte-compatible (same URL, headers and JSON payload). ``urlopen`` is
+outgoing request is byte-compatible (same URL and JSON payload; a User-Agent was added). ``urlopen`` is
 looked up on the module at call time so tests can patch ``urllib.request.urlopen``.
 
 Only Groq is contacted (AGENTS.md network rule).
@@ -26,6 +26,9 @@ from kadi.llm.errors import (
 )
 
 GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
+# Groq's edge refuses urllib's default "Python-urllib/x.y" (HTTP 403, error code 1010).
+# A plain, honest client name; it identifies no person or deployment.
+CLIENT_NAME = "groq-urllib-client/1.0"
 
 
 def _retry_after(headers, now: Optional[datetime] = None) -> Optional[float]:
@@ -89,7 +92,8 @@ class UrllibGroqTransport:
         req = urllib.request.Request(
             self.url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}",
+                     "User-Agent": CLIENT_NAME},
             method="POST",
         )
         try:

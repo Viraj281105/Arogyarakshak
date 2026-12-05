@@ -27,7 +27,7 @@ $env:CLINICAL_DEMO_MODE="true"; docker-compose up --build
 Running the API without Docker (set `DATABASE_URL` to your local database first):
 
 ```powershell
-$env:CLINICAL_DEMO_MODE="true"; $env:PYTHONPATH="apps/api"; cd apps/api; uvicorn app.main:app --port 8000
+$env:CLINICAL_DEMO_MODE="true"; $env:PYTHONPATH="apps/api"; cd apps/api; uvicorn app.main:app --port 47101
 ```
 
 Create or reset the account, from a second terminal with the same `DATABASE_URL`:
@@ -46,7 +46,7 @@ Start the web app:
 npm --prefix apps/web run dev
 ```
 
-Open `http://localhost:3000/login`. Use `localhost` for both web and API: `127.0.0.1` is a
+Open `http://localhost:47100/login`. Use `localhost` for both web and API: `127.0.0.1` is a
 different site to the sign-in cookie. Over plain HTTP, Chrome accepts the Secure cookie on
 `localhost`; if your browser does not, set `SESSION_COOKIE_SECURE=false` for local use only.
 
@@ -78,7 +78,7 @@ The API needs `CLINICAL_DEMO_MODE=true` and a `CLINICAL_GOVERNANCE_ADMIN_KEY`; p
 to the script. It calls the demo reset, so run it **before** creating the demo account.
 
 ```powershell
-python scripts/demo_runtime_smoke.py --api http://localhost:8000 --admin-key $env:CLINICAL_GOVERNANCE_ADMIN_KEY
+python scripts/demo_runtime_smoke.py --api http://localhost:47101 --admin-key $env:CLINICAL_GOVERNANCE_ADMIN_KEY
 ```
 
 ## Clean up

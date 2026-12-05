@@ -1841,7 +1841,7 @@ const mr: Record<string, string> = {
   "Request validation failed.": "विनंतीची तपासणी अयशस्वी झाली.",
   "An error occurred.": "त्रुटी आली.",
   "API error: HTTP {status}": "API त्रुटी: HTTP {status}",
-  "Backend server is offline or unreachable. Please ensure the API is running on port 8000.": "सर्व्हर बंद आहे किंवा पोहोचता येत नाही. कृपया API पोर्ट 8000 वर सुरू असल्याची खात्री करा.",
+  "Backend server is offline or unreachable. Please ensure the API is running on port 47101.": "सर्व्हर बंद आहे किंवा पोहोचता येत नाही. कृपया API पोर्ट 47101 वर सुरू असल्याची खात्री करा.",
   "An unexpected error occurred.": "अनपेक्षित त्रुटी आली.",
   "ArogyaRakshak (आरोग्यरक्षक) — Healthcare Cost & Rights Intelligence": "ArogyaRakshak (आरोग्यरक्षक) — आरोग्य खर्च आणि हक्कांची समज",
   "Patient-facing forensic bill audit, IRDAI insurance dispute appeals, PM-JAY scheme eligibility & NPPA medicine pricing platform.": "रुग्णांसाठी बारकाईने बिल तपासणी, IRDAI विमा वाद अपील, PM-JAY योजना पात्रता आणि NPPA औषध किंमत मंच.",

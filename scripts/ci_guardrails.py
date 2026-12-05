@@ -231,10 +231,10 @@ def check_docker_postgres_binding() -> list[str]:
         return ["Postgres Binding: docker-compose.yml is missing."]
 
     content = compose_file.read_text(encoding="utf-8")
-    if re.search(r'^\s*-\s*"5432:5432"\s*$', content, re.MULTILINE):
+    if re.search(r'^\s*-\s*"(?:5432|47107):5432"\s*$', content, re.MULTILINE):
         errors.append(
-            'Postgres Binding: docker-compose.yml binds "5432:5432" (all interfaces). '
-            'Use "127.0.0.1:5432:5432" or remove the port mapping entirely.'
+            'Postgres Binding: docker-compose.yml publishes Postgres (all interfaces). '
+            'Use "127.0.0.1:47107:5432" or remove the port mapping entirely.'
         )
     return errors
 
@@ -255,10 +255,10 @@ def check_docker_api_binding() -> list[str]:
         return ["API Binding: docker-compose.yml is missing."]
 
     content = compose_file.read_text(encoding="utf-8")
-    if re.search(r'^\s*-\s*"8000:8000"\s*$', content, re.MULTILINE):
+    if re.search(r'^\s*-\s*"47101:47101"\s*$', content, re.MULTILINE):
         errors.append(
-            'API Binding: docker-compose.yml binds "8000:8000" (all interfaces). '
-            'Use "127.0.0.1:8000:8000" or remove the port mapping entirely.'
+            'API Binding: docker-compose.yml binds "47101:47101" (all interfaces). '
+            'Use "127.0.0.1:47101:47101" or remove the port mapping entirely.'
         )
     return errors
 

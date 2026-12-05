@@ -19,7 +19,7 @@ class TelemetrySettings(BaseSettings):
     # None = follow the environment: exposed in development, off under APP_ENV=production.
     metrics_enabled: Optional[bool] = None
     otel_enabled: bool = False
-    otel_exporter_otlp_endpoint: str = "http://127.0.0.1:4318"
+    otel_exporter_otlp_endpoint: str = "http://127.0.0.1:47108"
     otel_service_name: str = "arogyarakshak-api"
     otel_traces_sampler_ratio: float = 1.0
     grafana_admin_password: str = DEV_GRAFANA_PASSWORD

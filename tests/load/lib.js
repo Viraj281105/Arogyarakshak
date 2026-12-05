@@ -13,7 +13,7 @@
 import http from 'k6/http';
 import { Rate, Counter } from 'k6/metrics';
 
-export const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+export const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:47101').replace(/\/+$/, '');
 export const API = `${BASE_URL}/api/v1/kadi`;
 
 // SLO "Availability: 99.5 % of requests not 5xx" (observability.md) -> at most 0.5 % 5xx.

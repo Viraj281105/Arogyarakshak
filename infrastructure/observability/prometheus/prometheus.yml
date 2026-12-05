@@ -15,17 +15,17 @@ alerting:
 
 scrape_configs:
   # One job for both workflows, so rules and dashboards need no workflow switch:
-  #   api:8000                    the API container of this compose project
-  #   host.docker.internal:8000   an API started on the host (uvicorn); resolves through the
+  #   api:47101                    the API container of this compose project
+  #   host.docker.internal:47101   an API started on the host (uvicorn); resolves through the
   #                               prometheus service's extra_hosts entry
   # Whichever is not running is a never-up target; ApiTargetDown ignores targets that were never up.
   # /metrics is internal-only (ADR-023).
   - job_name: api
     metrics_path: /metrics
     static_configs:
-      - targets: ["api:8000"]
+      - targets: ["api:47101"]
         labels: {workflow: compose}
-      - targets: ["host.docker.internal:8000"]
+      - targets: ["host.docker.internal:47101"]
         labels: {workflow: host}
 
   - job_name: prometheus

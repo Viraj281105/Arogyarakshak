@@ -119,7 +119,7 @@ What is simulated: the documents, the reviewer personas and their "Demo verifica
 ```bash
 git clone https://github.com/Viraj281105/Arogyarakshak.git && cd Arogyarakshak
 cp .env.example .env            # GROQ_API_KEY optional: without it extraction is rule-based and deterministic
-docker compose up --build       # postgres + api (:8000) + web (:3000)
+docker compose up --build       # postgres + api (:47101) + web (:47100)
 ```
 
 Local (no Docker for the API): Python 3.11, `pip install -r apps/api/requirements.txt` and `pip install -e packages/<each>`, then `uvicorn app.main:app` from `apps/api`; `npm install && npm run dev` in `apps/web`. Full guide: [docs/development/setup.md](docs/development/setup.md).
@@ -132,7 +132,7 @@ PYTHONPATH=apps/api lint-imports          # architecture contracts (ADR-018)
 cd apps/web && npm test && npm run lint && npm run build
 cd apps/mobile && npm test && npm run type-check
 python scripts/ci_guardrails.py           # BYOD, model ban, table prefixes, secrets, port binding
-python scripts/demo_runtime_smoke.py --api http://127.0.0.1:8000 --admin-key <key>   # A–D over HTTP against a running API
+python scripts/demo_runtime_smoke.py --api http://127.0.0.1:47101 --admin-key <key>   # A–D over HTTP against a running API
 ```
 
 Latest local results (2026-09-27): backend **1,011 passed, 6 skipped**; web **93**; mobile **115**; guardrails **8/8**; demo runtime smoke **49/49 on PostgreSQL 16**. Exact numbers are kept current in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md#15-testing-status).

@@ -12,6 +12,7 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from kadi.layout import pdf_page_text, rows_from_boxes
 from kadi.line_items import parse_line_items
 from kadi.pdf_text_quality import assess_text_layer
 
@@ -303,7 +304,7 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
         if img is None:
             return _result("", filename, False, "The image could not be decoded.")
         results = reader.readtext(img)
-        text = "\n".join([res[1] for res in results])
+        text = _rows(results)
         segments = _segments(results)
     except UnsupportedOCRLanguageError as e:
         logger.error("OCR is misconfigured: %s", e)
@@ -318,6 +319,11 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
     if not text.strip():
         return _result("", filename, False, "No text could be recognised in the image.")
     return _result(text, filename, True, ocr_segments=segments)
+
+
+def _rows(results) -> str:
+    """OCR readings as the page's visual rows, so a table row stays one line."""
+    return "\n".join(rows_from_boxes((res[0], res[1]) for res in results))
 
 
 def _segments(results, page: Optional[int] = None) -> List[Dict[str, Any]]:
@@ -432,7 +438,7 @@ def _ocr_corrupted_pages(
                 reasons["ocr_failed"] = reasons.get("ocr_failed", 0) + 1
                 logger.warning("OCR of a corrupted PDF page failed: %s", type(e).__name__)
                 continue
-            text = "\n".join(res[1] for res in results)
+            text = _rows(results)
             if not text.strip():
                 reasons["ocr_empty"] = reasons.get("ocr_empty", 0) + 1
                 continue
@@ -469,7 +475,7 @@ def _parse_pdf(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, An
                 if assess_text_layer(text).verdict == "corrupted":
                     corrupted.append(index)
                 elif text.strip():
-                    page_texts[index] = text
+                    page_texts[index] = pdf_page_text(page, text)
                     read += 1
                 elif page.get_images():
                     reasons["no_text_layer"] = reasons.get("no_text_layer", 0) + 1

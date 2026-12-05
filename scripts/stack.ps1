@@ -21,7 +21,7 @@ try {
     switch ($Action) {
         'up' {
             docker compose @files up -d --build --remove-orphans
-            if ($LASTEXITCODE -eq 0) { Write-Host 'Hub: http://localhost:8088' }
+            if ($LASTEXITCODE -eq 0) { Write-Host 'Hub: http://localhost:47103' }
         }
         'down' { docker compose @files down --remove-orphans }
         'status' { docker compose @files ps }

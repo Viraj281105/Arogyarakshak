@@ -91,14 +91,14 @@ COPY demo/documents/ /app/demo/documents/
 
 USER app
 
-EXPOSE 8000
+EXPOSE 47101
 
 # Liveness only (no database): a database outage must not restart-loop the container.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
-    CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
+    CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:47101/health/live', timeout=3).status == 200 else 1)"]
 
 # Production default: one process (ADR-019 — in-memory progress stream and rate limiter),
 # no --reload, bounded graceful shutdown so in-flight requests can finish on SIGTERM.
 # --no-access-log: uvicorn logs raw paths (case ids); app.observability logs route templates.
 # docker-compose.yml overrides this for local dev.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "20", "--no-access-log"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "47101", "--timeout-graceful-shutdown", "20", "--no-access-log"]

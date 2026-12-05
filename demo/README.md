@@ -22,8 +22,8 @@ Demo mode is the ADR-011 mechanism (`CLINICAL_DEMO_MODE`), not a second seed sys
 ```powershell
 $env:CLINICAL_DEMO_MODE = "true"
 $env:CLINICAL_GOVERNANCE_ADMIN_KEY = "choose-a-long-random-demo-key"
-docker compose up -d --build          # web :3000, api :8000, postgres
-# or locally: uvicorn app.main:app --port 8000 (apps/api) and npm run dev (apps/web)
+docker compose up -d --build          # web :47100, api :47101, postgres
+# or locally: uvicorn app.main:app --port 47101 (apps/api) and npm run dev (apps/web)
 ```
 
 Sign-in is required. Create the synthetic demo account with `python scripts/demo_account.py
@@ -48,14 +48,14 @@ In the web app, a striped **DEMO MODE** banner appears (with **What is simulated
 The same operations over HTTP (governance key required, demo mode only):
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/kadi/clinical-demo/reset -H "X-Governance-Admin-Key: <key>" -H "Content-Type: application/json" -d '{"confirm":"RESET DEMO"}'
-curl -X POST http://localhost:8000/api/v1/kadi/clinical-demo/scenarios/A -H "X-Governance-Admin-Key: <key>"
+curl -X POST http://localhost:47101/api/v1/kadi/clinical-demo/reset -H "X-Governance-Admin-Key: <key>" -H "Content-Type: application/json" -d '{"confirm":"RESET DEMO"}'
+curl -X POST http://localhost:47101/api/v1/kadi/clinical-demo/scenarios/A -H "X-Governance-Admin-Key: <key>"
 ```
 
 Health check for the whole kit (runs A–D over HTTP, then resets; `49/49` expected):
 
 ```bash
-python scripts/demo_runtime_smoke.py --api http://127.0.0.1:8000 --admin-key <key>
+python scripts/demo_runtime_smoke.py --api http://127.0.0.1:47101 --admin-key <key>
 ```
 
 ## 3. Scenarios

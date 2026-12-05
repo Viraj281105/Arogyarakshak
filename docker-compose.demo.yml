@@ -13,13 +13,13 @@
 
 services:
   api:
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "47101", "--no-access-log"]
     environment:
       CLINICAL_DEMO_MODE: "true"
       APP_ENV: development
       CLINICAL_GOVERNANCE_ADMIN_KEY: ${CLINICAL_GOVERNANCE_ADMIN_KEY:?set CLINICAL_GOVERNANCE_ADMIN_KEY to a long random demo key}
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:47101/health/live', timeout=3).status == 200 else 1)"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -32,7 +32,7 @@ services:
       target: runtime
     command: ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
     ports: !override
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:47100:47100"
     depends_on:
       api:
         condition: service_healthy

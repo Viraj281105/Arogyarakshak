@@ -44,7 +44,7 @@ services:
       driver: fluentd
       options:
         # The daemon (not the container) connects, so this is the collector's published port.
-        fluentd-address: 127.0.0.1:24224
+        fluentd-address: 127.0.0.1:47109
         # Never block or fail the API because the collector is down.
         fluentd-async: "true"
         tag: arogya.api
@@ -57,7 +57,7 @@ services:
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
     ports:
-      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:47105:9090"
     volumes:
       - ./infrastructure/observability/prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
@@ -82,7 +82,7 @@ services:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
     ports:
-      - "127.0.0.1:9093:9093"
+      - "127.0.0.1:47106:9093"
     volumes:
       - ./infrastructure/observability/alertmanager:/etc/alertmanager:ro
       - alertmanager-data:/alertmanager
@@ -149,8 +149,8 @@ services:
     command: ["--config=/etc/otelcol/config.yml"]
     ports:
       # OTLP/HTTP from an API running on the host, and Docker's fluentd log driver.
-      - "127.0.0.1:4318:4318"
-      - "127.0.0.1:24224:24224"
+      - "127.0.0.1:47108:4318"
+      - "127.0.0.1:47109:24224"
     volumes:
       - ./infrastructure/observability/otel-collector/config.yml:/etc/otelcol/config.yml:ro
     # The image contains only the collector binary (no shell or wget), so there is no
@@ -197,8 +197,8 @@ services:
       GF_SECURITY_DISABLE_GRAVATAR: "true"
       GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: "false"
     ports:
-      # 3001: the web dev server owns 3000.
-      - "127.0.0.1:3001:3000"
+      # Host port in the project's block; Grafana keeps its own inside.
+      - "127.0.0.1:47104:3000"
     volumes:
       - ./infrastructure/observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infrastructure/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
