@@ -280,3 +280,14 @@ demo/.demo-credentials.json
 
 # SQLite journals left by interrupted test runs
 *.db-journal
+
+# Playwright end-to-end tests (tests/e2e/README.md)
+tests/e2e/node_modules/
+tests/e2e/.auth/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/fixtures/generated/
+
+# Local credential files (OAuth client JSON and the like). Never commit.
+.secrets/
+client_secret*.json
