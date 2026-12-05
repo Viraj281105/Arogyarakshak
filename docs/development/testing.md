@@ -95,7 +95,7 @@ the docker-compose stack were validated:
 
 ```bash
 docker compose up -d postgres            # or the full stack with CLINICAL_DEMO_MODE=true
-python scripts/demo_runtime_smoke.py --api http://127.0.0.1:8000 --admin-key <CLINICAL_GOVERNANCE_ADMIN_KEY>
+python scripts/demo_runtime_smoke.py --api http://127.0.0.1:47101 --admin-key <CLINICAL_GOVERNANCE_ADMIN_KEY>
 ```
 
 ## 3. Fixtures & Isolation Strategy
@@ -140,3 +140,8 @@ When adding new capabilities:
 1. Create a unit test file in `packages/<module>/tests/test_<feature>.py`.
 2. Mock external Groq API calls using `unittest.mock.patch` or static JSON responses to prevent network dependency during test runs.
 3. Assert that outputs match strictly typed Pydantic models.
+
+## End-to-end and synthetic documents
+
+Playwright against the running stack: [tests/e2e/README.md](../../tests/e2e/README.md). The document generator
+needs `pip install reportlab PyMuPDF Pillow`; `scripts/evaluate_synthetic_docs.py` scores extraction per variant.

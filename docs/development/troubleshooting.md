@@ -35,7 +35,7 @@ This document catalogs known failure modes, error messages, and verified solutio
 - **Cause**: The default `DATABASE_URL` points to `postgres:5432` (the Docker network service name). When running `apps/api` locally outside Docker, `postgres` cannot be resolved.
 - **Remedy**: In your local `.env`, configure `DATABASE_URL` to point to `localhost`:
   ```env
-  DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:5432/arogyarakshak
+  DATABASE_URL=postgresql://arogyarakshak:arogyarakshak@localhost:47107/arogyarakshak
   ```
 
 ### `psycopg2.OperationalError: Connection refused (port 5432)`
@@ -76,9 +76,9 @@ headers; the browser then reported a CORS failure and the web app could not read
 
 | Port | Service | Conflict Resolution |
 |---|---|---|
-| `5432` | PostgreSQL | Stop local PostgreSQL service (`sudo service postgresql stop` on Linux, or stop Postgres service in Windows `services.msc`). |
-| `8000` | FastAPI | Run on alternate port: `uvicorn app.main:app --port 8001 --reload` (update `apps/web` API proxy accordingly). |
-| `3000` | Next.js | Run on alternate port: `npm run dev -- -p 3001`. |
+| `47107` | PostgreSQL | Set `POSTGRES_HOST_PORT` to a free port. |
+| `47101` | FastAPI | Stop the other process. Changing the port also means `NEXT_PUBLIC_API_URL` (web) and `EXPO_PUBLIC_API_URL` (mobile). |
+| `47100` | Next.js | Stop the other process. Changing the port also means `CORS_ORIGINS` on the API. |
 
 ---
 
@@ -308,6 +308,35 @@ It is Next's agent upgrade reminder reporting real advisories.**
 - **Cause**: on Windows `node --test <directory>` and glob arguments do not expand the way they do on Linux.
 - **Remedy**: run the root `npm test`, which discovers `scripts/tests/*.test.*` and `packages/*/tests/*.test.*` itself, or pass explicit file paths (`node --import tsx --test packages/i18n/tests/parity.test.ts`).
 
+## Reading table-layout documents (2026-12-04)
+
+### A bill laid out as a table gives no charges, or a postal code appears as a charge
+
+PDF text layers and OCR return a table one cell at a time. `kadi/layout.py` puts cells that share a visual
+row back on one line, with two spaces between columns (the redaction labels depend on that gap), before
+`kadi/line_items.py` reads it. If a new layout is misread, print `parse_document(...)["full_text_content"]`
+for an invented document of the same shape (never a real patient's) and add it to
+`packages/kadi/tests/test_table_layout.py`.
+
+Known limits: two columns of prose side by side are joined across the columns; a quantity the OCR missed is
+filled in only when amount ÷ rate is a whole number under a "Rate … Amount" heading; UHID, bill, claim and
+policy numbers are not redacted (no redaction label covers them).
+
+## Sign-up or sign-in says "Could not reach the ArogyaRakshak server" (2026-12-04)
+
+Check the page's address. Opened at `http://127.0.0.1:47100` with the API at `http://localhost:47101`, the
+browser treats the two as different sites: the preflight is refused (`OPTIONS … 400` in the API log) and
+the `SameSite=Strict` session cookie would not be sent even if it were allowed. The web app now moves such a
+page to `localhost` (`canonicalPageUrl` in `apps/web/app/lib/apiBase.ts`). For any other address, add the
+exact origin to `CORS_ORIGINS`; web and API must be the same site for the cookie.
+
+## Every Groq call fails with HTTP 403 although the key is set (2026-12-05)
+
+Groq's edge refused Python `urllib`'s default client name (`error code: 1010`). `kadi/llm/transport.py`
+now sends `User-Agent: groq-urllib-client/1.0`. Because failures fall back to the rule-based path, the only
+signs were the API log and lower quality output; `GET /health` still said `groq_configured: true`.
+A 403 after this fix points at the key itself or the model permissions in the Groq console.
+
 ## 8. LLM Reliability & Evaluation Gate (ADR-024)
 
 ### Appeals/extraction suddenly all use the offline fallback although `GROQ_API_KEY` is set
@@ -337,7 +366,7 @@ It is Next's agent upgrade reminder reporting real advisories.**
 `METRICS_ENABLED` is unset under `APP_ENV=production` (off by default there) or set to `false`. Set `METRICS_ENABLED=true` (and keep the port on loopback / the compose network).
 
 ### Prometheus target `api` is down
-The API container must run with `METRICS_ENABLED=true` (the observability override sets it). For an API started on the host, nothing needs editing: the `api` job also targets `host.docker.internal:8000` (the other target shows as down in the Targets page, which is expected and does not alert).
+The API container must run with `METRICS_ENABLED=true` (the observability override sets it). For an API started on the host, nothing needs editing: the `api` job also targets `host.docker.internal:47101` (the other target shows as down in the Targets page, which is expected and does not alert).
 
 ### Grafana container exits immediately under `APP_ENV=production`
 Intended: `GRAFANA_ADMIN_PASSWORD` is the development default or shorter than 12 characters. Set a unique value (`python scripts/observability_preflight.py` shows the same check).
@@ -346,7 +375,7 @@ Intended: `GRAFANA_ADMIN_PASSWORD` is the development default or shorter than 12
 Logs are shipped only from containers using the `fluentd` driver (the `api` service in the override); a host-run uvicorn is not covered. The Docker daemon connects to `127.0.0.1:24224`, so the collector must be up (the driver is async, so the API still starts without it, and `docker compose logs` keeps working).
 
 ### Traces missing
-`OTEL_ENABLED` must be `true` and `OTEL_EXPORTER_OTLP_ENDPOINT` must reach the collector's OTLP/HTTP port (`http://otel-collector:4318` in Compose, `http://127.0.0.1:4318` from the host). The log line `OpenTelemetry tracing enabled` confirms the setup; `trace_id` is `null` in JSON logs when no span is active.
+`OTEL_ENABLED` must be `true` and `OTEL_EXPORTER_OTLP_ENDPOINT` must reach the collector's OTLP/HTTP port (`http://otel-collector:4318` in Compose, `http://127.0.0.1:47108` from the host). The log line `OpenTelemetry tracing enabled` confirms the setup; `trace_id` is `null` in JSON logs when no span is active.
 
 ## Error responses (Wave 2, stream G)
 
@@ -368,7 +397,7 @@ Before Wave 2 stream G every run shared one `test_temp.db`, so two pytest proces
 The session cookie is `__Host-arogya_session`: `Secure`, `SameSite=Strict`, `httpOnly`. Check, in order:
 the web app sends requests with `credentials: "include"`; `CORS_ORIGINS` lists the web origin explicitly
 (with the wildcard default, credentialed CORS is off and the browser drops the cookie); web and API are on
-the same *site* (`localhost:3000` and `localhost:8000` are; two unrelated domains are not, and
+the same *site* (`localhost:47100` and `localhost:47101` are; two unrelated domains are not, and
 `SameSite=Strict` will never send the cookie between them). On plain `http://` other than `localhost`,
 browsers refuse `Secure` cookies: use HTTPS, or `SESSION_COOKIE_SECURE=false` for local development only.
 
@@ -403,7 +432,7 @@ restart of the API also forgets the throttle (it is in memory). Behind a proxy, 
 ### The web app says it cannot reach the server, or nobody can sign in
 The browser sends the session cookie only to an origin the API names. `CORS_ORIGINS` must list the
 web origin; a wildcard `*` disables credentials (the preflight then lacks
-`access-control-allow-credentials`). Default: `http://localhost:3000`. Open both web and API on
+`access-control-allow-credentials`). Default: `http://localhost:47100`. Open both web and API on
 `localhost`: `127.0.0.1` is a different site and the `SameSite=Strict` cookie is not sent.
 
 ### A Hindi or Marathi screen shows an English sentence
@@ -445,3 +474,11 @@ alone used from `app/i18n/locales/{hi,mr}.ts`.
 ### `npm test` in `apps/mobile` passes but `tsc` fails on a file under `apps/web`
 Mobile parity tests import web modules, so those modules are type-checked with the mobile settings.
 Keep dynamic `import()` out of them (that is why `i18n/load.ts` is separate from `i18n/format.ts`).
+
+### Scanned or photographed bills take minutes to read
+
+PyTorch starts one thread per logical processor, and on a 24-thread machine EasyOCR's recognition step then
+spends its time with threads waiting for each other (about 270 s a scan, against 6-9 s with 4-16 threads). Not
+fixed in code yet. To work around it, give the `api` service `OMP_NUM_THREADS=8` in a Compose override file;
+Compose does not pass the value through from `.env`. Measurements: `docs/evaluation/failure-register-2026-12-05.md`
+(O1).
