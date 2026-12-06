@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import { useTheme } from '../../theme';
+import { useTheme, font } from '../../theme';
+import { Icon } from '../../components/ui/Icon';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Button } from '../../components';
 import { DocumentScanType } from '../../services/scanner';
@@ -29,8 +30,8 @@ export const DocumentTypeTabs: React.FC<{ value: DocumentScanType; onChange: (ty
             style={[
               styles.typeTab,
               {
-                backgroundColor: isActive ? 'rgba(6, 182, 212, 0.4)' : 'rgba(0, 0, 0, 0.55)',
-                borderColor: isActive ? colors.brandCyan : 'rgba(255, 255, 255, 0.2)',
+                backgroundColor: isActive ? colors.paletteWarmIvory : 'rgba(20, 47, 43, 0.72)',
+                borderColor: isActive ? colors.paletteWarmIvory : 'rgba(244, 241, 232, 0.28)',
                 minHeight: spacing.minTouchTarget,
               },
             ]}
@@ -38,10 +39,8 @@ export const DocumentTypeTabs: React.FC<{ value: DocumentScanType; onChange: (ty
             <Text
               style={[
                 styles.typeTabText,
-                {
-                  color: isActive ? '#ffffff' : '#e2e8f0',
-                  fontWeight: isActive ? '700' : '400',
-                },
+                font('sans', isActive ? '700' : '500'),
+                { color: isActive ? colors.paletteDeepForest : colors.paletteWarmIvory },
               ]}
             >
               {label}
@@ -57,16 +56,17 @@ export const DocumentTypeTabs: React.FC<{ value: DocumentScanType; onChange: (ty
 export const Viewfinder: React.FC = () => {
   const { colors, typography } = useTheme();
   const { t } = useLanguage();
+  const guide = colors.paletteWarmIvory;
   return (
     <View style={styles.viewfinderContainer}>
-      <View style={[styles.viewfinderFrame, { borderColor: colors.brandCyan }]}>
+      <View style={[styles.viewfinderFrame, { borderColor: guide }]}>
         {/* Corner Guidemarks */}
-        <View style={[styles.cornerTL, { borderColor: colors.brandCyan }]} />
-        <View style={[styles.cornerTR, { borderColor: colors.brandCyan }]} />
-        <View style={[styles.cornerBL, { borderColor: colors.brandCyan }]} />
-        <View style={[styles.cornerBR, { borderColor: colors.brandCyan }]} />
+        <View style={[styles.cornerTL, { borderColor: guide }]} />
+        <View style={[styles.cornerTR, { borderColor: guide }]} />
+        <View style={[styles.cornerBL, { borderColor: guide }]} />
+        <View style={[styles.cornerBR, { borderColor: guide }]} />
 
-        <Text style={[styles.frameInstruction, { fontSize: typography.sizes.xs }]}>
+        <Text style={[styles.frameInstruction, font('sans', '600'), { fontSize: typography.sizes.xs }]}>
           {t.scanner.instruction}
         </Text>
       </View>
@@ -83,11 +83,11 @@ export const ScanStatusOverlay: React.FC<{ uploadStatus: string | null; errorMes
   const { colors, spacing, typography } = useTheme();
   const { t } = useLanguage();
   return (
-    <View style={[styles.statusOverlay, { backgroundColor: 'rgba(10, 14, 23, 0.92)' }]}>
+    <View style={[styles.statusOverlay, { backgroundColor: colors.paletteDeepForest }]}>
       {errorMessage ? (
         <View style={{ alignItems: 'center', padding: spacing.md }}>
-          <Text style={{ fontSize: 28, marginBottom: spacing.xs }}>⚠️</Text>
-          <Text style={{ color: colors.statusDanger, fontWeight: '700', fontSize: typography.sizes.sm, textAlign: 'center' }}>
+          <Icon name={{ image: 'warning' }} size={30} color={colors.paletteWarmIvory} style={{ marginBottom: spacing.xs }} />
+          <Text style={[font('sans', '700'), { color: colors.paletteWarmIvory, fontSize: typography.sizes.sm, textAlign: 'center' }]}>
             {errorMessage}
           </Text>
           <Button
@@ -100,13 +100,16 @@ export const ScanStatusOverlay: React.FC<{ uploadStatus: string | null; errorMes
         </View>
       ) : (
         <View style={{ alignItems: 'center', padding: spacing.md }}>
-          <ActivityIndicator size="large" color={colors.brandCyan} />
-          <Text style={{ color: colors.textPrimary, marginTop: spacing.sm, fontWeight: '600', fontSize: typography.sizes.sm, textAlign: 'center' }}>
+          <ActivityIndicator size="large" color={colors.paletteMutedSage} />
+          <Text style={[font('sans', '700'), { color: colors.paletteWarmIvory, marginTop: spacing.sm, fontSize: typography.sizes.sm, textAlign: 'center' }]}>
             {uploadStatus || t.scanner.process}
           </Text>
-          <Text style={{ color: colors.textMuted, fontSize: typography.sizes.xs, marginTop: 4 }}>
-            {tr('🔒 BYOD Policy: Processed transiently in RAM')}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+            <Icon name={{ image: 'lock' }} size={13} color={colors.paletteMutedSage} />
+            <Text style={[font('sans', '500'), { color: colors.paletteMutedSage, fontSize: typography.sizes.xs }]}>
+              {tr('BYOD Policy: Processed transiently in RAM')}
+            </Text>
+          </View>
         </View>
       )}
     </View>

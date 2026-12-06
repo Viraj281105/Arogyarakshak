@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useTheme } from '../theme';
+import { useTheme, font } from '../theme';
+import { Icon } from './ui/Icon';
 import { Explanation, explanationToText } from '../services/explanation';
 import { tr, useTranslation } from '../translations/tr';
 
@@ -19,9 +20,10 @@ export const ExplainToggle: React.FC<{ explanation?: Explanation | null }> = ({ 
         accessibilityLabel={tr('Why am I seeing this?')}
         style={{ minHeight: 44, justifyContent: 'center' }}
       >
-        <Text style={{ color: colors.brandCyan, fontSize: typography.sizes.xs }}>
-          {open ? '▾' : '▸'} {tr('Why am I seeing this?')}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name={{ image: 'chevron' }} size={14} color={colors.textLink} style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }} />
+          <Text style={[font('sans', '600'), { color: colors.textLink, fontSize: typography.sizes.xs }]}>{tr('Why am I seeing this?')}</Text>
+        </View>
       </Pressable>
       {open && (
         <Text selectable style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>

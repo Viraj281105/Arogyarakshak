@@ -175,7 +175,7 @@ export const UI: Record<string, readonly [string, string]> = {
   "Scan your denial letter to create a case, then request a statement from a named doctor here.": ["केस बनाने के लिए अपना अस्वीकृति पत्र स्कैन करें, फिर यहाँ नामित डॉक्टर से कथन माँगें।", "केस तयार करण्यासाठी तुमचे नकार पत्र स्कॅन करा, मग इथे नाव असलेल्या डॉक्टरकडून विधान मागा."],
   "BYOD Zero Retention": ["BYOD: दस्तावेज़ नहीं रखे जाते", "BYOD: कागदपत्रे साठवली जात नाहीत"],
   "Retry Scan": ["फिर स्कैन करें", "पुन्हा स्कॅन करा"],
-  "🔒 BYOD Policy: Processed transiently in RAM": ["🔒 BYOD नीति: केवल अस्थायी मेमरी (RAM) में प्रक्रिया", "🔒 BYOD धोरण: फक्त तात्पुरत्या मेमरीत (RAM) प्रक्रिया"],
+  "BYOD Policy: Processed transiently in RAM": ["BYOD नीति: केवल अस्थायी मेमरी (RAM) में प्रक्रिया", "BYOD धोरण: फक्त तात्पुरत्या मेमरीत (RAM) प्रक्रिया"],
   "Creating secure case session in Kadi...": ["Kadi में सुरक्षित केस सत्र बनाया जा रहा है...", "Kadi मध्ये सुरक्षित केस सत्र तयार होत आहे..."],
   "Document uploaded. Expunging transient memory...": ["दस्तावेज़ अपलोड हुआ। अस्थायी मेमरी साफ़ की जा रही है...", "कागदपत्र अपलोड झाले. तात्पुरती मेमरी साफ होत आहे..."],
   "Failed to upload document to Kadi layer": ["दस्तावेज़ Kadi तक अपलोड नहीं हो सका", "कागदपत्र Kadi कडे अपलोड होऊ शकले नाही"],

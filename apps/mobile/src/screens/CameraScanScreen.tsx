@@ -4,7 +4,8 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/types';
 import { DocumentScanType } from '../services/scanner';
-import { useTheme } from '../theme';
+import { useTheme, font } from '../theme';
+import { Icon } from '../components/ui/Icon';
 import { useLanguage } from '../hooks/useLanguage';
 import { Badge } from '../components';
 import { PermissionGate } from './camera/PermissionGate';
@@ -51,7 +52,7 @@ export const CameraScanScreen: React.FC = () => {
 
   // 3. Active Real Hardware Camera View
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: '#000000' }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.paletteMidnightNavy }]}>
       {/* Real Expo-Camera Hardware View */}
       <CameraView
         ref={cameraRef}
@@ -70,7 +71,7 @@ export const CameraScanScreen: React.FC = () => {
           accessibilityLabel={tr('Close scanner')}
           style={[styles.iconButton, { minHeight: spacing.minTouchTarget, minWidth: spacing.minTouchTarget }]}
         >
-          <Text style={styles.iconText}>✕</Text>
+          <Icon name={{ image: 'close' }} size={20} color={colors.paletteWarmIvory} />
         </TouchableOpacity>
 
         <Badge label={tr('BYOD Zero Retention')} variant="brand" />
@@ -82,7 +83,7 @@ export const CameraScanScreen: React.FC = () => {
           accessibilityLabel={flashOn ? tr('Turn flash off') : tr('Turn flash on')}
           style={[styles.iconButton, { minHeight: spacing.minTouchTarget, minWidth: spacing.minTouchTarget }]}
         >
-          <Text style={styles.iconText}>{flashOn ? '⚡' : '🔦'}</Text>
+          <Icon name={{ image: 'sun' }} size={20} color={flashOn ? colors.paletteMutedSage : colors.paletteWarmIvory} style={{ opacity: flashOn ? 1 : 0.65 }} />
         </TouchableOpacity>
       </View>
 
@@ -95,9 +96,12 @@ export const CameraScanScreen: React.FC = () => {
 
       {/* Bottom Shutter & Controls Section */}
       <View style={[styles.bottomControls, { paddingVertical: spacing.lg }]}>
-        <Text style={[styles.byodNotice, { fontSize: typography.sizes.xs }]}>
-          🔒 {t.scanner.transientMemoryNotice}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16, paddingHorizontal: 16 }}>
+          <Icon name={{ image: 'lock' }} size={13} color={colors.palettePaleSage} />
+          <Text style={[styles.byodNotice, font('sans', '500'), { fontSize: typography.sizes.xs, marginBottom: 0, flexShrink: 1 }]}>
+            {t.scanner.transientMemoryNotice}
+          </Text>
+        </View>
 
         <TouchableOpacity
           onPress={() => setConsentGiven((prev) => !prev)}
@@ -111,12 +115,14 @@ export const CameraScanScreen: React.FC = () => {
             style={[
               styles.consentBox,
               {
-                borderColor: colors.brandCyan,
-                backgroundColor: consentGiven ? colors.brandCyan : 'transparent',
+                borderColor: colors.paletteWarmIvory,
+                backgroundColor: consentGiven ? colors.paletteWarmIvory : 'transparent',
               },
             ]}
-          />
-          <Text style={[styles.consentLabel, { fontSize: typography.sizes.xs }]}>
+          >
+            {consentGiven ? <Icon name={{ image: 'check' }} size={14} color={colors.paletteDeepForest} /> : null}
+          </View>
+          <Text style={[styles.consentLabel, font('sans', '500'), { fontSize: typography.sizes.xs }]}>
             {t.scanner.consentText}
           </Text>
         </TouchableOpacity>
@@ -130,13 +136,13 @@ export const CameraScanScreen: React.FC = () => {
           style={[
             styles.shutterButton,
             {
-              borderColor: colors.brandCyan,
-              backgroundColor: isCapturing ? colors.brandCyan : 'rgba(255, 255, 255, 0.25)',
+              borderColor: colors.paletteWarmIvory,
+              backgroundColor: isCapturing ? colors.paletteMutedSage : 'rgba(244, 241, 232, 0.2)',
               opacity: consentGiven ? 1 : 0.4,
             },
           ]}
         >
-          <View style={[styles.shutterInner, { backgroundColor: colors.brandCyan }]} />
+          <View style={[styles.shutterInner, { backgroundColor: colors.paletteWarmIvory }]} />
         </TouchableOpacity>
       </View>
     </SafeAreaView>

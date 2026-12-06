@@ -235,7 +235,7 @@ hero with one pill action, zero-retention row, numbered case journey, module car
 colours) and Sign in (forest brand panel) now follow the web. Fonts switched to the web's Manrope (+ Inter,
 JetBrains Mono); Fraunces and Plus Jakarta Sans removed. Icons and the emblem are small tintable PNGs rendered from
 the web's lucide icons and brand geometry by `apps/mobile/scripts/build-visual-assets.mjs` (no `react-native-svg`,
-which cost +227 KB of JS). Module screens (BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck) now start with a shared `ModuleHeader` (accent icon tile, Manrope title, badge) and use token colours for status text instead of hex literals; result cards inside them keep their old layout. Measured: Android Hermes bundle 2,535,027 B (was 2,506,280 B, +29 KB, budget 2,600,000 B);
+which cost +227 KB of JS). Module screens (BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck) now start with a shared `ModuleHeader` (accent icon tile, Manrope title, badge) and use token colours for status text instead of hex literals; the BillNyay audit result card (stat tiles, status icons per line), the explain toggle and the camera screen (ivory-on-forest controls, line icons, pill tabs) were restyled the same way; the other result cards (appeal, eligibility, medicine, clinical review) are token-coloured but keep their old layout. Measured: Android Hermes bundle 2,537,630 B (was 2,506,280 B, +31 KB, budget 2,600,000 B);
 icons+emblem about 65 KB of image assets. Mobile type check clean, 236/236 tests. Checked in the browser preview
 (sign-in, both themes, language sheet). **Not yet checked visually:** Home and the module screens (need a signed-in
 session). Not run on a device or emulator.
