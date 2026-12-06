@@ -94,7 +94,14 @@ earlier on 2026-12-05, with Groq on and mail paused: browser tests **43 passed, 
   every user waits longer, and each process holds its own model (ADR-019 also keeps the API to one process).
 - **Fixed in two steps (2026-12-06).** First a cap on PyTorch threads (`OCR_TORCH_THREADS`, default
   `min(8, processors)`), then reading the boxes several at once with one thread each (`OCR_BOX_WORKERS`,
-  same default). Real-server timings for the second step are not recorded yet. Not yet checked:
+  same default).
+
+  **Result of the second step (rebuilt server, 8 invented scans and photos):** the boxes and text were
+  identical to `readtext` on 8/8, but there was no real speed-up over the cap alone: 56.1 s for all eight
+  with `readtext`, 55.5 s with parallel box reading (single scans 5.5-8.3 s either way). Uploads through the
+  API took 8.6-12.3 s each (6 uploads, same line counts as before). The cap removed the minutes; what is left
+  is mostly finding the boxes (5-6 s), which more threads do not shorten. Earlier single-scan figures that
+  suggested about 1 s saved were within the run-to-run noise. Not yet checked:
   other hardware, containers with a CPU limit, Devanagari models, the semantic matcher sharing PyTorch's
   thread setting.
 
