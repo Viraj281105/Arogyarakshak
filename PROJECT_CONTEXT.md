@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-06) — Parallel OCR box reading (O1, local commit, not pushed)
+`kadi.ocr.ocr_parser._read_text` finds a page's text boxes with the capped PyTorch threads, then reads up to
+`OCR_BOX_WORKERS` (default `min(8, processors)`) boxes at once, one thread each; output equals EasyOCR's `readtext`
+(`tests/test_ocr_parallel_boxes.py`, includes a real-engine check). Measured on one invented scan: about 5-6 s
+against 7-8 s with the cap alone. Real-server timings and a same-output check on eight scans were still running
+when this was committed. Not checked: other hardware, CPU-limited containers, Devanagari models.
+
 ### Task (2026-12-06) — Thorough testing and test report (branch `test/thorough-testing`, local commit, not pushed)
 - Evidence run (commit 2505cb3 + changes): 3,492 automated tests, 3,479 passed, 0 failed, 13 skipped (9 skips + 4 `xfail` privacy tests); Python coverage 92.1% (line+branch combined); browser walkthrough 54/54 in Chrome (Groq on, mail off). Report: `docs/testing/test-report.md` / `.pdf` / `test-inventory.csv`; rebuild with `scripts/test_evidence/collect.py` then `build_report.py --pdf` (see `docs/development/testing.md`).
 - Defects fixed: HTTP 500 on non-JSON body (Schemathesis; `apps/api/app/main.py`, `test_validation_errors.py`); landing-page contrast; OCR thread cap `OCR_TORCH_THREADS`; guardrail false positive on git-ignored `.env`; cwd-dependent chaos test; root `conftest.py` makes runs hermetic. Compose now passes `OCR_LANGUAGES` and `OCR_TORCH_THREADS`.
