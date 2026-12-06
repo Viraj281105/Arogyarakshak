@@ -7,6 +7,7 @@ model grounding, package hygiene, and database naming conventions.
 
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -151,6 +152,18 @@ def check_database_table_prefixes() -> list[str]:
     return errors
 
 
+def _is_git_ignored(path: Path) -> bool:
+    """True when git ignores ``path``. Any failure (no git, not a repository) means "not ignored",
+    so the scan stays strict."""
+    try:
+        done = subprocess.run(
+            ["git", "check-ignore", "-q", str(path)], cwd=ROOT_DIR, capture_output=True, timeout=20
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0
+
+
 def check_secret_patterns() -> list[str]:
     """Scan for accidental real API keys or tokens committed to git."""
     errors = []
@@ -170,6 +183,8 @@ def check_secret_patterns() -> list[str]:
             try:
                 content = file_path.read_text(encoding="utf-8", errors="ignore")
                 for match in groq_key_pattern.finditer(content):
+                    if _is_git_ignored(file_path):
+                        break  # a gitignored local file (e.g. .env) can never be committed
                     rel_path = file_path.relative_to(ROOT_DIR)
                     matched_str = match.group()
                     if "your_groq_api_key" not in matched_str and "placeholder" not in matched_str:

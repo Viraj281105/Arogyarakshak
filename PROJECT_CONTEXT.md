@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-06) — Thorough testing and test report (branch `test/thorough-testing`, local commit, not pushed)
+- Evidence run (commit 2505cb3 + changes): 3,492 automated tests, 3,479 passed, 0 failed, 13 skipped (9 skips + 4 `xfail` privacy tests); Python coverage 92.1% (line+branch combined); browser walkthrough 54/54 in Chrome (Groq on, mail off). Report: `docs/testing/test-report.md` / `.pdf` / `test-inventory.csv`; rebuild with `scripts/test_evidence/collect.py` then `build_report.py --pdf` (see `docs/development/testing.md`).
+- Defects fixed: HTTP 500 on non-JSON body (Schemathesis; `apps/api/app/main.py`, `test_validation_errors.py`); landing-page contrast; OCR thread cap `OCR_TORCH_THREADS`; guardrail false positive on git-ignored `.env`; cwd-dependent chaos test; root `conftest.py` makes runs hermetic. Compose now passes `OCR_LANGUAGES` and `OCR_TORCH_THREADS`.
+- New layers: `tests/property` (Hypothesis), `tests/privacy` (xfail-strict for open defects), `tests/e2e/specs/walkthrough.spec.ts`, Schemathesis fuzzing (manual), mutmut on `dawacheck/price_basis.py` (395 mutants, 240 killed, 155 survived). CI installs `hypothesis`.
+- Open: bill/claim/admission numbers not redacted (O3 partly stale: UHID and policy numbers are redacted); text sent to Groq unmasked; OpenAPI contract mismatches; mutation survivors in price_basis; an unreproduced one-off "server cannot be reached" in the delete step.
+- Run browser tests only with `MAIL_TRANSPORT=disabled` on the stack; account routes are rate-limited (10/min).
+
 ### Task (2026-12-05) — Audit and failure register (record only)
 
 Open, unverified and fixed items: `docs/evaluation/failure-register-2026-12-05.md`. Nothing was fixed in this
@@ -283,6 +290,8 @@ do not open appeal or grievance drafting; enter the state as "Maharashtra". Open
 missing roll numbers and the presenter split; rehearse for time.
 Update 2026-12-05: roll numbers and PRNs added to the report, main exam deck and backup deck.
 The repository is public, so decide before committing PRNs.
+Update 2026-12-06 (uncommitted): added `docs/architecture/technology-stack.md`, a full technology and version reference
+(declared vs locked vs dev-venv versions, version gaps in its section 17) and linked it from `docs/README.md`.
 
 Found while tracing code for the flowcharts, verified, **not fixed**:
 - BillNyay: the offline or failed-call Groq fallback returns canned denial facts (`DEN-999`) that parse as a real

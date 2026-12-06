@@ -154,6 +154,39 @@ def _model_directory() -> Optional[str]:
     return os.path.join(base, "model") if base else None
 
 
+# PyTorch starts one thread per logical processor. On a 24-thread machine recognising the text boxes of
+# one scan took 270 s at 24 threads and 6-10 s at 4-12 (docs/evaluation/failure-register-2026-12-05.md, O1),
+# because the threads wait on each other. The default is therefore capped; OCR_TORCH_THREADS overrides it.
+DEFAULT_MAX_TORCH_THREADS = 8
+MAX_TORCH_THREADS = 64
+
+
+def get_torch_threads() -> int:
+    """Threads PyTorch may use for OCR: OCR_TORCH_THREADS (1-64), else min(8, processors)."""
+    default = max(1, min(DEFAULT_MAX_TORCH_THREADS, os.cpu_count() or 1))
+    raw = os.environ.get("OCR_TORCH_THREADS", "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        logger.warning("OCR_TORCH_THREADS is not a whole number; using %d", default)
+        return default
+    if not 1 <= value <= MAX_TORCH_THREADS:
+        logger.warning("OCR_TORCH_THREADS must be 1-%d; using %d", MAX_TORCH_THREADS, default)
+        return default
+    return value
+
+
+def _limit_torch_threads() -> None:
+    try:
+        import torch
+
+        torch.set_num_threads(get_torch_threads())
+    except Exception as e:  # never let a tuning step stop OCR
+        logger.warning("Could not limit PyTorch threads: %s", type(e).__name__)
+
+
 def _get_easyocr_reader(languages: Optional[Tuple[str, ...]] = None):
     key = tuple(sorted(set(languages or get_ocr_languages())))
     reader = _easyocr_readers.get(key)
@@ -164,6 +197,7 @@ def _get_easyocr_reader(languages: Optional[Tuple[str, ...]] = None):
                 try:
                     import easyocr
 
+                    _limit_torch_threads()
                     logger.info("Initializing EasyOCR reader for %s (once per process)...", key)
                     reader = easyocr.Reader(
                         list(key),

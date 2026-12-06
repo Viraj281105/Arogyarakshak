@@ -291,3 +291,7 @@ tests/e2e/fixtures/generated/
 # Local credential files (OAuth client JSON and the like). Never commit.
 .secrets/
 client_secret*.json
+
+# Raw test evidence written by scripts/test_evidence/collect.py (the report in docs/testing/ is the kept output)
+/test-results/
+/.schemathesis/

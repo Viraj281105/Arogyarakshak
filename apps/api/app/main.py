@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.responses import JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -300,9 +301,14 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     if request.url.path.startswith(ACCOUNT_ROUTE_PREFIX):
         # ADR-026: never echo a submitted password or token back in an error payload.
         errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in errors]
+    # `input` can be the raw request body (bytes) when the body is not the declared media type;
+    # the plain JSON encoder cannot serialise that, which turned a client error into a 500.
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-        content={"detail": errors, "message": "Request validation failed"},
+        content=jsonable_encoder(
+            {"detail": errors, "message": "Request validation failed"},
+            custom_encoder={bytes: lambda b: b.decode("utf-8", "replace")},
+        ),
     )
 
 
