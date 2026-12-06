@@ -48,7 +48,7 @@ export const AppealCard: React.FC<{
       </View>
 
       {!appealResult.llm_backed && (
-        <Text style={{ color: '#f59e0b', fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
+        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
           {m.appealTemplateNotice}
         </Text>
       )}
@@ -58,7 +58,7 @@ export const AppealCard: React.FC<{
         </Text>
       )}
       {!appealResult.denial_facts_extracted && (
-        <Text style={{ color: '#f59e0b', fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
+        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
           {m.appealFactsNotExtracted}
         </Text>
       )}

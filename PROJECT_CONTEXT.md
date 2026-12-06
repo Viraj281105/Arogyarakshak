@@ -229,6 +229,17 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-07) — Phone UI brought closer to the web (uncommitted, `apps/mobile`)
+Header (emblem + wordmark, round 44 px buttons, language choice in a bottom sheet), tab bar icons, Home (dark forest
+hero with one pill action, zero-retention row, numbered case journey, module cards with the web's icons and accent
+colours) and Sign in (forest brand panel) now follow the web. Fonts switched to the web's Manrope (+ Inter,
+JetBrains Mono); Fraunces and Plus Jakarta Sans removed. Icons and the emblem are small tintable PNGs rendered from
+the web's lucide icons and brand geometry by `apps/mobile/scripts/build-visual-assets.mjs` (no `react-native-svg`,
+which cost +227 KB of JS). Module screens (BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck) now start with a shared `ModuleHeader` (accent icon tile, Manrope title, badge) and use token colours for status text instead of hex literals; result cards inside them keep their old layout. Measured: Android Hermes bundle 2,535,027 B (was 2,506,280 B, +29 KB, budget 2,600,000 B);
+icons+emblem about 65 KB of image assets. Mobile type check clean, 236/236 tests. Checked in the browser preview
+(sign-in, both themes, language sheet). **Not yet checked visually:** Home and the module screens (need a signed-in
+session). Not run on a device or emulator.
+
 ### Task (2026-12-06) — Parallel OCR box reading (O1, local commit, not pushed)
 `kadi.ocr.ocr_parser._read_text` finds a page's text boxes with the capped PyTorch threads, then reads up to
 `OCR_BOX_WORKERS` (default `min(8, processors)`) boxes at once, one thread each; output equals EasyOCR's `readtext`

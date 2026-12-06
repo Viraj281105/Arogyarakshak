@@ -5,6 +5,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, ResolutionReviewCard, ReadinessCard, ProcessingStatusCard } from '../components';
 import { api, DaaviSetuClaimResponse, ApiError } from '../api';
@@ -150,16 +151,7 @@ export const DaaviSetuScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          📋 {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="brand" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.md }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="daavisetu" title={m.title} badge={m.statutory} variant="brand" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
 
@@ -198,7 +190,7 @@ export const DaaviSetuScreen: React.FC = () => {
           onChangeText={setTreatmentPlan}
         />
 
-        {error && <Text style={{ color: '#ef4444', fontSize: 13, marginBottom: 8 }}>⚠️ {error}</Text>}
+        {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 
         <View style={{ gap: spacing.xs, marginTop: spacing.xs }}>
           <Button
@@ -209,7 +201,7 @@ export const DaaviSetuScreen: React.FC = () => {
           />
 
           <Button
-            title={tr('📷 Scan Admission / Policy Slip')}
+            title={tr('Scan Admission / Policy Slip')}
             onPress={() => navigation.navigate('CameraScan', { documentType: 'general', returnTo: 'DaaviSetu' })}
             variant="outline"
           />
@@ -251,8 +243,8 @@ export const DaaviSetuScreen: React.FC = () => {
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>₹{result.form_data.estimated_cost.toLocaleString('en-IN')}</Text>
           </View>
 
-          <View style={[styles.statusBar, { borderColor: '#22c55e' }]}>
-            <Text style={{ color: '#22c55e', fontSize: 13 }}>
+          <View style={[styles.statusBar, { borderColor: colors.statusSuccess }]}>
+            <Text style={{ color: colors.statusSuccess, fontSize: 13 }}>
               {m.status} {result.status === 'ready_for_review' ? m.readyForReview : humanizeEnum(result.status)}
             </Text>
           </View>

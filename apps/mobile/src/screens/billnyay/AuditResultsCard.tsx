@@ -45,7 +45,7 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
       {auditResult.unmatched_count > 0 && (
         <Text
           style={{
-            color: '#f59e0b',
+            color: colors.statusWarning,
             fontSize: typography.sizes.xs,
             marginBottom: spacing.sm,
           }}

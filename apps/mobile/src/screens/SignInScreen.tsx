@@ -4,7 +4,9 @@ import { register, signIn, type SessionStatus } from '../api/session';
 import { Button, Card } from '../components';
 import { useLanguage } from '../hooks/useLanguage';
 import { passwordProblem } from '../shared/api-client/accounts';
-import { useTheme } from '../theme';
+import { Wordmark } from '../components/Brand';
+import { Icon } from '../components/ui/Icon';
+import { useTheme, font, textStyleFor } from '../theme';
 
 /** Sign in or create an account. Everything else in the app needs a session (ADR-029). */
 export const SignInScreen: React.FC<{ status: SessionStatus }> = ({ status }) => {
@@ -48,16 +50,27 @@ export const SignInScreen: React.FC<{ status: SessionStatus }> = ({ status }) =>
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
     fontSize: typography.sizes.md,
+    ...font('sans', '500'),
   };
-  const label = { color: colors.textPrimary, fontSize: typography.sizes.sm, marginBottom: spacing.xs };
+  const label = { color: colors.textPrimary, fontSize: typography.sizes.sm, marginBottom: spacing.xs, ...font('sans', '600') };
 
   return (
     <ScrollView contentContainerStyle={[styles.page, { padding: spacing.md }]} keyboardShouldPersistTaps="handled">
+      {/* Brand panel, as on the web's sign-in split */}
+      <View style={[styles.brandPanel, { backgroundColor: colors.paletteDeepForest, borderRadius: radii.xl, marginBottom: spacing.md }]}>
+        <View style={[styles.leaf, { backgroundColor: colors.paletteSecondaryForest }]} />
+        <Wordmark size={40} ink={colors.paletteWarmIvory} sub={colors.paletteMutedSage} />
+        <Text style={[font('sans', '500'), styles.panelLine, { color: colors.palettePaleSage }]}>{t.home.promise}</Text>
+        <View style={styles.panelNote}>
+          <Icon name={{ image: 'lock' }} size={14} color={colors.paletteMutedSage} />
+          <Text style={[font('sans', '500'), styles.panelNoteText, { color: colors.paletteMutedSage }]}>{t.byodBadge}</Text>
+        </View>
+      </View>
       <Card>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.lg }]}>
+        <Text accessibilityRole="header" style={[textStyleFor({ ...font('headline', '800'), fontSize: 22, lineHeight: 28 }, registering ? a.registerTitle : a.signInTitle, '800'), styles.title, { color: colors.textPrimary }]}>
           {registering ? a.registerTitle : a.signInTitle}
         </Text>
-        <Text style={{ color: colors.textSecondary, marginBottom: spacing.md }}>{a.lede}</Text>
+        <Text style={[font('sans', '400'), { color: colors.textSecondary, marginBottom: spacing.md }]}>{a.lede}</Text>
         {status === 'expired' && (
           <Text accessibilityLiveRegion="polite" style={{ color: colors.textPrimary, marginBottom: spacing.md }}>
             {a.expired}
@@ -114,5 +127,10 @@ export const SignInScreen: React.FC<{ status: SessionStatus }> = ({ status }) =>
 
 const styles = StyleSheet.create({
   page: { flexGrow: 1, justifyContent: 'center' },
-  title: { fontWeight: '700', marginBottom: 4 },
+  title: { marginBottom: 4 },
+  brandPanel: { padding: 20, overflow: 'hidden' },
+  leaf: { position: 'absolute', right: -40, top: -40, width: 150, height: 150, borderRadius: 75, opacity: 0.5 },
+  panelLine: { fontSize: 15, lineHeight: 22, marginTop: 14 },
+  panelNote: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
+  panelNoteText: { fontSize: 12 },
 });

@@ -4,6 +4,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BottomTabParamList, RootStackParamList } from '../navigation/types';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, TranscriptionCard, ProcessingStatusCard, CaseMedicinesCard } from '../components';
 import { api, DawaCheckBenchmarkResponse, PrescriptionTranslationResponse, ApiError } from '../api';
@@ -159,16 +160,7 @@ export const DawaCheckScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          💊 {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="warning" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.md }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="dawacheck" title={m.title} badge={m.statutory} variant="warning" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
       <CaseMedicinesCard caseId={caseId} ready={proc.ready} refreshToken={caseRefresh} onChanged={() => setCaseRefresh((n) => n + 1)} />
@@ -256,8 +248,8 @@ export const DawaCheckScreen: React.FC = () => {
         </View>
 
         {error && (
-          <Text style={{ color: '#ef4444', fontSize: 13, marginVertical: 8 }}>
-            ⚠️ {error}
+          <Text style={{ color: colors.statusDanger, fontSize: 13, marginVertical: 8 }}>
+            {error}
           </Text>
         )}
 
@@ -303,8 +295,8 @@ export const DawaCheckScreen: React.FC = () => {
 
           {/* Generic Substitute Notice */}
           {result.generic_substitute_available && (
-            <View style={[styles.genericCard, { borderColor: '#22c55e' }]}>
-              <Text style={{ color: '#22c55e', fontWeight: '700', fontSize: 13, marginBottom: 4 }}>
+            <View style={[styles.genericCard, { borderColor: colors.statusSuccess }]}>
+              <Text style={{ color: colors.statusSuccess, fontWeight: '700', fontSize: 13, marginBottom: 4 }}>
                 {m.genericAvailable}
               </Text>
               <Text style={{ color: colors.textPrimary, fontSize: 12, lineHeight: 18 }}>
@@ -314,8 +306,8 @@ export const DawaCheckScreen: React.FC = () => {
           )}
 
           {/* Dataset Provenance Disclosure */}
-          <Text style={{ color: '#f59e0b', fontSize: 11, lineHeight: 16, marginTop: 10 }}>
-            ⓘ {m.dataSourceNotice.replace('{count}', String(result.reference_entry_count))}
+          <Text style={{ color: colors.statusWarning, fontSize: 11, lineHeight: 16, marginTop: 10 }}>
+            {m.dataSourceNotice.replace('{count}', String(result.reference_entry_count))}
           </Text>
         </Card>
       )}
@@ -351,8 +343,8 @@ export const DawaCheckScreen: React.FC = () => {
           </View>
         )}
         {translation && translation.unrecognized_tokens.length > 0 && (
-          <Text style={{ color: '#f59e0b', fontSize: 11, lineHeight: 16, marginTop: spacing.xs }}>
-            ⓘ {m.unrecognizedNotice.replace('{tokens}', translation.unrecognized_tokens.join(', '))}
+          <Text style={{ color: colors.statusWarning, fontSize: 11, lineHeight: 16, marginTop: spacing.xs }}>
+            {m.unrecognizedNotice.replace('{tokens}', translation.unrecognized_tokens.join(', '))}
           </Text>
         )}
       </Card>
