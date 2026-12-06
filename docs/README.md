@@ -72,6 +72,8 @@ docs/
 |---|---|---|
 | **Architecture** | [Architecture Overview](architecture/overview.md) | All engineers & AI agents |
 | **Modules & Components** | [Component Specifications](architecture/components.md) | Module developers |
+| **Technology Stack** | [Technologies, tools and versions](architecture/technology-stack.md) | Everyone, examiners |
+| **Test Report** | [Test cases, results and coverage](testing/test-report.md) ([PDF](testing/test-report.pdf), [every test as CSV](testing/test-inventory.csv)) | Everyone, examiners |
 | **Data Pipelines** | [Data Flow & SSE Streaming](architecture/data-flow.md) | Pipeline & frontend engineers |
 | **BimaNyay & Mobile** | [BimaNyay & Mobile Blueprint](architecture/bimanyay-and-mobile.md) | Insurance & mobile engineers |
 | **Clinical Review** | [Clinical Review, Safety Governance & OCR Resolution](architecture/clinical-review.md) · [ADR-011](architecture/decisions/ADR-011-clinical-review-and-safety-governance.md) | Everyone touching clinical judgment, appeals or reviewers |

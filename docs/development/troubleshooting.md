@@ -482,3 +482,26 @@ spends its time with threads waiting for each other (about 270 s a scan, against
 fixed in code yet. To work around it, give the `api` service `OMP_NUM_THREADS=8` in a Compose override file;
 Compose does not pass the value through from `.env`. Measurements: `docs/evaluation/failure-register-2026-12-05.md`
 (O1).
+
+## Test runs
+
+### A JSON body with the wrong `Content-Type` returned HTTP 500
+The validation-error handler could not serialise the raw request body that Pydantic reports as the invalid input. Fixed in
+`apps/api/app/main.py` (errors go through `jsonable_encoder`, bytes decoded); regression test
+`apps/api/tests/test_validation_errors.py`. Found by Schemathesis.
+
+### Browser tests fail at sign-up with `429`
+Account routes allow `AUTH_RATE_LIMIT_PER_MINUTE` (default 10) per client address. Re-running the browser suite several
+times a minute exhausts it; wait a minute, or raise the limit on a throwaway stack.
+
+### Browser tests fail at sign-up with a mail error, or send real e-mail
+With `MAIL_TRANSPORT=gmail_api` in `.env` the throwaway accounts would be mailed. Start the stack with
+`$env:MAIL_TRANSPORT='disabled'` and check `/api/v1/kadi/auth/config` shows `"email_delivery":false` first.
+
+### A scanned bill takes minutes to read
+PyTorch defaults to one thread per logical processor, which is slower on many-core CPUs. `OCR_TORCH_THREADS` caps it
+(default: the smaller of 8 and the CPU count); see `docs/configuration/environment-variables.md`.
+
+### `mutmut` or `pip install --user` fails in the container
+mutmut needs `fork()` (Linux), and the API image is a virtual environment that refuses `--user` installs; the script installs
+into `/tmp/tools` instead. Shell scripts mounted from Windows must have LF line endings.

@@ -145,3 +145,47 @@ When adding new capabilities:
 
 Playwright against the running stack: [tests/e2e/README.md](../../tests/e2e/README.md). The document generator
 needs `pip install reportlab PyMuPDF Pillow`; `scripts/evaluate_synthetic_docs.py` scores extraction per variant.
+
+## Test evidence and the test report
+
+One command set produces every number in the test report; nothing is typed in by hand.
+
+```powershell
+# 1. Every layer except the browser journeys: tests, coverage, static checks, environment
+.venv\Scripts\python scripts\test_evidence\collect.py
+
+# 2. Browser journeys (needs the stack: $env:MAIL_TRANSPORT='disabled'; .\scripts\stack.ps1 up)
+.venv\Scripts\python scripts\test_evidence\collect.py --only e2e
+
+# 3. Report: docs/testing/test-report.md, test-report.pdf and test-inventory.csv (one row per test case)
+.venv\Scripts\python scripts\test_evidence\build_report.py --pdf
+```
+
+Raw results go to `test-results/` (git-ignored). `collect.py` runs the Python suite with mail off and no Groq key;
+a root `conftest.py` pins the same so a local `.env` cannot change a result.
+
+### Extra test layers
+
+| Layer | Where | How to run |
+|---|---|---|
+| Property-based (Hypothesis): redaction, line-item parser, phonetics, price check | `tests/property/` | part of `pytest` |
+| Privacy tests for open defects (`xfail(strict)`: they must fail until the defect is fixed) | `tests/privacy/` | part of `pytest` |
+| Guided browser walkthrough (upload, every module, claim pack, deletion, no outside hosts) | `tests/e2e/specs/walkthrough.spec.ts` | `npx playwright test` in `tests/e2e` |
+| API fuzzing (Schemathesis against `docs/api/openapi.json`) | not in CI | see below |
+| Mutation testing (mutmut, Linux container) | `scripts/test_evidence/run_mutation.sh` | see below |
+
+**API fuzzing.** Start a throwaway API with the rate limits raised and a scratch SQLite file, then point Schemathesis at it
+(install it in its own virtual environment: `pip install schemathesis`):
+
+```powershell
+$env:DATABASE_URL='sqlite+aiosqlite:///fuzz.db'; $env:SCHEMA_MANAGEMENT='create_all'
+$env:RATE_LIMIT_PER_MINUTE='1000000'; $env:AUTH_RATE_LIMIT_PER_MINUTE='1000000'; $env:MAIL_TRANSPORT='disabled'
+cd apps\api; ..\..\.venv\Scripts\python -m uvicorn app.main:app --port 47190
+schemathesis run docs/api/openapi.json --url http://localhost:47190 -H "Origin: http://localhost:47100" --max-examples 25
+```
+
+Signed-in routes need a session: register and sign in once with `curl`, then pass the cookie with `-H "Cookie: ..."`
+and add `--exclude-path-regex "/auth/"` so the run does not sign itself out. Never point it at the Compose stack or a real database.
+
+**Mutation testing.** `scripts/test_evidence/run_mutation.sh <package> <module> <test file>` runs inside the API image,
+copies the package so the host is untouched, and writes results to `test-results/mutation/`.

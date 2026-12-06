@@ -2076,7 +2076,7 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
-.lp-status-overcharged { color: var(--chart-over); background: var(--tint-danger); }
+.lp-status-overcharged { color: var(--status-danger); background: var(--tint-danger); }
 .lp-status-within_benchmark { color: var(--brand-emerald); background: var(--tint-forest); }
 .lp-status-bundled { color: var(--accent-gold); background: var(--accent-gold-soft); }
 .lp-status-not_benchmarked { color: var(--text-muted); background: transparent; border: 1px dashed var(--chart-unmatched); }

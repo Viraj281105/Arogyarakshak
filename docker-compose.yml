@@ -93,6 +93,10 @@ services:
       GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:-}
       WEB_APP_BASE_URL: ${WEB_APP_BASE_URL:-}
       OCR_LOW_CONFIDENCE_THRESHOLD: ${OCR_LOW_CONFIDENCE_THRESHOLD:-0.5}
+      # Languages EasyOCR loads (weights must be baked into the image, see OCR_BAKE_LANGUAGES) and the
+      # PyTorch thread cap for OCR; empty = min(8, processors). See docs/configuration/environment-variables.md.
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-en}
+      OCR_TORCH_THREADS: ${OCR_TORCH_THREADS:-}
       SAFETY_RULE_REQUIRED_APPROVALS: ${SAFETY_RULE_REQUIRED_APPROVALS:-1}
       # LLM reliability (ADR-024), read by kadi.llm from the process environment. Empty or
       # unset values fall back to the built-in defaults (cache and shadow runs off).

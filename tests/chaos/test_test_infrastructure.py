@@ -29,7 +29,8 @@ def test_two_sessions_do_not_share_a_database_file_name():
     code = "import tests.conftest as c; print(c.TEST_DB_FILE)"
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     other = subprocess.run(
-        [sys.executable, "-c", code], cwd=REPO, env=env, capture_output=True, text=True, timeout=120
+        # cwd is the API folder so `tests` is the API suite whichever folder pytest was started from
+        [sys.executable, "-c", code], cwd=REPO / "apps" / "api", env=env, capture_output=True, text=True, timeout=120
     )
     assert other.returncode == 0, other.stderr[-500:]
     from tests import conftest

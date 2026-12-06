@@ -80,7 +80,7 @@ pip install -c apps/api/constraints-cpu.txt -e packages/schemesetu
 pip install -c apps/api/constraints-cpu.txt -e packages/dawacheck
 
 # 4. Install test harness and architecture tooling
-pip install pytest pytest-asyncio aiosqlite httpx import-linter==2.1 PyYAML
+pip install pytest pytest-asyncio pytest-cov hypothesis aiosqlite httpx import-linter==2.1 PyYAML
 ```
 
 The database schema is managed by Alembic (ADR-020). With the default
