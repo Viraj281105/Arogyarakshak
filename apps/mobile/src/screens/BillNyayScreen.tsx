@@ -166,9 +166,9 @@ export const BillNyayScreen: React.FC = () => {
       <ModuleHeader module="billnyay" title={m.title} badge={m.statutory} variant="info" description={m.desc} />
 
       {caseId && (
-        <View style={[styles.activeCaseNotice, { backgroundColor: 'rgba(6, 182, 212, 0.1)', borderColor: colors.brandCyan }]}>
+        <View style={[styles.activeCaseNotice, { backgroundColor: colors.evidenceAiGeneratedBg, borderColor: colors.evidenceAiGeneratedBorder, borderRadius: 12 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: colors.brandCyan, fontSize: typography.sizes.xs, fontWeight: '600' }}>
+            <Text style={{ color: colors.evidenceAiGeneratedFg, fontSize: typography.sizes.xs, fontWeight: '600' }}>
               {m.activeCaseReady} ({tr('Case: {id}', { id: `${caseId.slice(0, 8)}...` })})
             </Text>
             <Button

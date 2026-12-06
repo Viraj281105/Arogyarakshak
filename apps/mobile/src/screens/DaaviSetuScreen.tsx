@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CardTitle, Notice } from '../components/Notice';
 import { humanizeEnum } from '../services/labels';
 import { View, Text, StyleSheet, ScrollView, TextInput, Alert } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -212,34 +213,32 @@ export const DaaviSetuScreen: React.FC = () => {
       {result && (
         <Card>
           <View style={[styles.row, { marginBottom: spacing.sm }]}>
-            <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md, flex: 1 }}>
-              {m.generatedTitle}
-            </Text>
+            <CardTitle>{m.generatedTitle}</CardTitle>
             <Badge label={result.claim_id} variant="info" />
           </View>
 
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.patient}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.patient}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.patient_name}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.policy}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.policy}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.policy_number}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.hospital}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.hospital}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.hospital_name}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.diagnosis}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.diagnosis}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.diagnosis}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.treatment}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.treatment}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.treatment_plan}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.cost}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.cost}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>₹{result.form_data.estimated_cost.toLocaleString('en-IN')}</Text>
           </View>
 
@@ -293,7 +292,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center' },
   fieldRow: { flexDirection: 'row', paddingVertical: 4 },
-  fieldLabel: { color: '#9ca3af', fontSize: 13, width: 80 },
+  fieldLabel: { fontSize: 13, width: 80 },
   fieldValue: { fontSize: 13, fontWeight: '600', flex: 1 },
   statusBar: { borderLeftWidth: 3, paddingLeft: 10, paddingVertical: 8, marginTop: 12 },
 });

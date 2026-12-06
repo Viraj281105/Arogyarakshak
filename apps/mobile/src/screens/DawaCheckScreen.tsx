@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CardTitle, Notice } from '../components/Notice';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -238,7 +239,7 @@ export const DawaCheckScreen: React.FC = () => {
             <TouchableOpacity
               key={idx}
               onPress={() => handleSelectSample(sample)}
-              style={[styles.sampleChip, { borderColor: colors.borderSubtle, backgroundColor: 'rgba(255,255,255,0.04)' }]}
+              style={[styles.sampleChip, { borderColor: colors.borderSubtle, backgroundColor: colors.bgSurfaceElevated }]}
             >
               <Text style={{ color: colors.brandCyan, fontSize: 11, fontWeight: '600' }}>
                 {sample.name.split(' ')[0]} · {tr(sample.caption)}
@@ -276,9 +277,7 @@ export const DawaCheckScreen: React.FC = () => {
         <Card style={{ marginBottom: spacing.md }}>
           <View style={[styles.row, { marginBottom: spacing.sm }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>
-                {result.brand_name}
-              </Text>
+              <CardTitle>{result.brand_name}</CardTitle>
               <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
                 {m.activeApi} {result.active_ingredient}
               </Text>
@@ -295,7 +294,7 @@ export const DawaCheckScreen: React.FC = () => {
 
           {/* Generic Substitute Notice */}
           {result.generic_substitute_available && (
-            <View style={[styles.genericCard, { borderColor: colors.statusSuccess }]}>
+            <View style={[styles.genericCard, { borderColor: colors.statusSuccess, backgroundColor: colors.evidenceVerifiedBg }]}>
               <Text style={{ color: colors.statusSuccess, fontWeight: '700', fontSize: 13, marginBottom: 4 }}>
                 {m.genericAvailable}
               </Text>
@@ -350,7 +349,7 @@ export const DawaCheckScreen: React.FC = () => {
       </Card>
 
       {/* Statutory DPCO 2013 Provision Notice */}
-      <View style={[styles.advisoryCard, { backgroundColor: 'rgba(6, 182, 212, 0.08)', borderColor: 'rgba(6, 182, 212, 0.2)' }]}>
+      <View style={[styles.advisoryCard, { backgroundColor: colors.evidenceAiGeneratedBg, borderColor: colors.evidenceAiGeneratedBorder }]}>
         <Text style={{ color: colors.brandCyan, fontWeight: '700', fontSize: 12, marginBottom: 4 }}>
           {m.statutoryNoticeTitle}
         </Text>
@@ -373,10 +372,10 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 12, fontWeight: '500' },
   input: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 10 },
   samplesContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
-  sampleChip: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 4 },
+  sampleChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(128,128,128,0.18)' },
   statItem: { alignItems: 'center', flex: 1 },
-  genericCard: { borderLeftWidth: 3, padding: 10, borderRadius: 6, backgroundColor: 'rgba(34, 197, 94, 0.08)', marginTop: 8 },
-  advisoryCard: { borderWidth: 1, borderRadius: 8, padding: 12, marginTop: 8 },
+  genericCard: { borderLeftWidth: 3, padding: 10, borderRadius: 6, marginTop: 8 },
+  advisoryCard: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
 });

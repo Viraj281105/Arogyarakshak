@@ -2,7 +2,7 @@ import React from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { useLanguage } from '../../hooks/useLanguage';
-import { Badge, Button, Card, StatementView } from '../../components';
+import { Badge, Button, Card, CardTitle, Notice, StatementView } from '../../components';
 import { BillNyayAppealResponse } from '../../api';
 import { downloadCaseFile } from '../../api/download';
 import { tr } from '../../translations/tr';
@@ -38,9 +38,7 @@ export const AppealCard: React.FC<{
   return (
     <Card style={{ marginVertical: spacing.sm }}>
       <View style={[styles.header, { marginBottom: spacing.sm }]}>
-        <Text style={[styles.cardTitle, { color: colors.textPrimary, fontSize: typography.sizes.md }]}>
-          {m.appealTitle}
-        </Text>
+        <CardTitle>{m.appealTitle}</CardTitle>
         <Badge
           label={appealResult.status === 'approve' ? m.appealApprove : m.appealNeedsRevision}
           variant={appealResult.status === 'approve' ? 'success' : 'warning'}
@@ -48,9 +46,7 @@ export const AppealCard: React.FC<{
       </View>
 
       {!appealResult.llm_backed && (
-        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
-          {m.appealTemplateNotice}
-        </Text>
+        <Notice tone="warning">{m.appealTemplateNotice}</Notice>
       )}
       {appealResult.llm_backed && (
         <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
@@ -58,9 +54,7 @@ export const AppealCard: React.FC<{
         </Text>
       )}
       {!appealResult.denial_facts_extracted && (
-        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
-          {m.appealFactsNotExtracted}
-        </Text>
+        <Notice tone="warning">{m.appealFactsNotExtracted}</Notice>
       )}
 
       <Text
@@ -73,9 +67,9 @@ export const AppealCard: React.FC<{
       {appealResult.human_clinical_statement_attached ? (
         appealResult.clinical_statements.map((s) => <StatementView key={s.statement_id} statement={s} />)
       ) : (
-        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
+        <Notice tone="warning">
           {tr("No statement from a named clinician is attached. Clinical reasoning in this letter is general, software-drafted reasoning — not a doctor's opinion. (This note is for you; it is not in the PDF.)")}
-        </Text>
+        </Notice>
       )}
       <Text style={{ color: colors.textMuted, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
         {tr("The PDF is re-generated whenever a clinician's statement changes — download it again right before sending.")}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CardTitle, Notice } from './Notice';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { useTheme } from '../theme';
 import { createRequestGuard } from '../services/caseProcessing';
@@ -42,29 +43,27 @@ export const SafetyNotice: React.FC<{ caseId: string | null; refreshToken?: unkn
   if (failure !== null || evaluation?.status === 'UNAVAILABLE') {
     return (
       <Card style={{ marginVertical: spacing.sm, borderColor: colors.statusWarning, borderWidth: 1 }}>
-        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.sm, fontWeight: '700' }}>
-          {tr('⚠️ Safety check unavailable')}
-        </Text>
-        <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.sm }}>
+        <CardTitle>{tr('Safety check unavailable')}</CardTitle>
+        <Notice tone="warning">
           {failure
             ? tr('The clinical safety check could not be run ({failure}).', { failure })
             : tr('The clinical safety check could not be run.')}{' '}
           {tr('No safety assessment has been made — this is not the same as "nothing found". If you have urgent symptoms, seek medical care directly.')}
-        </Text>
+        </Notice>
       </Card>
     );
   }
   if (!evaluation) return null;
   if (evaluation.escalations.length === 0) {
     return (
-      <Text style={{ color: colors.textMuted, fontSize: typography.sizes.xs, marginVertical: spacing.xs }}>
-        🛡️ {evaluation.coverage_note} {evaluation.disclaimer}
-      </Text>
+      <Notice tone="info">
+        {evaluation.coverage_note} {evaluation.disclaimer}
+      </Notice>
     );
   }
   return (
     <Card style={{ marginVertical: spacing.sm, borderColor: colors.statusDanger, borderWidth: 2 }}>
-      <Text style={{ color: colors.statusDanger, fontWeight: '700', fontSize: typography.sizes.md }}>{tr('⚠️ Clinical safety check')}</Text>
+      <CardTitle>{tr('Clinical safety check')}</CardTitle>
       {evaluation.escalations.map((esc) => (
         <View key={esc.rule_id} style={{ marginTop: spacing.sm }}>
           <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>
@@ -127,7 +126,7 @@ export const ReadinessCard: React.FC<{ caseId: string | null; processing?: boole
 
   return (
     <Card style={{ marginVertical: spacing.sm }}>
-      <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>{tr('📑 Pre-authorization readiness')}</Text>
+      <CardTitle>{tr('Pre-authorization readiness')}</CardTitle>
       <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginVertical: spacing.xs }}>
         {tr('Checks which commonly requested documents are in your case. It does not predict approval.')}
       </Text>
@@ -137,7 +136,7 @@ export const ReadinessCard: React.FC<{ caseId: string | null; processing?: boole
           {tr('Your document is still being processed — check readiness once it finishes.')}
         </Text>
       )}
-      {error && <Text style={{ color: '#ef4444', fontSize: 13 }}>⚠️ {error}</Text>}
+      {error && <Notice tone="danger">{error}</Notice>}
       {report && (
         <View style={{ marginTop: spacing.sm }}>
           <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>{tr('Guidance: {label}', { label: report.guidance_label })}</Text>
@@ -240,7 +239,7 @@ export const TranscriptionCard: React.FC<{
     return (
       <Card style={{ marginVertical: spacing.sm }}>
         <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm }}>
-          {tr('✍️ Reading your prescription… unclear text will appear here once processing finishes.')}
+          {tr('Reading your prescription… unclear text will appear here once processing finishes.')}
         </Text>
       </Card>
     );
@@ -255,11 +254,11 @@ export const TranscriptionCard: React.FC<{
 
   return (
     <Card style={{ marginVertical: spacing.sm }}>
-      <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>{tr('✍️ Unclear prescription text')}</Text>
+      <CardTitle>{tr('Unclear prescription text')}</CardTitle>
       <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginVertical: spacing.xs }}>
         {tr('When the software is unsure what a prescription says, trained human readers (pharmacists, transcriptionists) read it instead of the app guessing. Medicine fields need two readings that agree. The image is never stored.')}
       </Text>
-      {error && <Text style={{ color: '#ef4444', fontSize: 13 }}>⚠️ {error}</Text>}
+      {error && <Notice tone="danger">{error}</Notice>}
       {medicines.map((m) => (
         <Button
           key={m.id}

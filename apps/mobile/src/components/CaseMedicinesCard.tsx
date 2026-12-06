@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CardTitle, Notice } from './Notice';
 import { View, Text } from 'react-native';
 import { useTheme } from '../theme';
 import { Card } from './Card';
@@ -70,10 +71,10 @@ export const CaseMedicinesCard: React.FC<{
 
   return (
     <Card style={{ marginVertical: spacing.sm }}>
-      <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>{tr('💊 Medicines from your documents')}</Text>
+      <CardTitle>{tr('Medicines from your documents')}</CardTitle>
       {error && (
         <View style={{ marginVertical: spacing.xs }}>
-          <Text style={{ color: colors.statusDanger, fontSize: typography.sizes.xs }}>{tr('⚠️ Could not load the price check: {error}', { error })}</Text>
+          <Notice tone="danger">{tr('Could not load the price check: {error}', { error })}</Notice>
           <Button title={tr('Try again')} onPress={() => setTick((n) => n + 1)} variant="outline" size="sm" />
         </View>
       )}

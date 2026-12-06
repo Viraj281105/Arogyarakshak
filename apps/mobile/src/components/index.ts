@@ -13,3 +13,4 @@ export * from './ClinicalWorkflowCards';
 export * from './ProcessingStatusCard';
 export * from './CaseMedicinesCard';
 export * from './ExplainToggle';
+export * from './Notice';
