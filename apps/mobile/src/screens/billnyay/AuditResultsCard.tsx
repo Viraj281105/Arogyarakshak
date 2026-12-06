@@ -1,78 +1,73 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '../../theme';
+import { useTheme, font, textStyleFor } from '../../theme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Card, ExplainToggle } from '../../components';
+import { Icon } from '../../components/ui/Icon';
 import { BillNyayAuditResponse } from '../../api';
 import { tr } from '../../translations/tr';
 
 /** CGHS audit totals, the coverage notice and each line with its explanation trail. An
  *  item with no CGHS counterpart is unverified, never "fair". */
 export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> = ({ auditResult }) => {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing, radii } = useTheme();
   const m = useLanguage().t.modules.billnyay;
+
+  const stats: { label: string; value: string; color: string }[] = [
+    { label: m.charged, value: `₹${auditResult.total_charged.toLocaleString('en-IN')}`, color: colors.textPrimary },
+    { label: m.cghsCap, value: `₹${auditResult.total_benchmark.toLocaleString('en-IN')}`, color: colors.statusInfo },
+    { label: m.flagged, value: String(auditResult.deviations_count), color: colors.statusDanger },
+  ];
+
   return (
     <Card style={{ marginVertical: spacing.sm }}>
-      <Text style={[styles.cardTitle, { color: colors.textPrimary, fontSize: typography.sizes.md, marginBottom: spacing.sm }]}>
+      <Text
+        accessibilityRole="header"
+        style={[textStyleFor({ ...font('headline', '700'), fontSize: 18, lineHeight: 24 }, m.auditResults, '700'), { color: colors.textPrimary, marginBottom: spacing.sm }]}
+      >
         {m.auditResults}
       </Text>
 
       <View style={styles.statsRow}>
-        <View style={styles.statItem}>
-          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>{m.charged}</Text>
-          <Text style={{ color: colors.textPrimary, fontSize: typography.sizes.md, fontWeight: '700' }}>
-            ₹{auditResult.total_charged.toLocaleString('en-IN')}
-          </Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>{m.cghsCap}</Text>
-          <Text style={{ color: colors.brandCyan, fontSize: typography.sizes.md, fontWeight: '700' }}>
-            ₹{auditResult.total_benchmark.toLocaleString('en-IN')}
-          </Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>{m.flagged}</Text>
-          <Text style={{ color: '#ef4444', fontSize: typography.sizes.md, fontWeight: '700' }}>
-            {auditResult.deviations_count}
-          </Text>
-        </View>
+        {stats.map((s) => (
+          <View key={s.label} style={[styles.stat, { backgroundColor: colors.bgSurfaceElevated, borderColor: colors.borderSubtle, borderRadius: radii.lg }]}>
+            <Text numberOfLines={1} style={[font('sans', '500'), styles.statLabel, { color: colors.textSecondary }]}>{s.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[font('display', '800'), styles.statValue, { color: s.color }]}>{s.value}</Text>
+          </View>
+        ))}
       </View>
 
-      <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginBottom: spacing.sm }}>
+      <Text style={[font('sans', '400'), styles.note, { color: colors.textSecondary }]}>
         {tr('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that name one exact procedure are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.')}
       </Text>
 
       {auditResult.unmatched_count > 0 && (
-        <Text
-          style={{
-            color: '#f59e0b',
-            fontSize: typography.sizes.xs,
-            marginBottom: spacing.sm,
-          }}
-        >
-          {m.unmatchedNotice
-            .replace('{count}', String(auditResult.unmatched_count))
-            .replace('{amount}', auditResult.unmatched_amount.toLocaleString('en-IN'))}
-        </Text>
+        <View style={[styles.notice, { backgroundColor: colors.evidenceProvisionalBg, borderColor: colors.evidenceProvisionalBorder, borderRadius: radii.md }]}>
+          <Icon name={{ image: 'warning' }} size={16} color={colors.evidenceProvisionalFg} />
+          <Text style={[font('sans', '500'), styles.noticeText, { color: colors.evidenceProvisionalFg }]}>
+            {m.unmatchedNotice
+              .replace('{count}', String(auditResult.unmatched_count))
+              .replace('{amount}', auditResult.unmatched_amount.toLocaleString('en-IN'))}
+          </Text>
+        </View>
       )}
 
       {auditResult.audit_items.map((item, idx) => {
         // An item with no CGHS counterpart is unverified, not fair.
         const benchmarked = item.benchmarked && item.cghs_benchmark !== null;
-        const borderColor = !benchmarked
-          ? '#f59e0b'
-          : item.is_deviation
-          ? '#ef4444'
-          : '#22c55e';
+        const tone = !benchmarked ? 'warning' : item.is_deviation ? 'error' : 'success';
+        const accent = tone === 'warning' ? colors.statusWarning : tone === 'error' ? colors.statusDanger : colors.statusSuccess;
+        const detail = benchmarked ? item.benchmark_basis : item.not_benchmarked_reason;
         return (
           <View
             key={idx}
-            style={[styles.auditItem, { borderColor, borderLeftWidth: 3 }]}
+            style={[styles.item, { borderColor: colors.borderSubtle, borderLeftColor: accent, backgroundColor: colors.bgSurfaceElevated, borderRadius: radii.md }]}
           >
-            <Text style={{ color: colors.textPrimary, fontWeight: '600', marginBottom: 2 }}>
-              {item.item_name}
-            </Text>
-            <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>
+            <View style={styles.itemHead}>
+              <Icon name={{ image: tone }} size={16} color={accent} />
+              <Text style={[font('sans', '700'), styles.itemName, { color: colors.textPrimary }]}>{item.item_name}</Text>
+            </View>
+            <Text style={[font('sans', '500'), styles.itemLine, { color: colors.textSecondary }]}>
               {m.charged}: ₹{item.charged}
               {benchmarked
                 ? ` | ${m.cghsCap}: ₹${item.cghs_benchmark}${
@@ -80,11 +75,7 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
                   }`
                 : ` | ${m.notBenchmarked}`}
             </Text>
-            {(benchmarked ? item.benchmark_basis : item.not_benchmarked_reason) ? (
-              <Text style={{ color: colors.textMuted, fontSize: typography.sizes.xs }}>
-                {benchmarked ? item.benchmark_basis : item.not_benchmarked_reason}
-              </Text>
-            ) : null}
+            {detail ? <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>{detail}</Text> : null}
             <ExplainToggle explanation={item.explanation} />
           </View>
         );
@@ -94,8 +85,15 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
 };
 
 const styles = StyleSheet.create({
-  cardTitle: { fontWeight: '600' },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  statItem: { alignItems: 'center', flex: 1 },
-  auditItem: { paddingVertical: 8, paddingHorizontal: 12, marginVertical: 4, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.03)' },
+  statsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  stat: { flex: 1, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' },
+  statLabel: { fontSize: 11, lineHeight: 15 },
+  statValue: { fontSize: 18, lineHeight: 24, marginTop: 2 },
+  note: { fontSize: 12, lineHeight: 18, marginBottom: 10 },
+  notice: { flexDirection: 'row', gap: 8, borderWidth: 1, padding: 10, marginBottom: 10 },
+  noticeText: { flex: 1, fontSize: 12, lineHeight: 18 },
+  item: { borderWidth: 1, borderLeftWidth: 4, paddingVertical: 10, paddingHorizontal: 12, marginVertical: 4 },
+  itemHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
+  itemName: { flex: 1, fontSize: 14, lineHeight: 20 },
+  itemLine: { fontSize: 12, lineHeight: 18 },
 });

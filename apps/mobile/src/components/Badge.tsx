@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
-import { useTheme } from '../theme';
+import { useTheme, font } from '../theme';
 import { badgeSwatch, type BadgeVariant } from './ui/tones';
 
 /** Legacy chip used by the module screens. New code: StatusBadge or EvidenceBadge (components/ui). */
@@ -43,10 +43,10 @@ export const Badge: React.FC<BadgeProps> = ({
       <Text
         style={[
           styles.badgeText,
+          font('sans', '700'),
           {
             color: text,
             fontSize: typography.sizes.xs,
-            fontWeight: typography.weights.semibold,
           },
           textStyle,
         ]}

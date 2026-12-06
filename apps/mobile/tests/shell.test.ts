@@ -48,14 +48,14 @@ const BANNED_IMPORT =
 test('fontFamily maps role + loaded weight to the exact Expo family name', () => {
   assert.equal(fontFamily('sans', '400'), 'Inter_400Regular');
   assert.equal(fontFamily('sans', '700'), 'Inter_700Bold');
-  assert.equal(fontFamily('display', '600'), 'Fraunces_600SemiBold');
-  assert.equal(fontFamily('headline', '800'), 'PlusJakartaSans_800ExtraBold');
+  assert.equal(fontFamily('display', '600'), 'Manrope_600SemiBold');
+  assert.equal(fontFamily('headline', '800'), 'Manrope_800ExtraBold');
   assert.equal(fontFamily('mono', '500'), 'JetBrainsMono_500Medium');
 });
 
 test('fontFamily resolves an unloaded weight to the nearest loaded one (ties go heavier)', () => {
-  assert.equal(fontFamily('display', '800'), 'Fraunces_600SemiBold'); // max loaded 600
-  assert.equal(fontFamily('headline', '400'), 'PlusJakartaSans_500Medium'); // min loaded 500
+  assert.equal(fontFamily('display', '900'), 'Manrope_800ExtraBold'); // max loaded 800
+  assert.equal(fontFamily('headline', '400'), 'Manrope_500Medium'); // min loaded 500
   assert.equal(fontFamily('sans', '800'), 'Inter_700Bold');
   assert.equal(fontFamily('sans', '300'), 'Inter_400Regular');
 });
@@ -132,13 +132,15 @@ test('tab content fits the base bar height at the capped font scale; larger scal
   assert.ok(TAB_MAX_FONT_SCALE > 1 && TAB_MAX_FONT_SCALE <= 1.3);
 });
 
-test('tab icon and label cap OS font scaling and the bar grows (minHeight) instead of clipping', () => {
+test('tab label caps OS font scaling, icons are fixed-size images, and the bar grows (minHeight) instead of clipping', () => {
   const bar = read('src', 'components', 'TabBar.tsx');
   assert.match(bar, /maxFontSizeMultiplier=\{TAB_MAX_FONT_SCALE\}/);
   assert.match(bar, /adjustsFontSizeToFit/);
   assert.match(bar, /minHeight: tabBarHeight\(/);
   assert.ok(!/\bheight: TAB_BAR_BASE_HEIGHT/.test(bar));
-  assert.match(read('src', 'navigation', 'BottomTabNavigator.tsx'), /maxFontSizeMultiplier=\{TAB_MAX_FONT_SCALE\}/);
+  const tabs = read('src', 'navigation', 'BottomTabNavigator.tsx');
+  assert.match(tabs, /<Icon name=\{name\}/);
+  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(tabs), 'tab icons are images, not emoji');
 });
 
 test('splitLayoutStyle sends layout keys to the wrapper and the rest to the card', () => {

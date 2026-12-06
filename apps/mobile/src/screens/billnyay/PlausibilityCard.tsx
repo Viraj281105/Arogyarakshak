@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from '../../theme';
-import { Badge, Button, Card } from '../../components';
+import { Badge, Button, Card, Notice } from '../../components';
 import { PlausibilityResponse } from '../../api';
 import { humanizeEnum } from '../../services/labels';
 import { tr, useTranslation } from '../../translations/tr';
@@ -18,7 +18,7 @@ export const PlausibilityCard: React.FC<{
   return (
     <Card style={{ marginVertical: spacing.sm }}>
       <Button
-        title={tr('🩺 Check clinical plausibility')}
+        title={tr('Check clinical plausibility')}
         onPress={onCheck}
         variant="outline"
         size="sm"
@@ -35,9 +35,9 @@ export const PlausibilityCard: React.FC<{
           </View>
           <Text style={{ color: colors.textPrimary, fontSize: typography.sizes.sm }}>{plausibility.assessment.summary}</Text>
           {plausibility.assessment.not_assessed_items.length > 0 && (
-            <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs }}>
+            <Notice tone="warning">
               {tr('Not assessed (outside the reference): {items}', { items: plausibility.assessment.not_assessed_items.join(', ') })}
-            </Text>
+            </Notice>
           )}
           <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>{plausibility.assessment.guideline_note}</Text>
           <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, fontWeight: '700' }}>

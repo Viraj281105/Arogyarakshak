@@ -11,6 +11,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput, Alert, Share, Linking } 
 import { useRoute, RouteProp } from '@react-navigation/native';
 import { BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, ClinicalReviewCard, ProcessingStatusCard, ExplainToggle } from '../components';
 import { api, BimaNyayAnalysisResponse, DisputeOutcome, BimaNyayTimelineResponse, ApiError } from '../api';
@@ -150,16 +151,7 @@ export const BimaNyayScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          🛡️ {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="danger" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.md }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="bimanyay" title={m.title} badge={m.statutory} variant="danger" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
 
@@ -270,7 +262,7 @@ export const BimaNyayScreen: React.FC = () => {
           </View>
         ))}
 
-        {error && <Text style={{ color: '#ef4444', fontSize: 13, marginBottom: 8 }}>⚠️ {error}</Text>}
+        {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 
         <Button
           title={loading ? m.auditing : m.auditBtn}

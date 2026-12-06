@@ -1,3 +1,4 @@
+import { Notice } from './Notice';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { useTheme } from '../theme';
@@ -21,9 +22,7 @@ export const ProcessingStatusCard: React.FC<{ proc: CaseProcessing }> = ({ proc 
   if (proc.timedOut) {
     return (
       <Card style={{ marginVertical: spacing.sm, borderColor: colors.statusWarning, borderWidth: 1 }}>
-        <Text style={{ color: colors.statusWarning, fontWeight: '700', fontSize: typography.sizes.sm }}>
-          {tr('⏳ Processing is taking longer than expected.')}
-        </Text>
+        <Notice tone="warning" bold>{tr('Processing is taking longer than expected.')}</Notice>
         <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginVertical: spacing.xs }}>
           {tr('Your document may still be being read. Nothing below has been checked yet — refresh the status before relying on any result.')}
         </Text>
@@ -35,9 +34,7 @@ export const ProcessingStatusCard: React.FC<{ proc: CaseProcessing }> = ({ proc 
   if (proc.failed) {
     return (
       <Card style={{ marginVertical: spacing.sm, borderColor: colors.statusDanger, borderWidth: 1 }}>
-        <Text style={{ color: colors.statusDanger, fontWeight: '700', fontSize: typography.sizes.sm }}>
-          {tr('⚠️ This document could not be processed.')}
-        </Text>
+        <Notice tone="danger" bold>{tr('This document could not be processed.')}</Notice>
         {proc.message ? (
           <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs, marginVertical: spacing.xs }}>
             {tr(proc.message)}

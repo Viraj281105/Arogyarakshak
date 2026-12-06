@@ -21,15 +21,16 @@ const SUFFIX: Record<string, string> = {
 
 /** Families and weights actually loaded in src/hooks/useAppFonts.ts (a test keeps them in sync). */
 const LOADED: Record<FontRole, { prefix: string; weights: number[] }> = {
-  display: { prefix: 'Fraunces', weights: [400, 500, 600] },
-  headline: { prefix: 'PlusJakartaSans', weights: [500, 600, 700, 800] },
+  // The web uses Manrope for both its display and headline roles, so the phone does too.
+  display: { prefix: 'Manrope', weights: [500, 600, 700, 800] },
+  headline: { prefix: 'Manrope', weights: [500, 600, 700, 800] },
   sans: { prefix: 'Inter', weights: [400, 500, 600, 700] },
   mono: { prefix: 'JetBrainsMono', weights: [400, 500, 600, 700] },
 };
 
-export const LOADED_FONT_FAMILIES: readonly string[] = Object.values(LOADED).flatMap(({ prefix, weights }) =>
-  weights.map((w) => `${prefix}_${SUFFIX[String(w)]}`),
-);
+export const LOADED_FONT_FAMILIES: readonly string[] = [
+  ...new Set(Object.values(LOADED).flatMap(({ prefix, weights }) => weights.map((w) => `${prefix}_${SUFFIX[String(w)]}`))),
+];
 
 /** Nearest loaded weight; ties go to the heavier weight. */
 function nearest(weights: number[], target: number): number {

@@ -6,8 +6,8 @@ import { join } from 'node:path';
 const hook = readFileSync(join(process.cwd(), 'src', 'hooks', 'useAppFonts.ts'), 'utf-8');
 const app = readFileSync(join(process.cwd(), 'App.tsx'), 'utf-8');
 
-test('useAppFonts source references the four bundled families and no network URL', () => {
-  for (const pkg of ['fraunces', 'plus-jakarta-sans', 'inter', 'jetbrains-mono']) {
+test("useAppFonts source references the three bundled families, the same as the web app, and no network URL", () => {
+  for (const pkg of ['manrope', 'inter', 'jetbrains-mono']) {
     assert.ok(hook.includes(`@expo-google-fonts/${pkg}`), `missing @expo-google-fonts/${pkg}`);
   }
   assert.ok(!/https?:\/\//.test(hook), 'no network URL allowed');

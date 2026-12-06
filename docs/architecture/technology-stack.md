@@ -275,7 +275,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 | @react-navigation/native, native-stack, bottom-tabs | `^7` | native 7.3.18 |
 | expo-camera / secure-store / file-system / sharing / haptics / font / constants / splash-screen / status-bar | `~16.0.17` / `~14.0.1` / `~18.0.12` / `~13.0.1` / `~14.0.1` / `~13.0.4` / `~17.0.7` / `~0.29.24` / `~2.0.1` | camera 16.0.18, secure-store 14.0.1 |
 | react-native-screens / safe-area-context | `~4.4.0` / 4.12.0 | |
-| @expo-google-fonts | Fraunces, Inter, JetBrains Mono, Plus Jakarta Sans | |
+| @expo-google-fonts | Manrope, Inter, JetBrains Mono (as the web; Fraunces and Plus Jakarta Sans removed 2026-12-07) | |
 | typescript | `^5.3.3` | 5.9.3 |
 | metro / babel-preset-expo | transitive | 0.81.5 / 12.0.12 |
 

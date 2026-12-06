@@ -27,6 +27,10 @@ export const cameraStyles = StyleSheet.create({
   iconButton: {
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 22,
+    backgroundColor: 'rgba(20, 47, 43, 0.72)',
+    borderWidth: 1,
+    borderColor: 'rgba(244, 241, 232, 0.28)',
   },
   iconText: {
     color: '#ffffff',
@@ -41,7 +45,7 @@ export const cameraStyles = StyleSheet.create({
   typeTab: {
     flex: 1,
     marginHorizontal: 3,
-    borderRadius: 8,
+    borderRadius: 999,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -72,11 +76,11 @@ export const cameraStyles = StyleSheet.create({
   cornerBL: { ...corner, bottom: -2, left: -2, borderBottomWidth: 4, borderLeftWidth: 4 },
   cornerBR: { ...corner, bottom: -2, right: -2, borderBottomWidth: 4, borderRightWidth: 4 },
   frameInstruction: {
-    color: '#ffffff',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+    color: '#F4F1E8',
+    backgroundColor: 'rgba(20, 47, 43, 0.8)',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
     overflow: 'hidden',
   },
   statusOverlay: {
@@ -86,7 +90,7 @@ export const cameraStyles = StyleSheet.create({
     right: 24,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.4)',
+    borderColor: 'rgba(145, 180, 156, 0.5)',
     zIndex: 50,
     alignItems: 'center',
     justifyContent: 'center',
@@ -97,7 +101,7 @@ export const cameraStyles = StyleSheet.create({
     zIndex: 10,
   },
   byodNotice: {
-    color: '#94a3b8',
+    color: '#D5E7D9',
     marginBottom: 16,
     textAlign: 'center',
   },
@@ -109,14 +113,16 @@ export const cameraStyles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   consentBox: {
-    width: 18,
-    height: 18,
+    width: 22,
+    height: 22,
     borderWidth: 2,
-    borderRadius: 4,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 10,
   },
   consentLabel: {
-    color: '#cbd5e1',
+    color: '#F4F1E8',
     flexShrink: 1,
   },
   shutterButton: {

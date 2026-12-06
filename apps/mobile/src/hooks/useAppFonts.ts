@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useFonts } from 'expo-font';
 // Deep imports so only the weights we use are bundled (the package root pulls in every weight).
-import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular';
-import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
-import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
-import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
-import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
-import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
+import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
+import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
@@ -20,7 +17,7 @@ import { devWarn } from '../logging';
 import { FONT_LOAD_TIMEOUT_MS, fontGate } from './fontGate';
 
 /**
- * Loads the bundled font files (Fraunces, Plus Jakarta Sans, Inter, JetBrains Mono).
+ * Loads the bundled font files (Manrope, Inter, JetBrains Mono: the same families as the web app).
  * The files ship inside the app binary — nothing is fetched at runtime.
  *
  * Returns true once the app may render: fonts loaded, loading failed, or FONT_LOAD_TIMEOUT_MS
@@ -29,13 +26,10 @@ import { FONT_LOAD_TIMEOUT_MS, fontGate } from './fontGate';
  */
 export function useAppFonts(): boolean {
   const [loaded, error] = useFonts({
-    Fraunces_400Regular,
-    Fraunces_500Medium,
-    Fraunces_600SemiBold,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,

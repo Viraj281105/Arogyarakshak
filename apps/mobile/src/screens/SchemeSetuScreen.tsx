@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge } from '../components';
 import { api, SchemeResult, ApiError } from '../api';
@@ -68,16 +69,7 @@ export const SchemeSetuScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          🏛️ {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="success" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.md }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="schemesetu" title={m.title} badge={m.statutory} variant="success" description={m.desc} />
 
       {/* Input Form */}
       <Card style={{ marginBottom: spacing.md }}>
@@ -115,7 +107,7 @@ export const SchemeSetuScreen: React.FC = () => {
           onChangeText={setMedicalNeed}
         />
 
-        {error && <Text style={{ color: '#ef4444', fontSize: 13, marginBottom: 8 }}>⚠️ {error}</Text>}
+        {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 
         <Button
           title={loading ? m.checking : m.checkBtn}
@@ -161,8 +153,8 @@ export const SchemeSetuScreen: React.FC = () => {
 
             {scheme.is_provisional && (
               <View style={{ marginTop: spacing.sm, paddingTop: spacing.xs, borderTopWidth: 1, borderColor: colors.borderSubtle }}>
-                <Text style={{ color: '#f59e0b', fontSize: 11, lineHeight: 16 }}>
-                  ⓘ {m.provisionalNotice}
+                <Text style={{ color: colors.statusWarning, fontSize: 11, lineHeight: 16 }}>
+                  {m.provisionalNotice}
                 </Text>
                 {scheme.criteria_not_evaluated.length > 0 && (
                   <Text style={{ color: colors.textSecondary, fontSize: 11, lineHeight: 16, marginTop: 4 }}>

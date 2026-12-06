@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { CardTitle, Notice } from './Notice';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../theme';
 import { useLanguage } from '../hooks/useLanguage';
@@ -64,11 +65,11 @@ export const ResolutionReviewCard: React.FC<ResolutionReviewCardProps> = ({ case
 
   return (
     <Card style={{ marginVertical: spacing.sm }}>
-      <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>{r.title}</Text>
+      <CardTitle>{r.title}</CardTitle>
       <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginVertical: spacing.xs }}>
         {r.intro}
       </Text>
-      {error && <Text style={{ color: '#ef4444', fontSize: 13 }}>⚠️ {error}</Text>}
+      {error && <Notice tone="danger">{error}</Notice>}
 
       {decisions.map((decision) => (
         <View

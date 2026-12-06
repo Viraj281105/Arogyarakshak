@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { CardTitle, Notice } from '../components/Notice';
 import { humanizeEnum } from '../services/labels';
 import { View, Text, StyleSheet, ScrollView, TextInput, Alert } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, ResolutionReviewCard, ReadinessCard, ProcessingStatusCard } from '../components';
 import { api, DaaviSetuClaimResponse, ApiError } from '../api';
@@ -150,16 +152,7 @@ export const DaaviSetuScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          📋 {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="brand" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.md }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="daavisetu" title={m.title} badge={m.statutory} variant="brand" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
 
@@ -198,7 +191,7 @@ export const DaaviSetuScreen: React.FC = () => {
           onChangeText={setTreatmentPlan}
         />
 
-        {error && <Text style={{ color: '#ef4444', fontSize: 13, marginBottom: 8 }}>⚠️ {error}</Text>}
+        {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 
         <View style={{ gap: spacing.xs, marginTop: spacing.xs }}>
           <Button
@@ -209,7 +202,7 @@ export const DaaviSetuScreen: React.FC = () => {
           />
 
           <Button
-            title={tr('📷 Scan Admission / Policy Slip')}
+            title={tr('Scan Admission / Policy Slip')}
             onPress={() => navigation.navigate('CameraScan', { documentType: 'general', returnTo: 'DaaviSetu' })}
             variant="outline"
           />
@@ -220,39 +213,37 @@ export const DaaviSetuScreen: React.FC = () => {
       {result && (
         <Card>
           <View style={[styles.row, { marginBottom: spacing.sm }]}>
-            <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md, flex: 1 }}>
-              {m.generatedTitle}
-            </Text>
+            <CardTitle>{m.generatedTitle}</CardTitle>
             <Badge label={result.claim_id} variant="info" />
           </View>
 
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.patient}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.patient}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.patient_name}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.policy}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.policy}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.policy_number}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.hospital}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.hospital}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.hospital_name}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.diagnosis}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.diagnosis}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.diagnosis}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.treatment}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.treatment}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.treatment_plan}</Text>
           </View>
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>{m.cost}</Text>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.cost}</Text>
             <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>₹{result.form_data.estimated_cost.toLocaleString('en-IN')}</Text>
           </View>
 
-          <View style={[styles.statusBar, { borderColor: '#22c55e' }]}>
-            <Text style={{ color: '#22c55e', fontSize: 13 }}>
+          <View style={[styles.statusBar, { borderColor: colors.statusSuccess }]}>
+            <Text style={{ color: colors.statusSuccess, fontSize: 13 }}>
               {m.status} {result.status === 'ready_for_review' ? m.readyForReview : humanizeEnum(result.status)}
             </Text>
           </View>
@@ -301,7 +292,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center' },
   fieldRow: { flexDirection: 'row', paddingVertical: 4 },
-  fieldLabel: { color: '#9ca3af', fontSize: 13, width: 80 },
+  fieldLabel: { fontSize: 13, width: 80 },
   fieldValue: { fontSize: 13, fontWeight: '600', flex: 1 },
   statusBar: { borderLeftWidth: 3, paddingLeft: 10, paddingVertical: 8, marginTop: 12 },
 });

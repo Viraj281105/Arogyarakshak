@@ -229,6 +229,26 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-07) — Phone UI brought closer to the web (uncommitted, `apps/mobile`)
+Header (emblem + wordmark, round 44 px buttons, language choice in a bottom sheet), tab bar icons, Home (dark forest
+hero with one pill action, zero-retention row, numbered case journey, module cards with the web's icons and accent
+colours) and Sign in (forest brand panel) now follow the web. Fonts switched to the web's Manrope (+ Inter,
+JetBrains Mono); Fraunces and Plus Jakarta Sans removed. Icons and the emblem are small tintable PNGs rendered from
+the web's lucide icons and brand geometry by `apps/mobile/scripts/build-visual-assets.mjs` (no `react-native-svg`,
+which cost +227 KB of JS). Module screens (BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck) now start with a shared `ModuleHeader` (accent icon tile, Manrope title, badge) and use token colours for status text instead of hex literals; the BillNyay audit result card (stat tiles, status icons per line), the explain toggle and the camera screen (ivory-on-forest controls, line icons, pill tabs) were restyled the same way; the remaining cards (appeal, plausibility, medicines, clinical review and workflow, processing status) now use a shared `CardTitle` (headline face) and `Notice` (boxed, icon plus evidence-palette colours) instead of coloured emoji text; leftover rgba/hex literals in the module screens are tokens; emoji prefixes were removed from translation keys. Eligibility, medicine-price and denial result bodies still use plain text rows. Measured: Android Hermes bundle 2,538,477 B (was 2,506,280 B, +32 KB, budget 2,600,000 B);
+icons+emblem about 65 KB of image assets. Mobile type check clean, 236/236 tests. Checked in the browser preview
+(sign-in, both themes, language sheet). **Not yet checked visually:** Home and the module screens (need a signed-in
+session). Not run on a device or emulator.
+
+### Task (2026-12-06) — Parallel OCR box reading (O1, local commit, not pushed)
+`kadi.ocr.ocr_parser._read_text` finds a page's text boxes with the capped PyTorch threads, then reads up to
+`OCR_BOX_WORKERS` (default `min(8, processors)`) boxes at once, one thread each; output equals EasyOCR's `readtext`
+(`tests/test_ocr_parallel_boxes.py`, includes a real-engine check). Result in the rebuilt server on eight invented
+scans and photos: output identical to `readtext` on 8/8, but **no measurable speed-up over the 8-thread cap
+alone** (56.1 s for all eight with `readtext`, 55.5 s parallel; uploads through the API 8.6-12.3 s). The cap is
+what removed the minutes; finding the boxes (5-6 s) dominates. Decision pending: keep or revert this commit.
+Not checked: other hardware, CPU-limited containers, Devanagari models.
+
 ### Task (2026-12-06) — Thorough testing and test report (branch `test/thorough-testing`, local commit, not pushed)
 - Evidence run (commit 2505cb3 + changes): 3,492 automated tests, 3,479 passed, 0 failed, 13 skipped (9 skips + 4 `xfail` privacy tests); Python coverage 92.1% (line+branch combined); browser walkthrough 54/54 in Chrome (Groq on, mail off). Report: `docs/testing/test-report.md` / `.pdf` / `test-inventory.csv`; rebuild with `scripts/test_evidence/collect.py` then `build_report.py --pdf` (see `docs/development/testing.md`).
 - Defects fixed: HTTP 500 on non-JSON body (Schemathesis; `apps/api/app/main.py`, `test_validation_errors.py`); landing-page contrast; OCR thread cap `OCR_TORCH_THREADS`; guardrail false positive on git-ignored `.env`; cwd-dependent chaos test; root `conftest.py` makes runs hermetic. Compose now passes `OCR_LANGUAGES` and `OCR_TORCH_THREADS`.

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { CardTitle, Notice } from './Notice';
 import { View, Text, Switch, StyleSheet, TextInput } from 'react-native';
 import { useTheme } from '../theme';
 import { Card } from './Card';
@@ -129,7 +130,7 @@ export const AssignReviewer: React.FC<{
         style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderMedium }]}
       />
       <Button title={tr('Look up ID')} onPress={lookup} variant="ghost" size="sm" disabled={!idInput.trim()} />
-      {lookupError && <Text style={{ color: '#ef4444', fontSize: 12 }}>{lookupError}</Text>}
+      {lookupError && <Notice tone="danger">{lookupError}</Notice>}
       {looked && (
         <View>
           <Text style={{ color: colors.textPrimary, fontSize: typography.sizes.sm }}>
@@ -205,9 +206,7 @@ export const ClinicalReviewCard: React.FC<ClinicalReviewCardProps> = ({
 
   return (
     <Card style={{ marginVertical: spacing.sm }}>
-      <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>
-        {tr('🩺 Clinical review by a named doctor')}
-      </Text>
+      <CardTitle>{tr('Clinical review by a named doctor')}</CardTitle>
       <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginVertical: spacing.xs }}>
         {tr("ArogyaRakshak will not invent a clinical opinion. You can share this case's de-identified evidence with a doctor you choose; they write and sign their own statement with their conflict of interest disclosed.")}
       </Text>
@@ -216,7 +215,7 @@ export const ClinicalReviewCard: React.FC<ClinicalReviewCardProps> = ({
           {tr('Machine-derived reason review is suggested: {reason}', { reason: recommendationReason })}
         </Text>
       ) : null}
-      {error && <Text style={{ color: '#ef4444', fontSize: 13 }}>⚠️ {error}</Text>}
+      {error && <Notice tone="danger">{error}</Notice>}
 
       <View style={[styles.row, { marginVertical: spacing.sm }]}>
         <Switch
@@ -249,7 +248,7 @@ export const ClinicalReviewCard: React.FC<ClinicalReviewCardProps> = ({
         </Text>
       )}
       {reviews.length > 0 && (
-        <Button title={tr('↻ Refresh status')} onPress={() => act(async () => undefined)} variant="ghost" size="sm" />
+        <Button title={tr('Refresh status')} onPress={() => act(async () => undefined)} variant="ghost" size="sm" />
       )}
 
       {reviews.map((review) => (

@@ -4,6 +4,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import {
   Card,
@@ -162,21 +163,12 @@ export const BillNyayScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          ⚖️ {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="info" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="billnyay" title={m.title} badge={m.statutory} variant="info" description={m.desc} />
 
       {caseId && (
-        <View style={[styles.activeCaseNotice, { backgroundColor: 'rgba(6, 182, 212, 0.1)', borderColor: colors.brandCyan }]}>
+        <View style={[styles.activeCaseNotice, { backgroundColor: colors.evidenceAiGeneratedBg, borderColor: colors.evidenceAiGeneratedBorder, borderRadius: 12 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: colors.brandCyan, fontSize: typography.sizes.xs, fontWeight: '600' }}>
+            <Text style={{ color: colors.evidenceAiGeneratedFg, fontSize: typography.sizes.xs, fontWeight: '600' }}>
               {m.activeCaseReady} ({tr('Case: {id}', { id: `${caseId.slice(0, 8)}...` })})
             </Text>
             <Button
@@ -202,8 +194,8 @@ export const BillNyayScreen: React.FC = () => {
         </Text>
 
         {error && (
-          <Text style={{ color: '#ef4444', fontSize: typography.sizes.sm, marginBottom: spacing.sm }}>
-            ⚠️ {error}
+          <Text style={{ color: colors.statusDanger, fontSize: typography.sizes.sm, marginBottom: spacing.sm }}>
+            {error}
           </Text>
         )}
 
@@ -238,8 +230,8 @@ export const BillNyayScreen: React.FC = () => {
 
       {/* Appeal Letter (5-agent pipeline, #18) */}
       {appealError && (
-        <Text style={{ color: '#ef4444', fontSize: typography.sizes.sm, marginTop: spacing.sm }}>
-          ⚠️ {appealError}
+        <Text style={{ color: colors.statusDanger, fontSize: typography.sizes.sm, marginTop: spacing.sm }}>
+          {appealError}
         </Text>
       )}
 

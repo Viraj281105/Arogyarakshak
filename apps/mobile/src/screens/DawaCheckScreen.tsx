@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CardTitle, Notice } from '../components/Notice';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BottomTabParamList, RootStackParamList } from '../navigation/types';
 import { useTheme } from '../theme';
+import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, TranscriptionCard, ProcessingStatusCard, CaseMedicinesCard } from '../components';
 import { api, DawaCheckBenchmarkResponse, PrescriptionTranslationResponse, ApiError } from '../api';
@@ -159,16 +161,7 @@ export const DawaCheckScreen: React.FC = () => {
       style={[styles.container, { backgroundColor: colors.bgBase }]}
       contentContainerStyle={[styles.content, { padding: spacing.md }]}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary, fontSize: typography.sizes.xl }]}>
-          💊 {m.title}
-        </Text>
-        <Badge label={m.statutory} variant="warning" />
-      </View>
-
-      <Text style={[styles.desc, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.md }]}>
-        {m.desc}
-      </Text>
+      <ModuleHeader module="dawacheck" title={m.title} badge={m.statutory} variant="warning" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
       <CaseMedicinesCard caseId={caseId} ready={proc.ready} refreshToken={caseRefresh} onChanged={() => setCaseRefresh((n) => n + 1)} />
@@ -246,7 +239,7 @@ export const DawaCheckScreen: React.FC = () => {
             <TouchableOpacity
               key={idx}
               onPress={() => handleSelectSample(sample)}
-              style={[styles.sampleChip, { borderColor: colors.borderSubtle, backgroundColor: 'rgba(255,255,255,0.04)' }]}
+              style={[styles.sampleChip, { borderColor: colors.borderSubtle, backgroundColor: colors.bgSurfaceElevated }]}
             >
               <Text style={{ color: colors.brandCyan, fontSize: 11, fontWeight: '600' }}>
                 {sample.name.split(' ')[0]} · {tr(sample.caption)}
@@ -256,8 +249,8 @@ export const DawaCheckScreen: React.FC = () => {
         </View>
 
         {error && (
-          <Text style={{ color: '#ef4444', fontSize: 13, marginVertical: 8 }}>
-            ⚠️ {error}
+          <Text style={{ color: colors.statusDanger, fontSize: 13, marginVertical: 8 }}>
+            {error}
           </Text>
         )}
 
@@ -284,9 +277,7 @@ export const DawaCheckScreen: React.FC = () => {
         <Card style={{ marginBottom: spacing.md }}>
           <View style={[styles.row, { marginBottom: spacing.sm }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.md }}>
-                {result.brand_name}
-              </Text>
+              <CardTitle>{result.brand_name}</CardTitle>
               <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
                 {m.activeApi} {result.active_ingredient}
               </Text>
@@ -303,8 +294,8 @@ export const DawaCheckScreen: React.FC = () => {
 
           {/* Generic Substitute Notice */}
           {result.generic_substitute_available && (
-            <View style={[styles.genericCard, { borderColor: '#22c55e' }]}>
-              <Text style={{ color: '#22c55e', fontWeight: '700', fontSize: 13, marginBottom: 4 }}>
+            <View style={[styles.genericCard, { borderColor: colors.statusSuccess, backgroundColor: colors.evidenceVerifiedBg }]}>
+              <Text style={{ color: colors.statusSuccess, fontWeight: '700', fontSize: 13, marginBottom: 4 }}>
                 {m.genericAvailable}
               </Text>
               <Text style={{ color: colors.textPrimary, fontSize: 12, lineHeight: 18 }}>
@@ -314,8 +305,8 @@ export const DawaCheckScreen: React.FC = () => {
           )}
 
           {/* Dataset Provenance Disclosure */}
-          <Text style={{ color: '#f59e0b', fontSize: 11, lineHeight: 16, marginTop: 10 }}>
-            ⓘ {m.dataSourceNotice.replace('{count}', String(result.reference_entry_count))}
+          <Text style={{ color: colors.statusWarning, fontSize: 11, lineHeight: 16, marginTop: 10 }}>
+            {m.dataSourceNotice.replace('{count}', String(result.reference_entry_count))}
           </Text>
         </Card>
       )}
@@ -351,14 +342,14 @@ export const DawaCheckScreen: React.FC = () => {
           </View>
         )}
         {translation && translation.unrecognized_tokens.length > 0 && (
-          <Text style={{ color: '#f59e0b', fontSize: 11, lineHeight: 16, marginTop: spacing.xs }}>
-            ⓘ {m.unrecognizedNotice.replace('{tokens}', translation.unrecognized_tokens.join(', '))}
+          <Text style={{ color: colors.statusWarning, fontSize: 11, lineHeight: 16, marginTop: spacing.xs }}>
+            {m.unrecognizedNotice.replace('{tokens}', translation.unrecognized_tokens.join(', '))}
           </Text>
         )}
       </Card>
 
       {/* Statutory DPCO 2013 Provision Notice */}
-      <View style={[styles.advisoryCard, { backgroundColor: 'rgba(6, 182, 212, 0.08)', borderColor: 'rgba(6, 182, 212, 0.2)' }]}>
+      <View style={[styles.advisoryCard, { backgroundColor: colors.evidenceAiGeneratedBg, borderColor: colors.evidenceAiGeneratedBorder }]}>
         <Text style={{ color: colors.brandCyan, fontWeight: '700', fontSize: 12, marginBottom: 4 }}>
           {m.statutoryNoticeTitle}
         </Text>
@@ -381,10 +372,10 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 12, fontWeight: '500' },
   input: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 10 },
   samplesContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
-  sampleChip: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 4 },
+  sampleChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(128,128,128,0.18)' },
   statItem: { alignItems: 'center', flex: 1 },
-  genericCard: { borderLeftWidth: 3, padding: 10, borderRadius: 6, backgroundColor: 'rgba(34, 197, 94, 0.08)', marginTop: 8 },
-  advisoryCard: { borderWidth: 1, borderRadius: 8, padding: 12, marginTop: 8 },
+  genericCard: { borderLeftWidth: 3, padding: 10, borderRadius: 6, marginTop: 8 },
+  advisoryCard: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
 });
