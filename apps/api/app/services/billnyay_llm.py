@@ -21,6 +21,7 @@ from kadi.llm import (
     default_runtime,
     register_prompt_version,
 )
+from kadi.privacy.redaction import redact_pii
 
 logger = logging.getLogger("arogyarakshak.api.billnyay")
 
@@ -68,7 +69,8 @@ class GroqClient:
         version = _prompt_for(system)
         request = LlmRequest(
             system=system or "You are an expert healthcare auditor.",
-            prompt=prompt,
+            # Agent prompts quote the document: identifiers are masked before they leave.
+            prompt=redact_pii(prompt),
             kind=version.name,
             prompt_version=version,
             temperature=kwargs.get("temperature", 0.0),

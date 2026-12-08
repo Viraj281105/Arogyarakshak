@@ -11,12 +11,12 @@ denial codes, insurer reasons and policy clauses. So direct identifiers are stri
 the clinical and billing content the agents need is preserved.
 
 Scope note: this removes *direct* identifiers (name, phone, government ID, email,
-address). It is not formal anonymisation — a diagnosis plus a hospital name can still be
+address, and hospital, policy, bill and claim record numbers). It is not formal anonymisation — a diagnosis plus a hospital name can still be
 re-identifying in a small population. Documentation must not claim more than this.
 """
 
 import re
-from typing import List, Pattern, Tuple
+from typing import List, Optional, Pattern, Tuple
 
 REDACTION_MARK = "[REDACTED]"
 
@@ -87,10 +87,39 @@ _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI: List[Tuple[Pattern[str], str]] = [
     ),
 ]
 
+# Record numbers (failure register O3). They may sit anywhere on a line (table layouts put two
+# fields side by side), so the match is not anchored. The value must contain a digit, and apart
+# from UHID/MRN the label needs "no", "number" or "id", so "Policy clause 4.1" or "Bill amount"
+# is never taken for a record number.
+_RECORD_NUMBER_LABEL = (
+    r"(?<!\w)(?:(?:uhid|mrn)(?:[^\S\n]*(?:no|number|id)\b)?|"
+    r"(?:policy|bill|invoice|claim|admission|registration|membership|member|ip|op)"
+    r"[^\S\n]*(?:(?:no|number|id)\b|#)|"
+    r"(?:पॉलिसी|पालिसी|बिल|दावा|क्लेम|भर्ती)[^\S\n]*(?:क्रमांक|संख्या|नंबर|क्र))"
+)
+_RECORD_NUMBER_PATTERNS: List[Tuple[Pattern[str], str]] = [
+    (
+        re.compile(
+            r"(?P<label>" + _RECORD_NUMBER_LABEL + r"[^\S\n]*(?:[.:#|\-]+[^\S\n]*)?)"
+            r"(?=[\w./\-]*\d)\w[\w/\-]*(?:\.[\w/\-]+)*(?:[^\S\n]\d{3,})*",
+            re.IGNORECASE,
+        ),
+        r"\g<label>" + REDACTION_MARK,
+    ),
+]
+
+_PATIENT_NAME_RE = re.compile(
+    r"^[^\S\n]*(?:patient(?:[^\S\n]*name)?|name[^\S\n]*of[^\S\n]*patient|"
+    r"रोगी(?:[^\S\n]*का)?[^\S\n]*नाम|मरीज़?(?:[^\S\n]*का)?[^\S\n]*नाम|रुग्णाच[ें][^\S\n]*नाव)"
+    + _LABEL_SEPARATOR + r"(?P<value>[^\n]+)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
 # Free-standing identifiers that can appear anywhere in the text.
 _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
     # Email
-    (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]{2,}\b"), REDACTION_MARK),
+    # The lookbehind starts a match only at the head of a run, which keeps long runs linear.
+    (re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.]{2,}\b"), REDACTION_MARK),
     # ABHA (Ayushman Bharat Health Account) number: 14 digits, optionally grouped
     # 2-4-4-4 with spaces or hyphens (e.g. "91-2345-6789-0123"). Checked before Aadhaar
     # (12 digits) so a 14-digit ABHA number is never left with a redacted 12-digit
@@ -123,9 +152,23 @@ def redact_pii(text: str) -> str:
         redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI:
         redacted = pattern.sub(replacement, redacted)
+    for pattern, replacement in _RECORD_NUMBER_PATTERNS:
+        redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _FREE_IDENTIFIER_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     return redacted
+
+
+def labelled_patient_name(text: str) -> Optional[str]:
+    """Reads the patient name from a labelled field, locally.
+
+    The language model only sees redacted text, so the name has to come from here.
+    """
+    match = _PATIENT_NAME_RE.search(text or "")
+    if not match:
+        return None
+    value = re.split(r"[^\S\n]{2,}|\|", match.group("value").strip())[0]
+    return value.strip(" ,;") or None
 
 
 def contains_direct_identifier(text: str) -> bool:
@@ -139,4 +182,4 @@ def contains_direct_identifier(text: str) -> bool:
         for match in pattern.finditer(text):
             if REDACTION_MARK not in match.group(0):
                 return True
-    return any(pattern.search(text) for pattern, _ in _FREE_IDENTIFIER_PATTERNS)
+    return any(pattern.search(text) for pattern, _ in _RECORD_NUMBER_PATTERNS + _FREE_IDENTIFIER_PATTERNS)

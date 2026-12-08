@@ -104,10 +104,11 @@ async def analyze_denial(
         await db.commit()
 
         return result
-    except Exception:
+    except Exception as exc:
         # Re-raised so the application-wide handler returns a safe payload with a
         # correlation id. Returning str(e) here leaked internal detail to the client.
-        logger.exception("Error analyzing claim denial for policy %s", req.policy_number)
+        # Type only: the message or a SQL parameter can carry the policy number.
+        logger.error("Error analyzing claim denial (%s)", type(exc).__name__)
         raise
 
 
