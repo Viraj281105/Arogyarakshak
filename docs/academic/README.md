@@ -34,12 +34,13 @@ academic/
 
 ## 2. Document Descriptions & Usage Guide
 
-**`exam/`** (group C2, 10 December 2026): `ArogyaRakshak_C2_Project_Report.docx`/`.pdf` (sources in
-`exam/report-source/`), `ArogyaRakshak_C2_Poster.pptx`/`.pdf` and `ArogyaRakshak_C2_Work_Book_2026-27.pdf`.
+**`exam/`** (group C2, 10 December 2026): `ArogyaRakshak_C2_Project_Report_Final.docx`/`.pdf` (Term I preliminary report to submit; sources in
+`exam/report-source/`; `ArogyaRakshak_C2_Project_Report.docx`/`.pdf` is the earlier version), `ArogyaRakshak_C2_Poster.pptx`/`.pdf` and `ArogyaRakshak_C2_Work_Book_2026-27.pdf`.
 The college templates in this folder's root are kept unmodified.
 
 ### 2.1 Presentations (`presentations/`)
 - **`ArogyaRakshak_BE_Exam_Presentation.pptx`**: Deck for the 10 December 2026 term-work external oral (25 slides with speaker notes); figures are as of 4 December 2026 and evaluation data is synthetic.
+- **`ArogyaRakshak_BE_Exam_Presentation_College_Format.pptx` / `.pdf`**: Stage-I (analysis and design only) deck in the department's prescribed format (`PPT_Term_I.pdf`), 43 slides; sources in `presentations/college-format-source/`. `..._With_Results.pptx` keeps the version that shows implementation results, for later stages.
 - **`ArogyaRakshak_BE_Exam_Backup_Slides.pptx`**: 78-slide backup of the same deck (detailed code-traced flowcharts) for examiner questions; not for the main talk.
 - **`AI-Assisted Healthcare Decision Support Platform.pptx`**: Comprehensive presentation deck covering problem statement, system architecture, Kadi intelligence layer, multi-agent reasoning, and experimental evaluation.
 - **`ArogyaRakshak_Deck.pptx`**: Concise summary deck tailored for project reviews and seminar milestones.

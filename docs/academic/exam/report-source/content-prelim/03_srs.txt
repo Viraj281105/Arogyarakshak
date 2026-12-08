@@ -1,0 +1,168 @@
+@chapter Software Requirements Specification
+
+## Introduction
+
+This chapter specifies what the system must do and under what constraints. Requirements were revised as feasibility became clear: retrieval-based scheme reasoning was replaced by cited rules, a transliteration library was dropped, and sign-in became mandatory.
+
+### Project Scope
+
+ArogyaRakshak addresses the administrative and financial questions that follow treatment. It does **not** diagnose, recommend treatment, decide medical necessity or give legal advice, and it sends nothing on the user's behalf. Reference data will initially be limited to 48 CGHS rate rows and 11 NPPA formulations, and eligibility to PM-JAY and MJPJAY. The target deployment is a demonstration on one machine. Public hosting is outside the scope of this project.
+
+### User Classes and Characteristics
+
+!table User classes | 24,48,28
+| User class | Characteristics and needs | Access |
+| Patient or caregiver | Primary user; may be unfamiliar with insurance language; may prefer Hindi or Marathi | Account; own cases only |
+| Clinical reviewer | Doctor who reviews evidence a patient chooses to share and declares conflicts of interest | Reviewer credential; delegated case only |
+| Pharmacist or transcriber | Reads unclear medicine text from a redacted line | Transcription tasks only |
+| Safety board member | Independently approves safety escalation rules | Governance routes |
+| Operator (developer) | Runs the system locally for demonstration | Configuration and deployment |
+
+### Assumptions and Dependencies
+
+- The user holds a legible document and has the right to use it.
+- Reference tables will be curated from published government sources and carry their version and date.
+- PostgreSQL 16 is available; SQLite is used only for tests.
+- A Groq API key is optional. Without it, a deterministic extractor and letter templates will be used and the system will report that it is running degraded.
+- IndicSBERT weights are downloaded only if semantic matching is enabled; Gmail credentials are needed only for account e-mail.
+
+## Functional Requirements
+
+### System Feature 1: Accounts, Cases and Consent
+
+A user can register, sign in and out, change or reset a password and delete the account. A **case** groups the facts of one episode, is visible only to its owner and records an explicit choice about sharing facts between modules, which defaults to *no*. A case can be deleted with everything derived from it and otherwise expires after 90 days.
+
+### System Feature 2: Document Intake and Understanding (Kadi)
+
+The system accepts a PDF, image or text file, processes it in memory, streams progress, and extracts the hospital, diagnoses, procedures, medicines, amounts and bill lines. Mentions are reconciled with the case, and the user is asked when identity is uncertain.
+
+### System Feature 3: Hospital Bill Audit (BillNyay)
+
+Each bill line is compared with a dated CGHS rate in its billing unit and reported as within reference, above reference, usually included elsewhere or not benchmarked. A dispute or appeal letter can be drafted and compiled into a verifiable PDF.
+
+### System Feature 4: Pre-Authorisation Preparation (DaaviSetu)
+
+The system reports which documents and facts a cashless request has and lacks, allows a human to confirm clinical facts, and generates a request form and package without submitting it.
+
+### System Feature 5: Claim Denial Check (BimaNyay)
+
+From facts the user states about a denial, the system returns *grounds found*, *needs more information* or *no grounds found*, drafts escalations in three languages and computes follow-up dates.
+
+### System Feature 6: Scheme Eligibility (SchemeSetu)
+
+The system reports PM-JAY and MJPJAY eligibility with a reasoning trace, the criteria checked and not checked, cited sources and the steps needed to confirm.
+
+### System Feature 7: Medicine Price Check (DawaCheck)
+
+A medicine price is converted to a per-unit price only on a stated basis and compared with the ceiling including tax; otherwise the system refuses to compare.
+
+### System Feature 8: Explanation, Review and Export
+
+Every finding carries an explanation. Users can record the actions they took, delegate a clinical review, and download all outputs as one Claim Pack.
+
+## External Interface Requirements
+
+### User Interfaces
+
+The web client provides a public site, sign-in and registration pages, a signed-in workspace (case list, case desk, one view per module, reports and settings) and a separate reviewer page. The mobile client provides sign-in, home, camera capture and five module screens. Layouts will adapt from a width of 320 px, support light and dark themes and offer English, Hindi and Marathi.
+
+A result screen leads with the outcome in words, then the amounts compared, then the reason for each line and the source of the reference. A line that cannot be compared is shown as such with the reason, never as acceptable.
+
+### Hardware Interfaces
+
+A computer to run the services, and for the user any device with a modern browser, or an Android or iOS phone with a camera. No GPU or special peripheral is required.
+
+### Software Interfaces
+
+PostgreSQL through an asynchronous object-relational mapper; PyMuPDF, EasyOCR, ReportLab and pypdf for documents; optionally the Groq inference API, the Hugging Face model hub and the Gmail API.
+
+### Communication Interfaces
+
+REST with JSON under `/api/v1/<module>/`; Server-Sent Events for processing progress; the session is carried in an HttpOnly, SameSite=Strict cookie on the web and as a bearer token on mobile.
+
+## Nonfunctional Requirements
+
+### Performance Requirements
+
+Offline extraction of a one-page text document should finish within 10 s, and progress must be visible while a document is processed. The progress stream will close after 120 s. The API is designed to run as one process, so high load is not a target.
+
+### Safety Requirements
+
+The system must not present medical or legal advice, must not imply a clinician's opinion, must not show a probability of success without a cited dataset, and must say *not benchmarked*, *cannot compare* or *needs more information* rather than guess.
+
+### Security Requirements
+
+Every route requires a session unless listed as public; passwords are hashed with scrypt; session tokens are stored only as hashes; authentication routes are rate-limited more strictly; internal error text is not returned; and document text is screened for prompt-injection markers.
+
+### Software Quality Attributes
+
+!table Quality attributes and their verification | 18,52,30
+| Attribute | Requirement | Verification |
+| Privacy | Uploaded files never written to disk or database | CI guardrail; privacy and purge tests |
+| Correctness | No verdict without an established basis | Price-basis and outcome tests |
+| Transparency | Each finding names rule, reference row and inputs | Explanation tests |
+| Reliability | Interrupted jobs detected and reported | Document-job and chaos tests |
+| Usability | Mobile-first layout; WCAG 2.1 AA contrast aim [42] | Contrast and browser checks |
+| Maintainability | Domain logic independent of the web framework | Import contracts; migration test |
+| Portability | Containers with CPU-only machine-learning libraries | Docker builds; guardrails |
+
+## System Requirements
+
+### Database Requirements
+
+PostgreSQL 16 will hold 33 tables, each prefixed with its owning module. The database must support foreign keys with cascading deletion, JSON columns and transactional migrations. Uploaded files are not stored; only their SHA-256 digest is kept.
+
+### Software Requirements (Platform Choice)
+
+!table Software platform and the reason for each choice | 17,41,42
+| Layer | Choice | Justification |
+| Web client | Next.js 16.4.6, React 19.2.4, TypeScript | Routing and rendering; one language with mobile |
+| Mobile client | Expo SDK 52, React Native 0.76.7 | One code base for Android and iOS; camera |
+| API | Python 3.11, FastAPI 0.148.0, Pydantic 2 | Typed asynchronous API; Python document tools |
+| Data | PostgreSQL 16, SQLAlchemy 2.0, Alembic | Relational integrity, erasure and migrations |
+| Documents | PyMuPDF, EasyOCR 1.7.2, ReportLab, pypdf | Open source; run locally without a GPU |
+| Models | Groq API (`GROQ_MODEL`, default `openai/gpt-oss-120b`); IndicSBERT optional | Hosted inference; works without a key |
+| Tooling | Docker Compose, GitHub Actions, pytest, Ruff, import-linter, Playwright | Reproducible builds and automated checks |
+
+### Hardware Requirements
+
+!table Hardware requirements (engineering estimates) | 30,38,32
+| Use | Minimum | Recommended |
+| Development and demonstration | 4-core x86-64, 8 GB RAM, 15 GB disk | 8-core, 16 GB RAM, 30 GB SSD |
+| With IndicSBERT enabled | About 1 GB more disk, 2 GB more RAM | 16 GB RAM; no GPU |
+| User device | Modern browser or an Expo SDK 52 phone | Camera with autofocus |
+
+## Analysis Models: SDLC Model to be Applied
+
+The project applies an **iterative and incremental** model. A single-pass waterfall could not absorb requirements that changed as feasibility became known, whereas small increments allowed each decision to be tested and, where needed, reversed.
+
+!figure sdlc | The iterative and incremental cycle followed for each increment | 6.3
+
+Each increment starts from a labelled issue, records significant choices as an Architecture Decision Record, makes the smallest change in the owning package, tests it, reviews it for false claims and security gaps, and updates the project records. Findings of a review return to the backlog as new issues.
+
+## System Implementation Plan
+
+!figure gantt | Project timeline across Term I and Term II | 6.3
+
+!table Implementation plan and milestones | 62,22,16
+| Activity and main deliverables | Period | Term |
+| Problem identification, literature and market survey | Jul–Aug 2026 | I |
+| Requirement analysis and feasibility study | Aug–Sep 2026 | I |
+| System architecture, data model and module design | Sep–Dec 2026 | I |
+| Implementation of the shared layer and the five modules | Dec 2026–Feb 2027 | II |
+| Integration of web and mobile clients | Jan–Mar 2027 | II |
+| Testing, evaluation and validation | Feb–Mar 2027 | II |
+| Final demonstration and report | Apr 2027 | II |
+
+The work will be shared by a group of five under the supervision of the internal guide.
+
+!table Risk register | 33,13,54
+| Risk | Impact | Planned mitigation |
+| A wrong finding is acted upon | High | Deterministic rules, refusal, explanations, drafts only |
+| OCR misreads a medicine or amount | High | Confidence-based trust gate; two blind human readings |
+| Identifiers reach the model provider | High | Mask identifiers before any call; run without a key otherwise |
+| Generated text states unsupported facts | High | Judge checks, templates and no invented fallback facts |
+| Unauthorised access to a case | High | Sign-in, owner-only cases, throttling; local deployment |
+| Prompt injection through a document | Medium | Screening, random boundaries, typed output |
+| Reference data becomes outdated | Medium | Version and effective date on each table |
+| Regional-language text is inaccurate | Medium | Marked as unreviewed; native review planned |

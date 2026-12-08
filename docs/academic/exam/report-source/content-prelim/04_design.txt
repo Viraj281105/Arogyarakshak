@@ -1,0 +1,93 @@
+@chapter System Design
+
+This chapter presents the proposed architecture, the UML models, the data model, the design of each module, the datasets and outcomes of each module and the test plan. A consistent colour code is used in the diagrams: blue for clients, teal for the API, green for the shared layer, one colour per module, grey for data and orange for optional external services.
+
+## System Architecture
+
+ArogyaRakshak is designed as a **modular monolith**: one deployable API with strict internal boundaries and no network calls between modules. The four tiers are shown in Figure {arch}. The presentation tier holds the web and mobile clients. The application tier handles HTTP, access control and use cases. The domain tier is a set of Python packages with no knowledge of the web framework. The data tier holds the database, the dated reference data and the optional external services.
+
+!figure arch | Proposed system architecture | 6.5
+
+Splitting OCR into a separate worker behind a queue was considered and rejected, because it would place patient documents in durable storage. For the same reason the API is designed to run as exactly one process, holding job status and rate-limit counters in memory.
+
+### Application Layering
+
+Imports may point only downwards: route modules call application services, services call domain packages, and every domain package may use Kadi, which uses none of them. The `import-linter` tool will enforce these contracts in continuous integration, so an accidental shortcut fails the build instead of accumulating.
+
+!figure layers | Layers and permitted import direction | 5.6
+
+### Module Interaction
+
+Modules never call each other. Each reads what it needs from the case held by Kadi and writes its own result back. With consent, the bill audit, the diagnosis and procedure check, the medicine benchmark and the eligibility check run automatically through the same service functions that their routes use. Anything that produces a letter or form waits for the user.
+
+!figure interaction | Interaction of the five modules through the shared case context | 6.0
+
+### API Communication
+
+The API will be described in OpenAPI, and the clients will use types generated from that description, so a change to the contract is caught at compile time.
+
+!table Proposed API route groups | 18,82
+| Prefix | Responsibilities |
+| `/kadi` | Accounts, cases, upload, progress stream, timeline, resolution, actions, record import, Claim Pack, review, safety, transcription |
+| `/daavisetu` | Readiness, institution playbooks, fact confirmation, claim files |
+| `/billnyay` | Case audit, plausibility, appeal, PDF compile and verify |
+| `/schemesetu` | Eligibility, income profile, transition advice |
+| `/bimanyay` | Denial analysis, timeline, clinical statements |
+| `/dawacheck` | Manual and case price checks, prescription shorthand |
+| `/health` | Health, liveness and readiness |
+
+### Authentication, Authorisation and Privacy
+
+A request passes the checks of Figure {auth} in order: rate limit, public-route list, live session, ownership of the case and, for cross-module reads, consent. Access is denied unless a check permits it. Session tokens are random values of which only a hash is stored; they expire after seven days or two hours of inactivity.
+
+!figure auth | Authentication and authorisation on the request path | 6.5
+
+Uploaded bytes will be processed in memory, and an automated guardrail will search the code for any attempt to write them to disk. The excerpt retained for drafting will have direct identifiers removed; this is data minimisation, not anonymisation. Where a hosted language model is used, identifiers must also be masked before text is sent to the provider.
+
+## UML Diagrams
+
+### Use Case Diagram
+
+The patient or caregiver is the primary actor. Reviewers take part only where a human judgement is required, and only on material the patient has chosen to share. Reading a document is included in every upload, and a finding may be extended by a clinical review.
+
+!figure usecase | Use case diagram | 5.8
+
+### Class and Object Diagrams
+
+Figure {classes} shows the central classes. Persistent entities (case, entity, user) are mapped to tables, while the objects passed between processing stages are Pydantic models whose fields are validated. A resolution decision records its action, confidence, signals and reasons, and an explanation is composed of evidence items and the rules used, so that neither can exist without its justification. The object diagram shows example instances for an appendectomy bill.
+
+!figure classes | Class diagram of the shared layer | 6.2
+
+!figure objects | Object diagram of an example case | 5.6
+
+### Sequence and Communication Diagrams
+
+An upload is accepted with status `202` and processed in a background task, while the client follows a progress stream. Because the file is not stored, a job interrupted by a restart cannot resume; it will be marked *interrupted* and the user is asked to upload again. The communication diagram shows the objects that cooperate to produce an appeal, numbered in order of message.
+
+!figure sequence | Sequence diagram of a document upload and a bill audit | 6.0
+
+!figure communication | Communication diagram of the appeal drafting chain | 5.8
+
+### State and Activity Diagrams
+
+A document job moves through a small set of states with no silent exit. The activity diagram gives the decision procedure applied to one bill line; four of its five outcomes are refusals or qualified answers, which reflects the rule that a comparison is made only when its basis is established.
+
+!figure state | State diagram of a document processing job | 5.8
+
+!figure activity | Activity diagram of the audit of one bill line | 5.4
+
+### Component and Deployment Diagrams
+
+The component diagram shows the provided interfaces and dependencies. The deployment diagram shows the target arrangement: three containers on one machine with ports bound to the loopback address, and an optional self-hosted monitoring stack.
+
+!figure component | Component diagram | 5.9
+
+!figure deployment | Deployment diagram of the proposed local installation | 6.2
+
+## Entity Relationship Diagrams
+
+The database design has 33 tables: 24 shared Kadi tables (accounts and sessions 3, cases and their records 10, clinical review, safety and transcription 11) and 9 module tables. Figure {erd} shows the core entities and relationships, centred on the case.
+
+!figure erd | Entity relationship diagram of the core tables | 6.3
+
+The relational parts are in third normal form: each table has a primary key, non-key columns depend on the whole key (including the association table `kadi_case_entities`), and users, cases, entities, documents, decisions and actions are separate tables joined by foreign keys. Two exceptions are deliberate. Results whose shape differs by module are stored as JSON and read as a whole, and `case_id` is repeated on some child tables so that access checks and erasure need no long join. Identical bill lines are never merged, since two identical charges may be evidence of double billing. The schema will change only through Alembic migrations, checked by a test that compares the migrated schema with the models.

@@ -500,8 +500,7 @@ With `MAIL_TRANSPORT=gmail_api` in `.env` the throwaway accounts would be mailed
 
 ### A scanned bill takes minutes to read
 PyTorch defaults to one thread per logical processor, which is slower on many-core CPUs. `OCR_TORCH_THREADS` caps it
-(default: the smaller of 8 and the CPU count), and `OCR_BOX_WORKERS` sets how many text boxes are read at once, one
-thread each (same default; `1` turns it off); see `docs/configuration/environment-variables.md`.
+(default: the smaller of 8 and the CPU count); see `docs/configuration/environment-variables.md`.
 
 ### `mutmut` or `pip install --user` fails in the container
 mutmut needs `fork()` (Linux), and the API image is a virtual environment that refuses `--user` installs; the script installs

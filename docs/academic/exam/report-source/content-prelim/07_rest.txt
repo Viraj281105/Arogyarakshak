@@ -1,0 +1,113 @@
+@chapter Other Specification
+
+## Advantages
+
+- **One reading, five checks.** A document will be processed once and its facts will serve every module, within the user's consent.
+- **Explainable findings.** Each result will name the rule, the reference row, its date and the inputs used.
+- **Principled refusal.** The system will state that it cannot compare or needs more information instead of guessing.
+- **Privacy by design.** Files will not be retained, identifiers will be removed from stored excerpts, and cases can be erased and will expire.
+- **Works without a language model.** Audits, price checks and eligibility are rule-based and can run offline.
+- **Accessible and maintainable.** Web and mobile clients in three languages, enforced architecture boundaries and automated tests.
+
+## Limitations
+
+!table Limitations of the proposed system | 24,76
+| Area | Limitation |
+| Reference data | A curated subset of CGHS rates and NPPA ceilings and two schemes; must be kept current |
+| Domain review | Rules, synonyms and prices need review by a clinician, pharmacist and insurance lawyer |
+| Documents | Accuracy depends on scan quality; handwriting remains difficult |
+| Privacy | Redaction removes direct identifiers but does not anonymise a document |
+| Denial check | Only provisions that have been read and encoded can be applied |
+| Languages | Translated Hindi and Marathi text needs native-speaker review |
+| Capacity | A single API process limits concurrent use |
+| Action | The system drafts and explains; it does not submit or decide |
+
+## Applications
+
+- Helping patients and caregivers question a hospital bill and draft grievances with a stated basis.
+- Preparing complete cashless pre-authorisation requests at a hospital help desk.
+- Assisting legal-aid volunteers and patient-support organisations.
+
+## Future Scope
+
+!table Scope beyond the present project | 17,83
+| Horizon | Work |
+| Near term | Wider CGHS and NPPA coverage; measurement of OCR on consented, de-identified documents; professional review of rules and translations |
+| Medium term | Analysis of the insurer's reason text; verified insurer form templates; digital health mission sandbox integration; IndicXlit transliteration; hosted deployment after a data-protection review |
+| Long term | Privacy-preserving consent across institutions; voice intake in regional languages; outcome base rates from cited dispute data |
+
+@chapter Conclusion
+
+ArogyaRakshak addresses the documents a patient receives after treatment and the public rules against which they can be checked. The analysis of this stage shows that the five concerns of a hospital episode share their inputs and can be served by one consent-bounded case context without keeping the uploaded files. The requirements, architecture, data model and module designs have been specified, and the problem has been shown to be feasible and to belong to class P.
+
+The design compares bill lines with dated and cited CGHS rows, medicine prices with notified ceilings on an established unit basis, denials with provisions that have been read, and scheme eligibility with cited criteria. Where the evidence is insufficient the system is required to say so. The next stage of the project is completion of the implementation of this design, followed by testing and evaluation against the plan given in Chapter 4.
+
+@chapter Appendix - A
+
+## Mathematical Model
+
+Let the system be S = { I, O, F, C }.
+
+!table Elements of the system model | 10,90
+| Symbol | Meaning |
+| I | Documents d, facts stated by the user q, dated reference tables R and rules Ω |
+| O | Entities E, audit findings A, verdicts V, letters L and explanations X |
+| F | f1 extract, f2 resolve, f3 audit bill, f4 price medicine, f5 check denial, f6 eligibility, f7 draft |
+| C | Consent for cross-module reads, no file retention, abstention without a basis, 90-day expiry |
+
+!eq f1 : d → E′ ,   f2 : E′ × E → E ,   f3 … f6 : E × q × R × Ω → (A, V, X) ,   f7 : (A, V) → L
+
+For a stated amount a, a stated positive unit count n, a per-unit ceiling p and tax rate g = 0.05, the unit price and verdict are:
+
+!eq u = a / n  for a pack with stated n ;   u = a  for a single unit ;   otherwise u is undefined
+!eq verdict = ABOVE if u > p(1 + g) ;  WITHIN if u ≤ p(1 + g) ;  CANNOT COMPARE if u is undefined
+
+Entity resolution partitions its input into three disjoint decisions, where c(lp) uses only the lexical and phonetic scores, s is the semantic similarity and G is true when a hard guard conflicts:
+
+!eq MERGE if c(lp) ≥ 0.90 ∧ ¬G ;   ASK if ¬MERGE ∧ (c ≥ 0.70 ∨ s ≥ 0.80) ∧ ¬G ;   NEW otherwise
+
+## Satisfiability Analysis
+
+Each verdict is the conclusion of a finite conjunction of conditions. For the moratorium ground, with P (category is pre-existing disease or non-disclosure), M (at least 60 months of cover) and F (fraud alleged):
+
+!eq Ground = P ∧ M ∧ ¬F
+
+Each variable is evaluated from a stated fact in three-valued logic (true, false, unknown). If any conjunct is unknown and none is false, the result is *needs more information*; the formula is never satisfied by assumption. The rule set is thus evaluated, not searched: all variables are given by inputs, so no assignment has to be discovered, and the conditions are mutually consistent.
+
+## Complexity Classification
+
+The problem belongs to class **P**. For L text lines, parsing is O(L). Auditing against K reference rows is O(L·K). Resolving N mentions against E entities of the same type, with strings of length ℓ, is O(N·E·ℓ²) by dynamic programming. Eligibility and date calculations are O(1). No component requires exhaustive search, so the problem is neither NP-hard nor NP-complete. In practice OCR and model inference dominate the running time, and capacity is limited by the single-process design rather than by algorithmic complexity.
+
+## Feasibility
+
+**Technical:** open-source components on commodity hardware without a GPU; the main uncertainty is OCR on real documents. **Economic:** software and reference publications are free, and model inference is optional. **Legal:** feasible as decision support and drafting within the adopted privacy limits. **Schedule:** five members can work on the modules in parallel.
+
+@chapter Appendix - B
+
+Papers referred for the preparation of this project, with the seed idea taken from each.
+
+!paper 26 | Evaluates clinical knowledge in large language models and finds potentially harmful answers. *Seed idea:* keep models out of clinical decisions.
+!paper 27 | Combines OCR and retrieval-augmented generation to explain medical reports to patients. *Seed idea:* extract first, then ground generated text in the extracted facts. This is the proposed base paper.
+!paper 28 | Conditions text generation on retrieved documents. *Seed idea:* drafts should rest on retrieved, citable entries rather than model memory.
+!paper 29 | Surveys hallucination in generated text and ways to measure it. *Seed idea:* check every generated claim against the case facts.
+!paper 31 | Shows that several model instances debating can improve factuality. *Seed idea:* separate agents with distinct duties and a checking stage.
+!paper 32 | Studies language models as judges and reports their biases. *Seed idea:* make the Judge deterministic instead of trusting model scores.
+!paper 34 | Gives a theory of record linkage with three outcomes: link, possible link and non-link. *Seed idea:* Kadi's merge, ask and new decision.
+!paper 38 | Trains cross-lingual sentence representations for Indian languages from a multilingual model. *Seed idea:* an optional semantic signal for matching mentions across scripts.
+
+@chapter Appendix - C
+
+## Plagiarism Report
+
+The plagiarism check of this report is to be run through the facility prescribed by the institute, and the report generated by the tool is to be attached after this page. No similarity figure is stated here because the check has not yet been carried out.
+
+!blanktable
+Software used |
+Date of check |
+Similarity index (%) |
+Checked by |
+Signature of internal guide |
+
+@chapter References
+
+!references
