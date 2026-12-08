@@ -229,6 +229,9 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 1, progress stream O13 (branch `phase1/progress-stream`; PR 207 is merged)
+- `SSE_TIMEOUT_SECONDS` default raised from 120 to 600 so the stream cannot close before a slow document finishes. Not checked with a real slow document.
+
 ### Task (2026-12-09) — Phase 1, API contract (branch `phase1/api-contract`; PR 206 is merged)
 - `app/api/contract.py` declares the error envelope on every `/api/v1` operation; file and stream routes declare media types; account and case-action timestamps end in `Z`.
 - Fixed: `/schemesetu/eligibility/trend` answered 500 or an invalid `null` for absurd years or incomes; `false` was accepted as a number (an income of 0) and non-booleans as consent.
