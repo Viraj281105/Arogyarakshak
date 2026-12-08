@@ -1,0 +1,55 @@
+@chapter Literature Survey
+
+## Literature Survey
+
+The survey asked two questions: has a government portal or a product already solved this problem, and which techniques would a solution build on, with what known failure modes? It is organised by theme, because the gaps that matter lie between themes.
+
+### Existing Systems
+
+The PM-JAY beneficiary portal tells a family whether it appears in the beneficiary database [11]. IRDAI's Bima Bharosa accepts and tracks complaints [12]. NPPA's *Pharma Sahi Daam* returns the notified price of a formulation [13], and *Jan Aushadhi Sugam* lists generic medicines and stores [14]. The Ayushman Bharat Digital Mission provides health accounts and consent-based record exchange [15]. These services are authoritative and are the places a patient should eventually reach, but each answers a single question from details the citizen must already know and type. E-pharmacy applications exist to sell medicines, insurer applications serve the insurer's side of a claim, and machine-learning billing analytics are sold to payers and providers [16], [17], not to patients.
+
+!table Existing systems: strengths and limitations | 27,31,42
+| System | Strength | Limitation |
+| PM-JAY beneficiary portal [11] | Authoritative eligibility record | Needs identifiers; one scheme; reads no document |
+| IRDAI Bima Bharosa [12] | Official complaint route | Files and tracks; does not check the denial |
+| NPPA Pharma Sahi Daam [13] | Official notified prices | User must know the formulation; no bill reading |
+| Jan Aushadhi Sugam [14] | Generic medicines and stores | Does not audit what was bought |
+| E-pharmacy applications | Convenient retail comparison | Commercial purpose; no statutory ceiling check |
+| Insurer and administrator apps | Claim upload and status | Represent the insurer's side |
+| Payer-side analytics [16], [17] | Detect anomalies at scale | Need institutional data; closed to patients |
+
+### Document Intelligence and OCR
+
+Smith's account of Tesseract [18] remains the reference description of open-source OCR: accurate on clean print and weaker on noisy scans, unusual layouts and handwriting. Gîfu [19] shows that on clinical notes, handwriting and medical shorthand produce errors that *look* plausible, and Prakash and Hanumanthaiah [20] compare OCR models on text in natural scenes, which resembles a bill photographed on a phone. LayoutLM [21] models words and their positions jointly and is a natural future direction, but it requires labelled data that does not exist for Indian hospital bills. Carchiolo et al. [22] classified prescriptions received by an insurance service, in an institutional and Latin-script setting. The conclusion drawn was that OCR uncertainty must remain visible downstream: an unclear reading must not silently become a priced medicine.
+
+### AI in Claims and Healthcare Administration
+
+Du Preez et al. [16] and Azad and William [17] review machine learning for fraud detection in healthcare claims and report class imbalance, scarce labels and weak interpretability. Xie et al. [23] model insurers' claim histories, and Ly et al. [24] survey natural language processing in insurance. This body of work assumes large datasets held by institutions; a patient holding one bill has none. ArogyaRakshak therefore compares against published reference rates instead of learning what normal billing looks like, and answers the interpretability concern by attaching an explanation to every finding.
+
+On language models, Mustafa et al. [25] found them competitive but inconsistent in classifying clinical documents, and Singhal et al. [26] showed that a model with substantial clinical knowledge still produces answers that experts judge harmful. Both support a narrow role here: reading and drafting, never deciding. The base paper chosen at project approval, still to be confirmed with the guide, is the work of Rahulprasath et al. [27], which combines OCR with retrieval-augmented generation to explain medical reports to patients. This project follows the same extract-then-ground pattern and extends it to several linked documents, more than one language and actionable outputs.
+
+### Grounding, Agents and Safety
+
+Retrieval-augmented generation [28] conditions a generator on retrieved passages and reduces, without removing, unsupported statements; Ji et al. [29] catalogue forms of hallucination and the weakness of faithfulness metrics. AutoGen [30] divides work among cooperating agents, Du et al. [31] report that debate between models improves factuality, and Zheng et al. [32] find model-based judges useful but biased. These informed the appeal chain of BillNyay, in which separate agents pass typed objects. Because a judge whose scores are not computed from the evidence gives false assurance, the judge in this design performs deterministic checks. The OWASP guidance for LLM applications [33] ranks prompt injection first; since every uploaded document is untrusted text, Kadi is designed to screen it and surround it with random per-call boundaries.
+
+### Entity Resolution and Indic Language Processing
+
+Fellegi and Sunter [34] formalised record linkage as a three-way decision (match, possible match, non-match), which Kadi adopts as *merge*, *ask* or *new*. Edit distance [35] and phonetic codes such as Double Metaphone [36] are standard, but the latter was designed for Latin script. Sentence-BERT [37] produces embeddings suited to similarity search, L3Cube's IndicSBERT [38] extends this to Indian languages, and AI4Bharat's Aksharantar work provides transliteration models [39]. In this design IndicSBERT is an optional signal that is off by default. A feasibility trial showed that the IndicXlit transliteration library cannot be installed on Python 3.11 because of a dependency, so a rule-based romaniser and an Indic phonetic key are proposed instead.
+
+### Regulatory Basis
+
+The modules will encode a small number of public sources: the IRDAI Master Circular [5]; the Insurance Ombudsman Rules [6]; the Drugs (Prices Control) Order, 2013, with NPPA's ceiling notification S.O. 1575(E) of 25 March 2026 [4]; the CGHS Office Memorandum of 3 October 2025 revising rates from 13 October 2025 [3]; PM-JAY cover of up to ₹5 lakh per family per year [7], extended in 2024 to all citizens aged 70 and above [8], [9]; and MJPJAY in Maharashtra [10]. The Digital Personal Data Protection Act, 2023 [40] frames consent and purpose limitation, and HL7 FHIR [41] is the record format used by the national digital health mission.
+
+### Comparative Analysis and Research Gaps
+
+!table Surveyed work and its use in this project | 30,34,36
+| Work | Limitation for this setting | Use in ArogyaRakshak |
+| Rahulprasath et al. [27] | English; single document; summary only | Extract-then-ground, made actionable |
+| OCR studies [18]–[20] | Plausible errors on handwriting and photos | Confidence feeds a trust gate |
+| LayoutLM [21] | No labelled Indian bill data | Left as future work |
+| Claims analytics [16], [17], [23], [24] | Payer-side and data-hungry | Rule-based benchmarks with explanations |
+| LLMs on clinical text [25], [26] | Inconsistent, sometimes harmful | Models read and draft; rules decide |
+| Grounding and agents [28]–[32] | Errors remain; judges biased | Typed agents and a deterministic judge |
+| Linkage and Indic NLP [34]–[39] | English-centred phonetics | Indic phonetic key; optional embeddings |
+
+Six gaps follow. **(1)** No patient-side tool starts from the patient's own document. **(2)** No tool links the bill, claim, scheme and medicine questions of one episode. **(3)** Fluent generated text is rarely accountable to its sources. **(4)** Few systems abstain on principle when the basis for a comparison is missing. **(5)** Matching across Devanagari and Latin spellings is weak. **(6)** Software output can imply clinical authority it does not have. The design in Chapters 3 and 4 answers these in turn with document-first intake, a shared consent-bounded case, deterministic comparisons with an explanation trail, convert-or-refuse rules, an Indic phonetic signal and a human review layer.

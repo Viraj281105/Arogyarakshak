@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-08) — Phase 0, exam freeze
+- Parallel OCR box reading removed; `pytest packages/kadi` 738 passed, 6 skipped.
+- Backup deck gained a "Known limitations" slide; viva sheet `docs/academic/exam/viva-known-limits.md`. The college-format deck and report were not touched.
+- Demo rehearsed (Scenarios A, D, E; two clean 20/20 runs, mail and Groq off; smoke 60/60). Run sheet `docs/academic/exam/demo-backup/RUNSHEET.md`; the backup video beside it is git-ignored. OCR on the new image: 13.9 s first read, 8.1 s after.
+- Phone screens checked in the browser preview **against mock data** (the stack had real email on, so no account was made). Open, not fixed: BimaNyay "Claimed Amount" overflows; BillNyay total truncated; `#22c55e` text contrast about 2.3:1; doubled notice icons; dim step numbers in dark Home; on web, `expo-camera` loads `jsqr` from `cdn.jsdelivr.net` (breaks the network rule in AGENTS.md).
+- Demo problems, not fixed: HTTP 429 hides the demo banner and controls; loading a scenario loses the one-time credentials; the offline appeal letter does not fit Scenario A; stale footer and Scenario C text.
+
 ### Task (2026-12-07) — Phone UI brought closer to the web (uncommitted, `apps/mobile`)
 Header (emblem + wordmark, round 44 px buttons, language choice in a bottom sheet), tab bar icons, Home (dark forest
 hero with one pill action, zero-retention row, numbered case journey, module cards with the web's icons and accent
@@ -246,14 +253,14 @@ session). Not run on a device or emulator.
 (`tests/test_ocr_parallel_boxes.py`, includes a real-engine check). Result in the rebuilt server on eight invented
 scans and photos: output identical to `readtext` on 8/8, but **no measurable speed-up over the 8-thread cap
 alone** (56.1 s for all eight with `readtext`, 55.5 s parallel; uploads through the API 8.6-12.3 s). The cap is
-what removed the minutes; finding the boxes (5-6 s) dominates. Decision pending: keep or revert this commit.
+what removed the minutes; finding the boxes (5-6 s) dominates. **Reverted 2026-12-08** (code and test removed; the thread cap stays).
 Not checked: other hardware, CPU-limited containers, Devanagari models.
 
 ### Task (2026-12-06) — Thorough testing and test report (branch `test/thorough-testing`, local commit, not pushed)
 - Evidence run (commit 2505cb3 + changes): 3,492 automated tests, 3,479 passed, 0 failed, 13 skipped (9 skips + 4 `xfail` privacy tests); Python coverage 92.1% (line+branch combined); browser walkthrough 54/54 in Chrome (Groq on, mail off). Report: `docs/testing/test-report.md` / `.pdf` / `test-inventory.csv`; rebuild with `scripts/test_evidence/collect.py` then `build_report.py --pdf` (see `docs/development/testing.md`).
 - Defects fixed: HTTP 500 on non-JSON body (Schemathesis; `apps/api/app/main.py`, `test_validation_errors.py`); landing-page contrast; OCR thread cap `OCR_TORCH_THREADS`; guardrail false positive on git-ignored `.env`; cwd-dependent chaos test; root `conftest.py` makes runs hermetic. Compose now passes `OCR_LANGUAGES` and `OCR_TORCH_THREADS`.
 - New layers: `tests/property` (Hypothesis), `tests/privacy` (xfail-strict for open defects), `tests/e2e/specs/walkthrough.spec.ts`, Schemathesis fuzzing (manual), mutmut on `dawacheck/price_basis.py` (395 mutants, 240 killed, 155 survived). CI installs `hypothesis`.
-- Open: bill/claim/admission numbers not redacted (O3 partly stale: UHID and policy numbers are redacted); text sent to Groq unmasked; OpenAPI contract mismatches; mutation survivors in price_basis; an unreproduced one-off "server cannot be reached" in the delete step.
+- Open: bill/claim/admission numbers not redacted ; UHID and policy numbers are not redacted either, except when their digits look like an Aadhaar or mobile number (corrected 2026-12-08); text sent to Groq unmasked; OpenAPI contract mismatches; mutation survivors in price_basis; an unreproduced one-off "server cannot be reached" in the delete step.
 - Run browser tests only with `MAIL_TRANSPORT=disabled` on the stack; account routes are rate-limited (10/min).
 
 ### Task (2026-12-05) — Audit and failure register (record only)
@@ -284,6 +291,43 @@ application and report URL, four Grafana dashboards, API logs in Loki, traces in
 clean, policy checks and stack tests (173 passed, 2 skipped). Not verified: sign-in or a document upload
 in this stack, `-Demo` start (config only), `down`. Open: `GROQ_API_KEY` is not set in `.env` (degraded
 mode); the API image logs that the httpx tracing instrumentor found no `httpx`.
+
+### Task (2026-12-08) — Exam deck redone in the college format (uncommitted)
+
+`docs/academic/presentations/ArogyaRakshak_BE_Exam_Presentation_College_Format.pptx`/`.pdf` (43 slides, 4:3) follow
+`docs/academic/PPT_Term_I.pdf`; sources in `docs/academic/presentations/college-format-source/`. The 25-slide original
+and the backup deck are unchanged. **Team decision: like the report, this deck is pre-implementation** (proposed design,
+planned tests, targets, mockups; no results, status or defects). A copy of the earlier results version is kept as
+`..._College_Format_With_Results.pptx`/`.pdf`. Verified: pptx validator, PowerPoint PDF export, visual check, text and
+notes scan for leftover implementation claims. Not done: rehearsal and timing. Open: the original deck, backup deck,
+poster and abstract still describe the built system; the deck states identifier masking before model calls as a design
+requirement, which the code does not yet do.
+
+Later the same day (team feedback): data-set slides now give record counts, file types and sizes measured from the
+files; DFDs removed (sections are now "Use Case Diagram" and "Class Diagram"); one outcome slide per module with its
+mockup screen; conclusion in plain language. Found while measuring and fixed: `data/download_actual_data.py`
+downloaded two PDFs with `verify=False`; certificate checking is back on (both hosts passed a header-only check).
+
+### Task (2026-12-08) — Final Term I report: corrections (uncommitted)
+
+`docs/academic/exam/ArogyaRakshak_C2_Project_Report_Final.docx`/`.pdf` (50 pages) supersede the 7 December report,
+which is kept unchanged. Removed: 13 UI mockups, 3 data-flow diagrams, the "Roll No." label (digits stay). Added: section 4.5 module-wise
+datasets and outcomes (it describes the working prototype, so the report is no longer purely pre-implementation).
+Footer is a borderless two-column table on every page from the Acknowledgement on (none on cover and certificate);
+Appendix B is numbered 1 to 8. Verified: text of the unedited sources matched the old PDF; scripted check of page,
+heading, figure and table numbering against the lists; docx validator; pages inspected. Open: the IndicSBERT
+weight size is printed as "to be confirmed"; the other open points of the 7 December entry.
+
+### Task (2026-12-07) — Term I preliminary project report rebuilt (uncommitted)
+
+`docs/academic/exam/ArogyaRakshak_C2_Project_Report.docx`/`.pdf` were rewritten from scratch (51 pages, Times New
+Roman) to the department format in `docs/academic/Project_Report_Term_I.pdf`. It supersedes the report described in
+the 4 December entry. **The team's decision for this submission: the report covers analysis and design only.** It
+shows no implementation status, test or evaluation results, or defect lists, and UI screens are captioned as mockups.
+Build sources and steps: `docs/academic/exam/report-source/README.md`. Verified: opens in Word, page count 51, pages
+inspected from the exported PDF. Open: exam seat numbers (roll numbers are printed), Principal's name taken from the
+2023-24 template, base paper to be confirmed with the guide, plagiarism report and signatures; the exam slides,
+poster and abstract elsewhere still describe the built system. The code defects listed under Known Issues remain.
 
 ### Task (2026-12-04) — BE exam poster, work book and report audit (uncommitted)
 

@@ -1,0 +1,60 @@
+## Module Design
+
+### Kadi: Shared Document Intelligence
+
+If each module parsed documents itself, two parsers could produce different results from one text. Kadi therefore provides one pipeline, so that all modules agree on what a document says.
+
+!figure kadi | The Kadi document pipeline | 6.4
+
+A PDF with a text layer will be read with PyMuPDF; an image will be recognised with EasyOCR [43], which reports a confidence for each segment. Text will be screened for hidden characters and injection markers. One parser will turn table rows into bill lines, understanding rupee prefixes and Indian digit grouping and dropping totals. With a Groq key, the configured model returns entities as structured JSON; without one, a rule-based extractor returns the same schema. All model calls will pass through one client with retries and a circuit breaker. Each medicine will be tied to its source line so that facts such as “strip of 15” survive, and a client-supplied FHIR R4 record bundle can also be imported.
+
+**Entity resolution** decides whether a new mention is something the case already holds. Candidates are limited to the same case and type, and bill lines are never resolved. A *lexical* signal combines edit-distance similarity with token overlap; a *phonetic* signal romanises Devanagari and builds an Indic phonetic key; an optional *semantic* signal uses IndicSBERT. The scores are combined by a weighted noisy-OR:
+
+!eq c = 1 − ∏ (1 − wᵢ sᵢ),   with weights 0.9 (lexical), 0.7 (phonetic), 0.5 (semantic)
+
+!figure resolution | Entity resolution: signals, guards and the three-way decision | 6.0
+
+Hard guards override the score: a difference of strength, dosage form, side, variant letter or opposite prefix forces a new entity. Merging requires the lexical and phonetic confidence alone to reach 0.90. The semantic signal may raise a question but never merge, because distinct medicines such as Prednisone and Prednisolone are close in meaning and spelling.
+
+**Human review.** An uncertain reading of a medicine will create a transcription task containing the redacted text and its position, never the image, and the medicine is withheld from price checks until two blind readings agree. A patient may delegate a clinical review; the reviewer declares conflicts of interest first, and the statement enters an appeal only verbatim. Reviewers will be shown as self-declared, because no medical register interface is available.
+
+### BillNyay: Hospital Bill Auditing
+
+The audit is designed to be deterministic. Its reference is a table of 48 CGHS rows from the Office Memorandum of 3 October 2025, for an NABH-accredited hospital in a Tier I city and a semi-private ward, each row recording code, page and billing unit. A line matches a row only on whole words after a small synonym table; words that change what is billed refuse the match, and two rows with different rates give no match. Plain substring matching is avoided, since it could apply the rate of a protective kit to “appendectomy”. A per-day or per-visit rate is applied only when the line states the count. A separate check compares procedures with a curated ICD-10 table and reports plausibility only.
+
+For disputes, a chain of five agents passes typed objects: an Auditor extracts the dispute facts, a Clinician writes a care rationale with unverifiable citations removed, a Regulatory agent retrieves entries from a law library that records each source, a Barrister drafts in English, Hindi or Marathi, and a Judge checks the draft against the case's own facts and returns it for a bounded number of revisions. The letter is compiled to PDF with a digest and an HMAC for later verification. An outcome estimator will refuse to state a probability without a cited dataset of decided disputes.
+
+If the model is unavailable, the chain must state that the denial facts could not be extracted and must not substitute invented ones.
+
+### DaaviSetu: Pre-Authorisation Preparation
+
+DaaviSetu works *before* submission. It will compare case evidence with a checklist, optionally extended by a hospital's private playbook, and marks each item present, missing or needing clinical confirmation; software never marks a clinical fact satisfied. It fills an Annexure-B-style request form and produces a package with the form, a redacted summary and a manifest, optionally encrypted in the browser. Insurer-specific forms will be added only from verified copies.
+
+### SchemeSetu: Government Scheme Eligibility
+
+The survey found no official source for a simple income limit, so cited rules are preferred to retrieval-based reasoning. PM-JAY rests on deprivation and occupational criteria, state databases, certain frontline workers and all persons aged 70 and above [8], [9]; MJPJAY covers residents of Maharashtra [10]. Income is recorded but does not decide. PM-JAY is therefore reported as *verification needed* rather than refused, while MJPJAY follows the state of residence, with a normaliser for spellings and city names.
+
+!figure scheme_ready | Rule flow of SchemeSetu and readiness flow of DaaviSetu | 6.2
+
+The normalised state value must drive both the verdict and the reasoning trace, so that the two cannot disagree.
+
+### BimaNyay: Claim Denial Check
+
+Labelling whole categories of denial as wrongful would mislead, so BimaNyay returns one of three outcomes with no score. Only two grounds are proposed, both taken from the IRDAI Master Circular [5]: the *moratorium* ground (paragraph 13), for a pre-existing-disease or non-disclosure denial after at least 60 months of continuous cover where fraud is not alleged, and *no policy term named* (paragraph 17(b)). An unknown fact never counts in the user's favour.
+
+!figure bimanyay | Denial check, drafts and escalation dates of BimaNyay | 6.2
+
+A draft alleges a ground only when one was found; otherwise it asks the insurer written questions. Follow-up dates are computed for the Grievance Officer, Bima Bharosa and the Ombudsman [6]. The two 15-day periods must be verified against the published rules before use, and analysis of the insurer's free-text reason is left to a later stage.
+
+### DawaCheck: Medicine Price Verification
+
+Ceiling prices apply per tablet, capsule or vial, while patients pay per strip or per bill line. The unit basis must therefore come from a statement: the user's entry, the bill line or a heading. Dosing schedules and strengths are never read as quantities.
+
+!figure pricebasis | The convert-or-refuse price rule of DawaCheck | 6.2
+
+The initial reference holds 11 formulations with ceilings from S.O. 1575(E), effective 1 April 2026. Ceilings exclude tax, so a price is flagged only above the ceiling plus 5% GST. Each strength has its own ceiling and none is scaled; unmatched combinations are refused. Brand names are matched through aliases and Double Metaphone codes, and a translator explains standard prescription abbreviations in three languages.
+
+### Cross-Cutting Features
+
+Every finding has a deterministic **explanation** listing the evidence and its provenance, the rule or reference row, the trust status of inputs and what could not be determined; no language model writes it. The user can record **actions and outcomes** for a case; there is no “submitted” status, because the system submits nothing. A **Claim Pack** bundles all outputs in memory, read-aloud uses on-device voices only, and shared types, design tokens and translations are copied into both clients by a checked script.
+

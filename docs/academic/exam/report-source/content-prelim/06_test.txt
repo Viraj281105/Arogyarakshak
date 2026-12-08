@@ -1,0 +1,61 @@
+## Module-Wise Datasets and Outcomes
+
+The table below records, for every module, the data it uses and what the working prototype of the module produces at the time of writing. Record counts and file sizes were taken from the project repository. The reference tables are curated subsets of the cited publications. The labelled evaluation sets are synthetic, written for this project; accuracy measured on them is not reported here.
+
+!datatable Module-wise datasets and outcomes | 15,22,22,19,22
+| Module Name | Dataset Used | Exact Number of Records / File Type / File Size | Why It Is Used | Outcome of Every Module |
+| **Kadi** (shared layer) | EasyOCR pretrained text detection and recognition models (English by default; Hindi and Marathi configurable) | 3 PyTorch files, in bytes<br>Detector: 83,152,330<br>English: 15,143,997<br>Devanagari: 215,406,870 | Reads text from image uploads on the CPU | Reads PDF, image and text uploads in memory; extracts bill lines and entities; removes direct identifiers; screens text for prompt injection; matches mentions across Latin and Devanagari as merge, ask or new; imports FHIR R4 bundles; shares the case context only with consent |
+| ^ | IndicSBERT sentence model (optional, off by default) | Pretrained weights, no record count<br>Size: to be confirmed | Extra similarity signal for entity matching | ^ |
+| ^ | Curated entity pairs (synthetic) | 100 labelled pairs<br>JSONL<br>21,777 bytes | Tests merge and non-merge decisions on hard cases | ^ |
+| ^ | Prompt-injection red-team set (synthetic) | 259 labelled texts<br>JSONL<br>41,819 bytes | Tests screening of hostile and harmless text | ^ |
+| ^ | Text-recognition fixtures (synthetic) | 15 line pairs, JSONL, 2,563 bytes<br>24 Hindi and Marathi lines, JSONL, 5,030 bytes | Tests error-rate calculation and Devanagari handling | ^ |
+| ^ | Public Hindi and Marathi government documents | 6 PDF files, 43 pages<br>7,643,580 bytes in total | Quality checks of Devanagari reading on real layouts | ^ |
+| ^ | ABDM-style FHIR discharge summary (synthetic) | 1 bundle with 16 entries<br>JSON<br>4,098 bytes | Tests record import | ^ |
+| ^ | Retrieval set (synthetic; evaluation only) | 27 passages, 63 tuning and 20 held-out queries<br>3 JSONL files<br>26,094 bytes | Evaluates keyword retrieval over cited text | ^ |
+| **BillNyay** | CGHS rate table, NABH, Tier I city, semi-private ward | 48 rate rows<br>JSON<br>21,385 bytes | Dated reference for each bill line | Marks each bill line as within reference, above reference, usually included elsewhere or not benchmarked, with the rate row cited |
+| ^ | CGHS Office Memorandum of 3 October 2025 (source document) | 332 pages<br>PDF<br>6,421,541 bytes | Source from which the rate rows were taken | ^ |
+| ^ | Bill-wording synonym table (not clinically reviewed) | 7 synonym rules, 18 modifier words, 7 modifier phrases<br>JSON, 2,243 bytes | Matches hospital wording and refuses misleading matches | ^ |
+| **BillNyay** (contd.) | Project-curated ICD-10 to procedure table | 6 codes<br>Inside a Python file of 5,906 bytes | Plausibility check of billed procedures | Also checks diagnosis against procedure; drafts appeal letters in English, Hindi or Marathi and compiles a verifiable PDF |
+| ^ | Law library for appeals | 5 entries (1 verified, 4 marked unverified)<br>JSON, 5,122 bytes | Citable provisions for drafts | ^ |
+| ^ | Evaluation sets (synthetic) | 78 bill lines (9,792 bytes); 39 bills with 70 lines (9,610 bytes); 28 mock bills (8,902 bytes)<br>JSONL | Tests rate matching, anomaly detection and extraction | ^ |
+| **DaaviSetu** | Generic pre-authorisation checklist; no external dataset | 7 checklist items<br>Inside a Python file of 20,200 bytes | Defines the documentation looked for in a case | Reports each item as present, missing or needing clinical confirmation; accepts hospital playbooks; produces the request form and claim package; submits nothing |
+| **BimaNyay** | Grounds from IRDAI Master Circular of 29 May 2024 | 2 encoded grounds, worded in 3 languages<br>Inside a Python file of 21,485 bytes | Only provisions that were read are applied | Returns grounds found, needs more information or no grounds found; drafts escalations in English, Hindi and Marathi; computes follow-up dates |
+| ^ | Escalation time limits | 3 levels<br>Inside a Python file of 9,427 bytes | Dates for the grievance officer, Bima Bharosa and Ombudsman | ^ |
+| ^ | Evaluation sets (synthetic) | 25 denial scenarios (13,542 bytes); 18 letters (22,482 bytes)<br>JSONL | Tests denial outcomes and unsupported statements in letters | ^ |
+| **SchemeSetu** | PM-JAY and MJPJAY criteria from government sources | 2 scheme records with 4 citations<br>Inside a Python file of 8,479 bytes | Cited basis of the eligibility answer | Gives a reasoning trace; reports PM-JAY as needing verification; assesses MJPJAY from the stated state of residence; records income but does not decide on it |
+| ^ | State-name normalisation table; no separate labelled evaluation set | 7 spelling variants and 14 city names<br>Inside a Python file of 4,516 bytes | Recognises Devanagari spellings and city names | ^ |
+| **DawaCheck** | NPPA ceiling prices, S.O. 1575(E), effective 1 April 2026 | 11 formulations<br>Inside a Python file of 15,351 bytes | Statutory ceiling per tablet, capsule or vial | Compares the price per unit with the ceiling plus 5% GST, or refuses when the unit basis is unknown; matches brand names and spelling variants; explains prescription shorthand |
+| ^ | Prescription shorthand list | 16 abbreviations in 3 languages<br>Inside a Python file of 7,789 bytes | Plain explanation of dosing instructions | ^ |
+| ^ | Medicine-name evaluation set (synthetic) | 52 queries<br>JSONL<br>8,809 bytes | Tests name mapping and refusal | ^ |
+
+Where a table is held inside a Python source file, the size given is that of the whole file. The remaining files under `data/raw` (invoice metadata, prescription images, and claim, fraud, discharge and policy files, several of them two-row placeholders) and the insurer directory PDF are not read by any module and are therefore not listed.
+
+## Test and Evaluation Plan
+
+Testing is planned in layers: unit tests of each package; API integration tests covering security, privacy, migration and contract behaviour; property-based and fault-injection tests; client and browser tests; static checks in continuous integration, including linting, type checking and architecture contracts; and checks against a running system.
+
+!table Planned test cases | 7,53,40
+| ID | Input and action | Expected result |
+| T1 | Open a case without a session | Refused with status 401 |
+| T2 | Open another user's case | Refused |
+| T3 | Bill line “Appendectomy” | Never priced at the protective-kit rate |
+| T4 | Medicine price with unknown unit basis | “Cannot compare”; no percentage shown |
+| T5 | Pre-existing-disease denial after 60 months, no fraud | Grounds found (moratorium) |
+| T6 | Denial with unknown facts | Needs more information |
+| T7 | Delete a case | All derived records removed |
+| T8 | Restart while a document is processing | Job marked interrupted |
+| T9 | Upload any document | No copy of the file on disk or in the database |
+| T10 | Two mentions differing only in strength | Kept as separate entities |
+
+!table Planned evaluation measures | 31,69
+| Measure | What it will assess |
+| Benchmark mapping accuracy | Whether each bill line is matched to the correct reference row, or correctly left unmatched |
+| Procedure and medicine extraction F1 | Completeness and correctness of extracted entities |
+| Billing anomaly F1 | Detection of lines above reference, at line and bill level |
+| Denial scenario accuracy | Correct outcome and cited provision for each scenario |
+| Entity resolution precision and recall | False merges and silent misses across spellings and scripts |
+| Letter grounding precision and recall | Detection of statements not supported by case facts |
+| Character and word error rate | Quality of text recognition on scanned documents |
+| Response time | Time from upload to result on the reference hardware |
+
+Evaluation will begin with labelled synthetic data, kept clearly marked as synthetic, and proceed to consented and de-identified documents. A result will be reported with the size and origin of its data set, and a false merge or a false finding will be weighted as more serious than a refusal.

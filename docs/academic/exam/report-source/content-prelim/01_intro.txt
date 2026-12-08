@@ -1,0 +1,37 @@
+@chapter Introduction
+
+Healthcare technology in India is usually discussed in terms of diagnosis and treatment. This project starts at a different point: the billing counter on the day of discharge, where a family is handed several documents and asked to pay, to claim or to appeal. The medical part of the episode may be over, while the administrative part, which decides much of its cost, is only beginning. **ArogyaRakshak** (“protector of health”) reads the documents of that moment and connects them to the public rules that apply to them. This preliminary report presents the analysis and design of the proposed system; implementation and results will be reported in the next stage.
+
+## Motivation
+
+India's health financing makes this administrative layer consequential. The National Health Accounts estimates for 2022–23 place out-of-pocket expenditure at about 43.4% of total health expenditure [1], and the ICMR–INDIAB study estimated that more than 100 million Indians were living with diabetes in 2021 [2], a population with repeated admissions and recurring prescriptions.
+
+The rules that govern these costs are public. The Central Government Health Scheme publishes the rates it pays empanelled hospitals [3]; the National Pharmaceutical Pricing Authority notifies ceiling prices for scheduled medicines [4]; IRDAI consolidated its health-insurance instructions in a Master Circular of 29 May 2024 [5]; a refused claim can be escalated from the insurer to Bima Bharosa and the Insurance Ombudsman [6]; and the PM-JAY and MJPJAY schemes publish who they cover [7]–[10]. Public, however, is not the same as usable. A patient would have to know that a rule exists, find the current version, read it in English and relate it to one line of one bill. The motivation for this project is to perform that connection in software, honestly enough that the result can be relied upon as a starting point for action.
+
+## Problem Definition
+
+Figure {problem} follows one hospital episode from the patient's side. Five difficulties recur. An itemised **bill** lists room rent, nursing, consumables and procedures with no reference against which to judge them. A **cashless pre-authorisation** requires particular documents and clinical facts, and an incomplete request is delayed. A **claim denial** cites a clause that the policyholder cannot easily test, while deadlines run. **Medicines** are bought at the retail price even where a statutory ceiling applies. Underlying all four, a family may not know whether **PM-JAY or MJPJAY** covers it at all.
+
+!figure problem | The administrative journey of a hospital episode and the module addressing each step | 6.3
+
+These difficulties are connected. They share inputs (the patient's documents), entities (hospital, diagnosis, procedure, medicine, amount) and one underlying task, which is to compare a document with a public rule and decide what to do next. Five separate tools would make the patient upload and retype the same facts five times. Two further observations shape the design. First, a wrong answer is expensive: comparing the price of a strip of fifteen tablets with a per-tablet ceiling would report an overcharge of well over a thousand per cent, so the system must know when not to answer. Second, the documents are sensitive, so a design that accumulates them on a server would create a liability larger than the problem it addresses.
+
+### Problem Statement
+
+To design and develop a decision-support platform that reads a signed-in person's own healthcare documents once, without retaining the files, and, with the person's consent, produces evidence-grounded outputs on five concerns: a line-by-line bill audit against dated CGHS rates; a pre-authorisation readiness check; a check of a claim denial against provisions of the IRDAI Master Circular with drafted escalations; a provisional assessment of PM-JAY and MJPJAY eligibility; and a per-unit comparison of medicine prices with NPPA ceilings. Every finding states the rule and data behind it, and no finding is produced when the evidence does not support one.
+
+### Objectives
+
+1) Build a shared layer for text extraction, bill lines, entities, identifier redaction and entity resolution, used by all modules within a per-case consent boundary.
+2) Audit hospital bills against a dated and cited set of CGHS rates, respecting each rate's billing unit, and draft dispute letters.
+3) Treat preparation before a claim and dispute after a denial as separate problems with separate modules.
+4) Report scheme eligibility from cited criteria with a reasoning trace.
+5) Compare medicine prices with notified ceilings only when the unit basis is established.
+6) Provide web and mobile clients in English, Hindi and Marathi, with sign-in, deletion and expiry of data.
+7) Validate the system by automated tests, architecture contracts and evaluation harnesses whose limits are reported with their results.
+
+### Proposed System
+
+The proposed system will take one document at a time into a **case** owned by a signed-in user. Kadi will read it, extract structured facts and reconcile them with what the case already holds. Each module will then answer one question from those facts and from its own dated reference data. Comparisons will be made by deterministic rules; a language model, when configured, will only read documents and draft text. All outputs will be findings or drafts for the person to act on: the system will submit nothing to a hospital, insurer or authority.
+
+The contribution lies in the combination rather than in any single technique: one extraction pass serving five checks, an explanation attached to every finding, explicit refusal where the basis is unknown, and a privacy design in which the uploaded file never reaches persistent storage.

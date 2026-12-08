@@ -1,0 +1,57 @@
+@front Acknowledgement
+It gives us pleasure to present the partial project report on **“ArogyaRakshak: A Multi-Agent AI Decision-Support Platform for Hospital Bill Auditing, Insurance Claim Assistance, Government Scheme Discovery, and Medicine Price Verification”**.
+
+We express our sincere gratitude to our internal guide, **Prof. Dr. Deipali V. Gore**, whose guidance shaped both the scope of this work and the standard we held it to. The question *how do you know that this output is correct?* became the test applied to every module.
+
+We are grateful to **Prof. Dr. Mrs. S. A. Itkar**, Head of the Department of Computer Engineering, for her support and for the facilities provided to the project group, and to our Principal, **Prof. Dr. Mrs. K. R. Joshi**, for an academic environment in which a project of this size could be attempted.
+
+We thank the teaching staff and laboratory assistants of the department for their help throughout the semester. The work depends on information published openly by the Central Government Health Scheme, the National Pharmaceutical Pricing Authority, the Insurance Regulatory and Development Authority of India, the National Health Authority and the Government of Maharashtra, and on open-source software maintained by many contributors. AI assistants were used in the course of the project under written rules set by the group.
+
+Finally, we thank our parents and friends for their patience and encouragement.
+
+!names
+
+@frontlisted Abstract
+A patient leaving an Indian hospital typically holds an itemised bill, a pre-authorisation or claim form, sometimes a letter refusing the claim, and a prescription to be bought at retail price. Each document can be checked against a public rule, but the rules are scattered, written in administrative English and not connected to the document in the patient's hand. **ArogyaRakshak** is a proposed patient-facing decision-support platform that will read a signed-in person's own documents once and turn them into evidence-backed findings and draft actions.
+
+A shared document-intelligence layer, **Kadi**, is designed to perform text extraction and OCR, bill line parsing, entity extraction, identifier redaction and cross-script entity resolution, and to share the resulting case context, only with the patient's consent, among five modules: **BillNyay** (bill audit against dated CGHS rates and dispute drafting), **DaaviSetu** (pre-authorisation readiness and form filling), **BimaNyay** (denial check with three outcomes and grievance drafts), **SchemeSetu** (rule-based PM-JAY and MJPJAY eligibility with a reasoning trace) and **DawaCheck** (per-unit comparison of medicine prices with NPPA ceilings). Uploaded files will not be retained, every finding will state the rule and data behind it, and the system will decline to give a verdict when the evidence is insufficient.
+
+This preliminary report covers the analysis and design stage: the literature survey, the software requirements specification, the system architecture, the UML and entity relationship models, the design of each module, the datasets and outcomes of each module, the test and evaluation plan, and the feasibility of the problem. The proposed solution is a modular monolith with a web and a mobile client, a relational database and optional language-model assistance. Completion of the implementation, testing and measured results are the subject of the next stage of the project.
+
+**Keywords:** healthcare decision support, document intelligence, optical character recognition, entity resolution, large language models, regulatory reasoning, Indic language processing, privacy by design, health insurance, medicine price control.
+
+@lof
+
+@lot
+
+@frontlisted List of Abbreviations
+!abbr
+ABDM | Ayushman Bharat Digital Mission
+ADR | Architecture Decision Record
+API | Application Programming Interface
+BYOD | Bring Your Own Document
+CER / WER | Character / Word Error Rate
+CGHS | Central Government Health Scheme
+CI | Continuous Integration
+DPDP | Digital Personal Data Protection
+ERD | Entity Relationship Diagram
+FHIR | Fast Healthcare Interoperability Resources
+GST | Goods and Services Tax
+HMAC | Hash-based Message Authentication Code
+ICD-10 | International Classification of Diseases, 10th Revision
+IRDAI | Insurance Regulatory and Development Authority of India
+JSON | JavaScript Object Notation
+LLM | Large Language Model
+MJPJAY | Mahatma Jyotirao Phule Jan Arogya Yojana
+MRR | Mean Reciprocal Rank
+NABH | National Accreditation Board for Hospitals
+NPPA | National Pharmaceutical Pricing Authority
+OCR | Optical Character Recognition
+ORM | Object-Relational Mapping
+PM-JAY | Ayushman Bharat Pradhan Mantri Jan Arogya Yojana
+REST | Representational State Transfer
+SBERT | Sentence-BERT
+SDLC | Software Development Life Cycle
+SRS | Software Requirements Specification
+SSE | Server-Sent Events
+UML | Unified Modeling Language
