@@ -25,7 +25,7 @@ export async function downloadCaseFile(path: string, filename: string): Promise<
     return;
   }
 
-  const FileSystem = require('expo-file-system') as typeof import('expo-file-system');
+  const FileSystem = require('expo-file-system/legacy') as typeof import('expo-file-system/legacy');
   const Sharing = require('expo-sharing') as typeof import('expo-sharing');
   const target = `${FileSystem.cacheDirectory}${filename}`;
   try {

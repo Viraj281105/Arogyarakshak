@@ -124,7 +124,7 @@ cd ../..
 ```
 
 ### 5.2.1 Mobile motion system dependencies
-`apps/mobile` uses `expo-haptics` (~14.0), at the version Expo SDK 52 pins
+`apps/mobile` uses `expo-haptics` (~58.0), at the version Expo SDK 58 pins
 (`npx expo install <names>`; official npm registry only). `@shopify/flash-list` was removed on 2026-11-25 because no screen used it. Motion patterns (`Reveal`, `Parallax`, `Pressable`,
 `CountUp`, `SlidingIndicator`, `Pulse`, `tap`) live in `apps/mobile/src/motion/`, animate with React Native's
 built-in `Animated` API (native driver on device) and honour the OS reduce-motion setting.
@@ -142,9 +142,8 @@ can synthesise a double bold on Android). Verified only in the browser preview; 
 text that still uses `fontWeight` directly is unaffected (system font).
 
 ### 5.2.1a Mobile browser preview (WS5-shell)
-`apps/mobile` also depends on `react-native-web` (~0.19.13), `react-dom` (18.3.1) and `@expo/metro-runtime`
-(~4.0.1), the versions `npx expo install` selects for SDK 52 (its npm step failed with `EALLOWSCRIPTS`; finished
-with plain `npm install`; official npm registry only). They resolve only for the web platform; the Android bundle
+`apps/mobile` also depends on `react-native-web` (~0.21.4), `react-dom` (19.3.0) and `@expo/metro-runtime`
+(~58.0), the versions SDK 58 expects (the mobile app needs Node 22.13 or newer). They resolve only for the web platform; the Android bundle
 does not contain them. Run the preview with:
 
 ```bash

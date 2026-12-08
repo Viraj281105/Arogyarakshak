@@ -62,7 +62,7 @@ export const Header: React.FC<HeaderProps> = ({
       ]}
     >
       <View style={styles.brand}>
-        <Wordmark size={38} subline={false} />
+        <Wordmark size={32} subline={false} />
         {/* The brand name is the page's header landmark; it is also read from the wordmark. */}
         <Text accessibilityRole="header" style={styles.hiddenTitle} {...{ 'aria-hidden': true }}>
           <Text style={textStyleFor(textStyles.brand, title, '600')}>{title}</Text>

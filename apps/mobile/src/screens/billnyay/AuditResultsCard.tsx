@@ -31,8 +31,8 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
       <View style={styles.statsRow}>
         {stats.map((s) => (
           <View key={s.label} style={[styles.stat, { backgroundColor: colors.bgSurfaceElevated, borderColor: colors.borderSubtle, borderRadius: radii.lg }]}>
-            <Text numberOfLines={1} style={[font('sans', '500'), styles.statLabel, { color: colors.textSecondary }]}>{s.label}</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[font('display', '800'), styles.statValue, { color: s.color }]}>{s.value}</Text>
+            <Text style={[font('sans', '500'), styles.statLabel, { color: colors.textSecondary }]}>{s.label}</Text>
+            <Text style={[font('display', '800'), styles.statValue, { color: s.color }]}>{s.value}</Text>
           </View>
         ))}
       </View>
@@ -85,9 +85,9 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
 };
 
 const styles = StyleSheet.create({
-  statsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  stat: { flex: 1, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' },
-  statLabel: { fontSize: 11, lineHeight: 15 },
+  statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  stat: { flexGrow: 1, minWidth: 96, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' },
+  statLabel: { fontSize: 11, lineHeight: 15, textAlign: 'center' },
   statValue: { fontSize: 18, lineHeight: 24, marginTop: 2 },
   note: { fontSize: 12, lineHeight: 18, marginBottom: 10 },
   notice: { flexDirection: 'row', gap: 8, borderWidth: 1, padding: 10, marginBottom: 10 },

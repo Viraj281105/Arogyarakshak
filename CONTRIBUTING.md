@@ -42,7 +42,7 @@ arogyarakshak/
 ├── apps/
 │   ├── api/             # FastAPI asynchronous backend application
 │   ├── web/             # Next.js 16 App Router web client
-│   └── mobile/          # React Native / Expo mobile client (SDK 52; not store-published)
+│   └── mobile/          # React Native / Expo mobile client (SDK 58; not store-published)
 ├── packages/            # Domain logic libraries (editable python packages)
 │   ├── kadi/            # Shared context, entity resolution, redaction
 │   ├── billnyay/        # Hospital bill audit vs CGHS rates
@@ -61,7 +61,7 @@ arogyarakshak/
 
 Ensure your development machine has:
 - **Python 3.11+** (Python 3.11 is used in production and CI)
-- **Node.js 18+** or **Node.js 20+** with `npm`
+- **Node.js 20+** with `npm`; the mobile app needs **22.13+**
 - **Docker Desktop** (with Docker Compose v2)
 - **Git**
 

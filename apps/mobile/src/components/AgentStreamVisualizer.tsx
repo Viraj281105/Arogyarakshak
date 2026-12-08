@@ -47,7 +47,7 @@ export const AgentStreamVisualizer: React.FC<AgentStreamVisualizerProps> = ({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {isStreaming && <ActivityIndicator size="small" color={colors.brandCyan} />}
           <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: typography.sizes.sm }}>
-            {isCompleted ? tr('✓ Case Ingestion Completed') : tr('⚡ Kadi Real-Time Stream')}
+            {isCompleted ? tr('✓ Case Ingestion Completed') : tr('Kadi Real-Time Stream')}
           </Text>
         </View>
         <Badge
@@ -57,13 +57,13 @@ export const AgentStreamVisualizer: React.FC<AgentStreamVisualizerProps> = ({
       </View>
 
       {/* Progress Bar */}
-      <View style={[styles.progressBarTrack, { backgroundColor: 'rgba(255,255,255,0.08)' }]}>
+      <View style={[styles.progressBarTrack, { backgroundColor: colors.borderSubtle }]}>
         <View
           style={[
             styles.progressBarFill,
             {
               width: `${Math.min(Math.max(progress, isCompleted ? 100 : 8), 100)}%`,
-              backgroundColor: isCompleted ? '#22c55e' : colors.brandCyan,
+              backgroundColor: isCompleted ? colors.statusSuccess : colors.brandCyan,
             },
           ]}
         />
@@ -87,10 +87,10 @@ export const AgentStreamVisualizer: React.FC<AgentStreamVisualizerProps> = ({
                   styles.stepDot,
                   {
                     backgroundColor: isDone
-                      ? '#22c55e'
+                      ? colors.statusSuccess
                       : isActive
                       ? colors.brandCyan
-                      : 'rgba(255,255,255,0.1)',
+                      : colors.borderSubtle,
                   },
                 ]}
               />
@@ -98,7 +98,7 @@ export const AgentStreamVisualizer: React.FC<AgentStreamVisualizerProps> = ({
                 style={{
                   fontSize: 10,
                   marginTop: 3,
-                  color: isDone ? '#22c55e' : isActive ? colors.textPrimary : colors.textMuted,
+                  color: isDone ? colors.statusSuccess : isActive ? colors.textPrimary : colors.textMuted,
                   fontWeight: isActive ? '700' : '400',
                 }}
               >
@@ -112,14 +112,14 @@ export const AgentStreamVisualizer: React.FC<AgentStreamVisualizerProps> = ({
       {/* Live Log Message */}
       {latestEvent?.log && (
         <Text style={[styles.logText, { color: colors.textSecondary, fontSize: typography.sizes.xs }]}>
-          💬 {latestEvent.log}
+          {latestEvent.log}
         </Text>
       )}
 
       {/* Error message */}
       {error && (
         <Text style={[styles.errorText, { color: colors.statusDanger, fontSize: typography.sizes.xs }]}>
-          ⚠️ {error}
+          {error}
         </Text>
       )}
     </View>

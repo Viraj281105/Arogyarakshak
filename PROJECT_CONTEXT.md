@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 2, mobile upgrade and layout fixes (branch `phase2/expo-upgrade`)
+- Expo SDK 52 → 58, React Native 0.88.1, React 19.3.0; mobile CI, dependency scan and preview image on Node 22. Mobile `npm audit`: 3 moderate left (all `minimatch` inside Expo's tooling), no high or critical.
+- File delete and download calls moved to `expo-file-system/legacy` (zero retention depends on them).
+- Fixed: BimaNyay amount field overflow, truncated bill totals and header name, low-contrast status colours, emoji read aloud in labels, camera screens ignoring safe areas.
+- Verified: type-check, 244 mobile tests, 79 root tests, Android bundle 2,465,700 B (budget 2,600,000), web preview at 375 px (sign-in, home, BimaNyay, camera permission). **Not verified:** any device or emulator, camera capture, file share, screen reader, the bill totals card on screen.
+- Next: install a development build on a real Android phone, then a TalkBack pass.
+
 ### Task (2026-12-09) — Phase 1, API contract (branch `phase1/api-contract`; PR 206 is merged)
 - `app/api/contract.py` declares the error envelope on every `/api/v1` operation; file and stream routes declare media types; account and case-action timestamps end in `Z`.
 - Fixed: `/schemesetu/eligibility/trend` answered 500 or an invalid `null` for absurd years or incomes; `false` was accepted as a number (an income of 0) and non-booleans as consent.
