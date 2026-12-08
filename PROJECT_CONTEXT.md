@@ -232,7 +232,8 @@ arogyarakshak/
 ### Task (2026-12-09) — Phase 3, single-server deployment (branch `phase3/deployment`)
 - Added `docker-compose.prod.yml` with a Caddy TLS proxy, `scripts/backup_db.sh` and ADR-035.
 - Verified: infrastructure policy tests, `docker compose config`, backup and restore drill (see the runbook).
-- **Not verified:** the Caddy proxy and TLS have never run (image not downloaded); no server, domain, load test or signed release.
+- Rehearsed on localhost with the Caddy proxy: 17/17 checks over verified TLS (see the runbook).
+- **Not verified:** public certificate, browser session on this setup, server, domain, load test, signed release.
 - Work now happens in one folder; the separate phase folders were removed at the maintainer's request.
 
 ### Task (2026-12-09) — Phase 2, mobile upgrade and layout fixes (branch `phase2/expo-upgrade`)

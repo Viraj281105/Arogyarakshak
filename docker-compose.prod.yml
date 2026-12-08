@@ -1,6 +1,6 @@
 # ──────────────────────────────────────────────────────────────────────
-# ArogyaRakshak — single-server deployment (ADR-035). Written and checked locally; it has
-# not run on a real server.
+# ArogyaRakshak — single-server deployment (ADR-035). Rehearsed on localhost; it has not
+# run on a real server.
 #
 #   cp .env.production.example .env.production     # then fill it in
 #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build

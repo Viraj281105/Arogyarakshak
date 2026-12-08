@@ -42,7 +42,17 @@ at start-up. For a `failed` job, grep the log for its `error_id`.
 
 ## Single-server deployment (ADR-035)
 
-Not yet run on a server. On the server, copy `.env.example` to `.env.production`, change
+Not yet run on a server.
+
+**Rehearsal, 2026-12-09** (development laptop, `SITE_DOMAIN=localhost`, no language-model key):
+the four services built and became healthy; 17 checks passed over verified TLS (redirect to HTTPS,
+security headers, readiness, metrics and API docs not exposed, sign-up and sign-in with the
+`__Host-` cookie, foreign origin refused, a synthetic bill uploaded with its progress stream,
+12 MB upload refused, forged `X-Forwarded-For` still rate limited), and the web container could not
+reach the database. Not covered: a public certificate, a browser session, scanned (OCR) documents,
+load.
+
+On the server, copy `.env.example` to `.env.production`, change
 `POSTGRES_PASSWORD`, set `SITE_DOMAIN`, `DOCUMENT_SIGNING_SECRET` and `GROQ_API_KEY`, then:
 
 ```bash

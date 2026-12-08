@@ -1,6 +1,6 @@
 # ADR-035: Deploy to one server with Docker Compose and a TLS proxy
 
-- **Status:** Accepted, not yet run on a server
+- **Status:** Accepted; rehearsed on localhost, not yet run on a server
 - **Date:** 2026-12-09
 
 ## Context
