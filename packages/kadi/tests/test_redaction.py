@@ -1,5 +1,9 @@
 """Regression tests for direct-identifier redaction (ADR-003)."""
 
+import time
+
+import pytest
+
 from kadi.redaction import REDACTION_MARK, contains_direct_identifier, redact_pii
 
 SAMPLE = (
@@ -205,3 +209,53 @@ def test_contains_direct_identifier_detects_tabular_layout():
 def test_tabular_redaction_is_idempotent():
     once = redact_pii(TABULAR_SAMPLE)
     assert redact_pii(once) == once
+
+
+# --- O3: record numbers (UHID, bill, claim, policy, admission) ---
+
+
+@pytest.mark.parametrize(
+    "line,secret",
+    [
+        ("UHID: 889900", "889900"),
+        ("UHID UH123456", "UH123456"),
+        ("MRN: 4471-22", "4471-22"),
+        ("Policy No: 774411", "774411"),
+        ("Policy Number: SH-2026-4471", "SH-2026-4471"),
+        ("Bill No: BL-77120934", "BL-77120934"),
+        ("Invoice Number - INV/26/0042", "INV/26/0042"),
+        ("Claim No. CLM-2026-5589120", "CLM-2026-5589120"),
+        ("IP No: IP-2026-009981", "IP-2026-009981"),
+        ("Admission No    ADM00912", "ADM00912"),
+        ("Date: 01-02-2026    Bill No: B-5521", "B-5521"),
+        ("पॉलिसी क्रमांक: 55123", "55123"),
+        ("दावा संख्या: CL-9087", "CL-9087"),
+    ],
+)
+def test_record_numbers_are_redacted_whole(line, secret):
+    out = redact_pii(line)
+    assert secret not in out
+    assert REDACTION_MARK in out
+    assert contains_direct_identifier(out) is False
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Policy clause 4.1 excludes room upgrades",
+        "The policy number is required on the form",
+        "Denial code: DEN-402",
+        "Bill amount: 12500",
+        "Total claim: 250000",
+        "ICD-10 K35.80",
+    ],
+)
+def test_billing_and_clinical_text_is_not_mistaken_for_a_record_number(line):
+    assert redact_pii(line) == line
+
+
+@pytest.mark.parametrize("text", ["UHID" + " " * 20000 + "x", "a-" * 20000], ids=["spaces", "long-token"])
+def test_redaction_stays_fast_on_hostile_input(text):
+    started = time.perf_counter()
+    redact_pii(text)
+    assert time.perf_counter() - started < 1.0

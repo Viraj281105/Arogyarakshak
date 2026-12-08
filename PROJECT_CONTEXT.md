@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-08) — Phase 1, identifier privacy (branch `phase1/privacy-redaction`)
+- `redact_pii` masks labelled record numbers (UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP, OP; some Hindi and Marathi labels).
+- Both Groq call sites (Kadi extraction, BillNyay `GroqClient`) send masked text; the patient name is read locally by `labelled_patient_name`.
+- BimaNyay's failure log no longer writes the policy number.
+- Unlabelled identifiers are still not masked. No live Groq call or real document was checked.
+- The exam checkout (`test/thorough-testing`, PR #205) and its running images do not have this change: for the exam, describe the old behaviour.
+
 ### Task (2026-12-08) — Phase 0, exam freeze
 - Parallel OCR box reading removed; `pytest packages/kadi` 738 passed, 6 skipped.
 - Backup deck gained a "Known limitations" slide; viva sheet `docs/academic/exam/viva-known-limits.md`. The college-format deck and report were not touched.
@@ -667,9 +674,9 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 11. Known Issues
 
-### 5. UHID, bill, claim and policy numbers survive redaction (open, 2026-12-04)
-- **Problem:** `kadi/privacy/redaction.py` has no label for them, in any layout, so they reach the stored excerpt.
-- **Next:** add labelled patterns with tests. Patient names in table cells are redacted since the 2026-12-04 fix.
+### 5. Unlabelled identifiers survive redaction (labelled record numbers fixed 2026-12-08)
+- **Problem:** `kadi/privacy/redaction.py` masks identifiers by label or digit shape; a name or number without either passes through, to the stored excerpt and to Groq.
+- **Next:** check against real documents.
 
 ### 4. Mobile build tooling carries 17 unfixable advisories (open, 2026-11-25)
 - **Problem:** `tar`, `image-size`, `glob`, `minimatch` and `uuid` inside Expo SDK 52 have fixes only in incompatible major versions.

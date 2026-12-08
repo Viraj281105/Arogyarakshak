@@ -113,10 +113,11 @@ earlier on 2026-12-05, with Groq on and mail paused: browser tests **43 passed, 
   No message has been sent, so delivery, spam placement and the links inside the mail are untested.
 - **Next:** with the owner's approval, sign up with an address they control and follow the link.
 
-### O3. Identifiers not redacted
-- `kadi/privacy/redaction.py` has no label for UHID, bill, claim or policy numbers, so they reach the stored
-  excerpt. Also PROJECT_CONTEXT Known Issue 5.
-- **Next:** labelled patterns with tests.
+### O3. Identifiers not redacted (fixed 2026-12-08 on `phase1/privacy-redaction`)
+- Labelled UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP and OP numbers are now
+  masked, and document text is masked before either Groq call. The patient name is read locally.
+- **Still open:** a name or number with no recognised label is not masked; text sent to Groq is masked for
+  direct identifiers only, not anonymised. Not checked with a live Groq call or real documents.
 
 ### O4. Gmail token lifetime
 - The Google OAuth app is in Testing mode, where refresh tokens expire after 7 days. This one was created on

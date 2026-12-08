@@ -15,6 +15,7 @@ from kadi.injection import ALL_MARKER_PATTERNS as _ALL_MARKER_PATTERNS
 from kadi.injection import detect_injection_markers, hidden_character_count, sanitise_for_prompt
 from kadi.line_items import extract_total_amount, looks_like_medicine, parse_line_items
 from kadi.llm import LlmRequest, PromptVersion, ResilientLlmClient, register_prompt_version
+from kadi.privacy.redaction import REDACTION_MARK, labelled_patient_name, redact_pii
 
 logger = logging.getLogger("Kadi.ExtractionAgent")
 logger.setLevel(logging.INFO)
@@ -141,7 +142,9 @@ def extract_entities_from_text(text: str, api_key: Optional[str] = None, model: 
     # that boundaries alone stop injection (they do not; a model can still be misled by
     # content inside the block, which is why the system rule above and the post-hoc
     # total_amount cross-check exist as independent layers).
-    user_content = _EXTRACTION_USER_PREFIX + truncated_text + _EXTRACTION_USER_SUFFIX
+    # Direct identifiers never leave this machine: the model gets the masked text. The
+    # injection scan and total cross-check above and below still read the unmasked text.
+    user_content = _EXTRACTION_USER_PREFIX + redact_pii(truncated_text) + _EXTRACTION_USER_SUFFIX
 
     # WS2 (ADR-024): the call goes through the shared resilient client (timeout, retries,
     # circuit breaker, optional fallback model, observer event). Any failure — including
@@ -164,6 +167,11 @@ def extract_entities_from_text(text: str, api_key: Optional[str] = None, model: 
         # Type only: an exception message can quote provider output or document text.
         logger.error("Groq API extraction failed (%s). Falling back to heuristic rules.", type(e).__name__)
         return run_heuristic_extraction_fallback(text)
+
+    name = labelled_patient_name(truncated_text)
+    if not name and REDACTION_MARK not in (entities.patient_name or ""):
+        name = entities.patient_name
+    entities = entities.model_copy(update={"patient_name": name})
 
     return _apply_extraction_integrity_checks(entities, truncated_text, injection_markers)
 
