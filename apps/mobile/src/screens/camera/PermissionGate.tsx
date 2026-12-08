@@ -1,8 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, SafeAreaView, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Badge, Button } from '../../components';
+import { Icon } from '../../components/ui/Icon';
 import { cameraStyles as styles } from './styles';
 import { tr } from '../../translations/tr';
 
@@ -29,7 +31,7 @@ export const PermissionGate: React.FC<{ loading: boolean; onRequest: () => void;
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.bgBase, padding: spacing.lg, justifyContent: 'center' }]}>
       <View style={[styles.permissionCard, { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle, borderRadius: radii.lg, padding: spacing.lg }]}>
-        <Text style={{ fontSize: 36, textAlign: 'center', marginBottom: spacing.md }}>📷</Text>
+        <Icon name={{ image: 'scan' }} size={36} color={colors.textPrimary} style={{ alignSelf: 'center', marginBottom: spacing.md }} />
         <Text style={[styles.permissionTitle, { color: colors.textPrimary, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold, textAlign: 'center' }]}>
           {t.scanner.cameraPermissionTitle}
         </Text>

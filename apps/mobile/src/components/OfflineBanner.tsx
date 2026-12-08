@@ -32,7 +32,7 @@ export const OfflineBanner: React.FC = () => {
       accessibilityRole="alert"
     >
       <Text style={[styles.text, { fontSize: typography.sizes.xs, color: swatch.fg }]}>
-        ⚠️ {t.offlineNotice} — {t.offlineSubtext}
+        {t.offlineNotice} — {t.offlineSubtext}
       </Text>
     </View>
   );

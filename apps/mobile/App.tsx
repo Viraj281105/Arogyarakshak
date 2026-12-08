@@ -71,7 +71,7 @@ const AppShell: React.FC = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgBase }}>
-      <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.bgSurface} />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Header
         title={t.appName}
         currentLanguage={language}
