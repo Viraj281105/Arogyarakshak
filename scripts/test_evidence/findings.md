@@ -15,7 +15,7 @@
 
 | # | Finding | Evidence |
 |---|---|---|
-| A | Bill, claim and admission numbers are not redacted from stored excerpts (failure register O3). UHID and policy numbers *are* redacted, so the register entry is partly out of date. | `tests/privacy/test_identifier_privacy.py`: three `xfail(strict)` tests. |
+| A | Bill, claim and admission numbers are not redacted from stored excerpts (failure register O3). UHID and policy numbers are not redacted either: they are masked only when their digits happen to look like an Aadhaar or mobile number, which is why the two tests for them pass (corrected 2026-12-08). | `tests/privacy/test_identifier_privacy.py`: three `xfail(strict)` tests. |
 | B | Document text is sent to the language model without masking identifiers, so the model can read the patient name. | `tests/privacy/test_identifier_privacy.py`: one `xfail(strict)` test. |
 | C | The OpenAPI document does not describe every real response: most 4xx and 5xx codes are undeclared, and validation errors are documented as a list while some routes return a string. Schemathesis counts these as contract mismatches, not crashes. | Section 6 (Schemathesis tables). |
 | D | Five "server error" results in the fuzz run are the deliberate HTTP 503 returned when `CLINICAL_GOVERNANCE_ADMIN_KEY` is not configured; they are expected behaviour, not defects. | Schemathesis log. |

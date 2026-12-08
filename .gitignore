@@ -295,3 +295,6 @@ client_secret*.json
 # Raw test evidence written by scripts/test_evidence/collect.py (the report in docs/testing/ is the kept output)
 /test-results/
 /.schemathesis/
+
+# Exam demo backup video (large binary, kept locally)
+docs/academic/exam/demo-backup/*.webm
