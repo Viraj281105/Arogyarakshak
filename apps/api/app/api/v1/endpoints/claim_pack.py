@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.contract import file_response
 from app import daavisetu_playbooks as playbooks
 from app.case_auth import require_case_access
 from app.claim_pack import ClaimPackInput, build_claim_pack_zip
@@ -39,7 +40,7 @@ logger = logging.getLogger("arogyarakshak.api.claim_pack")
 router = APIRouter()
 
 
-@router.get("/cases/{case_id}/claim-pack")
+@router.get("/cases/{case_id}/claim-pack", response_class=Response, responses=file_response("application/zip"))
 async def download_claim_pack(
     case_id: str,
     case: KadiCase = Depends(require_case_access),

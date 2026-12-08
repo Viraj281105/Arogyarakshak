@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.contract import UtcDatetime
 from app.account_auth import (
     clear_session_cookie,
     reject_untrusted_origin,
@@ -134,15 +135,15 @@ class UserResponse(BaseModel):
     id: str
     email: str
     email_verified: bool
-    email_verified_at: Optional[datetime] = None
-    created_at: datetime
+    email_verified_at: Optional[UtcDatetime] = None
+    created_at: UtcDatetime
     is_demo: bool = Field(False, description="The synthetic demonstration account: its data is not real.")
     display_name: Optional[str] = Field(None, description="Set only for the demonstration account.")
 
 
 class SessionInfo(BaseModel):
     transport: Literal["cookie", "bearer"]
-    expires_at: datetime
+    expires_at: UtcDatetime
     idle_timeout_minutes: int
 
 
@@ -168,9 +169,9 @@ class OwnedCaseSummary(BaseModel):
     status: str
     consent_opt_in: bool
     total_charged: float
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
-    expires_at: Optional[datetime] = None
+    created_at: Optional[UtcDatetime] = None
+    updated_at: Optional[UtcDatetime] = None
+    expires_at: Optional[UtcDatetime] = None
 
 
 class OwnedCaseList(BaseModel):

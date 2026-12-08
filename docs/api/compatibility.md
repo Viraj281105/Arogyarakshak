@@ -41,3 +41,8 @@ additively; `/api/v1` then stays until both clients have moved.
   `?access_token=` was removed. Made within `/api/v1` because both first-party clients moved in the
   same change and no third-party client exists. Additive: `GET /api/v1/kadi/auth/config`, the case
   action routes, `is_demo` and `display_name` on the account.
+- 2026-12-09, contract matches behaviour: every `/api/v1` operation declares the `ErrorResponse`
+  envelope (`default` and 422); file and stream routes declare their media types; timestamps in the
+  account and case-action responses end in `Z`. Narrowed on purpose within `/api/v1`, because neither
+  first-party client sends these values: `consent_opt_in` must be a JSON boolean; `true`/`false` is
+  refused where a number is expected; income-trend years are limited to 1900-2200 and incomes to 1e10.

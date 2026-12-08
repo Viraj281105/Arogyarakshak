@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.contract import Number, WholeNumber
 from app.auto_triggers import run_triggers_in_background, upsert_insight
 from app.case_auth import require_case_access
 from app.consent import require_case_consent
@@ -37,7 +38,7 @@ router = APIRouter()
 
 # --- Pydantic Schemas ---------------------------------------------------------
 class IntakeEligibilityRequest(BaseModel):
-    income: float = Field(..., description="Annual family income in INR", json_schema_extra={"example": 120000.0})
+    income: Number = Field(..., description="Annual family income in INR", json_schema_extra={"example": 120000.0})
     location_state: str = Field(..., description="State of residence", json_schema_extra={"example": "Maharashtra"})
     category: str = Field(default="General", description="Social category", json_schema_extra={"example": "OBC"})
     medical_need: str = Field(..., description="Medical procedure or diagnosis", json_schema_extra={"example": "Heart bypass"})
@@ -51,7 +52,7 @@ class CaseIntakeEligibilityRequest(BaseModel):
     then resolved from the case's Kadi-extracted diagnosis/procedure entities.
     """
 
-    income: float = Field(..., description="Annual family income in INR", json_schema_extra={"example": 120000.0})
+    income: Number = Field(..., description="Annual family income in INR", json_schema_extra={"example": 120000.0})
     location_state: str = Field(..., description="State of residence", json_schema_extra={"example": "Maharashtra"})
     category: str = Field(default="General", description="Social category", json_schema_extra={"example": "OBC"})
     medical_need: Optional[str] = Field(
@@ -121,7 +122,7 @@ async def check_case_scheme_eligibility(
 # --- Consent-bounded income profile & recommendation trigger (#92) ------------
 
 class IncomeProfileRequest(BaseModel):
-    annual_income_inr: float = Field(..., ge=0, le=1e10, allow_inf_nan=False, json_schema_extra={"example": 120000.0})
+    annual_income_inr: Number = Field(..., ge=0, le=1e10, allow_inf_nan=False, json_schema_extra={"example": 120000.0})
     state: str = Field(..., min_length=2, max_length=64, json_schema_extra={"example": "Maharashtra"})
 
 
@@ -260,7 +261,7 @@ class TrendEligibilityRequest(BaseModel):
     income_history: List[IncomeDataPoint] = Field(
         ..., min_length=2, description="At least 2 historical (year, annual_income) data points"
     )
-    target_year: int = Field(..., description="Calendar year to project eligibility for")
+    target_year: WholeNumber = Field(..., ge=1900, le=2200, description="Calendar year to project eligibility for")
     location_state: str
     category: str = "General"
     medical_need: str = "Not specified"

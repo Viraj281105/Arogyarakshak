@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.contract import file_response
 from app.case_auth import require_case_access
 from app.clinical.context import assess_case_plausibility
 from app.clinical.service import current_statements_for_case, list_case_reviews
@@ -130,7 +131,7 @@ async def clinical_plausibility(
     }
 
 
-@router.get("/cases/{case_id}/appeal/pdf")
+@router.get("/cases/{case_id}/appeal/pdf", response_class=Response, responses=file_response("application/pdf"))
 async def download_appeal_pdf(
     case_id: str,
     case: KadiCase = Depends(require_case_access),
