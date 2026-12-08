@@ -10,7 +10,6 @@ import math
 import os
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional, Tuple
 
 from kadi.layout import pdf_page_text, rows_from_boxes
@@ -179,77 +178,13 @@ def get_torch_threads() -> int:
     return value
 
 
-def _set_torch_threads(count: int) -> None:
+def _limit_torch_threads() -> None:
     try:
         import torch
 
-        torch.set_num_threads(count)
+        torch.set_num_threads(get_torch_threads())
     except Exception as e:  # never let a tuning step stop OCR
-        logger.warning("Could not set PyTorch threads: %s", type(e).__name__)
-
-
-def _limit_torch_threads() -> None:
-    _set_torch_threads(get_torch_threads())
-
-
-# EasyOCR reads a page's text boxes one at a time on a processor, so each tiny read gets every PyTorch
-# thread and they spend their time waiting for each other. Reading several boxes at once with one thread
-# each keeps the processor busy instead (same text; O1 in docs/evaluation/failure-register-2026-12-05.md).
-DEFAULT_MAX_BOX_WORKERS = 8
-MAX_BOX_WORKERS = 32
-
-
-def get_box_workers() -> int:
-    """Text boxes read at once: OCR_BOX_WORKERS (1-32), else min(8, processors). 1 means one at a time."""
-    default = max(1, min(DEFAULT_MAX_BOX_WORKERS, os.cpu_count() or 1))
-    raw = os.environ.get("OCR_BOX_WORKERS", "").strip()
-    if not raw:
-        return default
-    try:
-        value = int(raw)
-    except ValueError:
-        logger.warning("OCR_BOX_WORKERS is not a whole number; using %d", default)
-        return default
-    if not 1 <= value <= MAX_BOX_WORKERS:
-        logger.warning("OCR_BOX_WORKERS must be 1-%d; using %d", MAX_BOX_WORKERS, default)
-        return default
-    return value
-
-
-def _read_text(reader, image) -> List[Any]:
-    """The reader's `(box, text, confidence)` results for one page, boxes read in parallel when possible.
-
-    Finding the boxes keeps the PyTorch thread cap; each box is then read on its own thread with one
-    PyTorch thread. Results keep detection order (horizontal boxes, then free-form ones) and equal
-    `reader.readtext(image)`. A reader without `detect` and `recognize`, or OCR_BOX_WORKERS=1, uses
-    `readtext`. The caller holds the OCR slot, so nothing else here changes the thread count meanwhile.
-    """
-    workers = get_box_workers()
-    if workers <= 1 or not (hasattr(reader, "detect") and hasattr(reader, "recognize")):
-        return reader.readtext(image)
-
-    from easyocr.utils import reformat_input
-
-    colour, grey = reformat_input(image)
-    horizontal, free = reader.detect(colour)
-    boxes = [([box], []) for box in horizontal[0]] + [([], [box]) for box in free[0]]
-    if not boxes:
-        return []
-
-    def read(box):
-        return reader.recognize(grey, box[0], box[1], reformat=False)
-
-    _set_torch_threads(1)
-    try:
-        with ThreadPoolExecutor(
-            max_workers=min(workers, len(boxes)),
-            thread_name_prefix="kadi-ocr",
-            initializer=_set_torch_threads,
-            initargs=(1,),
-        ) as pool:
-            return [result for part in pool.map(read, boxes) for result in part]
-    finally:
-        _limit_torch_threads()
+        logger.warning("Could not limit PyTorch threads: %s", type(e).__name__)
 
 
 def _get_easyocr_reader(languages: Optional[Tuple[str, ...]] = None):
@@ -402,7 +337,7 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
             return _result("", filename, False, "The image could not be decoded.")
-        results = _read_text(reader, img)
+        results = reader.readtext(img)
         text = _rows(results)
         segments = _segments(results)
     except UnsupportedOCRLanguageError as e:
@@ -531,7 +466,7 @@ def _ocr_corrupted_pages(
                     reasons[reason] = reasons.get(reason, 0) + 1
                     continue
                 attempted += 1
-                results = _read_text(reader, array)
+                results = reader.readtext(array)
             except Exception as e:  # one bad page must not lose the others
                 attempted += 1
                 reasons["ocr_failed"] = reasons.get("ocr_failed", 0) + 1
