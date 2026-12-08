@@ -40,35 +40,38 @@ at start-up. For a `failed` job, grep the log for its `error_id`.
 **429 responses.** Per-IP fixed window (`RATE_LIMIT_PER_MINUTE`). Behind a proxy, check
 `TRUSTED_PROXY_COUNT`, otherwise every user shares the proxy's bucket.
 
-## Backup and restore
+## Single-server deployment (ADR-035)
 
-**Status: procedure written, NOT validated.** No restore has been performed against this
-project's database (the Docker engine was unavailable when this was written). Treat it as a
-draft until someone runs the restore drill below and records the result here.
-
-Recovery objectives have not been set: they must come from whoever operates a real
-deployment. For the local demo, all data is synthetic and reloadable (Load Scenario A–E), so
-no backup is required.
-
-What is in the database: case entities, redacted excerpts, generated appeal/claim PDFs,
-clinical-review records, audit events. No original uploaded documents (ADR-003). Backups
-therefore contain health information: encrypt them, restrict access, and apply the same
-retention as the live data (`CASE_TTL_DAYS`) — a backup kept longer than the TTL defeats
-case erasure (ADR-010).
+Not yet run on a server. On the server, copy `.env.example` to `.env.production`, change
+`POSTGRES_PASSWORD`, set `SITE_DOMAIN`, `DOCUMENT_SIGNING_SECRET` and `GROQ_API_KEY`, then:
 
 ```bash
-# Backup (custom format, compressed)
-docker compose exec -T postgres pg_dump -U arogyarakshak -d arogyarakshak -Fc > backup-$(date +%F).dump
-
-# Restore drill into a SCRATCH database — never over the live one
-docker compose exec -T postgres createdb -U arogyarakshak restore_check
-docker compose exec -T postgres pg_restore -U arogyarakshak -d restore_check --no-owner < backup-YYYY-MM-DD.dump
-docker compose exec -T postgres psql -U arogyarakshak -d restore_check \
-  -c "SELECT version_num FROM alembic_version" \
-  -c "SELECT count(*) FROM kadi_cases"
-docker compose exec -T postgres dropdb -U arogyarakshak restore_check
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+curl -fsS https://<SITE_DOMAIN>/health/ready
 ```
 
-A drill passes when the restored `alembic_version` equals the backup's, row counts match the
-source at backup time, and an API pointed at the restored database reports `/health/ready`
-200. Record date, sizes and timings here when it has been done.
+The site is reachable only from the server itself until `PUBLIC_BIND_ADDRESS=0.0.0.0`.
+
+## Backup and restore
+
+The database holds case entities, redacted excerpts, generated PDFs, review records and audit
+events. No original uploaded documents (ADR-003).
+
+```bash
+openssl rand -hex 32 > /root/arogya-backup.key   # once; keep a copy away from the server
+BACKUP_PASSPHRASE_FILE=/root/arogya-backup.key scripts/backup_db.sh backup
+BACKUP_PASSPHRASE_FILE=/root/arogya-backup.key scripts/backup_db.sh verify backups/<file>.dump.enc
+```
+
+Backups are encrypted and deleted after `BACKUP_KEEP_DAYS` (7), so an erased case can survive in
+them for that long. Scheduling the backup and copying it off the server are not set up. Recovery
+objectives are not set.
+
+**Drill, 2026-12-09** (scratch database on the development laptop, 500 synthetic cases): backup
+1.3 s, 102,704 bytes, no case ids readable in the file; restore check 5 s, schema
+`0005_denial_outcome`, row counts equal in all 34 tables; a wrong passphrase failed; an API with
+`APP_ENV=production` on the restored database answered `/health/ready` 200. The API image used was
+the one built for the exam demo, which has the same schema.
+
+To restore for real: stop the API, create an empty database, decrypt and `pg_restore` into it as
+in `verify`, point the API at it, and check `/health/ready`. This step has not been rehearsed.

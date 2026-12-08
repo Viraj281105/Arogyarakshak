@@ -229,6 +229,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 3, single-server deployment (branch `phase3/deployment`)
+- Added `docker-compose.prod.yml` with a Caddy TLS proxy, `scripts/backup_db.sh` and ADR-035.
+- Verified: infrastructure policy tests, `docker compose config`, backup and restore drill (see the runbook).
+- **Not verified:** the Caddy proxy and TLS have never run (image not downloaded); no server, domain, load test or signed release.
+- Work now happens in one folder; the separate phase folders were removed at the maintainer's request.
+
 ### Task (2026-12-09) — Phase 2, mobile upgrade and layout fixes (branch `phase2/expo-upgrade`)
 - Expo SDK 52 → 58, React Native 0.88.1, React 19.3.0; mobile CI, dependency scan and preview image on Node 22. Mobile `npm audit`: 3 moderate left (all `minimatch` inside Expo's tooling), no high or critical.
 - File delete and download calls moved to `expo-file-system/legacy` (zero retention depends on them).

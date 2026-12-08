@@ -151,6 +151,12 @@ activemq-data/
 
 # Environments
 .env
+.env.production
+
+# Database backups hold health information
+backups/
+*.dump
+*.dump.enc
 .envrc
 .venv
 env/

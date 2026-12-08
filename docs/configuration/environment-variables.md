@@ -77,6 +77,16 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 
 ---
 
+### Single-server deployment (`docker-compose.prod.yml`, ADR-035)
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `SITE_DOMAIN` | Yes | none | Host name users open; also sets `CORS_ORIGINS`, `WEB_APP_BASE_URL` and the web build's API address. |
+| `PUBLIC_BIND_ADDRESS` | No | `127.0.0.1` | Address the TLS proxy listens on; `0.0.0.0` makes the site public. |
+| `ENV_FILE` | No | `.env.production` | File the API container reads its optional settings from. |
+| `BACKUP_PASSPHRASE_FILE` | For backups | none | File holding the backup passphrase (`scripts/backup_db.sh`). |
+| `BACKUP_DIR` / `BACKUP_KEEP_DAYS` | No | `backups` / `7` | Where backups go and when they are deleted. |
+
 ## 2. Configuration Setup
 
 ### For Local Non-Docker Development
