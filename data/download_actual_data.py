@@ -79,7 +79,7 @@ def download_cghs_rates():
     try:
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
         print(f"Fetching from {cghs_url}...")
-        response = requests.get(cghs_url, headers=headers, timeout=15, verify=False)
+        response = requests.get(cghs_url, headers=headers, timeout=15)
         if response.status_code == 200:
             with open(target_path, "wb") as f:
                 f.write(response.content)
@@ -98,7 +98,7 @@ def download_insurance_companies():
     try:
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
         print(f"Fetching from {testbook_url}...")
-        response = requests.get(testbook_url, headers=headers, timeout=15, verify=False)
+        response = requests.get(testbook_url, headers=headers, timeout=15)
         if response.status_code == 200:
             with open(target_path, "wb") as f:
                 f.write(response.content)
