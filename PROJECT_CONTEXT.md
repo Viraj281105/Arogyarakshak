@@ -229,6 +229,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 1, API contract (branch `phase1/api-contract`; PR 206 is merged)
+- `app/api/contract.py` declares the error envelope on every `/api/v1` operation; file and stream routes declare media types; account and case-action timestamps end in `Z`.
+- Fixed: `/schemesetu/eligibility/trend` answered 500 or an invalid `null` for absurd years or incomes; `false` was accepted as a number (an income of 0) and non-booleans as consent.
+- Fuzz (Schemathesis 4.35.0, signed-in routes, 115 operations): no schema violations and no 500s; 5 expected 503s (admin key unset) and 11 domain-rule rejections remain. Account routes were not re-fuzzed.
+- Next in Phase 1: `price_basis` mutation survivors, the delete-step "server cannot be reached", the 120 s progress stream, branch cleanup, issue triage, dependency alerts.
+
 ### Task (2026-12-08) — Phase 1, identifier privacy (branch `phase1/privacy-redaction`)
 - `redact_pii` masks labelled record numbers (UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP, OP; some Hindi and Marathi labels).
 - Both Groq call sites (Kadi extraction, BillNyay `GroqClient`) send masked text; the patient name is read locally by `labelled_patient_name`.

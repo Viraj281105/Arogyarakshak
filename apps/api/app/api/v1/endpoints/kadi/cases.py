@@ -13,6 +13,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from app.api.contract import file_response
 from app.config import settings
 from app.account_auth import require_principal
 from app.case_auth import require_case_access
@@ -191,7 +192,7 @@ async def _idle_or_last_job_event(case_id: str) -> Dict[str, Any]:
     }
 
 
-@router.get("/cases/{case_id}/stream")
+@router.get("/cases/{case_id}/stream", response_class=StreamingResponse, responses=file_response("text/event-stream"))
 async def stream_processing_status(
     case_id: str,
     request: Request,

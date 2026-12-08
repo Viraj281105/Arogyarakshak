@@ -3,7 +3,7 @@
 from typing import Any, Dict, List, Optional
 import logging
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, StrictBool
 
 from app.models import (
     KadiResolutionDecision,
@@ -31,7 +31,7 @@ logger = logging.getLogger("arogyarakshak.api.kadi")
 
 
 class CaseCreate(BaseModel):
-    consent_opt_in: bool = Field(default=False, description="Patient opt-in for cross-module context sharing")
+    consent_opt_in: StrictBool = Field(default=False, description="Patient opt-in for cross-module context sharing")
 
 
 class CaseResponse(BaseModel):

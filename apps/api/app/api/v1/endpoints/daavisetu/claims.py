@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from app.api.contract import file_response
 from app import daavisetu_playbooks as playbooks
 from app.case_auth import require_case_access
 from app.clinical import service as clinical_service
@@ -174,7 +175,7 @@ async def _load_submitted_claim(case_id: str, db: AsyncSession) -> DaaviSetuClai
     return claim_record
 
 
-@router.get("/cases/{case_id}/claim/pdf")
+@router.get("/cases/{case_id}/claim/pdf", response_class=Response, responses=file_response("application/pdf"))
 async def download_preauth_pdf(
     case_id: str,
     case: KadiCase = Depends(require_case_access),
@@ -199,7 +200,7 @@ async def download_preauth_pdf(
     )
 
 
-@router.get("/cases/{case_id}/claim/package")
+@router.get("/cases/{case_id}/claim/package", response_class=Response, responses=file_response("application/zip"))
 async def download_claim_package(
     case_id: str,
     case: KadiCase = Depends(require_case_access),
@@ -279,7 +280,7 @@ async def inspect_claim_template(template: UploadFile = File(...)):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
 
 
-@router.post("/cases/{case_id}/claim/fill-template")
+@router.post("/cases/{case_id}/claim/fill-template", response_class=Response, responses=file_response("application/pdf"))
 async def fill_claim_template(
     case_id: str,
     template: UploadFile = File(...),

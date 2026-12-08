@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.contract import Number, UtcDatetime
 from kadi.resolution_tracking import ActionKind, ActionModule, ActionStatus, ContactMethod, TrackingError
 
 from app.case_auth import require_case_access
@@ -31,7 +32,7 @@ class ActionCreate(BaseModel):
     institution: Optional[str] = Field(None, max_length=200)
     contact_method: Optional[ContactMethod] = None
     next_step: Optional[str] = Field(None, max_length=500)
-    amount_disputed: Optional[float] = _AMOUNT
+    amount_disputed: Optional[Number] = _AMOUNT
 
 
 class ActionEventCreate(BaseModel):
@@ -44,8 +45,8 @@ class ActionEventCreate(BaseModel):
     institution: Optional[str] = Field(None, max_length=200)
     contact_method: Optional[ContactMethod] = None
     next_step: Optional[str] = Field(None, max_length=500)
-    amount_disputed: Optional[float] = _AMOUNT
-    amount_corrected: Optional[float] = _AMOUNT
+    amount_disputed: Optional[Number] = _AMOUNT
+    amount_corrected: Optional[Number] = _AMOUNT
 
 
 class ActionEvent(BaseModel):
@@ -54,7 +55,7 @@ class ActionEvent(BaseModel):
     note: Optional[str]
     evidence_sha256: Optional[str]
     provenance: str = Field(..., description="'user_recorded': entered by the user, not independently verified.")
-    recorded_at: datetime
+    recorded_at: UtcDatetime
 
 
 class CaseAction(BaseModel):
@@ -70,8 +71,8 @@ class CaseAction(BaseModel):
     next_step: Optional[str]
     amount_disputed: Optional[float]
     amount_corrected: Optional[float]
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
     events: List[ActionEvent]
 
 

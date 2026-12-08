@@ -16,14 +16,26 @@ line to data the caller provides; it cannot be called with zero data points.
 """
 
 from typing import List, Tuple
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from schemesetu.agent import EligibilityRequest, SchemeResult, check_eligibility
 
 
+# Bounds keep the regression finite: an absurd year or income overflowed it into a crash.
+MIN_YEAR, MAX_YEAR = 1900, 2200
+MAX_ANNUAL_INCOME = 1e10
+
+
 class IncomeDataPoint(BaseModel):
-    year: int = Field(..., description="Calendar year this income figure applies to")
-    annual_income: float = Field(..., ge=0)
+    year: int = Field(..., ge=MIN_YEAR, le=MAX_YEAR, description="Calendar year this income figure applies to")
+    annual_income: float = Field(..., ge=0, le=MAX_ANNUAL_INCOME, allow_inf_nan=False)
+
+    @field_validator("year", "annual_income", mode="before")
+    @classmethod
+    def reject_booleans(cls, value):
+        if isinstance(value, bool):
+            raise ValueError("a number is required, not true or false")
+        return value
 
 
 class EligibilityTrendResult(BaseModel):

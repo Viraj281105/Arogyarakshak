@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.contract import Number
 from app.case_auth import require_case_access
 from app.consent import require_case_consent
 from app.database import get_db
@@ -41,7 +42,7 @@ router = APIRouter()
 # --- Pydantic Schemas ---------------------------------------------------------
 class BenchRequest(BaseModel):
     brand_name: str = Field(..., description="Brand name of the medicine", json_schema_extra={"example": "Paracetamol 650mg"})
-    mrp: float = Field(
+    mrp: Number = Field(
         ...,
         description="The price paid, on the basis given in `price_basis`. Without `price_basis` the "
         "legacy contract applies: per tablet/unit, unless the name itself states a pack (e.g. '15s').",
@@ -50,8 +51,8 @@ class BenchRequest(BaseModel):
     price_basis: Optional[Literal["PER_UNIT", "PER_STRIP", "PER_PACK", "LINE_TOTAL", "UNKNOWN"]] = Field(
         None, description="What `mrp` buys: one unit, one strip, one pack, or a total for `quantity` units."
     )
-    units_per_pack: Optional[float] = Field(None, description="Units in one strip/pack (PER_STRIP / PER_PACK).")
-    quantity: Optional[float] = Field(None, description="Units the amount covers (LINE_TOTAL).")
+    units_per_pack: Optional[Number] = Field(None, description="Units in one strip/pack (PER_STRIP / PER_PACK).")
+    quantity: Optional[Number] = Field(None, description="Units the amount covers (LINE_TOTAL).")
 
 
 class TranslateInstructionsRequest(BaseModel):

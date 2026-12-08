@@ -17,6 +17,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.contract import install_error_contract
 from app.background import register_dependency_overrides
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -350,6 +351,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 # --- API Routes ---------------------------------------------------------------
 app.include_router(api_router, prefix="/api/v1")
+install_error_contract(app)
 
 
 @app.get("/health")
