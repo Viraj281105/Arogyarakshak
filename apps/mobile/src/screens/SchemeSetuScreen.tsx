@@ -125,7 +125,7 @@ export const SchemeSetuScreen: React.FC = () => {
         return (
           <Card key={idx} style={{ marginBottom: spacing.sm }}>
             <View style={[styles.row, { marginBottom: spacing.xs }]}>
-              <Text style={{ color: isEligible ? '#22c55e' : colors.textSecondary, fontWeight: '700', fontSize: typography.sizes.md, flex: 1 }}>
+              <Text style={{ color: isEligible ? colors.statusSuccess : colors.textSecondary, fontWeight: '700', fontSize: typography.sizes.md, flex: 1 }}>
                 {scheme.scheme_name}
               </Text>
               <Badge

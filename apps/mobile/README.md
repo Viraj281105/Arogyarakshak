@@ -9,7 +9,7 @@ Cross-platform mobile client for **ArogyaRakshak (आरोग्यरक्ष
 The ArogyaRakshak mobile client is a companion for patients at hospital billing desks, during insurance claims and at pharmacy counters. It is not published to an app store and has not been tested on a device. Hindi and Marathi text is machine translated and unreviewed; accessibility has not been audited on a device.
 
 ### Core Foundation Features
-- **Expo SDK 52 + React Native (New Architecture enabled)**
+- **Expo SDK 58 + React Native 0.88 (New Architecture)** (needs Node 22.13 or newer)
 - **Strict TypeScript** (`tsconfig.json`) with path aliases (`@/*`)
 - **Trilingual Interface**: English, Hindi (हिंदी), and Marathi (मराठी)
 - **Accessible Design System**: Dark/light theme palette matching the web app, WCAG 2.1 AA contrast, and strict minimum 44px touch targets (`--min-touch-target: 44px`)

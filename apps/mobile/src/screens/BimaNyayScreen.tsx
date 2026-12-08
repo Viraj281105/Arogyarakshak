@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   desc: { lineHeight: 22 },
   cardTitle: { fontWeight: '600', fontSize: 16 },
   input: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 8 },
-  halfInput: { flex: 1, marginRight: 8 },
+  halfInput: { flex: 1, minWidth: 0, marginRight: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timelineItem: { borderLeftWidth: 3, paddingLeft: 10, paddingVertical: 8, marginBottom: 6 },
 });

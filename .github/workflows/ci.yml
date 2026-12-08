@@ -241,10 +241,10 @@ jobs:
         run: npx lhci autorun --config=apps/web/lighthouserc.json
 
   # ──────────────────────────────────────────────────────────────────────────
-  # 4. MOBILE CLIENT VALIDATION (Expo SDK 52 · TypeScript · Tests)
+  # 4. MOBILE CLIENT VALIDATION (Expo SDK 58 · TypeScript · Tests)
   # ──────────────────────────────────────────────────────────────────────────
   mobile-ci:
-    name: "Mobile Client (Expo SDK 52 · TypeScript · Unit Tests)"
+    name: "Mobile Client (Expo SDK 58 · TypeScript · Unit Tests)"
     runs-on: ubuntu-latest
     needs: [governance-and-invariants]
 
@@ -255,7 +255,7 @@ jobs:
       - name: Set up Node.js 20
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: apps/mobile/package-lock.json
 

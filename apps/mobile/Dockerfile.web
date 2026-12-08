@@ -1,6 +1,6 @@
 # Browser preview of the Expo app for the local stack (docker-compose.stack.yml). Not the
 # native app: camera, secure storage and device behaviour differ or are missing on the web.
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 ENV EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 CI=1 EXPO_PUBLIC_API_URL=http://localhost:47101
 COPY package.json package-lock.json ./

@@ -4,7 +4,7 @@ export const UI: Record<string, readonly [string, string]> = {
   "This device cannot share files.": ["यह डिवाइस फ़ाइल साझा नहीं कर सकता।", "हे उपकरण फाइल शेअर करू शकत नाही."],
   "The server did not return a session.": ["सर्वर ने सत्र नहीं लौटाया।", "सर्व्हरने सत्र परत पाठवले नाही."],
   "✓ Case Ingestion Completed": ["✓ केस में दस्तावेज़ पढ़ना पूरा", "✓ केसमधील कागदपत्र वाचून पूर्ण"],
-  "⚡ Kadi Real-Time Stream": ["⚡ Kadi लाइव प्रगति", "⚡ Kadi थेट प्रगती"],
+  "Kadi Real-Time Stream": ["Kadi लाइव प्रगति", "Kadi थेट प्रगती"],
   "Ready": ["तैयार", "तयार"],
   "Upload": ["अपलोड", "अपलोड"],
   "Entities": ["प्रविष्टियाँ", "नोंदी"],

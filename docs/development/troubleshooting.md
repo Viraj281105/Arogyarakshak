@@ -282,8 +282,16 @@ It is Next's agent upgrade reminder reporting real advisories.**
 ## 6. Mobile (Expo) Issues
 
 ### `npm ci` / `npm ls` reports `expo` invalid, or mobile CI fails after a dependabot PR
-- **Cause**: a dependency-group update rewrote `expo` to a different SDK (for example `~57`) while `expo-camera`, `expo-constants` and the rest stay on SDK 52.
-- **Remedy**: keep `expo ~52.0.37` and the SDK-52 lockfile; add Expo packages with `npx expo install <pkg>`. Do not merge a dependabot PR that changes `expo` itself without upgrading every `expo-*` package together. Fixed on 2026-10-15; see PROJECT_CONTEXT Known Issues 3.
+- **Cause**: a dependency-group update rewrote `expo` to a different SDK (for example `~57`) while `expo-camera`, `expo-constants` and the rest stay on the old SDK.
+- **Remedy**: keep `expo` and every `expo-*` package on one SDK (58 since 2026-12-09); add Expo packages with `npx expo install <pkg>`. Do not merge a dependabot PR that changes `expo` itself without upgrading the rest together.
+
+### `npx expo install` stops with `EALLOWSCRIPTS`
+- **Cause**: npm 11 refuses the `--allow-scripts` setting the Expo CLI passes on for a project install.
+- **Remedy**: run `npx expo install --check` to see the expected versions, then `npm install <name>@<version>` with them.
+
+### A saved or captured document is not deleted after an upgrade
+- **Cause**: since SDK 54, `deleteAsync`, `downloadAsync` and `cacheDirectory` work only from `expo-file-system/legacy`; some still type-check from the package root and fail only on a device.
+- **Remedy**: import them from `expo-file-system/legacy` (`tests/fileSystemImport.test.ts` checks the two users).
 
 
 ## 7. Repo Tooling & Generated Files

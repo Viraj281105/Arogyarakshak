@@ -45,7 +45,7 @@ arogyarakshak/
 │   │   │   └── translations.ts  # Older keyed dictionary (EN, HI, MR)
 │   │   ├── Dockerfile           # Frontend container definition
 │   │   └── package.json         # React 19 / Next.js scripts
-│   └── mobile/                  # React Native / Expo client (SDK 52)
+│   └── mobile/                  # React Native / Expo client (SDK 58)
 ├── packages/                    # Independent domain logic libraries (pip -e)
 │   ├── kadi/                    # Shared context: OCR, entity resolution (rule-based cross-script, optional IndicSBERT; IndicXlit/FAISS not used)
 │   ├── billnyay/                # Hospital bill line-item audit vs CGHS tariffs (5 agents)

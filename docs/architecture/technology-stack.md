@@ -268,22 +268,21 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 
 | Item | Declared | Locked |
 |---|---|---|
-| expo | `~52.0.37` | 52.0.49 |
-| react-native | 0.76.7 | 0.76.7 |
-| react / react-dom | 18.3.1 | 18.3.1 |
-| react-native-web | `~0.19.13` | 0.19.13 |
-| @react-navigation/native, native-stack, bottom-tabs | `^7` | native 7.3.18 |
-| expo-camera / secure-store / file-system / sharing / haptics / font / constants / splash-screen / status-bar | `~16.0.17` / `~14.0.1` / `~18.0.12` / `~13.0.1` / `~14.0.1` / `~13.0.4` / `~17.0.7` / `~0.29.24` / `~2.0.1` | camera 16.0.18, secure-store 14.0.1 |
-| react-native-screens / safe-area-context | `~4.4.0` / 4.12.0 | |
+| expo | `~58.1.1` | 58.1.1 |
+| react-native | 0.88.1 | 0.88.1 |
+| react / react-dom | 19.3.0 | 19.3.0 |
+| react-native-web | `~0.21.4` | 0.21.4 |
+| @react-navigation/native, native-stack, bottom-tabs | `^7` | |
+| expo-camera / secure-store / file-system / sharing / haptics / font / constants / splash-screen / status-bar | `~58.0.x` | |
+| react-native-screens / safe-area-context | `~4.30.1` / `~5.11.1` | |
 | @expo-google-fonts | Manrope, Inter, JetBrains Mono (as the web; Fraunces and Plus Jakarta Sans removed 2026-12-07) | |
 | typescript | `^5.3.3` | 5.9.3 |
-| metro / babel-preset-expo | transitive | 0.81.5 / 12.0.12 |
 
-- `app.json` enables the **New Architecture**; bundle ids `com.arogyarakshak.mobile`; permission: camera only, with a message that images are processed in memory under the zero-retention policy; `expo-secure-store` holds the session.
+- The **New Architecture** is the SDK default; bundle ids `com.arogyarakshak.mobile`; permission: camera only, with a message that images are processed in memory under the zero-retention policy; `expo-secure-store` holds the session.
 - Screens: Home, SignIn, CameraScan, BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck.
 - It is **not published** to any store. A browser preview is built with `npx expo export --platform web` and served from a `python:3.13-slim` container on port 47102 (not the native app).
 - The `overrides` block pins `postcss ^8.5.28` and `@xmldom/xmldom ^0.8.15` inside `@expo/plist` for security advisories.
-- The mobile app stays on **React 18.3.1 and SDK 52** while web is on React 19.2.4.
+- Upgraded from SDK 52 to SDK 58 on 2026-12-09. Not yet run on a device or emulator. React 19.3.0 here, 19.2.4 on web.
 
 ---
 
@@ -306,7 +305,7 @@ Root `package.json` (`arogyarakshak-tooling`, private, not a workspace): `@lhci/
 | Tool | Version here |
 |---|---|
 | Python (repo `.venv`) | 3.11.9 |
-| Node.js | 24.19.0 (Docker and CI use Node 20) |
+| Node.js | 24.19.0 (Docker and CI use Node 20; the mobile jobs and preview image use Node 22) |
 | npm | 11.17.0 |
 | Docker | 29.7.2 |
 | SQLite (Python build) | 3.45.1 |
