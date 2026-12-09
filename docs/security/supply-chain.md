@@ -9,7 +9,7 @@ Workflow: `.github/workflows/security.yml` (pull requests, pushes to `main`, wee
 | Committed secrets | gitleaks (full history) | **Yes** | A leaked key must be rotated, not merged. `scripts/ci_guardrails.py` also blocks Groq-style keys in the CI job. |
 | API Python dependencies | pip-audit on `apps/api/requirements.txt` | **Yes, any known vulnerability** | Was clean after the 2026-10-19 upgrade, so a new advisory is a real change. |
 | Web production dependencies | `npm audit --omit=dev --audit-level=high` | **Yes, high/critical** | Same. |
-| Mobile dependencies | `npm audit --omit=dev` | Report only | 56 known advisories (2 critical) on 2026-10-19, accepted until the Expo SDK upgrade (`PROJECT_CONTEXT.md`, known risks). |
+| Mobile dependencies | `npm audit --omit=dev` | Report only | 56 known advisories (2 critical) on 2026-10-19; after the SDK 58 upgrade (2026-12-09) 3 moderate remain, all `minimatch` inside Expo's tooling. |
 | API image | Trivy (HIGH/CRITICAL, fixed only) + CycloneDX SBOM artifact | Report only | Base-image CVEs often have no fix; review the artifact each run. |
 
 Not yet in place: SAST (Semgrep), image signing/provenance attestations, pinning GitHub
