@@ -21,15 +21,22 @@ function flatten(value, prefix, out) {
   // functions and other values carry no copy
 }
 
-const result = {};
-for (const [name, file, exportName] of SOURCES) {
-  const mod = await import(pathToFileURL(path.join(root, file)).href);
-  const dict = mod[exportName];
-  result[name] = {};
-  for (const lang of ["en", "hi", "mr"]) {
-    const flat = {};
-    if (dict && dict[lang]) flatten(dict[lang], "", flat);
-    result[name][lang] = flat;
+/** The same data as the command line prints, for other scripts to import. */
+export async function dumpCopy() {
+  const result = {};
+  for (const [name, file, exportName] of SOURCES) {
+    const mod = await import(pathToFileURL(path.join(root, file)).href);
+    const dict = mod[exportName];
+    result[name] = {};
+    for (const lang of ["en", "hi", "mr"]) {
+      const flat = {};
+      if (dict && dict[lang]) flatten(dict[lang], "", flat);
+      result[name][lang] = flat;
+    }
   }
+  return result;
 }
-process.stdout.write(JSON.stringify(result));
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  process.stdout.write(JSON.stringify(await dumpCopy()));
+}

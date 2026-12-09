@@ -52,6 +52,10 @@ The screens were checked in the Expo web export at 390 px. **The app has not bee
 or emulator**, so fonts, text fitting and screen-reader speech on Android and iOS are unverified.
 A message already on screen keeps its language until the action that produced it runs again.
 
+**Review sheet.** `node --import tsx scripts/export-translation-review.mjs` writes every sentence with
+blank reviewer columns; the plan for who reviews it is `docs/validation/human-validation-plan.md`.
+The terminology audit reads only the keyed dictionaries (485 strings), not the web `locales/` files.
+
 ## 2. Checks
 
 `apps/web/tests/i18n.test.ts` fails when a key is missing from either language, is left over from
