@@ -298,3 +298,6 @@ client_secret*.json
 
 # Exam demo backup video (large binary, kept locally)
 docs/academic/exam/demo-backup/*.webm
+
+# Generated for reviewers by scripts/export-translation-review.mjs
+docs/validation/translation-review-sheet.csv
