@@ -229,6 +229,11 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 5 and 6 readiness (branch `phase5/pilot-readiness`)
+- Added `docs/validation/pilot-plan.md` (a nine-line gate; today every line but the draft notice and the laptop rehearsal is "No"), `docs/security/external-review-brief.md` and `docs/legal/privacy-notice-draft.md` (for a lawyer, not publishable).
+- Corrected `SECURITY.md`: it claimed differential privacy (not implemented) and implied nothing derived from documents is stored; and the mobile audit row in `supply-chain.md`.
+- **The pilot cannot start**: native-speaker, practitioner, clinician and legal review, a server, an outside security test and an approval route are all still missing.
+
 ### Task (2026-12-09) — Phase 1, progress stream O13 (branch `phase1/progress-stream`; PR 207 is merged)
 - `SSE_TIMEOUT_SECONDS` default raised from 120 to 600 so the stream cannot close before a slow document finishes. Not checked with a real slow document.
 ### Task (2026-12-09) — Phase 2, mobile upgrade and layout fixes (branch `phase2/expo-upgrade`)

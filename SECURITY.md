@@ -18,9 +18,9 @@ Only the latest release and active development branch receive security updates:
 ## Foundational Security Architecture: Bring-Your-Own-Document (BYOD)
 
 ArogyaRakshak adheres to a strict **Zero-Retention Patient Data Policy**:
-1. **No Persistent Document Storage**: Uploaded hospital bills, prescriptions, policy documents, and rejection letters are held **only in transient memory** during the active extraction session.
+1. **No Persistent Document Storage**: Uploaded hospital bills, prescriptions, policy documents, and rejection letters are held **only in transient memory** during the active extraction session. What was read from them (extracted facts, redacted excerpts, generated letters and PDFs) is stored in the database until the case expires (`CASE_TTL_DAYS`, 90 by default) or the user deletes it.
 2. **Immediate Purge**: Once structured entities are extracted into the transient case model, raw uploaded files are immediately expunged from memory buffers. No document files are saved to the persistent file system or permanent object store unless explicit consent is provided.
-3. **Differential Privacy & Anonymization**: All cross-module sharing across Kadi is bounded by per-case patient opt-in consent (`consent_opt_in`).
+3. **Consent-bounded sharing**: All cross-module sharing across Kadi is bounded by per-case patient opt-in consent (`consent_opt_in`). Differential privacy and anonymised statistics exports are **not implemented**.
 
 ---
 
