@@ -229,6 +229,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 3, single-server deployment (branch `phase3/deployment`)
+- Added `docker-compose.prod.yml` with a Caddy TLS proxy, `scripts/backup_db.sh` and ADR-035.
+- Verified: infrastructure policy tests, `docker compose config`, backup and restore drill (see the runbook).
+- Rehearsed on localhost with the Caddy proxy: 17/17 checks over verified TLS (see the runbook).
+- **Not verified:** public certificate, browser session on this setup, server, domain, load test, signed release.
+- Work now happens in one folder; the separate phase folders were removed at the maintainer's request.
 ### Task (2026-12-09) — Phase 5 and 6 readiness (branch `phase5/pilot-readiness`)
 - Added `docs/validation/pilot-plan.md` (a nine-line gate; today every line but the draft notice and the laptop rehearsal is "No"), `docs/security/external-review-brief.md` and `docs/legal/privacy-notice-draft.md` (for a lawyer, not publishable).
 - Corrected `SECURITY.md`: it claimed differential privacy (not implemented) and implied nothing derived from documents is stored; and the mobile audit row in `supply-chain.md`.

@@ -1,0 +1,32 @@
+# TLS for the single-server deployment (docker-compose.prod.yml, ADR-035).
+#
+# For a public host name Caddy gets and renews a certificate from a public certificate
+# authority (an outside service). For SITE_DOMAIN=localhost it signs with its own local
+# authority and contacts no one.
+#
+# The web app and the API share one origin, so the session cookie needs no cross-origin rules.
+# Anything not listed under @api goes to the web app, which is why the API's metrics page is
+# not reachable from outside.
+{$SITE_DOMAIN} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	@api path /api/* /health /health/*
+	handle @api {
+		# Slightly above MAX_UPLOAD_BYTES (10 MB) so the API gives its own error message.
+		request_body {
+			max_size 11MB
+		}
+		reverse_proxy api:47101
+	}
+
+	handle {
+		reverse_proxy web:47100
+	}
+}

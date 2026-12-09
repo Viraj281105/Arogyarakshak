@@ -1,0 +1,111 @@
+# ──────────────────────────────────────────────────────────────────────
+# ArogyaRakshak — single-server deployment (ADR-035). Rehearsed on localhost; it has not
+# run on a real server.
+#
+#   cp .env.production.example .env.production     # then fill it in
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# A standalone file, not an override: nothing from the development stack carries over.
+# Only the TLS proxy publishes ports, and only on loopback until PUBLIC_BIND_ADDRESS says
+# otherwise. The API stays a single process (ADR-019).
+# ──────────────────────────────────────────────────────────────────────
+
+name: arogyarakshak-prod
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  proxy:
+    <<: *hardening
+    image: caddy:2.10-alpine
+    ports:
+      - "${PUBLIC_BIND_ADDRESS:-127.0.0.1}:80:80"
+      - "${PUBLIC_BIND_ADDRESS:-127.0.0.1}:443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN to the host name users will open}
+    volumes:
+      - ./infrastructure/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and the ACME account; losing this means asking for new certificates.
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  web:
+    <<: *hardening
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        # Inlined into the browser bundle at build time: rebuild after changing the domain.
+        NEXT_PUBLIC_API_URL: https://${SITE_DOMAIN:?set SITE_DOMAIN}
+    networks: [edge]
+
+  api:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    # Optional tunables (mail, LLM limits, CASE_TTL_DAYS) come from this file. Anything
+    # listed under `environment` wins over it.
+    env_file: ${ENV_FILE:-.env.production}
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://arogyarakshak:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/arogyarakshak
+      DOCUMENT_SIGNING_SECRET: ${DOCUMENT_SIGNING_SECRET:?set DOCUMENT_SIGNING_SECRET}
+      CORS_ORIGINS: https://${SITE_DOMAIN:?set SITE_DOMAIN}
+      WEB_APP_BASE_URL: https://${SITE_DOMAIN:?set SITE_DOMAIN}
+      SESSION_COOKIE_SECURE: "true"
+      TRUSTED_PROXY_COUNT: "1"
+      CLINICAL_DEMO_MODE: "false"
+      SCHEMA_MANAGEMENT: migrate
+      LOG_FORMAT: json
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+    volumes:
+      # Model weights only, never documents.
+      - hf_cache:/home/app/.cache/huggingface
+    networks: [edge, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    <<: *hardening
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: arogyarakshak
+      POSTGRES_DB: arogyarakshak
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arogyarakshak -d arogyarakshak"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+networks:
+  edge:
+  # No route to the outside world.
+  data:
+    internal: true
+
+volumes:
+  pgdata:
+  hf_cache:
+  caddy_data:
+  caddy_config:
