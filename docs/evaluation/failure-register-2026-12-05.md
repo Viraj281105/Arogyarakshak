@@ -103,10 +103,11 @@ earlier on 2026-12-05, with Groq on and mail paused: browser tests **43 passed, 
   within the run-to-run noise. Not yet checked: other hardware, containers with a CPU limit, Devanagari
   models, the semantic matcher sharing PyTorch's thread setting.
 
-### O13. Progress stream gives up after 120 s
-- `sse_timeout_seconds` is 120 (`apps/api/app/config.py`). A slower document ends the stream with a
-  `timeout` event while the server is still reading it, and the web app shows its time-out message. Seen on
-  the appendix photo above. Mostly a consequence of O1, but a longer multi-page scan could still reach it.
+### O13. Progress stream gives up after 120 s (fixed 2026-12-09)
+- The server closed the stream 120 s after the client connected, while reading alone may take that long.
+  `SSE_TIMEOUT_SECONDS` now defaults to 600. Both clients still show their "taking longer" notice after 90 s
+  without an event, keep the connection, and update when the result arrives.
+- Not checked with a real document slower than 120 s.
 
 ### O2. Email delivery unverified
 - The Gmail token exchange succeeds and `GET /api/v1/kadi/auth/config` returns `email_delivery: true`.

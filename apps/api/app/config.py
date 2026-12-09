@@ -44,9 +44,11 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 10 * 1024 * 1024
 
     # --- Streaming ------------------------------------------------------------
-    # The SSE generator polls until the case completes; without a ceiling a request for
-    # an unknown case holds a connection open forever.
-    sse_timeout_seconds: int = 120
+    # The SSE generator polls until the case completes; the ceiling stops a hung job from
+    # holding a connection open forever. It must stay well above the slowest allowed
+    # document (OCR_DOCUMENT_BUDGET_SECONDS plus extraction): closing sooner loses the
+    # result's notification (failure register O13).
+    sse_timeout_seconds: int = 600
 
     # --- Rate limiting ----------------------------------------------------------
     # There is no authentication (see docs/architecture/decisions/ADR-008 — accepted
