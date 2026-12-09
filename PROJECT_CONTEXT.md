@@ -235,6 +235,9 @@ arogyarakshak/
 - Verified: root tests 82 pass. **Nothing has been reviewed by a person yet.** Needs the maintainer: reviewers, a college approval route, the study size and the pass mark.
 - Found: the terminology audit reads 485 strings but the app has about 2,700; the web gettext dictionaries are not in it.
 
+### Task (2026-12-09) — Phase 1, progress stream O13 (branch `phase1/progress-stream`; PR 207 is merged)
+- `SSE_TIMEOUT_SECONDS` default raised from 120 to 600 so the stream cannot close before a slow document finishes. Not checked with a real slow document.
+
 ### Task (2026-12-09) — Phase 2, mobile upgrade and layout fixes (branch `phase2/expo-upgrade`)
 - Expo SDK 52 → 58, React Native 0.88.1, React 19.3.0; mobile CI, dependency scan and preview image on Node 22. Mobile `npm audit`: 3 moderate left (all `minimatch` inside Expo's tooling), no high or critical.
 - File delete and download calls moved to `expo-file-system/legacy` (zero retention depends on them).
