@@ -236,6 +236,8 @@ arogyarakshak/
 - **Not verified:** public certificate, browser session on this setup, server, domain, load test, signed release.
 - Work now happens in one folder; the separate phase folders were removed at the maintainer's request.
 
+### Task (2026-12-09) — Phase 1, progress stream O13 (branch `phase1/progress-stream`; PR 207 is merged)
+- `SSE_TIMEOUT_SECONDS` default raised from 120 to 600 so the stream cannot close before a slow document finishes. Not checked with a real slow document.
 ### Task (2026-12-09) — Phase 2, mobile upgrade and layout fixes (branch `phase2/expo-upgrade`)
 - Expo SDK 52 → 58, React Native 0.88.1, React 19.3.0; mobile CI, dependency scan and preview image on Node 22. Mobile `npm audit`: 3 moderate left (all `minimatch` inside Expo's tooling), no high or critical.
 - File delete and download calls moved to `expo-file-system/legacy` (zero retention depends on them).

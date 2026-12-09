@@ -17,7 +17,7 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 | `POSTGRES_HOST_PORT` | No | `5434` | Host port for Postgres in `docker-compose.stack.yml` only (loopback). The base file alone keeps `5432`. |
 | `CORS_ORIGINS` | No (production: **Yes**) | `http://localhost:47100` | Comma-separated web origins allowed to call the API with the sign-in cookie. Example: `https://arogyarakshak.in`. A wildcard `*` disables sign-in from browsers. Production refuses to start on a wildcard or when the variable is unset. |
 | `MAX_UPLOAD_BYTES` | No | `10485760` (10 MB) | Maximum accepted document upload size. Larger uploads return `413`. |
-| `SSE_TIMEOUT_SECONDS` | No | `120` | Maximum lifetime of a `/stream` connection before it closes with a `timeout` event. |
+| `SSE_TIMEOUT_SECONDS` | No | `600` | Maximum lifetime of a `/stream` connection before it closes with a `timeout` event. Keep it well above `OCR_DOCUMENT_BUDGET_SECONDS`. |
 | `RATE_LIMIT_PER_MINUTE` | No | `120` | Requests allowed per client IP per 60-second window before `429 Too Many Requests`. Applies to every request; account routes also have the stricter `AUTH_RATE_LIMIT_PER_MINUTE` bucket (ADR-026). |
 | `TRUSTED_PROXY_COUNT` | No | `0` | Number of reverse-proxy hops in front of this API that are trusted to append the real client IP to `X-Forwarded-For` (e.g. `1` behind a single nginx/load balancer you control). At `0` (default), that header is **never** read — any client can forge it — and rate limiting uses the raw TCP peer IP, which means every request behind an unconfigured proxy shares one bucket. Only raise this when every hop between the trusted proxy and this API is genuinely unreachable except through it; see `app/rate_limit.py::resolve_client_ip`. |
 

@@ -114,3 +114,12 @@ def test_stream_reports_idle_at_once_when_nothing_is_processing():
     assert '"status": "idle"' in res.text
     assert "completed" not in res.text, "idle is not a claim that anything was processed"
     assert time.time() - started < 5
+
+
+def test_stream_outlives_the_slowest_allowed_document():
+    """O13: reading alone may take the whole OCR budget, with extraction after it. A stream
+    that closes sooner tells the app nothing about a document that then succeeds."""
+    from kadi.ocr.ocr_parser import DEFAULT_DOCUMENT_BUDGET_SECONDS
+
+    default = type(settings).model_fields["sse_timeout_seconds"].default
+    assert default >= 4 * DEFAULT_DOCUMENT_BUDGET_SECONDS
