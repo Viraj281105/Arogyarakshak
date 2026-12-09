@@ -229,6 +229,10 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-09) — Phase 5 and 6 readiness (branch `phase5/pilot-readiness`)
+- Added `docs/validation/pilot-plan.md` (a nine-line gate; today every line but the draft notice and the laptop rehearsal is "No"), `docs/security/external-review-brief.md` and `docs/legal/privacy-notice-draft.md` (for a lawyer, not publishable).
+- Corrected `SECURITY.md`: it claimed differential privacy (not implemented) and implied nothing derived from documents is stored; and the mobile audit row in `supply-chain.md`.
+- **The pilot cannot start**: native-speaker, practitioner, clinician and legal review, a server, an outside security test and an approval route are all still missing.
 ### Task (2026-12-09) — Phase 4, preparing human validation (branch `phase4/validation-packs`)
 - `docs/validation/human-validation-plan.md`: what each outside reviewer gets, questions for a lawyer, and proposed designs for a real-document study and an independent test set.
 - `scripts/export-translation-review.mjs` writes a 2,743-row review sheet from the real dictionaries (not committed); `dump_ts_copy.mjs` now exports its loader.
