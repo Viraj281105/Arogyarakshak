@@ -50,14 +50,17 @@ and `arogya_context_ingest_work_total{kind}`; closed label sets, PHI-fuzz test.
 
 | Scenario | Reads | Served | Current work | Baseline work | DPR |
 |---|---|---|---|---|---|
-| A bill + discharge summary, audit, ICD audit, appeal | 9 | 9 | 4 | 40 | 0.900 |
+| A bill + discharge summary, audit, ICD audit, appeal | 10 | 10 | 4 | 44 | 0.909 |
 | B pre-authorisation request (upload-time checks) | 3 | 3 | 2 | 8 | 0.750 |
 | C prescription image, DawaCheck benchmark | 3 | 3 | 2 | 8 | 0.750 |
-| D denial letter, appeal | 2 | 2 | 2 | 6 | 0.667 |
+| D denial letter, appeal | 3 | 2 | 2 | 8 | 0.750 |
 | E diabetes admission note (upload-time checks) | 3 | 3 | 2 | 8 | 0.750 |
-| **Pooled** | **20** | **20** | **12** | **70** | **0.829** |
+| **Pooled** | **22** | **21** | **12** | **76** | **0.842** |
 
-Hit rate 1.00 (20/20). The dataset `data/evaluation/context_reuse_synthetic.jsonl` is produced by
+Hit rate 0.95 (21/22). Re-measured 2026-12-10: offline, the appeal now reads the case's CGHS audit to
+build a bill-query letter, one more read in A (served) and in D (empty: a denial letter has no bill
+lines). Before that the figures were 20 reads, DPR 0.829, hit rate 1.00. The rise is the counting
+formula reacting to more reads, not less work. The dataset `data/evaluation/context_reuse_synthetic.jsonl` is produced by
 `python scripts/generate_context_reuse_dataset.py`; `tests/test_context_scenarios.py` only
 compares a fresh run with it. The scorer is unit-tested with hand-computed expectations and was
 mutation-checked (baseline without the document factor, inverted DPR, served/empty swap; also the

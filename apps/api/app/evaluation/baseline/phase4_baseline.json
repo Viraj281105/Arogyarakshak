@@ -163,7 +163,7 @@
       "tolerance": 0.0
     },
     "context_reuse.dpr": {
-      "value": 0.8286,
+      "value": 0.8421,
       "direction": "higher",
       "tolerance": 0.0
     }
@@ -182,6 +182,6 @@
     "retrieval.queries": 63,
     "retrieval.answerable": 42,
     "context_reuse.n_scenarios": 5,
-    "context_reuse.n_requests": 20
+    "context_reuse.n_requests": 22
   }
 }
