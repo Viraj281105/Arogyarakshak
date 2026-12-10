@@ -229,6 +229,10 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-11) — Roadmap: one product focus, startup and government tracks (docs only)
+- Added `docs/planning/roadmap-2026-12.md`: close the 1.0.0 release, lead with claim-rejection challenges (BimaNyay), interviews before more code, clear the non-code pilot gate, then the 30-case concierge test (also Term II), settle the name (LIC "Arogya Rakshak" risk) before incorporating, then a partner pilot. Government track: grants and fellowships first, link to public services, sell to government only after pilot results.
+- No new features or modules during this period. Grant scheme terms have not been checked.
+
 ### Task (2026-12-11) — torch upgrade (branch `deps/torch-upgrade`, stacked on `ci/audit-package-deps`)
 - `constraints-cpu.txt`: torch 2.14.1+cpu / torchvision 0.29.1+cpu (newest matched pair; 0.29.1 needs torch>=2.14). All nine accepted advisories are gone, and the `package-dependencies` audit ignores nothing.
 - Checked: the clean-install audit has no findings; EasyOCR output on 4 sample images is identical to 2.7.1 (confidence ±0.001); in the new image kadi has 764 passed and the other packages 830 passed; `/health` returns 200. The local `.venv` still has 2.7.1; reinstall it with `-c apps/api/constraints-cpu.txt`.
@@ -601,6 +605,13 @@ None. Ready for Product Phase 2 when directed by user.
 ---
 
 ## 9. Next Tasks
+
+### From 2026-12-11 (roadmap: `docs/planning/roadmap-2026-12.md`)
+1. Close `release/1.0.0` and tag `v1.0.0`.
+2. Lead the landing page, README and demo with the claim-rejection flow.
+3. 15 to 20 interviews with people who had a claim rejected, plus 3 to 5 helpers.
+4. Clear the pilot gate (`docs/validation/pilot-plan.md`), then the 30-case concierge test.
+5. Trademark search and legal advice on the name before incorporating or applying for grants.
 
 ### After the 2026-11-25 stabilization phase (tracked as GitHub issues)
 

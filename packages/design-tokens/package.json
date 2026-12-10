@@ -1,6 +1,6 @@
 {
   "name": "@arogyarakshak/design-tokens",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0",
   "description": "ArogyaRakshak design tokens: colours, spacing, type and motion as CSS custom properties, JSON and typed constants.",
   "license": "AGPL-3.0-only",
   "type": "module",
