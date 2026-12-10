@@ -1,7 +1,7 @@
 # ADR-037: Relicense future versions from MIT to AGPL-3.0-only
 
 - **Status:** Accepted by all five members (consent recorded by the maintainer, 2026-12-10); takes
-  effect with the first release after 1.0.0-rc.2
+  effect with the first release after 1.0.0-rc.3
 - **Date:** 2026-12-10
 
 ## Context
@@ -16,7 +16,7 @@ Dependabot (dependency version bumps, no copyrightable authorship). The members,
 holders, consented to the change.
 
 ## Decision
-- Versions after 1.0.0-rc.2 are licensed **AGPL-3.0-only**: the root `LICENSE` and every package's
+- Versions after 1.0.0-rc.3 are licensed **AGPL-3.0-only**: the root `LICENSE` and every package's
   `LICENSE` carry the unmodified AGPL-3.0 text; `pyproject.toml` / `package.json` declare
   `AGPL-3.0-only`; the image label, README, package READMEs and the web app's footer and
   disclaimer say AGPL-3.0.

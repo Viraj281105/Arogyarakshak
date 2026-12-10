@@ -30,7 +30,7 @@ services:
       context: ./apps/web
       dockerfile: Dockerfile
       target: runtime
-    command: ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
+    command: ["node", "node_modules/next/dist/bin/next", "start", "-p", "47100", "--hostname", "0.0.0.0"]
     ports: !override
       - "127.0.0.1:47100:47100"
     depends_on:

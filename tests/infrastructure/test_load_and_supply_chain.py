@@ -248,6 +248,8 @@ def test_images_are_scanned_and_signed_by_digest_before_any_tag_points_at_them()
     gate = steps[names.index("Release gate - no fixable critical vulnerability")]
     assert gate["with"]["exit-code"] == "1" and gate["with"]["severity"] == "CRITICAL"
     assert not any("imagetools create" in s.get("run", "") for s in steps), "no tag before every build passed"
+    strategy = _workflow("release.yml")[0]["jobs"]["images"]["strategy"]
+    assert strategy["fail-fast"] is False, "scan both images in every run; tag-images still needs both"
     web = next(m for m in _workflow("release.yml")[0]["jobs"]["images"]["strategy"]["matrix"]["include"] if m["name"] == "web")
     assert web["build-args"] == "NEXT_PUBLIC_API_URL=same-origin"
 

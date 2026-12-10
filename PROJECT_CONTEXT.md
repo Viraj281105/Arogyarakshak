@@ -231,7 +231,7 @@ arogyarakshak/
 
 ### Task (2026-12-10) — Relicense MIT → AGPL-3.0-only (branch `chore/relicense-agpl`, ADR-037)
 - All five members consented (recorded by the maintainer). Root and package `LICENSE` files now hold the unmodified AGPL-3.0 text (from GitHub's licence API); `pyproject.toml` / `package.json` say `AGPL-3.0-only`; image label, README badge/footer, package READMEs, web footer and disclaimer (en/hi/mr) updated; `NOTICE` added; packaging tests updated.
-- Releases up to 1.0.0-rc.2 stay MIT. PyMuPDF (`kadi` runtime dep) is AGPL-3.0, so the relicense also removes an existing licence mismatch.
+- Releases up to 1.0.0-rc.3 stay MIT. PyMuPDF (`kadi` runtime dep) is AGPL-3.0, so the relicense also removes an existing licence mismatch.
 - **Not in the repo on purpose:** ownership agreement, trademark and copyright filing packs live in the maintainer's git-ignored `legal-private/` folder. **Name risk:** LIC has sold a health plan "LIC's Arogya Rakshak" since 2021 — a trademark search and legal advice are pending before any filing; a rebrand may follow.
 - **Handoff:** not pushed; the maintainer reviews and opens the PR. Hindi/Marathi strings changed only in the licence name.
 
@@ -785,7 +785,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 13. Important Decisions (ADR Summary)
 
-- **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.2 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
+- **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
 - **ADR-029 (Mandatory sign-in):** every `/api/v1` route needs a session except public account routes and staff-credential routes; cases open only for their owner. Supersedes the guest flow of ADR-008/009/026.
 - **ADR-030 (Gmail account email):** optional `MAIL_TRANSPORT=gmail_api`; a new outbound boundary to Google; no healthcare data in mail.
 - **ADR-031 (Action records):** the person records actions and outcomes; no "submitted" state; nothing is sent for them.

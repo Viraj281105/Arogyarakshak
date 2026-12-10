@@ -31,6 +31,14 @@ ENV NODE_ENV=production \
 RUN addgroup --system --gid 10001 app \
     && adduser --system --uid 10001 --ingroup app app
 
+# The runtime never needs npm: the server starts with `node` directly (CMD below). npm, npx and
+# corepack ship with the base image together with their own dependencies, which lag behind
+# security fixes (cross-spawn 7.0.3 and tar 6.2.1 in node:20-alpine on 2026-12-10, both
+# critical), so they are removed. The build stage keeps npm for `npm ci` and `npm run dev`.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* \
+        /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 COPY --from=build /app/package.json /app/package-lock.json ./
 # Dev dependencies are not pruned yet: next.config.ts is loaded at start-up and pruning
 # has not been verified against it in a running container. Measure before shrinking.
@@ -47,5 +55,6 @@ EXPOSE 47100
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
     CMD ["node", "-e", "fetch('http://127.0.0.1:47100/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
-# Production build. docker-compose.yml overrides this with `npm run dev` for hot reload.
-CMD ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
+# Production build, same as `npm run start` (`next start -p 47100`) without npm in the image.
+# docker-compose.yml runs the build stage with `npm run dev` for hot reload instead.
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "47100", "--hostname", "0.0.0.0"]

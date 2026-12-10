@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arogyarakshak-bimanyay"
-version = "1.0.0rc2"
+version = "1.0.0rc3"
 description = "BimaNyay — insurance claim denial audit, IRDAI appeals, and statutory grievance SLA tracking"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     # Same release as this package (scripts/release/version.mjs keeps it in step).
-    "arogyarakshak-kadi==1.0.0rc2",
+    "arogyarakshak-kadi==1.0.0rc3",
     "pydantic>=2.0.0",
 ]
 
