@@ -3,6 +3,8 @@
 #
 # NEXT_PUBLIC_API_URL is inlined into the browser bundle at BUILD time; pass it as a
 # build arg for anything other than the local default (http://localhost:47101).
+# NEXT_PUBLIC_API_URL=same-origin makes the browser call /api on whatever host served the
+# page: one image for any domain behind the Caddy proxy (the release image is built this way).
 
 # ── build ──────────────────────────────────────────────────────────────────────────────
 # Also the target `docker compose` uses for `next dev` (full source + dev dependencies).

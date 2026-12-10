@@ -11,9 +11,12 @@ Workflow: `.github/workflows/security.yml` (pull requests, pushes to `main`, wee
 | Web production dependencies | `npm audit --omit=dev --audit-level=high` | **Yes, high/critical** | Same. |
 | Mobile dependencies | `npm audit --omit=dev` | Report only | 56 known advisories (2 critical) on 2026-10-19; after the SDK 58 upgrade (2026-12-09) 3 moderate remain, all `minimatch` inside Expo's tooling. |
 | API image | Trivy (HIGH/CRITICAL, fixed only) + CycloneDX SBOM artifact | Report only | Base-image CVEs often have no fix; review the artifact each run. |
+| Release images (API, web) | Trivy in `release.yml` | **Yes, critical with a fix** | Blocks the release before any version tag points at the image; the high/critical report is attached to the GitHub Release. |
 
-Not yet in place: SAST (Semgrep), image signing/provenance attestations, pinning GitHub
-Actions by commit SHA. Actions are pinned by major version tag today.
+Release images are signed (keyless cosign) with a signed SPDX SBOM and GitHub build provenance;
+wheels, npm tarballs and the APK get provenance attestations; every action in `release.yml` is
+pinned by commit SHA (`docs/development/releasing.md`, ADR-036). Not yet in place: SAST
+(Semgrep); SHA pins in the other workflows, which still use major version tags.
 
 Network note: Trivy downloads its vulnerability database from GitHub Container Registry and
 gitleaks/Trivy actions come from GitHub — outside the project's usual "Groq + Postgres +

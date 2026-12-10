@@ -15,6 +15,7 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 | `POSTGRES_PASSWORD` | No | `arogyarakshak` | Password for PostgreSQL container. Change in production! |
 | `POSTGRES_DB` | No | `arogyarakshak` | Database name for PostgreSQL. |
 | `POSTGRES_HOST_PORT` | No | `5434` | Host port for Postgres in `docker-compose.stack.yml` only (loopback). The base file alone keeps `5432`. |
+| `NEXT_PUBLIC_API_URL` (web, **build time**) | No | `http://localhost:47101` | API address baked into the web bundle when the image is built. `same-origin` makes the browser call `/api/...` on the host that served the page, so one image works on any domain behind the Caddy proxy (release images use it). Mobile uses `EXPO_PUBLIC_API_URL`, set from the `MOBILE_API_URL` repository variable for release APKs. |
 | `CORS_ORIGINS` | No (production: **Yes**) | `http://localhost:47100` | Comma-separated web origins allowed to call the API with the sign-in cookie. Example: `https://arogyarakshak.in`. A wildcard `*` disables sign-in from browsers. Production refuses to start on a wildcard or when the variable is unset. |
 | `MAX_UPLOAD_BYTES` | No | `10485760` (10 MB) | Maximum accepted document upload size. Larger uploads return `413`. |
 | `SSE_TIMEOUT_SECONDS` | No | `600` | Maximum lifetime of a `/stream` connection before it closes with a `timeout` event. Keep it well above `OCR_DOCUMENT_BUDGET_SECONDS`. |

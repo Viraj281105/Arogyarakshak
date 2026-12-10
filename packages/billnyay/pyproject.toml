@@ -1,21 +1,42 @@
 [build-system]
-requires = ["setuptools>=61.0.0", "wheel"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "billnyay"
+name = "arogyarakshak-billnyay"
 version = "0.1.0"
 description = "BillNyay — hospital bill audit, appeal drafting, and grievance tracking"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
     "Operating System :: OS Independent",
+    "Intended Audience :: Healthcare Industry",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
 ]
 dependencies = [
+    # Same release as this package (scripts/release/version.mjs keeps it in step).
+    "arogyarakshak-kadi==0.1.0",
     "pydantic>=2.0.0",
+    # billnyay.tools.pdf_compiler renders the appeal PDF.
+    "reportlab>=4.0.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Viraj281105/Arogyarakshak"
+Source = "https://github.com/Viraj281105/Arogyarakshak/tree/main/packages/billnyay"
+Issues = "https://github.com/Viraj281105/Arogyarakshak/issues"
+Changelog = "https://github.com/Viraj281105/Arogyarakshak/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["billnyay*"]
+
+# Reference data the code reads at run time (CGHS rates, law library, matcher synonyms,
+# dispute-outcome samples); without this a wheel ships without them.
+[tool.setuptools.package-data]
+billnyay = ["data/*.json", "data/dispute_outcomes/*"]

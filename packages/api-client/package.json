@@ -1,0 +1,44 @@
+{
+  "name": "@arogyarakshak/api-client",
+  "version": "0.1.0",
+  "description": "Typed client for the ArogyaRakshak REST API (/api/v1), generated from its OpenAPI contract.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./accounts": {
+      "types": "./dist/accounts.d.ts",
+      "import": "./dist/accounts.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Viraj281105/Arogyarakshak.git",
+    "directory": "packages/api-client"
+  },
+  "homepage": "https://github.com/Viraj281105/Arogyarakshak/tree/main/packages/api-client#readme",
+  "bugs": {
+    "url": "https://github.com/Viraj281105/Arogyarakshak/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/release/build-npm.mjs api-client"
+  }
+}

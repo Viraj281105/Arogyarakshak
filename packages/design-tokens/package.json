@@ -1,0 +1,44 @@
+{
+  "name": "@arogyarakshak/design-tokens",
+  "version": "0.1.0",
+  "description": "ArogyaRakshak design tokens: colours, spacing, type and motion as CSS custom properties, JSON and typed constants.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./dist/tokens.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/tokens.css"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Viraj281105/Arogyarakshak.git",
+    "directory": "packages/design-tokens"
+  },
+  "homepage": "https://github.com/Viraj281105/Arogyarakshak/tree/main/packages/design-tokens#readme",
+  "bugs": {
+    "url": "https://github.com/Viraj281105/Arogyarakshak/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/release/build-npm.mjs design-tokens"
+  }
+}

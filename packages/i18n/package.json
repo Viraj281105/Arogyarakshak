@@ -1,0 +1,40 @@
+{
+  "name": "@arogyarakshak/i18n",
+  "version": "0.1.0",
+  "description": "Shared English, Hindi and Marathi strings and language types for ArogyaRakshak clients.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Viraj281105/Arogyarakshak.git",
+    "directory": "packages/i18n"
+  },
+  "homepage": "https://github.com/Viraj281105/Arogyarakshak/tree/main/packages/i18n#readme",
+  "bugs": {
+    "url": "https://github.com/Viraj281105/Arogyarakshak/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/release/build-npm.mjs i18n"
+  }
+}

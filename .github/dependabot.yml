@@ -1,7 +1,6 @@
-# Keeps GitHub Actions current. Once the actions in .github/workflows are pinned to commit SHAs
-# (maintainer task before the first release, see docs/operations/load-and-chaos.md), Dependabot
-# proposes the SHA bumps as reviewable pull requests. Only the github-actions ecosystem is
-# configured here; no other ecosystem is managed by this file.
+# Keeps GitHub Actions current. release.yml pins every action to a commit SHA (2026-12-10);
+# Dependabot proposes the SHA bumps as reviewable pull requests (docs/development/releasing.md).
+# Only the github-actions ecosystem is configured here; no other ecosystem is managed by this file.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
