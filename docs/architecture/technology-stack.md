@@ -31,7 +31,7 @@ ArogyaRakshak is a **bring-your-own-document** decision-support platform for pat
 | Database | PostgreSQL (image `pgvector/pgvector:pg16`) | 16 |
 | ORM / migrations | SQLAlchemy async + Alembic | 2.0.38 + 1.14.0 |
 | LLM | Groq, model `openai/gpt-oss-120b` (from `GROQ_MODEL`) | hosted service |
-| OCR | EasyOCR on CPU PyTorch | 1.7.2, torch 2.7.1+cpu in Docker |
+| OCR | EasyOCR on CPU PyTorch | 1.7.2, torch 2.14.1+cpu in Docker |
 | Web | Next.js (App Router) + React + TypeScript | 16.4.6 + 19.2.4 + 5.9.3 |
 | Mobile | Expo SDK + React Native | 52 (52.0.49) + 0.76.7, React 18.3.1 |
 | Containers | Docker Compose, Kubernetes manifests (Kustomize) | Docker 29.7.2 on the dev machine |
@@ -198,7 +198,7 @@ Everything that touches OCR, extraction, redaction, entity matching or cross-mod
 | numpy | `<2.0.0` | 1.26.4 |
 | scikit-image | transitive (EasyOCR) | 0.26.0 |
 | scipy | transitive | 1.17.1 |
-| torch / torchvision | `2.7.1+cpu` / `0.22.1+cpu` in `constraints-cpu.txt` | 2.14.1 / 0.29.1 (see section 17) |
+| torch / torchvision | `2.14.1+cpu` / `0.29.1+cpu` in `constraints-cpu.txt` | 2.14.1 / 0.29.1 (same since 2026-12-11) |
 
 `apps/api/constraints-cpu.txt` pins the CPU-only PyTorch build from `https://download.pytorch.org/whl/cpu`. Without it pip pulls CUDA wheels (about 2.8 GB) that exhausted CI disk (issue #141). The minimum torch 2.6 also fixes CVE-2025-32434.
 
@@ -564,7 +564,6 @@ These are measured differences, not guesses.
 
 | Item | Detail | Why it matters |
 |---|---|---|
-| torch / torchvision | Docker and CI use `2.7.1+cpu` / `0.22.1+cpu`; the dev venv has 2.14.1 / 0.29.1 | Behaviour tested locally may differ from the image |
 | PyMuPDF | `>=1.23.0` in Kadi; CI test job pins 1.24.1; dev venv 1.28.2 | PDF text extraction can differ by version |
 | Python lock | No lock file; `reportlab>=4.0.0` and the `>=` ranges in packages are open | A rebuild can pick up new releases |
 | numpy | `<2.0.0` | Blocks NumPy 2 until EasyOCR and OpenCV are checked |
