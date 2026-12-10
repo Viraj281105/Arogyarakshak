@@ -1,4 +1,7 @@
 fastapi==0.148.0
+# python -m venv on 3.11 seeds setuptools 79.0.1 into the image's venv (PYSEC-2026-3447,
+# GHSA-xmj3-9gf7-h52w); this raises it. Checked by tests/infrastructure (2026-12-10).
+setuptools>=84.1.0
 # Pinned explicitly: FastAPI's range still admits Starlette releases with form-parsing DoS
 # advisories (PYSEC-2026-249, PYSEC-2026-1941) that affect the upload routes.
 starlette==1.9.0

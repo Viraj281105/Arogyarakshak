@@ -229,6 +229,11 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-10) — Audit everything the API image installs (branch `ci/audit-package-deps`)
+- New blocking `package-dependencies` job in `security.yml`: installs requirements, the six packages and `kadi[semantic]` with the CPU constraints, then pip-audits a freeze (`--all`, `+cpu` stripped) so torch and setuptools are seen. Found setuptools 79.0.1 in the image venv; `requirements.txt` now sets `setuptools>=84.1.0`.
+- Nine torch 2.7.1 advisories are accepted and documented in `docs/security/supply-chain.md` ("Accepted advisories (temporary)"); a test keeps the ignore list and the doc identical.
+- **Next:** torch upgrade (>= 2.10, matching torchvision, check EasyOCR), then remove the ignores.
+
 ### Task (2026-12-10) — Relicense MIT → AGPL-3.0-only (branch `chore/relicense-agpl`, ADR-037)
 - All five members consented (recorded by the maintainer). Root and package `LICENSE` files now hold the unmodified AGPL-3.0 text (from GitHub's licence API); `pyproject.toml` / `package.json` say `AGPL-3.0-only`; image label, README badge/footer, package READMEs, web footer and disclaimer (en/hi/mr) updated; `NOTICE` added; packaging tests updated.
 - Releases up to 1.0.0-rc.3 stay MIT. PyMuPDF (`kadi` runtime dep) is AGPL-3.0, so the relicense also removes an existing licence mismatch.
