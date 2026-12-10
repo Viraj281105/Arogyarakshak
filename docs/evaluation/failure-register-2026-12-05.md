@@ -117,7 +117,11 @@ earlier on 2026-12-05, with Groq on and mail paused: browser tests **43 passed, 
 ### O3. Identifiers not redacted (fixed 2026-12-08 on `phase1/privacy-redaction`)
 - Labelled UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP and OP numbers are now
   masked, and document text is masked before either Groq call. The patient name is read locally.
-- **Still open:** a name or number with no recognised label is not masked; text sent to Groq is masked for
+- **Extended 2026-12-10 (`fix/redact-identifiers`):** patient, hospital, IPD/OPD and "Reg." numbers, CCN,
+  pre-authorisation, TPA, health and ration card, PM-JAY beneficiary, URN, lab, sample, employee, voter ID,
+  passport and driving-licence numbers are masked too. "Ref No" is left alone: denial letters use it for IRDAI
+  circular references, which BimaNyay needs.
+- **Still open:** a name or number with no recognised label (or labelled only "Ref No") is not masked; text sent to Groq is masked for
   direct identifiers only, not anonymised. Not checked with a live Groq call or real documents.
 
 ### O4. Gmail token lifetime

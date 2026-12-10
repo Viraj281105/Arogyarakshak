@@ -89,11 +89,18 @@ _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI: List[Tuple[Pattern[str], str]] = [
 
 # Record numbers (failure register O3). They may sit anywhere on a line (table layouts put two
 # fields side by side), so the match is not anchored. The value must contain a digit, and apart
-# from UHID/MRN the label needs "no", "number" or "id", so "Policy clause 4.1" or "Bill amount"
+# from UHID, MRN, CCN, URN and "driving licence" the label needs "no", "number" or "id", so "Policy clause 4.1" or "Bill amount"
 # is never taken for a record number.
+#
+# Labels added 2026-12-10: patient/hospital/IPD/OPD/registration numbers, CCN, pre-authorisation,
+# TPA, health and ration cards, PM-JAY beneficiary IDs and URN, lab and sample numbers, employee
+# ID, voter ID, passport and driving licence. "Ref No" is deliberately NOT a label: denial letters
+# cite IRDAI circulars as "Ref No. IRDAI/HLT/REG/CIR/...", which BimaNyay needs intact.
 _RECORD_NUMBER_LABEL = (
-    r"(?<!\w)(?:(?:uhid|mrn)(?:[^\S\n]*(?:no|number|id)\b)?|"
-    r"(?:policy|bill|invoice|claim|admission|registration|membership|member|ip|op)"
+    r"(?<!\w)(?:(?:uhid|mrn|ccn|urn|driving[^\S\n]*licen[cs]e)(?:[^\S\n]*(?:no|number|id)\b)?|"
+    r"(?:policy|bill|invoice|claim|admission|registration|reg\.?|membership|member|ip|op|ipd|opd|"
+    r"patient|hospital|pre[^\S\n]?-?auth(?:ori[sz]ation)?|tpa|card|employee|pmjay|beneficiary|"
+    r"lab|sample|voter|epic|passport)"
     r"[^\S\n]*(?:(?:no|number|id)\b|#)|"
     r"(?:पॉलिसी|पालिसी|बिल|दावा|क्लेम|भर्ती)[^\S\n]*(?:क्रमांक|संख्या|नंबर|क्र))"
 )
