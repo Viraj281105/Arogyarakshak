@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arogyarakshak-kadi"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "ArogyaRakshak Knowledge & AI Decision Intelligence layer"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,7 +35,7 @@ dependencies = [
 # Optional cross-lingual semantic signal for entity resolution (#30). Off at runtime unless
 # KADI_SEMANTIC_MATCHING=true; the model downloads from the Hugging Face Hub on first use.
 # Install with -c apps/api/constraints-cpu.txt so torch stays the CPU-only build.
-semantic = ["sentence-transformers>=4.1.0,<5.0.0"]
+semantic = ["sentence-transformers>=5.6.0,<7.0.0"]  # 5.6.0 fixes CVE-2026-68770 (critical, remote code execution)
 
 [project.urls]
 Homepage = "https://github.com/Viraj281105/Arogyarakshak"
