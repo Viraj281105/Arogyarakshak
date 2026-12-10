@@ -83,7 +83,7 @@ SCENARIOS: Dict[str, Dict[str, Any]] = {
             "Assign both demo readers (pharmacist, transcriptionist) to the unclear line.",
             "Readers type the line blind; when they agree, Augmentin is price-checked per tablet.",
         ],
-        "expected": "Augmentin ₹22.00 per tablet vs ₹20.10 ceiling → above ceiling; Pan 40 / Pan-D / Amoxicillin stay held back; Dolo 650 within ceiling.",
+        "expected": "Augmentin ₹22.00 per tablet vs ₹18.74 ceiling (₹19.68 with 5% GST) → above ceiling; Pan 40 / Pan-D / Amoxicillin stay held back; Dolo 650 within ceiling.",
     },
     "D": {
         "title": "Safety escalation",
