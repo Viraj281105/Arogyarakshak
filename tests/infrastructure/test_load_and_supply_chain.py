@@ -360,3 +360,45 @@ def test_no_run_block_contains_an_expression(name):
         run = step.get("run")
         if run is not None:
             assert "${{" not in run, f"{name}: expression inside run block: {run[:80]!r}"
+
+
+# ---------------------------------------------------------------- package dependency audit
+
+
+def test_package_audit_installs_what_the_api_image_installs_and_blocks():
+    data, triggers = _workflow("security.yml")
+    assert "pull_request" in triggers
+    job = data["jobs"]["package-dependencies"]
+    assert not job.get("continue-on-error"), "the package audit is blocking"
+    runs = "\n".join(s.get("run", "") for s in job["steps"])
+    assert "-c apps/api/constraints-cpu.txt" in runs and '"packages/kadi[semantic]"' in runs
+    for pkg in ("billnyay", "schemesetu", "dawacheck", "daavisetu", "bimanyay"):
+        assert f"packages/{pkg}" in runs
+    audit = runs.split("pip-audit --progress-spinner off")[1]
+    assert "-r audit-requirements.txt --no-deps --disable-pip" in audit
+
+
+def test_package_audit_sees_torch_and_setuptools():
+    # pip-audit skips a local version such as torch 2.7.1+cpu ("not found on PyPI"), and its
+    # default mode leaves out pip and setuptools; both gaps hid real findings (2026-12-10).
+    runs = "\n".join(s.get("run", "") for s in _workflow("security.yml")[0]["jobs"]["package-dependencies"]["steps"])
+    freeze = next(line for line in runs.splitlines() if "pip freeze" in line)
+    assert "--all" in freeze and "--exclude-editable" in freeze
+    assert "sed -E 's/\\+[A-Za-z0-9.]+$//'" in runs, "local version labels (+cpu) are stripped"
+    assert "grep -vi '^arogyarakshak-'" in runs, "the unpublished local packages are left out"
+
+
+def test_api_image_raises_setuptools_past_its_advisories():
+    # python -m venv on 3.11 seeds setuptools 79.0.1 (PYSEC-2026-3447, GHSA-xmj3-9gf7-h52w).
+    reqs = (REPO / "apps" / "api" / "requirements.txt").read_text(encoding="utf-8")
+    assert re.search(r"^setuptools>=84\.1\.0$", reqs, flags=re.M)
+
+
+def test_every_ignored_advisory_is_documented():
+    runs = "\n".join(s.get("run", "") for s in _workflow("security.yml")[0]["jobs"]["package-dependencies"]["steps"])
+    ignored = re.findall(r"--ignore-vuln (\S+)", runs)
+    policy = (REPO / "docs" / "security" / "supply-chain.md").read_text(encoding="utf-8")
+    section = policy.split("## Accepted advisories (temporary)")[1].split("\n## ")[0]
+    documented = re.findall(r"^\| `([A-Z]+-[\w-]+)`", section, flags=re.M)
+    assert sorted(ignored) == sorted(documented), "every ignore is documented, and nothing else is ignored"
+    assert "| Advisory | Fixed in |" in section, "the table stays, so an exception has a place to be documented"

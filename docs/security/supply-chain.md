@@ -8,6 +8,7 @@ Workflow: `.github/workflows/security.yml` (pull requests, pushes to `main`, wee
 |---|---|---|---|
 | Committed secrets | gitleaks (full history) | **Yes** | A leaked key must be rotated, not merged. `scripts/ci_guardrails.py` also blocks Groq-style keys in the CI job. |
 | API Python dependencies | pip-audit on `apps/api/requirements.txt` | **Yes, any known vulnerability** | Was clean after the 2026-10-19 upgrade, so a new advisory is a real change. |
+| Everything the API image installs (requirements, six packages, `kadi[semantic]`, CPU constraints) | pip-audit on a freeze of the installed environment (`package-dependencies`), with `--all` and the `+cpu` label stripped | **Yes, any known vulnerability** | Added 2026-12-10: auditing `requirements.txt` alone missed sentence-transformers 4.1.0 (CVE-2026-68770, critical), which the release scan caught instead. Auditing the live environment would still skip `torch 2.7.1+cpu` (a local version, "not found on PyPI") and leave out setuptools; the freeze closes both. The first run found setuptools 79.0.1, seeded into the image's venv by `python -m venv` (PYSEC-2026-3447, GHSA-xmj3-9gf7-h52w), now raised to >= 84.1.0 in `requirements.txt`. |
 | Web production dependencies | `npm audit --omit=dev --audit-level=high` | **Yes, high/critical** | Same. |
 | Mobile dependencies | `npm audit --omit=dev` | Report only | 56 known advisories (2 critical) on 2026-10-19; after the SDK 58 upgrade (2026-12-09) 3 moderate remain, all `minimatch` inside Expo's tooling. |
 | API image | Trivy (HIGH/CRITICAL, fixed only) + CycloneDX SBOM artifact | Report only | Base-image CVEs often have no fix; review the artifact each run. |
@@ -21,6 +22,19 @@ pinned by commit SHA (`docs/development/releasing.md`, ADR-036). Not yet in plac
 Network note: Trivy downloads its vulnerability database from GitHub Container Registry and
 gitleaks/Trivy actions come from GitHub — outside the project's usual "Groq + Postgres +
 package registries" boundary, CI-only.
+
+## Accepted advisories (temporary)
+
+None. An advisory may be accepted only with an `--ignore-vuln` line in the `package-dependencies`
+job and a row here giving the advisory, the version that fixes it and the reason; a test keeps the
+two identical.
+
+| Advisory | Fixed in | What it is, and why it is accepted for now |
+|---|---|---|
+
+Nine torch 2.7.1 advisories (among them PYSEC-2026-2286, a `weights_only` unpickler bypass) were
+accepted from 2026-12-10 and cleared on 2026-12-11 by moving `constraints-cpu.txt` to torch
+2.14.1 / torchvision 0.29.1.
 
 ## Remediation
 

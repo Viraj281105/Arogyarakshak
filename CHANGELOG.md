@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **The security workflow now audits everything the API image installs**, not just
+  `apps/api/requirements.txt`: the six domain packages, the `kadi[semantic]` extra and the CPU
+  constraints, from a freeze so that `torch 2.7.1+cpu` and setuptools are not skipped. It is
+  blocking, and nothing is ignored.
+- **torch 2.7.1 → 2.14.1, torchvision 0.22.1 → 0.29.1** (CPU builds, `constraints-cpu.txt`). This
+  clears nine torch advisories, among them PYSEC-2026-2286 (`weights_only` unpickler bypass).
+  EasyOCR reads the same text from the four sample documents on both versions (identical text
+  and segment counts; mean confidence within 0.001), and the kadi and package tests pass in the
+  new image.
+- **setuptools raised to >= 84.1.0** in the API image. `python -m venv` seeded 79.0.1 into the
+  venv (PYSEC-2026-3447, GHSA-xmj3-9gf7-h52w).
+
 ### Changed
 - **Licence: MIT → AGPL-3.0-only** for versions after 1.0.0-rc.3 (ADR-037). Root and package
   `LICENSE` files, package metadata, the image label, READMEs and the web app's footer and
