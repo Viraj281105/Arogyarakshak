@@ -1,0 +1,19 @@
+ArogyaRakshak (आरोग्यरक्षक)
+Copyright (C) 2026 Viraj Jadhao and the ArogyaRakshak Team
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, version 3 only
+(AGPL-3.0-only). See the LICENSE file.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. It is an academic
+prototype and is not medical, legal or financial advice.
+
+Licence history: versions up to and including 1.0.0-rc.3 were released under the MIT License, and
+copies of those versions remain available under MIT. Later versions are AGPL-3.0-only.
+
+If you run a modified version of this program as a network service, the AGPL requires you to offer
+your users the corresponding source code of your modified version.
+
+Third-party libraries and government reference data used by this program keep their own licences
+and terms.

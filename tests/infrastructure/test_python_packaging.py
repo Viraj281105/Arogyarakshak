@@ -42,7 +42,7 @@ def module_level_imports(path: Path) -> set[str]:
 def test_published_name_licence_and_links(p):
     meta = project(p)["project"]
     assert meta["name"] == f"arogyarakshak-{p}"
-    assert meta["license"] == "MIT" and meta["license-files"] == ["LICENSE"]
+    assert meta["license"] == "AGPL-3.0-only" and meta["license-files"] == ["LICENSE"]
     licence = ROOT / "packages" / p / "LICENSE"
     assert licence.read_text(encoding="utf-8") == (ROOT / "LICENSE").read_text(encoding="utf-8"), (
         f"{licence} differs from the root LICENSE; copy it again"

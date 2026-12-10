@@ -53,7 +53,7 @@ service on real documents should wait for blockers 1-4 and 7, and for written ad
   not read here). Whether any module (clinical plausibility, safety rules) falls under it is open.
 - **Insurance intermediation and legal practice.** Whether charging for claim help or appeal drafting
   needs a licence was not settled by search (see `docs/business/BUSINESS_STRATEGY_2026-11-25.md`).
-- **Ownership.** The repository is MIT licensed (anyone may reuse it, including commercially). Agree
+- **Ownership.** The repository was MIT licensed up to 1.0.0-rc.3 and is AGPL-3.0-only from then on (ADR-037). Agree
   ownership among the five members in writing and ask the college about its IP rules.
 
 Suggested order: redaction and real-bill evidence → advice and policies → a small partner pilot with written consent

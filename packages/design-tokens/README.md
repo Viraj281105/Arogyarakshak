@@ -11,4 +11,4 @@ import "@arogyarakshak/design-tokens/tokens.css";                 // CSS custom 
 `tokens.json` is the source of truth and is also exported. Colour pairs used for text are
 checked for WCAG contrast in the repository's tests.
 
-MIT licence.
+GNU AGPL-3.0 licence.

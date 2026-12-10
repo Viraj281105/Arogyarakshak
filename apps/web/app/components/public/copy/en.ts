@@ -471,7 +471,7 @@ export const PUBLIC_EN: PublicCopy = {
         "Not legal or medical advice, and not a substitute for a doctor, an insurer's grievance officer or a lawyer.",
         "Not a government service, and not endorsed by CGHS, NPPA, IRDAI, the National Health Authority or any insurer.",
         "Not connected to any hospital, insurer or TPA system. It submits nothing.",
-        "Not a production medical service: an academic prototype, released as open source under the MIT licence.",
+        "Not a production medical service: an academic prototype, released as open source under the GNU AGPL-3.0 licence.",
       ],
     },
     built: {

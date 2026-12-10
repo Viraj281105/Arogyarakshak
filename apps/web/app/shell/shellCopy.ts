@@ -138,7 +138,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
       notAdvice: "Not legal or medical advice",
       zeroRetention: "Zero Document Retention (BYOD)",
       academic: "Academic prototype",
-      copyright: "© 2026 ArogyaRakshak (आरोग्यरक्षक) — Open Source MIT License",
+      copyright: "© 2026 ArogyaRakshak (आरोग्यरक्षक) — Open Source AGPL-3.0 License",
     },
   },
   hi: {
@@ -204,7 +204,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
       notAdvice: "कानूनी या चिकित्सा सलाह नहीं",
       zeroRetention: "शून्य दस्तावेज़ संचयन (BYOD)",
       academic: "शैक्षणिक प्रोटोटाइप",
-      copyright: "© 2026 आरोग्यरक्षक (ArogyaRakshak) — ओपन सोर्स MIT लाइसेंस",
+      copyright: "© 2026 आरोग्यरक्षक (ArogyaRakshak) — ओपन सोर्स AGPL-3.0 लाइसेंस",
     },
   },
   mr: {
@@ -270,7 +270,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
       notAdvice: "कायदेशीर किंवा वैद्यकीय सल्ला नाही",
       zeroRetention: "शून्य दस्तऐवज संचयन (BYOD)",
       academic: "शैक्षणिक प्रोटोटाइप",
-      copyright: "© 2026 आरोग्यरक्षक (ArogyaRakshak) — ओपन सोर्स MIT परवाना",
+      copyright: "© 2026 आरोग्यरक्षक (ArogyaRakshak) — ओपन सोर्स AGPL-3.0 परवाना",
     },
   },
 };
