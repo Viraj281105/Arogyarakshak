@@ -19,5 +19,8 @@
 # cannot load at all on torch < 2.6. Bumped from 2.4.1/0.19.1 on 2026-09-13.
 --extra-index-url https://download.pytorch.org/whl/cpu
 
-torch==2.7.1+cpu
-torchvision==0.22.1+cpu
+# 2.7.1/0.22.1 -> 2.14.1/0.29.1 on 2026-12-11: clears nine torch advisories the audit had
+# accepted (incl. PYSEC-2026-2286, weights_only unpickler bypass). torchvision 0.29.1 requires
+# torch>=2.14.0. No newer torchvision existed for torch 2.15.
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu

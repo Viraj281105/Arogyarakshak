@@ -394,12 +394,11 @@ def test_api_image_raises_setuptools_past_its_advisories():
     assert re.search(r"^setuptools>=84\.1\.0$", reqs, flags=re.M)
 
 
-def test_every_ignored_advisory_is_a_documented_torch_advisory():
+def test_every_ignored_advisory_is_documented():
     runs = "\n".join(s.get("run", "") for s in _workflow("security.yml")[0]["jobs"]["package-dependencies"]["steps"])
     ignored = re.findall(r"--ignore-vuln (\S+)", runs)
-    assert ignored, "expected the documented torch exceptions"
     policy = (REPO / "docs" / "security" / "supply-chain.md").read_text(encoding="utf-8")
     section = policy.split("## Accepted advisories (temporary)")[1].split("\n## ")[0]
     documented = re.findall(r"^\| `([A-Z]+-[\w-]+)`", section, flags=re.M)
     assert sorted(ignored) == sorted(documented), "every ignore is documented, and nothing else is ignored"
-    assert "torch" in section and "constraints-cpu.txt" in section
+    assert "| Advisory | Fixed in |" in section, "the table stays, so an exception has a place to be documented"

@@ -69,27 +69,18 @@ jobs:
           pip install pip-audit==2.7.3
       - name: Audit the installed environment
         # Audits a freeze rather than the live environment: pip-audit skips a local version such
-        # as torch 2.7.1+cpu ("not found on PyPI") and leaves out pip and setuptools, and both
+        # as torch 2.14.1+cpu ("not found on PyPI") and leaves out pip and setuptools, and both
         # gaps hid findings. --all keeps pip/setuptools; the +cpu label is stripped (the upstream
         # advisories apply to the CPU build); the unpublished arogyarakshak-* packages are dropped.
-        # Ignored: torch 2.7.1 advisories, pinned by constraints-cpu.txt until the torch upgrade;
-        # each is listed with its reason in docs/security/supply-chain.md. Nothing else is ignored.
+        # Nothing is ignored. An exception needs an --ignore-vuln line here and a row with its
+        # reason in docs/security/supply-chain.md ("Accepted advisories"); a test keeps them equal.
         run: |
           pip freeze --all --exclude-editable \
             | grep -vi '^arogyarakshak-' \
             | sed -E 's/\+[A-Za-z0-9.]+$//' > audit-requirements.txt
           grep -E '^(torch|setuptools)==' audit-requirements.txt
           pip-audit --progress-spinner off --desc on \
-            -r audit-requirements.txt --no-deps --disable-pip \
-            --ignore-vuln PYSEC-2025-203 \
-            --ignore-vuln PYSEC-2025-204 \
-            --ignore-vuln PYSEC-2025-206 \
-            --ignore-vuln PYSEC-2026-139 \
-            --ignore-vuln PYSEC-2026-1970 \
-            --ignore-vuln PYSEC-2026-2286 \
-            --ignore-vuln GHSA-vgrw-7cvw-pwgx \
-            --ignore-vuln GHSA-qfhq-4f3w-5fph \
-            --ignore-vuln GHSA-rrmf-rvhw-rf47
+            -r audit-requirements.txt --no-deps --disable-pip
 
   web-dependencies:
     name: "Web production dependencies (npm audit)"
