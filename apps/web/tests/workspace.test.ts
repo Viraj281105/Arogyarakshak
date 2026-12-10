@@ -24,6 +24,7 @@ import {
   requestCredentials,
   resetAccountStateForTests,
 } from '../app/lib/session';
+import { getDemoCredentials, getDemoKey, setDemoCredentials, setDemoKey } from '../app/lib/demoSession';
 import { drawableEdges, edgesOf, radialLayout, type GraphNode } from '../app/components/workspace/graphLayout';
 import { filterTimeline } from '../app/components/workspace/TimelineExplorer';
 import { fillCopy, shortCaseId, humanizeKey } from '../app/components/workspace/workspaceFormat';
@@ -106,6 +107,54 @@ describe('account session state', () => {
     assert.equal(getAccountState().status, 'unreachable');
     markSignedIn(user);
     assert.equal(requestCredentials(), 'include');
+  });
+
+  test('a rate limit or a passing server error does not turn a signed-in workspace into "server cannot be reached"', async () => {
+    // Defect: the one-off "The server cannot be reached" during a busy walkthrough was a 429 on
+    // GET /auth/me (120 requests a minute per client), which every non-401 answer mapped to unreachable.
+    for (const status of [429, 502, 503]) {
+      markSignedIn(user);
+      const limited = (async () => new Response('{}', { status })) as unknown as typeof fetch;
+      await refreshAccount(limited, async () => {});
+      assert.equal(getAccountState().status, 'signed-in', `HTTP ${status}`);
+    }
+  });
+
+  test('a first check that is rate limited retries, honouring Retry-After, then signs in', async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const flaky = (async () => {
+      calls += 1;
+      return calls < 3
+        ? new Response('{}', { status: 429, headers: { 'Retry-After': '3' } })
+        : new Response(JSON.stringify(user), { status: 200 });
+    }) as unknown as typeof fetch;
+    await refreshAccount(flaky, async (ms) => {
+      waits.push(ms);
+    });
+    assert.equal(calls, 3);
+    assert.deepEqual(waits, [3000, 3000]);
+    assert.equal(getAccountState().status, 'signed-in');
+  });
+
+  test('signing out forgets the demo operator key and one-time credentials', () => {
+    markSignedIn(user);
+    setDemoKey('operator-key');
+    setDemoCredentials({ warning: 'w', reviewers: {}, institution: { institution_id: 'i', name: 'n', institution_token: 't' }, playbook_id: 'p' });
+    markSignedOut();
+    assert.equal(getDemoKey(), '');
+    assert.equal(getDemoCredentials(), null);
+  });
+
+  test('a first check that stays rate limited ends as unreachable, not signed out', async () => {
+    let calls = 0;
+    const always = (async () => {
+      calls += 1;
+      return new Response('{}', { status: 429 });
+    }) as unknown as typeof fetch;
+    await refreshAccount(always, async () => {});
+    assert.ok(calls > 1 && calls <= 4, String(calls));
+    assert.equal(getAccountState().status, 'unreachable');
   });
 
   test('GET /auth/me is sent with credentials and a 200 signs in', async () => {

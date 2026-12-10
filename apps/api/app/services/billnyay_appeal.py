@@ -29,8 +29,9 @@ from app.clinical.serializers import annex_dict, statement_view
 from app.clinical.service import current_statements_for_case
 from app.config import settings
 from app.models import BillNyayAppeal, KadiCase, KadiEntity
-from app.services.case_context import load_case_entities
+from app.services import billnyay_audit
 from app.services.billnyay_llm import llm_client
+from app.services.case_context import load_case_entities
 from billnyay.agents.auditor import StructuredDenial, run_auditor_agent
 from billnyay.agents.clinician import run_clinician_agent
 from billnyay.agents.consensus import (
@@ -40,8 +41,10 @@ from billnyay.agents.consensus import (
     vote_from_clinician,
     vote_from_regulatory,
 )
-from billnyay.agents.feedback_loop import draft_with_self_correction
+from billnyay.agents.feedback_loop import DraftingResult, draft_with_self_correction
+from billnyay.agents.judge import run_judge_agent
 from billnyay.agents.regulatory import run_regulatory_agent
+from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
 from billnyay.tools.pdf_compiler import compile_appeal_packet_bytes
 from billnyay.tools.pdf_integrity import compute_sha256, sign_document
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
@@ -173,6 +176,21 @@ async def load_appeal(db: AsyncSession, case_id: str) -> Optional[BillNyayAppeal
     return result.scalar_one_or_none()
 
 
+async def offline_bill_query_letter(db: AsyncSession, case_id: str, language: str) -> Optional[str]:
+    """Offline only: a letter built from this case's CGHS audit when it has lines above the
+    reference, else None. Without a language model the generic letter is an insurer claim-
+    rejection appeal, which does not fit a hospital bill with no denial (demo Scenario A)."""
+    audit = await billnyay_audit.build_case_audit(case_id, db)
+    lines = [
+        QueriedLine(item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis)
+        for i in audit.audit_items
+        if i.status == "overcharged" and i.cghs_benchmark is not None
+    ]
+    if not lines:
+        return None
+    return render_bill_query_letter(lines, billnyay_audit.CGHS_VERSION, language)
+
+
 async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> AppealResponse:
     """The 5-agent pipeline: Auditor → Clinician → Regulatory → consensus vote →
     Barrister drafts / Judge scores with self-correction → signed PDF persisted."""
@@ -193,16 +211,31 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         vote_from_clinician(clinical_evidence),
         vote_from_regulatory(regulatory_evidence),
     ])
-    # Agents 4 & 5 — Barrister drafts, Judge scores, with self-correcting revision (#68).
-    # Several sequential LLM calls: the most important one to keep off the event loop.
-    drafting = await run_in_threadpool(
-        draft_with_self_correction,
-        client,
-        denial_details=denial,
-        clinical_evidence=clinical_evidence,
-        regulatory_evidence=regulatory_evidence,
-        language=language,
-    )
+    bill_letter = await offline_bill_query_letter(db, case_id, language) if client.used_fallback else None
+    if bill_letter is not None:
+        # Offline bill dispute: a deterministic letter from the audit, still scored by the Judge.
+        drafting = DraftingResult(
+            appeal_letter=bill_letter,
+            scorecard=run_judge_agent(
+                appeal_letter=bill_letter,
+                denial_details=denial,
+                clinical_evidence=clinical_evidence,
+                regulatory_evidence=regulatory_evidence,
+            ),
+            revision_count=0,
+            revision_history=[],
+        )
+    else:
+        # Agents 4 & 5 — Barrister drafts, Judge scores, with self-correcting revision (#68).
+        # Several sequential LLM calls: the most important one to keep off the event loop.
+        drafting = await run_in_threadpool(
+            draft_with_self_correction,
+            client,
+            denial_details=denial,
+            clinical_evidence=clinical_evidence,
+            regulatory_evidence=regulatory_evidence,
+            language=language,
+        )
     if drafting is None:
         logger.error("[BillNyay] Barrister Agent returned no appeal letter for case %s", case_id)
         raise AppealDraftingFailed()

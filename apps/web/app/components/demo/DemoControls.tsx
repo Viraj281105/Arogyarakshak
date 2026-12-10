@@ -10,6 +10,7 @@ import {
   loadDemoScenario,
   resetDemo,
 } from "../../lib/demo";
+import { getDemoCredentials, getDemoKey, setDemoCredentials, setDemoKey } from "../../lib/demoSession";
 import { StatePanel } from "../clinical/StatePanel";
 import { useT } from "../../i18n/useT";
 
@@ -90,11 +91,21 @@ export const DemoControls: React.FC<{
   onReset: () => void;
 }> = ({ status, onScenarioLoaded, onReset }) => {
   const tr = useT();
-  const [key, setKey] = useState("");
+  // Key and one-time credentials are kept in tab memory (lib/demoSession), not this component:
+  // loading a scenario or opening a case changes the page, which used to lose both.
+  const [key, setKeyState] = useState(getDemoKey);
+  const setKey = (k: string) => {
+    setDemoKey(k);
+    setKeyState(k);
+  };
   const [busy, setBusy] = useState<string | null>(null);
   const inFlight = useRef(false);
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
-  const [creds, setCreds] = useState<DemoCredentials | null>(null);
+  const [creds, setCredsState] = useState<DemoCredentials | null>(getDemoCredentials);
+  const setCreds = (c: DemoCredentials | null) => {
+    setDemoCredentials(c);
+    setCredsState(c);
+  };
   const [current, setCurrent] = useState<DemoScenario | null>(null);
 
   if (!status?.demo_mode) return null;
