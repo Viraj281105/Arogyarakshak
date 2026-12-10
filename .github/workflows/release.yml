@@ -127,7 +127,9 @@ jobs:
       id-token: write       # keyless cosign and provenance: short-lived OIDC identity, no stored key
       attestations: write   # GitHub build-provenance attestation
     strategy:
-      fail-fast: true
+      # Both images are always scanned, so one run reports every finding. Nothing is tagged
+      # unless both succeed (tag-images needs the whole job).
+      fail-fast: false
       matrix:
         include:
           - name: api

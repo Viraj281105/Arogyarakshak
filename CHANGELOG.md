@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.3] - 2026-12-10
+
+Third release candidate. The release of 1.0.0-rc.2 stopped at the web image's scan gate before it
+was signed or tagged: the `node:20-alpine` base image ships npm 10.8.2, which bundles
+cross-spawn 7.0.3 (CVE-2026-137199) and tar 6.2.1 (CVE-2026-59873), both critical. The app's own
+dependencies were not affected (cross-spawn 7.1.2).
+
+### Security
+- The web runtime image no longer contains npm, npx, corepack or yarn. It starts with
+  `node node_modules/next/dist/bin/next start -p 47100 --hostname 0.0.0.0` (same as
+  `npm run start`); `docker-compose.demo.yml` and `docker-compose.stack.yml` use the same command.
+  The development compose file runs the build stage, which keeps npm.
+
+### Release workflow
+- Both images are scanned in every run (`fail-fast: false`); in rc.2 the API image job was cancelled
+  before its scan. Nothing is tagged unless both pass.
+
+Everything else is as in 1.0.0-rc.2 and 1.0.0-rc.1 below.
+
 ## [1.0.0-rc.2] - 2026-12-10
 
 Second release candidate. The release of 1.0.0-rc.1 stopped at its scan gate before anything was
