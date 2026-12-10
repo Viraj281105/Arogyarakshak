@@ -26,7 +26,7 @@ for (const p of NPM_PACKAGES) {
   test(`@arogyarakshak/${p}: manifest is publishable`, () => {
     const m = manifest(p);
     assert.equal(m.name, `@arogyarakshak/${p}`);
-    assert.equal(m.license, "MIT");
+    assert.equal(m.license, "AGPL-3.0-only");
     assert.equal(m.type, "module");
     assert.deepEqual(m.files, ["dist", "README.md", "LICENSE"]);
     assert.equal(m.publishConfig.access, "public");

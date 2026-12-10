@@ -1380,7 +1380,7 @@ const hi: Record<string, string> = {
   "Not legal or medical advice, and not a substitute for a doctor, an insurer's grievance officer or a lawyer.": "कानूनी या चिकित्सीय सलाह नहीं, और डॉक्टर, बीमा कंपनी के शिकायत अधिकारी या वकील का विकल्प नहीं।",
   "Not a government service, and not endorsed by CGHS, NPPA, IRDAI, the National Health Authority or any insurer.": "सरकारी सेवा नहीं, और CGHS, NPPA, IRDAI, राष्ट्रीय स्वास्थ्य प्राधिकरण या किसी बीमा कंपनी से अनुमोदित नहीं।",
   "Not connected to any hospital, insurer or TPA system. It submits nothing.": "किसी अस्पताल, बीमा कंपनी या TPA प्रणाली से जुड़ा नहीं। यह कुछ जमा नहीं करता।",
-  "Not a production medical service: an academic prototype, released as open source under the MIT licence.": "उत्पादन चिकित्सा सेवा नहीं: एक शैक्षणिक प्रोटोटाइप, MIT लाइसेंस के तहत खुले स्रोत में जारी।",
+  "Not a production medical service: an academic prototype, released as open source under the GNU AGPL-3.0 licence.": "उत्पादन चिकित्सा सेवा नहीं: एक शैक्षणिक प्रोटोटाइप, AGPL-3.0 लाइसेंस के तहत खुले स्रोत में जारी।",
   "How it is built": "यह कैसे बना है",
   "API": "API",
   "FastAPI on Python 3.11, one process, PostgreSQL with Alembic migrations.": "Python 3.11 पर FastAPI, एक प्रक्रिया, Alembic माइग्रेशन के साथ PostgreSQL।",

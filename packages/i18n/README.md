@@ -10,4 +10,4 @@ import { LANGUAGES, common } from "@arogyarakshak/i18n";
 The Hindi and Marathi texts are machine-assisted and have **not yet been reviewed by native
 speakers**. Do not rely on them for anything a patient must understand exactly.
 
-MIT licence.
+GNU AGPL-3.0 licence.

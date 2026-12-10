@@ -13,4 +13,4 @@ const api = createClient({ baseUrl: "https://arogya.example.org", credentials: (
 Session cookies are sent only when `credentials` returns `"include"`; the API decides who may
 read a case. Errors are normalised to `ApiError` (`isApiError`).
 
-Part of a student project. Not medical, legal or financial advice. MIT licence.
+Part of a student project. Not medical, legal or financial advice. GNU AGPL-3.0 licence.

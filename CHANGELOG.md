@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Licence: MIT → AGPL-3.0-only** for versions after 1.0.0-rc.2 (ADR-037). Root and package
+  `LICENSE` files, package metadata, the image label, READMEs and the web app's footer and
+  disclaimer are updated; a root `NOTICE` records the copyright and licence history. Releases up
+  to 1.0.0-rc.2 remain available under MIT. This also aligns the project with PyMuPDF, a `kadi`
+  runtime dependency licensed AGPL-3.0.
+
 ## [1.0.0-rc.2] - 2026-12-10
 
 Second release candidate. The release of 1.0.0-rc.1 stopped at its scan gate before anything was
