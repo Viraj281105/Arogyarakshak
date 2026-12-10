@@ -66,8 +66,10 @@ fix the cause and release the next patch or `rc` (a published version number is 
 The workflow cannot do these; none of them needs a secret to be shared with anyone.
 
 1. **Environments** (Settings > Environments): `release`, `pypi`, `npm`. For each: required
-   reviewers, "Prevent self-review", deployment branches and tags limited to the tag pattern
-   `v[0-9]+.[0-9]+.[0-9]+*`.
+   reviewers, and deployment branches and tags limited to the tag pattern `v*`. Turn on "Prevent
+   self-review" once a second maintainer can approve; with one maintainer it would block every
+   release. (Configured 2026-12-10: reviewer Viraj281105, self-review allowed, tags `v*`; tag
+   ruleset `release-tags` restricts creating, moving and deleting `v*` tags to admins.)
 2. **Tag ruleset** (Settings > Rules) on `v*`: restrict creation to maintainers, block updates
    and deletions.
 3. **Branch protection on `main`**: pull request and status checks required, no force-push. The

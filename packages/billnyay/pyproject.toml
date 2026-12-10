@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arogyarakshak-billnyay"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "BillNyay — hospital bill audit, appeal drafting, and grievance tracking"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     # Same release as this package (scripts/release/version.mjs keeps it in step).
-    "arogyarakshak-kadi==1.0.0rc1",
+    "arogyarakshak-kadi==1.0.0rc2",
     "pydantic>=2.0.0",
     # billnyay.tools.pdf_compiler renders the appeal PDF.
     "reportlab>=4.0.0",

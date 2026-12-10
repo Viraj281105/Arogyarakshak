@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] - 2026-12-10
+
+Second release candidate. The release of 1.0.0-rc.1 stopped at its scan gate before anything was
+signed, tagged or published: the API image carried sentence-transformers 4.1.0, which has a
+critical remote code execution vulnerability (CVE-2026-68770, fixed in 5.6.0).
+
+### Security
+- `kadi[semantic]` now requires `sentence-transformers>=5.6.0,<7.0.0` (was `>=4.1.0,<5.0.0`). The
+  optional IndicSBERT signal stays off unless `KADI_SEMANTIC_MATCHING=true`. Its tests with a fake
+  encoder pass on 6.3.0; the tests against the real model (opt-in) were not run.
+
+Everything else is as in 1.0.0-rc.1 below.
+
 ## [1.0.0-rc.1] - 2026-12-10
 
 First release candidate, and the first run of the release workflow. Everything since 0.2.0 is
