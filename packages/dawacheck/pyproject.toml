@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arogyarakshak-dawacheck"
-version = "1.0.0rc3"
+version = "1.0.0"
 description = "DawaCheck — medicine price intelligence and generic substitution awareness"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     # Same release as this package (scripts/release/version.mjs keeps it in step).
-    "arogyarakshak-kadi==1.0.0rc3",
+    "arogyarakshak-kadi==1.0.0",
     "pydantic>=2.0.0",
 ]
 

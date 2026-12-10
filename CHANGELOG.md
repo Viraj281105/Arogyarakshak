@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+First stable release. It contains everything in 1.0.0-rc.1, rc.2 and rc.3, plus the
+changes listed here. It is the first release under AGPL-3.0-only; up to 1.0.0-rc.3 the project was MIT.
+Every result the system reports is measured on synthetic or team-written data; no clinician,
+lawyer or native-speaker review has been done yet (see `docs/evaluation/`).
+
 ### Security
 - **The security workflow now audits everything the API image installs**, not just
   `apps/api/requirements.txt`: the six domain packages, the `kadi[semantic]` extra and the CPU

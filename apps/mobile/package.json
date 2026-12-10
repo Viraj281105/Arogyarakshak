@@ -1,6 +1,6 @@
 {
   "name": "@arogyarakshak/mobile",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0",
   "main": "expo/AppEntry.js",
   "scripts": {
     "start": "expo start --port 47110",
