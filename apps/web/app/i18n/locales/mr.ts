@@ -1380,7 +1380,7 @@ const mr: Record<string, string> = {
   "Not legal or medical advice, and not a substitute for a doctor, an insurer's grievance officer or a lawyer.": "कायदेशीर किंवा वैद्यकीय सल्ला नाही आणि डॉक्टर, विमा कंपनीचा तक्रार अधिकारी किंवा वकील यांचा पर्याय नाही.",
   "Not a government service, and not endorsed by CGHS, NPPA, IRDAI, the National Health Authority or any insurer.": "सरकारी सेवा नाही आणि CGHS, NPPA, IRDAI, राष्ट्रीय आरोग्य प्राधिकरण किंवा कोणत्याही विमा कंपनीची मान्यता नाही.",
   "Not connected to any hospital, insurer or TPA system. It submits nothing.": "कोणत्याही रुग्णालय, विमा कंपनी किंवा TPA प्रणालीशी जोडलेले नाही. ते काहीही सादर करत नाही.",
-  "Not a production medical service: an academic prototype, released as open source under the GNU AGPL-3.0 licence.": "व्यावसायिक वैद्यकीय सेवा नाही: एक शैक्षणिक प्रोटोटाइप, AGPL-3.0 परवान्याखाली मुक्त स्रोत म्हणून प्रकाशित.",
+  "Not a production medical service: an academic prototype, released as open source under the GNU AGPL-3.0 licence.": "व्यावसायिक वैद्यकीय सेवा नाही: एक शैक्षणिक प्रोटोटाइप, GNU AGPL-3.0 परवान्याखाली मुक्त स्रोत म्हणून प्रकाशित.",
   "How it is built": "हे कसे बांधले आहे",
   "API": "API",
   "FastAPI on Python 3.11, one process, PostgreSQL with Alembic migrations.": "Python 3.11 वर FastAPI, एक प्रक्रिया, Alembic स्थलांतरांसह PostgreSQL.",
