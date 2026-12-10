@@ -1,6 +1,6 @@
 {
   "name": "@arogyarakshak/api-client",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "description": "Typed client for the ArogyaRakshak REST API (/api/v1), generated from its OpenAPI contract.",
   "license": "MIT",
   "type": "module",
