@@ -288,9 +288,10 @@ templates made, Bank Rate + 2 % and the 15-day window, kept because the labelled
 ungrounded in a letter whose facts do not cite it (dataset row LG-05). The static reference is the
 team's own statement of what the templates assert, **not independently verified law**.
 
-**(a) The BimaNyay drafts: 0 ungrounded of 1,484 claims** (225 documents = 25 scenarios x en/hi/mr
-x GRO letter, Bima Bharosa summary, Ombudsman statement; 525 amounts, 300 policy numbers, 96
-clauses, 206 percentages, 168 day counts, 189 dates). Hallucination rate 0.000 and grounding score
+**(a) The BimaNyay drafts: 0 ungrounded of 891 claims** (225 documents = 25 scenarios x en/hi/mr
+x GRO letter, Bima Bharosa summary, Ombudsman statement; 387 amounts, 300 policy numbers, 99
+dates, 81 clauses, 18 day counts, 6 percentages; re-measured 2026-12-10. The earlier 1,484 claims
+predate ADR-033, which removed the interest and deadline statements from the letters). Hallucination rate 0.000 and grounding score
 1.000 meet the issue's targets (< 2 %, > 95 %). **Read this carefully:** these letters are
 filled templates, so a clean result is close to guaranteed. It is a regression check — a template
 edit that changes a deadline, rate or date, or a field wired to the wrong value, makes it fail

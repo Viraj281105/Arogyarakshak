@@ -1,0 +1,320 @@
+% ArogyaRakshak — IEEE conference paper, working draft.
+% Status 2026-12-10: Sections III-V drafted from the repository; I, II, VI, VII and the abstract
+% are still to write (see paper-outline.md). Every figure in Table I is copied from
+% apps/api/app/evaluation/baseline/phase4_baseline.json; rerun the harnesses before submitting.
+% Writing rule: our own words throughout; related work summarised and cited, never reworded.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{url}
+
+\begin{document}
+
+\title{Refuse Rather Than Guess: Rule-First Auditing of Indian Hospital Bills and Medicine
+Prices with a Grounded LLM Drafting Layer}
+
+% TODO: authors, affiliations and the guide, in the order the college requires.
+\author{\IEEEauthorblockN{TODO}\IEEEauthorblockA{TODO}}
+
+\maketitle
+
+\begin{abstract}
+Patients in India pay a large share of health costs themselves, yet have few ways to check a
+hospital bill or a medicine price. Tools that compare a billed amount with a reference price
+fail when the two have different bases, a strip against a tablet, and generative models make
+the failure worse by writing confident letters around numbers they did not check. We present
+ArogyaRakshak, a patient-side assistant that puts deterministic rules first. It benchmarks bill
+lines against government CGHS rates and medicine prices against NPPA ceilings, converts an
+amount to a per-unit price only from counts the document states, and otherwise refuses with a
+stated reason. A language model is used only to draft dispute letters, every factual claim in
+a draft is checked against the audit, and the system works with no model at all. On synthetic
+and team-written test sets, medicine ceilings are reproduced exactly on 52 rows, bill lines are
+mapped with 0.923 accuracy, and the grounding check flags injected errors with precision 1.000
+and recall 0.882; denial review, at 0.48, is the weakest stage. We report every harness,
+including the weak results, and describe what remains before real-world use.
+\end{abstract}
+
+\begin{IEEEkeywords}
+healthcare billing, price benchmarking, large language models, grounding, India
+\end{IEEEkeywords}
+
+\section{Introduction}
+Households in India paid 42.7\% of the country's total health expenditure out of pocket in
+2023-24, about Rs.~4.06 lakh crore, down from 64.2\% a decade earlier~\cite{nhsrc2026nha}. The
+same estimates credit price control on medicines with part of that fall. When a patient pays,
+the bill is the only record they get, and checking it needs information most patients do not
+have: which government rate applies to a procedure, which ceiling applies to a medicine, and
+on what basis the two can be compared.
+
+That last question is where automated checks go wrong. Ceiling prices are set per tablet or
+per vial, while a bill states a strip, a pack or a line total. A strip of 15 tablets billed at
+Rs.~33, set naively against a ceiling of Rs.~2.30 per tablet, looks 1,335\% over the
+ceiling, although each tablet costs Rs.~2.20 and is within it. A system that reports such
+a figure misleads the patient it is meant to help, and a language model asked to write a
+complaint from it will do so fluently.
+
+ArogyaRakshak takes the opposite order: rules first, refusal when the document does not support
+a comparison, and generation last and checked. This paper makes four contributions:
+\begin{itemize}
+\item price-basis resolution that converts an amount to a per-unit price only from counts the
+document states, and otherwise refuses with a reason code (Section~IV-B);
+\item a rule-first pipeline in which a language model drafts letters but supplies no figure,
+with an offline path that needs no model (Sections~III and IV-C);
+\item a grounding check that matches every factual claim in a draft against the audit result
+(Section~IV-D);
+\item an evaluation suite of separate harnesses behind a regression gate, reported in full,
+weak results included (Section~V).
+\end{itemize}
+
+\section{Related Work}
+% Each summary is written from the paper's abstract (OpenAlex, 2026-12-10). Read the full text
+% of any paper before relying on more than what is said here.
+
+\textit{Billing fraud and anomaly detection.} Most published work on medical bills takes the
+payer's side and looks for fraud in large claim datasets: sequence mining over the services in
+each specialty~\cite{matloob2022sequence}, density-based outlier scoring combined with robust
+regression~\cite{zhang2017anomaly}, a PageRank-style ranking over ten million Medicare claims~\cite{seo2017identifying},
+time-series traces of transactions in government-funded programmes~\cite{matloob2019framework},
+resampling for imbalanced fraud labels~\cite{bounab2024enhancing}, and DBSCAN clustering of
+claims~\cite{salazar2024detecting}. These methods learn what is unusual across many claims; none
+tells one patient whether one bill line exceeds a published reference price.
+
+\textit{Claim denial.} A second group predicts whether a claim will be denied, using
+classifiers over adjustment reason codes~\cite{saripalli2017assessment}, logistic regression and
+decision trees over claim attributes~\cite{guan2024predicting}, or gradient boosting explained
+with LIME and SHAP~\cite{vadapoo2025explainable}. Closest to our setting, Lerisha~J
+\textit{et al.}~\cite{j2025automation} combine OCR with retrieval-augmented generation to check
+bills in post-claim processing for insurers. These systems serve providers and payers and
+predict outcomes; ArogyaRakshak serves the patient and explains a specific denial against the
+rules that apply to it.
+
+\textit{Reading medical documents.} Prescription digitisation has been approached with
+TrOCR, YOLOv5 and a BERT validation step~\cite{bourahla2025automated}, a hybrid of PaliGemma and
+Tesseract with dictionary matching~\cite{nagesh2025intelligent}, Mask R-CNN segmentation with an
+attention-based recogniser for handwriting~\cite{ali2024leveraging}, and a four-phase pipeline that
+classifies extracted text into symptoms, medicines and tests~\cite{sakib2022medical}. They aim at
+better extraction; we take extraction as an input that may be wrong, and decide afterwards
+whether the extracted amounts can be compared at all.
+
+\textit{Grounding language-model output.} Hallucination in generated text is commonly reduced
+by retrieving evidence and then verifying each sentence, for example with natural-language
+inference~\cite{nag2026multi}, by structured prompting over retrieved medical
+knowledge~\cite{ishadya2026mitigating}, or diagnosed stage by stage to find whether retrieval or
+generation failed~\cite{wang2025stagrag}; Ferrag \textit{et al.}~\cite{ferrag2026from} survey agent
+frameworks built on such models. Our approach is narrower: the model is not trusted to supply facts. It
+drafts from a structured audit, and each checkable claim in the draft must appear in that audit.
+
+\textit{De-identification.} Masking protected health information before text is shared has
+been done with CRFs and bidirectional LSTMs~\cite{madan2018redaction} and, more recently, with a
+verification and candidate-expansion loop around named-entity recognition~\cite{zhou2026improving}.
+We apply rule-based masking of record numbers and document text only at the boundary where text
+leaves for a model, and keep uploaded files out of storage altogether.
+
+\section{System Design}
+
+ArogyaRakshak is a patient-side assistant with five modules that share one context layer
+(Fig.~\ref{fig:arch}). BillNyay audits hospital bill lines against Central Government Health
+Scheme (CGHS) rates. DawaCheck compares medicine prices with ceilings notified by the National
+Pharmaceutical Pricing Authority (NPPA). BimaNyay reviews insurance claim denials, SchemeSetu
+checks eligibility for public health schemes, and DaaviSetu prepares pre-authorisation forms.
+The shared layer, Kadi, owns document reading (optical character recognition with EasyOCR),
+entity extraction, redaction of identifiers, and the per-case context that lets one uploaded
+document serve several modules.
+
+% TODO: architecture figure (Kadi -> five modules -> optional drafting layer), drawn by us.
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\columnwidth}{\centering Architecture figure (to be drawn)}}
+\caption{ArogyaRakshak architecture. Kadi reads the document once; each module applies its own
+rules; the language model, when present, only drafts letters from the audit's results.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Data path}
+A document is read in memory, its text is split into entities (procedures, medicines,
+quantities, amounts, dates), and each module applies deterministic rules to those entities.
+Every module returns a structured result: the compared figures, the reference used with its
+date and source, and a status that may be a refusal with a reason. A language model is used
+in only one place, to draft a letter from that structured result, and every draft is checked
+against it before it is shown (Section~\ref{sec:grounding}).
+
+\subsection{Privacy boundary}
+Uploaded files are never written to persistent storage; they are read in memory and discarded.
+What is derived from them (extracted facts, redacted excerpts and generated letters) is kept
+with the case until it expires, after 90 days by default, or the user deletes it. Before any
+text leaves the server for the language model, record numbers and other identifiers are
+masked. The system runs without a model at all: an
+offline path builds the letter from templates and the audit's figures, so the core results
+never depend on a third-party service.
+
+\section{Method}
+
+\subsection{Benchmarking bill lines}
+BillNyay maps each bill line to a CGHS rate effective 13 October 2025 (NABH-accredited, Tier I
+city) and reports the difference with the cited rate. Lines whose names are too vague to map
+are reported as not compared rather than matched to the nearest rate, and procedure results
+state that implants are charged separately. A CGHS rate is a government reference price, not
+a legal cap on what a private hospital may charge, and the letters say so.
+
+\subsection{Price-basis resolution}
+NPPA ceilings are set per dosage unit, while bills state amounts per strip, per pack or per
+line. Comparing a strip price with a per-tablet ceiling makes an ordinary bill look grossly
+overcharged: a strip of 15 tablets billed at Rs.~33 against a ceiling of
+Rs.~2.30 per tablet reads as 1,335\% above the ceiling, although the per-tablet
+price, Rs.~2.20, is below it. DawaCheck therefore resolves the basis of every
+amount before comparing it (Algorithm~\ref{alg:basis}). A basis is taken from the patient's
+declaration or from what the document states, on the line itself or in a column heading. An
+amount is converted to a per-unit price only when the document states the number of units;
+when the count is missing, contradictory or invalid, the result is \textsc{cannot\_compare}
+with one of the reasons \textsc{pack\_size\_missing}, \textsc{conflicting\_quantity} or
+\textsc{invalid\_quantity}. Every result records where its basis came from, so a default is
+never presented as a fact read from the document. A per-unit price is compared with the
+ceiling plus 5\% GST.
+
+\begin{algorithm}[t]
+\caption{Price-basis resolution (simplified)}
+\label{alg:basis}
+\begin{algorithmic}[1]
+\REQUIRE amount $a$, line text $t$, optional declared basis $d$, ceiling $c$ per unit
+\STATE $b \leftarrow d$ \textbf{if} $d$ is given \textbf{else} basis stated in $t$ or its column heading
+\IF{$b$ is unknown}
+  \RETURN \textsc{cannot\_compare}(\textsc{basis\_unknown})
+\ENDIF
+\IF{$b = $ per unit}
+  \STATE $p \leftarrow a$
+\ELSE
+  \STATE $n \leftarrow$ unit count stated for the strip, pack or line
+  \IF{$n$ is missing}
+    \RETURN \textsc{cannot\_compare}(\textsc{pack\_size\_missing})
+  \ELSIF{two stated counts disagree}
+    \RETURN \textsc{cannot\_compare}(\textsc{conflicting\_quantity})
+  \ELSIF{$n \le 0$}
+    \RETURN \textsc{cannot\_compare}(\textsc{invalid\_quantity})
+  \ENDIF
+  \STATE $p \leftarrow a / n$
+\ENDIF
+\RETURN \textsc{compared}$(p,\ 1.05\,c)$ with the basis and its source
+\end{algorithmic}
+\end{algorithm}
+% Checked 2026-12-10 against resolve_billed_price in packages/dawacheck/dawacheck/price_basis.py:
+% the box omits the legacy API default (reported as basis_source API_DEFAULT, never as a document
+% fact) and the check of the medicine name, e.g. "(15s)", against a declared basis.
+
+\subsection{Letter drafting}
+When a module finds a discrepancy, a chain of five narrow agents drafts the letter. Each has
+one responsibility and passes a typed structure, not free text, to the next: an Auditor
+restates the findings, a Clinician checks the medical context, a Regulatory agent attaches the
+applicable rule, a Barrister writes the letter, and a Judge scores it against a checklist of
+policy information, clauses, justification and references. Without a model, the offline path
+fills a fixed template from the same findings.
+
+\subsection{Grounding check}
+\label{sec:grounding}
+Every draft is checked before it is shown. The checker extracts the factual claims a letter
+makes (amounts, clause and section references, percentages, day counts and dates, in English,
+Hindi and Marathi) and matches each against the structured audit result. A claim with no
+support is flagged, and a letter with an unsupported claim is not presented as final.
+
+\section{Evaluation}
+
+\subsection{Setup}
+Each stage has its own harness and gold set, and a regression gate in continuous integration
+fails a change that moves any metric. All datasets are synthetic or written by the team; none
+contains a real patient's document, and no figure below is a real-world accuracy. Each figure
+is regenerated by the command listed with its harness in the repository.
+
+\begin{table}[t]
+\caption{Measured results (synthetic or team-written data; $n$ is the gold set size)}
+\label{tab:results}
+\centering
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Harness & Metric & Value ($n$) \\
+\midrule
+Bill line mapping & accuracy / mapping F1 & 0.923 / 0.889 (78) \\
+Procedure extraction & F1, all items & 1.000 (28 bills) \\
+Billing anomaly & line F1 / bill F1 & 0.952 / 0.947 (70, 39) \\
+Medicine prices & accuracy / ceiling acc. & 0.942 / 1.000 (52) \\
+Denial review & accuracy / ground F1 & 0.48 / 0.381 (25) \\
+Letter completeness & mean score & 0.551 (75) \\
+Grounding detector & precision / recall & 1.000 / 0.882 (18) \\
+Template letters & unsupported claims & 0 of 891 (225) \\
+Clause retrieval (BM25) & MRR / abstention & 0.607 / 0.952 (63) \\
+Context reuse & modelled reuse ratio & 0.842 (22 reads) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+Table~\ref{tab:results} lists every harness, including the weak ones. The deterministic stages
+score highest: price ceilings are reproduced exactly on all 52 medicine rows, and the remaining
+medicine errors come from mapping brand names to formulations (mapping F1 0.943). Bill line
+mapping reaches 0.923 accuracy on 78 rows.
+
+Denial review is the weakest stage, at 0.48 overall and 0.381 F1 for stating a ground for
+appeal. This is partly deliberate: after a correction, the module states a ground only for the
+60-month moratorium with no fraud alleged, or a letter that names no policy term, and otherwise
+asks for more information. The gold labels were not changed with it, so the score fell; we
+report the stricter rule rather than relabel the data. Letter completeness averages 0.551,
+pulled down by justification (0.107), because letters no longer argue a ground the audit does
+not support.
+
+On 18 hand-written letters with injected errors, every claim the grounding detector flagged was
+a real error (precision 1.000), and it found 15 of the 17 injected errors (recall 0.882). Across
+225 letters drafted on the template path (25 scenarios, three languages, three documents each),
+none of 891 extracted claims was unsupported. This measures the offline path only: there is no
+equivalent figure yet for letters drafted by a live language model.
+
+Clause retrieval uses deterministic BM25 with score and term-coverage floors, returning nothing
+rather than a weak match. On the 63-query set its floors were tuned on, it reaches an MRR of
+0.607 and abstains on 95.2\% of queries that have no answer; these figures are optimistic. On a
+20-query held-out set written before tuning, the MRR is 0.692 and abstention falls to 71.4\%. The context-reuse ratio is
+modelled from logged reads in five scenarios, not measured on live traffic. We omit the OCR
+error rate from the table: its harness scores hand-written simulated errors and checks only the
+metric's implementation, not the accuracy of our OCR.
+
+\subsection{Testing the comparison rules}
+The price-basis module was tested by mutation: of 395 mutants of the code, 381 were detected by
+the test suite and the 14 that survived were checked by hand and found equivalent to the
+original (they change no output).
+
+% TODO: latency paragraph from docs/evaluation/latency.md, with how and where it was measured.
+
+\section{Limitations and Ethics}
+Every result in this paper comes from synthetic or team-written data, and most gold labels were
+written by the people who wrote the rules they test. The figures show that each stage behaves
+as specified; they do not show accuracy on real bills, prescriptions or denial letters, and we
+make no claim of clinical or legal validity. No practitioner, clinician or lawyer has reviewed
+the outputs yet, and the Hindi and Marathi text has not been checked by native speakers.
+
+A CGHS rate is the price the government pays empanelled hospitals; it is a reference for a
+patient's question, not a limit a private hospital must observe, and an NPPA ceiling applies
+only to the formulations the notification lists. Our OCR accuracy on real documents, including
+Devanagari text, has not been measured. The system offers information and draft letters, not
+medical, legal or financial advice, and the interface and the drafted letters say so.
+
+Derived case data is personal health information. It is kept only for the life of a case, but a
+deleted case remains in encrypted backups until they expire, and a privacy notice for a public
+deployment still needs legal review.
+
+\section{Conclusion and Future Work}
+ArogyaRakshak shows that a patient-side billing assistant can put rules before generation:
+compare only amounts with the same basis, refuse with a reason when the document does not
+state it, and let a language model draft only what an audit has already established, with
+every draft checked against that audit. The deterministic stages are the most reliable in our
+evaluation; denial review is the weakest and the clearest target for further work.
+
+The next steps are human validation: practitioner and clinician review of the audit outputs,
+legal review of the letters and the privacy notice, and native-speaker review of the Hindi and
+Marathi text; then a small pilot with real, consented documents, which would give the first
+real-world accuracy figures and a measurement of the grounding check on live model output.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
