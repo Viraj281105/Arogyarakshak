@@ -155,3 +155,28 @@ def test_scenario_d_denial_letter_raises_safety_escalation(demo):
     fast = next(e for e in body["escalations"] if e["rule_key"] == "demo-stroke-fast-signs")
     assert set(fast["matched_terms"]) >= {"slurred speech", "arm weakness"}
     assert fast["severity"] == "URGENT" and "decision-support floor" in fast["disclaimer"]
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+def test_scenario_a_offline_letter_is_a_bill_query_not_a_claim_rejection_appeal(demo, language):
+    """Demo defect: without a language model, Scenario A (a hospital bill checked against CGHS
+    rates, no insurer denial) got the canned insurer claim-rejection appeal, which speaks of a
+    rejected claim and medical necessity. Offline, a bill with lines above the reference must get
+    a letter built from the audit itself: each line, the amount billed and the reference."""
+    case_id = _case("A_hospital_bill.txt", "A_discharge_summary.txt")
+    audit = client.post(f"{B}/cases/{case_id}/audit").json()
+    flagged = [i for i in audit["audit_items"] if i["status"] == "overcharged"]
+    assert flagged, "Scenario A must have lines above the reference"
+
+    res = client.post(f"{B}/cases/{case_id}/appeal", params={"language": language})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    letter = body["appeal_letter"]
+    assert body["llm_backed"] is False
+    for item in flagged:
+        assert item["item_name"] in letter, item["item_name"]
+        assert f"{item['charged']:,.0f}" in letter
+    assert "CGHS-2025-10-13" in letter, "the rate list version is stated"
+    # Not the insurer claim-rejection template.
+    for phrase in ("MEDICAL NECESSITY", "Claim Rejection", "Claims Review Committee", "चिकित्सा आवश्यकता", "वैद्यकीय गरज"):
+        assert phrase.lower() not in letter.lower(), phrase

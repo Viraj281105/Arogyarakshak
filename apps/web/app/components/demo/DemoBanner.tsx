@@ -2,13 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import { DemoStatus, fetchDemoStatus, simulatedTone } from "../../lib/demo";
+import { loadDemoStatusOnce } from "../../lib/demoSession";
 import { TONE_CLASS } from "../../lib/labels";
 import { useAccount } from "../../hooks/useAccount";
 import { useT } from "../../i18n/useT";
 
 /**
- * Reads the server's demo status once signed in (the route needs a session, ADR-029). `null`
- * until known, when signed out, or if the API is unreachable.
+ * Reads the server's demo status once signed in (the route needs a session, ADR-029). Asked once
+ * per tab and retried on HTTP 429, lost connections and server errors (lib/demoSession), so a rate
+ * limit no longer hides the banner. `null` until known, when signed out, or if retries run out.
  */
 export function useDemoStatus(): DemoStatus | null {
   const [status, setStatus] = useState<DemoStatus | null>(null);
@@ -16,7 +18,7 @@ export function useDemoStatus(): DemoStatus | null {
   useEffect(() => {
     if (!signedIn) return;
     let cancelled = false;
-    fetchDemoStatus()
+    loadDemoStatusOnce(fetchDemoStatus)
       .then((s) => {
         if (!cancelled) setStatus(s);
       })

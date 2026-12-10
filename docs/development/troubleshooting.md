@@ -491,6 +491,19 @@ fixed in code yet. To work around it, give the `api` service `OMP_NUM_THREADS=8`
 Compose does not pass the value through from `.env`. Measurements: `docs/evaluation/failure-register-2026-12-05.md`
 (O1).
 
+### "The server cannot be reached", or the DEMO banner vanishes, during a busy session
+Cause: the API allows 120 requests a minute per client. A 429 on `GET /auth/me` was treated as "server
+unreachable" and replaced a signed-in workspace with that message; a 429 on the demo status hid the DEMO MODE
+banner and the operator controls, and each page change asked again. **Fixed 2026-12-10**: a signed-in workspace
+stays signed in on 429 or 5xx, a first check retries (honouring `Retry-After`), and the demo status is asked once
+per tab and retried (`apps/web/app/lib/session.ts`, `apps/web/app/lib/demoSession.ts`; tests in
+`tests/workspace.test.ts` and `tests/demo_session.test.ts`). The one-off error seen in the browser walkthrough was
+never reproduced; this is the cause found by reading the code. If it recurs, check the API log for 429.
+
+### Demo credentials or the operator key are gone after loading a scenario
+They were held by the Demo controls component, so any page change dropped them. **Fixed 2026-12-10**: they live in
+the tab's memory (`lib/demoSession.ts`) until a reload or a new tab; they are never written to storage.
+
 ## Test runs
 
 ### A JSON body with the wrong `Content-Type` returned HTTP 500

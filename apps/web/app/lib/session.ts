@@ -4,6 +4,7 @@
 // Nothing here is written to storage: a reload asks the API again.
 import { accountPaths, isAuthPath, type AccountUser } from "../shared/api-client/accounts";
 import { API_BASE } from "./apiBase";
+import { clearDemoSecrets } from "./demoSession";
 
 /**
  * - unknown: not asked yet; checking: GET /auth/me in flight
@@ -24,6 +25,8 @@ let state: AccountState = { status: "unknown", user: null };
 const listeners = new Set<() => void>();
 
 function setState(next: AccountState): void {
+  // The demo operator key and one-time credentials belong to whoever was signed in.
+  if (next.status === "signed-out" || next.status === "expired") clearDemoSecrets();
   state = next;
   listeners.forEach((l) => l());
 }
@@ -44,23 +47,54 @@ export function subscribeAccount(listener: () => void): () => void {
 
 let inflight: Promise<AccountState> | null = null;
 
-/** Asks the API who is signed in. Concurrent callers share one request. */
-export function refreshAccount(fetchImpl: typeof fetch = fetch): Promise<AccountState> {
+const ACCOUNT_RETRIES = 3;
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Delay before retry `attempt` (0-based): the server's Retry-After (seconds, capped), else 2 s, 4 s, 8 s. */
+function retryDelay(res: Response, attempt: number): number {
+  const seconds = Number(res.headers.get("Retry-After"));
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 30) * 1000 : 2000 * 2 ** attempt;
+}
+
+/**
+ * Asks the API who is signed in. Concurrent callers share one request.
+ *
+ * A rate limit (429) or a passing server error (5xx) says nothing about the session: a signed-in
+ * workspace stays signed in (the request that hit the limit shows its own error), and a first
+ * check retries a few times before reporting the server unreachable. Previously every non-401
+ * answer meant "The server cannot be reached", which a busy walkthrough triggered by hitting the
+ * API's per-client request limit.
+ */
+export function refreshAccount(
+  fetchImpl: typeof fetch = fetch,
+  sleep: (ms: number) => Promise<void> = wait,
+): Promise<AccountState> {
   if (inflight) return inflight;
   const before = state.status;
   if (before === "unknown") setState({ status: "checking", user: null });
   inflight = (async () => {
     try {
-      const res = await fetchImpl(`${API_BASE}${accountPaths.me}`, {
-        credentials: "include",
-        headers: { Accept: "application/json" },
-      });
-      if (res.ok) {
-        setState({ status: "signed-in", user: (await res.json()) as AccountUser });
-      } else if (res.status === 401) {
-        setState({ status: before === "signed-in" ? "expired" : "signed-out", user: null });
-      } else {
+      for (let attempt = 0; ; attempt += 1) {
+        const res = await fetchImpl(`${API_BASE}${accountPaths.me}`, {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        });
+        if (res.ok) {
+          setState({ status: "signed-in", user: (await res.json()) as AccountUser });
+          break;
+        }
+        if (res.status === 401) {
+          setState({ status: before === "signed-in" ? "expired" : "signed-out", user: null });
+          break;
+        }
+        const transient = res.status === 429 || res.status >= 500;
+        if (transient && before === "signed-in") break;
+        if (transient && attempt < ACCOUNT_RETRIES) {
+          await sleep(retryDelay(res, attempt));
+          continue;
+        }
         setState({ status: "unreachable", user: null });
+        break;
       }
     } catch {
       setState({ status: "unreachable", user: null });

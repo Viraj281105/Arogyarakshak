@@ -3,7 +3,7 @@
  *
  * The server decides whether it is in demo mode (`GET /kadi/clinical-demo/status`); the
  * client never assumes it. Mutating calls carry the operator's governance key, which is
- * held in component memory only — never written to storage.
+ * held in this tab's memory only (`lib/demoSession.ts`) — never written to storage.
  */
 
 import { normalizeErrorDetail } from "../hooks/useApi";

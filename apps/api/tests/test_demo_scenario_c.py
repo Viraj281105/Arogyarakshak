@@ -113,3 +113,13 @@ def test_held_back_medicines_are_not_price_checked_whatever_their_price_basis(de
     for name in ("Augmntn 625mg", "Pan 40", "Pan-D", "Amoxicillin 500"):
         assert bench[name]["benchmark"] is None, name
         assert bench[name]["trust"]["benchmarkable"] is False, name
+
+
+def test_scenario_c_description_quotes_the_current_ceiling():
+    """Demo defect: the scenario card still quoted the superseded ₹20.10 ceiling."""
+    from app.clinical.demo_control import SCENARIOS
+    from dawacheck import benchmark_medicine
+
+    ceiling = benchmark_medicine("Augmentin 625mg", 22.0).nppa_ceiling_price
+    assert f"₹{ceiling:.2f}" in SCENARIOS["C"]["expected"]
+    assert f"₹{ceiling * 1.05:.2f}" in SCENARIOS["C"]["expected"]

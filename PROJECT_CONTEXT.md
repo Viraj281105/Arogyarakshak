@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-10) — Phase 1, demo defects (branch `phase1/demo-and-tests`)
+- Rate limits: a 429 or 5xx on `/auth/me` no longer shows "The server cannot be reached" to a signed-in user (likely cause of the unreproduced delete-step error); the demo status is asked once per tab and retried, so a 429 no longer hides the DEMO banner (`lib/session.ts`, `lib/demoSession.ts`).
+- Demo credentials and the operator key survive page changes (tab memory only).
+- Offline, a bill with lines above the CGHS reference gets a bill-query letter built from the audit (`billnyay/bill_query_letter.py`) instead of the insurer claim-rejection appeal; Scenario A now fits. The Judge still marks it "needs revision" (its checks assume an insurer appeal). Hindi and Marathi texts unreviewed.
+- Footer names the 13 October 2025 CGHS rates; Scenario C's card quotes the ₹18.74 ceiling. Tests tie both to the data.
+- Not verified in a browser: the banner retry and credential survival (the Docker stack's API only accepts port 47100). The footer was checked in the browser.
+
 ### Task (2026-12-09) — Phase 3, single-server deployment (branch `phase3/deployment`)
 - Added `docker-compose.prod.yml` with a Caddy TLS proxy, `scripts/backup_db.sh` and ADR-035.
 - Verified: infrastructure policy tests, `docker compose config`, backup and restore drill (see the runbook).

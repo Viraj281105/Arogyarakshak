@@ -1,0 +1,107 @@
+"""
+BillNyay — offline bill-query letter, built only from the CGHS audit.
+
+Used when no language model is configured and the bill has lines above the CGHS reference. The
+generic offline letter is an appeal against an insurer's claim rejection; for a hospital bill
+with no denial (demo Scenario A) it spoke of a rejected claim and medical necessity, which the
+case does not support. This letter states only what the audit computed: each line, the amount
+billed, the reference it was compared with, and the rate list version.
+
+CGHS rates are a public reference, not a cap on a private hospital's charges, and the letter
+says so. The Hindi and Marathi texts are machine translated and have not been reviewed by a
+native speaker.
+"""
+
+from dataclasses import dataclass
+from typing import Iterable, List, Optional
+
+
+@dataclass(frozen=True)
+class QueriedLine:
+    item_name: str
+    charged: float
+    reference: float
+    basis: Optional[str] = None
+
+
+def _rupees(value: float) -> str:
+    return f"₹{value:,.0f}"
+
+
+_TEXT = {
+    "en": {
+        "subject": "SUBJECT: Request for an itemised explanation of hospital charges above CGHS reference rates",
+        "to": "To the Billing Department / Patient Grievance Cell,",
+        "intro": (
+            "I request a written explanation of the charges listed below. Each was compared with the "
+            "Central Government Health Scheme (CGHS) rate list {version}. CGHS rates are a public "
+            "reference, not a cap on a private hospital's charges: the comparison is the reason for "
+            "this request, not proof that any charge is wrong."
+        ),
+        "heading": "Lines billed above the reference:",
+        "line": "- {item}: billed {charged}; CGHS reference {reference}{basis}",
+        "ask": (
+            "For each line, please state what the charge covers, the quantity and unit rate used, and "
+            "any package or tariff that applies, and reply in writing."
+        ),
+        "close": "Yours faithfully,\nThe patient or their representative",
+    },
+    "hi": {
+        "subject": "विषय: CGHS संदर्भ दरों से अधिक अस्पताल शुल्कों का मदवार स्पष्टीकरण देने का अनुरोध",
+        "to": "बिलिंग विभाग / रोगी शिकायत प्रकोष्ठ के नाम,",
+        "intro": (
+            "मैं नीचे दिए गए शुल्कों का लिखित स्पष्टीकरण चाहता/चाहती हूँ। प्रत्येक की तुलना केंद्रीय सरकार "
+            "स्वास्थ्य योजना (CGHS) की दर सूची {version} से की गई है। CGHS दरें एक सार्वजनिक संदर्भ हैं, "
+            "निजी अस्पताल के शुल्कों की सीमा नहीं: यह तुलना इस अनुरोध का कारण है, किसी शुल्क के गलत होने का प्रमाण नहीं।"
+        ),
+        "heading": "संदर्भ से अधिक बिल की गई मदें:",
+        "line": "- {item}: बिल {charged}; CGHS संदर्भ {reference}{basis}",
+        "ask": (
+            "कृपया प्रत्येक मद के लिए बताएँ कि शुल्क में क्या शामिल है, कितनी मात्रा और किस इकाई दर पर, "
+            "और कौन-सा पैकेज या टैरिफ लागू है, तथा लिखित उत्तर दें।"
+        ),
+        "close": "भवदीय,\nरोगी या उनके प्रतिनिधि",
+    },
+    "mr": {
+        "subject": "विषय: CGHS संदर्भ दरांपेक्षा जास्त रुग्णालय शुल्कांचे बाबनिहाय स्पष्टीकरण देण्याची विनंती",
+        "to": "बिलिंग विभाग / रुग्ण तक्रार कक्ष यांना,",
+        "intro": (
+            "खालील शुल्कांचे लेखी स्पष्टीकरण मिळावे अशी विनंती आहे. प्रत्येकाची तुलना केंद्र सरकार आरोग्य "
+            "योजनेच्या (CGHS) दर सूची {version} शी केली आहे. CGHS दर हा सार्वजनिक संदर्भ आहे, खाजगी "
+            "रुग्णालयाच्या शुल्कांची मर्यादा नाही: ही तुलना या विनंतीचे कारण आहे, कोणतेही शुल्क चुकीचे असल्याचा पुरावा नाही."
+        ),
+        "heading": "संदर्भापेक्षा जास्त बिल केलेल्या बाबी:",
+        "line": "- {item}: बिल {charged}; CGHS संदर्भ {reference}{basis}",
+        "ask": (
+            "कृपया प्रत्येक बाबीसाठी शुल्कात काय समाविष्ट आहे, किती प्रमाण आणि कोणत्या एकक दराने, आणि कोणते "
+            "पॅकेज किंवा टॅरिफ लागू आहे ते सांगा आणि लेखी उत्तर द्या."
+        ),
+        "close": "आपला/आपली विश्वासू,\nरुग्ण किंवा त्यांचे प्रतिनिधी",
+    },
+}
+
+
+def render_bill_query_letter(lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en") -> str:
+    """The letter text. `lines` must be the audit's lines above the reference; at least one."""
+    lines: List[QueriedLine] = list(lines)
+    if not lines:
+        raise ValueError("A bill-query letter needs at least one line above the reference.")
+    t = _TEXT.get(language, _TEXT["en"])
+    body = [
+        t["subject"],
+        "",
+        t["to"],
+        "",
+        t["intro"].format(version=rate_version or "(version not recorded)"),
+        "",
+        t["heading"],
+    ]
+    for line in lines:
+        basis = f" ({line.basis})" if line.basis else ""
+        body.append(
+            t["line"].format(
+                item=line.item_name, charged=_rupees(line.charged), reference=_rupees(line.reference), basis=basis
+            )
+        )
+    body += ["", t["ask"], "", t["close"], ""]
+    return "\n".join(body)
