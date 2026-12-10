@@ -165,55 +165,133 @@ def test_load_workflow_is_manual_only_read_only_and_validates_its_target():
     assert k6["env"]["BASE_URL"] == "${{ env.VALIDATED_BASE_URL }}", "k6 gets the validated URL, not the raw input"
 
 
-# ---------------------------------------------------------------- supply-chain workflow
+# ---------------------------------------------------------------- release workflow (was supply-chain.yml)
 
 
-def test_supply_chain_runs_only_on_semver_tags_never_on_pull_requests():
-    data, triggers = _workflow("supply-chain.yml")
+def test_release_runs_only_on_semver_tags_never_on_pull_requests():
+    data, triggers = _workflow("release.yml")
     assert set(triggers) == {"push"}
     assert triggers["push"] == {"tags": ["v[0-9]+.[0-9]+.[0-9]+*"]}
-    job = data["jobs"]["release-image"]
-    assert "startsWith(github.ref, 'refs/tags/v')" in job["if"]
-    assert job["environment"] == "release"
+    assert "startsWith(github.ref, 'refs/tags/v')" in data["jobs"]["verify"]["if"]
     assert data["permissions"] == {"contents": "read"}, "workflow level stays read-only"
+    assert data["concurrency"] == {"group": "release", "cancel-in-progress": False}, "one release at a time, never cancelled"
 
 
-def test_supply_chain_job_permissions_are_exactly_these():
-    job = _workflow("supply-chain.yml")[0]["jobs"]["release-image"]
-    assert job["permissions"] == {"contents": "read", "packages": "write", "id-token": "write"}
+def test_every_job_waits_for_verify_and_permissions_are_exactly_these():
+    jobs = _workflow("release.yml")[0]["jobs"]
+    expected = {
+        "verify": {"contents": "read", "actions": "read"},
+        "images": {"contents": "read", "packages": "write", "id-token": "write", "attestations": "write"},
+        "python": {"contents": "read", "id-token": "write", "attestations": "write"},
+        "npm": {"contents": "read", "id-token": "write", "attestations": "write"},
+        "apk": {"contents": "read", "id-token": "write", "attestations": "write"},
+        "tag-images": {"contents": "read", "packages": "write"},
+        "publish-pypi": {"id-token": "write"},
+        "publish-npm": {"contents": "read", "id-token": "write"},
+        "github-release": {"contents": "write"},
+    }
+    assert set(jobs) == set(expected)
+    for name, perms in expected.items():
+        assert jobs[name]["permissions"] == perms, name
+        if name != "verify":
+            needs = jobs[name]["needs"]
+            assert "verify" in (needs if isinstance(needs, list) else [needs]), f"{name} must wait for verify"
+    assert jobs["images"]["environment"] == "release"
+    assert jobs["publish-pypi"]["environment"]["name"] == "pypi"
+    assert jobs["publish-npm"]["environment"]["name"] == "npm"
 
 
-def test_supply_chain_refuses_tags_that_are_not_on_main_and_does_not_persist_credentials():
-    steps = _steps("supply-chain.yml")
+def test_publishing_is_opt_in_and_happens_only_after_every_build_succeeded():
+    jobs = _workflow("release.yml")[0]["jobs"]
+    assert "vars.PUBLISH_TO_PYPI == 'true'" in jobs["publish-pypi"]["if"]
+    assert "vars.PUBLISH_TO_NPM == 'true'" in jobs["publish-npm"]["if"]
+    for name in ("tag-images", "publish-pypi", "publish-npm", "github-release"):
+        cond = jobs[name]["if"]
+        for build in ("images", "python", "npm"):
+            assert f"needs.{build}.result == 'success'" in cond, (name, build)
+    assert jobs["apk"]["if"] == "vars.MOBILE_API_URL != ''", "no APK that points nowhere"
+
+
+def test_verify_refuses_tags_not_on_main_without_ci_or_with_mismatched_versions():
+    steps = _workflow("release.yml")[0]["jobs"]["verify"]["steps"]
     checkout = steps[0]
     assert checkout["uses"].startswith("actions/checkout@")
     assert checkout["with"]["persist-credentials"] is False and checkout["with"]["fetch-depth"] == 0
     guard = steps[1]
     assert "merge-base --is-ancestor" in guard["run"] and "origin/main" in guard["run"]
+    assert "(alpha|beta|rc)" in guard["run"]
     assert guard["env"]["TAG"] == "${{ github.ref_name }}"
-    for step in steps[2:]:  # nothing builds, logs in or signs before the guard
-        assert step is not guard
+    assert "actions/workflows/ci.yml/runs?head_sha=" in steps[2]["run"] and "status=success" in steps[2]["run"]
+    meta = next(s for s in steps if s.get("id") == "meta")
+    assert 'version.mjs check "$TAG"' in meta["run"] and 'notes.mjs "$TAG"' in meta["run"]
 
 
-def test_supply_chain_signs_keylessly_by_digest_without_cache_or_stored_key():
-    text = (WORKFLOWS / "supply-chain.yml").read_text(encoding="utf-8")
+def test_no_job_persists_checkout_credentials():
+    for job in _workflow("release.yml")[0]["jobs"].values():
+        for step in job["steps"]:
+            if step.get("uses", "").startswith("actions/checkout@"):
+                assert step["with"]["persist-credentials"] is False
+
+
+def test_images_are_scanned_and_signed_by_digest_before_any_tag_points_at_them():
+    steps = _workflow("release.yml")[0]["jobs"]["images"]["steps"]
+    names = [s.get("name", s.get("uses", "")) for s in steps]
+    order = [
+        "Build and push by digest",
+        "Release gate - no fixable critical vulnerability",
+        "Sign the image digest (keyless)",
+        "Record the scanned, signed digest (tagged later, by tag-images)",
+    ]
+    assert [names.index(n) for n in order] == sorted(names.index(n) for n in order)
+    build = steps[names.index("Build and push by digest")]
+    assert "push-by-digest=true" in build["with"]["outputs"]
+    gate = steps[names.index("Release gate - no fixable critical vulnerability")]
+    assert gate["with"]["exit-code"] == "1" and gate["with"]["severity"] == "CRITICAL"
+    assert not any("imagetools create" in s.get("run", "") for s in steps), "no tag before every build passed"
+    web = next(m for m in _workflow("release.yml")[0]["jobs"]["images"]["strategy"]["matrix"]["include"] if m["name"] == "web")
+    assert web["build-args"] == "NEXT_PUBLIC_API_URL=same-origin"
+
+
+def test_images_are_tagged_only_after_every_build_and_latest_never_moves_backwards():
+    jobs = _workflow("release.yml")[0]["jobs"]
+    tag = jobs["tag-images"]
+    assert set(tag["needs"]) == {"verify", "images", "python", "npm", "apk"}
+    assert "needs.tag-images.result == 'success'" in jobs["github-release"]["if"]
+    run = next(s["run"] for s in tag["steps"] if "imagetools create" in s.get("run", ""))
+    assert "sort -V" in run and '[ "$newest" = "v$VERSION" ]' in run
+    assert tag["steps"][0]["with"]["fetch-depth"] == 0
+
+
+def test_the_npm_token_reaches_only_the_publish_step_and_npm_is_pinned_exactly():
+    job = _workflow("release.yml")[0]["jobs"]["publish-npm"]
+    assert "NODE_AUTH_TOKEN" not in job.get("env", {})
+    holders = [s for s in job["steps"] if "NODE_AUTH_TOKEN" in s.get("env", {})]
+    assert [h["name"] for h in holders] == ["Publish the three tarballs"]
+    runs = "\n".join(s.get("run", "") for s in job["steps"])
+    assert re.search(r"npm@\d+\.\d+\.\d+\b", runs) and not re.search(r"npm@\d+\s*$", runs, flags=re.M)
+
+
+def test_release_signs_keylessly_by_digest_without_cache_or_stored_key():
+    text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
     assert "anchore/sbom-action@" in text and "sigstore/cosign-installer@" in text
     assert re.search(r'cosign sign --yes "\$\{IMAGE\}@\$\{DIGEST\}"', text)
     assert "cosign attest --yes" in text and "spdxjson" in text
-    for forbidden in ("--key", "COSIGN_PRIVATE_KEY", "COSIGN_PASSWORD", "COSIGN_EXPERIMENTAL", "attestations:",
-                      "cache-from", "cache-to", "type=gha"):
-        assert forbidden not in text.replace("# No type=gha cache here", ""), forbidden
+    for forbidden in ("--key", "COSIGN_PRIVATE_KEY", "COSIGN_PASSWORD", "COSIGN_EXPERIMENTAL",
+                      "cache-from", "cache-to", "type=gha", "PYPI_TOKEN", "password: ${{ secrets.PYPI"):
+        assert forbidden not in text, forbidden
 
 
-def test_supply_chain_states_its_decisions_and_the_verifier_commands():
-    text = (WORKFLOWS / "supply-chain.yml").read_text(encoding="utf-8")
+def test_release_states_its_decisions_and_the_verifier_commands():
+    text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
     assert "PUBLIC Rekor log" in text
     assert "does NOT mean the commit was reviewed" in text
     assert "cosign verify ghcr.io/viraj281105/arogyarakshak/api@sha256:" in text
     assert "cosign verify-attestation --type spdxjson" in text
     assert text.count("--certificate-oidc-issuer https://token.actions.githubusercontent.com") == 2
-    assert text.count("Viraj281105/Arogyarakshak/\\.github/workflows/supply-chain\\.yml@refs/tags/v[0-9]+") == 2
+    assert text.count("Viraj281105/Arogyarakshak/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+") == 2
     assert text.count("--certificate-identity-regexp '^https://github\\.com/") == 2, "anchored identity"
+    assert "gh attestation verify" in text
+    assert "NOT for" in text and "test-signed" in text, "the APK says it is not store-signed"
 
 
 # ---------------------------------------------------------------- action pinning policy
@@ -223,7 +301,7 @@ def _all_workflow_refs(name):
     return re.findall(r"uses:\s*(\S+)", (WORKFLOWS / name).read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("name", ["supply-chain.yml", "load-test.yml", "policy-test.yml"])
+@pytest.mark.parametrize("name", ["release.yml", "load-test.yml", "policy-test.yml"])
 def test_actions_carry_an_explicit_version_and_the_mutable_pin_note_exists(name):
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
     refs = _all_workflow_refs(name)
@@ -237,9 +315,12 @@ def test_actions_carry_an_explicit_version_and_the_mutable_pin_note_exists(name)
     assert "SHA-pin" in DOC and "before the first release" in DOC
 
 
-def test_supply_chain_note_demands_sha_pinning_before_the_first_release():
-    text = (WORKFLOWS / "supply-chain.yml").read_text(encoding="utf-8")
-    assert "must SHA-pin each of them before the first" in text.replace("\n# ", " ")
+def test_release_pins_every_action_to_a_full_commit_sha_with_its_version():
+    text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+    lines = [l for l in text.splitlines() if re.search(r"\buses:", l)]
+    assert lines
+    for line in lines:
+        assert re.search(r"uses:\s*[\w./-]+@[0-9a-f]{40}\s+#\s*v\d+", line), f"not SHA-pinned: {line.strip()}"
 
 
 def test_dependabot_keeps_github_actions_current():
@@ -269,7 +350,7 @@ def test_policy_test_workflow_is_report_only_and_least_privilege():
 # ---------------------------------------------------------------- expression injection
 
 
-@pytest.mark.parametrize("name", ["supply-chain.yml", "load-test.yml", "policy-test.yml"])
+@pytest.mark.parametrize("name", ["release.yml", "load-test.yml", "policy-test.yml"])
 def test_no_run_block_contains_an_expression(name):
     """Untrusted values reach shell code only through `env:`. Checks single-line and multi-line
     (`run: |`) blocks alike by inspecting the parsed `run` strings."""

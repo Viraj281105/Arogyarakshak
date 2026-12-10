@@ -144,45 +144,24 @@ with `regex_match`. Both are unverified by an engine. `.github/workflows/policy-
 
 ## Supply chain
 
-`.github/workflows/supply-chain.yml` runs **only when a semver tag is pushed**
-(`v[0-9]+.[0-9]+.[0-9]+*`), never on a pull request or branch push. It builds and pushes
-`ghcr.io/<owner>/<repo>/api:<tag>` (lower-case path), generates an SPDX SBOM of that image
-digest, signs the digest with keyless cosign (GitHub OIDC, no stored key) and attaches the SBOM
-as a signed attestation. Job permissions are exactly `contents: read`, `packages: write`,
-`id-token: write`. The build uses no `type=gha` cache. Its first steps fail the run unless the
-tag is semver **and** the tagged commit is an ancestor of `origin/main`.
+Releases are built, scanned, signed and published by `.github/workflows/release.yml`
+(previously `supply-chain.yml`), which runs **only when a release tag is pushed**
+(`v[0-9]+.[0-9]+.[0-9]+*`), never on a pull request or branch push. How to cut one, what it
+produces and the repository settings a maintainer must configure before the first release:
+[docs/development/releasing.md](../development/releasing.md). Decision: ADR-036.
 
-**What the signature proves:** "built by this workflow file from a semver tag whose commit is on
-main". It does **not** prove the commit was reviewed.
+**What the signature proves:** "built by this workflow file from a release tag whose commit is
+on main". It does **not** prove the commit was reviewed. Signing writes the repository, workflow
+path, ref and commit SHA to the public Rekor transparency log.
 
-**Decision: signing writes to the public Rekor transparency log.** The entry exposes the
-repository name, the workflow path, the ref and the commit SHA. That is accepted for a
-public-facing release; do not use this workflow for a repository that must stay private.
+### Action pinning
 
-### Repository settings a maintainer must configure (the workflow alone is not enough)
-
-1. Settings > Environments > **`release`**: Required reviewers (at least one person who is not
-   the one pushing the tag), "Prevent self-review" on, Deployment branches and tags limited to
-   the tag pattern `v[0-9]+.[0-9]+.[0-9]+*`. No secrets are needed.
-2. Settings > Rules > Rulesets > a **tag ruleset** targeting `v*`: restrict creations to
-   maintainers, block updates, block deletions.
-3. Branch protection or a ruleset on **`main`**: pull request required, required status checks,
-   no force-push or deletion (the ancestry guard is only as strong as main's protection).
-4. Settings > Actions > General: workflow permissions "Read repository contents" by default.
-5. Repository **variable** `LOAD_TEST_HOSTS` (for `load-test.yml`): comma-separated allowed
-   hostnames.
-
-### Maintainer checklist before the first release
-
-- [ ] **Maintainer must SHA-pin every action in `supply-chain.yml` before the first release.**
-      They are pinned by mutable major tags (`actions/checkout@v4`, `docker/*@v3|v6`,
-      `anchore/sbom-action@v0`, `sigstore/cosign-installer@v3`) because no commit SHA could be
-      looked up offline and none was invented. These actions run in the job that holds
-      `packages: write` and `id-token: write`. `.github/dependabot.yml` (github-actions
-      ecosystem) then keeps the SHAs current.
-- [ ] Do the same for `load-test.yml` and `policy-test.yml` (lower risk: read-only token).
-- [ ] Configure the settings above.
-- [ ] Run `policy-test.yml` once, review it, then drop its `continue-on-error`.
+Every action in `release.yml` is SHA-pinned (done 2026-12-10, before the first release; the
+version is in the trailing comment) and `.github/dependabot.yml` proposes updates.
+`load-test.yml` and `policy-test.yml` still use mutable major tags (lower risk: read-only token);
+SHA-pin them the same way. Run `policy-test.yml` once, review it, then drop its
+`continue-on-error`. Repository variable `LOAD_TEST_HOSTS` (for `load-test.yml`) lists the
+allowed hostnames.
 
 ### Verifying a release image (by digest, never by tag)
 
@@ -192,7 +171,7 @@ the image path is lower-cased by the workflow: mixing them up makes verification
 
 ```bash
 IMAGE=ghcr.io/viraj281105/arogyarakshak/api@sha256:<digest>
-IDENTITY='^https://github\.com/Viraj281105/Arogyarakshak/\.github/workflows/supply-chain\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+.*$'
+IDENTITY='^https://github\.com/Viraj281105/Arogyarakshak/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+.*$'
 ISSUER=https://token.actions.githubusercontent.com
 
 cosign verify "$IMAGE" --certificate-identity-regexp "$IDENTITY" --certificate-oidc-issuer "$ISSUER"

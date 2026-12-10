@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-10) — Tagged releases (branch `release/publishing`, ADR-036)
+- `.github/workflows/release.yml` replaces `supply-chain.yml`. On a `vX.Y.Z[-alpha|beta|rc.N]` tag on `main` with green CI it builds the API and web images (scan gate, SBOM, keyless cosign, provenance), six Python distributions, three npm packages, an optional test-signed APK, and a GitHub Release with checksums. PyPI and npm publishing are opt-in (`PUBLISH_TO_PYPI`, `PUBLISH_TO_NPM`) with trusted publishing. Every action is SHA-pinned.
+- Python distributions are now `arogyarakshak-<module>` (`kadi` is taken on PyPI); import names unchanged. Each package has a LICENSE; billnyay declares `reportlab` and ships its data; kadi no longer ships its OCR tests.
+- `packages/{design-tokens,api-client,i18n}` have npm manifests and a build (`scripts/release/build-npm.mjs`); the apps still use the vendored copies.
+- One version for everything: `scripts/release/version.mjs set|check|show`; notes come from `CHANGELOG.md` (`scripts/release/notes.mjs`).
+- Web: `NEXT_PUBLIC_API_URL=same-origin` makes one image work on any domain behind Caddy.
+- Verified locally: packaging, version, npm and workflow tests; wheels installed in a clean venv; `twine check --strict`. **Not verified:** the workflow has never run on GitHub; nothing is published; the maintainer must configure environments, tag ruleset, PyPI/npm and `MOBILE_API_URL` (`docs/development/releasing.md`).
 ### Task (2026-12-09) — Phase 3, single-server deployment (branch `phase3/deployment`)
 - Added `docker-compose.prod.yml` with a Caddy TLS proxy, `scripts/backup_db.sh` and ADR-035.
 - Verified: infrastructure policy tests, `docker compose config`, backup and restore drill (see the runbook).
@@ -1230,7 +1237,7 @@ the Bima Bharosa link and Kubernetes Gmail secrets, corrected current documents,
 ### Handoff (2026-11-22, Wave 2)
 - **State**: all seven streams are merged on `wave2/integration` and verified (combined suite first combined run on the integrated branch: 2,237 passed, 1 failed, 9 skipped; the one failure was a test expectation changed by stream G's intended 500-handling fix, since updated (its file now passes, 5 passed); a full re-run was started and is not yet reported here); one PR to `main`. Read `docs/superpowers/plans/2026-11-21-wave2.md`, the `wave2-*` handoffs and `docs/evaluation/{devanagari-ocr,retrieval,context-reuse,localised-letters,matcher-fixes}.md`.
 - **Rules for the next agent**: never trust an agent-reported test count or measured number; re-run it. Run all suites in ONE `pytest` invocation. Never disable TLS verification. Do not describe any Hindi/Marathi text, glossary entry, stop-word list or injection phrase as reviewed. Retrieval and the citation verifier must never decide eligibility or invent a citation. The OCR parser must never download models at request time. Keep every new regex linear-time and every new input bounded.
-- **Open before merge/release**: GitHub CI has never run any of this; SHA-pin the actions in `supply-chain.yml`; configure the `release` environment and protected-tag ruleset (listed in `docs/operations/load-and-chaos.md`); decide ADR-025 (job queue); enable Devanagari OCR only after baking the weights (`OCR_BAKE_LANGUAGES=en,hi,mr`) and raising the memory limit.
+- **Open before merge/release**: GitHub CI has never run any of this; actions in `release.yml` are SHA-pinned (2026-12-10); configure the `release`, `pypi` and `npm` environments and protected-tag ruleset (listed in `docs/development/releasing.md`); decide ADR-025 (job queue); enable Devanagari OCR only after baking the weights (`OCR_BAKE_LANGUAGES=en,hi,mr`) and raising the memory limit.
 
 ### Earlier handoff (2026-11-21, CI fixes, downloads and the Phase 4 expansion plan)
 - **State**: pushed (PR #162 head `1acf7d6` at the time of writing). Read `docs/planning/phase4-expansion-plan.md`, `data/raw/devanagari_public_docs/README.md` and `docs/evaluation/multilingual-qa.md`.

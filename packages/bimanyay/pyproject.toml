@@ -1,16 +1,26 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bimanyay"
+name = "arogyarakshak-bimanyay"
 version = "0.1.0"
-description = "Insurance claim denial audit, IRDAI appeals, and statutory grievance SLA tracking"
-authors = [{ name = "Viraj Jadhao", email = "viraj.jadhao@example.com" }]
-license = { text = "MIT" }
+description = "BimaNyay — insurance claim denial audit, IRDAI appeals, and statutory grievance SLA tracking"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Healthcare Industry",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
 dependencies = [
+    # Same release as this package (scripts/release/version.mjs keeps it in step).
+    "arogyarakshak-kadi==0.1.0",
     "pydantic>=2.0.0",
 ]
 
@@ -19,3 +29,13 @@ dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Viraj281105/Arogyarakshak"
+Source = "https://github.com/Viraj281105/Arogyarakshak/tree/main/packages/bimanyay"
+Issues = "https://github.com/Viraj281105/Arogyarakshak/issues"
+Changelog = "https://github.com/Viraj281105/Arogyarakshak/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["bimanyay*"]

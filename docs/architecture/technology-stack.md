@@ -490,7 +490,7 @@ Pull requests run for base branches `main`, `master`, `develop` and `viraj-dev`.
 |---|---|---|
 | `ci.yml` "ArogyaRakshak Production CI/CD Pipeline" | Architectural Invariants & Security Guard; Foundation Checks; Backend Suite; Web Client; Mobile Client; Docker & Container Build Verification; **CI Quality Gate**; Evaluation Regression Gate; Terminology Audit (report only) | Python 3.11, Node 20, `pgvector/pgvector:pg16` service, Ruff (rules E9, F63, F7, F82 only), import-linter, Alembic check against PostgreSQL, pytest with coverage, ESLint, `next build`, Expo type-check, Docker Buildx |
 | `security.yml` | gitleaks secret scan; API `pip-audit` 2.7.3; web `npm audit --omit=dev --audit-level=high`; mobile dependencies (report only); API image scan plus SBOM (report only) | gitleaks-action v3, pip-audit, npm audit, Trivy action `v0.36.0` (pinned by commit), anchore sbom-action |
-| `supply-chain.yml` | Build, SBOM, sign (semver tag on `main` only) | Docker build-push, image to `ghcr.io/viraj281105/arogyarakshak/api`, Cosign (sigstore) |
+| `release.yml` | Verify tag, CI and versions; API and web images (scan gate, SBOM, cosign, provenance); Python and npm packages; optional APK; optional PyPI/npm publish; GitHub Release (release tag on `main` only; `docs/development/releasing.md`) | Docker build-push, GHCR, Trivy, anchore sbom-action, Cosign, attest-build-provenance, PyPI trusted publishing, npm provenance, Expo prebuild + Gradle; every action SHA-pinned |
 | `policy-test.yml` | `opa test` and `kyverno test` (report only) | OPA 1.22.4, Kyverno CLI |
 | `load-test.yml` | Manual k6 run | `grafana/setup-k6-action@v1`, scripts in `tests/load` |
 

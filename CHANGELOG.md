@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tagged releases (2026-12-10, ADR-036, branch `release/publishing`)
+
+- `release.yml` (replaces `supply-chain.yml`): a release tag on `main` with green CI builds, scans,
+  signs and attests the API and web images, builds the Python and npm packages and an optional
+  test-signed APK, and creates a GitHub Release. PyPI and npm publishing are opt-in. Actions are
+  SHA-pinned. How to release: `docs/development/releasing.md`.
+- **Breaking for installers:** Python distributions are renamed `arogyarakshak-<module>`
+  (`pip install -e packages/kadi` still works; imports are unchanged).
+- billnyay declares `reportlab` and ships its data files; kadi stops shipping its OCR tests; every
+  package carries its MIT LICENSE.
+- npm manifests for `@arogyarakshak/design-tokens`, `api-client` and `i18n`.
+- Web: `NEXT_PUBLIC_API_URL=same-origin`.
+
 ### BimaNyay denial outcomes (2026-11-25, ADR-033, branch `phase/stabilization`)
 
 - **Breaking:** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` are gone. The result

@@ -1,0 +1,532 @@
+name: Release
+
+# Runs ONLY when a release tag (vMAJOR.MINOR.PATCH, or vMAJOR.MINOR.PATCH-alpha|beta|rc.N) is
+# pushed, never for pull requests or branch pushes. How to cut one: docs/development/releasing.md.
+#
+#   verify ─┬─ images (api, web) ─┐   ┌─ tag-images ────────────────┐
+#           ├─ python ────────────┼───┼─ publish-pypi (optional) ───┼─ github-release
+#           ├─ npm ───────────────┤   └─ publish-npm  (optional) ───┘
+#           └─ apk (optional) ────┘
+#
+# verify: the tag is a release tag on a commit that is on main, CI passed on that exact commit,
+#   every published version equals the tag, and CHANGELOG.md has the tag's section.
+# images: API and web images pushed BY DIGEST, scanned (a critical vulnerability with a fix
+#   blocks the release), SBOM, keyless signature + signed SBOM attestation, build provenance.
+# tag-images: only after EVERY build job passed, the digests get X.Y.Z (and X.Y / latest for
+#   the newest final release, so those tags never move backwards).
+# python / npm / apk: build, check, attest provenance, upload as workflow artifacts.
+# publish-*: only when the repository variable PUBLISH_TO_PYPI / PUBLISH_TO_NPM is "true", each
+#   behind its own protected environment. github-release runs last and attaches everything.
+#
+# WHAT A SIGNATURE MEANS. "This digest was built by this workflow file from a semver tag whose
+# commit is on main." It does NOT mean the commit was reviewed or the code is safe. Whoever can
+# push a matching tag AND approve the `release` environment can produce a valid signature, so the
+# repository settings are part of the control (docs/development/releasing.md):
+#   - environments `release`, `pypi` and `npm` with required reviewers and deployment tags
+#     restricted to the release pattern;
+#   - a tag ruleset on `v*` (restrict creation to maintainers, block deletion and updates);
+#   - branch protection on main (the ancestry check relies on it).
+#
+# TRANSPARENCY LOG. Keyless signing records the signing certificate in the PUBLIC Rekor log. That
+# log entry exposes the repository name, the workflow path, the ref and the commit SHA. This is
+# an accepted, explicit decision for a public-facing release; do not run this workflow for a
+# repository whose name or commits must stay private.
+#
+# ACTION PINS. Every action is pinned to a full commit SHA, looked up from the action's release
+# on 2026-12-10 (the version is in the trailing comment). Dependabot (.github/dependabot.yml)
+# proposes updates; review the diff of the action before accepting one.
+#
+# Verify a release image BY DIGEST (never a tag), with the repository name in its original case
+# in the identity and the image path in lower case (replace api with web for the web image):
+#   cosign verify ghcr.io/viraj281105/arogyarakshak/api@sha256:<digest> \
+#     --certificate-identity-regexp '^https://github\.com/Viraj281105/Arogyarakshak/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+.*$' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+#   cosign verify-attestation --type spdxjson ghcr.io/viraj281105/arogyarakshak/api@sha256:<digest> \
+#     --certificate-identity-regexp '^https://github\.com/Viraj281105/Arogyarakshak/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+.*$' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+#   gh attestation verify oci://ghcr.io/viraj281105/arogyarakshak/api@sha256:<digest> -R Viraj281105/Arogyarakshak
+#   gh attestation verify <downloaded wheel, tarball or apk> -R Viraj281105/Arogyarakshak
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+
+permissions:
+  contents: read
+
+# One release at a time, whatever the tag; a running release is never cancelled.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: "Verify the tag, CI and versions"
+    # Defence in depth: the trigger already restricts this, and the condition keeps it true if
+    # someone later widens `on:`.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read   # read the CI runs of the tagged commit
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # all branches and tags, so origin/main exists for the ancestry check
+          persist-credentials: false
+
+      - name: Require a release tag on a commit that is on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'; then
+            echo "::error::tag '$TAG' is not a release tag (vX.Y.Z or vX.Y.Z-alpha|beta|rc.N)"; exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::the tagged commit is not an ancestor of origin/main; refusing to release"; exit 1
+          fi
+
+      - name: Require a successful CI run on this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count')
+          if [ "${ok:-0}" -lt 1 ]; then
+            echo "::error::no successful CI run (ci.yml) for $GITHUB_SHA; wait for CI on main, then re-tag"; exit 1
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "20"
+
+      - name: Every published version equals the tag, and the changelog has its section
+        id: meta
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/release/version.mjs check "$TAG"
+          node scripts/release/notes.mjs "$TAG" > /dev/null
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          case "$TAG" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+
+  images:
+    name: "Image: ${{ matrix.name }} (scan, SBOM, sign, provenance)"
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write       # push the image to GHCR
+      id-token: write       # keyless cosign and provenance: short-lived OIDC identity, no stored key
+      attestations: write   # GitHub build-provenance attestation
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: api
+            context: .
+            file: apps/api/Dockerfile
+            build-args: ""
+          - name: web
+            context: apps/web
+            file: apps/web/Dockerfile
+            # Same-origin API: the proxy sends /api to the API, so one image serves any domain.
+            build-args: NEXT_PUBLIC_API_URL=same-origin
+    env:
+      REGISTRY: ghcr.io
+      VERSION: ${{ needs.verify.outputs.version }}
+      NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compute lower-case image name
+        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}/${NAME}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pushed by digest only: no tag points at it until the scan has passed. No build cache:
+      # a cache written by a pull-request build must not influence the layers of a release image.
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          build-args: ${{ matrix.build-args }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.title=arogyarakshak-${{ matrix.name }}
+
+      - name: Release gate - no fixable critical vulnerability
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Vulnerability report (high and critical, attached to the release)
+        if: always() && steps.build.outputs.digest != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+          format: table
+          output: vulnerabilities-${{ matrix.name }}.txt
+
+      - name: Generate SBOM (SPDX) for the pushed digest
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: sbom-${{ matrix.name }}.spdx.json
+          upload-artifact: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+
+      - name: Sign the image digest (keyless)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+      - name: Attach the SBOM as a signed attestation (keyless)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign attest --yes --type spdxjson --predicate "sbom-${NAME}.spdx.json" "${IMAGE}@${DIGEST}"
+
+      - name: Build provenance (GitHub attestation)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Record the scanned, signed digest (tagged later, by tag-images)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "${IMAGE}@${DIGEST}" > "image-${NAME}.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: image-${{ matrix.name }}
+          path: |
+            image-${{ matrix.name }}.txt
+            sbom-${{ matrix.name }}.spdx.json
+            vulnerabilities-${{ matrix.name }}.txt
+          if-no-files-found: ignore
+          retention-days: 90
+
+  python:
+    name: "Python packages (build, check, smoke-install, provenance)"
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Build sdists and wheels
+        run: |
+          python -m pip install --upgrade build twine
+          for p in kadi billnyay daavisetu bimanyay schemesetu dawacheck; do
+            python -m build "packages/$p" --outdir dist/python
+          done
+          python -m twine check --strict dist/python/*
+      - name: Install the wheels in a clean environment and import every package
+        # --no-deps for the six (kadi's OCR stack pulls in PyTorch); the light runtime deps are
+        # installed so each package's own modules import. Run outside the checkout.
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/pip" install --no-deps dist/python/*.whl
+          "$RUNNER_TEMP/smoke/bin/pip" install pydantic reportlab pypdf
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/smoke/bin/python" -I -c "import kadi, billnyay, daavisetu, bimanyay, schemesetu, dawacheck, billnyay.matching, dawacheck.checker; print('ok')"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: dist/python/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: python-dist
+          path: dist/python/
+          if-no-files-found: error
+          retention-days: 90
+
+  npm:
+    name: "npm packages (build, type-check, pack, provenance)"
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "20"
+      - name: Build, test and pack
+        run: |
+          npm ci --ignore-scripts
+          node --test scripts/tests/release-npm.test.mjs
+          mkdir -p dist/npm
+          for p in design-tokens api-client i18n; do
+            node scripts/release/build-npm.mjs "$p"
+            (cd "packages/$p" && npm pack --ignore-scripts --pack-destination ../../dist/npm)
+          done
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: dist/npm/*.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: npm-dist
+          path: dist/npm/
+          if-no-files-found: error
+          retention-days: 90
+
+  apk:
+    name: "Android APK (test-signed)"
+    needs: verify
+    # Built only when an HTTPS API address is configured: an app that points nowhere is no use.
+    if: vars.MOBILE_API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      EXPO_PUBLIC_API_URL: ${{ vars.MOBILE_API_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The API address must be HTTPS (Android release builds refuse plain HTTP)
+        run: |
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::MOBILE_API_URL must start with https://"; exit 1 ;;
+          esac
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Generate the native project and build the release APK
+        # Signed with the generated debug key: installable for testing and sideloading, NOT for
+        # an app store (docs/development/releasing.md).
+        working-directory: apps/mobile
+        run: |
+          npm ci
+          npx expo prebuild --platform android --no-install --clean
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          mkdir -p ../../dist/apk
+          cp android/app/build/outputs/apk/release/app-release.apk "../../dist/apk/arogyarakshak-${VERSION}-test-signed.apk"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: dist/apk/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: apk
+          path: dist/apk/
+          if-no-files-found: error
+          retention-days: 90
+
+  tag-images:
+    name: "Tag the images (after every build passed)"
+    needs: [verify, images, python, npm, apk]
+    if: >-
+      !cancelled() &&
+      needs.images.result == 'success' && needs.python.result == 'success' && needs.npm.result == 'success' &&
+      (needs.apk.result == 'success' || needs.apk.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # every tag, to tell whether this is the newest release
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: image-*
+          path: images
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag each digest with the version (latest and X.Y only for the newest final release)
+        run: |
+          newest=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          move_latest=false
+          if [ "$PRERELEASE" = "false" ] && [ "$newest" = "v$VERSION" ]; then move_latest=true; fi
+          for f in images/image-api.txt images/image-web.txt; do
+            ref=$(cat "$f")
+            image=${ref%@*}
+            tags=(-t "${image}:${VERSION}")
+            if [ "$move_latest" = "true" ]; then
+              tags+=(-t "${image}:${VERSION%.*}" -t "${image}:latest")
+            fi
+            docker buildx imagetools create "${tags[@]}" "$ref"
+          done
+          echo "latest and X.Y moved: $move_latest (newest release tag: ${newest:-none})"
+
+  publish-pypi:
+    name: "Publish to PyPI (trusted publishing)"
+    needs: [verify, images, python, npm, apk]
+    if: >-
+      !cancelled() && vars.PUBLISH_TO_PYPI == 'true' &&
+      needs.images.result == 'success' && needs.python.result == 'success' && needs.npm.result == 'success' &&
+      (needs.apk.result == 'success' || needs.apk.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/arogyarakshak-kadi/
+    timeout-minutes: 15
+    permissions:
+      id-token: write   # PyPI trusted publishing: no token is stored anywhere
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: python-dist
+          path: dist/python
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist/python/
+
+  publish-npm:
+    name: "Publish to npm (provenance)"
+    needs: [verify, images, python, npm, apk]
+    if: >-
+      !cancelled() && vars.PUBLISH_TO_NPM == 'true' &&
+      needs.images.result == 'success' && needs.python.result == 'success' && needs.npm.result == 'success' &&
+      (needs.apk.result == 'success' || needs.apk.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/org/arogyarakshak
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # npm provenance and trusted publishing
+    env:
+      PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "20"
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: npm-dist
+          path: dist/npm
+      - name: npm with trusted publishing support (exact version)
+        run: npm install --global npm@11.21.3
+      - name: Publish the three tarballs
+        env:
+          # Only for the very first publish, before trusted publishing can be configured on
+          # npmjs.com; delete the secret afterwards (docs/development/releasing.md).
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          dist_tag=latest
+          [ "$PRERELEASE" = "true" ] && dist_tag=next
+          for t in dist/npm/*.tgz; do
+            npm publish "$t" --access public --provenance --tag "$dist_tag"
+          done
+
+  github-release:
+    name: "GitHub Release"
+    needs: [verify, images, python, npm, apk, tag-images, publish-pypi, publish-npm]
+    if: >-
+      !cancelled() &&
+      needs.images.result == 'success' && needs.python.result == 'success' && needs.npm.result == 'success' &&
+      (needs.apk.result == 'success' || needs.apk.result == 'skipped') &&
+      needs.tag-images.result == 'success' &&
+      (needs.publish-pypi.result == 'success' || needs.publish-pypi.result == 'skipped') &&
+      (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # create the release and upload its files
+    env:
+      TAG: ${{ github.ref_name }}
+      PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+      APK_BUILT: ${{ needs.apk.result == 'success' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          path: artifacts
+      - name: Notes, checksums and the release
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name '*.whl' -o -name '*.tar.gz' -o -name '*.tgz' -o -name '*.apk' \
+            -o -name 'sbom-*.spdx.json' -o -name 'vulnerabilities-*.txt' -o -name 'image-*.txt' \) -exec cp {} release/ \;
+          (cd release && sha256sum -- * > SHA256SUMS)
+          node scripts/release/notes.mjs "$TAG" > notes.md
+          {
+            echo
+            echo "## Images"
+            for f in release/image-*.txt; do echo "- \`$(cat "$f")\`"; done
+            echo
+            echo "Verify any file or image: \`gh attestation verify <file or oci://image@digest> -R $GITHUB_REPOSITORY\`."
+            if [ "$APK_BUILT" != "true" ]; then
+              echo
+              echo "No Android APK in this release: the repository variable MOBILE_API_URL is not set."
+            fi
+          } >> notes.md
+          flags=(--verify-tag --title "$TAG" --notes-file notes.md)
+          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          gh release create "$TAG" "${flags[@]}" release/*

@@ -92,6 +92,17 @@ cd apps/api && alembic upgrade head && cd ../..
 
 ---
 
+> **Renamed distributions (2026-12-10).** The packages install as `arogyarakshak-kadi`,
+> `arogyarakshak-billnyay`, and so on (imports are unchanged: `import kadi`). In a virtual
+> environment created before that date, remove the old names first, then repeat the editable
+> installs above:
+>
+> ```bash
+> pip uninstall -y kadi billnyay daavisetu bimanyay schemesetu dawacheck
+> ```
+>
+> Publishing these packages is covered in [releasing.md](releasing.md).
+
 ## 5. Install Client Dependencies
 
 ### 5.1 Web Application (Next.js)
