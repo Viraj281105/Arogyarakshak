@@ -26,6 +26,8 @@ Details: [synthetic-e2e.md](synthetic-e2e.md). The documents are invented and cl
 ## Blockers, in order
 
 1. **Some identifiers are not redacted.** UHID, bill, claim and policy numbers reach the stored excerpt.
+   *Update: fixed 2026-12-08 (failure register O3) and extended to more labels 2026-12-10. Unlabelled
+   names and numbers are still not masked.*
 2. **Table reading is proven on invented, clean, one-page bills only.** Two columns of prose side by side are
    joined; a quantity the scanner misses is worked out only when amount ÷ rate is a whole number.
 3. **No evidence on real documents.** All accuracy figures are synthetic. Needs consented, de-identified

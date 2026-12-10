@@ -21,6 +21,55 @@ def test_labelled_record_numbers_are_redacted(label, line):
     assert value not in redact_pii(document)
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Patient ID: P-2026-77881",
+        "Hospital No: H/2026/5521",
+        "IPD No: IPD-26-00912",
+        "OPD No. OP/26/1182",
+        "Reg. No.: R-88231",
+        "CCN: 2026-CL-88213",
+        "Pre-auth No: PA-77120",
+        "Preauthorization ID: 88120931",
+        "TPA ID: TPA-4412",
+        "Health Card No: HC12345",
+        "Ration Card No: RC2345678",
+        "Employee ID: E1209",
+        "PMJAY ID: PMJ123456789",
+        "Beneficiary ID: BEN-88123",
+        "URN: 2026-88-1123",
+        "Lab No: L-9921",
+        "Sample ID: S-11221",
+        "Voter ID: ABC1234567",
+        "Passport No: K1234567",
+        "Driving Licence: MH12 20110012345",
+    ],
+)
+def test_more_labelled_record_and_card_numbers_are_redacted(line):
+    value = line.split(":", 1)[1].strip() if ":" in line else line.split(". ", 1)[1]
+    document = "Hospital X" + chr(10) + line + chr(10) + "Diagnosis: Appendicitis"
+    redacted = redact_pii(document)
+    assert value not in redacted
+    assert "Diagnosis: Appendicitis" in redacted
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # A circular reference the denial audit must keep (BimaNyay cites these).
+        "Ref No. IRDAI/HLT/REG/CIR/177/09/2019",
+        "Bed No: 12",
+        "Total amount: 45,000",
+        "Policy clause 4.1 excludes pre-existing diseases",
+        "Patient no longer requires oxygen",
+        "Hospital Name: City Care Hospital",
+    ],
+)
+def test_billing_and_regulatory_content_is_kept(line):
+    assert redact_pii(line) == line
+
+
 @pytest.mark.parametrize("line", ["Aadhaar: 2345 6789 0123", "PAN: ABCDE1234F", "Mobile: 9876543210", "Phone: +91 98765 43210"])
 def test_government_and_phone_identifiers_are_redacted(line):
     value = line.split(":", 1)[1].strip()

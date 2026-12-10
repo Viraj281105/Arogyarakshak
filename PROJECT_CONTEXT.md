@@ -282,7 +282,7 @@ arogyarakshak/
 - Next in Phase 1: `price_basis` mutation survivors, the delete-step "server cannot be reached", the 120 s progress stream, branch cleanup, issue triage, dependency alerts.
 
 ### Task (2026-12-08) — Phase 1, identifier privacy (branch `phase1/privacy-redaction`)
-- `redact_pii` masks labelled record numbers (UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP, OP; some Hindi and Marathi labels).
+- `redact_pii` masks labelled record numbers (UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP, OP; some Hindi and Marathi labels). Since 2026-12-10 also patient/hospital/IPD/OPD/"Reg." numbers, CCN, pre-auth, TPA, health and ration cards, PM-JAY beneficiary IDs, URN, lab, sample, employee, voter ID, passport and driving licence. "Ref No" is not masked (IRDAI circular citations use it).
 - Both Groq call sites (Kadi extraction, BillNyay `GroqClient`) send masked text; the patient name is read locally by `labelled_patient_name`.
 - BimaNyay's failure log no longer writes the policy number.
 - Unlabelled identifiers are still not masked. No live Groq call or real document was checked.
