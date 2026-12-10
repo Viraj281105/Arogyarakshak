@@ -331,6 +331,15 @@ clean, policy checks and stack tests (173 passed, 2 skipped). Not verified: sign
 in this stack, `-Demo` start (config only), `down`. Open: `GROQ_API_KEY` is not set in `.env` (degraded
 mode); the API image logs that the httpx tracing instrumentor found no `httpx`.
 
+### Task (2026-12-09) — Exam speaker script PDF (uncommitted)
+
+`docs/academic/presentations/ArogyaRakshak_Exam_Presentation_Script.pdf` (17 pages; source `exam-script-source/build_script.py`,
+run with the project venv) is a slide-by-slide script for the 43-slide college-format deck, split by the team's WhatsApp
+division: Arya 1-9 and 35-43, Viraj 10-13, 20-22 and the demo, Sanjali 14-16, Anurag 17-19, Raj 23-34. The split inside
+"Algorithms" and "Data/results" is my reading of the chat; the deck's own speaker notes still name the older split. Not
+rehearsed or timed (about 49 min at the written pace). A 15-minute cut (`..._Script_15min.pdf`, 7 pages, 25 slides
+presented, 18 to hide, 2 min 50 s demo) is built by `exam-script-source/build_script_15min.py`. Deck slides 10 and 23 say Expo SDK 52; `apps/mobile` has ~58.
+
 ### Task (2026-12-08) — Exam deck redone in the college format (uncommitted)
 
 `docs/academic/presentations/ArogyaRakshak_BE_Exam_Presentation_College_Format.pptx`/`.pdf` (43 slides, 4:3) follow
