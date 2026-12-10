@@ -232,7 +232,7 @@ arogyarakshak/
 ### Task (2026-12-11) — torch upgrade (branch `deps/torch-upgrade`, stacked on `ci/audit-package-deps`)
 - `constraints-cpu.txt`: torch 2.14.1+cpu / torchvision 0.29.1+cpu (newest matched pair; 0.29.1 needs torch>=2.14). All nine accepted advisories are gone, and the `package-dependencies` audit ignores nothing.
 - Checked: the clean-install audit has no findings; EasyOCR output on 4 sample images is identical to 2.7.1 (confidence ±0.001); in the new image kadi has 764 passed and the other packages 830 passed; `/health` returns 200. The local `.venv` still has 2.7.1; reinstall it with `-c apps/api/constraints-cpu.txt`.
-- **Handoff:** committed locally, not pushed.
+- **Handoff:** PR 224 (targets the #221 branch; merge #221 first).
 
 ### Task (2026-12-10) — Audit everything the API image installs (branch `ci/audit-package-deps`)
 - New blocking `package-dependencies` job in `security.yml`: installs requirements, the six packages and `kadi[semantic]` with the CPU constraints, then pip-audits a freeze (`--all`, `+cpu` stripped) so torch and setuptools are seen. Found setuptools 79.0.1 in the image venv; `requirements.txt` now sets `setuptools>=84.1.0`.
