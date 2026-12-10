@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-10
+
+First release candidate, and the first run of the release workflow. Everything since 0.2.0 is
+below. A student project: no practitioner, clinician, legal or native-speaker review has been
+done yet, so nothing here is medical, legal or financial advice.
+
+- **Installing:** the Python packages are now `arogyarakshak-kadi`, `arogyarakshak-billnyay`,
+  `arogyarakshak-daavisetu`, `arogyarakshak-bimanyay`, `arogyarakshak-schemesetu` and
+  `arogyarakshak-dawacheck` (imports unchanged). Images: `ghcr.io/viraj281105/arogyarakshak/api`
+  and `.../web`. Verify any file or image with `gh attestation verify` (see `docs/development/releasing.md`).
+- This candidate is not published to PyPI or npm.
+
 ### Tagged releases (2026-12-10, ADR-036, branch `release/publishing`)
 
 - `release.yml` (replaces `supply-chain.yml`): a release tag on `main` with green CI builds, scans,
