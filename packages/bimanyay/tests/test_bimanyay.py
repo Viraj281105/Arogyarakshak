@@ -240,3 +240,26 @@ def test_free_text_pre_existing_category_is_recognised(category):
         _denial(denial_category=category, policy_age_years=2.0, policy_clause_cited=True)
     )
     assert result.outcome == "NEEDS_MORE_INFORMATION"
+
+
+@pytest.mark.parametrize("lang, marker", [("en", "as I read"), ("hi", "मेरी समझ"), ("mr", "माझ्या समजुतीनुसार")])
+def test_moratorium_ground_states_the_patients_facts_as_their_own_account(lang, marker):
+    """RT-08: tenure and "no fraud alleged" are the patient's answers, not checked facts,
+    so the letter must not assert them as established."""
+    result = analyze_insurance_denial(_denial(), language=lang)
+    assert result.outcome == "GROUNDS_FOUND"
+    assert marker in result.primary_dispute_grounds
+    assert marker in result.regulatory_violations[0].violation_summary
+    if lang == "en":
+        assert "and no fraud is alleged" not in result.level_1_gro_appeal
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "mr"])
+def test_portal_text_keeps_the_request_when_the_insurer_reason_is_long(lang):
+    """RT-07: a long insurer reason pushed the request off the end of the 2,000-character text."""
+    payload = _denial(denial_reason_raw="Repudiated. " * 400)
+    finding = audit_claim_denial(payload, language=lang)
+    text = draft_bimabharosa_summary(payload, finding, language=lang)
+    assert len(text) <= 2000
+    assert "17(b)" in text
+    assert "…" in text  # the shortened quote says it was shortened

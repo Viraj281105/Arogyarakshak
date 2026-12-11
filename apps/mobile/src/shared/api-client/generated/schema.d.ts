@@ -2534,6 +2534,12 @@ export interface components {
              * @default en
              */
             language: string;
+            /**
+             * Letter Kind
+             * @default insurer_denial_appeal
+             * @enum {string}
+             */
+            letter_kind: "insurer_denial_appeal" | "hospital_bill_query";
             /** Llm Backed */
             llm_backed: boolean;
             /** Pdf Download Url */

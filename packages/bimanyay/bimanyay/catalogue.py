@@ -29,17 +29,20 @@ DELAY_CIRCULAR = "IRDA/NL/CIR/MISC/149/06/2017"
 _GROUNDS: Dict[str, Dict[str, str]] = {
     "moratorium": {
         "en": (
-            "The policy has {policy_age_years} years of continuous coverage and no fraud is alleged. After 60 months "
+            "As I read the policy records, it has {policy_age_years} years of continuous coverage, and as I read the "
+            "insurer's letter, it does not allege fraud. After 60 months "
             "of continuous coverage a health policy or claim cannot be contested for non-disclosure or "
             "misrepresentation, except for established fraud."
         ),
         "hi": (
-            "पॉलिसी में {policy_age_years} वर्षों का निरंतर बीमा है और धोखाधड़ी का आरोप नहीं है। 60 महीनों के निरंतर "
+            "मेरी समझ के अनुसार पॉलिसी में {policy_age_years} वर्षों का निरंतर बीमा है, और मेरी समझ में बीमा कंपनी के पत्र में "
+            "धोखाधड़ी का आरोप नहीं है। 60 महीनों के निरंतर "
             "बीमा के बाद, सिद्ध धोखाधड़ी को छोड़कर, किसी स्वास्थ्य पॉलिसी या दावे को जानकारी न देने या गलत जानकारी देने के "
             "आधार पर चुनौती नहीं दी जा सकती।"
         ),
         "mr": (
-            "पॉलिसीला {policy_age_years} वर्षांचे सलग विमा संरक्षण आहे आणि फसवणुकीचा आरोप नाही. 60 महिन्यांच्या सलग "
+            "माझ्या समजुतीनुसार पॉलिसीला {policy_age_years} वर्षांचे सलग विमा संरक्षण आहे, आणि माझ्या समजुतीनुसार विमा "
+            "कंपनीच्या पत्रात फसवणुकीचा आरोप नाही. 60 महिन्यांच्या सलग "
             "विमा संरक्षणानंतर, सिद्ध फसवणूक वगळता, माहिती न दिल्याच्या किंवा चुकीची माहिती दिल्याच्या कारणावरून आरोग्य "
             "पॉलिसी किंवा दावा आव्हानित करता येत नाही."
         ),
@@ -189,17 +192,17 @@ _VIOLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
     "moratorium": {
         "en": {
             "clause_reference": "Chapter I, paragraph 13 (Moratorium Period)",
-            "violation_summary": "The claim is contested for non-disclosure after 60 months of continuous coverage, with no fraud alleged.",
+            "violation_summary": "The claim is contested for non-disclosure after 60 months of continuous coverage, and as I read the insurer's letter it alleges no fraud.",
             "legal_remedy": "Ask the insurer to withdraw this ground and reassess the claim.",
         },
         "hi": {
             "clause_reference": "अध्याय I, पैरा 13 (मोरेटोरियम अवधि)",
-            "violation_summary": "60 महीनों के निरंतर बीमा के बाद, धोखाधड़ी के आरोप के बिना, जानकारी न देने के आधार पर दावे का विरोध किया गया है।",
+            "violation_summary": "60 महीनों के निरंतर बीमा के बाद, जानकारी न देने के आधार पर दावे का विरोध किया गया है, और मेरी समझ में बीमा कंपनी के पत्र में धोखाधड़ी का आरोप नहीं है।",
             "legal_remedy": "बीमाकर्ता से यह आधार वापस लेने और दावे का पुनर्मूल्यांकन करने को कहें।",
         },
         "mr": {
             "clause_reference": "प्रकरण I, परिच्छेद 13 (मोरेटोरियम कालावधी)",
-            "violation_summary": "60 महिन्यांच्या सलग विमा संरक्षणानंतर, फसवणुकीचा आरोप नसताना, माहिती न दिल्याच्या कारणावरून दाव्याला विरोध केला आहे.",
+            "violation_summary": "60 महिन्यांच्या सलग विमा संरक्षणानंतर माहिती न दिल्याच्या कारणावरून दाव्याला विरोध केला आहे, आणि माझ्या समजुतीनुसार विमा कंपनीच्या पत्रात फसवणुकीचा आरोप नाही.",
             "legal_remedy": "विमा कंपनीला हे कारण मागे घेऊन दाव्याचे पुनर्मूल्यांकन करण्यास सांगा.",
         },
     },

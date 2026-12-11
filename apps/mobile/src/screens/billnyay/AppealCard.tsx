@@ -53,7 +53,7 @@ export const AppealCard: React.FC<{
           {m.appealLlmBacked}
         </Text>
       )}
-      {!appealResult.denial_facts_extracted && (
+      {!appealResult.denial_facts_extracted && appealResult.letter_kind !== 'hospital_bill_query' && (
         <Notice tone="warning">{m.appealFactsNotExtracted}</Notice>
       )}
 

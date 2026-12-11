@@ -229,6 +229,14 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-11) — Audit batch 3 (branch `fix/audit-2026-12-11`)
+- **RT-08:** the BimaNyay moratorium ground (EN/HI/MR) now states tenure and "no fraud alleged" as the patient's reading ("as I read the insurer's letter…"), not as established fact.
+- **RT-07:** the Bima Bharosa portal text shortens the quoted insurer reason (marked "…") instead of cutting off the request at 2,000 characters.
+- **Mobile:** BimaNyay screen sends an optional insurer reply date (`YYYY-MM-DD` text field), and a `422` is shown as "check the details" instead of being queued for offline retry. Not run on a device.
+- **CHIEF-03:** Kadi resolution adds `procedure_conflict`: two procedure names naming different operations (`-ectomy`, `-plasty`, `-scopy`, …) are never merged or offered as duplicates; spelling variants (appendicectomy/appendectomy) still match. Same-script only. `scripts/evaluate_entity_resolution.py`: zero false merges, merge P/R unchanged, ask rate 0.14 → 0.13.
+- **CHIEF-04:** `AppealResponse.letter_kind` (`insurer_denial_appeal` | `hospital_bill_query`); web and mobile show the "fill in the denial details" notice only for denial appeals.
+- Still open: RT-04 and the regulatory claims (need a practitioner), CHIEF-02, CHIEF-05, REG-02/03. The Judge agent still scores the offline bill query against denial criteria, so it may show "Automated check suggests revision".
+
 ### Task (2026-12-11) — Audit fixes CHIEF-01 and REG-01 (uncommitted, on `release/1.0.0` working tree)
 - Read-only audit in `audit-2026-12-11/` (untracked; `REPORT.md` is the summary). Two P1 findings fixed test-first:
 - **CHIEF-01:** `billnyay.agents.icd_audit` returned "consistent" when any one billed procedure matched the code, so an appendicitis bill that also billed a cholecystectomy read as consistent. New status `mixed` plus `conflicting_procedures` (procedures the table expects only for a different diagnosis). Procedures outside the table still do not count against the bill. `plausibility.py` treats `mixed` as before (it computes conflicts itself). Web label added (HI/MR machine-translated, unreviewed).

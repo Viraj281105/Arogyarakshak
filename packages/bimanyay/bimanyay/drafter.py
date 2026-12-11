@@ -110,14 +110,28 @@ def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, lang
     return "\n\n".join(parts) + "\n"
 
 
+_PORTAL_LIMIT = 2000  # characters accepted by the Bima Bharosa web form
+
+
 def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """Short text within the 2,000-character limit of the Bima Bharosa web form."""
     t = _TEXT[catalogue.normalise_language(language)]
-    parts = [t["portal"].format(**_values(input_data))]
+    values = _values(input_data)
+    tail = []
     if finding.outcome == "GROUNDS_FOUND":
-        parts.append(t["portal_grounds"].format(grounds=finding.grounds))
-    parts.append(t["portal_ask"])
-    return " ".join(parts)[:2000]
+        tail.append(t["portal_grounds"].format(grounds=finding.grounds))
+    tail.append(t["portal_ask"])
+
+    def build(reason: str) -> str:
+        return " ".join([t["portal"].format(**{**values, "reason_text": reason}), *tail])
+
+    text = build(values["reason_text"])
+    if len(text) > _PORTAL_LIMIT:
+        # Shorten the quoted insurer reason, never the request (audit 2026-12-11, RT-07):
+        # cutting the end dropped the request line. The quote is marked as shortened.
+        room = max(0, len(values["reason_text"]) - (len(text) - _PORTAL_LIMIT) - 1)
+        text = build(values["reason_text"][:room].rstrip() + "…")
+    return text[:_PORTAL_LIMIT]
 
 
 def draft_ombudsman_statement(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:

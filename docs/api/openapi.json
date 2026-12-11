@@ -486,6 +486,15 @@
             "title": "Language",
             "type": "string"
           },
+          "letter_kind": {
+            "default": "insurer_denial_appeal",
+            "enum": [
+              "insurer_denial_appeal",
+              "hospital_bill_query"
+            ],
+            "title": "Letter Kind",
+            "type": "string"
+          },
           "llm_backed": {
             "title": "Llm Backed",
             "type": "boolean"

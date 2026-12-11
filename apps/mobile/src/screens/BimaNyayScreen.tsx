@@ -67,6 +67,8 @@ export const BimaNyayScreen: React.FC = () => {
   const [diagnosis, setDiagnosis] = useState('');
   const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
   const [clauseCited, setClauseCited] = useState<Answer>('unknown');
+  // Date on the insurer's rejection letter (YYYY-MM-DD, optional): the Ombudsman's one year runs from it.
+  const [replyDate, setReplyDate] = useState('');
 
   // Result state
   const [loading, setLoading] = useState(false);
@@ -110,10 +112,17 @@ export const BimaNyayScreen: React.FC = () => {
         date_initiated: today,
         claim_number: policyNumber,
         current_tier: 'LEVEL_1_GRO',
+        insurer_reply_date: replyDate.trim() || null,
       });
       setTimeline(timelineResult);
     } catch (err) {
       const apiErr = err as ApiError;
+      // A form the server refused (422) would be refused again on every retry: show why, never queue it.
+      if (apiErr.statusCode === 422) {
+        setOfflineQueued(false);
+        setError(tr('Some details cannot be right (for example, more denied than claimed, or a date not written as YYYY-MM-DD). Check them and try again.'));
+        return;
+      }
       const queuedId = await enqueueAction('ANALYZE_DENIAL', {
         data: analysisPayload,
         language,
@@ -237,6 +246,15 @@ export const BimaNyayScreen: React.FC = () => {
           placeholderTextColor={colors.textMuted}
           value={diagnosis}
           onChangeText={setDiagnosis}
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr("Date of the insurer's rejection letter (YYYY-MM-DD)")}
+          placeholderTextColor={colors.textMuted}
+          value={replyDate}
+          onChangeText={setReplyDate}
+          keyboardType="numbers-and-punctuation"
+          accessibilityHint={tr('The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one.')}
         />
 
         {(

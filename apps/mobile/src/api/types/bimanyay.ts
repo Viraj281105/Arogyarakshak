@@ -51,6 +51,8 @@ export interface BimaNyayTimelineRequest {
   date_initiated: string;
   claim_number?: string;
   current_tier: string;
+  /** Date on the insurer's rejection letter (YYYY-MM-DD); the Ombudsman's one year counts from it. */
+  insurer_reply_date?: string | null;
 }
 
 export interface GrievanceTimelineEvent {

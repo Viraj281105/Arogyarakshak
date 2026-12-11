@@ -75,7 +75,7 @@ enforced by every module that reads Kadi context — see §5.
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/billnyay/cases/{case_id}/audit` | Audits billing line items against CGHS rates | `200 OK` |
-| `POST` | `/api/v1/billnyay/cases/{case_id}/appeal` | Runs the agent chain and returns an IRDAI appeal letter | `200 OK` |
+| `POST` | `/api/v1/billnyay/cases/{case_id}/appeal` | Runs the agent chain and returns an IRDAI appeal letter. `letter_kind` says which letter it is: `insurer_denial_appeal`, or `hospital_bill_query` (offline, built from the bill audit) | `200 OK` |
 | `POST` | `/api/v1/billnyay/cases/{case_id}/grievance` | Drafts a Bima Bharosa complaint package + portal deep link | `200 OK` |
 
 **`AuditResponse`** distinguishes three outcomes per line. An item with no CGHS counterpart is

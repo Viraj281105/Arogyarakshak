@@ -17,7 +17,7 @@ Callers (routes) enforce case access and consent first.
 import logging
 import uuid
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
@@ -65,6 +65,10 @@ class AppealResponse(BaseModel):
     # The letter is then built on placeholders and the user must fill in the real denial
     # code, insurer reason and policy clause before sending it.
     denial_facts_extracted: bool = True
+    # Which letter this is (audit 2026-12-11, CHIEF-04): an appeal against an insurer's
+    # denial, or (offline, from the bill audit) a request to the hospital to explain charges.
+    # Clients show the "fill in the denial details" notice only for the first.
+    letter_kind: Literal["insurer_denial_appeal", "hospital_bill_query"] = "insurer_denial_appeal"
     # False when GROQ_API_KEY is unset: the letter is a static statutory template rather
     # than an LLM draft grounded in this case. Callers must be able to tell the two apart.
     llm_backed: bool
@@ -263,6 +267,7 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         status=scorecard.status,
         llm_backed=bool(settings.groq_api_key),
         denial_facts_extracted=extraction.facts_extracted,
+        letter_kind="hospital_bill_query" if bill_letter is not None else "insurer_denial_appeal",
         consensus=consensus.model_dump(mode="json"),
         revision_count=drafting.revision_count,
         revision_history=[r.model_dump() for r in drafting.revision_history],
