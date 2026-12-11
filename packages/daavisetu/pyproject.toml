@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arogyarakshak-daavisetu"
-version = "1.0.0"
+version = "1.1.0"
 description = "DaaviSetu — claim and pre-authorization document automation"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     # Same release as this package (scripts/release/version.mjs keeps it in step).
-    "arogyarakshak-kadi==1.0.0",
+    "arogyarakshak-kadi==1.1.0",
     "pydantic>=2.0.0",
     "reportlab>=4.0.0",
     "pypdf>=4.0.0",
