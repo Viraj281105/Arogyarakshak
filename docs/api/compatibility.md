@@ -49,8 +49,8 @@ additively; `/api/v1` then stays until both clients have moved.
 - 2026-12-11, audit fixes (v1.1.0). Additive: `insurer_reply_date` (optional) on
   `POST /api/v1/bimanyay/timeline`; `letter_kind` on the BillNyay appeal response;
   `conflicting_procedures` and the status value `mixed` on the BillNyay ICD-10 audit. Narrowed on
-  purpose within `/api/v1`, because neither first-party client sends these values:
-  `/bimanyay/analyze` refuses (422) a tenure outside 0-100 years, a claimed amount of 0 or less, a
+  purpose within `/api/v1`: first-party clients send these values only when the user types an
+  impossible figure, which now gets an error instead of an appeal letter. `/bimanyay/analyze` refuses (422) a tenure outside 0-100 years, a claimed amount of 0 or less, a
   negative denied amount, more denied than claimed, and NaN/infinity; `/bimanyay/timeline` refuses a
   date that is not a real `YYYY-MM-DD` date, a reply date in the future and an unknown
   `current_tier`, where it used to fall back to today.
