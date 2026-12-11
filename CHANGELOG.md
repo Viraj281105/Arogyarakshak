@@ -9,6 +9,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+Fixes from a read-only audit of 1.0.0 (report: `docs/evaluation/audit-2026-12-11/`). No new
+features. Every result is still measured on synthetic or team-written data, and the legal
+citations have not yet been reviewed by a qualified practitioner.
+
+### Fixed
+- **The Ombudsman deadline could be later than the real one.** BimaNyay counted the Insurance
+  Ombudsman's one-year limit from the dispute start date, and the web and mobile apps always sent
+  today. Rule 14(3)(b) of the Insurance Ombudsman Rules, 2017 counts it from the insurer's reply.
+  `POST /api/v1/bimanyay/timeline` takes an optional `insurer_reply_date`, both apps ask for it,
+  and without it the result says the real deadline may be earlier. A passed limit is shown as
+  overdue at any stage.
+- **The ICD-10 check called a bill "consistent" when only one procedure matched.** An
+  appendicitis bill that also billed a cholecystectomy read as consistent. The check now reports
+  `mixed` and names the procedure the reference expects for a different diagnosis.
+- **Impossible figures produced appeal letters.** A tenure that was not a number gave a "grounds
+  found" letter saying "nan years", and a denied amount larger than the claim went into the letter
+  unchecked. `/bimanyay/analyze` now refuses them (422).
+- **Free-text denial categories** such as "pre-existing disease" now reach the moratorium rule
+  instead of "no grounds found".
+- **Unreadable dates no longer become today.** `/bimanyay/timeline` refuses an unreadable or
+  impossible date, a future reply date and an unknown stage (422).
+- **The Bima Bharosa portal text** shortens the quoted insurer reason instead of cutting off the
+  request at the 2,000-character limit.
+- **Two different operations are no longer offered as duplicates** (for example appendectomy and
+  cholecystectomy), which could drop a bill line from the audit. Entity-resolution evaluation:
+  zero false merges, merge precision and recall unchanged.
+- **The offline bill-query letter** no longer asks the patient to fill in insurer-denial details
+  (`letter_kind` on the appeal response).
+- **Mobile:** a refused form is shown to the user instead of being queued for offline retry.
+
+### Changed
+- The moratorium ground states the patient's tenure and "no fraud alleged" answer as the
+  patient's own reading of their documents, not as established fact (English, Hindi, Marathi).
+- The appeal grounding check now reads "paragraph N" citations, so an invented paragraph number
+  is flagged.
+- API compatibility: additive fields and the new 422 rules are listed in
+  `docs/api/compatibility.md`. Hindi and Marathi strings added in this release are machine
+  translated and unreviewed.
+
 ## [1.0.0] - 2026-12-11
 
 First stable release. It contains everything in 1.0.0-rc.1, rc.2 and rc.3, plus the
