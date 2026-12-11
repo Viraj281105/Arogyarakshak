@@ -9,6 +9,27 @@ def test_consistent_procedure_for_appendicitis():
     assert result.status == "consistent"
 
 
+def test_procedure_expected_for_an_undocumented_diagnosis_makes_the_result_mixed():
+    """Audit 2026-12-11 (CHIEF-01): an appendicitis bill that also bills a
+    cholecystectomy must not read as "consistent" just because the appendectomy matches."""
+    result = audit_icd_procedure_consistency(
+        "K35.8 Acute appendicitis",
+        ["Laparoscopic Appendectomy", "Laparoscopic Cholecystectomy", "MRI Brain Without Contrast"],
+    )
+    assert result.status == "mixed"
+    assert result.conflicting_procedures == ["Laparoscopic Cholecystectomy"]
+
+
+def test_procedures_outside_the_reference_do_not_make_the_result_mixed():
+    """An unreferenced extra (MRI, room rent) is 'not assessed', not a conflict."""
+    result = audit_icd_procedure_consistency(
+        "K35.8 Acute appendicitis",
+        ["Laparoscopic Appendectomy", "MRI Brain Without Contrast", "Room Rent 3 days"],
+    )
+    assert result.status == "consistent"
+    assert result.conflicting_procedures == []
+
+
 def test_mismatched_procedure_flagged():
     """A knee-replacement bill against an appendicitis diagnosis is exactly the kind
     of miscoding/upcoding signal this tool exists to surface."""

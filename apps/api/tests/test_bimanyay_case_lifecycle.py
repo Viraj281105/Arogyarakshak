@@ -191,3 +191,39 @@ def test_deleting_a_case_does_not_touch_an_unrelated_standalone_bimanyay_record(
         lambda s: s.execute(select(BimaNyayCase).where(BimaNyayCase.case_id.is_(None)))
     )
     assert len(standalone_after.scalars().all()) == count_before
+
+
+# ---------------------------------------------------------------------------
+# Audit 2026-12-11 (RT-05): a date or stage that cannot be read is refused, never
+# silently replaced with today, which moved every deadline later.
+# ---------------------------------------------------------------------------
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"date_initiated": "11/12/2026"},
+        {"date_initiated": "2026-02-30"},
+        {"insurer_reply_date": "10/01/2026"},
+        {"insurer_reply_date": "2999-01-01"},
+        {"current_tier": "LEVEL_9_BOGUS"},
+    ],
+)
+def test_timeline_refuses_unreadable_dates_and_unknown_stages(override):
+    res = client.post("/api/v1/bimanyay/timeline", json={**TIMELINE_PAYLOAD, **override})
+    assert res.status_code == 422
+    body = res.json()
+    assert "detail" in body and "message" in body
+
+
+def test_timeline_accepts_a_reply_date():
+    res = client.post("/api/v1/bimanyay/timeline", json={**TIMELINE_PAYLOAD, "insurer_reply_date": "2026-01-10"})
+    assert res.status_code == 200
+    assert res.json()["timeline_events"][2]["deadline_date"] == "2027-01-10"
+
+
+def test_denied_more_than_claimed_is_refused():
+    res = client.post("/api/v1/bimanyay/analyze", json={**DENIAL_PAYLOAD, "denied_or_deducted_amount": 10**9})
+    assert res.status_code == 422

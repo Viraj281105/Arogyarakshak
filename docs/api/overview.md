@@ -146,8 +146,8 @@ Conflict`** rather than a form containing a fabricated policy number.
 
 | Method | Route | Description | Response Code |
 |---|---|---|---|
-| `POST` | `/api/v1/bimanyay/analyze` | Checks a claim denial and drafts 3-tier appeals. Optional `?language=en\|hi\|mr`. Optional body fields `fraud_alleged`, `policy_clause_cited` (`true`, `false`, or `null` for not known). Returns `outcome` (`GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION`, `NO_GROUNDS_FOUND`), `primary_dispute_grounds`, `regulatory_violations` (only with grounds), `information_needed`, `questions_for_insurer` and three drafts. **Breaking (ADR-033):** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` were removed | `200 OK` |
-| `POST` | `/api/v1/bimanyay/timeline` | Computes statutory GRO / Bima Bharosa / Ombudsman SLA deadlines | `200 OK` |
+| `POST` | `/api/v1/bimanyay/analyze` | Checks a claim denial and drafts 3-tier appeals. Optional `?language=en\|hi\|mr`. Optional body fields `fraud_alleged`, `policy_clause_cited` (`true`, `false`, or `null` for not known). Returns `outcome` (`GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION`, `NO_GROUNDS_FOUND`), `primary_dispute_grounds`, `regulatory_violations` (only with grounds), `information_needed`, `questions_for_insurer` and three drafts. **Breaking (ADR-033):** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` were removed. Refused with `422`: tenure outside 0–100 years, claimed amount ≤ 0, negative denied amount, denied more than claimed, NaN/infinity | `200 OK` |
+| `POST` | `/api/v1/bimanyay/timeline` | Computes statutory GRO / Bima Bharosa / Ombudsman SLA deadlines. Optional `insurer_reply_date` (YYYY-MM-DD): the Ombudsman's one-year limit counts from it; without it the start date is used and the response warns the real deadline may be earlier. Refused with `422`: a date that is not a real `YYYY-MM-DD` date, a reply date in the future, an unknown `current_tier` | `200 OK` |
 
 These take all input from the request body and read no Kadi case context, so they are not
 subject to the consent gate.

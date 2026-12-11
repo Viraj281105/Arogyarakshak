@@ -21,8 +21,9 @@ interface IcdAuditResponse {
   icd10_code: string | null;
   diagnosis_text: string;
   procedures_billed: string[];
-  status: "consistent" | "mismatched" | "no_procedure_billed" | "code_not_found" | "code_not_in_reference" | string;
+  status: "consistent" | "mixed" | "mismatched" | "no_procedure_billed" | "code_not_found" | "code_not_in_reference" | string;
   reference_entry_count: number;
+  conflicting_procedures?: string[];
 }
 
 /** Plain-language reading of each backend status. Only "consistent" is a positive result; none is a verdict. */
@@ -31,6 +32,11 @@ const ICD_STATUS: Record<string, { label: string; body: string; evidence: "rule-
     label: msg("Consistent with the code"),
     body: msg("At least one billed procedure matches the procedures expected for this ICD-10 code in the reference table."),
     evidence: "rule-engine",
+  },
+  mixed: {
+    label: msg("Partly consistent — worth a human review"),
+    body: msg("One billed procedure matches this ICD-10 code, but another is one the reference table expects for a different diagnosis that is not documented. Ask the hospital or a doctor why it was billed."),
+    evidence: "provisional",
   },
   mismatched: {
     label: msg("Worth a human review"),
@@ -237,6 +243,12 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
               <dd>{d.diagnosis_text || tr("Not recorded")}</dd>
               <dt>{tr("Procedures on the bill")}</dt>
               <dd>{d.procedures_billed.length > 0 ? d.procedures_billed.join(", ") : tr("None found")}</dd>
+              {d.conflicting_procedures && d.conflicting_procedures.length > 0 && (
+                <>
+                  <dt>{tr("Expected for a diagnosis that is not documented")}</dt>
+                  <dd>{d.conflicting_procedures.join(", ")}</dd>
+                </>
+              )}
             </dl>
             <p className="ws-muted">{tr("Checked against a curated reference table of {reference_entry_count} ICD-10 code families. It is a consistency hint for a human to follow up, not a clinical or coding judgement.", { reference_entry_count: d.reference_entry_count })}</p>
           </section>

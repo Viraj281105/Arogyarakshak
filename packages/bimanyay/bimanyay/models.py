@@ -3,7 +3,7 @@ Pydantic Schemas for BimaNyay Insurance Denial and Grievance Engine.
 """
 
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from kadi.explanation import Explanation
 
@@ -14,9 +14,18 @@ class ClaimDenialInput(BaseModel):
     """Input payload representing a denied or partially settled insurance claim."""
     policy_number: str = Field(..., description="Insurance policy number")
     insurer_name: str = Field(..., description="Name of insurance provider")
-    policy_age_years: float = Field(..., description="Continuous renewal tenure in years")
-    claimed_amount: float = Field(..., description="Total claimed hospital expenses")
-    denied_or_deducted_amount: float = Field(..., description="Disallowed claim amount")
+    # Bounds (audit 2026-12-11, RT-01/RT-06): every figure goes into a legal letter, so a value
+    # that cannot be true (NaN, negative, more denied than claimed) is refused, never drafted.
+    policy_age_years: float = Field(
+        ..., ge=0, le=100, allow_inf_nan=False, description="Continuous renewal tenure in years (0-100)"
+    )
+    claimed_amount: float = Field(
+        ..., gt=0, allow_inf_nan=False, description="Total claimed hospital expenses (more than 0)"
+    )
+    denied_or_deducted_amount: float = Field(
+        ..., ge=0, allow_inf_nan=False,
+        description="Disallowed claim amount (0 or more, and not more than the claimed amount)",
+    )
     denial_category: str = Field(
         ...,
         description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'"
@@ -29,6 +38,12 @@ class ClaimDenialInput(BaseModel):
     policy_clause_cited: Optional[bool] = Field(
         None, description="Whether the insurer's letter points to specific policy terms. None means not known."
     )
+
+    @model_validator(mode="after")
+    def _denied_not_more_than_claimed(self) -> "ClaimDenialInput":
+        if self.denied_or_deducted_amount > self.claimed_amount:
+            raise ValueError("The denied or deducted amount cannot be more than the claimed amount.")
+        return self
 
 
 class RegulatoryViolation(BaseModel):

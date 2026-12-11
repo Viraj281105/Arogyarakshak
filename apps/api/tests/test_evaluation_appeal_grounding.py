@@ -206,3 +206,19 @@ def test_appeal_and_grounding_run_on_the_real_bimanyay_drafts(monkeypatch):
     g = run_all("grounding")["grounding"]["production"]
     assert g["letters"] == 225 and g["claims"] > 0
     assert g["ungrounded_claims"] == 0 and g["hallucination_rate"] == 0.0
+
+
+def test_an_invented_paragraph_citation_is_ungrounded():
+    """Audit 2026-12-11 (RT-03): "paragraph N" citations were never extracted, so an
+    invented one could never be caught."""
+    facts = {"claimed_amount": 1000, "denied_amount": 500, "policy_number": "P1",
+             "grounds": "", "denial_reason": "", "diagnosis": "", "violations": []}
+    result = ground_letter("Under paragraph 42(c) of the Master Circular the insurer must pay.", facts)
+    assert ("clause", "paragraph42(c)") in result["ungrounded"]
+
+
+def test_the_templates_own_paragraph_citations_are_listed_in_the_reference():
+    facts = {"claimed_amount": 1000, "denied_amount": 500, "policy_number": "P1",
+             "grounds": "", "denial_reason": "", "diagnosis": "", "violations": []}
+    letter = "See Chapter I, paragraph 19 for contact details; paragraph 17(a) and paragraph 17(b) apply."
+    assert ground_letter(letter, facts)["ungrounded"] == []

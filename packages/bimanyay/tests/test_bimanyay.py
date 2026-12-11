@@ -116,6 +116,45 @@ def test_grievance_timeline_deadlines():
     assert timeline.timeline_events[2].deadline_date == "2027-03-01"
 
 
+def test_ombudsman_year_counts_from_the_insurer_reply_date_when_given():
+    """Audit 2026-12-11 (REG-01): rule 14(3)(b) runs one year from the insurer's rejection
+    or reply, not from when the user opened the dispute in the app."""
+    timeline = calculate_grievance_timeline(
+        insurer_name="Star Health",
+        date_initiated="2026-03-01",
+        insurer_reply_date="2026-01-10",
+    )
+    ombudsman = timeline.timeline_events[2]
+    assert ombudsman.deadline_date == "2027-01-10"
+    codes = {u.code for u in ombudsman.explanation.undetermined}
+    assert "REJECTION_DATE_NOT_USED" not in codes
+    assert "2026-01-10" in ombudsman.explanation.headline
+
+
+def test_without_a_reply_date_the_ombudsman_deadline_warns_it_may_be_earlier():
+    timeline = calculate_grievance_timeline(insurer_name="Star Health", date_initiated="2026-03-01")
+    ombudsman = timeline.timeline_events[2]
+    codes = {u.code for u in ombudsman.explanation.undetermined}
+    assert "REJECTION_DATE_NOT_USED" in codes
+    assert "earlier" in ombudsman.instructions
+
+
+def test_a_passed_ombudsman_limit_is_overdue_even_before_reaching_that_tier():
+    timeline = calculate_grievance_timeline(
+        insurer_name="Star Health", date_initiated="2026-03-01", insurer_reply_date="2020-01-10"
+    )
+    assert timeline.timeline_events[2].status == "OVERDUE"
+
+
+def test_an_unreadable_reply_date_is_not_silently_used():
+    timeline = calculate_grievance_timeline(
+        insurer_name="Star Health", date_initiated="2026-03-01", insurer_reply_date="10/01/2026"
+    )
+    ombudsman = timeline.timeline_events[2]
+    assert ombudsman.deadline_date == "2027-03-01"
+    assert "REJECTION_DATE_NOT_USED" in {u.code for u in ombudsman.explanation.undetermined}
+
+
 def test_drafter_hindi_output():
     payload = ClaimDenialInput(
         policy_number="POL-HI-123456",
@@ -156,3 +195,48 @@ def test_drafter_marathi_output():
     assert len(result.level_2_bimabharosa_text) <= 2000
     assert "विमा लोकपाल यांच्याकडे तक्रारीसाठी वस्तुस्थितीचे विवरण" in result.level_3_ombudsman_grounds
 
+
+
+# --- Audit 2026-12-11, BimaNyay red-team batch 2 -------------------------------------
+
+import math
+
+import pytest
+from pydantic import ValidationError
+
+
+def _denial(**overrides):
+    fields = dict(
+        policy_number="P-1", insurer_name="Demo Insurer", policy_age_years=6.0,
+        claimed_amount=100000.0, denied_or_deducted_amount=50000.0,
+        denial_category="PED_NON_DISCLOSURE", denial_reason_raw="Non-disclosure.",
+        diagnosis="Stroke", fraud_alleged=False,
+    )
+    fields.update(overrides)
+    return ClaimDenialInput(**fields)
+
+
+@pytest.mark.parametrize("age", [math.nan, math.inf, -1.0, 101.0])
+def test_impossible_policy_tenure_is_rejected(age):
+    """RT-01: NaN tenure produced a GROUNDS_FOUND letter saying "nan years"."""
+    with pytest.raises(ValidationError):
+        _denial(policy_age_years=age)
+
+
+@pytest.mark.parametrize(
+    "claimed, denied",
+    [(1000.0, 5000.0), (-1.0, 0.0), (1000.0, -500.0), (math.nan, 0.0), (1000.0, math.inf), (0.0, 0.0)],
+)
+def test_impossible_amounts_are_rejected(claimed, denied):
+    """RT-06: the letter said "INR 5,000 out of claimed INR 1,000"."""
+    with pytest.raises(ValidationError):
+        _denial(claimed_amount=claimed, denied_or_deducted_amount=denied)
+
+
+@pytest.mark.parametrize("category", ["pre-existing disease", "Pre Existing", "non-disclosure"])
+def test_free_text_pre_existing_category_is_recognised(category):
+    """RT-02: "pre-existing disease" fell through every rule and read as NO_GROUNDS_FOUND."""
+    result = analyze_insurance_denial(
+        _denial(denial_category=category, policy_age_years=2.0, policy_clause_cited=True)
+    )
+    assert result.outcome == "NEEDS_MORE_INFORMATION"
