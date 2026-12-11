@@ -91,6 +91,7 @@ docs/
 | **Project Backlog** | [Task Backlog](ArogyaRakshak_Task_Backlog.md) | Project managers & team leads |
 | **Business Strategy** | [Viability and strategy](business/BUSINESS_STRATEGY_2026-11-25.md) · [Business model proposal](BUSINESS_MODEL.md) | Team and guides |
 | **User Interviews** | [Interview guide](validation/user-interviews/interview-guide.md) · [Consent script](validation/user-interviews/consent-script.md) · [Notes template](validation/user-interviews/notes-template.md) | Team members running interviews |
+| **Hosting Cost** | [AWS cost estimate, Dec 2026](operations/aws-cost-estimate-2026-12.md) | Team and grant applications |
 | **Stabilization Record** | [Cleanup and stabilization](operations/cleanup-and-stabilization-2026-11-25.md) | All engineers & AI agents |
 
 ---

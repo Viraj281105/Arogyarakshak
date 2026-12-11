@@ -47,7 +47,7 @@ site.
 - In person or by phone or video. About 30 minutes; never more than 45.
 - Use the person's preferred language.
 - Have the consent script (`consent-script.md`) and the notes template (`notes-template.md`) ready.
-- **Do not record audio** unless the person agrees separately in the consent script.
+- **Do not record audio.** Written notes only.
 - Give each person a code (P01, P02 for policyholders; H01, H02 for helpers). The notes use the
   code, never the name.
 
@@ -143,7 +143,7 @@ Same consent script, helper version.
   or personal email. This repository is public.
 - If the person withdraws, delete their notes and record only "P07 withdrew" in the tracker.
 - Delete everything that identifies anyone (contact list, booking messages) when the study ends,
-  and no later than [date the team sets].
+  and no later than 31 May 2027.
 
 ## 7. Reading the results
 
@@ -164,5 +164,6 @@ together whether to go on to the pilot gate (roadmap step 4).
 
 - Ask the project guide whether the college requires ethics approval for interviews with adults
   about their experiences. If it does, get it before the first interview.
-- Agree who on the team holds the private notes folder and the contact list.
+- Viraj Jadhao holds the private notes folder and the contact list, and receives withdrawal
+  requests at viraj.jadhao28@gmail.com.
 - Have one native speaker check the Hindi and Marathi consent text before it is used.

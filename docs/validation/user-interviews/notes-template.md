@@ -19,7 +19,6 @@ Format:                in person / phone / video
 CONSENT
 Agreed to take part:          yes / no
 Use in report and paper:      yes / no
-Audio recording:              yes / no / not asked      (delete by: ______)
 May contact again:            yes / no
 
 COVER AND CLAIM
@@ -80,7 +79,6 @@ Years doing this:
 CONSENT
 Agreed to take part:          yes / no
 Use in report and paper:      yes / no
-Audio recording:              yes / no / not asked
 
 Most common kinds of cases:
 Last case, step by step (no client details):
