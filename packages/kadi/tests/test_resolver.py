@@ -151,3 +151,22 @@ def test_semantic_similarity_can_raise_a_pair_to_ask_but_never_to_merge():
     assert boosted.confidence >= 0.90
     assert boosted.action == "ASK"
     assert "never merge" in boosted.reasons[0]
+
+
+# Audit 2026-12-11 (CHIEF-03): "Laparoscopic Cholecystectomy" was offered as a possible
+# duplicate of "Laparoscopic Appendectomy" (73%); merging would drop a ₹48,000 bill line.
+def test_different_operations_are_never_offered_as_duplicates():
+    decision = _resolve(
+        "Laparoscopic Cholecystectomy", "procedure",
+        CandidateEntity(id="P1", name="Laparoscopic Appendectomy", entity_type="procedure"),
+    )
+    assert decision.action == "NEW"
+    assert "procedure_conflict" in decision.conflicts
+
+
+def test_spelling_variants_of_the_same_operation_still_match():
+    decision = _resolve(
+        "Lap Appendicectomy", "procedure",
+        CandidateEntity(id="P1", name="Laparoscopic Appendectomy", entity_type="procedure"),
+    )
+    assert "procedure_conflict" not in decision.conflicts

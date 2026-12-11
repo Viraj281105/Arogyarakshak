@@ -184,7 +184,9 @@ def assess_clinical_plausibility(
         )
 
     results = [audit_icd_procedure_consistency(d.value, procedure_names) for d in diagnoses]
-    statuses = {r.status for r in results}
+    # "mixed" (a match plus a procedure expected for another diagnosis) is handled below as
+    # "consistent" + `conflicting`, which this function computes itself across all diagnoses.
+    statuses = {"consistent" if r.status == "mixed" else r.status for r in results}
     # A billed intervention the curated table expects for a DIFFERENT diagnosis that is not
     # documented here is a conflict, not an unassessed extra: "appendectomy + cholecystectomy"
     # with only appendicitis documented must not read as plausible.

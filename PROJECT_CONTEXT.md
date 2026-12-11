@@ -229,6 +229,28 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-11) — Audit batch 3 (branch `fix/audit-2026-12-11`)
+- **RT-08:** the BimaNyay moratorium ground (EN/HI/MR) now states tenure and "no fraud alleged" as the patient's reading ("as I read the insurer's letter…"), not as established fact.
+- **RT-07:** the Bima Bharosa portal text shortens the quoted insurer reason (marked "…") instead of cutting off the request at 2,000 characters.
+- **Mobile:** BimaNyay screen sends an optional insurer reply date (`YYYY-MM-DD` text field), and a `422` is shown as "check the details" instead of being queued for offline retry. Not run on a device.
+- **CHIEF-03:** Kadi resolution adds `procedure_conflict`: two procedure names naming different operations (`-ectomy`, `-plasty`, `-scopy`, …) are never merged or offered as duplicates; spelling variants (appendicectomy/appendectomy) still match. Same-script only. `scripts/evaluate_entity_resolution.py`: zero false merges, merge P/R unchanged, ask rate 0.14 → 0.13.
+- **CHIEF-04:** `AppealResponse.letter_kind` (`insurer_denial_appeal` | `hospital_bill_query`); web and mobile show the "fill in the denial details" notice only for denial appeals.
+- Still open: RT-04 and the regulatory claims (need a practitioner), CHIEF-02, CHIEF-05, REG-02/03. The Judge agent still scores the offline bill query against denial criteria, so it may show "Automated check suggests revision".
+
+### Task (2026-12-11) — Audit fixes CHIEF-01 and REG-01 (uncommitted, on `release/1.0.0` working tree)
+- Read-only audit in `audit-2026-12-11/` (untracked; `REPORT.md` is the summary). Two P1 findings fixed test-first:
+- **CHIEF-01:** `billnyay.agents.icd_audit` returned "consistent" when any one billed procedure matched the code, so an appendicitis bill that also billed a cholecystectomy read as consistent. New status `mixed` plus `conflicting_procedures` (procedures the table expects only for a different diagnosis). Procedures outside the table still do not count against the bill. `plausibility.py` treats `mixed` as before (it computes conflicts itself). Web label added (HI/MR machine-translated, unreviewed).
+- **REG-01:** `bimanyay.tracker` counted the Ombudsman's one-year limit from the dispute start date, and the web/mobile apps always send today, so the shown deadline could be LATER than the real one (Insurance Ombudsman Rules 2017, r.14(3)(b), counts from the insurer's reply). New optional `insurer_reply_date` on `POST /api/v1/bimanyay/timeline` and an optional date field in the web form; without it the explanation and instructions say the real deadline may be earlier. Mobile still sends no reply date (gets the warning). The date is not stored (no migration).
+- OpenAPI contract and vendored client types regenerated. Open from the audit: CHIEF-02/03/04/05, REG-02/03, nine unverified regulatory claims.
+- A passed Ombudsman limit is `OVERDUE` whatever the current tier.
+
+### Task (2026-12-11) — BimaNyay red-team batch 2 (uncommitted, same working tree)
+- **RT-01/06:** `ClaimDenialInput` now refuses NaN/inf, tenure outside 0–100, claimed ≤ 0, negative denied, and denied > claimed (422 from `/bimanyay/analyze`). Before, NaN tenure produced a "grounds found" letter saying "nan years".
+- **RT-02:** category text is normalised (`pre-existing disease` → `PRE_EXISTING_DISEASE`) so free-text categories reach the moratorium rule instead of "no grounds found". Not made an enum: variants such as `PRE_EXISTING` were already accepted.
+- **RT-05:** `POST /bimanyay/timeline` refuses unreadable/impossible dates, a future reply date and unknown `current_tier` (422) instead of silently using today. The package function keeps its disclosed fallback for other callers.
+- **RT-03:** the appeal-grounding check now extracts "paragraph N" / "पैरा" / "परिच्छेद" citations; the templates' own paragraphs (13, 17(a–c), 19) are listed in `STATIC_REFERENCE`, so an invented paragraph is now ungrounded. Clauses quoted from the insurer's own letter stay allowed by design.
+- Still open: RT-04 (hard-coded citations need a practitioner to verify against IRDAI/Ombudsman texts), RT-07 (portal text cut at 2,000 chars), RT-08 (user's "no fraud alleged" answer is stated as fact). Report: `audit-2026-12-11/REPORT.md`.
+
 ### Task (2026-12-11) — torch upgrade (branch `deps/torch-upgrade`, stacked on `ci/audit-package-deps`)
 - `constraints-cpu.txt`: torch 2.14.1+cpu / torchvision 0.29.1+cpu (newest matched pair; 0.29.1 needs torch>=2.14). All nine accepted advisories are gone, and the `package-dependencies` audit ignores nothing.
 - Checked: the clean-install audit has no findings; EasyOCR output on 4 sample images is identical to 2.7.1 (confidence ±0.001); in the new image kadi has 764 passed and the other packages 830 passed; `/health` returns 200. The local `.venv` still has 2.7.1; reinstall it with `-c apps/api/constraints-cpu.txt`.

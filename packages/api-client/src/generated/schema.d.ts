@@ -2532,6 +2532,12 @@ export interface components {
              * @default en
              */
             language: string;
+            /**
+             * Letter Kind
+             * @default insurer_denial_appeal
+             * @enum {string}
+             */
+            letter_kind: "insurer_denial_appeal" | "hospital_bill_query";
             /** Llm Backed */
             llm_backed: boolean;
             /** Pdf Download Url */
@@ -2916,7 +2922,7 @@ export interface components {
         ClaimDenialInput: {
             /**
              * Claimed Amount
-             * @description Total claimed hospital expenses
+             * @description Total claimed hospital expenses (more than 0)
              */
             claimed_amount: number;
             /**
@@ -2931,7 +2937,7 @@ export interface components {
             denial_reason_raw: string;
             /**
              * Denied Or Deducted Amount
-             * @description Disallowed claim amount
+             * @description Disallowed claim amount (0 or more, and not more than the claimed amount)
              */
             denied_or_deducted_amount: number;
             /**
@@ -2951,7 +2957,7 @@ export interface components {
             insurer_name: string;
             /**
              * Policy Age Years
-             * @description Continuous renewal tenure in years
+             * @description Continuous renewal tenure in years (0-100)
              */
             policy_age_years: number;
             /**
@@ -3535,6 +3541,11 @@ export interface components {
         };
         /** ICDProcedureAuditItem */
         ICDProcedureAuditItem: {
+            /**
+             * Conflicting Procedures
+             * @description Billed procedures the curated table expects for a different diagnosis, not for this code. Non-empty only when status is "mixed".
+             */
+            conflicting_procedures?: string[];
             /** Diagnosis Text */
             diagnosis_text: string;
             /** Icd10 Code */
@@ -3545,7 +3556,7 @@ export interface components {
             reference_entry_count: number;
             /**
              * Status
-             * @description "consistent" (a billed procedure matches the code's expected keywords), "mismatched" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), "no_procedure_billed" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), "code_not_found" (no ICD-10 code could be parsed from the diagnosis text), or "code_not_in_reference" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).
+             * @description "consistent" (a billed procedure matches the code's expected keywords and none is one the table expects only for a different diagnosis), "mixed" (a billed procedure matches, but another is one the table expects for a different diagnosis that is not documented here — see conflicting_procedures; worth a human review), "mismatched" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), "no_procedure_billed" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), "code_not_found" (no ICD-10 code could be parsed from the diagnosis text), or "code_not_in_reference" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).
              */
             status: string;
         };
@@ -4413,8 +4424,9 @@ export interface components {
              * Current Tier
              * @description Current escalation tier
              * @default LEVEL_1_GRO
+             * @enum {string}
              */
-            current_tier: string;
+            current_tier: "LEVEL_1_GRO" | "LEVEL_2_BIMA_BHAROSA" | "LEVEL_3_OMBUDSMAN";
             /**
              * Date Initiated
              * @description Date grievance initiated (YYYY-MM-DD)
@@ -4425,6 +4437,11 @@ export interface components {
              * @description Insurance company name
              */
             insurer_name: string;
+            /**
+             * Insurer Reply Date
+             * @description Date of the insurer's rejection or reply (YYYY-MM-DD). The Ombudsman's one-year limit runs from it; without it the start date is used and the response warns that the real deadline may be earlier.
+             */
+            insurer_reply_date?: string | null;
         };
         /** TokenRequest */
         TokenRequest: {

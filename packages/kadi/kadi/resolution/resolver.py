@@ -39,7 +39,9 @@ Deterministic safety rules override the score:
    and goes to ASK.
 """
 
-from typing import Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence, Tuple
+import re
+from difflib import SequenceMatcher
+from typing import Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence, Set, Tuple
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -173,6 +175,30 @@ def _medicine_variant_differs(a: str, b: str) -> bool:
     return variant_markers(tokenize(ra)) - UNIT_TOKENS != variant_markers(tokenize(rb)) - UNIT_TOKENS
 
 
+# Surgical/diagnostic operation words ("appendectomy", "angioplasty", "endoscopy"). Two
+# procedure names that each name an operation, but different ones, are different procedures
+# however alike the rest of the name is (audit 2026-12-11, CHIEF-03).
+_OPERATION_WORD = re.compile(
+    r"[a-z]{3,}(?:ectomy|otomy|ostomy|plasty|scopy|graphy|pexy|rrhaphy|lysis|tripsy|desis)\b"
+)
+# Spelling variants of one operation ("appendicectomy" / "appendectomy") stay above this.
+_SAME_OPERATION_RATIO = 0.8
+
+
+def _procedure_operation_differs(a: str, b: str) -> bool:
+    if detect_script(a) != detect_script(b):
+        return False  # rule-based romanization is too noisy to call a conflict across scripts
+    ops_a = set(_OPERATION_WORD.findall(romanize_devanagari(a).lower()))
+    ops_b = set(_OPERATION_WORD.findall(romanize_devanagari(b).lower()))
+    if not ops_a or not ops_b:
+        return False
+
+    def matched(x: str, others: Set[str]) -> bool:
+        return any(SequenceMatcher(None, x, y).ratio() >= _SAME_OPERATION_RATIO for y in others)
+
+    return not (all(matched(x, ops_b) for x in ops_a) and all(matched(y, ops_a) for y in ops_b))
+
+
 def score_pair(
     a: str,
     b: str,
@@ -219,6 +245,8 @@ def score_pair(
     conflicts = _conflicts(a, b)
     if entity_type == "medicine" and "variant_conflict" not in conflicts and _medicine_variant_differs(a, b):
         conflicts.append("variant_conflict")
+    if entity_type == "procedure" and _procedure_operation_differs(a, b):
+        conflicts.append("procedure_conflict")
 
     return PairScore(
         confidence=combine_signals(signals),

@@ -64,7 +64,7 @@ ${appealData.clinical_annex}`);
       {!appealData.llm_backed && (
         <div className="bn-notice is-warning" role="note">{tr("Offline template: no AI backend is configured, so this is a static statutory draft, not a case-specific analysis. Review carefully before sending.")}</div>
       )}
-      {!appealData.denial_facts_extracted && (
+      {!appealData.denial_facts_extracted && appealData.letter_kind !== "hospital_bill_query" && (
         <div className="bn-notice is-warning" role="note">{tr("Denial details could not be extracted from your document. Fill in the denial code, insurer reason, and policy clause yourself before sending.")}</div>
       )}
 

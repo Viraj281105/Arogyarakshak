@@ -75,7 +75,7 @@ enforced by every module that reads Kadi context — see §5.
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/billnyay/cases/{case_id}/audit` | Audits billing line items against CGHS rates | `200 OK` |
-| `POST` | `/api/v1/billnyay/cases/{case_id}/appeal` | Runs the agent chain and returns an IRDAI appeal letter | `200 OK` |
+| `POST` | `/api/v1/billnyay/cases/{case_id}/appeal` | Runs the agent chain and returns an IRDAI appeal letter. `letter_kind` says which letter it is: `insurer_denial_appeal`, or `hospital_bill_query` (offline, built from the bill audit) | `200 OK` |
 | `POST` | `/api/v1/billnyay/cases/{case_id}/grievance` | Drafts a Bima Bharosa complaint package + portal deep link | `200 OK` |
 
 **`AuditResponse`** distinguishes three outcomes per line. An item with no CGHS counterpart is
@@ -146,8 +146,8 @@ Conflict`** rather than a form containing a fabricated policy number.
 
 | Method | Route | Description | Response Code |
 |---|---|---|---|
-| `POST` | `/api/v1/bimanyay/analyze` | Checks a claim denial and drafts 3-tier appeals. Optional `?language=en\|hi\|mr`. Optional body fields `fraud_alleged`, `policy_clause_cited` (`true`, `false`, or `null` for not known). Returns `outcome` (`GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION`, `NO_GROUNDS_FOUND`), `primary_dispute_grounds`, `regulatory_violations` (only with grounds), `information_needed`, `questions_for_insurer` and three drafts. **Breaking (ADR-033):** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` were removed | `200 OK` |
-| `POST` | `/api/v1/bimanyay/timeline` | Computes statutory GRO / Bima Bharosa / Ombudsman SLA deadlines | `200 OK` |
+| `POST` | `/api/v1/bimanyay/analyze` | Checks a claim denial and drafts 3-tier appeals. Optional `?language=en\|hi\|mr`. Optional body fields `fraud_alleged`, `policy_clause_cited` (`true`, `false`, or `null` for not known). Returns `outcome` (`GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION`, `NO_GROUNDS_FOUND`), `primary_dispute_grounds`, `regulatory_violations` (only with grounds), `information_needed`, `questions_for_insurer` and three drafts. **Breaking (ADR-033):** `is_wrongful_denial`, `reversal_probability_score` and `probability_basis` were removed. Refused with `422`: tenure outside 0–100 years, claimed amount ≤ 0, negative denied amount, denied more than claimed, NaN/infinity | `200 OK` |
+| `POST` | `/api/v1/bimanyay/timeline` | Computes statutory GRO / Bima Bharosa / Ombudsman SLA deadlines. Optional `insurer_reply_date` (YYYY-MM-DD): the Ombudsman's one-year limit counts from it; without it the start date is used and the response warns the real deadline may be earlier. Refused with `422`: a date that is not a real `YYYY-MM-DD` date, a reply date in the future, an unknown `current_tier` | `200 OK` |
 
 These take all input from the request body and read no Kadi case context, so they are not
 subject to the consent gate.

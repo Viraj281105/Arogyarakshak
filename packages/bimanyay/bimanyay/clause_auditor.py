@@ -7,6 +7,7 @@ information needed, or no ground found by these rules. It never estimates the ch
 The rules have NOT been reviewed by an insurance-law practitioner.
 """
 
+import re
 from dataclasses import dataclass, field
 from typing import List
 
@@ -32,7 +33,8 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     ``language`` ("en", "hi", "mr"; anything else is English) only selects wording; the outcome
     never depends on it. Hindi/Marathi wording is NEEDS NATIVE-SPEAKER QA.
     """
-    category = input_data.denial_category.strip().upper()
+    # "pre-existing disease" and "PRE_EXISTING" are the same category (audit 2026-12-11, RT-02).
+    category = re.sub(r"[\s\-]+", "_", input_data.denial_category.strip().upper())
     grounds: List[str] = []
     violations: List[str] = []
     needed: List[str] = []

@@ -51,6 +51,11 @@ STATIC_REFERENCE = (
     # Read from irdai.gov.in on 2026-11-25 (ADR-033).
     "IRDAI Master Circular on Health Insurance Business, IRDAI/HLT/CIR/PRO/84/5/2024 (29 May 2024)",
     "IRDA/NL/CIR/MISC/149/06/2017 refers to guidance of 20 September 2011 on delayed intimation and documents",
+    # Paragraph numbers the BimaNyay templates cite (catalogue.py, drafter.py), listed so the
+    # check can tell them from invented ones (audit 2026-12-11, RT-03). Like the rest of this
+    # list they are the team's own statement, not independently verified law (RT-04 open).
+    "Master Circular paragraph 13, paragraph 17(a), paragraph 17(b), paragraph 17(c)",
+    "Insurance Ombudsman contact details: Chapter I, paragraph 19",
 )
 
 _DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -74,8 +79,12 @@ _POLICY = re.compile(
     r"(?:Policy\s*(?:No\.?|Number)|पॉलिसी\s*(?:संख्या|क्र\.?|क्रमांक))\s*[:.]?\s*([A-Za-z0-9][A-Za-z0-9\-/]*)",
     re.IGNORECASE,
 )
-_CLAUSE_EN = re.compile(r"\b(Clause|Section|Regulation|Rule)\s+(\d+(?:\([^)\s]{1,3}\))*)", re.IGNORECASE)
+_CLAUSE_EN = re.compile(
+    r"\b(Clause|Section|Regulation|Rule|Paragraph|Para)\.?\s+(\d+(?:\([^)\s]{1,3}\))*)", re.IGNORECASE
+)
 _CLAUSE_DEV = re.compile(r"(?:नियम|कलम|धारा|खंड)\s+(\d+(?:\([^)\s]{1,3}\))*)")
+# Paragraph citations in Hindi/Marathi ("पैरा 17(b)", "परिच्छेद 19"), kept apart from rules.
+_PARA_DEV = re.compile(r"(?:पैरा|परिच्छेद|अनुच्छेद)\s+(\d+(?:\([^)\s]{1,3}\))*)")
 _PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
 _DAYS = re.compile(r"\b(\d+)\s*-?\s*(?:days?|दिन|दिवस)", re.IGNORECASE)
 _DATE_MDY = re.compile(rf"\b({_MONTH_ALT})\s+(\d{{1,2}}),?\s+(\d{{4}})", re.IGNORECASE)
@@ -110,7 +119,10 @@ def extract_claims(text: str) -> List[Claim]:
     for m in _POLICY.finditer(t):
         out.append(("policy_no", m.group(1).upper()))
     for m in _CLAUSE_EN.finditer(t):
-        out.append(("clause", f"{m.group(1).lower()}{m.group(2).lower()}"))
+        kind = "paragraph" if m.group(1).lower() in ("paragraph", "para") else m.group(1).lower()
+        out.append(("clause", f"{kind}{m.group(2).lower()}"))
+    for m in _PARA_DEV.finditer(t):
+        out.append(("clause", f"paragraph{m.group(1).lower()}"))
     for m in _CLAUSE_DEV.finditer(t):
         out.append(("clause", f"rule{m.group(1).lower()}"))
     for m in _PERCENT.finditer(t):

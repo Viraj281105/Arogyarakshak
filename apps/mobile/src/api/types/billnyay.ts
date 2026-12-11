@@ -62,6 +62,8 @@ export interface BillNyayAppealResponse {
   /** False when the Auditor could not extract denial facts from the document — the
    * letter is then built on "Not specified in the supplied documents" placeholders. */
   denial_facts_extracted: boolean;
+  /** "hospital_bill_query" for the offline letter built from the bill audit (no insurer denial). */
+  letter_kind?: 'insurer_denial_appeal' | 'hospital_bill_query';
   /** False when GROQ_API_KEY is unset: a static statutory template, not an LLM draft
    * grounded in this case's actual denial. Must be disclosed to the user, never hidden. */
   llm_backed: boolean;

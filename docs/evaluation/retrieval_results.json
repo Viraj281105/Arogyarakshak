@@ -252,7 +252,7 @@
      "mrr": 0.785714,
      "hit_rate_at_3": 0.809524,
      "pcra": 0.578313,
-     "precision": 0.578313,
+     "precision": 0.571429,
      "abstention_rate": 0.666667
     },
     "heldout": {
@@ -266,10 +266,10 @@
    {
     "value": 0.34,
     "tuning": {
-     "mrr": 0.72619,
-     "hit_rate_at_3": 0.738095,
-     "pcra": 0.518072,
-     "precision": 0.68254,
+     "mrr": 0.738095,
+     "hit_rate_at_3": 0.761905,
+     "pcra": 0.53012,
+     "precision": 0.6875,
      "abstention_rate": 0.809524
     },
     "heldout": {

@@ -48,6 +48,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // "unknown" is sent as null: the rules then ask for the fact instead of assuming it.
   const [fraudAlleged, setFraudAlleged] = useState("unknown");
   const [clauseCited, setClauseCited] = useState("unknown");
+  // Date on the insurer's rejection letter (optional): the Ombudsman's one year runs from it.
+  const [replyDate, setReplyDate] = useState("");
   // The day the deadlines are counted from (the timeline request's date_initiated).
   const [countedFrom, setCountedFrom] = useState<string | null>(null);
 
@@ -93,6 +95,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         date_initiated: today,
         claim_number: policyNumber,
         current_tier: "LEVEL_1_GRO",
+        insurer_reply_date: replyDate || null,
       },
     });
   };
@@ -208,6 +211,23 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <div className="ds-grid">
             {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
             {question("bm-terms", tr("Does the letter point to specific policy terms?"), clauseCited, setClauseCited)}
+          </div>
+          <div className="ds-field">
+            <label className="input-label" htmlFor="bm-reply-date">
+              {tr("Date of the insurer's rejection letter")}
+            </label>
+            <input
+              id="bm-reply-date"
+              type="date"
+              className="input-field"
+              value={replyDate}
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => setReplyDate(e.target.value)}
+              aria-describedby="bm-reply-date-hint"
+            />
+            <p id="bm-reply-date-hint" className="bn-fine">
+              {tr("The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one.")}
+            </p>
           </div>
           <div className="ds-field">
             <label className="input-label" htmlFor="bm-reason">

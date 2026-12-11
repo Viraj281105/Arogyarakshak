@@ -7,9 +7,10 @@ and multi-tier IRDAI grievance timeline tracking.
 
 import logging
 import uuid
-from typing import Optional
+from datetime import date, datetime
+from typing import Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -60,7 +61,37 @@ class TimelineRequest(BaseModel):
     insurer_name: str = Field(..., description="Insurance company name")
     date_initiated: str = Field(..., description="Date grievance initiated (YYYY-MM-DD)")
     claim_number: Optional[str] = Field(None, description="Insurance claim reference number")
-    current_tier: str = Field(default="LEVEL_1_GRO", description="Current escalation tier")
+    current_tier: Literal["LEVEL_1_GRO", "LEVEL_2_BIMA_BHAROSA", "LEVEL_3_OMBUDSMAN"] = Field(
+        default="LEVEL_1_GRO", description="Current escalation tier"
+    )
+    insurer_reply_date: Optional[str] = Field(
+        None,
+        description=(
+            "Date of the insurer's rejection or reply (YYYY-MM-DD). The Ombudsman's one-year limit "
+            "runs from it; without it the start date is used and the response warns that the real "
+            "deadline may be earlier."
+        ),
+    )
+
+    # Audit 2026-12-11 (RT-05): an unreadable date used to become "today" silently, which
+    # moved every deadline later. Refuse it instead (422 with the standard error payload).
+    @field_validator("date_initiated", "insurer_reply_date")
+    @classmethod
+    def _iso_date(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        try:
+            parsed = datetime.strptime(value, "%Y-%m-%d").date()
+        except ValueError:
+            raise ValueError("Use a real calendar date in the form YYYY-MM-DD.") from None
+        return parsed.isoformat()
+
+    @field_validator("insurer_reply_date")
+    @classmethod
+    def _reply_not_in_future(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and date.fromisoformat(value) > date.today():
+            raise ValueError("The insurer's reply date cannot be in the future.")
+        return value
 
 
 @router.post("/analyze", response_model=DisputeAuditResult, status_code=status.HTTP_200_OK)
@@ -131,6 +162,7 @@ async def track_timeline(
             date_initiated=req.date_initiated,
             claim_number=req.claim_number,
             current_tier=req.current_tier,
+            insurer_reply_date=req.insurer_reply_date,
         )
 
         # Persist grievance record

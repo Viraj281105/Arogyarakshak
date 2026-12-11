@@ -70,6 +70,8 @@ export interface AppealResponse {
   scorecard: { overall_score: number; status: string; confidence_estimate: number };
   status: string;
   denial_facts_extracted: boolean;
+  /** "hospital_bill_query" for the offline letter built from the bill audit. */
+  letter_kind?: "insurer_denial_appeal" | "hospital_bill_query";
   llm_backed: boolean;
   consensus: { final_verdict: string; weighted_score: number; is_unanimous: boolean };
   revision_count: number;
