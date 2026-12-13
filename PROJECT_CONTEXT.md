@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Better choice of the "reason" sentence (follow-up to task 2.7)
+- **Changed** `kadi/denial_letter/reason.py` `stated_reason`: a sentence that cites a clause ranks one step lower (it quotes the policy; the clause has its own field), and among equally ranked sentences the one addressed to the policyholder is preferred unless it recites an amount of money. The "addressed to you" preference is a tiebreaker only: a first version that added it to the score lifted the incidental "If you disagree..." sentence level with the real reason and turned en-01 into `unclear`, so it was changed before commit.
+- **Result on the 20 DEV letters (synthetic, rules tuned on them):** `stated_reason` 12 of 20 match the labelled sentence (was 11), 0 spurious; overall wrong-value rate 0.044 (was 0.050), recall 0.80. A small gain, not a fix. The remaining 8 are mostly letters where several sentences state a reason and the author labelled a different one (for example a generic "falls under the exclusion list" over a specific "cosmetic dental treatment"), so more rules would be fitting one author's choice. Counting distinct wordings instead of repeats was tried and changed nothing, so it was not kept.
+- **Next lever, if wanted:** the optional model pass (task 2.3), or showing the person the top two sentences when they tie in kind. The person confirms or edits this field anyway (docs/design/denial-letter-confirm.md). Held-out not scored.
+
 ### 2026-12-13 — "Check what we read" design sketch (week plan task 2.8)
 - **Added** `docs/design/denial-letter-confirm.md`: the four states (found, unclear, missing, unreadable) drawn for desktop and phone, field-to-form mapping, confirm rules (nothing proposed reaches an appeal until ticked or edited; the letter date gets the strongest check), category-suggestion rows, first-draft English wording, accessibility notes. A developer sketch only: not reviewed by a designer or practitioner, no Hindi/Marathi wording yet, nothing built. Built in 3.2 to 3.4.
 

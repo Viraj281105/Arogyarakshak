@@ -107,3 +107,33 @@ def test_dev_split_clause_exact_and_every_reason_quote_is_in_the_letter():
         assert reason.state is FactState.FOUND, row["id"]
         assert quote_appears_in(reason.quote, row["text"]), row["id"]
     assert clause_cited("", "").state is FactState.NOT_FOUND
+
+
+# --- which sentence is "the reason" (task 2.7 follow-up): clause demotion and the person tiebreak ---------------
+
+def test_a_sentence_that_only_cites_a_clause_ranks_below_one_that_states_the_reason():
+    letter = (
+        "Under Clause 5.3 the room rent is capped.\n\n"
+        "The room rent you were charged exceeded the cap.\n"
+    )
+    fact = read_reason_and_clause(letter)["stated_reason"]
+    assert fact.state is FactState.FOUND and fact.value == "The room rent you were charged exceeded the cap."
+
+
+def test_among_equal_sentences_the_one_addressed_to_the_person_is_preferred():
+    letter = "The stay was for investigations only.\n\nYou were admitted for investigations only.\n"
+    assert read_reason_and_clause(letter)["stated_reason"].value == "You were admitted for investigations only."
+
+
+def test_addressing_the_person_never_lifts_a_weaker_sentence_over_a_stronger_one():
+    letter = (
+        "The room rent exceeded the cap, and room rent limits apply to all room rent charges.\n\n"
+        "If you disagree you may write to us.\n"
+    )
+    fact = read_reason_and_clause(letter)["stated_reason"]
+    assert fact.state is FactState.FOUND and fact.value.startswith("The room rent exceeded the cap")
+
+
+def test_a_sentence_that_recites_the_claimed_amount_gets_no_preference():
+    letter = "The stay was for investigations only.\n\nYour claim of Rs. 85,000 for investigations only cannot be paid.\n"
+    assert read_reason_and_clause(letter)["stated_reason"].value == "The stay was for investigations only."

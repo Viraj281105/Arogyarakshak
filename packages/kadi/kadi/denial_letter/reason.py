@@ -106,17 +106,38 @@ def reason_kinds(text: str) -> Dict[str, int]:
     return {kind: n for kind, n in hits.items() if n}
 
 
+# A sentence that cites a clause is quoting the policy (the clause has its own field), so it ranks one step
+# lower. Among sentences that rank equal, one addressed to the policyholder ("you were admitted for
+# investigations only") states the reason as it applies to this claim and is preferred; that preference only
+# breaks ties, it can never lift a weaker sentence over a stronger one. A sentence that recites an amount
+# ("your claim of Rs. 1,85,000 cannot be accepted") is not the reason and gets no preference.
+_ADDRESSES_PERSON = re.compile(
+    r"\b(?:you|your|yours)\b|आप(?:का|की|के|को|ने|से)?(?![ऀ-ॿ])|आपल्[याा]?|तुम्ही|तुमच्या", re.IGNORECASE
+)
+_MONEY = re.compile(r"(?:\bRs\.?|₹|रु\.?|रू\.?)\s*\d", re.IGNORECASE)
+
+
+def _ranked_strength(sentence: str, strength: int) -> int:
+    return strength - 1 if _CLAUSE.search(sentence) else strength
+
+
+def _is_about_the_person(sentence: str) -> bool:
+    return bool(_ADDRESSES_PERSON.search(sentence)) and not _MONEY.search(sentence)
+
+
 def stated_reason(original: str) -> LetterFact:
     scored = []
     for a, b in _sentences(original):
         sentence = original[a:b]
         strength, kind = _strength(sentence)
         if strength:
-            scored.append((strength, kind, a, b))
+            scored.append((_ranked_strength(sentence, strength), kind, a, b))
     if not scored:
         return LetterFact.not_found()
     top = max(s[0] for s in scored)
     leaders = [s for s in scored if s[0] == top]
+    about_person = [s for s in leaders if _is_about_the_person(original[s[2] : s[3]])]
+    leaders = about_person or leaders
     kinds = {s[1] for s in leaders}
     if len(kinds) > 1:
         # Different kinds of reason tie: show the first sentence of each kind and let the person choose.
