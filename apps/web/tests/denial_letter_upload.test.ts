@@ -82,19 +82,25 @@ describe('the BimaNyay tab', () => {
   const view = viewSource('BimaNyayView');
 
   it('offers the upload and keeps the hand-typed form', () => {
-    assert.match(view, /<LetterUpload onRead=\{setLetterRead\} \/>/);
+    assert.match(view, /<LetterUpload\s+key=\{uploadKey\}/);
     for (const id of ['bm-policy', 'bm-insurer', 'bm-claimed', 'bm-denied', 'bm-reason', 'bm-claim-number']) assert.ok(view.includes(id), id);
   });
   it('says it is optional and that the letter is not kept', () => {
     assert.ok(view.includes('Start from your rejection letter (optional)'));
     assert.ok(view.includes('We do not keep your letter. It is read and then discarded.'));
   });
-  it('a proposed value is never copied into the form or sent from the upload step', () => {
-    const upload = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'bimanyay', 'LetterUpload.tsx'), 'utf-8');
-    assert.doesNotMatch(upload, /setPolicyNumber|setInsurerName|setClaimedAmount|setDeniedAmount|setDenialReason|setClaimNumber|setReplyDate/);
-    // The view keeps the result in state but never reads it: the check screen (3.3) is the only way in.
-    assert.match(view, /const \[, setLetterRead\] = useState<DenialLetterRead \| null>\(null\);/);
-    assert.doesNotMatch(view, /letterRead\./);
+  it('a proposed value reaches the form only through the confirm screen', () => {
+    const dir = join(process.cwd(), 'app', 'components', 'modules', 'bimanyay');
+    const setters = /setPolicyNumber|setInsurerName|setClaimedAmount|setDeniedAmount|setDenialReason|setClaimNumber|setReplyDate|setDenialCategory|setClauseCited/;
+    // Neither the upload step nor the confirm screen can touch the form; they hand a patch back to the view.
+    assert.doesNotMatch(readFileSync(join(dir, 'LetterUpload.tsx'), 'utf-8'), setters);
+    assert.doesNotMatch(readFileSync(join(dir, 'ConfirmFacts.tsx'), 'utf-8'), setters);
+    // The view applies a patch in one function, and that function is only ever given to the confirm screen.
+    assert.equal((view.match(/const applyLetterValues = /g) ?? []).length, 1);
+    assert.equal((view.match(/applyLetterValues/g) ?? []).length, 3, 'definition, one use as onApply, nothing else');
+    assert.match(view, /onApply=\{applyLetterValues\}/);
+    // The read result is shown only on the confirm screen, never copied field by field.
+    assert.doesNotMatch(view, /letterRead\.facts/);
   });
   it('the file input is labelled, announces progress politely, and is the focus target after a reset', () => {
     const upload = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'bimanyay', 'LetterUpload.tsx'), 'utf-8');

@@ -8,6 +8,7 @@ import { LazyModulePlan } from "../actions/LazyModulePlan";
 import { AppealDrafts } from "./bimanyay/AppealDrafts";
 import { ClinicalSection } from "./bimanyay/ClinicalSection";
 import { DisputeSummary } from "./bimanyay/DisputeSummary";
+import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
 import { LetterUpload } from "./bimanyay/LetterUpload";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
@@ -15,6 +16,7 @@ import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import type { DenialLetterRead } from "../../lib/denialLetter";
+import type { FormPatch } from "../../lib/confirmFacts";
 
 interface BimaNyayViewProps {
   currentLang: Language;
@@ -59,9 +61,13 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const [startDate, setStartDate] = useState("");
   // The date the deadlines were actually counted from (the timeline request's date_initiated).
   const [countedFrom, setCountedFrom] = useState<string | null>(null);
-  // What the reader proposed from an uploaded rejection letter. Proposals only: nothing here is copied into the
-  // form or sent anywhere until the person confirms it (the check screen, task 3.3).
-  const [, setLetterRead] = useState<DenialLetterRead | null>(null);
+  // What the reader proposed from an uploaded rejection letter. Proposals only: a value reaches the form only
+  // through applyLetterValues, which the check screen (ConfirmFacts) calls with the rows the person confirmed.
+  const [letterRead, setLetterRead] = useState<DenialLetterRead | null>(null);
+  // How many confirmed values were added to the form (null until the person has used them), and a key that
+  // restarts the upload step when the person walks away from the check screen.
+  const [lettersApplied, setLettersApplied] = useState<number | null>(null);
+  const [uploadKey, setUploadKey] = useState(0);
 
   // Every field feeds a legal appeal letter, so none may be blank or invented.
   const bimaNyayFormComplete =
@@ -75,6 +81,21 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const missingCount = [policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialReason, diagnosis].filter(
     (v) => v.trim() === ""
   ).length;
+
+  // The ONLY place a value read from the letter enters the form. `patch` holds confirmed rows only (confirmFacts.ts).
+  const applyLetterValues = (patch: FormPatch) => {
+    if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
+    if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
+    if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
+    if (patch.replyDate !== undefined) setReplyDate(patch.replyDate);
+    if (patch.claimedAmount !== undefined) setClaimedAmount(patch.claimedAmount);
+    if (patch.deniedAmount !== undefined) setDeniedAmount(patch.deniedAmount);
+    if (patch.denialReason !== undefined) setDenialReason(patch.denialReason);
+    if (patch.clauseCited !== undefined) setClauseCited(patch.clauseCited);
+    if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
+    setLettersApplied(Object.keys(patch).length);
+    setLetterRead(null);
+  };
 
   const answer = (value: string) => (value === "yes" ? true : value === "no" ? false : null);
 
@@ -178,7 +199,37 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         </div>
         <p className="bn-fine">{tr("Copy these from the insurer's denial letter. Every field goes into the appeal drafts, so nothing is guessed or filled in for you.")}</p>
 
-        <LetterUpload onRead={setLetterRead} />
+        <LetterUpload
+          key={uploadKey}
+          onRead={(read) => {
+            setLetterRead(read);
+            setLettersApplied(null);
+          }}
+        />
+        {letterRead && letterRead.status !== "unreadable" && (
+          <ConfirmFacts
+            result={letterRead}
+            categoryLabels={{
+              PED_NON_DISCLOSURE: t.denialCategoryPedNonDisclosure,
+              ROOM_RENT_CAPPING: t.denialCategoryRoomRentCapping,
+              INVESTIGATION_ONLY: t.denialCategoryInvestigationOnly,
+              DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
+            }}
+            onApply={applyLetterValues}
+            onCancel={() => {
+              setLetterRead(null);
+              setUploadKey((k) => k + 1);
+            }}
+          />
+        )}
+        {lettersApplied !== null && (
+          <StatePanel kind="success">
+            {lettersApplied === 1
+              ? tr("1 value from your letter was added to the form below.")
+              : tr("{count} values from your letter were added to the form below.", { count: lettersApplied })}{" "}
+            {tr("Check the form, fill in anything still empty, then press the check button.")}
+          </StatePanel>
+        )}
 
         <fieldset className="bm-group">
           <legend>{tr("The policy")}</legend>

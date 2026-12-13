@@ -112,7 +112,7 @@ export const LetterUpload: React.FC<LetterUploadProps> = ({ onRead }) => {
           <StatePanel kind="success">
             {tr("We read {found} of {total} facts from your letter.", { found, total: FACT_COUNT })}{" "}
             {phase.result.status === "partly_read" ? `${tr("We could only read part of this document, so some facts may be missing.")} ` : ""}
-            {tr("Nothing has been filled in for you. Checking each one comes next.")}
+            {tr("Nothing has been filled in for you. Check each one below.")}
           </StatePanel>
         )}
       </div>
