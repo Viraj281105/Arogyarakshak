@@ -2967,6 +2967,11 @@ export interface components {
          */
         ClaimDenialInput: {
             /**
+             * Claim Number
+             * @description The insurer's claim reference, as written on its letter. Optional.
+             */
+            claim_number?: string | null;
+            /**
              * Claimed Amount
              * @description Total claimed hospital expenses (more than 0)
              */
@@ -2996,6 +3001,11 @@ export interface components {
              * @description Whether the insurer's letter alleges fraud. None means not known.
              */
             fraud_alleged?: boolean | null;
+            /**
+             * Insurer Letter Date
+             * @description Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional.
+             */
+            insurer_letter_date?: string | null;
             /**
              * Insurer Name
              * @description Name of insurance provider

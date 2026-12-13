@@ -1493,6 +1493,19 @@
       "ClaimDenialInput": {
         "description": "Input payload representing a denied or partially settled insurance claim.",
         "properties": {
+          "claim_number": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The insurer's claim reference, as written on its letter. Optional.",
+            "title": "Claim Number"
+          },
           "claimed_amount": {
             "description": "Total claimed hospital expenses (more than 0)",
             "exclusiveMinimum": 0.0,
@@ -1531,6 +1544,18 @@
             ],
             "description": "Whether the insurer's letter alleges fraud. None means not known.",
             "title": "Fraud Alleged"
+          },
+          "insurer_letter_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional.",
+            "title": "Insurer Letter Date"
           },
           "insurer_name": {
             "description": "Name of insurance provider",

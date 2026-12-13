@@ -110,3 +110,12 @@ describe('the BimaNyay tab', () => {
     assert.match(upload, /accept=\{LETTER_EXTENSIONS\.join\(","\)\}/);
   });
 });
+
+describe('the claim number and letter date reach the appeal drafts (task 3.5)', () => {
+  it('the analyze request carries both, as typed or confirmed, and null when empty', () => {
+    const view = viewSource('BimaNyayView');
+    assert.match(view, /policy_clause_cited: answer\(clauseCited\),\s+claim_number: claimNumber\.trim\(\) \|\| null,\s+insurer_letter_date: replyDate \|\| null,/);
+    // The policy number is never sent as the claim number (week plan 1.5).
+    assert.doesNotMatch(view, /claim_number: policyNumber/);
+  });
+});

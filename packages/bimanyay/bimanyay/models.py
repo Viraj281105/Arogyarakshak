@@ -2,8 +2,9 @@
 Pydantic Schemas for BimaNyay Insurance Denial and Grievance Engine.
 """
 
+from datetime import date
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from kadi.explanation import Explanation
 
@@ -38,6 +39,34 @@ class ClaimDenialInput(BaseModel):
     policy_clause_cited: Optional[bool] = Field(
         None, description="Whether the insurer's letter points to specific policy terms. None means not known."
     )
+
+    # Printed in the drafts exactly as given; never filled from another field (the policy number is not a claim number).
+    claim_number: Optional[str] = Field(
+        None, max_length=60, description="The insurer's claim reference, as written on its letter. Optional."
+    )
+    insurer_letter_date: Optional[str] = Field(
+        None, description="Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional."
+    )
+
+    @field_validator("claim_number", "insurer_letter_date", mode="before")
+    @classmethod
+    def _blank_is_not_given(cls, value):
+        return None if isinstance(value, str) and not value.strip() else (value.strip() if isinstance(value, str) else value)
+
+    @field_validator("insurer_letter_date")
+    @classmethod
+    def _real_past_date(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            raise ValueError("Use a real calendar date in the form YYYY-MM-DD.") from None
+        if parsed.isoformat() != value:
+            raise ValueError("Use a real calendar date in the form YYYY-MM-DD.")
+        if parsed > date.today():
+            raise ValueError("The date of the insurer's letter cannot be in the future.")
+        return value
 
     @model_validator(mode="after")
     def _denied_not_more_than_claimed(self) -> "ClaimDenialInput":

@@ -114,6 +114,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         diagnosis,
         fraud_alleged: answer(fraudAlleged),
         policy_clause_cited: answer(clauseCited),
+        claim_number: claimNumber.trim() || null,
+        insurer_letter_date: replyDate || null,
       },
     });
 
