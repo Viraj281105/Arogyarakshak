@@ -22,6 +22,8 @@ import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
+import { LetterReader } from './bimanyay/LetterReader';
+import type { FormPatch } from '../services/confirmFacts';
 
 /** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
 const BIMA_BHAROSA_URL = 'https://bimabharosa.irdai.gov.in/';
@@ -98,6 +100,9 @@ export const BimaNyayScreen: React.FC = () => {
       diagnosis,
       fraud_alleged: answer(fraudAlleged),
       policy_clause_cited: answer(clauseCited),
+      // Optional, printed exactly as given; a blank is not sent (the drafts then show a placeholder).
+      claim_number: claimNumber.trim() || undefined,
+      insurer_letter_date: replyDate.trim() || undefined,
     };
 
     try {
@@ -150,6 +155,26 @@ export const BimaNyayScreen: React.FC = () => {
     }
   };
 
+  /** The ONLY place a value read from the letter reaches the form, and only a value the person confirmed. */
+  const applyLetterValues = (patch: FormPatch) => {
+    if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
+    if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
+    if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
+    if (patch.replyDate !== undefined) setReplyDate(patch.replyDate);
+    if (patch.claimedAmount !== undefined) setClaimedAmount(patch.claimedAmount);
+    if (patch.deniedAmount !== undefined) setDeniedAmount(patch.deniedAmount);
+    if (patch.denialReason !== undefined) setDenialReason(patch.denialReason);
+    if (patch.clauseCited !== undefined) setClauseCited('yes');
+    if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
+  };
+
+  const categoryLabels: Record<string, string> = {
+    PED_NON_DISCLOSURE: m.denialCategoryPedNonDisclosure,
+    ROOM_RENT_CAPPING: m.denialCategoryRoomRentCapping,
+    INVESTIGATION_ONLY: m.denialCategoryInvestigationOnly,
+    DELAYED_INTIMATION: m.denialCategoryDelayedIntimation,
+  };
+
   const handleCopy = async () => {
     if (!result) return;
     let text = result.level_1_gro_appeal;
@@ -170,6 +195,8 @@ export const BimaNyayScreen: React.FC = () => {
       <ModuleHeader module="bimanyay" title={m.title} badge={m.statutory} variant="danger" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
+
+      <LetterReader categoryLabels={categoryLabels} onApply={applyLetterValues} />
 
       {/* Input Form */}
       <Card style={{ marginBottom: spacing.md }}>

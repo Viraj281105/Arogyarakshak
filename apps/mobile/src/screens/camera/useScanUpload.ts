@@ -105,6 +105,15 @@ export function useScanUpload(documentType: DocumentScanType, consentGiven: bool
         setUploadStatus(tr('Capturing high-resolution document photo...'));
         const photo = await takePicture();
 
+        if (photo?.uri && route.params?.captureOnly) {
+          // Hand the photo to the opener and leave: no case, no upload from here. The opener deletes the file.
+          route.params.onCaptured?.({ uri: photo.uri, mimeType: 'image/jpeg' });
+          (navigation as any).goBack();
+          setIsCapturing(false);
+          setUploadStatus(null);
+          return;
+        }
+
         if (photo?.uri) {
           const doc: ScannedDocument = {
             uri: photo.uri,
@@ -119,10 +128,23 @@ export function useScanUpload(documentType: DocumentScanType, consentGiven: bool
         }
       }
 
+      // A letter is never read from a stand-in image: with no camera there is nothing to hand back.
+      if (route.params?.captureOnly) {
+        setErrorMessage(tr('The camera is not available on this device.'));
+        setIsCapturing(false);
+        setUploadStatus(null);
+        return;
+      }
       // If camera hardware not available (e.g. simulator/web)
       await handleSimulatedFallback();
     } catch (err: any) {
       console.warn('[CameraScan] Capture exception, using transient fallback:', err);
+      if (route.params?.captureOnly) {
+        setErrorMessage(tr('The camera is not available on this device.'));
+        setIsCapturing(false);
+        setUploadStatus(null);
+        return;
+      }
       await handleSimulatedFallback();
     }
   };

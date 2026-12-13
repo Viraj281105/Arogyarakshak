@@ -17,5 +17,11 @@ export type RootStackParamList = {
     onScanComplete?: (doc: any) => void;
     /** Tab to return to after upload; overrides the documentType default. */
     returnTo?: 'BillNyay' | 'DaaviSetu' | 'BimaNyay' | 'DawaCheck';
+    /**
+     * Take one photo and hand it back through `onCaptured` WITHOUT creating a case or uploading anything. The
+     * caller owns the file and must delete it. Used to read a rejection letter (ADR-038).
+     */
+    captureOnly?: boolean;
+    onCaptured?: (photo: { uri: string; mimeType: string }) => void;
   };
 };

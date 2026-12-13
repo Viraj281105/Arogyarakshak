@@ -15,6 +15,10 @@ export interface BimaNyayAnalysisRequest {
   /** null: not known. The rules then ask for the fact instead of assuming it. */
   fraud_alleged?: boolean | null;
   policy_clause_cited?: boolean | null;
+  /** The insurer's claim number (not the policy number), printed exactly as given. */
+  claim_number?: string;
+  /** Date on the insurer's letter, YYYY-MM-DD. */
+  insurer_letter_date?: string;
 }
 
 export interface RegulatoryViolation {
