@@ -61,6 +61,9 @@ DATA_DIR = Path(__file__).resolve().parents[4] / "data" / "evaluation"
 SPLIT_FILES = {
     "dev": "denial_letters_dev_synthetic.jsonl",
     "heldout": "denial_letters_heldout_synthetic.jsonl",
+    # Written 2026-12-13 after the first held-out set was spent (docs/evaluation/denial-letters.md); never
+    # read by anyone tuning the reader. Scored once, when the reader is frozen again.
+    "heldout2": "denial_letters_heldout2_synthetic.jsonl",
 }
 
 
@@ -71,7 +74,7 @@ class HeldoutNotAllowed(Exception):
 def load_letters(split: str = "dev", allow_heldout: bool = False, directory: Optional[Path] = None) -> List[Dict[str, Any]]:
     if split not in SPLIT_FILES:
         raise ValueError(f"Unknown split {split!r}; use one of {sorted(SPLIT_FILES)}.")
-    if split == "heldout" and not allow_heldout:
+    if split.startswith("heldout") and not allow_heldout:
         raise HeldoutNotAllowed(
             "The held-out letters are scored once, when the reader is frozen. Pass allow_heldout=True to do that."
         )

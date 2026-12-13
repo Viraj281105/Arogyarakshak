@@ -133,3 +133,9 @@ the repo root, with `packages/kadi` on `PYTHONPATH`.
 ## Held-out status
 
 The held-out split was scored once, on 2026-12-13, with the rules at commit `7ee007f`: see `docs/evaluation/denial-letters.md`. It is **spent**: do not tune on it or rescore it as a held-out result. New rules need new held-out letters.
+
+## Second held-out set (`heldout2`)
+
+`denial_letters_heldout2_synthetic.jsonl`: 12 letters (5 English `en-13`..`en-17`, 4 Hindi `hi-10`..`hi-13`, 3 Marathi `mr-10`..`mr-12`), written on 2026-12-13 after the first held-out set was spent. They were written without opening the spent set and committed before any reader change. Same schema and rules as above. The scorer refuses them unless `allow_heldout=True`. **Score once**, when the reader is frozen; then this set is spent too. Nothing from these letters may go into rules, prompts or tests.
+
+Differences from the first sets: several letters are short (about 60 to 130 words, shorter than the 120 to 300 above); the reason is placed among other plausible sentences (a clause recital, a notice rule, an annexure list, a sentence before the decision) so a reader that takes the first or the most clause-like sentence gets it wrong; one letter has no claim number and several have no clause; Hindi and Marathi mix scripts and digits. Labels are judgement calls where a letter has two reason-like sentences (for example `en-13`, `en-15`, `hi-11`); the gold is the sentence that states the cause. Hindi and Marathi are machine-written and unreviewed.
