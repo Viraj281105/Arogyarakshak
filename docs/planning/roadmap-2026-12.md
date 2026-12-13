@@ -102,6 +102,78 @@ milestones if they clash.
 | Helper view: one person managing several cases, with consent | Consultants and NGOs are the likely first regular users | After the interviews support it |
 | Ombudsman office finder by state | Sends the complaint to the right office | February |
 
+### Who we build for, and the expansion order
+
+Decided by the maintainer on 2026-12-13: **the individual patient (or the relative acting for them) comes first.**
+All five expansion ideas are kept, in the order that helps that person most. The months are proposals.
+
+**Test for every feature:** does it remove a step, a worry or a missed date for someone who is ill, tired and
+doing this alone on a phone? If not, it waits.
+
+| Order | Idea | What the patient gets | When |
+|---|---|---|---|
+| 1 | Cover the whole life of a claim | Policy explained before admission, deduction warnings during the stay, paper check at discharge, help after a rejection | Rejection flow in December; policy reader January to February; hospital-stay steps from March |
+| 2 | Reach more people | Read-aloud and simple language on the phone (the web app has both), then voice input in Hindi and Marathi | After native-speaker review. Voice needs its own privacy design; WhatsApp needs legal advice first |
+| 3 | Learn from outcomes | "What happened in cases like this", only when there are enough real, consented cases | Starts with the concierge test, May to June |
+| 4 | Support helpers | The patient can invite a relative or helper to their own case, and remove them | Family sharing first; a many-case workspace only if interviews support it |
+| 5 | Other kinds of disputes | The same steps for motor, life or crop insurance | After July 2027 |
+
+Ways to make it easier that fit the current flow:
+- **One question at a time** instead of a seven-field form, with "I don't know" always allowed.
+- **One next step** on the home screen: what to do, by when, and what to bring.
+- **Save and return** at any point, without entering anything twice.
+- **Ready to send:** the letter, the attachment list and the right address together. The person sends it; the app never does.
+- **Plain words:** each insurance term is explained where it appears.
+- **An honest stop:** when the app cannot help, it says so and points to a free public service.
+
+### Patient idea list
+
+Added 2026-12-13 at the maintainer's request. The aim is an app that sits beside the person through the claim, not only
+a letter generator. Months are proposals, and the interviews may reorder the list. None of this is built yet.
+
+| Idea | What the patient gets | Rule it must follow | When |
+|---|---|---|---|
+| **"What does this letter mean?"** | The rejection in three plain sentences: what they said, what it means, how much time is left | Each sentence points to the line it came from | Late December, after the letter reader |
+| **Ask the hospital for me** | A draft request for a missing paper or a doctor's clarification | Asks for facts; never suggests what the doctor should conclude | January |
+| **Policy in one page** | Cover, room limit, waiting periods, emergency contact | Quotes the policy; says "not found" instead of guessing | January to February |
+| **Hospital-day checklist** | What to carry, ask and collect before leaving | Fixed, reviewed text; no AI needed | January |
+| **Is this worth fighting?** | The amount, effort and time left, side by side | No success percentage; may say "this deduction looks correct" | February |
+| **Phone call helper** | A short script, and a place to note date, name and promise | Typed notes only; no call recording | February |
+| **Low-energy mode** | One small task a day with a time estimate | Urgent deadlines are always shown | February |
+| **Family handover** | A one-page summary for a relative taking over | The patient sees it and chooses to share it | March |
+| **Paper first** | Large-type, print-ready letters and attachment list | Works in all three languages | March |
+| **One question at a time** | No long form; "I don't know" is always allowed | Asks only what the letter did not answer | After the letter reader |
+
+### Technology experiments
+
+Chosen by the maintainer on 2026-12-13. None is built. Each is a short experiment first, and enters the app only if it
+meets its pass mark. Model names are candidates from memory: **licence, current version, size and Hindi/Marathi quality
+are unchecked.** Pass marks are starting proposals; fix them before the experiment runs, not after.
+
+| # | Experiment | Helps with | Candidates | Pass mark | When |
+|---|---|---|---|---|---|
+| 1 | Does the text really say this? Check each explanation against its source line | Every explanation | Multilingual entailment model | Catches at least 90% of planted unsupported sentences in each language; false alarms reported | January |
+| 2 | Policy search across languages: ask in Marathi, find the English clause | Policy in one page; checking cited clauses | BGE-M3 or similar, with pgvector | Beats the existing BM25 search on a held-out set written by someone else | January |
+| 3 | Photo quality check on the phone | Letter and bill photos | Small on-device vision model; try simple blur and brightness checks first | Flags most unreadable photos and rarely blocks a good one | January |
+| 4 | Layout-aware reading of tables and columns | Bills, long policies | Surya, PaddleOCR, Docling | Fewer wrong amounts than EasyOCR on the same pages, at an acceptable speed on CPU | January to February |
+| 5 | Two readers must agree on each amount | Amounts in letters and bills | Current reader plus the winner of 4 | Lower wrong-value rate, without asking the patient too often | February, after 4 |
+| 6 | Policy limits, bill lines and deductions as linked facts | Showing why an amount was cut | PostgreSQL tables and code; no graph database | Every shown link has a source on both sides | February |
+| 7 | Hide names and numbers on the device before upload | Privacy | Small model in the browser or phone, plus the existing rules | Misses no more than the server masking does; server masking stays on | March |
+| 8 | Translate, then translate back | Hindi and Marathi text | Existing model client or an Indian-language translation model | Catches planted meaning changes; never replaces native-speaker review | March |
+| 9 | Voice input and natural read-aloud | People who find typing or reading hard | AI4Bharat speech models | Word error rate measured on consented recordings; audio never stored | April, after a privacy design |
+| 10 | Calibrated uncertainty: say "I'm not sure" at a chosen error rate | Every extracted fact | Conformal prediction | Measured error stays within the chosen rate on held-out data | Method January; real claims only after consented data |
+
+Rules for all ten:
+- **Approval first.** Model downloads come from outside the approved package registries, so the maintainer approves each one
+  (source, size, licence). An upload must never trigger a download.
+- **Compare on and off.** Run each with the feature off and on, and record the result even if it fails. This is also the
+  evidence for the Term II report and the paper.
+- **Run at most two at a time,** and never let one delay the main claim flow.
+- Storage, masking and no-retention rules stay as they are. A new service or data store needs an ADR.
+
+**Rejected by the maintainer on 2026-12-13:** a self-hosted large language model, and AI-simulated patients for testing.
+Do not propose them again.
+
 ### Improvements to what exists
 
 - **Accuracy:** the denial rules match the team's own synthetic labels in about half of 25 cases. Improve through
@@ -117,6 +189,81 @@ milestones if they clash.
 Issues 59, 63, 69, 74 to 78, 83, 85, 90, 91, 93, 98 to 100, 110 and 111 do not support the claim-rejection flow
 or lack the data they need. Issue 90 (predicting appeal outcomes) must wait for real outcomes; a score without
 them would be invented. Issues 46 and 56 (health-mission sandbox) are parked by the decision above.
+
+## Award goal
+
+Set by the maintainer on 2026-12-13: **win at least one award by the end of the final year (July 2027), aiming for
+international recognition.** Nobody can guarantee a win. The plan is a few well-matched entries backed by evidence.
+Student awards are back in scope; company, grant and government applications stay parked.
+
+Searched on 2026-12-13. "Official" means the date or rule was read on the organiser's site. Re-check before entering.
+
+| Priority | Award | Deadline | Why it fits | Watch out for |
+|---|---|---|---|---|
+| 1 | **Global Undergraduate Awards 2027** | Early June (official; exact day not given) | Free, final-year students worldwide, blind judged, computer science up to 12,000 words | Coursework must have an A grade or equivalent. Group-entry rules unconfirmed. Results come in September, after July |
+| 2 | **iF Design Student Award 2027** | 3 February (listing sites only) | Free; judges a design idea tied to a UN goal, not a finished product | Listed limit is four people and the team has five. The official site must be checked by hand |
+| 3 | **CHI 2027 Student Research Competition** | 21 January (official) | A leading human-computer interaction conference; undergraduate teams allowed; medals and US$200 to 500 | Needs a 5-page research abstract with results. Attendance in Pittsburgh, 10 to 14 May, is expected and not funded |
+| 4 | **WSIS Prizes 2027** (ITU, United Nations) | 12 March (official) | High recognition; academia is invited; winners announced 24 June | Must show measurable impact. A long shot without real users |
+| 5 | **James Dyson Award 2027** | Not announced; 2026 closed in July | Student engineering award with a national stage in India | Whether software alone qualifies is unconfirmed |
+| 6 | **Google Solution Challenge 2027** | Not announced; may open in March | Student teams solving a UN goal | Likely four people; may require Google technology |
+
+Sources: <https://undergraduateawards.com/how-to-submit/>, <https://chi2027.acm.org/authors/student-research-competition/>,
+<https://www.itu.int/net4/wsis/stocktaking/Prizes/2027>, <https://ifdesign.com/en/if-design-student-award>,
+<https://www.jamesdysonaward.org/how-to-enter/>.
+
+Not suitable: Imagine Cup 2027 (needs a registered company) and WSA Young Innovators (2026 call closed; needs a launched
+product with proven impact).
+Optional practice in India: PICT InC "Concepts", Mexhibit (19 February) and GYTI.
+
+**One message for every entry:** an assistant for patients that refuses to guess, shows its source, and says when it cannot help.
+
+| By | Ready |
+|---|---|
+| 20 December | Guide consulted; team settles the four-person limit; consent route for interviews agreed |
+| 10 January | Interviews done with consent; one comparison measured: explanations with and without the source check |
+| 21 January | CHI abstract, only if the evidence is real and travel is possible |
+| 3 February | iF entry: patient story, screens and short explanation |
+| 12 March | WSIS entry, only if the impact claim is honest |
+| May | Report written to the Global Undergraduate Awards format, up to 12,000 words, anonymised |
+| June to July | Global Undergraduate Awards entry; Dyson if eligible |
+
+**Rules:** never claim users, savings or accuracy that were not measured. Credit all five team members, whatever an entry
+form allows. Ask the guide whether interviews need college approval before starting. Fees and travel are the team's decision.
+
+### CHI 2027 student research entry
+
+Added 2026-12-13: the maintainer confirmed that one team member could travel to Pittsburgh in May. Entry is planned; the
+final go or no-go is 15 January.
+
+**Proposed question:** when an assistant explains an insurance rejection letter, does showing the source line, and saying
+"I can't tell", help people notice a wrong explanation?
+
+**Proposed study:** volunteers read invented rejection letters with two kinds of explanation: plain, and with the source
+line and stated uncertainty. Some explanations contain a planted mistake. Measure how often people notice it, whether they
+know the right next step, how long they take and how sure they feel. Everyone sees both kinds, in varied order. Volunteers
+are told beforehand that some explanations may be wrong, and are shown the mistakes afterwards.
+Use printed or static screens, not the live app. No real letters and no health details are collected.
+
+| By | Step |
+|---|---|
+| 16 December | Ask the guide about the idea and which college approval is needed |
+| 20 December | One-page study plan, consent form and questions drafted |
+| 27 December | Eight invented letters and both kinds of explanation ready; tried on two people |
+| 2 January | Approval received. Without it, no volunteers take part |
+| 3 to 11 January | Study with 12 to 20 adults; analysis method fixed before the first one |
+| 14 January | Results and figures, including anything that did not work |
+| 15 January | **Go or no-go** |
+| 19 January | Five-page abstract and poster finished; guide has commented |
+| 20 January | Submit a day early |
+| 18 February | Decision from CHI; visa and travel steps start at once if accepted |
+
+**If approval is late:** enter only with a technical result (planted errors caught with and without the source check), say
+plainly that no people were tested, and expect a weaker entry. If that is not ready either, skip CHI and use the study for
+the Global Undergraduate Awards.
+
+**Rules from the CHI page:** undergraduate-only author team; the guide cannot be an author; one presenter, who needs ACM
+student membership and conference registration; attendance expected; travel not funded by this track (the Gary Marsden
+Travel Award is a separate application). Ask ACM how entering affects other ACM student competitions in the same year.
 
 ## Academic track (runs alongside)
 

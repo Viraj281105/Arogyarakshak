@@ -85,6 +85,8 @@ docs/
 | **Troubleshooting** | [Troubleshooting & Failure Modes](development/troubleshooting.md) | DevOps & developers |
 | **Configuration** | [Environment Variables](configuration/environment-variables.md) | Deployment & infra engineers |
 | **API Endpoints** | [API Gateway Reference](api/overview.md) | Frontend & mobile developers |
+| **Roadmap (Dec 2026)** | [One focus, development milestones to July 2027](planning/roadmap-2026-12.md) | Maintainer & team |
+| **This week (14–20 Dec 2026)** | [Day-by-day tasks and deadlines](planning/week-2026-12-14.md) | Maintainer & coding agents |
 | **Team Strategy** | [Team Division Strategy](planning/team-division-strategy.md) | Team leads & contributors |
 | **Sprint Playbook** | [Weekly Sprint Playbook](planning/weekly-sprint-playbook.md) | Scrum masters & contributors |
 | **Academic Portfolio** | [Academic & Research Index](academic/README.md) | Project guides, evaluators & viva candidates |
