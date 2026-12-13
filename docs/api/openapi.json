@@ -822,6 +822,21 @@
         "title": "Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post",
         "type": "object"
       },
+      "Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The insurer's rejection letter: PDF, photo or text.",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post",
+        "type": "object"
+      },
       "Body_upload_document_api_v1_kadi_cases__case_id__upload_post": {
         "properties": {
           "file": {
@@ -1303,6 +1318,53 @@
           "created_at"
         ],
         "title": "CaseResponse",
+        "type": "object"
+      },
+      "CategorySuggestion": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "state": {
+            "enum": [
+              "suggested",
+              "unclear",
+              "none"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unsupported_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsupported Kind"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "CategorySuggestion",
         "type": "object"
       },
       "ChangePasswordRequest": {
@@ -1820,6 +1882,88 @@
           "confirm"
         ],
         "title": "DemoResetRequest",
+        "type": "object"
+      },
+      "DenialLetterFacts": {
+        "description": "What was read from one rejection letter. Every field defaults to ``not_found``.",
+        "properties": {
+          "claim_number": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "claimed_amount": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "clause_cited": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "denied_amount": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "insurer_name": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "letter_date": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "paid_amount": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "policy_number": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "stated_reason": {
+            "$ref": "#/components/schemas/LetterFact"
+          }
+        },
+        "title": "DenialLetterFacts",
+        "type": "object"
+      },
+      "DenialLetterReadResponse": {
+        "properties": {
+          "category_suggestion": {
+            "$ref": "#/components/schemas/CategorySuggestion"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/DenialLetterFacts"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "notice": {
+            "default": "These are what the rules read from your letter. Check each one against the letter and correct it; nothing is used in an appeal until you confirm it.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "requires_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "read",
+              "partly_read",
+              "unreadable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "facts",
+          "category_suggestion"
+        ],
+        "title": "DenialLetterReadResponse",
         "type": "object"
       },
       "DisputeAuditResult": {
@@ -2533,6 +2677,15 @@
         "title": "FactDecisionRequest",
         "type": "object"
       },
+      "FactState": {
+        "enum": [
+          "found",
+          "not_found",
+          "unclear"
+        ],
+        "title": "FactState",
+        "type": "string"
+      },
       "FlagRequest": {
         "properties": {
           "entity_id": {
@@ -3129,6 +3282,47 @@
           "sample_count"
         ],
         "title": "LatencySummary",
+        "type": "object"
+      },
+      "LetterFact": {
+        "description": "One fact from the letter: a value, where it came from, and how sure we are.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FactState",
+            "default": "not_found"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "title": "LetterFact",
         "type": "object"
       },
       "LoginRequest": {
@@ -5937,6 +6131,58 @@
           }
         },
         "summary": "Clinical Statements For Appeal",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/denial-letter/read": {
+      "post": {
+        "description": "Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the\nexact words it came from. Nothing is stored: the file, its text and the result exist only\nfor this request. The person must confirm every value before it is used.",
+        "operationId": "read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DenialLetterReadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Read Denial Letter Route",
         "tags": [
           "BimaNyay (Insurance Denials)"
         ]
