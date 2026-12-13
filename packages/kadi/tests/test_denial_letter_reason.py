@@ -137,3 +137,35 @@ def test_addressing_the_person_never_lifts_a_weaker_sentence_over_a_stronger_one
 def test_a_sentence_that_recites_the_claimed_amount_gets_no_preference():
     letter = "The stay was for investigations only.\n\nYour claim of Rs. 85,000 for investigations only cannot be paid.\n"
     assert read_reason_and_clause(letter)["stated_reason"].value == "The stay was for investigations only."
+
+
+# --- sentences that mention the reason without stating it (rank one step lower) -------------------------------
+
+def test_a_sentence_that_only_points_at_a_list_ranks_below_the_one_that_states_the_reason():
+    letter = (
+        "The cataract surgery is excluded because it falls inside the waiting period.\n\n"
+        "The waiting period exclusion is listed in the schedule of your policy.\n"
+    )
+    assert read_reason_and_clause(letter)["stated_reason"].value.startswith("The cataract surgery is excluded")
+
+
+def test_a_sentence_that_only_recites_the_rule_ranks_below_the_one_that_applies_it():
+    # One reason-word each (a tie), and the recital is the one addressed to the person: without the demotion the
+    # person tiebreak would pick the recital.
+    letter = (
+        "You were required to inform us within 48 hours of an emergency admission.\n\n"
+        "Our records show the notice arrived after nine days, which is a delay.\n"
+    )
+    assert read_reason_and_clause(letter)["stated_reason"].value.startswith("Our records show the notice arrived")
+
+
+def test_a_sentence_that_recites_the_rule_is_still_the_reason_when_it_is_the_only_one():
+    fact = read_reason_and_clause("You were required to inform us within 48 hours of an emergency admission.\n")["stated_reason"]
+    assert fact.state is FactState.FOUND
+
+
+def test_the_demotions_do_not_stack_beyond_one_step():
+    # Cites a clause AND points at a list: still only one step lower, so a clearly stronger sentence still wins
+    # and a lone such sentence is still found.
+    lone = read_reason_and_clause("Under Clause 4.1 the exclusions listed in Annexure I apply.\n")["stated_reason"]
+    assert lone.state is FactState.FOUND

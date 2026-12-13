@@ -117,8 +117,25 @@ _ADDRESSES_PERSON = re.compile(
 _MONEY = re.compile(r"(?:\bRs\.?|₹|रु\.?|रू\.?)\s*\d", re.IGNORECASE)
 
 
+# Two more kinds of sentence that mention the reason without stating it, so they also rank one step lower
+# (one step in all, however many apply): one that only points the reader at a list or annexure ("listed in
+# Annexure I", "see the exclusion list"), and one that only recites the rule ("you were required to give notice
+# within 24 hours"). Found by scoring the first held-out set (docs/evaluation/denial-letters.md); the rule was
+# then tuned on the dev letters only.
+_POINTER = re.compile(
+    r"\b(?:see|refer(?:red)?\s+to|listed\s+in|annexure|schedule|appendix)\b|पाहावी|पाहा\b|देखें|देखिए|संलग्न",
+    re.IGNORECASE,
+)
+_RECITES_RULE = re.compile(
+    r"\b(?:was|were|is|are)\s+required\s+to\b|\bmust\b|\b(?:policy|terms)\s+requires?\b|"
+    r"आवश्यक\s+(?:था|थी|है|होते|आहे)|देना\s+आवश्यक",
+    re.IGNORECASE,
+)
+
+
 def _ranked_strength(sentence: str, strength: int) -> int:
-    return strength - 1 if _CLAUSE.search(sentence) else strength
+    mentions_only = _CLAUSE.search(sentence) or _POINTER.search(sentence) or _RECITES_RULE.search(sentence)
+    return strength - 1 if mentions_only else strength
 
 
 def _is_about_the_person(sentence: str) -> bool:
