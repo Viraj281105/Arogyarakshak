@@ -27,7 +27,7 @@ import {
 import { getDemoCredentials, getDemoKey, setDemoCredentials, setDemoKey } from '../app/lib/demoSession';
 import { drawableEdges, edgesOf, radialLayout, type GraphNode } from '../app/components/workspace/graphLayout';
 import { filterTimeline } from '../app/components/workspace/TimelineExplorer';
-import { fillCopy, shortCaseId, humanizeKey } from '../app/components/workspace/workspaceFormat';
+import { fillCopy, shortCaseId, humanizeKey, summaryValueText } from '../app/components/workspace/workspaceFormat';
 import { caseCopy } from '../app/components/workspace/caseCopy';
 import { deskCopy } from '../app/components/workspace/deskCopy';
 import { overviewCopy } from '../app/components/workspace/overviewCopy';
@@ -255,5 +255,25 @@ describe('sign-in redirect', () => {
     assert.equal(safeNext('https://evil.example'), '/app');
     assert.equal(safeNext('//evil.example'), '/app');
     assert.equal(safeNext(null), '/app');
+  });
+});
+
+describe('stored check summaries show rupee amounts with a rupee sign (CHIEF-05)', () => {
+  test('known money keys are formatted as rupees', () => {
+    assert.equal(summaryValueText('potential_savings', 46750, 'en', 'Yes', 'No'), '₹46,750.00');
+    assert.match(summaryValueText('total_charged', 1000, 'en', 'Yes', 'No'), /^₹1,000/);
+    assert.match(summaryValueText('unmatched_amount', 250.5, 'en', 'Yes', 'No'), /^₹250\.50$/);
+  });
+  test('counts and other numbers stay plain', () => {
+    assert.equal(summaryValueText('deviations_count', 3, 'en', 'Yes', 'No'), '3');
+    assert.equal(summaryValueText('medicines', 5, 'en', 'Yes', 'No'), '5');
+  });
+  test('booleans and strings are unchanged', () => {
+    assert.equal(summaryValueText('is_provisional', true, 'en', 'Yes', 'No'), 'Yes');
+    assert.equal(summaryValueText('is_provisional', false, 'en', 'Yes', 'No'), 'No');
+    assert.equal(summaryValueText('status', 'mixed', 'en', 'Yes', 'No'), 'mixed');
+  });
+  test('a money key holding a non-number is not formatted', () => {
+    assert.equal(summaryValueText('potential_savings', 'n/a', 'en', 'Yes', 'No'), 'n/a');
   });
 });

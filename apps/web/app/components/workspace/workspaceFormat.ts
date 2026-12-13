@@ -39,3 +39,13 @@ export function humanizeKey(key: string): string {
   const s = key.replace(/[_.]+/g, " ").trim();
   return s ? s[0].toUpperCase() + s.slice(1) : key;
 }
+
+/** Summary keys that hold rupee amounts (apps/api/app/auto_triggers.py). Counts are never listed. */
+const MONEY_SUMMARY_KEYS = new Set(["total_charged", "potential_savings", "unmatched_amount"]);
+
+/** One stored summary value as text: rupee amounts get the rupee sign, everything else is shown as stored. */
+export function summaryValueText(key: string, value: unknown, lang: Language, yes: string, no: string): string {
+  if (typeof value === "boolean") return value ? yes : no;
+  if (typeof value === "number" && MONEY_SUMMARY_KEYS.has(key)) return formatRupees(value, lang);
+  return String(value);
+}

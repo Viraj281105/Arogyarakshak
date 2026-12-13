@@ -15,7 +15,7 @@ import { useCase } from "./CaseProvider";
 import { DocumentsKept } from "./DocumentsKept";
 import { caseCopy, type CaseCopy } from "./caseCopy";
 import { overviewCopy, type OverviewCopy } from "./overviewCopy";
-import { fillCopy, formatDateTime, humanizeKey } from "./workspaceFormat";
+import { fillCopy, formatDateTime, humanizeKey, summaryValueText } from "./workspaceFormat";
 import { useT } from "../../i18n/useT";
 
 type WsCopy = CaseCopy & OverviewCopy;
@@ -225,7 +225,7 @@ function InsightsAndActions({ c, lang, consent }: { c: WsCopy; lang: "en" | "hi"
                     {i.status === "COMPLETED" ? <EvidenceBadge state="rule-engine" size="sm" /> : <StatusBadge tone="warning">{c.overview.couldNotRun}</StatusBadge>}
                   </div>
                   {i.updated_at && <p className="ws-muted">{fillCopy(c.overview.updated, { when: formatDateTime(i.updated_at, lang) })}</p>}
-                  <InsightSummary c={c} summary={i.summary} />
+                  <InsightSummary c={c} lang={lang} summary={i.summary} />
                   {i.missing_context.length > 0 && <p className="ws-muted">{fillCopy(c.overview.missing, { items: i.missing_context.map(humanizeKey).join(", ") })}</p>}
                   {i.error_id && <p className="ws-muted">{fillCopy(c.overview.errorRef, { id: i.error_id })}</p>}
                 </li>
@@ -239,7 +239,7 @@ function InsightsAndActions({ c, lang, consent }: { c: WsCopy; lang: "en" | "hi"
 }
 
 /** The plain values of an automatic check's stored summary, exactly as the API stored them. */
-function InsightSummary({ c, summary }: { c: WsCopy; summary: Record<string, unknown> | null }) {
+function InsightSummary({ c, lang, summary }: { c: WsCopy; lang: "en" | "hi" | "mr"; summary: Record<string, unknown> | null }) {
   const rows = Object.entries(summary ?? {}).filter(([, v]) => typeof v === "number" || typeof v === "string" || typeof v === "boolean");
   if (rows.length === 0) return null;
   return (
@@ -249,7 +249,7 @@ function InsightSummary({ c, summary }: { c: WsCopy; summary: Record<string, unk
       {rows.slice(0, 8).map(([k, v]) => (
         <div key={k}>
           <dt>{humanizeKey(k)}</dt>
-          <dd className="code-tabular">{typeof v === "boolean" ? (v ? c.common.yes : c.common.no) : String(v)}</dd>
+          <dd className="code-tabular">{summaryValueText(k, v, lang, c.common.yes, c.common.no)}</dd>
         </div>
       ))}
     </dl>

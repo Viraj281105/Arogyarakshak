@@ -398,7 +398,7 @@ const mr: Record<string, string> = {
   "Attributed clinical statement": "नावासह वैद्यकीय निवेदन",
   "No statement from a named clinician is attached. Any clinical reasoning in the letter above is general, software-drafted reasoning — not a doctor's opinion. Use “Request Clinical Review” to get one. (This note is for you only; it is not printed in the PDF.)": "कोणत्याही नाव असलेल्या डॉक्टरचे निवेदन जोडलेले नाही. वरील पत्रातील वैद्यकीय युक्तिवाद सर्वसाधारण, सॉफ्टवेअरने लिहिलेला आहे — डॉक्टरचे मत नाही. मत मिळवण्यासाठी “वैद्यकीय पुनरावलोकनाची विनंती करा” वापरा. (ही टीप फक्त तुमच्यासाठी आहे; PDF मध्ये छापली जात नाही.)",
   "The downloadable PDF is re-generated whenever a clinician finalizes, withdraws or you cancel a statement, so always download it again right before sending. An older copy will fail integrity verification.": "डॉक्टरने निवेदन अंतिम केल्यास, मागे घेतल्यास किंवा तुम्ही रद्द केल्यास डाउनलोड होणारी PDF पुन्हा तयार होते, म्हणून पाठवण्याआधी लगेच पुन्हा डाउनलोड करा. जुनी प्रत सत्यता तपासणीत अपयशी ठरेल.",
-  "Download signed appeal PDF": "स्वाक्षरीत अपील PDF डाउनलोड करा",
+  "Download appeal PDF with tamper-check code": "छेडछाड-तपासणी कोडसह अपील PDF डाउनलोड करा",
   "Copy letter text": "पत्राचा मजकूर कॉपी करा",
   "CGHS audit result": "CGHS तपासणीचा निकाल",
   "Where the {value} falls": "{value} कशात विभागले आहे",

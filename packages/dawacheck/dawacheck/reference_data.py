@@ -26,6 +26,17 @@ NEXT_REVISION = date(2027, 4, 1)
 # A price within the ceiling plus this tax is never called overcharging.
 MEDICINE_GST_MAX = 0.05
 
+# Where the 5 percent comes from, shown to the user next to every verdict. It is a TAX allowance,
+# not an NPPA rule: NPPA ceilings exclude GST, so a retailer may add the tax. Sources: reports of
+# the 56th GST Council meeting (3 September 2025; KPMG, Sovos, Business Today). Not yet checked
+# against the CBIC notification text; one secondary source cites Notification 09/2025-CT(R)
+# dated 17.09.2025 for the rate schedule. Re-check at the next NPPA revision.
+MEDICINE_GST_BASIS = (
+    "This is an allowance for GST, not an NPPA rule: NPPA ceilings exclude tax, and since 22 September 2025 "
+    "most medicines carry GST of up to 5 percent (some are exempt). The rate comes from the 56th GST Council "
+    "decision (3 September 2025) and has not been checked against the notification itself."
+)
+
 # A modified-release tablet is a different notified product from the plain tablet.
 _MODIFIED_RELEASE = ("sr", "xr", "er", "mr", "xl", "cr", "modified", "sustained", "extended", "release")
 

@@ -153,7 +153,7 @@ REQUIRED APPEAL LETTER STRUCTURE:
 2. RECITALS: Date, Policy/Claim Number reference, and formal intent to appeal rejection/overcharge.
 3. SECTION I: CLINICAL JUSTIFICATION & MEDICAL NECESSITY
 4. SECTION II: STATUTORY & IRDAI REGULATORY VIOLATIONS
-5. SECTION III: FORMAL DEMAND & TIMELINE FOR REVERSAL (30-day IRDAI mandate)
+5. SECTION III: FORMAL DEMAND & TIMELINE FOR REVERSAL (ask for a written reply within 30 days of the letter; do not call 30 days an IRDAI requirement or cite a regulation for it)
 
 Generate the full appeal letter text now:"""
 

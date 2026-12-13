@@ -151,8 +151,8 @@ delay in settlement, additionally constitutes an unfair trade practice under the
 2019. No repudiation is valid without the concurrence of the Claims Review Committee.
 
 SECTION III - FORMAL DEMAND AND TIMELINE FOR REVERSAL
-The insured demands reconsideration and reversal of the rejection / deduction within thirty (30) days as
-mandated by IRDAI. Failing which, the insured reserves the right to escalate to the IRDAI Bima Bharosa
+The insured demands reconsideration and reversal of the rejection / deduction within thirty (30) days of
+this letter, and asks for a written reply within that time. Failing which, the insured reserves the right to escalate to the IRDAI Bima Bharosa
 portal and thereafter to the jurisdictional Insurance Ombudsman.
 
 Yours faithfully,
@@ -185,8 +185,8 @@ _FALLBACK_APPEAL_LETTER_HI = """विषय: दावा अस्वीकृ
 के बिना कोई भी अस्वीकृति वैध नहीं है।
 
 खंड III - औपचारिक माँग एवं प्रत्यावर्तन हेतु समयसीमा
-पॉलिसीधारक IRDAI द्वारा अनिवार्य तीस (30) दिनों के भीतर अस्वीकृति/कटौती पर पुनर्विचार एवं इसे वापस लेने
-की माँग करता है। ऐसा न होने पर, पॉलिसीधारक IRDAI बीमा भरोसा पोर्टल एवं तत्पश्चात संबंधित बीमा लोकपाल
+पॉलिसीधारक इस पत्र से तीस (30) दिनों के भीतर अस्वीकृति/कटौती पर पुनर्विचार एवं इसे वापस लेने
+की माँग करता है और उसी अवधि में लिखित उत्तर चाहता है। ऐसा न होने पर, पॉलिसीधारक IRDAI बीमा भरोसा पोर्टल एवं तत्पश्चात संबंधित बीमा लोकपाल
 के समक्ष मामला ले जाने का अधिकार सुरक्षित रखता है।
 
 भवदीय,
@@ -214,8 +214,8 @@ IRDAI परिपत्रकांतर्गत अनुज्ञेय न
 संमतीशिवाय कोणताही नकार वैध नाही.
 
 विभाग III - औपचारिक मागणी आणि परतफेडीसाठी कालमर्यादा
-पॉलिसीधारक IRDAI ने अनिवार्य केलेल्या तीस (30) दिवसांच्या आत नकार/कपातीचा पुनर्विचार करून तो मागे
-घेण्याची मागणी करत आहे. असे न झाल्यास, पॉलिसीधारक हे प्रकरण IRDAI विमा भरोसा पोर्टलकडे आणि त्यानंतर
+पॉलिसीधारक या पत्रापासून तीस (30) दिवसांच्या आत नकार/कपातीचा पुनर्विचार करून तो मागे
+घेण्याची मागणी करत आहे आणि त्याच कालावधीत लेखी उत्तर मागत आहे. असे न झाल्यास, पॉलिसीधारक हे प्रकरण IRDAI विमा भरोसा पोर्टलकडे आणि त्यानंतर
 संबंधित विमा लोकपालाकडे नेण्याचा अधिकार राखून ठेवतो.
 
 आपला विश्वासू,

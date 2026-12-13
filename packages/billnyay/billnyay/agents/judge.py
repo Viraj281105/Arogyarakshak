@@ -241,7 +241,18 @@ def _score_structural_adequacy(letter: str) -> "tuple[int, List[Issue]]":
     ]
 
 
-def _score_tone_proxy(letter: str) -> "tuple[int, List[Issue]]":
+_DENIAL_SALUTATION = re.compile(r"dear sir|dear madam|to the|to:\s", re.IGNORECASE)
+_DENIAL_CLOSING = re.compile(r"yours faithfully|yours sincerely|the insured", re.IGNORECASE)
+# The bill-query letter exists in English, Hindi and Marathi (bill_query_letter.py).
+_QUERY_SALUTATION = re.compile(r"to the|dear sir|dear madam|के नाम|यांना", re.IGNORECASE)
+_QUERY_CLOSING = re.compile(r"yours faithfully|yours sincerely|भवदीय|विश्वासू", re.IGNORECASE)
+
+LETTER_KINDS = ("insurer_denial_appeal", "hospital_bill_query")
+
+
+def _score_tone_proxy(
+    letter: str, salutation: "re.Pattern[str]" = _DENIAL_SALUTATION, closing: "re.Pattern[str]" = _DENIAL_CLOSING
+) -> "tuple[int, List[Issue]]":
     """Deterministic PROXY for professionalism — checks structural hallmarks of a
     formal letter and the absence of leftover template placeholders. NOT an NLP tone
     judgment, which this system does not perform."""
@@ -261,8 +272,8 @@ def _score_tone_proxy(letter: str) -> "tuple[int, List[Issue]]":
             )
         )
 
-    has_salutation = bool(re.search(r"dear sir|dear madam|to the|to:\s", letter or "", re.IGNORECASE))
-    has_closing = bool(re.search(r"yours faithfully|yours sincerely|the insured", letter or "", re.IGNORECASE))
+    has_salutation = bool(salutation.search(letter or ""))
+    has_closing = bool(closing.search(letter or ""))
     if not (has_salutation and has_closing):
         score -= 15
         issues.append(
@@ -304,18 +315,115 @@ def _score_hallucination_risk(letter: str, denial_details: Any) -> "tuple[int, L
     ]
 
 
+_RUPEE_AMOUNT = re.compile(r"₹\s?\d[\d,]*")
+_QUERY_REQUEST = re.compile(r"explanation|स्पष्टीकरण|लेखी|written", re.IGNORECASE)
+_QUERY_CAVEAT = re.compile(r"not a cap|सीमा नहीं|मर्यादा नाही", re.IGNORECASE)
+_DENIAL_CLAIM = re.compile(r"\bDEN-[A-Z0-9]+\b|\brejected claim\b|\bclaim (?:was|has been) (?:rejected|repudiated|denied)\b|\brepudiat", re.IGNORECASE)
+
+
+def _score_bill_query(letter: str) -> "tuple[int, int, List[Issue]]":
+    """Checks a hospital-bill query against what such a letter must contain. It carries no
+    denial code, clinical justification or statutory section, so the denial-appeal checks do not
+    apply. Returns (itemised score, structural score, issues)."""
+    issues: List[Issue] = []
+    # Each itemised line has two amounts: the billed one and the CGHS reference.
+    itemised = len(_RUPEE_AMOUNT.findall(letter)) >= 2
+    if not itemised:
+        issues.append(
+            Issue(
+                id="BQ-ITEM",
+                severity="high",
+                description="The letter has no itemised charges with amounts, so the hospital has nothing "
+                "specific to explain.",
+                suggested_fix="List each queried line with the amount billed and the reference amount.",
+            )
+        )
+    structural = 90
+    for marker, label, ident in (
+        (_QUERY_REQUEST, "a request for a written explanation", "STRUCT-REQ"),
+        (_QUERY_CAVEAT, "the statement that CGHS rates are a reference, not a cap", "STRUCT-CAVEAT"),
+    ):
+        if not marker.search(letter):
+            structural -= 25
+            issues.append(
+                Issue(
+                    id=ident,
+                    severity="medium",
+                    description=f"The letter appears to be missing {label}.",
+                    suggested_fix=f"Add {label}.",
+                )
+            )
+    return (90 if itemised else 40), max(30, structural), issues
+
+
+def _judge_bill_query(text: str, clinical_evidence: Any) -> JudgeScorecard:
+    """Scorecard for the offline hospital-bill query, built only from the CGHS audit."""
+    issues: List[Issue] = []
+    if len(text) < 200:
+        issues.append(
+            Issue(
+                id="ISSUE-1",
+                severity="high",
+                description="The bill query is suspiciously brief.",
+                suggested_fix="State each queried charge and ask for a written explanation.",
+            )
+        )
+    factual, structural, query_issues = _score_bill_query(text)
+    citation, citation_issues = _score_citation_consistency(text, clinical_evidence)
+    tone, tone_issues = _score_tone_proxy(text, _QUERY_SALUTATION, _QUERY_CLOSING)
+    hallucination = 5
+    halluc_issues: List[Issue] = []
+    if _DENIAL_CLAIM.search(text):
+        hallucination = 70
+        halluc_issues.append(
+            Issue(
+                id="HALLUC-1",
+                severity="high",
+                description="The letter speaks of a rejected claim or a denial code, but a hospital-bill "
+                "query is not based on any denial.",
+                suggested_fix="Remove the denial wording, or draft an insurer-denial appeal instead.",
+            )
+        )
+    issues += query_issues + citation_issues + tone_issues + halluc_issues
+    return JudgeScorecard(
+        sub_scores=SubScores(
+            factual_accuracy=factual,
+            citation_consistency=citation,
+            logical_adequacy=structural,
+            tone_professionalism=tone,
+            hallucination_risk=hallucination,
+        ),
+        issues=issues,
+        confidence_estimate=0.7,
+        meta={
+            "evaluated_at": datetime.utcnow().isoformat(),
+            "version": "v2.0-deterministic",
+            "letter_kind": "hospital_bill_query",
+            "method": "Deterministic checks for a hospital-bill query: itemised amounts, a request for a "
+            "written explanation, the CGHS reference-not-a-cap statement, placeholders, and absence of "
+            "denial wording. Denial-appeal criteria (denial code, clinical and statutory sections) are "
+            "not applied. Structural proxies only, not a judgment of tone or reasoning.",
+        },
+    )
+
+
 def run_judge_agent(
     appeal_letter: str,
     denial_details: Any = None,
     clinical_evidence: Any = None,
     regulatory_evidence: Any = None,
+    letter_kind: str = "insurer_denial_appeal",
     **kwargs,
 ) -> JudgeScorecard:
     """Evaluates the drafted appeal letter with deterministic checks against the actual
     upstream evidence — see module docstring for what is and is not verified."""
-    logger.info("[Judge] Scoring drafted appeal letter...")
+    if letter_kind not in LETTER_KINDS:
+        raise ValueError(f"letter_kind must be one of {LETTER_KINDS}, got {letter_kind!r}")
+    logger.info("[Judge] Scoring drafted letter (%s)...", letter_kind)
 
     text = appeal_letter or ""
+    if letter_kind == "hospital_bill_query":
+        return _judge_bill_query(text, clinical_evidence)
     issues: List[Issue] = []
 
     if len(text) < 300:

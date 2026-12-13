@@ -124,6 +124,26 @@ def test_medicine_classification():
     assert not looks_like_medicine("Blood Test")
 
 
+def test_drug_name_with_trailing_route_is_a_medicine():
+    """CHIEF-02: "Paracetamol IV" was read as a procedure, so DawaCheck saw no medicine."""
+    assert looks_like_medicine("Paracetamol IV")
+    assert looks_like_medicine("Ceftriaxone IM")
+    assert looks_like_medicine("Heparin SC")
+    # A leading route is a procedure, not a drug name.
+    assert not looks_like_medicine("IV Cannulation")
+    assert not looks_like_medicine("IM Review")
+    # Ordinary words that merely end in the letters are untouched.
+    assert not looks_like_medicine("Consultation Visit")
+
+
+def test_paracetamol_iv_line_lands_in_medicines_not_procedures():
+    from kadi.extraction import run_heuristic_extraction_fallback
+
+    entities = run_heuristic_extraction_fallback("Paracetamol IV: 120\nConsultation: 900\n")
+    assert [m["name"] for m in entities.medicines] == ["Paracetamol IV"]
+    assert "Paracetamol IV" not in [p["name"] for p in entities.procedures]
+
+
 def test_bare_number_not_treated_as_drug_strength_for_rooms():
     """`Dolo 650` is a medicine; `Room 302` is not."""
     assert not looks_like_medicine("Room 302")
