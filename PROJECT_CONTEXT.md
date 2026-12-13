@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — The reader abstains on a guessed reason (follow-up to 3.6)
+- **Changed** `kadi/denial_letter/reason.py`: when every best sentence only cites a clause, points at a list or recites a rule, `stated_reason` is `unclear` (two or more such sentences) or `not_found` (one) instead of asserted; a sentence giving a cause ("because", "इसलिए", "म्हणून"…) is exempt. Chosen by measuring two variants on dev only: asserting a lone recital changed nothing; abstaining took wrong reasons from 8 to 5 with no correct reason lost (12 of 20), dev wrong-value rate 4.4% to 2.8%.
+- **Cost:** category suggestions come from the asserted reason, so en-03, en-04, en-06 now get "none" (not a wrong category). Tests updated accordingly; new tests fail on the previous picker; `test_dev_split_regression_floor` now caps dev wrong reasons at 5 and the wrong-value rate at 3%.
+- **Not scored on any held-out set** (both spent), so the effect on new letters is unknown; recorded in `docs/evaluation/denial-letters.md`. 193 targeted tests pass (PostgreSQL variants skipped locally). Ruff clean. Not rerun: the full API suite, the web suite (no web code changed).
+
 ### 2026-12-13 — Second held-out set, one reason-rule change, scored once (follow-up to 3.6)
 - **Done:** 12 new synthetic held-out letters (`denial_letters_heldout2_synthetic.jsonl`, split `heldout2`, refused by the scorer unless `allow_heldout=True`) written without opening the spent set and committed before any rule change (`233b2fe`). Reader change (`3237e79`): `reason.py` ranks sentences that only point at a list/annexure or only recite a rule one step lower (together with the existing clause demotion). Neutral on dev (12 of 20 reasons, 4.4%); 2 new tests fail on the old picker.
 - **Result, scored once (synthetic):** wrong-value rate **4.6%** (5 of 108), recall **60.6%**, precision 91.9%, 0 spurious. All wrong values are `stated_reason` (5 correct, 5 wrong, 2 missed of 12). Not evidence the change helped (6.7% on the first set; different letters, noise). Written up in `docs/evaluation/denial-letters.md`; output in `denial-letters-heldout2-result.json`.
@@ -1591,3 +1596,5 @@ Before any AI coding agent considers a task or session complete, it must execute
 - [ ] PROJECT_CONTEXT.md updated (Current Work, Recent Changes, Agent Handoff Notes)
 - [ ] Git diff inspected to verify no unintended or temporary files remain
 ```
+
+

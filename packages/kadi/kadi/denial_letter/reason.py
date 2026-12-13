@@ -133,13 +133,35 @@ _RECITES_RULE = re.compile(
 )
 
 
+# A sentence that links the refusal to a cause ("... because the disease was pre-existing") states the reason
+# even when it also cites a clause, so it is not a mere mention.
+_GIVES_CAUSE = re.compile(
+    r"\b(?:because|since|therefore|hence|consequently|as\s+a\s+result|due\s+to)\b|इसलिए|क्योंकि|कारण|म्हणून",
+    re.IGNORECASE,
+)
+
+
+def _mentions_only(sentence: str) -> bool:
+    if _GIVES_CAUSE.search(sentence):
+        return False
+    return bool(_CLAUSE.search(sentence) or _POINTER.search(sentence) or _RECITES_RULE.search(sentence))
+
+
 def _ranked_strength(sentence: str, strength: int) -> int:
-    mentions_only = _CLAUSE.search(sentence) or _POINTER.search(sentence) or _RECITES_RULE.search(sentence)
-    return strength - 1 if mentions_only else strength
+    return strength - 1 if _mentions_only(sentence) else strength
 
 
 def _is_about_the_person(sentence: str) -> bool:
     return bool(_ADDRESSES_PERSON.search(sentence)) and not _MONEY.search(sentence)
+
+
+def _distinct_texts(original: str, spans) -> List[str]:
+    seen: List[str] = []
+    for s in spans:
+        t = re.sub(r"\s+", " ", original[s[2] : s[3]]).strip()[:MAX_QUOTE_CHARS]
+        if t not in seen:
+            seen.append(t)
+    return seen[:3]
 
 
 def stated_reason(original: str) -> LetterFact:
@@ -155,6 +177,13 @@ def stated_reason(original: str) -> LetterFact:
     leaders = [s for s in scored if s[0] == top]
     about_person = [s for s in leaders if _is_about_the_person(original[s[2] : s[3]])]
     leaders = about_person or leaders
+    if all(_mentions_only(original[s[2] : s[3]]) for s in leaders):
+        # Every best sentence only cites a clause, points at a list or recites a rule: the reader is guessing
+        # which one is the reason, so it does not assert one (the person chooses, or types it).
+        texts = _distinct_texts(original, leaders)
+        if len(texts) > 1:
+            return LetterFact.unclear(texts)
+        return LetterFact.not_found()
     kinds = {s[1] for s in leaders}
     if len(kinds) > 1:
         # Different kinds of reason tie: show the first sentence of each kind and let the person choose.

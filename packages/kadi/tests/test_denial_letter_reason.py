@@ -81,7 +81,7 @@ def test_hindi_and_marathi_reasons():
 def test_read_letter_combines_all_eight_facts():
     text = (
         "Date: 12 November 2026\nPolicy No.: EAC/2025/1\nClaim No.: EAC/W/26/1\n\n"
-        "Your claim for Rs. 40,000 is declined. The room rent exceeded the limit under Clause 5.3.\n"
+        "Your claim for Rs. 40,000 is declined because the room rent exceeded the limit under Clause 5.3.\n"
         "Amount paid: Rs. 0\nAmount denied: Rs. 40,000\n"
     )
     f = read_letter(text)
@@ -104,8 +104,11 @@ def test_dev_split_clause_exact_and_every_reason_quote_is_in_the_letter():
         else:
             assert got.state is FactState.NOT_FOUND, row["id"]
         reason = facts["stated_reason"]
-        assert reason.state is FactState.FOUND, row["id"]
-        assert quote_appears_in(reason.quote, row["text"]), row["id"]
+        # Three dev letters have only a clause recital or rule sentence as their reason wording: not asserted.
+        if reason.state is FactState.FOUND:
+            assert quote_appears_in(reason.quote, row["text"]), row["id"]
+        else:
+            assert row["id"] in {"en-03", "en-04", "en-06"} and reason.state is FactState.NOT_FOUND, row["id"]
     assert clause_cited("", "").state is FactState.NOT_FOUND
 
 
@@ -159,13 +162,21 @@ def test_a_sentence_that_only_recites_the_rule_ranks_below_the_one_that_applies_
     assert read_reason_and_clause(letter)["stated_reason"].value.startswith("Our records show the notice arrived")
 
 
-def test_a_sentence_that_recites_the_rule_is_still_the_reason_when_it_is_the_only_one():
+def test_a_lone_sentence_that_only_recites_the_rule_is_not_asserted_as_the_reason():
     fact = read_reason_and_clause("You were required to inform us within 48 hours of an emergency admission.\n")["stated_reason"]
-    assert fact.state is FactState.FOUND
+    assert fact.state is FactState.NOT_FOUND
 
 
-def test_the_demotions_do_not_stack_beyond_one_step():
-    # Cites a clause AND points at a list: still only one step lower, so a clearly stronger sentence still wins
-    # and a lone such sentence is still found.
-    lone = read_reason_and_clause("Under Clause 4.1 the exclusions listed in Annexure I apply.\n")["stated_reason"]
-    assert lone.state is FactState.FOUND
+def test_several_sentences_that_only_cite_or_point_are_offered_as_a_choice_not_asserted():
+    letter = (
+        "Under Clause 4.1 the exclusions listed in Annexure I apply.\n\n"
+        "Further exclusions are set out in Clause 5.3 of the policy.\n"
+    )
+    fact = read_reason_and_clause(letter)["stated_reason"]
+    assert fact.state is FactState.UNCLEAR and len(fact.candidates) == 2 and fact.value is None
+    assert all(quote_appears_in(c, letter) for c in fact.candidates)
+
+
+def test_one_plain_sentence_among_demoted_ones_is_still_asserted():
+    letter = "Under Clause 5.3 the room rent is capped.\n\nThe room rent you were charged exceeded the cap.\n"
+    assert read_reason_and_clause(letter)["stated_reason"].state is FactState.FOUND

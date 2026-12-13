@@ -99,6 +99,10 @@ def test_dev_split_regression_floor():
         if field != "stated_reason":
             assert fields[field]["wrong"] == 0 and fields[field]["spurious"] == 0, (field, result["wrong_or_spurious"])
     assert fields["stated_reason"]["correct"] >= 12
+    # The reader does not assert a reason that only cites a clause, points at a list or recites a rule: 3 of the 8
+    # wrong reasons became "not found" (week plan 3.6 follow-up). A rise in wrong reasons here is a regression.
+    assert fields["stated_reason"]["wrong"] <= 5, fields["stated_reason"]
+    assert result["overall"]["wrong_value_rate"] <= 0.03
     assert fields["insurer_name"]["correct"] == 0 and fields["insurer_name"]["spurious"] == 0
     assert result["overall"]["recall"] >= 0.79
     # Every field is scored, none silently dropped.

@@ -138,3 +138,27 @@ Two changes would address what these runs show, and both are about the reader be
 matching sentence is a clause recital or a header line, report the reason as unclear (or not found) instead of
 asserting it, and widen the word list from real cause wording. Neither is done. The screen already shows the quote
 and the person confirms it, so a wrong reason is visible, but it should not be asserted when the reader is guessing.
+
+---
+
+## After the second set: the reader now abstains on a guessed reason (not scored on held-out)
+
+Both held-out sets showed the reader asserting a sentence that only cites a clause, points at a list or recites a
+rule, because it was the only sentence matching its word list. The reader was changed again (this is **after** the
+numbers above, so they describe the readers at `7ee007f` and `3237e79`, not this one):
+
+- If every best-ranked sentence only cites a clause, points at a list or recites a rule, the reason is **not
+  asserted**: two or more such sentences give `unclear` (the person chooses), a single one gives `not_found`.
+- A sentence that gives a cause ("because", "therefore", "इसलिए", "क्योंकि", "म्हणून"…) is never treated as a mere
+  mention, even if it cites a clause.
+
+On the 20 dev letters (which the rules were tuned on, so not an accuracy figure): reasons asserted wrongly 8 to 5,
+three of them now `not_found`, correct reasons unchanged at 12 of 20, overall wrong-value rate 4.4% to 2.8%, recall
+unchanged. **It has not been scored on held-out letters** (both sets are spent); the effect on new letters is unknown.
+
+Cost: the category suggestion is made from the asserted reason, so on three dev letters (`en-03`, `en-04`, `en-06`)
+it now says "none" where it was right. A category is never suggested from a sentence the reader is guessing at, and
+the confirm screen always shows the reason quote beside the category. A wrong reason shown with its quote is what
+this change reduces; a missing one only means the person types it.
+
+Next evidence needed: a third held-out set written by someone else, scored once.
