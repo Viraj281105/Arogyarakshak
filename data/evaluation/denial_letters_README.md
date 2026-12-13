@@ -129,3 +129,7 @@ Field states across all 30 letters:
 Every line must parse, ids must be unique, every label must satisfy the ADR-038 rules, and every `found`
 quote must satisfy `quote_appears_in(quote, text)`. Run the check inside Docker (no host installs), from
 the repo root, with `packages/kadi` on `PYTHONPATH`.
+
+## Held-out status
+
+The held-out split was scored once, on 2026-12-13, with the rules at commit `7ee007f`: see `docs/evaluation/denial-letters.md`. It is **spent**: do not tune on it or rescore it as a held-out result. New rules need new held-out letters.

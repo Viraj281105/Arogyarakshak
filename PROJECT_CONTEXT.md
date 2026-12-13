@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Held-out letters scored once (week plan task 3.6)
+- **Result (synthetic, 10 letters, rules only):** wrong-value rate **6.7%** (6 of 90), recall **64.7%**, precision 90.2%, 0 spurious. All 6 wrong values are `stated_reason` (4 of 10 correct); the reader picked a supporting sentence, not an invented fact. Every other field made no false assertion; `insurer_name` is read 0 of 10. Dev was 4.4% and about 80%. Written up in `docs/evaluation/denial-letters.md` with the full output in `denial-letters-heldout-result.json`.
+- **The held-out set is now spent.** Nothing was tuned on it. The reason rules need work, with new held-out letters written first. This closes the Sunday gate line "wrong-value rate on held-out letters is measured and written down", not the goal of making it low.
+- **Not done:** the model pass is unscored; no real or scanned letters were scored.
+
 ### 2026-12-13 — Demo letter D, upload to finished drafts, on PostgreSQL (week plan task 3.8)
 - **Added** `apps/api/tests/test_denial_letter_end_to_end.py` (read, confirm, analyze, three drafts, saved record; plus "an unconfirmed claim number never reaches the drafts"), `tests/e2e/specs/denial-letter.spec.ts` (the same journey in the browser) and a CI database `e2e_test` with `E2E_POSTGRES_URL`. Documented in `docs/development/testing.md`.
 - **Finding:** for letter D the reader says the category is **unclear** (non-disclosure vs exclusion clause), amounts, date and insurer are `not_found`, and the person picks the type and types the rest. The test pins this: the reader does not choose for the person.
