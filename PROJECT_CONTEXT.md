@@ -147,7 +147,7 @@ arogyarakshak/
 │   │   ├── app/globals.css      # Design tokens, fluid typography, touch targets
 │   │   ├── app/page.tsx         # Trilingual dashboard with BYOD intake & SSE stream
 │   │   └── package.json         # React 19, Next.js dependencies
-│   └── mobile/                  # React Native / Expo client (Expo SDK 52, TypeScript, BYOD scanner)
+│   └── mobile/                  # React Native / Expo client (Expo SDK 58, `expo ~58.1.1`, TypeScript, BYOD scanner)
 │       #   (src/generated, src/shared = vendored from packages/, never hand-edit; src/motion = WS0 motion system)
 │       ├── App.tsx              # Root component (SafeArea, Theme, Navigation)
 │       ├── src/api/             # Shared REST API client matching backend
@@ -983,6 +983,10 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Mobile `npm audit` re-run for issue 193 (week plan task 1.4)
+- **Result** (run in `devinfra/node-dev:24` container, no host install): 3 advisories, all moderate; 0 low, 0 high, 0 critical (580 dependencies). They are one package chain: `minimatch` 10.2.6 (GHSA-g3hv-75wg-m249 DoS via globparts, GHSA-c859-jr93-m5j4 `escape()` mismatch) pulled in by `@expo/fingerprint` 0.22.0, which `expo` 58.1.1 depends on. This is Expo CLI/build tooling, not code shipped in the app bundle. The only "fix" npm offers is `expo@52.0.49`, a downgrade (breaking), so none was applied; wait for an upstream `minimatch` bump in Expo. `package.json` and lockfiles untouched.
+- **Corrected**: the architecture tree line said "Expo SDK 52"; `apps/mobile/package.json` has `expo ~58.1.1`, `react-native ^0.88.1`, `react ^19.3.0`. Older sections that say SDK 52 are dated history and were left as is.
+
 ### 2026-12-13 — ADR-038 and the denial-letter schema (week plan task 1.6)
 - **Added**: `docs/architecture/decisions/ADR-038-denial-letter-facts.md` and `kadi/denial_letter/` (`LetterFact`, `DenialLetterFacts`, `quote_appears_in`) with 6 passing tests (run in the python-dev container). No extractor, endpoint or UI yet; Tuesday builds on this.
 
@@ -1421,7 +1425,7 @@ the Bima Bharosa link and Kubernetes Gmail secrets, corrected current documents,
 - Client encryption lives only in the web DaaviSetu view; BillNyay's signed appeal PDF is deliberately excluded (ADR-014). Mobile has no equivalent.
 - The `/billnyay/.../appeal/verify` hash/HMAC feature already existed; do not rebuild it. A file's own hash cannot be printed inside it, so the PDF footer only describes it.
 - The smoke script needs `--admin-key`; on SQLite use `DATABASE_URL=sqlite+aiosqlite:///./x.db` and delete the file afterwards.
-- Mobile stays on Expo SDK 52 (the `expo ~57` bump from dependabot was reverted); install new Expo packages with `npx expo install` so versions match the SDK.
+- Mobile is on Expo SDK 58 (`expo ~58.1.1`; corrected 2026-12-13, this note said SDK 52); install new Expo packages with `npx expo install` so versions match the SDK.
 - Open reviews: PRs #150 (NPPA data) and #145 (prescription OCR) need their authors' fixes; merge #150 first.
 
 ### Earlier handoff (2026-09-30, Scenario E)
