@@ -229,6 +229,21 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-13) — Audit batch 4: CHIEF-02, Judge, CHIEF-05, REG-03, REG-02 (branch `fix/audit-batch-4`, uncommitted)
+- **CHIEF-02:** `kadi.line_items.looks_like_medicine` treats a drug name with a TRAILING route (IV, IM, SC) as a medicine ("Paracetamol IV"); a leading route ("IV Cannulation") stays a procedure.
+- **Judge:** `run_judge_agent(letter_kind=...)`; `hospital_bill_query` is scored on itemised amounts, a written-explanation request, the CGHS "reference, not a cap" statement, placeholders and stray denial wording. The API passes it for the offline bill letter. Default unchanged; unknown kinds raise `ValueError`.
+- **CHIEF-05:** rupee amounts in the stored check summary show ₹ (`summaryValueText`); the appeal download button reads "Download appeal PDF with tamper-check code" (web, mobile; hi/mr machine-translated, unreviewed). The default signing secret was already refused under `APP_ENV=production`.
+- **REG-03:** the 5 percent above the NPPA ceiling is shown as a GST allowance with its source (`MEDICINE_GST_BASIS`; 56th GST Council decision, 3 Sep 2025, notification not checked).
+- **REG-02:** offline letters (en/hi/mr) and the Barrister prompt no longer call 30 days an IRDAI mandate; they ask for a written reply within 30 days of the letter. Regulation 27 (2016) was repealed in 2024; a practitioner still has to check the rule.
+- **Re-measurements, not gains:** demo scenario A now also triggers DawaCheck because "Paracetamol IV" is a medicine, so `context_reuse_synthetic.jsonl` was regenerated (22 → 24 reads, modelled DPR 0.8421 → 0.8571). The evaluation baseline was regenerated; five CRMA and appeal metrics had already risen on `main` after 1.1.0 (checked on a clean stash), unrelated to this batch.
+- **Verified 2026-12-13 (Docker, Python 3.11, easyocr and opencv installed):** `pytest` 3,030 passed, 18 skipped, 0 failed; CI ruff gate, `lint-imports` 6 kept, `ci_guardrails` and the evaluation gate pass. Web 369 tests, tsc and lint clean; mobile 244 tests and tsc clean; root 101 tests; `check:generated` 3/3. Not run on a device; not run on GitHub CI.
+- Still open from the audit: RT-04 and the regulatory claims (practitioner), CHIEF-02's NPPA-list lookup was not needed (route marker only), REG-02's law check.
+
+### Task (2026-12-12) — v1.1.0 released; phone APK for home-network testing (no repo code changed)
+- `v1.1.0` is tagged on `main` (`54c629f`) and `release.yml` ran successfully: wheels, npm tarballs, SBOMs, `SHA256SUMS`. No APK is attached because `MOBILE_API_URL` is unset (APK needs a hosted https API, still an open pilot-gate item).
+- A throwaway APK was built locally in Docker (not by the workflow; no attestation) pointing at the maintainer's PC `http://192.168.1.10:47101`, with cleartext HTTP enabled by patching the generated `AndroidManifest.xml` in the build container only. File: `dist/apk/arogyarakshak-1.1.0-lan-test.apk` (git-ignored). Needs the API on a LAN-exposed port (override file kept outside the repo), same Wi-Fi, and possibly a Windows Firewall rule for 47101. Not installed or tested on a phone. Use synthetic documents only (plain HTTP, open to the LAN).
+- A first APK pointed at a placeholder address was briefly published as pre-release `apk-preview-1.1.0`; it was deleted along with its tag.
+
 ### Task (2026-12-11) — Audit batch 3 (branch `fix/audit-2026-12-11`)
 - **RT-08:** the BimaNyay moratorium ground (EN/HI/MR) now states tenure and "no fraud alleged" as the patient's reading ("as I read the insurer's letter…"), not as established fact.
 - **RT-07:** the Bima Bharosa portal text shortens the quoted insurer reason (marked "…") instead of cutting off the request at 2,000 characters.
@@ -250,6 +265,10 @@ arogyarakshak/
 - **RT-05:** `POST /bimanyay/timeline` refuses unreadable/impossible dates, a future reply date and unknown `current_tier` (422) instead of silently using today. The package function keeps its disclosed fallback for other callers.
 - **RT-03:** the appeal-grounding check now extracts "paragraph N" / "पैरा" / "परिच्छेद" citations; the templates' own paragraphs (13, 17(a–c), 19) are listed in `STATIC_REFERENCE`, so an invented paragraph is now ungrounded. Clauses quoted from the insurer's own letter stay allowed by design.
 - Still open: RT-04 (hard-coded citations need a practitioner to verify against IRDAI/Ombudsman texts), RT-07 (portal text cut at 2,000 chars), RT-08 (user's "no fraud alleged" answer is stated as fact). Report: `audit-2026-12-11/REPORT.md`.
+
+### Task (2026-12-11) — Roadmap: one product focus, startup and government tracks (docs only)
+- Added `docs/planning/roadmap-2026-12.md`: close the 1.0.0 release, lead with claim-rejection challenges (BimaNyay), interviews before more code, clear the non-code pilot gate, then the 30-case concierge test (also Term II), settle the name (LIC "Arogya Rakshak" risk) before incorporating, then a partner pilot. Government track: grants and fellowships first, link to public services, sell to government only after pilot results.
+- No new features or modules during this period. Grant scheme terms have not been checked.
 
 ### Task (2026-12-11) — torch upgrade (branch `deps/torch-upgrade`, stacked on `ci/audit-package-deps`)
 - `constraints-cpu.txt`: torch 2.14.1+cpu / torchvision 0.29.1+cpu (newest matched pair; 0.29.1 needs torch>=2.14). All nine accepted advisories are gone, and the `package-dependencies` audit ignores nothing.
@@ -623,6 +642,16 @@ None. Ready for Product Phase 2 when directed by user.
 ---
 
 ## 9. Next Tasks
+
+### From 2026-12-13 (roadmap: `docs/planning/roadmap-2026-12.md`)
+**This week (14 to 20 December):** follow `docs/planning/week-2026-12-14.md`. Goal: upload an insurer's rejection letter, confirm the facts read from it, get a correct appeal, be reminded of deadlines. Found while planning, not yet fixed: the web form sends the policy number as the claim number and counts deadlines from today (`BimaNyayView.tsx`); no code reads denial letters; the app is on Expo SDK 58.1, so "SDK 52" elsewhere in this file and issue 193 are out of date.
+**Decision 2026-12-13:** no IP registration, company formation, grant or government approach, and no health-mission sandbox work until after July 2027 (the maintainer cannot manage everything at once). Until then: keep building and testing.
+1. Finish the audit batch (`fix/audit-batch-4`), then the remaining audit items (RT-04 and the regulatory claims need a practitioner).
+2. Lead the landing page, README and demo with the claim-rejection flow.
+3. A working phone app: design the hosted deployment, then build with `MOBILE_API_URL` set; plan the Expo SDK upgrade.
+4. Build deeper on the claim-rejection flow (insurer-reason analysis, verified insurer form templates, wider CGHS and NPPA coverage, Hindi and Marathi API text).
+5. Interviews, the pilot gate (including the legal advice on privacy and consent) and the 30-case concierge test.
+6. Parked until after July 2027: the name and trademark check, incorporation, DPIIT, grants, government sales, ABDM, the partner pilot.
 
 ### After the 2026-11-25 stabilization phase (tracked as GitHub issues)
 

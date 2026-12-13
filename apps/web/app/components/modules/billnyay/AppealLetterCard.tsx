@@ -87,7 +87,7 @@ ${appealData.clinical_annex}`);
         <button type="button" className="btn btn-primary" onClick={handleDownloadAppealPdf}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="lp-icon">
             <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-          </svg>{tr("Download signed appeal PDF")}</button>
+          </svg>{tr("Download appeal PDF with tamper-check code")}</button>
         <button type="button" className="btn btn-ghost" onClick={() => void handleCopy()}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="lp-icon">
             <path d="M8 8h11v12H8zM5 16V4h11" />

@@ -332,6 +332,9 @@ _NON_DRUG_LEADERS = {
 
 # "<brand> <strength>" with the strength written bare, e.g. "Dolo 650", "Pan 40".
 _BARE_STRENGTH_RE = re.compile(r"^([A-Za-z][A-Za-z\-]*)\s+(\d{2,4})$")
+# A drug name followed by an administration route, e.g. "Paracetamol IV". Only a TRAILING route
+# counts: "IV Cannulation" starts with the route and is a procedure.
+_TRAILING_ROUTE_RE = re.compile(r"\b[a-z][a-z\-]{3,}\s+(?:iv|im|sc)\s*$", re.IGNORECASE)
 
 
 def looks_like_medicine(name: str) -> bool:
@@ -344,6 +347,9 @@ def looks_like_medicine(name: str) -> bool:
         return True
 
     if any(f" {hint} " in lowered or f" {hint}." in lowered for hint in _MEDICINE_HINTS):
+        return True
+
+    if _TRAILING_ROUTE_RE.search(cleaned):
         return True
 
     # Bare trailing strength, e.g. "Dolo 650" — only when the leading word is not a

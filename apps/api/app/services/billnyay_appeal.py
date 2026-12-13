@@ -225,6 +225,7 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
                 denial_details=denial,
                 clinical_evidence=clinical_evidence,
                 regulatory_evidence=regulatory_evidence,
+                letter_kind="hospital_bill_query",
             ),
             revision_count=0,
             revision_history=[],

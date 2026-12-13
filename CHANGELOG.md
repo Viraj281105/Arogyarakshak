@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2026-12-11/`). No new
+features; the legal wording still needs a practitioner's review.
+
+### Fixed
+- **CHIEF-02: "Paracetamol IV" was read as a procedure.** A drug name followed by a route (IV, IM, SC)
+  is now a medicine, so DawaCheck no longer reports "no medicine in the case". A leading route
+  ("IV Cannulation") is still a procedure.
+- **The offline hospital-bill query was judged as a denial appeal.** The Judge scored it against a
+  denial code, a clinical section and a statutory section it has no reason to carry, so a correct letter
+  could show "Automated check suggests revision". `run_judge_agent` takes `letter_kind`; the bill query
+  is now checked for itemised amounts, a request for a written explanation, the CGHS "reference, not a
+  cap" statement, leftover placeholders and stray denial wording. The default is unchanged.
+- **CHIEF-05: amounts on the case overview had no rupee sign** ("Potential savings 46750"). Rupee
+  amounts in a stored check summary now show as ₹. The appeal download button no longer says "signed":
+  the PDF carries a tamper-check code, not a legal signature. (The API already refuses to start in
+  production with the default signing secret.)
+- **REG-03: the 5 percent above the NPPA ceiling is now explained.** It is an allowance for GST, not an
+  NPPA rule, and the explanation says where the rate comes from and that it has not been checked
+  against the notification.
+- **REG-02: letters no longer call 30 days an IRDAI mandate.** The offline letters (English, Hindi,
+  Marathi) and the drafting prompt ask for a written reply within 30 days of the letter instead. The
+  rule's source (regulation 27 of the 2016 Regulations) was repealed in 2024 and is unverified.
+
 ## [1.1.0] - 2026-12-11
 
 Fixes from a read-only audit of 1.0.0 (report: `docs/evaluation/audit-2026-12-11/`). No new
