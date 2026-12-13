@@ -20,7 +20,7 @@ only short quotes and values, and are returned to the person, not persisted.
 
 import re
 from enum import Enum
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -45,6 +45,9 @@ class LetterFact(BaseModel):
     quote: Optional[str] = Field(default=None, max_length=MAX_QUOTE_CHARS)
     # Only for ``unclear``: the readings the person can choose between.
     candidates: List[str] = Field(default_factory=list)
+    # Who proposed it: the rule-based reader, or an optional language-model pass (model_pass.py).
+    # A model-proposed value is still only a span of the letter, checked against the letter text.
+    source: Literal["rules", "model"] = "rules"
 
     @model_validator(mode="after")
     def _state_matches_content(self) -> "LetterFact":

@@ -15,8 +15,10 @@ from typing import Literal, Optional
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
+from app.config import settings
 from bimanyay.categorise import CategorySuggestion, suggest_category
-from kadi.denial_letter import DenialLetterFacts, FactState, read_letter
+from kadi.denial_letter import DenialLetterFacts, FactState, fill_gaps, read_letter
+from kadi.llm import LlmRequest, PromptVersion, ResilientLlmClient, register_prompt_version
 from kadi.ocr.ocr_parser import OCR_BUSY_MESSAGE, parse_document
 
 logger = logging.getLogger("arogyarakshak.denial_letter")
@@ -35,6 +37,22 @@ UNREADABLE_MESSAGE = (
     "or type the details in by hand."
 )
 PARTIAL_MESSAGE = "Only part of this document could be read, so some facts may be missing."
+
+
+_PROMPT = register_prompt_version(PromptVersion("kadi.denial_letter", "1"))
+
+
+def _model_completer():
+    """The optional model pass's ``(system, prompt) -> text`` callable, or None when it is switched off
+    (DENIAL_LETTER_LLM_ENABLED) or there is no GROQ_API_KEY. The rules alone then answer."""
+    if not (settings.denial_letter_llm_enabled and settings.groq_api_key):
+        return None
+
+    def complete(system: str, prompt: str) -> str:
+        request = LlmRequest(system=system, prompt=prompt, kind="kadi.denial_letter", prompt_version=_PROMPT, max_tokens=700)
+        return ResilientLlmClient(api_key=settings.groq_api_key, model=settings.groq_model).complete(request).text
+
+    return complete
 
 
 class OcrBusy(Exception):
@@ -69,7 +87,12 @@ async def read_denial_letter(file_bytes: bytes, filename: str) -> DenialLetterRe
 
     text = parsed.get("full_text_content") or ""
     partial = bool(parsed.get("partial")) or len(text) > MAX_LETTER_CHARS
-    facts = read_letter(text[:MAX_LETTER_CHARS])
+    letter = text[:MAX_LETTER_CHARS]
+    facts = read_letter(letter)
+    completer = _model_completer()
+    if completer is not None:
+        # Blocking HTTP call: off the event loop.
+        facts = await run_in_threadpool(fill_gaps, letter, facts, completer)
     suggestion = suggest_category(facts.stated_reason.value or "")
     logger.info(
         "denial letter read: status=%s found=%d unclear=%d",

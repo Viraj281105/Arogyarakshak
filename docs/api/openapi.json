@@ -3306,6 +3306,15 @@
             ],
             "title": "Quote"
           },
+          "source": {
+            "default": "rules",
+            "enum": [
+              "rules",
+              "model"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "state": {
             "$ref": "#/components/schemas/FactState",
             "default": "not_found"

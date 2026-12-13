@@ -48,3 +48,7 @@ where each value came from.
   invites thresholds nobody can justify.
 - **Typed fields (`Decimal`, `date`).** Rejected for now: an unreadable amount would need an invalid typed
   value or a second field to say so.
+
+## Amendment 2026-12-13: optional model pass (task 2.3)
+
+`LetterFact` gains `source` (`rules` default, or `model`). `kadi.denial_letter.fill_gaps` may ask a language model to fill `insurer_name`, `stated_reason` or `clause_cited` only where the rules found nothing; it never changes a found or unclear fact. The model returns an exact quote, never a value; the value is derived from the quote in code, the quote must appear in the original letter, and a quote that fails that, contains the redaction mark or has the wrong shape for its field is dropped. The letter is masked with `redact_pii` before it is sent, so names and policy/claim numbers are never model-read and amounts and dates stay rule-only. Off by default (`DENIAL_LETTER_LLM_ENABLED`), needs `GROQ_API_KEY`, and any failure returns the rules' reading. The screen labels a model-filled value and asks for extra care. **Not yet done:** the prompt has not been run against a real model, and the pass is not scored; scoring it on the dev letters is a later step.

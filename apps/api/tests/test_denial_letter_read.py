@@ -103,3 +103,45 @@ def test_nothing_about_the_letter_is_logged(caplog):
     logged = caplog.text
     for secret in ("SYN-POL-4455", "SYN-CLM-9021", "investigations only", "Patient-Name-Secret"):
         assert secret not in logged, secret
+
+
+# --- optional model pass (task 2.3) ------------------------------------------------------------------------
+
+NAMED_LETTER = "Sample Mutual Health Insurance Company\n" + LETTER
+
+
+def test_model_pass_is_off_by_default_and_the_rules_alone_answer(monkeypatch):
+    from app.services import denial_letter as svc
+
+    assert svc.settings.denial_letter_llm_enabled is False
+    assert svc._model_completer() is None
+    body = _post(NAMED_LETTER.encode()).json()
+    assert body["facts"]["insurer_name"]["state"] == "not_found"
+    assert all(f["source"] == "rules" for f in body["facts"].values())
+
+
+def test_model_pass_needs_a_key_even_when_enabled(monkeypatch):
+    from app.services import denial_letter as svc
+
+    monkeypatch.setattr(svc.settings, "denial_letter_llm_enabled", True)
+    monkeypatch.setattr(svc.settings, "groq_api_key", "")
+    assert svc._model_completer() is None
+
+
+def test_an_enabled_model_pass_fills_a_gap_with_a_verified_quote(monkeypatch):
+    from app.services import denial_letter as svc
+
+    seen = []
+
+    def fake(system, prompt):
+        seen.append(prompt)
+        return '{"insurer_name": "Sample Mutual Health Insurance Company", "stated_reason": "invented words not in the letter"}'
+
+    monkeypatch.setattr(svc, "_model_completer", lambda: fake)
+    body = _post(NAMED_LETTER.encode()).json()
+    assert body["facts"]["insurer_name"] == {
+        "state": "found", "value": "Sample Mutual Health Insurance Company",
+        "quote": "Sample Mutual Health Insurance Company", "candidates": [], "source": "model",
+    }
+    assert body["facts"]["policy_number"]["source"] == "rules"
+    assert "SYN-POL-4455" not in seen[0]
