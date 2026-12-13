@@ -1,0 +1,131 @@
+# Synthetic denial-letter evaluation set (30 letters)
+
+**These letters are synthetic. They measure nothing about real insurer letters.** Every insurer, person,
+hospital, policy number, claim number and amount is invented (for example "Example General Insurance
+Co. Ltd."). A score on this set only shows that an extractor can read letters written the way we imagined
+them; it says nothing about how it behaves on letters from real insurers, whose wording, layout and scan
+quality we have not yet seen. Accuracy on real letters stays unmeasured until consented letters exist
+(issue 186).
+
+## Purpose
+
+A fixed, labelled set for scoring the rejection-letter extractor that fills `DenialLetterFacts`
+(ADR-038, `packages/kadi/kadi/denial_letter/models.py`): week plan task 1.7, used by task 2.7. The labels
+were written by hand before any extractor existed, so no label was tuned to an extractor's output.
+
+## Files and splits
+
+| File | Split | Letters | English | Hindi | Marathi |
+|---|---|---|---|---|---|
+| `denial_letters_dev_synthetic.jsonl` | dev | 20 | 8 | 6 | 6 |
+| `denial_letters_heldout_synthetic.jsonl` | heldout | 10 | 4 | 3 | 3 |
+| Total | | 30 | 12 | 9 | 9 |
+
+Ids: `en-01`..`en-12`, `hi-01`..`hi-09`, `mr-01`..`mr-09`. Held-out ids are `en-09`..`en-12`,
+`hi-07`..`hi-09`, `mr-07`..`mr-09`.
+
+**Use of the splits.** Build and tune rules and prompts on the dev split only. The held-out split must be
+**scored once**, when the extractor is frozen, and the result reported as it is. If you read held-out
+letters to fix a rule and then score again, the number is no longer a held-out number; say so in the
+report. Do not add held-out letters to prompts, few-shot examples or tests.
+
+## Record format
+
+One JSON object per line:
+
+```json
+{"id": "en-01", "split": "dev", "language": "en", "synthetic": true,
+  "text": "...full letter text, line breaks as OCR would give...",
+  "labels": {"insurer_name": {"state": "found", "value": "...", "quote": "...", "candidates": []}, "...": "..."}}
+```
+
+`language` is `en`, `hi` or `mr`. `text` is 120 to 300 words with OCR-style line breaks.
+
+## Label schema (ADR-038)
+
+Each of the nine fields in `labels` is a `LetterFact`: `{state, value, quote, candidates}`.
+
+- `found`: `value` and `quote` both present; `quote` occurs in `text` (case and whitespace insensitive, as
+  `kadi.denial_letter.models.quote_appears_in` checks); `candidates` empty.
+- `not_found`: `value` and `quote` are null, `candidates` empty. The letter does not state the fact.
+- `unclear`: `value` null, two or more different `candidates` (canonical form). Used when the letter gives
+  competing readings and does not say which one is the answer.
+
+Fields: `insurer_name`, `policy_number`, `claim_number`, `letter_date`, `claimed_amount`, `paid_amount`,
+`denied_amount`, `stated_reason`, `clause_cited`.
+
+Canonical value forms:
+
+- Dates: ISO `YYYY-MM-DD` (`04 November 2026`, `०५ दिसंबर २०२६` and `19/11/2026` all become ISO; numeric
+  dates are day first).
+- Amounts: plain ASCII digits with an optional decimal point, no commas or currency (`1,25,000` and
+  `१,२५,०००` become `125000`; amounts in words become digits; "Nil", "शून्य" and `Rs. 0` become `0`).
+- Text fields (`insurer_name`, `policy_number`, `claim_number`, `stated_reason`, `clause_cited`): as written,
+  including Devanagari digits and OCR noise (the label does not repair the text). `clause_cited` is the clause
+  reference as the letter writes it (for example `Clause 2.21` or `अपवर्जन खंड ७.४ (दंत उपचार)`); it is
+  `not_found` when the letter names none.
+- `stated_reason` is the insurer's own words for the main reason, not a category.
+- `denied_amount` is `found` only when the letter states a denied or deducted amount; a full refusal with no
+  figure leaves it `not_found`.
+
+## Case mix
+
+A letter can carry several of these.
+
+| Case | Dev (20) | Held-out (10) | Total |
+|---|---|---|---|
+| Reason: pre-existing disease not disclosed | 4 | 2 | 6 |
+| Reason: room-rent cap, proportionate deduction | 4 | 2 | 6 |
+| Reason: admitted for investigation only / no hospitalisation | 2 | 0 | 2 |
+| Reason: claim intimated late | 2 | 2 | 4 |
+| Reason: policy exclusion (cosmetic, dental, bariatric, waiting period) | 4 | 2 | 6 |
+| Reason: not medically necessary | 3 | 1 | 4 |
+| Reason: non-payable items / consumables deducted | 0 | 1 | 1 |
+| Letter cites a clause number | 12 | 7 | 19 |
+| Letter cites no clause | 7 | 3 | 10 |
+| Part payment (paid > 0) | 4 | 3 | 7 |
+| Full denial with an explicit denied amount | 3 | 2 | 5 |
+| No claim number in the letter | 3 | 1 | 4 |
+| Two competing amounts, field labelled unclear | 3 | 1 | 4 |
+| Amount written in words | 3 | 0 | 3 |
+| Devanagari digits | 4 | 0 | 4 |
+| Indian digit grouping (1,25,000) | 7 | 3 | 10 |
+| Mixed Devanagari and Latin lines | 1 | 2 | 3 |
+| OCR-like noise (O for 0, l for 1, broken words) | 1 | 2 | 3 |
+| Amounts with decimals | 1 | 1 | 2 |
+| Numeric date (dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy) | 1 | 1 | 2 |
+| Waiting-period exclusion | 0 | 2 | 2 |
+
+Field states across all 30 letters:
+
+| Field | found | not_found | unclear |
+|---|---|---|---|
+| insurer_name | 30 | 0 | 0 |
+| policy_number | 30 | 0 | 0 |
+| claim_number | 26 | 4 | 0 |
+| letter_date | 30 | 0 | 0 |
+| claimed_amount | 27 | 0 | 3 |
+| paid_amount | 28 | 2 | 0 |
+| denied_amount | 22 | 7 | 1 |
+| stated_reason | 30 | 0 | 0 |
+| clause_cited | 19 | 11 | 0 |
+
+## Known limits and judgement calls
+
+- **Hindi and Marathi text is machine-written and has not been reviewed by a native speaker.** Phrasing may
+  be stilted or contain errors. Treat Hindi and Marathi scores as indicative only until a reviewer checks the
+  letters and labels.
+- Insurer, policy and claim formats are invented and far more regular than real letters. Real letters have
+  logos, tables, stamps and handwriting that are not reproduced here; only a few letters carry OCR-like noise
+  (`en-08`, `hi-09`, `mr-09`).
+- Some labels are judgement calls (for example reading `1O.12.2O26` as 10 December 2026 in a noisy letter,
+  or treating two deduction lines as an `unclear` denied amount in `en-11`). Where a miss by an extractor turns
+  out to be a doubtful label, record it as "label in doubt" rather than editing the held-out file.
+- A letter text is exactly what the extractor should be given; nothing here is a scan, a PDF or an image.
+- No real personal data is present, and the files must not be mixed with real letters.
+
+## Checking the files
+
+Every line must parse, ids must be unique, every label must satisfy the ADR-038 rules, and every `found`
+quote must satisfy `quote_appears_in(quote, text)`. Run the check inside Docker (no host installs), from
+the repo root, with `packages/kadi` on `PYTHONPATH`.
