@@ -8,11 +8,13 @@ import { LazyModulePlan } from "../actions/LazyModulePlan";
 import { AppealDrafts } from "./bimanyay/AppealDrafts";
 import { ClinicalSection } from "./bimanyay/ClinicalSection";
 import { DisputeSummary } from "./bimanyay/DisputeSummary";
+import { LetterUpload } from "./bimanyay/LetterUpload";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
 import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
+import type { DenialLetterRead } from "../../lib/denialLetter";
 
 interface BimaNyayViewProps {
   currentLang: Language;
@@ -57,6 +59,9 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const [startDate, setStartDate] = useState("");
   // The date the deadlines were actually counted from (the timeline request's date_initiated).
   const [countedFrom, setCountedFrom] = useState<string | null>(null);
+  // What the reader proposed from an uploaded rejection letter. Proposals only: nothing here is copied into the
+  // form or sent anywhere until the person confirms it (the check screen, task 3.3).
+  const [, setLetterRead] = useState<DenialLetterRead | null>(null);
 
   // Every field feeds a legal appeal letter, so none may be blank or invented.
   const bimaNyayFormComplete =
@@ -172,6 +177,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           </span>
         </div>
         <p className="bn-fine">{tr("Copy these from the insurer's denial letter. Every field goes into the appeal drafts, so nothing is guessed or filled in for you.")}</p>
+
+        <LetterUpload onRead={setLetterRead} />
 
         <fieldset className="bm-group">
           <legend>{tr("The policy")}</legend>

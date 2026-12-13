@@ -983,6 +983,12 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Web: upload a rejection letter from the BimaNyay tab (week plan task 3.2)
+- **Added** `apps/web/app/lib/denialLetter.ts` (file checks, the upload call, a `LetterReadError` that maps 400/401/413/415/429/503/offline/other to plain sentences and never shows server text), `bimanyay/LetterUpload.tsx` (optional section above "The policy": choose file, "Read my letter", a spinner status while reading, a success line "We read N of 9 facts", or a clear failure with a retry only when a retry can help), and wiring in `BimaNyayView.tsx`. The result is kept in state and **never copied into the form**: confirming each value is task 3.3. Typing by hand is unchanged.
+- **Strings:** 21 new sentences with Hindi and Marathi in `app/i18n/locales/{hi,mr}.ts`: machine translated, not reviewed by a native speaker.
+- **Checked:** 389 of 389 web tests (14 new in `tests/denial_letter_upload.test.ts`), `tsc` and eslint clean, root `check:generated` and 101 root tests pass. **In the browser** (Next dev + the API in Docker, SQLite, a generated test account, a synthetic letter): a `.docx` is refused before upload with a clear message; a synthetic text letter returned 200 and "We read 7 of 9 facts"; the form stayed empty; nothing about the letter was in local or session storage; the Hindi text shows after a language switch. The throwaway containers were removed.
+- **Not verified:** a photo or scanned PDF (no OCR engine in the test environment), the busy/offline/signed-out messages in a browser (unit-tested only), a screen reader, narrow phone widths beyond the pane, and the progress is a spinner, not a percentage (fetch gives no upload progress). Until 3.3 lands, a successful read shows only the count and "Checking each one comes next", which is not useful on its own: do not ship between 3.2 and 3.3.
+
 ### 2026-12-13 — Shared API client regenerated (week plan task 3.1)
 - **Regenerated** `packages/api-client/src/generated/schema.d.ts` and its two vendored copies (web, mobile) with `npm run generate` in the node-dev container, from the committed `docs/api/openapi.json`: adds the `/api/v1/bimanyay/denial-letter/read` operation and the `LetterFact.source` field. Additions only (149 lines per copy); nothing removed.
 - **Checked:** `check:generated` 3 of 3, root Node tests 101 of 101, `tsc --noEmit` clean for web and mobile. There is no hand-written client wrapper for the upload yet; the web upload (3.2) adds it.
