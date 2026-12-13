@@ -153,11 +153,15 @@ jobs:
           alembic current
           # Separate empty database for the round-trip test in test_migrations.py.
           psql -h localhost -U arogyarakshak -d arogyarakshak -c "CREATE DATABASE migration_test"
+          # Another empty database for the letter-to-drafts test (test_denial_letter_end_to_end.py), which
+          # drops and recreates tables, so it must not share the migrated one.
+          psql -h localhost -U arogyarakshak -d arogyarakshak -c "CREATE DATABASE e2e_test"
 
       - name: Run Full Test Suite with Coverage
         env:
           DATABASE_URL: postgresql://arogyarakshak:arogyarakshak@localhost:5432/arogyarakshak
           MIGRATION_TEST_DATABASE_URL: postgresql://arogyarakshak:arogyarakshak@localhost:5432/migration_test
+          E2E_POSTGRES_URL: postgresql://arogyarakshak:arogyarakshak@localhost:5432/e2e_test
           GROQ_MODEL: openai/gpt-oss-120b
           # No GROQ_API_KEY on purpose: tests never reach the network (the apps/api and
           # kadi test conftests also clear any key and guard urllib.request.urlopen).

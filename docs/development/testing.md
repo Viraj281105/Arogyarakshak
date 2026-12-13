@@ -146,6 +146,8 @@ When adding new capabilities:
 Playwright against the running stack: [tests/e2e/README.md](../../tests/e2e/README.md). The document generator
 needs `pip install reportlab PyMuPDF Pillow`; `scripts/evaluate_synthetic_docs.py` scores extraction per variant.
 
+**Letter to drafts (week plan 3.8).** `apps/api/tests/test_denial_letter_end_to_end.py` walks demo letter D (`demo/documents/D_insurance_denial_letter.txt`) from upload through confirmation to the three drafts and the saved record. It always runs on the suite's SQLite; set `E2E_POSTGRES_URL` to an **empty** PostgreSQL database (it drops and recreates all tables) to run it on PostgreSQL too. CI sets it to a separate `e2e_test` database. The browser version is `tests/e2e/specs/denial-letter.spec.ts`.
+
 ## Test evidence and the test report
 
 One command set produces every number in the test report; nothing is typed in by hand.
