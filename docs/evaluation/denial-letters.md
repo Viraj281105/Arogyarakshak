@@ -1,4 +1,6 @@
-# Rejection-letter reader: held-out result (week plan task 3.6)
+# Rejection-letter reader: held-out results (week plan task 3.6)
+
+Two held-out sets have been scored, each once: the first below, the second in the section "Second held-out set".
 
 **All numbers on this page are on synthetic letters** (written by us, not real insurer letters), 10 of them. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
@@ -70,3 +72,69 @@ By language (correct / wrong of that language's fields): English 20 / 3, Hindi 1
 The person confirms every value, and sees the quote beside it, so a wrong reason is shown with the words it came from
 and can be corrected. Even so, 6 of 10 is too many to ask them to correct. The reason picker is the next thing to
 improve, with new held-out letters set aside first.
+
+---
+
+## Second held-out set (scored 2026-12-13, after one rule change)
+
+The first set was spent, so 12 new synthetic letters (5 English, 3+1 Hindi and 3 Marathi: `en-13`..`en-17`,
+`hi-10`..`hi-13`, `mr-10`..`mr-12`) were written without opening it and committed (`233b2fe`) before any rule
+change. The reader was then changed once and frozen at `3237e79`: sentences that only point at a list or
+annexure, or only recite a rule, now rank one step below the sentence that states the reason. The change was
+tuned on the dev letters only and was **neutral there** (12 of 20 reasons correct before and after; wrong-value
+rate unchanged at 4.4%), so it was not shown to help on dev. Scored once, rules only, file hash prefix
+`f8bf763e14c8da9a`; full output in `denial-letters-heldout2-result.json`.
+
+| | held-out 2 (12 letters, 108 fields) | held-out 1 (10 letters, 90 fields) |
+|---|---|---|
+| **Wrong-value rate** | **4.6%** (5 of 108) | 6.7% (6 of 90) |
+| Recall | **60.6%** | 64.7% |
+| Precision | 91.9% | 90.2% |
+| Spurious | 0 | 0 |
+
+By language (correct / wrong): English 29 / 3, Hindi 17 / 1, Marathi 11 / 1.
+
+| Field | correct | wrong | missed | held back correctly |
+|---|---|---|---|---|
+| insurer name | 0 | 0 | 12 | 0 |
+| policy number | 11 | 0 | 1 | 0 |
+| claim number | 8 | 0 | 1 | 3 |
+| letter date | 12 | 0 | 0 | 0 |
+| claimed amount | 7 | 0 | 5 | 0 |
+| amount paid | 6 | 0 | 4 | 2 |
+| denied amount | 3 | 0 | 4 | 5 |
+| **insurer's reason** | **5** | **5** | **2** | 0 |
+| clause cited | 5 | 0 | 3 | 4 |
+
+### What this says
+
+- **This is not evidence that the change helped.** 4.6% against 6.7% is one wrong field fewer out of different
+  letters in a different style (these are shorter, with the reason placed among other plausible sentences). That
+  difference is well within noise at this size, and recall went slightly down.
+- **The reason is still the weak field, and still the only one with wrong values:** 5 of 12 correct, 5 wrong, 2
+  missed. The failures are of two kinds. (1) The reader asserts the one sentence that matches its word list even
+  when that is a clause recital or a table line (`en-13`, `en-16`, `en-14`, `mr-12`), rather than saying it is not
+  sure. (2) The real cause uses wording the list does not have ("neither condition was declared", "the notice
+  arrived after seven days"), so it is missed (`hi-10`, `mr-11`) or a nearby sentence is taken (`hi-11`).
+- **Every other field again made no false assertion.** Misses are many (32 of 108) but none is a false value.
+- **Amounts and denied amount are missed often** (claimed 5 of 12, denied 4 of 7 stated). Wording such as "claim
+  for", "Re: Claim", words for numbers ("पचास हजार रुपये") and a "total deduction" line are not all read.
+- The insurer's name is still never read (0 of 12).
+
+### Limits specific to this set
+
+- The same person wrote these letters and then changed the rules, knowing the first set's failures, so they are
+  less independent than a set written by someone else. They are not independent of the dev set's style either.
+- 12 letters, 3 to 5 per language: do not compare languages.
+- Several labels are judgement calls between two reason-like sentences (`en-13`, `en-15`, `hi-11`); a different
+  author might label them differently and move the reason score either way.
+- **This set is spent too.** Do not tune on it. Further reader work needs a third set, ideally written by someone
+  who has not seen the rules.
+- Synthetic letters, text only: nothing here speaks to real or scanned letters.
+
+### What to do next
+
+Two changes would address what these runs show, and both are about the reader being **too sure**: when the only
+matching sentence is a clause recital or a header line, report the reason as unclear (or not found) instead of
+asserting it, and widen the word list from real cause wording. Neither is done. The screen already shows the quote
+and the person confirms it, so a wrong reason is visible, but it should not be asserted when the reader is guessing.

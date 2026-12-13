@@ -983,6 +983,12 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Second held-out set, one reason-rule change, scored once (follow-up to 3.6)
+- **Done:** 12 new synthetic held-out letters (`denial_letters_heldout2_synthetic.jsonl`, split `heldout2`, refused by the scorer unless `allow_heldout=True`) written without opening the spent set and committed before any rule change (`233b2fe`). Reader change (`3237e79`): `reason.py` ranks sentences that only point at a list/annexure or only recite a rule one step lower (together with the existing clause demotion). Neutral on dev (12 of 20 reasons, 4.4%); 2 new tests fail on the old picker.
+- **Result, scored once (synthetic):** wrong-value rate **4.6%** (5 of 108), recall **60.6%**, precision 91.9%, 0 spurious. All wrong values are `stated_reason` (5 correct, 5 wrong, 2 missed of 12). Not evidence the change helped (6.7% on the first set; different letters, noise). Written up in `docs/evaluation/denial-letters.md`; output in `denial-letters-heldout2-result.json`.
+- **Finding:** the reader asserts the only sentence that matches its word list even when it is a clause recital or a table line, and misses when the real cause uses unlisted wording. Next reader work: report such cases as unclear, widen the list from real wording, and write a third held-out set (ideally by someone else).
+- **Both held-out sets are spent.** Hindi and Marathi letters remain machine-written and unreviewed.
+
 ### 2026-12-13 — Held-out letters scored once (week plan task 3.6)
 - **Result (synthetic, 10 letters, rules only):** wrong-value rate **6.7%** (6 of 90), recall **64.7%**, precision 90.2%, 0 spurious. All 6 wrong values are `stated_reason` (4 of 10 correct); the reader picked a supporting sentence, not an invented fact. Every other field made no false assertion; `insurer_name` is read 0 of 10. Dev was 4.4% and about 80%. Written up in `docs/evaluation/denial-letters.md` with the full output in `denial-letters-heldout-result.json`.
 - **The held-out set is now spent.** Nothing was tuned on it. The reason rules need work, with new held-out letters written first. This closes the Sunday gate line "wrong-value rate on held-out letters is measured and written down", not the goal of making it low.
