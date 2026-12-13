@@ -1,0 +1,9 @@
+
+> check:generated
+> node scripts/run-checks.mjs
+
+PASS api-client.mjs
+PASS i18n.mjs
+PASS tokens.mjs
+3 check(s) passed
+exit 0

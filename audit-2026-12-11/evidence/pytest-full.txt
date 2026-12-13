@@ -1,0 +1,80 @@
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+..........................ssssss........................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+.........s............................s............s.................... [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...............................................                          [100%]
+============================== warnings summary ===============================
+packages/kadi/tests/test_ocr_baseline_script.py::test_real_easyocr_reads_a_rendered_english_line_when_weights_are_cached
+apps/api/tests/test_api.py::test_real_image_ocr_upload_and_persistence
+  D:\FinalYearProject\Arogyarakshak\.venv\Lib\site-packages\torch\utils\data\dataloader.py:665: UserWarning: 'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.
+    warnings.warn(warn_msg)
+
+apps/api/tests/test_telemetry_scrubbing.py: 25 warnings
+  D:\FinalYearProject\Arogyarakshak\apps\api\app\telemetry\span_scrub.py:64: DeprecationWarning: You should use instrumentation_scope. Deprecated since version 1.11.1.
+    instrumentation_info=span.instrumentation_info,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ slowest 25 durations =============================
+6.76s setup    packages/kadi/kadi/ocr/tests/test_ocr_security.py::test_easyocr_reader_is_a_singleton_reused_across_calls
+4.40s call     packages/kadi/tests/test_ocr_baseline_script.py::test_real_easyocr_reads_a_rendered_english_line_when_weights_are_cached
+3.22s call     apps/api/tests/test_llm_metrics_wiring.py::test_importing_the_app_registers_the_recorder
+2.18s call     tests/chaos/test_test_infrastructure.py::test_two_sessions_do_not_share_a_database_file_name
+1.44s call     apps/api/tests/test_api.py::test_real_image_ocr_upload_and_persistence
+1.29s call     apps/api/tests/test_sse_stream.py::test_stream_times_out_instead_of_holding_the_connection_forever
+1.27s call     apps/api/tests/test_clinical_audit_fixes.py::test_a_later_partial_reading_cannot_erase_an_unplaced_reading_but_a_whole_entry_flag_can
+0.91s call     tests/chaos/test_chaos_ocr.py::test_an_ocr_crash_is_recorded_as_a_failed_job_and_does_not_leak[MemoryError]
+0.90s setup    apps/api/tests/test_demo_documents.py::test_scenario_a_offline_letter_is_a_bill_query_not_a_claim_rejection_appeal[en]
+0.84s setup    apps/api/tests/test_clinical_demo_scenarios.py::test_scenario_b_daavisetu_readiness_and_fact_confirmation
+0.83s call     apps/api/tests/test_accounts.py::test_absolute_lifetime_ends_an_active_session
+0.79s call     apps/api/tests/test_ocr_trust_pipeline.py::test_not_applied_is_blocked_and_not_erased_by_a_later_partial_reading
+0.76s call     apps/api/tests/test_clinical_audit_fixes.py::test_full_text_red_flag_is_dropped_when_the_new_version_removes_the_term
+0.73s setup    tests/chaos/test_chaos_database.py::test_probes_are_not_rate_limited_during_an_outage
+0.72s setup    apps/api/tests/test_clinical_audit_fixes.py::test_a_later_partial_reading_cannot_erase_an_unplaced_reading_but_a_whole_entry_flag_can
+0.72s setup    tests/chaos/test_chaos_database.py::test_every_error_payload_has_detail_and_message
+0.71s setup    tests/chaos/test_chaos_database.py::test_an_unhandled_500_carries_the_request_id_and_hardening_headers
+0.71s setup    tests/chaos/test_chaos_database.py::test_a_request_that_needs_the_database_fails_with_the_documented_500_payload
+0.70s setup    tests/chaos/test_chaos_database.py::test_the_error_handler_logs_the_type_and_ids_but_not_the_exception_text
+0.70s setup    tests/chaos/test_chaos_database.py::test_readiness_goes_503_and_reports_booleans_only
+0.70s call     apps/api/tests/test_clinical_review.py::test_withdrawn_statement_is_removed_from_the_stored_signed_pdf
+0.69s setup    tests/chaos/test_chaos_database.py::test_health_does_not_need_the_database
+0.68s setup    tests/chaos/test_chaos_database.py::test_liveness_stays_up_while_the_database_is_down
+0.68s setup    apps/api/tests/test_clinical_audit_fixes.py::test_partial_field_flags_are_refused
+0.68s call     apps/api/tests/test_demo_account.py::test_reset_rotates_the_password_and_erases_only_demo_cases
+2990 passed, 9 skipped, 27 warnings in 579.22s (0:09:39)

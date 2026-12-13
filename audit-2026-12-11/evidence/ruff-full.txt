@@ -1,0 +1,52 @@
+1052	UP006  	[*] non-pep585-annotation
+ 608	UP045  	[*] non-pep604-annotation-optional
+ 338	UP035  	[-] deprecated-import
+ 235	I001   	[*] unsorted-imports
+ 214	B008   	[ ] function-call-in-default-argument
+  48	DTZ003 	[ ] call-datetime-utcnow
+  39	F401   	[-] unused-import
+  38	BLE001 	[ ] blind-except
+  29	RUF100 	[*] unused-noqa
+  22	C408   	[ ] unnecessary-collection-call
+  16	PLE2515	[*] invalid-character-zero-width-space
+  15	UP007  	[*] non-pep604-annotation-union
+  13	RUF022 	[*] unsorted-dunder-all
+   9	ISC004 	[ ] implicit-string-concatenation-in-collection-literal
+   8	FURB167	[*] regex-flag-alias
+   8	RUF059 	[ ] unused-unpacked-variable
+   7	PLE2502	[ ] bidirectional-unicode
+   7	RUF012 	[ ] mutable-class-default
+   7	SIM905 	[*] split-static-string
+   6	PLW1510	[ ] subprocess-run-without-check
+   5	UP017  	[*] datetime-timezone-utc
+   5	S110   	[ ] try-except-pass
+   4	RUF013 	[ ] implicit-optional
+   3	PLR0124	[ ] comparison-with-itself
+   3	G201   	[ ] logging-exc-info
+   3	SIM117 	[-] multiple-with-statements
+   3	SIM201 	[ ] negate-equal-op
+   3	UP037  	[*] quoted-annotation
+   3	UP041  	[*] timeout-error-alias
+   3	RUF015 	[ ] unnecessary-iterable-allocation-for-first-element
+   2	B017   	[ ] assert-raises-exception
+   2	SIM102 	[ ] collapsible-if
+   2	PLR0402	[*] manual-from-import
+   2	PIE810 	[ ] multiple-starts-ends-with
+   2	SIM103 	[ ] needless-bool
+   2	TRY004 	[ ] type-check-without-type-error
+   2	UP012  	[*] unnecessary-encode-utf8
+   1	PYI036 	[ ] bad-exit-annotation
+   1	B023   	[ ] function-uses-loop-variable
+   1	PLR1730	[*] if-stmt-min-max
+   1	SIM114 	[*] if-with-same-arms
+   1	UP033  	[*] lru-cache-with-maxsize-none
+   1	PYI034 	[ ] non-self-return-type
+   1	FURB192	[ ] sorted-min-max
+   1	FLY002 	[ ] static-join-to-f-string
+   1	S112   	[ ] try-except-continue
+   1	RUF046 	[ ] unnecessary-cast-to-int
+   1	PLC0414	[ ] useless-import-alias
+   1	RUF007 	[ ] zip-instead-of-pairwise
+Found 2780 errors.
+[*] 2097 fixable with `--fix` (59 unsafe fixes available with `--fix --unsafe-fixes`).
+exit 1
