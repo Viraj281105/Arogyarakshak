@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Suggest a denial category from the reason (week plan task 2.4)
+- **Added** `bimanyay/categorise.py` (`suggest_category`) and `kadi.denial_letter.reason.reason_kinds` (the shared wording lexicon stays in Kadi; the mapping to categories is BimaNyay's). One supported category gives `suggested`; two or more give `unclear` with candidates; none gives `none`. "Not medically necessary" and deducted non-payable items are named in `unsupported_kind` but never offered as a category until task 4.2 adds them with their own rules.
+- **Checked on the 20 DEV letters** against the reason type the letter author recorded before any reader existed: all 20 agree (3 unsupported types correctly give no category). Tuned lexicon, so this is a check, not accuracy. Hindi and Marathi wording is unreviewed.
+- **Tests**: 6 new in `packages/bimanyay/tests/test_categorise.py`; a deliberate mutation of the room-rent mapping fails 4 of them; whole bimanyay suite 99 passed in Docker; CI ruff rules clean. The API does not call this yet (task 2.5).
+
 ### 2026-12-13 — Letter reader: stated reason and cited clause (week plan task 2.2)
 - **Added** `kadi/denial_letter/reason.py` and `reader.py` (`read_letter` = identifiers, date, amounts, reason, clause; the insurer name is still `not_found`). The reason is the letter's own sentence, chosen by a reason-wording lexicon (English, Hindi, Marathi; the Hindi and Marathi lists are unreviewed); different kinds of reason with equal strength give `unclear`; none gives `not_found`. The clause is the reference as written; nothing is inferred from the reason.
 - **Measured on the 20 DEV letters only** (tuned on them): clause 20 of 20 exact (7 letters cite none and return `not_found`). Reason: every letter returns a sentence that is in the letter; 11 contain the labelled span, 4 are the next or previous sentence, 5 are a different sentence that still states the reason (the labels are one author's pick of several valid sentences, so this is a loose check, not accuracy).

@@ -95,6 +95,17 @@ def _strength(sentence: str) -> Tuple[int, str]:
     return best
 
 
+def reason_kinds(text: str) -> Dict[str, int]:
+    """Kinds of reason wording found in ``text`` and how many times each matched, e.g. {"room_rent": 2}.
+
+    The kind names are the lexicon's own (``pre_existing``, ``room_rent``, ``investigation_only``,
+    ``late_intimation``, ``exclusion``, ``not_medically_necessary``, ``non_payable_items``). Mapping a kind
+    to a BimaNyay denial category is the domain package's job (``bimanyay.categorise``).
+    """
+    hits = {kind: sum(len(p.findall(text)) for p in patterns) for kind, patterns in _COMPILED.items()}
+    return {kind: n for kind, n in hits.items() if n}
+
+
 def stated_reason(original: str) -> LetterFact:
     scored = []
     for a, b in _sentences(original):

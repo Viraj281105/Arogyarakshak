@@ -1,0 +1,75 @@
+"""Task 2.4: a denial category is suggested from the insurer's reason; two readings are unclear, not a guess."""
+
+import json
+from pathlib import Path
+
+from bimanyay.categorise import CATEGORY_FOR_KIND, suggest_category
+from kadi.denial_letter.reason import stated_reason
+
+DEV = Path(__file__).resolve().parents[3] / "data" / "evaluation" / "denial_letters_dev_synthetic.jsonl"
+
+# Reason type of each DEV letter, taken from the case-mix table that the letter author wrote in
+# data/evaluation/denial_letters_README.md before any reader existed (None = no BimaNyay category yet).
+DEV_REASON_TYPE = {
+    "en-01": "PED_NON_DISCLOSURE", "en-02": "DELAYED_INTIMATION", "en-03": "INVESTIGATION_ONLY",
+    "en-04": "ROOM_RENT_CAPPING", "en-05": None, "en-06": "EXCLUSION_CLAUSE", "en-07": "EXCLUSION_CLAUSE",
+    "en-08": "PED_NON_DISCLOSURE", "hi-01": "PED_NON_DISCLOSURE", "hi-02": "EXCLUSION_CLAUSE", "hi-03": None,
+    "hi-04": "ROOM_RENT_CAPPING", "hi-05": "ROOM_RENT_CAPPING", "hi-06": "INVESTIGATION_ONLY",
+    "mr-01": "PED_NON_DISCLOSURE", "mr-02": "EXCLUSION_CLAUSE", "mr-03": "INVESTIGATION_ONLY",
+    "mr-04": "DELAYED_INTIMATION", "mr-05": "ROOM_RENT_CAPPING", "mr-06": None,
+}
+
+
+def test_each_supported_reason_in_three_languages():
+    cases = {
+        "PED_NON_DISCLOSURE": ["you did not declare pre-existing hypertension", "यह पहले से मौजूद बीमारी को छिपाना है", "हा आधीपासून असलेला आजार लपवल्याचा प्रकार आहे"],
+        "ROOM_RENT_CAPPING": ["room rent exceeded the limit", "कमरे का किराया निर्धारित सीमा से अधिक", "खोलीचे भाडे मर्यादेपेक्षा जास्त"],
+        "INVESTIGATION_ONLY": ["admitted for investigations only", "आपको केवल जाँच के लिए भर्ती किया गया था", "केवळ तपासण्यांसाठी दाखल"],
+        "DELAYED_INTIMATION": ["the hospitalisation was intimated late", "सूचना देने में देर हुई", "माहिती उशिरा कळवल्यामुळे"],
+        "EXCLUSION_CLAUSE": ["cosmetic procedures are excluded", "अपवर्जन सूची में आते हैं", "अपवर्जन यादीत समाविष्ट आहेत"],
+    }
+    for category, texts in cases.items():
+        for text in texts:
+            got = suggest_category(text)
+            assert got.state == "suggested" and got.category == category, (category, text, got)
+
+
+def test_two_possible_categories_are_unclear_not_a_guess():
+    got = suggest_category("The room rent cap applies, and the policy excludes cosmetic treatment.")
+    assert got.state == "unclear" and got.category is None
+    assert set(got.candidates) == {"ROOM_RENT_CAPPING", "EXCLUSION_CLAUSE"}
+
+
+def test_no_reason_wording_gives_no_suggestion():
+    for text in ("", "   ", "We write about your claim."):
+        got = suggest_category(text)
+        assert got.state == "none" and got.category is None and got.candidates == []
+
+
+def test_not_medically_necessary_is_named_but_never_offered_as_a_category():
+    got = suggest_category("The stay was not medically necessary.")
+    assert got.state == "none" and got.category is None
+    assert got.unsupported_kind == "not_medically_necessary"
+
+
+def test_only_categories_the_api_accepts_are_ever_suggested():
+    assert set(CATEGORY_FOR_KIND.values()) == {
+        "PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE",
+    }
+
+
+def test_dev_letters_reasons_map_to_the_authors_reason_type():
+    """Dev split only. A wrong suggestion is a failure; 'none' for an unsupported type is correct."""
+    rows = [json.loads(line) for line in DEV.read_text(encoding="utf-8").splitlines()]
+    wrong = []
+    for row in rows:
+        reason = stated_reason(row["text"])
+        got = suggest_category(reason.value or "")
+        expected = DEV_REASON_TYPE[row["id"]]
+        if expected is None:
+            ok = got.category is None
+        else:
+            ok = got.state == "suggested" and got.category == expected
+        if not ok:
+            wrong.append((row["id"], expected, got.state, got.category, got.candidates))
+    assert wrong == [], wrong
