@@ -77,7 +77,7 @@ improve, with new held-out letters set aside first.
 
 ## Second held-out set (scored 2026-12-13, after one rule change)
 
-The first set was spent, so 12 new synthetic letters (5 English, 3+1 Hindi and 3 Marathi: `en-13`..`en-17`,
+The first set was spent, so 12 new synthetic letters (5 English, 4 Hindi and 3 Marathi: `en-13`..`en-17`,
 `hi-10`..`hi-13`, `mr-10`..`mr-12`) were written without opening it and committed (`233b2fe`) before any rule
 change. The reader was then changed once and frozen at `3237e79`: sentences that only point at a list or
 annexure, or only recite a rule, now rank one step below the sentence that states the reason. The change was
