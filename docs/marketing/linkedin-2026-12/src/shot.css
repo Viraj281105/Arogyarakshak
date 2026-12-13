@@ -1,0 +1,7 @@
+body{background:#EDEBE4}
+.frame{position:absolute;left:78px;right:64px;top:112px;bottom:104px;border-radius:14px;overflow:hidden;border:2px solid #D9D6CB;box-shadow:0 10px 30px rgba(36,76,58,.18);background:#fff}
+.frame img{width:101.4%;display:block}
+.top{position:absolute;left:78px;right:64px;top:30px;display:flex;justify-content:space-between;align-items:baseline}
+.top h2{font-size:34px;margin:0}
+.top span{font-size:20px;color:#69716B}
+.cap{position:absolute;left:78px;right:64px;bottom:22px;font-size:19px;line-height:1.35;color:#69716B}

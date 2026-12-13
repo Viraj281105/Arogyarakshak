@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:627px;overflow:hidden}
+body{background:#F7F6F2;color:#252A27;font-family:"Segoe UI",Inter,Arial,sans-serif;position:relative}
+.bar{position:absolute;left:0;top:0;bottom:0;width:14px;background:#244C3A}
+.wrap{position:absolute;inset:0;padding:56px 64px 48px 78px;display:flex;flex-direction:column}
+.eyebrow{font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:#A58A57;font-weight:700}
+h1{font-size:68px;line-height:1.05;color:#244C3A;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+h1 em{font-style:italic;font-weight:600;color:#1D3A2C}
+h2{font-size:46px;line-height:1.12;color:#244C3A;font-weight:800;letter-spacing:-.015em;margin-top:14px}
+p.lead{font-size:28px;line-height:1.4;color:#3C443F;margin-top:22px;max-width:900px}
+.foot{margin-top:auto;display:flex;align-items:center;gap:16px;font-size:20px;color:#69716B}
+.foot img{width:44px;height:44px}
+.foot b{color:#244C3A}
+.chip{display:inline-block;border:2px solid #E2E5DF;background:#fff;border-radius:14px;padding:14px 22px;font-size:26px;font-weight:600;color:#69716B}
+.chip.on{background:#244C3A;border-color:#244C3A;color:#fff}
