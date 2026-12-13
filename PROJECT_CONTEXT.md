@@ -847,6 +847,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ## 13. Important Decisions (ADR Summary)
 
 - **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
+- **ADR-038 (denial letter facts, proposed 2026-12-13):** each fact read from a rejection letter is `found` (value + quote), `not_found` or `unclear` (2+ candidates); the person confirms before use; nothing is stored. Schema in `packages/kadi/kadi/denial_letter/models.py`.
 - **ADR-029 (Mandatory sign-in):** every `/api/v1` route needs a session except public account routes and staff-credential routes; cases open only for their owner. Supersedes the guest flow of ADR-008/009/026.
 - **ADR-030 (Gmail account email):** optional `MAIL_TRANSPORT=gmail_api`; a new outbound boundary to Google; no healthcare data in mail.
 - **ADR-031 (Action records):** the person records actions and outcomes; no "submitted" state; nothing is sent for them.
@@ -981,6 +982,14 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 17. Recent Changes
+
+### 2026-12-13 — ADR-038 and the denial-letter schema (week plan task 1.6)
+- **Added**: `docs/architecture/decisions/ADR-038-denial-letter-facts.md` and `kadi/denial_letter/` (`LetterFact`, `DenialLetterFacts`, `quote_appears_in`) with 6 passing tests (run in the python-dev container). No extractor, endpoint or UI yet; Tuesday builds on this.
+
+### 2026-12-13 — BimaNyay: claim number and deadline start date are asked, not substituted (week plan task 1.5)
+- **Changed**: web `BimaNyayView.tsx` and mobile `BimaNyayScreen.tsx` no longer send the policy number as `claim_number` or today as `date_initiated`. There are two new fields: claim number (optional) and the date the first complaint was or will be sent. With no start date the timeline is not requested.
+- **Verified** in Docker: web BimaNyay/i18n tests 40 pass, web `tsc` and eslint clean, mobile `tsc` clean, mobile tests 245 pass. The new web test fails on the old view.
+- **Not verified**: not checked in a browser; Hindi and Marathi strings for the new fields are machine translated and unreviewed. Branch `week/2026-12-14`, nothing committed.
 
 ### 2026-12-05 — Local .env checked; AI-on scoring
 - **Checked**: both Groq models answer; Gmail token exchange succeeds (no message sent yet).

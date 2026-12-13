@@ -69,6 +69,10 @@ export const BimaNyayScreen: React.FC = () => {
   const [clauseCited, setClauseCited] = useState<Answer>('unknown');
   // Date on the insurer's rejection letter (YYYY-MM-DD, optional): the Ombudsman's one year runs from it.
   const [replyDate, setReplyDate] = useState('');
+  // The insurer's claim number (not the policy number) and the day the step-1 complaint was or will be sent
+  // (YYYY-MM-DD). Both are asked, never filled in: with no start date the deadlines are not calculated.
+  const [claimNumber, setClaimNumber] = useState('');
+  const [startDate, setStartDate] = useState('');
 
   // Result state
   const [loading, setLoading] = useState(false);
@@ -105,12 +109,15 @@ export const BimaNyayScreen: React.FC = () => {
       );
       setResult(analysisResult);
 
-      // Also fetch statutory timeline
-      const today = new Date().toISOString().split('T')[0];
+      // Also fetch the statutory timeline, but only from a date the person gave.
+      if (!startDate.trim()) {
+        setTimeline(null);
+        return;
+      }
       const timelineResult = await api.bimanyay.getTimeline({
         insurer_name: insurerName,
-        date_initiated: today,
-        claim_number: policyNumber,
+        date_initiated: startDate.trim(),
+        claim_number: claimNumber.trim() || undefined,
         current_tier: 'LEVEL_1_GRO',
         insurer_reply_date: replyDate.trim() || null,
       });
@@ -246,6 +253,22 @@ export const BimaNyayScreen: React.FC = () => {
           placeholderTextColor={colors.textMuted}
           value={diagnosis}
           onChangeText={setDiagnosis}
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr('Claim number (not the policy number)')}
+          placeholderTextColor={colors.textMuted}
+          value={claimNumber}
+          onChangeText={setClaimNumber}
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr('Date you sent (or will send) the first complaint (YYYY-MM-DD)')}
+          placeholderTextColor={colors.textMuted}
+          value={startDate}
+          onChangeText={setStartDate}
+          keyboardType="numbers-and-punctuation"
+          accessibilityHint={tr('Your deadlines are counted from this date. Leave it empty and no deadlines are calculated.')}
         />
         <TextInput
           style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}

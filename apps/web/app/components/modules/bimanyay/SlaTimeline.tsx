@@ -66,7 +66,7 @@ export function SlaTimeline({
         <h3 id="bm-deadlines-title">{t.timelineTitle}</h3>
       </div>
       {countedFrom && events.length > 0 && (
-        <p className="bn-fine">{tr("Counted from today ({value}), assuming you send the step-1 appeal today. Calendar days; holidays are not applied.", { value: formatDate(countedFrom, currentLang) })}</p>
+        <p className="bn-fine">{tr("Counted from the date you entered ({value}). Calendar days; holidays are not applied.", { value: formatDate(countedFrom, currentLang) })}</p>
       )}
       {events.length > 0 && (
         <ListenSummary lang={currentLang} panel="deadline" summary={buildDeadlineSummary(events, currentLang)} />

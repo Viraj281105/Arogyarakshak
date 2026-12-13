@@ -50,7 +50,12 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const [clauseCited, setClauseCited] = useState("unknown");
   // Date on the insurer's rejection letter (optional): the Ombudsman's one year runs from it.
   const [replyDate, setReplyDate] = useState("");
-  // The day the deadlines are counted from (the timeline request's date_initiated).
+  // The insurer's claim number, which is not the policy number. Optional; never filled in for the person.
+  const [claimNumber, setClaimNumber] = useState("");
+  // The day the person sent (or will send) the step-1 complaint: the deadlines are counted from it.
+  // Asked, never assumed: with no date the deadlines are not calculated.
+  const [startDate, setStartDate] = useState("");
+  // The date the deadlines were actually counted from (the timeline request's date_initiated).
   const [countedFrom, setCountedFrom] = useState<string | null>(null);
 
   // Every field feeds a legal appeal letter, so none may be blank or invented.
@@ -86,14 +91,18 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       },
     });
 
-    // Also fetch timeline
-    const today = new Date().toISOString().split("T")[0];
-    setCountedFrom(today);
+    // Also fetch the timeline, but only from a date the person gave: counting from today
+    // when they complained last month would show deadlines that are too late.
+    if (!startDate) {
+      setCountedFrom(null);
+      return;
+    }
+    setCountedFrom(startDate);
     await timelineApi.execute("/api/v1/bimanyay/timeline", {
       body: {
         insurer_name: insurerName,
-        date_initiated: today,
-        claim_number: policyNumber,
+        date_initiated: startDate,
+        claim_number: claimNumber.trim() || null,
         current_tier: "LEVEL_1_GRO",
         insurer_reply_date: replyDate || null,
       },
@@ -211,6 +220,30 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <div className="ds-grid">
             {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
             {question("bm-terms", tr("Does the letter point to specific policy terms?"), clauseCited, setClauseCited)}
+          </div>
+          <div className="ds-grid">
+            <div className="ds-field">
+              <label className="input-label" htmlFor="bm-claim-number">
+                {tr("Claim number (not the policy number)")}
+              </label>
+              <input id="bm-claim-number" type="text" className="input-field" value={claimNumber} onChange={(e) => setClaimNumber(e.target.value)} />
+            </div>
+            <div className="ds-field">
+              <label className="input-label" htmlFor="bm-start-date">
+                {tr("Date you sent (or will send) the first complaint")}
+              </label>
+              <input
+                id="bm-start-date"
+                type="date"
+                className="input-field"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                aria-describedby="bm-start-date-hint"
+              />
+              <p id="bm-start-date-hint" className="bn-fine">
+                {tr("Your deadlines are counted from this date. Leave it empty and no deadlines are calculated.")}
+              </p>
+            </div>
           </div>
           <div className="ds-field">
             <label className="input-label" htmlFor="bm-reply-date">
