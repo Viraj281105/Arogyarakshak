@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Letter reader: field rules (week plan task 2.1)
+- **Added** `kadi/denial_letter/fields.py` (`read_fields`): policy number, claim number, letter date, claimed / paid / denied amounts, by label and amount-context rules. Handles Devanagari digits, Indian grouping, OCR `O`/`l` inside numbers, English number words, "Nil". Never derives a value; two different readings give `unclear`.
+- **Measured on the 20 DEV letters only** (rules were tuned on them, so this is not an accuracy figure): 117 of 120 facts right, 0 wrong values. The 3 misses are amounts written only in Hindi or Marathi words; they come back `not_found` (no Hindi/Marathi number-word parser yet). The 10 held-out letters have not been scored.
+- **Tests**: 15 new in `packages/kadi/tests/test_denial_letter_fields.py` plus the 6 model tests, 21 pass in Docker; CI ruff rules clean. `lint-imports` could not be run in the container (it could not find package `app`), so the architecture contracts are not re-verified for this change.
+
 ### 2026-12-13 — Monday tasks 1.3, 1.7, 1.8 (week plan)
 - **1.7**: 30 synthetic denial letters (12 en, 9 hi, 9 mr; 10 held out) in `data/evaluation/denial_letters_*`, labels per ADR-038; validated (242 found quotes appear in their letters). Hindi and Marathi are machine-written and unreviewed. The held-out split is to be scored once.
 - **1.8**: `docs/evaluation/denial-rule-misses.md`: 12 misses of 25 (7 missing fact, 3 missing rule, 2 label in doubt); all are false negatives; `audit_claim_denial` never reads the reason text. Re-run gives 0.52, as the baseline. `phase4-harnesses.md` still says 0.480 (stale).
