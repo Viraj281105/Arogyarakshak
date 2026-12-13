@@ -243,6 +243,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bimanyay/denial-letter/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Denial Letter Route
+         * @description Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the
+         *     exact words it came from. Nothing is stored: the file, its text and the result exist only
+         *     for this request. The person must confirm every value before it is used.
+         */
+        post: operations["read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bimanyay/timeline": {
         parameters: {
             query?: never;
@@ -2667,6 +2689,14 @@ export interface components {
             /** Template */
             template: string;
         };
+        /** Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post */
+        Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post: {
+            /**
+             * File
+             * @description The insurer's rejection letter: PDF, photo or text.
+             */
+            file: string;
+        };
         /** Body_upload_document_api_v1_kadi_cases__case_id__upload_post */
         Body_upload_document_api_v1_kadi_cases__case_id__upload_post: {
             /** File */
@@ -2851,6 +2881,20 @@ export interface components {
             status: string;
             /** Total Charged */
             total_charged: number;
+        };
+        /** CategorySuggestion */
+        CategorySuggestion: {
+            /** Candidates */
+            candidates?: string[];
+            /** Category */
+            category?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "suggested" | "unclear" | "none";
+            /** Unsupported Kind */
+            unsupported_kind?: string | null;
         };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
@@ -3095,6 +3139,44 @@ export interface components {
              * @description Must be exactly 'RESET DEMO'.
              */
             confirm: string;
+        };
+        /**
+         * DenialLetterFacts
+         * @description What was read from one rejection letter. Every field defaults to ``not_found``.
+         */
+        DenialLetterFacts: {
+            claim_number?: components["schemas"]["LetterFact"];
+            claimed_amount?: components["schemas"]["LetterFact"];
+            clause_cited?: components["schemas"]["LetterFact"];
+            denied_amount?: components["schemas"]["LetterFact"];
+            insurer_name?: components["schemas"]["LetterFact"];
+            letter_date?: components["schemas"]["LetterFact"];
+            paid_amount?: components["schemas"]["LetterFact"];
+            policy_number?: components["schemas"]["LetterFact"];
+            stated_reason?: components["schemas"]["LetterFact"];
+        };
+        /** DenialLetterReadResponse */
+        DenialLetterReadResponse: {
+            category_suggestion: components["schemas"]["CategorySuggestion"];
+            facts: components["schemas"]["DenialLetterFacts"];
+            /** Message */
+            message?: string | null;
+            /**
+             * Notice
+             * @default These are what the rules read from your letter. Check each one against the letter and correct it; nothing is used in an appeal until you confirm it.
+             */
+            notice: string;
+            /**
+             * Requires Confirmation
+             * @default true
+             * @constant
+             */
+            requires_confirmation: true;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "partly_read" | "unreadable";
         };
         /**
          * DisputeAuditResult
@@ -3412,6 +3494,11 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * FactState
+         * @enum {string}
+         */
+        FactState: "found" | "not_found" | "unclear";
         /** FlagRequest */
         FlagRequest: {
             /** Entity Id */
@@ -3689,6 +3776,26 @@ export interface components {
              * @default 0
              */
             violations: number;
+        };
+        /**
+         * LetterFact
+         * @description One fact from the letter: a value, where it came from, and how sure we are.
+         */
+        LetterFact: {
+            /** Candidates */
+            candidates?: string[];
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Source
+             * @default rules
+             * @enum {string}
+             */
+            source: "rules" | "model";
+            /** @default not_found */
+            state: components["schemas"]["FactState"];
+            /** Value */
+            value?: string | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -5049,6 +5156,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DenialLetterReadResponse"];
                 };
             };
             /** @description Validation Error */

@@ -983,6 +983,10 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Shared API client regenerated (week plan task 3.1)
+- **Regenerated** `packages/api-client/src/generated/schema.d.ts` and its two vendored copies (web, mobile) with `npm run generate` in the node-dev container, from the committed `docs/api/openapi.json`: adds the `/api/v1/bimanyay/denial-letter/read` operation and the `LetterFact.source` field. Additions only (149 lines per copy); nothing removed.
+- **Checked:** `check:generated` 3 of 3, root Node tests 101 of 101, `tsc --noEmit` clean for web and mobile. There is no hand-written client wrapper for the upload yet; the web upload (3.2) adds it.
+
 ### 2026-12-13 — Optional model pass for the rejection-letter reader (week plan task 2.3)
 - **Added** `kadi/denial_letter/model_pass.py` (`fill_gaps`), `LetterFact.source` (`rules`/`model`), setting `DENIAL_LETTER_LLM_ENABLED` (default off; needs `GROQ_API_KEY`; documented in `docs/configuration/environment-variables.md` and `.env.example`), and the `kadi.denial_letter` entry in the `kadi-llm-and-privacy-below-root` import contract. ADR-038 amended.
 - **Guards:** fills only `not_found` fields among `insurer_name`, `stated_reason`, `clause_cited`; the model returns a quote, never a value; the quote must appear in the original letter and have the right shape; the letter is masked with `redact_pii` first (so names and policy/claim numbers are never sent); any failure returns the rules' reading. Works with no key (the default).
