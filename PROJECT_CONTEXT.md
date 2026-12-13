@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Monday tasks 1.3, 1.7, 1.8 (week plan)
+- **1.7**: 30 synthetic denial letters (12 en, 9 hi, 9 mr; 10 held out) in `data/evaluation/denial_letters_*`, labels per ADR-038; validated (242 found quotes appear in their letters). Hindi and Marathi are machine-written and unreviewed. The held-out split is to be scored once.
+- **1.8**: `docs/evaluation/denial-rule-misses.md`: 12 misses of 25 (7 missing fact, 3 missing rule, 2 label in doubt); all are false negatives; `audit_claim_denial` never reads the reason text. Re-run gives 0.52, as the baseline. `phase4-harnesses.md` still says 0.480 (stale).
+- **1.3**: issues 183/184 close if the gaps are accepted (package-rate rule untested; NPPA figures not checked against the gazette); 185 stays open (no practitioner review); 52 closes only if narrowed to the link (mobile tracking is 190). Nothing was posted to GitHub.
+
 ### 2026-12-13 — Mobile `npm audit` re-run for issue 193 (week plan task 1.4)
 - **Result** (run in `devinfra/node-dev:24` container, no host install): 3 advisories, all moderate; 0 low, 0 high, 0 critical (580 dependencies). They are one package chain: `minimatch` 10.2.6 (GHSA-g3hv-75wg-m249 DoS via globparts, GHSA-c859-jr93-m5j4 `escape()` mismatch) pulled in by `@expo/fingerprint` 0.22.0, which `expo` 58.1.1 depends on. This is Expo CLI/build tooling, not code shipped in the app bundle. The only "fix" npm offers is `expo@52.0.49`, a downgrade (breaking), so none was applied; wait for an upstream `minimatch` bump in Expo. `package.json` and lockfiles untouched.
 - **Corrected**: the architecture tree line said "Expo SDK 52"; `apps/mobile/package.json` has `expo ~58.1.1`, `react-native ^0.88.1`, `react ^19.3.0`. Older sections that say SDK 52 are dated history and were left as is.
