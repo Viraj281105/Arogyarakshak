@@ -983,6 +983,11 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-13 — Letter reader: stated reason and cited clause (week plan task 2.2)
+- **Added** `kadi/denial_letter/reason.py` and `reader.py` (`read_letter` = identifiers, date, amounts, reason, clause; the insurer name is still `not_found`). The reason is the letter's own sentence, chosen by a reason-wording lexicon (English, Hindi, Marathi; the Hindi and Marathi lists are unreviewed); different kinds of reason with equal strength give `unclear`; none gives `not_found`. The clause is the reference as written; nothing is inferred from the reason.
+- **Measured on the 20 DEV letters only** (tuned on them): clause 20 of 20 exact (7 letters cite none and return `not_found`). Reason: every letter returns a sentence that is in the letter; 11 contain the labelled span, 4 are the next or previous sentence, 5 are a different sentence that still states the reason (the labels are one author's pick of several valid sentences, so this is a loose check, not accuracy).
+- **Tests**: 13 new in `test_denial_letter_reason.py`; 34 denial_letter tests pass in Docker; CI ruff rules clean. Held-out letters still unscored; `lint-imports` still not re-run.
+
 ### 2026-12-13 — Letter reader: field rules (week plan task 2.1)
 - **Added** `kadi/denial_letter/fields.py` (`read_fields`): policy number, claim number, letter date, claimed / paid / denied amounts, by label and amount-context rules. Handles Devanagari digits, Indian grouping, OCR `O`/`l` inside numbers, English number words, "Nil". Never derives a value; two different readings give `unclear`.
 - **Measured on the 20 DEV letters only** (rules were tuned on them, so this is not an accuracy figure): 117 of 120 facts right, 0 wrong values. The 3 misses are amounts written only in Hindi or Marathi words; they come back `not_found` (no Hindi/Marathi number-word parser yet). The 10 held-out letters have not been scored.

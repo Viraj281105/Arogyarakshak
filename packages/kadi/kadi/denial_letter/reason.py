@@ -1,0 +1,155 @@
+"""
+Rule-based reading of the stated reason and the policy clause an insurer cites (ADR-038, task 2.2).
+
+The reason is the insurer's own sentence, returned as an exact quote, never a paraphrase and
+never a category (suggesting a category is ``bimanyay.categorise``, task 2.4, and the person
+confirms it). A sentence qualifies only if it contains reason wording from the lexicon below
+(English, Hindi, Marathi). When the best sentences point to different kinds of reason with
+equal strength the result is ``unclear``, with those sentences as candidates; when nothing
+matches it is ``not_found``.
+
+The clause is a reference as the letter writes it ("Clause 2.21", "अपवर्जन खंड ७.४ (दंत उपचार)").
+Two different references are ``unclear``. A letter that cites none gives ``not_found``: the
+rules never infer a clause from the reason.
+
+The Hindi and Marathi lexicon is machine-assembled and unreviewed.
+"""
+
+import re
+from typing import Dict, List, Tuple
+
+from kadi.denial_letter.fields import normalise_digits
+from kadi.denial_letter.models import MAX_QUOTE_CHARS, LetterFact
+
+# --------------------------------------------------------------------------- reason lexicon
+
+_REASON_KINDS: Dict[str, List[str]] = {
+    "pre_existing": [
+        r"pre-?existing", r"non-?disclos", r"not\s+disclos", r"did\s+not\s+declare", r"suppress", r"conceal",
+        r"पहले\s*से\s*मौजूद", r"छिपा", r"छुपा", r"नहीं\s*बताया",
+        r"आधीपासून\s*असलेल", r"लपव", r"न\s*सांगित",
+    ],
+    "room_rent": [
+        r"room\s*rent", r"proportionate", r"room\s+category", r"capping",
+        r"कमरे\s*का\s*किराया", r"किराये", r"अनुपात",
+        r"खोलीचे\s*भाडे", r"भाड्य", r"प्रमाणात",
+    ],
+    "investigation_only": [
+        r"investigations?\s+only", r"for\s+investigations?", r"evaluation\s+alone", r"definition\s+of\s+hospitali[sz]ation",
+        r"less\s+than\s+24", r"only\s+for\s+(?:tests|diagnos)",
+        r"केवल\s*जाँच", r"जाँच\s*के\s*लिए", r"भर्ती\s*की\s*परिभाषा",
+        r"तपासण्या", r"तपासणीसाठी", r"व्याख्येत",
+    ],
+    "late_intimation": [
+        r"intimat", r"\bdelay", r"informed\s+(?:us\s+)?only", r"within\s+\d+\s+(?:hours|days)", r"notice\s+within",
+        r"सूचना\s*(?:देने|नहीं|में)", r"देर\s*से", r"विलंब", r"विलम्ब",
+        r"उशिर", r"माहिती\s*कळव", r"सूचना\s*देणे",
+    ],
+    "exclusion": [
+        r"exclu", r"not\s+cover", r"cosmetic", r"aesthetic", r"waiting\s+period", r"bariatric", r"weight-?\s*loss",
+        r"अपवर्जन", r"कॉस्मेटिक", r"प्रतीक्षा\s*अवधि", r"सौंदर्य",
+        r"प्रतीक्षा\s*कालावधी",
+    ],
+    "not_medically_necessary": [
+        r"medically\s+necessary", r"could\s+have\s+been\s+managed", r"out-?patient\s+basis",
+        r"चिकित्सकीय\s*रूप", r"आवश्यक\s*नहीं",
+        r"वैद्यकीयदृष्ट्या", r"आवश्यक\s*नव्हते",
+    ],
+    "non_payable_items": [
+        r"non-?payable\s+items", r"consumables", r"non-?medical",
+        r"उपभोग्य", r"गैर-?\s*चिकित्सा",
+        r"वैद्यकीय\s*नसलेल",
+    ],
+}
+_COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in _REASON_KINDS.items()}
+
+# Sentence ends: . ! ? । followed by space, but not after abbreviations or inside numbers such as 4.1.
+_SENTENCE_END = re.compile(
+    r"(?<!\bRs\.)(?<!\bNo\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bDr\.)(?<!\bSri\.)(?<!रु\.)(?<!रू\.)(?<=[.!?।])\s+"
+)
+
+
+def _sentences(original: str) -> List[Tuple[int, int]]:
+    """(start, end) of each sentence in the original text; blank lines also end a sentence."""
+    cuts = sorted(
+        {(m.start(), m.end()) for m in _SENTENCE_END.finditer(original)}
+        | {(m.start(), m.end()) for m in re.finditer(r"\n[ \t]*\n", original)}
+    )
+    spans: List[Tuple[int, int]] = []
+    start = 0
+    for cut_start, cut_end in cuts:
+        if cut_start >= start:
+            spans.append((start, cut_start))
+            start = cut_end
+    spans.append((start, len(original)))
+    return [(a, b) for a, b in spans if original[a:b].strip()]
+
+
+def _strength(sentence: str) -> Tuple[int, str]:
+    """(number of reason-lexicon hits for the strongest kind, that kind); (0, "") if none."""
+    best = (0, "")
+    for kind, patterns in _COMPILED.items():
+        hits = sum(len(p.findall(sentence)) for p in patterns)
+        if hits > best[0]:
+            best = (hits, kind)
+    return best
+
+
+def stated_reason(original: str) -> LetterFact:
+    scored = []
+    for a, b in _sentences(original):
+        sentence = original[a:b]
+        strength, kind = _strength(sentence)
+        if strength:
+            scored.append((strength, kind, a, b))
+    if not scored:
+        return LetterFact.not_found()
+    top = max(s[0] for s in scored)
+    leaders = [s for s in scored if s[0] == top]
+    kinds = {s[1] for s in leaders}
+    if len(kinds) > 1:
+        # Different kinds of reason tie: show the first sentence of each kind and let the person choose.
+        firsts: Dict[str, Tuple[int, str, int, int]] = {}
+        for s in leaders:
+            firsts.setdefault(s[1], s)
+        texts = [re.sub(r"\s+", " ", original[s[2] : s[3]]).strip()[:MAX_QUOTE_CHARS] for s in firsts.values()]
+        if len(set(texts)) > 1:
+            return LetterFact.unclear(texts)
+    _, _, a, b = leaders[0]
+    quote = original[a:b].strip()[:MAX_QUOTE_CHARS]
+    return LetterFact.found(re.sub(r"\s+", " ", quote), quote)
+
+
+# --------------------------------------------------------------------------- clause
+
+_NUM = r"\d+(?:\.\d+)*"
+_SUB = r"(?:\(\s*[A-Za-zऀ-ॿ]{1,2}\s*\))?"
+_NAME = r"(?:[ \t]*\([^()\n]{3,60}\))?"
+_CLAUSE = re.compile(
+    rf"(?:Section\s+{_NUM}\s*,\s*)?(?:Exclusion\s+)?(?:Clause|Condition|Article|Para(?:graph)?|Section|Exclusion)\s+{_NUM}{_SUB}{_NAME}"
+    rf"|(?:अपवर्जन\s+)?(?:खंड|धारा|कलम)\s+{_NUM}{_SUB}{_NAME}",
+    re.IGNORECASE,
+)
+
+
+def clause_cited(text: str, original: str) -> LetterFact:
+    """References such as "Clause 2.21" exactly as written; ``text`` is the digit-normalised twin of ``original``."""
+    seen: Dict[str, str] = {}
+    for m in _CLAUSE.finditer(text):
+        ref = original[m.start() : m.end()].strip()
+        seen.setdefault(re.sub(r"\s+", " ", ref).casefold(), ref)
+    values = list(seen.values())
+    if not values:
+        return LetterFact.not_found()
+    # "Clause 5.3" and "Section 5, Clause 5.3 (Room Rent Capping)" are one reference: keep the longer.
+    kept = [v for v in values if not any(v != w and v.casefold() in w.casefold() for w in values)]
+    if len(kept) == 1:
+        return LetterFact.found(re.sub(r"\s+", " ", kept[0]), kept[0])
+    return LetterFact.unclear([re.sub(r"\s+", " ", v) for v in kept])
+
+
+def read_reason_and_clause(letter_text: str) -> Dict[str, LetterFact]:
+    return {
+        "stated_reason": stated_reason(letter_text),
+        "clause_cited": clause_cited(normalise_digits(letter_text), letter_text),
+    }

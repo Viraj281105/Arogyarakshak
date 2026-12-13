@@ -1,6 +1,7 @@
 """Reading an insurer's rejection letter (ADR-038). Shared Kadi layer: modules import from here."""
 
 from kadi.denial_letter.fields import read_fields
+from kadi.denial_letter.reader import read_letter
 from kadi.denial_letter.models import (
     DenialLetterFacts,
     FactState,
@@ -8,4 +9,4 @@ from kadi.denial_letter.models import (
     quote_appears_in,
 )
 
-__all__ = ["DenialLetterFacts", "FactState", "LetterFact", "quote_appears_in", "read_fields"]
+__all__ = ["DenialLetterFacts", "FactState", "LetterFact", "quote_appears_in", "read_fields", "read_letter"]
