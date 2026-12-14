@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Switch, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Switch, StyleSheet, AccessibilityInfo } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme';
@@ -82,6 +82,8 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
     try {
       const got = await readDenialLetter(photo);
       setResult(got);
+      // A screen-reader user is told the check screen has opened (nothing else moves their focus).
+      AccessibilityInfo.announceForAccessibility(tr('Check what we read from your letter'));
       setRows(initialRows(got.facts));
       setCategoryChoice(null);
       setLastPhoto(null);

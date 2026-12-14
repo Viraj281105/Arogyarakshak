@@ -189,6 +189,21 @@ Do not use: "extracted", "AI", "confidence", "detected", "parsed", "OCR". Do not
 * Tap targets are at least 44 by 44 px on the phone; the sticky bar does not cover the last row (bottom padding).
 * No timeouts, no auto-advance, no content that moves while being read.
 
+### 7.1 What task 3.7 checked (2026-12-14)
+
+* **Web, automated:** axe-core 4 (WCAG 2.0/2.1 A and AA plus best-practice rules) run in a browser on the upload
+  panel, on the check screen with found, not-found and unclear rows (radio groups), and with the "None of these"
+  box open: **no violations in any of the three states.** Axe finds roughly a third of real problems; this is not a
+  claim of conformance. A permanent version is in `tests/e2e/specs/denial-letter.spec.ts` (written, not run in CI yet).
+* **Web, keyboard:** from the file input, Tab reaches "Read my letter" and Enter opens the check screen with focus on
+  its heading; every input has a label; checkboxes and radios are native. **One gap found and fixed:** choosing "None
+  of these" left focus on the radio instead of moving it into the box it reveals (this section promised that). It now
+  moves; verified in the browser.
+* **Mobile, by reading the code only:** every text box and switch has an `accessibilityLabel`, choices are buttons with
+  `selected` state, buttons are at least 44 pt, and the check screen is announced when it opens (added). Not run.
+* **Not tested:** any screen reader (NVDA, VoiceOver, TalkBack), mobile on a device, 200% zoom, Hindi/Marathi layouts,
+  and the faint focus ring on text inputs (a 3 px tint plus a dark border; it was not measured against 3:1).
+
 ## 8. What this sketch does not decide
 
 * Whether the screen is a step in the BimaNyay tab or a modal on the phone: open for task 3.3 and 3.4. This

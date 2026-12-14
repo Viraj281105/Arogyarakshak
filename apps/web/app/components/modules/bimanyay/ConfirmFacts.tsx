@@ -52,6 +52,9 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
 
   useEffect(() => { headingRef.current?.focus(); }, []);
 
+  // "None of these" reveals a text box: move focus into it once it exists, so a keyboard or screen-reader user lands there.
+  const focusWhenShown = (id: string) => { setTimeout(() => document.getElementById(id)?.focus(), 0); };
+
   const update = (next: RowState) => setRows((all) => all.map((r) => (r.spec.field === next.spec.field ? next : r)));
 
   const ready = isReady(rows, today);
@@ -118,7 +121,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
               </label>
             ))}
             <label className="bm-fact-choice">
-              <input type="radio" name={id} checked={row.choice === TYPED} onChange={() => update(chooseCandidate(row, TYPED))} />
+              <input type="radio" name={id} checked={row.choice === TYPED} onChange={() => { update(chooseCandidate(row, TYPED)); focusWhenShown(id); }} />
               <span>{tr("None of these, I will type it")}</span>
             </label>
             {row.choice === TYPED && (

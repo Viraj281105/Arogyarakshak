@@ -225,6 +225,13 @@ describe('the mobile screens keep the letter safe', () => {
     assert.match(upload, /The camera is not available on this device\./);
   });
 
+  it('tells a screen-reader user the check screen has opened, and every control has a label', () => {
+    assert.match(reader, /AccessibilityInfo\.announceForAccessibility\(tr\('Check what we read from your letter'\)\)/);
+    // every text box and switch carries an accessibilityLabel
+    assert.strictEqual((reader.match(/<TextInput/g) || []).length, (reader.match(/accessibilityLabel=\{label\}/g) || []).length);
+    for (const sw of reader.match(/<Switch[\s\S]*?\/>/g) || []) assert.match(sw, /accessibilityLabel=/);
+  });
+
   it('the reader names no score or verdict', () => {
     assert.doesNotMatch(reader, /confidence|accuracy|score/i);
   });

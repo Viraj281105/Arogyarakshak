@@ -119,3 +119,14 @@ describe('the claim number and letter date reach the appeal drafts (task 3.5)', 
     assert.doesNotMatch(view, /claim_number: policyNumber/);
   });
 });
+
+// Task 3.7: "None of these" reveals a text box, and focus must move into it (docs/design/denial-letter-confirm.md, 7).
+import { readFileSync as readSrc } from 'node:fs';
+import { join as joinPath } from 'node:path';
+describe('the check screen moves focus to the box that "None of these" reveals', () => {
+  const src = readSrc(joinPath(__dirname, '..', 'app', 'components', 'modules', 'bimanyay', 'ConfirmFacts.tsx'), 'utf8');
+  it('focuses the text input after choosing to type it', () => {
+    assert.match(src, /update\(chooseCandidate\(row, TYPED\)\); focusWhenShown\(id\)/);
+    assert.match(src, /setTimeout\(\(\) => document\.getElementById\(id\)\?\.focus\(\), 0\)/);
+  });
+});

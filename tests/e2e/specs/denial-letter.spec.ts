@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { resolve } from 'node:path';
 import { STATE_FILE } from '../account';
 
@@ -44,4 +45,27 @@ test('letter D: upload, check what was read, confirm, and get the appeal drafts'
   const main = page.locator('main');
   await expect(main).toContainText('Claim No: DEMO-D-7788');
   await expect(main).toContainText('DEMO-POL-0042');
+});
+
+// Week plan task 3.7: no automated accessibility finding on the upload and check screens, and the check screen
+// can be used from the keyboard alone. (A screen reader has not been tried: see docs/design/denial-letter-confirm.md.)
+test('upload and check screens: no axe finding, keyboard only', async ({ page }) => {
+  await page.goto('/app/case/bimanyay');
+  const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
+
+  await page.locator('#bm-letter-file').setInputFiles(LETTER);
+  await page.locator('#bm-letter-file').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter'); // "Read my letter"
+  const heading = page.getByRole('heading', { name: 'Check what we read from your letter' });
+  await expect(heading).toBeFocused();
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
+
+  // "None of these" moves focus into the text box it reveals.
+  const none = page.getByRole('radio', { name: 'None of these, I will type it' }).first();
+  if (await none.count()) {
+    await none.check();
+    await expect(page.locator('.bm-fact-choices input[type="text"], .bm-fact-choices textarea').first()).toBeFocused();
+  }
 });
