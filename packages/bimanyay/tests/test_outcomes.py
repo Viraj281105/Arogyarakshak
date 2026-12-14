@@ -52,13 +52,13 @@ def test_a_letter_that_names_no_policy_term_is_a_ground_in_any_category():
 
 
 def test_other_denials_with_a_cited_term_report_no_ground_without_calling_the_decision_right():
-    result = run("EXCLUSION_CLAUSE", policy_clause_cited=True)
+    result = run("OTHER", policy_clause_cited=True)
     assert result.outcome == NONE and result.regulatory_violations == []
     assert "does not mean" in result.primary_dispute_grounds
 
 
 def test_other_denials_with_unknown_wording_ask_about_it():
-    result = run("EXCLUSION_CLAUSE")
+    result = run("OTHER")
     assert result.outcome == MORE
     assert any("policy" in item.lower() for item in result.information_needed)
 

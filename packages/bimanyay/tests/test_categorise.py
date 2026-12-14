@@ -9,14 +9,14 @@ from kadi.denial_letter.reason import stated_reason
 DEV = Path(__file__).resolve().parents[3] / "data" / "evaluation" / "denial_letters_dev_synthetic.jsonl"
 
 # Reason type of each DEV letter, taken from the case-mix table that the letter author wrote in
-# data/evaluation/denial_letters_README.md before any reader existed (None = no BimaNyay category yet).
+# data/evaluation/denial_letters_README.md before any reader existed (None = no BimaNyay category; the three "not medically necessary" letters had None until task 4.2 added the category).
 DEV_REASON_TYPE = {
     "en-01": "PED_NON_DISCLOSURE", "en-02": "DELAYED_INTIMATION", "en-03": "INVESTIGATION_ONLY",
-    "en-04": "ROOM_RENT_CAPPING", "en-05": None, "en-06": "EXCLUSION_CLAUSE", "en-07": "EXCLUSION_CLAUSE",
-    "en-08": "PED_NON_DISCLOSURE", "hi-01": "PED_NON_DISCLOSURE", "hi-02": "EXCLUSION_CLAUSE", "hi-03": None,
+    "en-04": "ROOM_RENT_CAPPING", "en-05": "NOT_MEDICALLY_NECESSARY", "en-06": "EXCLUSION_CLAUSE", "en-07": "EXCLUSION_CLAUSE",
+    "en-08": "PED_NON_DISCLOSURE", "hi-01": "PED_NON_DISCLOSURE", "hi-02": "EXCLUSION_CLAUSE", "hi-03": "NOT_MEDICALLY_NECESSARY",
     "hi-04": "ROOM_RENT_CAPPING", "hi-05": "ROOM_RENT_CAPPING", "hi-06": "INVESTIGATION_ONLY",
     "mr-01": "PED_NON_DISCLOSURE", "mr-02": "EXCLUSION_CLAUSE", "mr-03": "INVESTIGATION_ONLY",
-    "mr-04": "DELAYED_INTIMATION", "mr-05": "ROOM_RENT_CAPPING", "mr-06": None,
+    "mr-04": "DELAYED_INTIMATION", "mr-05": "ROOM_RENT_CAPPING", "mr-06": "NOT_MEDICALLY_NECESSARY",
 }
 
 
@@ -49,15 +49,17 @@ def test_no_reason_wording_gives_no_suggestion():
         assert got.state == "none" and got.category is None and got.candidates == []
 
 
-def test_not_medically_necessary_is_named_but_never_offered_as_a_category():
+def test_not_medically_necessary_is_now_a_category_and_deducted_items_are_still_only_named():
     got = suggest_category("The stay was not medically necessary.")
-    assert got.state == "none" and got.category is None
-    assert got.unsupported_kind == "not_medically_necessary"
+    assert got.state == "suggested" and got.category == "NOT_MEDICALLY_NECESSARY"
+    got = suggest_category("Non-payable items were deducted from the bill.")
+    assert got.state == "none" and got.category is None and got.unsupported_kind == "non_payable_items"
 
 
 def test_only_categories_the_api_accepts_are_ever_suggested():
     assert set(CATEGORY_FOR_KIND.values()) == {
         "PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE",
+        "NOT_MEDICALLY_NECESSARY",
     }
 
 

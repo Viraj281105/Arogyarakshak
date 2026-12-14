@@ -358,4 +358,10 @@ export const UI: Record<string, readonly [string, string]> = {
   "Your insurer's reason is a type this form does not check yet. Choose the closest type in the form yourself.": ["आपके बीमाकर्ता का कारण ऐसा प्रकार है जिसकी यह फ़ॉर्म अभी जाँच नहीं करता। फ़ॉर्म में सबसे नज़दीकी प्रकार स्वयं चुनें।", "तुमच्या विमा कंपनीचे कारण असा प्रकार आहे जो हा फॉर्म अजून तपासत नाही. फॉर्ममध्ये सर्वात जवळचा प्रकार स्वतः निवडा."],
   "Your letter's reason looks like a policy exclusion. This form cannot check that type yet, so choose the closest type in the form yourself.": ["आपके पत्र का कारण पॉलिसी के बहिष्करण जैसा लगता है। यह फ़ॉर्म अभी उस प्रकार की जाँच नहीं कर सकता, इसलिए फ़ॉर्म में सबसे नज़दीकी प्रकार स्वयं चुनें।", "तुमच्या पत्रातील कारण पॉलिसीच्या वगळण्यासारखे दिसते. हा फॉर्म अजून तो प्रकार तपासू शकत नाही, म्हणून फॉर्ममध्ये सर्वात जवळचा प्रकार स्वतः निवडा."],
   "{done} of {total} confirmed": ["{total} में से {done} की पुष्टि हुई", "{total} पैकी {done} ची पुष्टी झाली"],
+  // Task 4.2/4.3/4.5: new denial types and the evidence checklist. Machine translation, not reviewed.
+  "Policy exclusion": ["पॉलिसी का अपवर्जन", "पॉलिसीतील अपवर्जन"],
+  "Treatment said not to be medically necessary": ["उपचार चिकित्सकीय रूप से आवश्यक न बताया गया", "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता असे सांगितले"],
+  "Documents that may help your appeal": ["दस्तावेज़ जो आपकी अपील में मदद कर सकते हैं", "कागदपत्रे जी तुमच्या अपीलमध्ये मदत करू शकतात"],
+  "These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.": ["ये सुझाव हैं, कानूनी आवश्यकताएँ नहीं। चिकित्सक की टिप्पणी चिकित्सक को अपने शब्दों में स्वयं लिखनी और हस्ताक्षर करनी होती है।", "या सूचना आहेत, कायदेशीर आवश्यकता नाहीत. वैद्यकीय व्यावसायिकाची टिप्पणी त्यांनीच स्वतःच्या शब्दांत लिहून सही करायची असते."],
+  "Who can give you this: {who}": ["यह कौन दे सकता है: {who}", "हे कोण देऊ शकते: {who}"],
 };

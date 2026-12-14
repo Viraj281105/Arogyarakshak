@@ -433,6 +433,24 @@
         "title": "ActionStatus",
         "type": "string"
       },
+      "AppealEvidenceItem": {
+        "properties": {
+          "from_whom": {
+            "title": "From Whom",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "from_whom"
+        ],
+        "title": "AppealEvidenceItem",
+        "type": "object"
+      },
       "AppealResponse": {
         "properties": {
           "appeal_letter": {
@@ -1513,7 +1531,7 @@
             "type": "number"
           },
           "denial_category": {
-            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'",
+            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'",
             "title": "Denial Category",
             "type": "string"
           },
@@ -2003,6 +2021,13 @@
                 "type": "null"
               }
             ]
+          },
+          "evidence_checklist": {
+            "items": {
+              "$ref": "#/components/schemas/AppealEvidenceItem"
+            },
+            "title": "Evidence Checklist",
+            "type": "array"
           },
           "information_needed": {
             "description": "Facts that would change the answer.",

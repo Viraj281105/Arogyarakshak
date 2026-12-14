@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from kadi.explanation import Explanation
 
 from .clinical_triggers import ClinicalReviewTrigger
+from .evidence import AppealEvidenceItem
 
 
 class ClaimDenialInput(BaseModel):
@@ -29,7 +30,7 @@ class ClaimDenialInput(BaseModel):
     )
     denial_category: str = Field(
         ...,
-        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'"
+        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'"
     )
     denial_reason_raw: str = Field(..., description="Exact rejection reason quoted by insurer")
     diagnosis: str = Field(..., description="Primary clinical diagnosis")
@@ -101,6 +102,8 @@ class DisputeAuditResult(BaseModel):
     # ADR-011: whether this denial turns on clinical interpretation, so the user can route
     # it to a named human reviewer. Always present; never a prediction of the outcome.
     clinical_review: Optional[ClinicalReviewTrigger] = None
+    # What to attach to the appeal and who can supply it, for this type of denial. Suggestions, not legal requirements.
+    evidence_checklist: List[AppealEvidenceItem] = Field(default_factory=list)
 
 
 class GrievanceTimelineEvent(BaseModel):

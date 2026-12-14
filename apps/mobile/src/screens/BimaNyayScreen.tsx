@@ -173,6 +173,8 @@ export const BimaNyayScreen: React.FC = () => {
     ROOM_RENT_CAPPING: m.denialCategoryRoomRentCapping,
     INVESTIGATION_ONLY: m.denialCategoryInvestigationOnly,
     DELAYED_INTIMATION: m.denialCategoryDelayedIntimation,
+    EXCLUSION_CLAUSE: tr('Policy exclusion'),
+    NOT_MEDICALLY_NECESSARY: tr('Treatment said not to be medically necessary'),
   };
 
   const handleCopy = async () => {
@@ -254,6 +256,8 @@ export const BimaNyayScreen: React.FC = () => {
               ['ROOM_RENT_CAPPING', m.denialCategoryRoomRentCapping],
               ['INVESTIGATION_ONLY', m.denialCategoryInvestigationOnly],
               ['DELAYED_INTIMATION', m.denialCategoryDelayedIntimation],
+              ['EXCLUSION_CLAUSE', tr('Policy exclusion')],
+              ['NOT_MEDICALLY_NECESSARY', tr('Treatment said not to be medically necessary')],
             ] as const
           ).map(([value, label]) => (
             <Button
@@ -371,6 +375,25 @@ export const BimaNyayScreen: React.FC = () => {
                 ))}
               </View>
             ) : null
+          )}
+
+          {(result.evidence_checklist ?? []).length > 0 && (
+            <View style={{ marginBottom: spacing.sm }}>
+              <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 13, marginBottom: 4 }}>
+                {tr('Documents that may help your appeal')}
+              </Text>
+              <Text style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 4 }}>
+                {tr("These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.")}
+              </Text>
+              {(result.evidence_checklist ?? []).map((item) => (
+                <View key={item.what} style={{ marginBottom: 4 }}>
+                  <Text style={{ color: colors.textSecondary, fontSize: 12 }}>• {item.what}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: 12, marginLeft: 10 }}>
+                    {tr('Who can give you this: {who}', { who: item.from_whom })}
+                  </Text>
+                </View>
+              ))}
+            </View>
           )}
 
           {/* Appeal Tabs */}

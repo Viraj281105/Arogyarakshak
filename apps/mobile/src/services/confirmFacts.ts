@@ -176,7 +176,7 @@ export function isReady(rows: readonly RowState[], today: string): boolean {
 }
 
 /** The categories the form's dropdown offers today (an EXCLUSION_CLAUSE path comes with the Thursday rules). */
-export const FORM_CATEGORIES: readonly string[] = ["PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION"];
+export const FORM_CATEGORIES: readonly string[] = ["PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE", "NOT_MEDICALLY_NECESSARY"];
 
 export type CategoryState =
   | { kind: "suggested"; category: string }

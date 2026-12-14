@@ -2007,6 +2007,11 @@ const hi: Record<string, string> = {
   "Check the form, fill in anything still empty, then press the check button.": "फ़ॉर्म जाँचें, जो अभी खाली है उसे भरें, फिर जाँच बटन दबाएँ।",
   "Confirmed": "पुष्टि हो गई",
   "I agree": "मैं सहमत हूँ",
+  "Policy exclusion": "पॉलिसी का अपवर्जन",
+  "Treatment said not to be medically necessary": "उपचार चिकित्सकीय रूप से आवश्यक न बताया गया",
+  "Documents that may help your appeal": "दस्तावेज़ जो आपकी अपील में मदद कर सकते हैं",
+  "These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.": "ये सुझाव हैं, कानूनी आवश्यकताएँ नहीं। चिकित्सक की टिप्पणी चिकित्सक को अपने शब्दों में स्वयं लिखनी और हस्ताक्षर करनी होती है।",
+  "Who can give you this: {who}": "यह कौन दे सकता है: {who}",
 };
 
 export default hi;

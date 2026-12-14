@@ -58,6 +58,18 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     elif "ROOM_RENT" in category:
         covered = True
         needed.append("room_rent")
+    elif "NECESSAR" in category:
+        # No ground is stated: no official source on medical necessity has been read (ADR-033). The rules ask for the
+        # insurer's clinical basis, and the clinical-review trigger routes the dispute to a named clinician.
+        covered = True
+        needed.append("medical_necessity")
+        questions.append("necessity_basis")
+    elif "EXCLUSION" in category:
+        # The rules cannot read the exclusion's wording or judge whether it describes the treatment, so they never
+        # report "no ground" here: they ask for the clause and how it applies.
+        covered = True
+        needed.append("exclusion")
+        questions.append("exclusion_text")
     elif "DELAY" in category:
         covered = True
         needed.append("delay")

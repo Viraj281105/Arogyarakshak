@@ -38,6 +38,8 @@ export interface BimaNyayAnalysisResponse {
   regulatory_violations: RegulatoryViolation[];
   information_needed: string[];
   questions_for_insurer: string[];
+  /** What to attach to the appeal and who can supply it (suggestions, not legal requirements). */
+  evidence_checklist?: { what: string; from_whom: string }[];
   level_1_gro_appeal: string;
   level_2_bimabharosa_text: string;
   level_3_ombudsman_grounds: string;

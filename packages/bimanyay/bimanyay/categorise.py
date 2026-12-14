@@ -9,8 +9,7 @@ Honesty rules enforced here:
   * one supported category matched      -> ``suggested``;
   * two or more supported categories    -> ``unclear`` with the candidates, never a guess between them;
   * nothing supported matched           -> ``none``.
-A reason the rules can name but BimaNyay has no category for yet ("not medically necessary", deducted
-non-payable items) is reported in ``unsupported_kind`` and is never offered as a category; the person
+A reason the rules can name but BimaNyay has no category for yet (deducted non-payable items) is reported in ``unsupported_kind`` and is never offered as a category; the person
 picks from the categories the form has.
 """
 
@@ -27,9 +26,10 @@ CATEGORY_FOR_KIND: Dict[str, str] = {
     "investigation_only": "INVESTIGATION_ONLY",
     "late_intimation": "DELAYED_INTIMATION",
     "exclusion": "EXCLUSION_CLAUSE",
+    "not_medically_necessary": "NOT_MEDICALLY_NECESSARY",
 }
 # Recognised but not yet a category (a later task adds them, with their own rules and sources).
-UNSUPPORTED_KINDS = ("not_medically_necessary", "non_payable_items")
+UNSUPPORTED_KINDS = ("non_payable_items",)
 
 
 class CategorySuggestion(BaseModel):

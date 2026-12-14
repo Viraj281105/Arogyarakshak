@@ -2512,6 +2512,13 @@ export interface components {
          * @enum {string}
          */
         ActionStatus: "planned" | "draft_prepared" | "sent" | "awaiting_response" | "response_received" | "further_action_needed" | "resolved" | "partially_resolved" | "unresolved" | "closed" | "withdrawn";
+        /** AppealEvidenceItem */
+        AppealEvidenceItem: {
+            /** From Whom */
+            from_whom: string;
+            /** What */
+            what: string;
+        };
         /** AppealResponse */
         AppealResponse: {
             /** Appeal Letter */
@@ -2978,7 +2985,7 @@ export interface components {
             claimed_amount: number;
             /**
              * Denial Category
-             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'
+             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'
              */
             denial_category: string;
             /**
@@ -3196,6 +3203,8 @@ export interface components {
          */
         DisputeAuditResult: {
             clinical_review?: components["schemas"]["ClinicalReviewTrigger"] | null;
+            /** Evidence Checklist */
+            evidence_checklist?: components["schemas"]["AppealEvidenceItem"][];
             /**
              * Information Needed
              * @description Facts that would change the answer.

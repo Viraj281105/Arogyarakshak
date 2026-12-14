@@ -2007,6 +2007,11 @@ const mr: Record<string, string> = {
   "Check the form, fill in anything still empty, then press the check button.": "फॉर्म तपासा, जे अजून रिकामे आहे ते भरा, मग तपासा बटण दाबा.",
   "Confirmed": "पुष्टी झाली",
   "I agree": "मी सहमत आहे",
+  "Policy exclusion": "पॉलिसीतील अपवर्जन",
+  "Treatment said not to be medically necessary": "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता असे सांगितले",
+  "Documents that may help your appeal": "कागदपत्रे जी तुमच्या अपीलमध्ये मदत करू शकतात",
+  "These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.": "या सूचना आहेत, कायदेशीर आवश्यकता नाहीत. वैद्यकीय व्यावसायिकाची टिप्पणी त्यांनीच स्वतःच्या शब्दांत लिहून सही करायची असते.",
+  "Who can give you this: {who}": "हे कोण देऊ शकते: {who}",
 };
 
 export default mr;

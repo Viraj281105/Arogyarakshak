@@ -216,6 +216,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               ROOM_RENT_CAPPING: t.denialCategoryRoomRentCapping,
               INVESTIGATION_ONLY: t.denialCategoryInvestigationOnly,
               DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
+              EXCLUSION_CLAUSE: tr("Policy exclusion"),
+              NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
             }}
             onApply={applyLetterValues}
             onCancel={() => {
@@ -273,6 +275,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
                 <option value="ROOM_RENT_CAPPING">{t.denialCategoryRoomRentCapping}</option>
                 <option value="INVESTIGATION_ONLY">{t.denialCategoryInvestigationOnly}</option>
                 <option value="DELAYED_INTIMATION">{t.denialCategoryDelayedIntimation}</option>
+                <option value="EXCLUSION_CLAUSE">{tr("Policy exclusion")}</option>
+                <option value="NOT_MEDICALLY_NECESSARY">{tr("Treatment said not to be medically necessary")}</option>
               </select>
             </div>
             {text("bm-diagnosis", t.diagnosis, diagnosis, setDiagnosis)}

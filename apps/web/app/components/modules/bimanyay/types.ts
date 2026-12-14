@@ -37,6 +37,8 @@ export interface DisputeAuditResult {
   level_2_bimabharosa_text: string;
   level_3_ombudsman_grounds: string;
   clinical_review?: ClinicalReviewTrigger | null;
+  /** What to attach to the appeal and who can supply it (suggestions, not legal requirements). */
+  evidence_checklist?: { what: string; from_whom: string }[];
 }
 
 export interface GrievanceTimelineEvent {
