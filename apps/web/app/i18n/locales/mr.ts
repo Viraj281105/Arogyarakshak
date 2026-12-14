@@ -2019,6 +2019,14 @@ const mr: Record<string, string> = {
   "There is no upcoming deadline to add.": "जोडण्यासाठी पुढील कोणतीही अंतिम तारीख नाही.",
   "Calendar file saved. Open it to add the dates to your calendar.": "कॅलेंडर फाइल जतन केली. तारखा कॅलेंडरमध्ये जोडण्यासाठी ती उघडा.",
   "Add deadlines to my calendar": "माझ्या कॅलेंडरमध्ये अंतिम तारखा जोडा",
+  "What to do today": "आज काय करायचे",
+  "Send your appeal to the insurer's grievance officer, with the insurer's letter and your documents.": "विमा कंपनीच्या तक्रार निवारण अधिकाऱ्याकडे तुमचे अपील पाठवा, सोबत विमा कंपनीचे पत्र आणि तुमची कागदपत्रे द्या.",
+  "The insurer's reply window has ended. If you have no answer, or you are not satisfied with it, you can complain on the Bima Bharosa portal.": "विमा कंपनीच्या उत्तराची मुदत संपली आहे. उत्तर मिळाले नसेल किंवा ते समाधानकारक नसेल, तर तुम्ही बीमा भरोसा पोर्टलवर तक्रार करू शकता.",
+  "The Bima Bharosa window has ended. If it is still not settled, you can complain to the Insurance Ombudsman.": "बीमा भरोसाची मुदत संपली आहे. प्रकरण अजूनही मिटले नसेल, तर तुम्ही विमा लोकपालाकडे तक्रार करू शकता.",
+  "The one-year limit, counted from the dates you entered, has passed. Check it against your own records. An Insurance Ombudsman's office or a legal aid centre can tell you whether anything can still be done.": "तुम्ही दिलेल्या तारखांवरून मोजलेली एक वर्षाची मर्यादा उलटून गेली आहे. ती तुमच्या नोंदींशी पडताळा. विमा लोकपालाचे कार्यालय किंवा विधी सहाय्य केंद्र अजूनही काही करता येईल का ते सांगू शकते.",
+  "The limit ended on {date}": "मर्यादा {date} रोजी संपली",
+  "Do this by {date}": "हे {date} पर्यंत करा",
+  "These dates are counted from the dates you entered. Check them against your own records.": "या तारखा तुम्ही दिलेल्या तारखांवरून मोजल्या आहेत. त्या तुमच्या नोंदींशी पडताळा.",
 };
 
 export default mr;

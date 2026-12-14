@@ -11,6 +11,7 @@ import { DisputeSummary } from "./bimanyay/DisputeSummary";
 import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
 import { LetterUpload } from "./bimanyay/LetterUpload";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
+import { NextStep } from "./bimanyay/NextStep";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
 import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
@@ -365,6 +366,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       {/* Real Audit Results */}
       {result && (
         <div className="bm-results">
+          <NextStep timeline={timelineApi.data} currentLang={currentLang} />
           <DisputeSummary result={result} currentLang={currentLang} />
           <LazyModulePlan module="bimanyay" result={result} timeline={timelineApi.data?.timeline_events ?? []} caseId={caseId} />
           <ClinicalSection result={result} caseId={caseId} caseToken={caseToken} insurerName={insurerName} />

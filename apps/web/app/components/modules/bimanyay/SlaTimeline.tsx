@@ -35,13 +35,13 @@ function daysUntil(iso: string): number | null {
   return Math.round((d.getTime() - today.getTime()) / 86_400_000);
 }
 
-const formatDate = (iso: string, lang: Language) => {
+export const formatDate = (iso: string, lang: Language) => {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
 };
 
 /** Today as YYYY-MM-DD in the person's own calendar (not UTC). */
-function localToday(): string {
+export function localToday(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

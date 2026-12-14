@@ -2019,6 +2019,14 @@ const hi: Record<string, string> = {
   "There is no upcoming deadline to add.": "जोड़ने के लिए कोई आने वाली अंतिम तारीख नहीं है।",
   "Calendar file saved. Open it to add the dates to your calendar.": "कैलेंडर फ़ाइल सहेज ली गई। तारीखें कैलेंडर में जोड़ने के लिए उसे खोलें।",
   "Add deadlines to my calendar": "मेरे कैलेंडर में अंतिम तारीखें जोड़ें",
+  "What to do today": "आज क्या करना है",
+  "Send your appeal to the insurer's grievance officer, with the insurer's letter and your documents.": "बीमा कंपनी के शिकायत निवारण अधिकारी को अपनी अपील भेजें, साथ में बीमा कंपनी का पत्र और अपने दस्तावेज़ दें।",
+  "The insurer's reply window has ended. If you have no answer, or you are not satisfied with it, you can complain on the Bima Bharosa portal.": "बीमा कंपनी के उत्तर की अवधि समाप्त हो गई है। यदि आपको उत्तर नहीं मिला या आप उससे संतुष्ट नहीं हैं, तो आप बीमा भरोसा पोर्टल पर शिकायत कर सकते हैं।",
+  "The Bima Bharosa window has ended. If it is still not settled, you can complain to the Insurance Ombudsman.": "बीमा भरोसा की अवधि समाप्त हो गई है। यदि मामला अब भी नहीं सुलझा, तो आप बीमा लोकपाल के पास शिकायत कर सकते हैं।",
+  "The one-year limit, counted from the dates you entered, has passed. Check it against your own records. An Insurance Ombudsman's office or a legal aid centre can tell you whether anything can still be done.": "आपकी दी हुई तारीखों से गिनी गई एक वर्ष की सीमा बीत चुकी है। इसे अपने रिकॉर्ड से मिलाएँ। बीमा लोकपाल का कार्यालय या विधिक सहायता केंद्र बता सकता है कि अब भी कुछ किया जा सकता है या नहीं।",
+  "The limit ended on {date}": "सीमा {date} को समाप्त हुई",
+  "Do this by {date}": "यह {date} तक करें",
+  "These dates are counted from the dates you entered. Check them against your own records.": "ये तारीखें आपकी दी हुई तारीखों से गिनी गई हैं। इन्हें अपने रिकॉर्ड से मिलाएँ।",
 };
 
 export default hi;
