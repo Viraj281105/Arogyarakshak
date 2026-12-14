@@ -18,7 +18,8 @@
       },
       "package": "com.arogyarakshak.mobile",
       "permissions": [
-        "CAMERA"
+        "CAMERA",
+        "POST_NOTIFICATIONS"
       ],
       "versionCode": 1010099
     },
@@ -34,6 +35,12 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "deadlines"
+        }
+      ],
       [
         "expo-splash-screen",
         {

@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import { clearCaseAccessToken } from './caseAuth';
+import { turnOffDeadlineReminders } from '../services/notificationScheduler';
 import {
   CaseResponse,
   CaseCreatedResponse,
@@ -73,6 +74,8 @@ export const api = {
     deleteCase: async (caseId: string) => {
       const result = await apiClient.delete<void>(`/api/v1/kadi/cases/${caseId}`);
       clearCaseAccessToken(caseId);
+      // Reminders must not outlive the case data they were made from (turnOff never throws).
+      await turnOffDeadlineReminders();
       return result;
     },
 

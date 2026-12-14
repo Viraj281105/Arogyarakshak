@@ -24,6 +24,7 @@ import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
 import { LetterReader } from './bimanyay/LetterReader';
 import type { FormPatch } from '../services/confirmFacts';
+import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
 /** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
 const BIMA_BHAROSA_URL = 'https://bimabharosa.irdai.gov.in/';
@@ -80,6 +81,32 @@ export const BimaNyayScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BimaNyayAnalysisResponse | null>(null);
   const [timeline, setTimeline] = useState<BimaNyayTimelineResponse | null>(null);
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  const [remindersOn, setRemindersOn] = useState(false);
+  React.useEffect(() => {
+    remindersAreOn().then(setRemindersOn, () => setRemindersOn(false));
+  }, []);
+
+  /** Local reminders only: asked for by the person, with the phone's own permission prompt. */
+  const toggleReminders = async () => {
+    if (remindersOn) {
+      await turnOffDeadlineReminders();
+      setRemindersOn(false);
+      setReminderNote(tr('Reminders are off.'));
+      return;
+    }
+    const outcome = await turnOnDeadlineReminders(timeline?.timeline_events ?? []);
+    setRemindersOn(outcome.status === 'on');
+    setReminderNote(
+      outcome.status === 'on'
+        ? tr('Reminders are on: {count} set.', { count: outcome.count })
+        : outcome.status === 'none'
+          ? tr('There is no upcoming deadline to remind you about.')
+          : outcome.status === 'denied'
+            ? tr("Notifications are turned off for this app. Turn them on in your phone's settings to get reminders.")
+            : tr('Reminders could not be set on this device.'),
+    );
+  };
   const [error, setError] = useState<string | null>(null);
   const [offlineQueued, setOfflineQueued] = useState(false);
   const [activeTab, setActiveTab] = useState<'gro' | 'bimabharosa' | 'ombudsman'>('gro');
@@ -459,6 +486,14 @@ export const BimaNyayScreen: React.FC = () => {
               <ExplainToggle explanation={event.explanation} />
             </View>
           ))}
+          <Button
+            title={remindersOn ? tr('Turn reminders off') : tr('Remind me before each deadline')}
+            onPress={toggleReminders}
+            variant="secondary"
+          />
+          <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: spacing.xs }} accessibilityLiveRegion="polite">
+            {reminderNote ?? tr('Reminders stay on this phone. They show a date, never your health details.')}
+          </Text>
         </Card>
       )}
 
