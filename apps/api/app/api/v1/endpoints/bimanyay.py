@@ -67,6 +67,10 @@ class TimelineRequest(BaseModel):
     current_tier: Literal["LEVEL_1_GRO", "LEVEL_2_BIMA_BHAROSA", "LEVEL_3_OMBUDSMAN"] = Field(
         default="LEVEL_1_GRO", description="Current escalation tier"
     )
+    language: Literal["en", "hi", "mr"] = Field(
+        default="en",
+        description="Language of the titles, instructions and explanations in the response. Hindi and Marathi are unreviewed machine text.",
+    )
     insurer_reply_date: Optional[str] = Field(
         None,
         description=(
@@ -204,6 +208,16 @@ async def track_timeline(
             claim_number=req.claim_number,
             current_tier=req.current_tier,
             insurer_reply_date=req.insurer_reply_date,
+            language=req.language,
+        )
+        # The stored record stays in English whatever language the person reads, so the claim pack and any other
+        # reader of it see one canonical wording.
+        stored = timeline if req.language == "en" else calculate_grievance_timeline(
+            insurer_name=req.insurer_name,
+            date_initiated=req.date_initiated,
+            claim_number=req.claim_number,
+            current_tier=req.current_tier,
+            insurer_reply_date=req.insurer_reply_date,
         )
 
         # Persist grievance record
@@ -219,7 +233,7 @@ async def track_timeline(
         )
         db.add(grievance_record)
 
-        for event in timeline.timeline_events:
+        for event in stored.timeline_events:
             event_record = BimaNyayTimelineEvent(
                 id=str(uuid.uuid4()),
                 grievance_id=grievance_id,

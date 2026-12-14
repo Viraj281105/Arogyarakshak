@@ -2012,6 +2012,13 @@ const mr: Record<string, string> = {
   "Documents that may help your appeal": "कागदपत्रे जी तुमच्या अपीलमध्ये मदत करू शकतात",
   "These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.": "या सूचना आहेत, कायदेशीर आवश्यकता नाहीत. वैद्यकीय व्यावसायिकाची टिप्पणी त्यांनीच स्वतःच्या शब्दांत लिहून सही करायची असते.",
   "Who can give you this: {who}": "हे कोण देऊ शकते: {who}",
+  "ArogyaRakshak: insurer reply window ends": "ArogyaRakshak: विमा कंपनीच्या उत्तराची मुदत संपते",
+  "ArogyaRakshak: Bima Bharosa step due": "ArogyaRakshak: बीमा भरोसा टप्पा देय",
+  "ArogyaRakshak: Ombudsman one-year limit": "ArogyaRakshak: लोकपालाची एक वर्षाची मर्यादा",
+  "Open ArogyaRakshak to see the next step. Check this date against your own records: it is counted from the dates you entered.": "पुढील पायरी पाहण्यासाठी ArogyaRakshak उघडा. ही तारीख तुमच्या नोंदींशी पडताळा: ती तुम्ही दिलेल्या तारखांवरून मोजली आहे.",
+  "There is no upcoming deadline to add.": "जोडण्यासाठी पुढील कोणतीही अंतिम तारीख नाही.",
+  "Calendar file saved. Open it to add the dates to your calendar.": "कॅलेंडर फाइल जतन केली. तारखा कॅलेंडरमध्ये जोडण्यासाठी ती उघडा.",
+  "Add deadlines to my calendar": "माझ्या कॅलेंडरमध्ये अंतिम तारखा जोडा",
 };
 
 export default mr;

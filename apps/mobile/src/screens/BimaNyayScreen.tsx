@@ -125,6 +125,7 @@ export const BimaNyayScreen: React.FC = () => {
         claim_number: claimNumber.trim() || undefined,
         current_tier: 'LEVEL_1_GRO',
         insurer_reply_date: replyDate.trim() || null,
+        language: language as 'en' | 'hi' | 'mr',
       });
       setTimeline(timelineResult);
     } catch (err) {

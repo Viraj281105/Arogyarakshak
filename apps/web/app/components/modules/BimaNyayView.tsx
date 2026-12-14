@@ -133,6 +133,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         claim_number: claimNumber.trim() || null,
         current_tier: "LEVEL_1_GRO",
         insurer_reply_date: replyDate || null,
+        language: currentLang,
       },
     });
   };

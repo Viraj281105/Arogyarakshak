@@ -2012,6 +2012,13 @@ const hi: Record<string, string> = {
   "Documents that may help your appeal": "दस्तावेज़ जो आपकी अपील में मदद कर सकते हैं",
   "These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.": "ये सुझाव हैं, कानूनी आवश्यकताएँ नहीं। चिकित्सक की टिप्पणी चिकित्सक को अपने शब्दों में स्वयं लिखनी और हस्ताक्षर करनी होती है।",
   "Who can give you this: {who}": "यह कौन दे सकता है: {who}",
+  "ArogyaRakshak: insurer reply window ends": "ArogyaRakshak: बीमा कंपनी के उत्तर की अवधि समाप्त",
+  "ArogyaRakshak: Bima Bharosa step due": "ArogyaRakshak: बीमा भरोसा का चरण देय",
+  "ArogyaRakshak: Ombudsman one-year limit": "ArogyaRakshak: लोकपाल की एक वर्ष की सीमा",
+  "Open ArogyaRakshak to see the next step. Check this date against your own records: it is counted from the dates you entered.": "अगला कदम देखने के लिए ArogyaRakshak खोलें। इस तारीख को अपने रिकॉर्ड से मिलाएँ: यह आपकी दी हुई तारीखों से गिनी गई है।",
+  "There is no upcoming deadline to add.": "जोड़ने के लिए कोई आने वाली अंतिम तारीख नहीं है।",
+  "Calendar file saved. Open it to add the dates to your calendar.": "कैलेंडर फ़ाइल सहेज ली गई। तारीखें कैलेंडर में जोड़ने के लिए उसे खोलें।",
+  "Add deadlines to my calendar": "मेरे कैलेंडर में अंतिम तारीखें जोड़ें",
 };
 
 export default hi;

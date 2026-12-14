@@ -4570,6 +4570,13 @@ export interface components {
              * @description Date of the insurer's rejection or reply (YYYY-MM-DD). The Ombudsman's one-year limit runs from it; without it the start date is used and the response warns that the real deadline may be earlier.
              */
             insurer_reply_date?: string | null;
+            /**
+             * Language
+             * @description Language of the titles, instructions and explanations in the response. Hindi and Marathi are unreviewed machine text.
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "hi" | "mr";
         };
         /** TokenRequest */
         TokenRequest: {

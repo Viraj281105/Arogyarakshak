@@ -9,6 +9,9 @@ caller chooses to link to a case, not a breaking change to the existing feature.
 """
 
 import asyncio
+import re
+
+import pytest
 
 from sqlalchemy import select
 
@@ -67,6 +70,23 @@ def test_analyze_without_case_id_still_works_standalone():
 def test_timeline_without_case_id_still_works_standalone():
     res = client.post("/api/v1/bimanyay/timeline", json=TIMELINE_PAYLOAD)
     assert res.status_code == 200
+
+
+@pytest.mark.parametrize("language", ["hi", "mr"])
+def test_timeline_is_returned_in_the_asked_language_but_stored_in_english(language):
+    """Task 5.4: the person reads Hindi/Marathi; the stored record keeps one canonical English wording."""
+    from app.models import BimaNyayTimelineEvent
+
+    payload = {**TIMELINE_PAYLOAD, "insurer_name": "Lang Test Insurer", "language": language}
+    res = client.post("/api/v1/bimanyay/timeline", json=payload)
+    assert res.status_code == 200
+    titles = [e["title"] for e in res.json()["timeline_events"]]
+    assert all(re.search(r"[\u0900-\u097F]", t) for t in titles)
+    stored = _with_session(lambda s: s.execute(select(BimaNyayTimelineEvent.title)))
+    stored_titles = stored.scalars().all()
+    assert "Tier 2: IRDAI Bima Bharosa Portal Escalation" in stored_titles
+    assert not any(re.search(r"[\u0900-\u097F]", t) for t in stored_titles)
+    assert client.post("/api/v1/bimanyay/timeline", json={**TIMELINE_PAYLOAD, "language": "fr"}).status_code == 422
 
 
 # ---------------------------------------------------------------------------
