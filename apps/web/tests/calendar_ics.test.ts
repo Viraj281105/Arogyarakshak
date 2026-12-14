@@ -63,7 +63,7 @@ test("an unreal date or an unknown tier is skipped rather than written wrongly",
 });
 
 test("text is escaped and long Hindi lines fold without splitting a character", () => {
-  assert.equal(escapeText("a,b;c\\d\ne"), "a\\,b\;c\\\\d\\ne");
+  assert.equal(escapeText("a,b;c\\d\ne"), "a\\,b\\;c\\\\d\\ne");
   const long = "SUMMARY:" + "बीमा".repeat(40);
   const folded = fold(long);
   const enc = new TextEncoder();

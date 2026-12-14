@@ -32,6 +32,34 @@ features; the legal wording still needs a practitioner's review.
   Marathi) and the drafting prompt ask for a written reply within 30 days of the letter instead. The
   rule's source (regulation 27 of the 2016 Regulations) was repealed in 2024 and is unverified.
 
+## [1.2.0-rc.1] - 2026-12-14 (candidate, not released)
+
+The rejected-claim flow, end to end. Everything below is measured on synthetic or team-written data. The legal
+wording and the 14 new denial rules still need a practitioner's review (`docs/validation/denial-rules-review.md`);
+Hindi and Marathi text is machine-translated and unreviewed.
+
+### Added
+- **Read the rejection letter** (`POST /api/v1/bimanyay/denial-letter/read`): the insurer's letter (PDF, photo or text) is
+  read in memory and discarded. Each value (policy and claim number, letter date, amounts, stated reason, clause) is shown
+  with the words it came from; nothing reaches an appeal until the person confirms or corrects it (ADR-038).
+  An optional model pass can only add an exact quotation from the letter, after names and numbers are masked.
+- **Web and mobile screens** to upload or photograph the letter and check what was read.
+- **New denial paths:** not medically necessary, and exclusion clause, with an **evidence checklist** of documents that may
+  help and who can supply each.
+- **Deadlines:** English, Hindi and Marathi timeline; India-time dates; a calendar (`.ics`) file on the web; local phone
+  reminders on mobile (`expo-notifications`); a "What to do today" card on the web.
+- **Follow-up letter** (`POST /api/v1/bimanyay/follow-up`): says what changed after the insurer's reply and repeats no
+  ground the new facts do not support. Stateless.
+- **Mobile action tracker** on the BimaNyay screen, as on the web.
+- Landing page, README and demo guide lead with the rejected-claim flow; `docs/operations/hosting-options.md`
+  compares three single-server options (nothing bought).
+
+### Changed
+- Claim number and letter date now flow into all three appeal drafts. API additions are additive (`docs/api/openapi.json`).
+
+### Not verified
+See `docs/planning/week-2026-12-14-review.md`.
+
 ## [1.1.0] - 2026-12-11
 
 Fixes from a read-only audit of 1.0.0 (report: `docs/evaluation/audit-2026-12-11/`). No new

@@ -7,8 +7,6 @@ import { PUBLIC_ROUTES } from "../publicNav";
 import { MODULES_EN } from "./modules";
 import type { FaqItem, PublicCopy } from "./types";
 
-const CHECK_HREF = `${WORKSPACE_PATH}#intake-dropzone`;
-
 const FAQ_EN: FaqItem[] = [
   {
     id: "what",

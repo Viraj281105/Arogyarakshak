@@ -22,7 +22,7 @@ const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 
 /** iCalendar text values escape backslash, semicolon, comma and newline. */
 export function escapeText(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 /** Folds a content line to at most 75 octets (UTF-8) per line, never splitting a character. */
