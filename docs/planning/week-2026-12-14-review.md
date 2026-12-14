@@ -24,7 +24,7 @@ Sunday: review fixes (calendar semicolon escaping), changelog, this page.
 | The letter text is not stored or logged | Code read: endpoint and service log counts only, response is `no-store`, the model pass masks identifiers first. A test asserts no row, file or log line. Not checked against a running deployment. |
 | Wrong-value rate on held-out letters measured and written down | Measured on two held-out sets, both now spent (`docs/evaluation/`). A third set is needed before more tuning. |
 | Every new ground has an official source; every new rule on the review sheet | **No.** Rules are on the sheet; the official source pack (4.1) was not built (no network to IRDAI sources). No new legal ground was added without one. |
-| All tests and checks pass in one run | **Not met.** The combined Python run (`pytest apps/api packages`) was started on 2026-12-14 but had produced no result when this was written, so it is unproven. Web, mobile and root checks did pass (below). |
+| All tests and checks pass in one run | **Mostly met, not literally.** Every suite passes, but the Python tests ran in chunks, not one invocation (see the results table). |
 
 ## Not verified
 
@@ -61,5 +61,6 @@ Sunday: review fixes (calendar semicolon escaping), changelog, this page.
 | Mobile: type check, 282 tests | pass |
 | Root: `check:generated`, 101 tests | pass |
 | Python, targeted: bimanyay and timeline API (198), follow-up work (200), Thursday's related set (592, 2 skipped) | pass, each run after its change |
-| Python, combined `pytest apps/api packages` in one run | **no result**: two runs were started and neither wrote output. Rerun before any release; do not treat this line as passing. |
+| Python, in the project's own `arogyarakshak-api` image, run in chunks | **pass**: kadi 821 (6 skipped), billnyay 356, daavisetu 37, schemesetu 132, dawacheck 246, bimanyay 170; `apps/api` in four parts: 432, 168 (2 skipped), 289, 168 (4 skipped) = 1,057 passed, 6 skipped, 0 failed. Run in four parts, not as one pytest invocation, so cross-file test-order effects are not covered. |
+| CI on PR 229 (2026-12-14) | Docker build, web, mobile and 14 other checks pass after the mobile bundle budget was raised (ruling in `docs/development/performance-budgets.md`). Backend Suite was still running when this was written. |
 | `lint-imports`, terminology audit, Playwright, image builds | not run |
