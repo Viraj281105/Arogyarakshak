@@ -10,6 +10,7 @@ import logging
 import os
 import pathlib
 import tempfile
+import time
 
 from sqlalchemy import text
 
@@ -59,7 +60,10 @@ def _scan_dirs():
     return {pathlib.Path(tempfile.gettempdir()), pathlib.Path.cwd()}
 
 
-def _files_containing_markers(directories):
+def _files_containing_markers(directories, since=0.0):
+    """Files holding a marker. Only files written or changed at or after `since` (epoch seconds) are read: a read that
+    leaks leaves a new or changed file, and walking and reading a whole repository checkout made this test run for
+    over five minutes in CI (2026-12-14)."""
     hits = []
     for root in directories:
         for dirpath, _dirs, files in os.walk(root):
@@ -73,7 +77,8 @@ def _files_containing_markers(directories):
                     hits.append(str(path))
                     continue
                 try:
-                    if path.stat().st_size > 5_000_000:
+                    info = path.stat()
+                    if info.st_mtime < since or info.st_size > 5_000_000:
                         continue
                     data = path.read_bytes()
                 except OSError:
@@ -87,6 +92,7 @@ def test_a_read_leaves_no_row_file_or_log_line_holding_the_letter(caplog):
     client.auth_headers()  # sign in first so the account's own rows are in place before the "before" snapshot
     before_db = _dump_database()
     assert not any(m in before_db for m in MARKERS)
+    started = time.time() - 2  # a little slack for coarse file-system timestamps
 
     with caplog.at_level(logging.DEBUG):
         response = client.post(URL, files={"file": (NAME, LETTER.encode(), "text/plain")})
@@ -100,7 +106,7 @@ def test_a_read_leaves_no_row_file_or_log_line_holding_the_letter(caplog):
     leaked_logs = [m for m in MARKERS if m in caplog.text]
     assert not leaked_logs, f"log lines hold: {leaked_logs}"
 
-    leaked_files = _files_containing_markers(_scan_dirs())
+    leaked_files = _files_containing_markers(_scan_dirs(), since=started)
     assert not leaked_files, f"files hold the letter: {leaked_files}"
 
 
@@ -112,6 +118,7 @@ def test_a_failed_read_leaves_nothing_either(caplog, monkeypatch):
 
     monkeypatch.setattr(service, "parse_document", explode)
     client.auth_headers()
+    started = time.time() - 2
     with caplog.at_level(logging.DEBUG):
         try:
             response = client.post(URL, files={"file": (NAME, LETTER.encode(), "text/plain")})
@@ -123,4 +130,16 @@ def test_a_failed_read_leaves_nothing_either(caplog, monkeypatch):
     assert POLICY not in body
     assert POLICY not in caplog.text, "the failure log line quotes the letter"
     assert not any(m in _dump_database() for m in MARKERS)
-    assert not _files_containing_markers(_scan_dirs())
+    assert not _files_containing_markers(_scan_dirs(), since=started)
+
+
+def test_the_file_scan_still_finds_a_planted_file_and_ignores_an_old_one(tmp_path):
+    """Control for the scan itself, so a faster scan cannot quietly stop finding anything."""
+    old = tmp_path / "old.txt"
+    old.write_text(f"policy {POLICY}")
+    os.utime(old, (1_000_000_000, 1_000_000_000))
+    started = time.time() - 2
+    new = tmp_path / "new.txt"
+    new.write_text(f"policy {POLICY}")
+    assert _files_containing_markers({tmp_path}, since=started) == [str(new)]
+    assert str(old) in _files_containing_markers({tmp_path}, since=0.0)
