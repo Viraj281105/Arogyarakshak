@@ -10,7 +10,9 @@ import { pathToFileURL } from "node:url";
 // WS5-shell measured 2,394,806 B; budget = that + about 8%, rounded (ruling 2026-11-18; was
 // 2,900,000). Raising it needs a concrete screen, a fresh measurement and a documented ruling
 // (see docs/development/performance-budgets.md, mobile section).
-export const MOBILE_BUNDLE_BUDGET_BYTES = 2_600_000;
+// Raised to 2,700,000 on 2026-12-14: the rejected-claim features (expo-notifications, the action tracker, the
+// letter reader screens and their Hindi/Marathi text) measured 2,661,401 B in CI. See performance-budgets.md.
+export const MOBILE_BUNDLE_BUDGET_BYTES = 2_700_000;
 
 const fmt = (n) => n.toLocaleString("en-US");
 

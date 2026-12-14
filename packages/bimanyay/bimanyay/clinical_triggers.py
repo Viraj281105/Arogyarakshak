@@ -19,6 +19,10 @@ CLINICAL_DENIAL_CATEGORIES = {
         "The insurer characterised the admission as for investigation only — whether active "
         "treatment required inpatient care is a clinical question."
     ),
+    "NOT_MEDICALLY_NECESSARY": (
+        "The insurer disputes medical necessity — whether the treatment or admission was needed is "
+        "a clinical question, and it is for a named clinician to answer, not for these rules."
+    ),
     "PED_NON_DISCLOSURE": (
         "The insurer alleges a pre-existing disease — whether the condition existed before "
         "the policy, and when it was diagnosable, is a clinical question."

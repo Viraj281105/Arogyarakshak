@@ -15,6 +15,10 @@ export interface BimaNyayAnalysisRequest {
   /** null: not known. The rules then ask for the fact instead of assuming it. */
   fraud_alleged?: boolean | null;
   policy_clause_cited?: boolean | null;
+  /** The insurer's claim number (not the policy number), printed exactly as given. */
+  claim_number?: string;
+  /** Date on the insurer's letter, YYYY-MM-DD. */
+  insurer_letter_date?: string;
 }
 
 export interface RegulatoryViolation {
@@ -34,6 +38,8 @@ export interface BimaNyayAnalysisResponse {
   regulatory_violations: RegulatoryViolation[];
   information_needed: string[];
   questions_for_insurer: string[];
+  /** What to attach to the appeal and who can supply it (suggestions, not legal requirements). */
+  evidence_checklist?: { what: string; from_whom: string }[];
   level_1_gro_appeal: string;
   level_2_bimabharosa_text: string;
   level_3_ombudsman_grounds: string;
@@ -53,6 +59,8 @@ export interface BimaNyayTimelineRequest {
   current_tier: string;
   /** Date on the insurer's rejection letter (YYYY-MM-DD); the Ombudsman's one year counts from it. */
   insurer_reply_date?: string | null;
+  /** Language of the titles, instructions and explanations in the response. */
+  language?: 'en' | 'hi' | 'mr';
 }
 
 export interface GrievanceTimelineEvent {

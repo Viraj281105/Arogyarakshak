@@ -1,0 +1,371 @@
+"""
+Rule-based reading of the identifying facts in a rejection letter (ADR-038, week plan task 2.1):
+policy number, claim number, letter date, and the claimed, paid and denied amounts.
+
+Everything here is deterministic text matching. It returns ``LetterFact`` objects:
+
+  * ``found``     only when a label or amount-context rule matched, with the exact quote;
+  * ``unclear``   when the letter gives two or more different readings for one fact;
+  * ``not_found`` otherwise. A fact is never derived (the denied amount is not
+    "claimed minus paid"), and an amount written only in Hindi or Marathi words is
+    reported ``not_found`` rather than guessed.
+
+Devanagari digits are matched as ASCII digits (the mapping is one character to one
+character, so quote offsets are those of the original text); the fact value is
+canonical (ISO date, plain-digit amount) and the quote is the letter's own words.
+Common OCR confusions (``O`` for ``0``, ``l`` or ``I`` for ``1``) are repaired only
+inside tokens that already contain a real digit.
+"""
+
+import re
+from datetime import date
+from typing import Dict, List, Optional, Tuple
+
+from kadi.denial_letter.models import MAX_QUOTE_CHARS, DenialLetterFacts, LetterFact
+
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_OCR_DIGITS = str.maketrans({"O": "0", "o": "0", "l": "1", "I": "1"})
+
+
+def normalise_digits(text: str) -> str:
+    """Devanagari digits to ASCII, one character for one character (offsets are kept)."""
+    return text.translate(_DEVANAGARI_DIGITS)
+
+
+def _repair_digits(token: str) -> Optional[str]:
+    """Fix O/l/I inside a token that already has a real digit; otherwise refuse."""
+    if not re.search(r"[0-9]", token):
+        return None
+    return token.translate(_OCR_DIGITS)
+
+
+def _quote(original: str, start: int, end: int) -> str:
+    return original[start:end].strip()[:MAX_QUOTE_CHARS]
+
+
+def _fact_from(candidates: List[Tuple[str, str]]) -> LetterFact:
+    """(value, quote) readings in order of appearance -> found / unclear / not_found."""
+    seen: Dict[str, str] = {}
+    for value, quote in candidates:
+        seen.setdefault(value, quote)
+    if not seen:
+        return LetterFact.not_found()
+    if len(seen) == 1:
+        value, quote = next(iter(seen.items()))
+        return LetterFact.found(value, quote)
+    return LetterFact.unclear(list(seen))
+
+
+# --------------------------------------------------------------------------- identifiers
+
+_POLICY_LABEL = re.compile(
+    r"(?<![A-Za-z])Policy\s*(?P<kind>(?:Number|N[o0O](?![A-Za-z])\.?|Ref(?:erence)?\.?(?:\s*N[o0O](?![A-Za-z])\.?)?))?"
+    r"|पॉलिसी\s*(?P<kind_hi>क्रमांक|क्र\.?|नंबर|संख्या)",
+    re.IGNORECASE,
+)
+_CLAIM_LABEL = re.compile(
+    r"(?<![A-Za-z])C[l1iI]a[l1iI]m\s*(?P<kind>(?:Number|N[o0O](?![A-Za-z])\.?|Ref(?:erence)?\.?(?:\s*N[o0O](?![A-Za-z])\.?)?))?"
+    r"|(?:दावा|क्लेम)\s*(?P<kind_hi>क्रमांक|क्र\.?|नंबर|संख्या)",
+    re.IGNORECASE,
+)
+_ID_TOKEN = re.compile(r"^[A-Z0-9/\-]+$")
+
+
+def _identifier(text: str, original: str, label: "re.Pattern[str]") -> LetterFact:
+    found: List[Tuple[str, str]] = []
+    for m in label.finditer(text):
+        explicit = bool(m.group("kind") or m.group("kind_hi"))
+        pos = m.end()
+        sep = re.match(r"[ \t]*([:：\-–.]?)[ \t]*", text[pos:])
+        colon = bool(sep and sep.group(1) == ":")
+        value_start = pos + (sep.end() if sep else 0)
+        line_end = text.find("\n", value_start)
+        rest = text[value_start : line_end if line_end >= 0 else len(text)].strip()
+        if not rest or not (explicit or colon or len(rest.split()[0]) >= 6):
+            continue
+        tokens = rest.split()
+        # Whole rest of line when it is made only of uppercase / digit parts ("SBH 2025 00 45213").
+        if len(tokens) > 1 and len(rest) <= 40 and all(_ID_TOKEN.match(t.rstrip(".,;")) for t in tokens):
+            value = rest.rstrip(".,;")
+        else:
+            value = tokens[0].rstrip(".,;)।")
+        if not re.search(r"[0-9]", value) or len(value) < 3:
+            continue
+        if not explicit and not colon and not re.search(r"[A-Za-z/\-]", value):
+            continue
+        end = value_start + rest.find(value) + len(value)
+        original_value = original[value_start + rest.find(value) : end]
+        found.append((original_value, _quote(original, m.start(), end)))
+    return _fact_from(found)
+
+
+# --------------------------------------------------------------------------- dates
+
+_MONTHS: Dict[str, int] = {}
+for _n, _names in enumerate(
+    [
+        ["january", "jan", "जनवरी", "जानेवारी"],
+        ["february", "feb", "फ़रवरी", "फरवरी", "फेब्रुवारी"],
+        ["march", "mar", "मार्च"],
+        ["april", "apr", "अप्रैल", "एप्रिल"],
+        ["may", "मई", "मे"],
+        ["june", "jun", "जून"],
+        ["july", "jul", "जुलाई", "जुलै"],
+        ["august", "aug", "अगस्त", "ऑगस्ट"],
+        ["september", "sept", "sep", "सितंबर", "सितम्बर", "सप्टेंबर"],
+        ["october", "oct", "अक्टूबर", "ऑक्टोबर"],
+        ["november", "nov", "नवंबर", "नवम्बर", "नोव्हेंबर"],
+        ["december", "dec", "दिसंबर", "दिसम्बर", "डिसेंबर"],
+    ],
+    start=1,
+):
+    for _name in _names:
+        _MONTHS[_name] = _n
+_MONTH_RE = "|".join(sorted((re.escape(k) for k in _MONTHS), key=len, reverse=True))
+_D = r"[0-9OolI]"
+_DAY = rf"({_D}{{1,2}})(?:st|nd|rd|th)?"
+_YEAR = rf"({_D}{{4}})"
+_DATE_PATTERNS = [
+    ("dmy_name", re.compile(rf"{_DAY}\s+(?:of\s+)?({_MONTH_RE})\.?,?\s*{_YEAR}(?![0-9])", re.IGNORECASE)),
+    ("mdy_name", re.compile(rf"({_MONTH_RE})\.?\s+{_DAY},?\s+{_YEAR}(?![0-9])", re.IGNORECASE)),
+    ("dmy_num", re.compile(rf"({_D}{{1,2}})[./\-]({_D}{{1,2}})[./\-]{_YEAR}(?![0-9])")),
+    ("ymd_num", re.compile(rf"{_YEAR}-({_D}{{2}})-({_D}{{2}})(?![0-9])")),
+]
+_DATE_LABEL = re.compile(
+    r"(?<![A-Za-z])(?:Dispatch\s+date|Date[d]?)(?![A-Za-z])|दिनांक|तारीख|तारिख", re.IGNORECASE
+)
+
+
+def _to_int(token: str) -> Optional[int]:
+    repaired = _repair_digits(token)
+    return int(repaired) if repaired is not None else None
+
+
+def _date_at(text: str, pos: int) -> Optional[Tuple[str, int]]:
+    """A date starting exactly at ``pos``: (ISO string, end offset)."""
+    for kind, pattern in _DATE_PATTERNS:
+        m = pattern.match(text, pos)
+        if not m:
+            continue
+        g = m.groups()
+        try:
+            if kind == "dmy_name":
+                d, mo, y = _to_int(g[0]), _MONTHS[g[1].lower()], _to_int(g[2])
+            elif kind == "mdy_name":
+                mo, d, y = _MONTHS[g[0].lower()], _to_int(g[1]), _to_int(g[2])
+            elif kind == "dmy_num":
+                d, mo, y = _to_int(g[0]), _to_int(g[1]), _to_int(g[2])
+            else:
+                y, mo, d = _to_int(g[0]), _to_int(g[1]), _to_int(g[2])
+            if d is None or mo is None or y is None or not 1990 <= y <= 2100:
+                continue
+            return date(y, mo, d).isoformat(), m.end()
+        except (KeyError, ValueError):
+            continue
+    return None
+
+
+def letter_date(text: str, original: str) -> LetterFact:
+    """The date the letter is written, from a "Date:" style label or a date standing alone near the top."""
+    found: List[Tuple[str, str]] = []
+    for m in _DATE_LABEL.finditer(text):
+        sep = re.match(r"[ \t]*[:：\-–.]*[ \t]*", text[m.end():])
+        pos = m.end() + (sep.end() if sep else 0)
+        hit = _date_at(text, pos)
+        if hit:
+            found.append((hit[0], _quote(original, m.start(), hit[1])))
+    if found:
+        return _fact_from(found)
+    offset = 0
+    seen_lines = 0
+    for line in text.split("\n"):
+        stripped = line.strip().rstrip(".")
+        if stripped:
+            seen_lines += 1
+            if seen_lines > 12:
+                break
+            lead = len(line) - len(line.lstrip())
+            hit = _date_at(text, offset + lead)
+            if hit and offset + lead + len(stripped) <= hit[1] + 1:
+                found.append((hit[0], _quote(original, offset + lead, hit[1])))
+        offset += len(line) + 1
+    return _fact_from(found)
+
+
+# --------------------------------------------------------------------------- amounts
+
+_NUM = rf"({_D}+(?:,{_D}+)*(?:\.[0-9]+)?)(?![A-Za-z0-9])"
+_CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु\.?|रू\.?)[ \t]*"
+_AMOUNT_RE = re.compile(_CURRENCY + _NUM)
+_NIL_RE = re.compile(r"(?<![A-Za-z])(?:Nil|NIL|nil)(?![A-Za-z])|शून्य")
+_WORDS_RE = re.compile(r"(?<![A-Za-z])Rupees[ \t]+((?:[A-Za-z]+[ \t\-]+){0,12}[A-Za-z]+)", re.IGNORECASE)
+
+_UNITS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+_SCALES = {"thousand": 1_000, "lakh": 100_000, "lakhs": 100_000, "lac": 100_000, "lacs": 100_000,
+           "crore": 10_000_000, "crores": 10_000_000}
+
+
+def parse_english_amount_words(words: str) -> Optional[Tuple[int, int]]:
+    """"Seventy-Two Thousand Five Hundred only" -> (72500, number of leading words used). None if not a number."""
+    tokens = [t for t in re.split(r"[\s\-]+", words.lower()) if t]
+    total = current = used = 0
+    seen_number = False
+    for i, tok in enumerate(tokens):
+        if tok == "and":
+            continue
+        if tok in _UNITS:
+            current += _UNITS[tok]
+        elif tok in _TENS:
+            current += _TENS[tok]
+        elif tok == "hundred":
+            current = max(current, 1) * 100
+        elif tok in _SCALES:
+            total += max(current, 1) * _SCALES[tok]
+            current = 0
+        else:
+            break
+        seen_number = True
+        used = i + 1
+    if not seen_number:
+        return None
+    return total + current, used
+
+
+def canonical_amount(token: str) -> Optional[str]:
+    """"1,20,OOO" -> "120000"; "48,300.00" -> "48300.00". Digits as written; commas removed."""
+    repaired = _repair_digits(token)
+    if repaired is None:
+        return None
+    plain = repaired.replace(",", "")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", plain):
+        return None
+    whole, _, frac = plain.partition(".")
+    whole = whole.lstrip("0") or "0"
+    return f"{whole}.{frac}" if frac else whole
+
+
+_PAID_BEFORE = [
+    r"amount\s+(?:paid|payable|settled|admitted|approved|sanctioned|released)",
+    r"(?:paid|payable|settled|approved|sanctioned|admissible)\s+amount",
+    r"(?<!अ)स्वीकृत\s*राशि", r"भुगतान\s*की\s*(?:गई|जाने\s*वाली)\s*राशि", r"भुगतान\s*योग्य\s*राशि", r"अदा\s*की\s*गई\s*राशि", r"भुगतान\s*राशि", r"देय\s*राशि",
+    r"(?<!ना)मंजूर\s*रक्कम", r"दिलेली\s*रक्कम", r"देय\s*रक्कम", r"अदा\s*केलेली\s*रक्कम",
+]
+_DENIED_BEFORE = [
+    r"(?:amount\s+)?denied", r"amount\s+(?:deducted|disallowed|rejected|repudiated|declined)",
+    r"(?:deducted|disallowed|rejected|repudiated|declined|non-?payable)\s+amount", r"deductions?",
+    r"अस्वीकृत\s*राशि", r"काटी\s*गई\s*राशि", r"कटौती\s*(?:की\s*गई)?\s*राशि", r"नामंजूर\s*रक्कम", r"वजा\s*(?:केलेली)?\s*रक्कम",
+    r"कपात\s*(?:केलेली)?\s*रक्कम", r"नाकारलेली\s*रक्कम",
+]
+_CLAIMED_BEFORE = [
+    r"(?:claim(?:ed)?|bills?|reimbursement|invoice)\s*(?:amount)?\s*(?:for|of|:)?\s*(?:a\s+sum\s+of\s*)?",
+    r"submitted\s+for\s*",
+    r"दावा\s*(?:की\s*गई)?\s*राशि", r"क्लेम\s*राशि", r"दावा\s*रक्कम", r"दाव्याची\s*रक्कम", r"बिल\s*राशि",
+]
+_PAID_AFTER = [r"(?:is|are|was|has\s+been|will\s+be)\s+(?:paid|settled|released|approved|sanctioned)"]
+_DENIED_AFTER = [
+    r"(?:is|are|was|stands|has\s+been|have\s+been|being)?\s*(?:hereby\s+)?(?:not\s+payable|denied|disallowed|deducted|rejected|repudiated|not\s+admissible|not\s+admitted|non-?payable)",
+    r"(?:की|का|चा|ची)\s*कटौती",
+]
+_CLAIMED_AFTER = [r"(?:के|का|की|चा|ची|चे)\s*(?:भुगतान\s*का\s*)?(?:संशोधित\s*|सुधारित\s*)?(?:दावा|दावे|क्लेम|बिल|बिले)"]
+
+
+def _roles_tail(before: str, patterns: List[str]) -> Optional[int]:
+    """Start offset of a label that ends right where the amount begins, e.g. 'Amount paid: '."""
+    tail = before[-60:]
+    for p in patterns:
+        m = re.search(rf"(?:{p})[ \t:：\-–]*$", tail, re.IGNORECASE)
+        if m:
+            return len(before) - len(tail) + m.start()
+    return None
+
+
+def _roles_head(after: str, patterns: List[str]) -> Optional[int]:
+    head = after[:50]
+    for p in patterns:
+        m = re.match(rf"[ \t]*(?:/-)?[ \t]*(?:{p})", head, re.IGNORECASE)
+        if m:
+            return m.end()
+    return None
+
+
+def _classify(text: str, start: int, end: int, prev_end: int, next_start: int) -> Optional[Tuple[str, int, int]]:
+    """Which amount this is (claimed / paid / denied) and the quote span, or None if the context is not clear."""
+    before = text[max(prev_end, start - 80) : start].replace("\n", " ")
+    base = start - len(before)
+    after = text[end : min(next_start, end + 60)].split("\n")[0]
+    hits: List[Tuple[str, int, int]] = []
+    for role, bp, ap in (
+        ("paid", _PAID_BEFORE, _PAID_AFTER),
+        ("denied", _DENIED_BEFORE, _DENIED_AFTER),
+        ("claimed", _CLAIMED_BEFORE, _CLAIMED_AFTER),
+    ):
+        b = _roles_tail(before, bp)
+        if b is not None:
+            hits.append((role, base + b, end))
+            continue
+        a = _roles_head(after, ap)
+        if a is not None:
+            hits.append((role, start, end + a))
+    if not hits and re.match(r"[ \t]*(?:/-)?[ \t]*(?:का|के|की|चा|चे|ची)\s*(?:है|हैं|आहे)", after):
+        if re.search(r"दावा|दावे|क्लेम|claim", text[max(prev_end, start - 160) : start], re.IGNORECASE):
+            hits.append(("claimed", start, end + re.match(r"[ \t]*(?:/-)?[ \t]*\S+\s*\S+", after).end()))
+    if len(hits) != 1:
+        return None  # no clear reading, or two roles claim it: leave it unassigned
+    return hits[0]
+
+
+def amounts(text: str, original: str) -> Dict[str, LetterFact]:
+    """claimed_amount / paid_amount / denied_amount facts."""
+    mentions: List[Tuple[int, int, str]] = []  # start, end, value
+    for m in _AMOUNT_RE.finditer(text):
+        value = canonical_amount(m.group(1))
+        if value is not None:
+            mentions.append((m.start(), m.end(), value))
+    for m in _NIL_RE.finditer(text):
+        mentions.append((m.start(), m.end(), "0"))
+    for m in _WORDS_RE.finditer(text):
+        parsed = parse_english_amount_words(m.group(1))
+        if parsed is None:
+            continue
+        value, used = parsed
+        end = m.start(1) + len(re.match(rf"(?:[A-Za-z]+[ \t\-]+){{0,{used - 1}}}[A-Za-z]+", m.group(1)).group(0))
+        tail = re.match(r"[ \t]+only", text[end:], re.IGNORECASE)
+        mentions.append((m.start(), end + (tail.end() if tail else 0), str(value)))
+    mentions.sort()
+    by_role: Dict[str, List[Tuple[str, str]]] = {"claimed": [], "paid": [], "denied": []}
+    for i, (start, end, value) in enumerate(mentions):
+        prev_end = mentions[i - 1][1] if i else 0
+        next_start = mentions[i + 1][0] if i + 1 < len(mentions) else len(text)
+        verdict = _classify(text, start, end, prev_end, next_start)
+        if verdict is None:
+            continue
+        role, q_start, q_end = verdict
+        is_nil = bool(_NIL_RE.fullmatch(text[start:end]))
+        if is_nil and role == "claimed":
+            continue
+        by_role[role].append((value, _quote(original, q_start, q_end)))
+    return {
+        "claimed_amount": _fact_from(by_role["claimed"]),
+        "paid_amount": _fact_from(by_role["paid"]),
+        "denied_amount": _fact_from(by_role["denied"]),
+    }
+
+
+# --------------------------------------------------------------------------- entry point
+
+
+def read_fields(letter_text: str) -> DenialLetterFacts:
+    """Read the six identifying and money facts. The reason and clause (task 2.2) are left ``not_found``."""
+    text = normalise_digits(letter_text)
+    facts = DenialLetterFacts(
+        policy_number=_identifier(text, letter_text, _POLICY_LABEL),
+        claim_number=_identifier(text, letter_text, _CLAIM_LABEL),
+        letter_date=letter_date(text, letter_text),
+        **amounts(text, letter_text),
+    )
+    return facts

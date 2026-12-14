@@ -7,8 +7,6 @@ import { PUBLIC_ROUTES } from "../publicNav";
 import { MODULES_EN } from "./modules";
 import type { FaqItem, PublicCopy } from "./types";
 
-const CHECK_HREF = `${WORKSPACE_PATH}#intake-dropzone`;
-
 const FAQ_EN: FaqItem[] = [
   {
     id: "what",
@@ -196,13 +194,13 @@ export const PUBLIC_EN: PublicCopy = {
       description:
         "Check hospital bills, claim denials, medicine prices and scheme eligibility against public CGHS, NPPA, IRDAI and scheme references. Every finding shows its basis.",
     },
-    eyebrow: "Understand your healthcare. Know your next step.",
-    headlineLead: "Healthcare deserves",
-    headlineEmphasis: "transparency.",
+    eyebrow: "For a rejected or part-paid health insurance claim",
+    headlineLead: "Was your health claim",
+    headlineEmphasis: "rejected?",
     lede:
-      "Healthcare is complicated. ArogyaRakshak helps you understand what happened, identify issues worth investigating, prepare the next steps and keep track of what follows, so you do not have to figure everything out alone. Every finding shows its basis, and when something cannot be checked it says so.",
-    primaryCta: { label: "Check a document", href: CHECK_HREF },
-    secondaryCta: { label: "Explore the platform", href: PUBLIC_ROUTES.platform },
+      "Upload the insurer's letter. ArogyaRakshak reads it, you check what it read, and you get an appeal letter that shows its basis, with reminders before each deadline. It checks and drafts; it does not decide your claim or promise any result.",
+    primaryCta: { label: "Upload your rejection letter", href: `${WORKSPACE_PATH}/case/bimanyay#bm-letter-file` },
+    secondaryCta: { label: "See what else it checks", href: PUBLIC_ROUTES.platform },
     assurances: [
       { title: "Your original file is not kept", body: "It is read, then discarded. Extracted details stay until you delete the case or it expires." },
       { title: "Nothing starts without consent", body: "The upload stays disabled until you tick the consent box yourself." },

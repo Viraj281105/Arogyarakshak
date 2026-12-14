@@ -1,8 +1,8 @@
 """BimaNyay deadline explanation (ADR-017)."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 
-from bimanyay.tracker import calculate_grievance_timeline
+from bimanyay.tracker import calculate_grievance_timeline, india_today
 
 
 def _events(**kw):
@@ -39,4 +39,4 @@ def test_unreadable_start_date_is_flagged_instead_of_silently_replaced():
     exp = ev["LEVEL_1_GRO"].explanation
     assert exp.undetermined[0].code == "START_DATE_UNREADABLE"
     assert exp.evidence[0].value is None and "Dispute start date" in exp.not_recorded
-    assert ev["LEVEL_1_GRO"].deadline_date == (date.today() + timedelta(days=15)).isoformat()
+    assert ev["LEVEL_1_GRO"].deadline_date == (india_today() + timedelta(days=15)).isoformat()

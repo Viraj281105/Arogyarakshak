@@ -1,0 +1,109 @@
+"""Task 2.7: the per-field scorer for the rejection-letter reader.
+
+The arithmetic is checked on tiny hand-made cases first, so a wrong formula cannot hide behind the dev
+numbers. The dev split is then scored as a regression floor (rules were tuned on it, so it is not an
+accuracy figure). The held-out split is never scored here.
+"""
+
+import pytest
+
+from app.evaluation.denial_extraction import (
+    FIELDS,
+    HeldoutNotAllowed,
+    classify,
+    evaluate_denial_extraction,
+    load_letters,
+)
+from kadi.denial_letter import DenialLetterFacts, LetterFact
+
+NF = {"state": "not_found", "value": None, "quote": None, "candidates": []}
+
+
+def _gold(value):
+    return {"state": "found", "value": value, "quote": value, "candidates": []}
+
+
+def test_classify_covers_every_outcome():
+    assert classify("policy_number", _gold("A-1"), "found", " a-1 ") == "correct"
+    assert classify("policy_number", _gold("A-1"), "found", "A-2") == "wrong"
+    assert classify("policy_number", _gold("A-1"), "not_found", None) == "missed"
+    assert classify("policy_number", _gold("A-1"), "unclear", None) == "missed"
+    assert classify("policy_number", NF, "found", "A-1") == "spurious"
+    assert classify("policy_number", {**NF, "state": "unclear", "candidates": ["1", "2"]}, "found", "1") == "spurious"
+    assert classify("policy_number", NF, "not_found", None) == "abstained"
+
+
+def test_stated_reason_matches_by_containment_but_other_fields_do_not():
+    long = "The stay was for investigations only and no active treatment was given."
+    assert classify("stated_reason", _gold("investigations only"), "found", long) == "correct"
+    assert classify("clause_cited", _gold("Clause 4"), "found", "Clause 4.2") == "wrong"
+
+
+def _row(letter_id, **gold_values):
+    labels = {f: NF for f in FIELDS}
+    for field, value in gold_values.items():
+        labels[field] = _gold(value)
+    return {"id": letter_id, "language": "en", "text": letter_id, "labels": labels}
+
+
+def _reader(by_text):
+    def read(text):
+        facts = DenialLetterFacts()
+        for field, value in by_text[text].items():
+            setattr(facts, field, LetterFact.found(value, value))
+        return facts
+
+    return read
+
+
+def test_precision_recall_and_wrong_value_rate_on_known_cases():
+    rows = [
+        _row("a", policy_number="P1", claim_number="C1"),
+        _row("b", policy_number="P2"),
+        _row("c"),
+    ]
+    reader = _reader({"a": {"policy_number": "P1"}, "b": {"policy_number": "WRONG"}, "c": {"policy_number": "P9"}})
+    result = evaluate_denial_extraction(rows, reader)
+    policy = result["per_field"]["policy_number"]
+    # a correct, b wrong, c spurious
+    assert (policy["correct"], policy["wrong"], policy["spurious"], policy["missed"]) == (1, 1, 1, 0)
+    assert policy["precision"] == pytest.approx(1 / 3, abs=1e-4)
+    assert policy["recall"] == pytest.approx(1 / 2, abs=1e-4)
+    assert policy["wrong_value_rate"] == pytest.approx(2 / 3, abs=1e-4)
+    claim = result["per_field"]["claim_number"]
+    assert (claim["missed"], claim["abstained"]) == (1, 2)
+    assert claim["precision"] is None and claim["recall"] == 0.0  # nothing asserted, nothing found
+    assert {p["id"] for p in result["wrong_or_spurious"]} == {"b", "c"}
+
+
+def test_heldout_split_is_refused_unless_asked_for_by_name():
+    with pytest.raises(HeldoutNotAllowed):
+        load_letters("heldout")
+    with pytest.raises(ValueError):
+        load_letters("test")
+
+
+def test_dev_split_regression_floor():
+    """Dev only, tuned on: a floor against regressions, not an accuracy claim."""
+    rows = load_letters("dev")
+    assert len(rows) == 20 and all(r["split"] == "dev" for r in rows)
+    result = evaluate_denial_extraction(rows)
+    assert result["synthetic"] is True and result["letters"] == 20
+    fields = result["per_field"]
+    # Known state on dev, recorded honestly (task 2.7 first run):
+    #  * every field except stated_reason never asserts a wrong or spurious value;
+    #  * stated_reason is the weak field: 12 of 20 match the labelled sentence (11 before the clause demotion and person tiebreak), 8 are a different
+    #    sentence (the reader picks the highest-scoring reason sentence, the author labelled another);
+    #  * insurer_name is not read yet (recall 0).
+    for field in FIELDS:
+        if field != "stated_reason":
+            assert fields[field]["wrong"] == 0 and fields[field]["spurious"] == 0, (field, result["wrong_or_spurious"])
+    assert fields["stated_reason"]["correct"] >= 12
+    # The reader does not assert a reason that only cites a clause, points at a list or recites a rule: 3 of the 8
+    # wrong reasons became "not found" (week plan 3.6 follow-up). A rise in wrong reasons here is a regression.
+    assert fields["stated_reason"]["wrong"] <= 5, fields["stated_reason"]
+    assert result["overall"]["wrong_value_rate"] <= 0.03
+    assert fields["insurer_name"]["correct"] == 0 and fields["insurer_name"]["spurious"] == 0
+    assert result["overall"]["recall"] >= 0.79
+    # Every field is scored, none silently dropped.
+    assert set(fields) == set(FIELDS)

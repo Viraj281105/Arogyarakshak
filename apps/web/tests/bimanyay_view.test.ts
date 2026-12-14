@@ -28,8 +28,13 @@ describe('BimaNyay shows an outcome, what is missing and what to ask', () => {
     assert.match(view, /const answer = \(value: string\) => \(value === "yes" \? true : value === "no" \? false : null\)/);
   });
 
-  it('deadlines say they are counted from today', () => {
-    assert.ok(/Counted from today/.test(view));
+  it('the claim number and the deadline start date are asked, never substituted', () => {
+    assert.doesNotMatch(view, /claim_number: policyNumber/);
+    assert.doesNotMatch(view, /date_initiated: today/);
+    assert.match(view, /claim_number: claimNumber\.trim\(\) \|\| null/);
+    assert.match(view, /date_initiated: startDate/);
+    assert.match(view, /if \(!startDate\) \{/);
+    assert.ok(/Counted from the date you entered/.test(view));
   });
 });
 

@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     # --- Groq -----------------------------------------------------------------
     groq_model: str = "openai/gpt-oss-120b"
     groq_api_key: str = ""
+    # Rejection-letter reader: let the language model fill a few fields the rules left empty
+    # (insurer name, reason sentence, clause). Off by default; needs GROQ_API_KEY. The letter is masked
+    # (kadi.privacy.redaction) before it is sent. See docs/configuration/environment-variables.md.
+    denial_letter_llm_enabled: bool = False
 
     # --- Database -------------------------------------------------------------
     database_url: str = "postgresql://arogyarakshak:arogyarakshak@postgres:5432/arogyarakshak"

@@ -132,6 +132,35 @@ _INFORMATION: Dict[str, Dict[str, str]] = {
         "hi": "दावे की सूचना या दस्तावेज़ देर से क्यों दिए गए, और इसका क्या प्रमाण है?",
         "mr": "दाव्याची सूचना किंवा कागदपत्रे उशिरा का दिली, आणि त्याचा पुरावा काय आहे?",
     },
+    "medical_necessity": {
+        "en": (
+            "What clinical reason does the insurer give for saying the treatment was not medically necessary, and which records did it "
+            "rely on? Ask the treating doctor to record, in their own words, why the treatment was needed."
+        ),
+        "hi": (
+            "बीमा कंपनी उपचार को चिकित्सकीय रूप से आवश्यक न बताने का क्या चिकित्सीय कारण देती है, और उसने किन रिकॉर्ड पर भरोसा किया? "
+            "उपचार करने वाले चिकित्सक से कहें कि वे अपने शब्दों में लिखें कि उपचार क्यों ज़रूरी था।"
+        ),
+        "mr": (
+            "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता असे म्हणण्यासाठी विमा कंपनी कोणते वैद्यकीय कारण देते, आणि तिने कोणत्या नोंदींवर "
+            "अवलंबून राहिले? उपचार करणाऱ्या वैद्यकीय व्यावसायिकाला त्यांच्या स्वतःच्या शब्दांत उपचार का आवश्यक होता ते लिहायला सांगा."
+        ),
+    },
+    "exclusion": {
+        "en": (
+            "What is the clause number and the exact wording of the exclusion the insurer relies on, and does that wording actually "
+            "describe this treatment? Compare the wording with the diagnosis and procedure in the discharge summary; how it applies "
+            "is the insurer's to explain."
+        ),
+        "hi": (
+            "बीमा कंपनी जिस अपवर्जन पर निर्भर है उसकी खंड संख्या और सटीक शब्द क्या हैं, और क्या वे शब्द वास्तव में इस उपचार का वर्णन "
+            "करते हैं? शब्दों की तुलना डिस्चार्ज सारांश के निदान और प्रक्रिया से करें; वह कैसे लागू होता है, यह बताना बीमा कंपनी का काम है।"
+        ),
+        "mr": (
+            "विमा कंपनी ज्या अपवर्जनावर अवलंबून आहे त्याचा कलम क्रमांक आणि नेमके शब्द कोणते, आणि ते शब्द खरोखर या उपचाराचे वर्णन "
+            "करतात का? शब्दांची तुलना डिस्चार्ज सारांशातील निदान आणि प्रक्रियेशी करा; ते कसे लागू होते हे सांगणे विमा कंपनीचे काम आहे."
+        ),
+    },
     "policy_terms": {
         "en": "Does the letter point to specific policy terms? Find the exact policy wording it relies on.",
         "hi": "क्या पत्र में पॉलिसी की विशिष्ट शर्तों का उल्लेख है? वह जिन शब्दों पर निर्भर है, उन्हें पॉलिसी में खोजें।",
@@ -173,6 +202,16 @@ _QUESTIONS: Dict[str, Dict[str, str]] = {
             f"IRDAI परिपत्रक {DELAY_CIRCULAR} विमा कंपन्यांना उशिरा सूचना व कागदपत्रांबाबत 20 सप्टेंबर 2011 च्या मार्गदर्शनाचे पालन "
             "करण्यास सांगते. ते मार्गदर्शन कसे लागू केले ते कृपया सांगा."
         ),
+    },
+    "necessity_basis": {
+        "en": "Please state the clinical criteria you applied and the records you relied on to conclude that the treatment was not medically necessary, and who reviewed them.",
+        "hi": "कृपया बताएँ कि उपचार को चिकित्सकीय रूप से आवश्यक न मानने के लिए आपने कौन-से चिकित्सीय मानदंड लागू किए, किन रिकॉर्ड पर भरोसा किया, और उन्हें किसने जाँचा।",
+        "mr": "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता या निष्कर्षासाठी तुम्ही कोणते वैद्यकीय निकष लावले, कोणत्या नोंदींवर अवलंबून राहिलात, आणि त्या कोणी तपासल्या ते कृपया सांगा.",
+    },
+    "exclusion_text": {
+        "en": "Please quote the number and exact wording of the exclusion relied on, and explain how it applies to this treatment.",
+        "hi": "कृपया जिस अपवर्जन पर निर्भरता है उसकी संख्या और सटीक शब्द उद्धृत करें, और बताएँ कि वह इस उपचार पर कैसे लागू होता है।",
+        "mr": "ज्या अपवर्जनावर अवलंबून आहात त्याचा क्रमांक आणि नेमके शब्द उद्धृत करा, आणि ते या उपचाराला कसे लागू होते ते सांगा.",
     },
     "documents": {
         "en": f"Please say which documents were requested from the hospital ({CIRCULAR}, Chapter I, paragraph 17(c)).",

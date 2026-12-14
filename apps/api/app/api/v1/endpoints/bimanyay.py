@@ -6,10 +6,11 @@ and multi-tier IRDAI grievance timeline tracking.
 """
 
 import logging
+import os
 import uuid
 from datetime import date, datetime
 from typing import Literal, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -18,17 +19,22 @@ from app.account_auth import require_principal
 from app.case_auth import authorize_case, require_case_access
 from app.clinical.serializers import annex_dict, statement_view
 from app.clinical.service import current_statements_for_case, list_case_reviews
+from app.config import settings
 from app.consent import require_case_consent
 from app.database import get_db
 from app.models import BimaNyayCase, BimaNyayGrievance, BimaNyayTimelineEvent, KadiCase
 from app.services.accounts import Principal
+from app.services.denial_letter import ALLOWED_LETTER_EXTENSIONS, DenialLetterReadResponse, OcrBusy, read_denial_letter
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
 from bimanyay import (
     ClaimDenialInput,
     DisputeAuditResult,
+    FollowUpInput,
+    FollowUpResult,
     GrievanceTrackerResponse,
     analyze_insurance_denial,
     calculate_grievance_timeline,
+    draft_follow_up,
 )
 
 logger = logging.getLogger("arogyarakshak.api.bimanyay")
@@ -63,6 +69,10 @@ class TimelineRequest(BaseModel):
     claim_number: Optional[str] = Field(None, description="Insurance claim reference number")
     current_tier: Literal["LEVEL_1_GRO", "LEVEL_2_BIMA_BHAROSA", "LEVEL_3_OMBUDSMAN"] = Field(
         default="LEVEL_1_GRO", description="Current escalation tier"
+    )
+    language: Literal["en", "hi", "mr"] = Field(
+        default="en",
+        description="Language of the titles, instructions and explanations in the response. Hindi and Marathi are unreviewed machine text.",
     )
     insurer_reply_date: Optional[str] = Field(
         None,
@@ -143,6 +153,61 @@ async def analyze_denial(
         raise
 
 
+@router.post("/follow-up", response_model=FollowUpResult, status_code=status.HTTP_200_OK)
+async def follow_up_letter(
+    req: FollowUpInput,
+    response: Response,
+    language: str = "en",
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the
+    newest facts support; anything the first appeal relied on that they no longer support is listed as dropped.
+    Nothing is stored: the request and the letter exist only for this call.
+    """
+    # The letter quotes the person's own documents: keep it out of any shared cache.
+    response.headers["Cache-Control"] = "no-store"
+    return draft_follow_up(req, language=language)
+
+
+@router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)
+async def read_denial_letter_route(
+    response: Response,
+    file: UploadFile = File(..., description="The insurer's rejection letter: PDF, photo or text."),
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the
+    exact words it came from. Nothing is stored: the file, its text and the result exist only
+    for this request. The person must confirm every value before it is used.
+    """
+    extension = os.path.splitext(file.filename or "")[1].lower()
+    if extension not in ALLOWED_LETTER_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Unsupported document type. Allowed: " + ", ".join(sorted(ALLOWED_LETTER_EXTENSIONS)),
+        )
+    file_bytes = await file.read(settings.max_upload_bytes + 1)
+    if not file_bytes:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty document uploaded")
+    if len(file_bytes) > settings.max_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"Document exceeds the {settings.max_upload_bytes // (1024 * 1024)} MB upload limit.",
+        )
+    try:
+        result = await read_denial_letter(file_bytes, file.filename or "")
+    except OcrBusy:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The document reader is busy. Please try again in a moment.",
+            headers={"Retry-After": "10"},
+        ) from None
+    # The result quotes the person's letter: keep it out of any shared cache.
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
 @router.post("/timeline", response_model=GrievanceTrackerResponse, status_code=status.HTTP_200_OK)
 async def track_timeline(
     req: TimelineRequest,
@@ -163,6 +228,16 @@ async def track_timeline(
             claim_number=req.claim_number,
             current_tier=req.current_tier,
             insurer_reply_date=req.insurer_reply_date,
+            language=req.language,
+        )
+        # The stored record stays in English whatever language the person reads, so the claim pack and any other
+        # reader of it see one canonical wording.
+        stored = timeline if req.language == "en" else calculate_grievance_timeline(
+            insurer_name=req.insurer_name,
+            date_initiated=req.date_initiated,
+            claim_number=req.claim_number,
+            current_tier=req.current_tier,
+            insurer_reply_date=req.insurer_reply_date,
         )
 
         # Persist grievance record
@@ -178,7 +253,7 @@ async def track_timeline(
         )
         db.add(grievance_record)
 
-        for event in timeline.timeline_events:
+        for event in stored.timeline_events:
             event_record = BimaNyayTimelineEvent(
                 id=str(uuid.uuid4()),
                 grievance_id=grievance_id,

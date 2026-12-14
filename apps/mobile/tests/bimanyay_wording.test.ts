@@ -8,6 +8,13 @@ import { translations } from '../src/translations';
 describe('mobile BimaNyay shows an outcome, what is missing and what to ask', () => {
   const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'BimaNyayScreen.tsx'), 'utf8');
 
+  it('the claim number and the deadline start date are asked, never substituted', () => {
+    assert.doesNotMatch(screen, /claim_number: policyNumber/);
+    assert.doesNotMatch(screen, /date_initiated: today/);
+    assert.match(screen, /claim_number: claimNumber\.trim\(\) \|\| undefined/);
+    assert.match(screen, /date_initiated: startDate\.trim\(\)/);
+  });
+
   it('renders no score or wrongful flag', () => {
     assert.doesNotMatch(screen, /reversal|wrongful|\/ 100|heuristic/i);
   });
