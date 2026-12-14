@@ -57,7 +57,7 @@ Sunday: review fixes (calendar semicolon escaping), changelog, this page.
 
 | Check | Result |
 |---|---|
-| Web: type check, eslint, 426 tests | pass (425 before the calendar test was split; 6 calendar tests pass after the fix) |
+| Web: type check, eslint, 425 tests | pass; re-run of the calendar tests alone after the fix: 6 of 6 (full web suite not re-run after the fix) |
 | Mobile: type check, 282 tests | pass |
 | Root: `check:generated`, 101 tests | pass |
 | Python, targeted: bimanyay and timeline API (198), follow-up work (200), Thursday's related set (592, 2 skipped) | pass, each run after its change |
