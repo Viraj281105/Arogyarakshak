@@ -25,6 +25,16 @@ export interface RegulatoryViolation {
 
 export type DisputeOutcome = "GROUNDS_FOUND" | "NEEDS_MORE_INFORMATION" | "NO_GROUNDS_FOUND";
 
+export interface FollowUpResult {
+  outcome: DisputeOutcome;
+  changes: string[];
+  grounds_now: string;
+  no_longer_relied_on: string[];
+  information_needed: string[];
+  questions_for_insurer: string[];
+  letter: string;
+}
+
 export interface DisputeAuditResult {
   outcome: DisputeOutcome;
   /** The grounds found, or why none can be stated. */

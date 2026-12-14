@@ -12,6 +12,8 @@ import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
 import { LetterUpload } from "./bimanyay/LetterUpload";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import { NextStep } from "./bimanyay/NextStep";
+import { FollowUpLetter } from "./bimanyay/FollowUpLetter";
+import type { AnalyzedFacts } from "./bimanyay/followUp";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
 import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
@@ -69,6 +71,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // restarts the upload step when the person walks away from the check screen.
   const [lettersApplied, setLettersApplied] = useState<number | null>(null);
   const [uploadKey, setUploadKey] = useState(0);
+  // Exactly what the first analysis was sent with: the follow-up letter compares the insurer's newest letter to it.
+  const [analyzedFacts, setAnalyzedFacts] = useState<AnalyzedFacts | null>(null);
 
   // Every field feeds a legal appeal letter, so none may be blank or invented.
   const bimaNyayFormComplete =
@@ -102,22 +106,24 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
 
   const handleAnalyze = async () => {
     if (!bimaNyayFormComplete) return;
+    const facts: AnalyzedFacts = {
+      policy_number: policyNumber,
+      insurer_name: insurerName,
+      policy_age_years: parseFloat(policyAgeYears) || 0,
+      claimed_amount: parseFloat(claimedAmount) || 0,
+      denied_or_deducted_amount: parseFloat(deniedAmount) || 0,
+      denial_category: denialCategory,
+      denial_reason_raw: denialReason,
+      diagnosis,
+      fraud_alleged: answer(fraudAlleged),
+      policy_clause_cited: answer(clauseCited),
+      claim_number: claimNumber.trim() || null,
+      insurer_letter_date: replyDate || null,
+    };
+    setAnalyzedFacts(facts);
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
       headers: caseAuthHeaders(caseToken),
-      body: {
-        policy_number: policyNumber,
-        insurer_name: insurerName,
-        policy_age_years: parseFloat(policyAgeYears) || 0,
-        claimed_amount: parseFloat(claimedAmount) || 0,
-        denied_or_deducted_amount: parseFloat(deniedAmount) || 0,
-        denial_category: denialCategory,
-        denial_reason_raw: denialReason,
-        diagnosis,
-        fraud_alleged: answer(fraudAlleged),
-        policy_clause_cited: answer(clauseCited),
-        claim_number: claimNumber.trim() || null,
-        insurer_letter_date: replyDate || null,
-      },
+      body: facts,
     });
 
     // Also fetch the timeline, but only from a date the person gave: counting from today
@@ -371,6 +377,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <LazyModulePlan module="bimanyay" result={result} timeline={timelineApi.data?.timeline_events ?? []} caseId={caseId} />
           <ClinicalSection result={result} caseId={caseId} caseToken={caseToken} insurerName={insurerName} />
           <AppealDrafts result={result} currentLang={currentLang} />
+          {analyzedFacts && <FollowUpLetter key={JSON.stringify(analyzedFacts)} earlier={analyzedFacts} currentLang={currentLang} caseToken={caseToken} />}
           {/* Real Statutory SLA Tracker */}
           <SlaTimeline
             timeline={timelineApi.data}

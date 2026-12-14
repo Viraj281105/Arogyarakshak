@@ -1,0 +1,73 @@
+/** What the first analysis was sent with: the facts the first appeal rests on (task 5.5). */
+export interface AnalyzedFacts {
+  policy_number: string;
+  insurer_name: string;
+  policy_age_years: number;
+  claimed_amount: number;
+  denied_or_deducted_amount: number;
+  denial_category: string;
+  denial_reason_raw: string;
+  diagnosis: string;
+  fraud_alleged: boolean | null;
+  policy_clause_cited: boolean | null;
+  claim_number: string | null;
+  insurer_letter_date: string | null;
+}
+
+export type ReplyKind = "REJECTED_AGAIN" | "NEW_REASON" | "PART_PAID" | "NO_REPLY";
+
+/** What the person types about the insurer's newest letter. Strings, as on the form. */
+export interface FollowUpEdits {
+  replyKind: ReplyKind;
+  replyDate: string;
+  firstAppealDate: string;
+  category: string;
+  reason: string;
+  denied: string;
+  /** "yes" | "no" | "unknown", as the main form's questions. */
+  fraud: string;
+  clause: string;
+  claimNumber: string;
+  letterDate: string;
+}
+
+const answer = (value: string): boolean | null => (value === "yes" ? true : value === "no" ? false : null);
+const orNull = (value: string): string | null => (value.trim() ? value.trim() : null);
+
+/** The request body: `earlier` is the facts sent the first time, untouched; `now` is those facts with the edits applied. */
+export function buildFollowUpBody(earlier: AnalyzedFacts, e: FollowUpEdits) {
+  const denied = parseFloat(e.denied);
+  return {
+    earlier,
+    now: {
+      ...earlier,
+      denial_category: e.category,
+      denial_reason_raw: e.reason,
+      denied_or_deducted_amount: Number.isFinite(denied) ? denied : earlier.denied_or_deducted_amount,
+      fraud_alleged: answer(e.fraud),
+      policy_clause_cited: answer(e.clause),
+      claim_number: orNull(e.claimNumber) ?? earlier.claim_number,
+      insurer_letter_date: orNull(e.letterDate),
+    },
+    reply_kind: e.replyKind,
+    first_appeal_date: orNull(e.firstAppealDate),
+    reply_date: orNull(e.replyDate),
+  };
+}
+
+/** The edits a person starts from: everything as it was, so only what changed needs touching. */
+export function initialEdits(f: AnalyzedFacts): FollowUpEdits {
+  const q = (v: boolean | null) => (v === true ? "yes" : v === false ? "no" : "unknown");
+  return {
+    replyKind: "REJECTED_AGAIN",
+    replyDate: "",
+    firstAppealDate: "",
+    category: f.denial_category,
+    reason: f.denial_reason_raw,
+    denied: String(f.denied_or_deducted_amount),
+    fraud: q(f.fraud_alleged),
+    clause: q(f.policy_clause_cited),
+    claimNumber: f.claim_number ?? "",
+    letterDate: "",
+  };
+}
