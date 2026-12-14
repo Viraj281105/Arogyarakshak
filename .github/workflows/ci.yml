@@ -127,7 +127,7 @@ jobs:
           # PyMuPDF (fitz) is test-only: apps/api/tests/test_api.py's _pdf_text() reads
           # generated PDFs back to verify content. It is not an app runtime dependency
           # (apps/api/requirements.txt), so it belongs with the other test tooling here.
-          pip install pytest pytest-asyncio pytest-cov hypothesis aiosqlite httpx ruff reportlab PyMuPDF==1.24.1
+          pip install pytest pytest-asyncio pytest-cov pytest-timeout hypothesis aiosqlite httpx ruff reportlab PyMuPDF==1.24.1
           # Architecture contracts (.importlinter, ADR-018) and the manifest policy tests.
           pip install import-linter==2.1 PyYAML
 
@@ -166,13 +166,16 @@ jobs:
           # No GROQ_API_KEY on purpose: tests never reach the network (the apps/api and
           # kadi test conftests also clear any key and guard urllib.request.urlopen).
           PYTHONPATH: apps/api
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          python -m pytest \
-            --cov=packages \
-            --cov=apps/api/app \
-            --cov-report=term-missing \
-            --cov-report=xml:coverage.xml \
-            -v
+          # A test that hangs fails after 5 minutes and names itself, instead of holding the job for hours
+          # (2026-12-14: a run sat at 73% for over an hour). --durations lists the slowest tests every run.
+          # Coverage tracing slows Python several times over, so pull requests skip it; pushes to main keep it.
+          COV=""
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            COV="--cov=packages --cov=apps/api/app --cov-report=term-missing --cov-report=xml:coverage.xml"
+          fi
+          python -m pytest $COV --timeout=300 --durations=25 -v
 
       - name: Upload Test Coverage Artifact
         uses: actions/upload-artifact@v7
@@ -180,6 +183,7 @@ jobs:
         with:
           name: backend-coverage-report
           path: coverage.xml
+          if-no-files-found: ignore
           retention-days: 7
 
   # ──────────────────────────────────────────────────────────────────────────
