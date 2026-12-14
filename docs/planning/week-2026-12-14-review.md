@@ -24,7 +24,7 @@ Sunday: review fixes (calendar semicolon escaping), changelog, this page.
 | The letter text is not stored or logged | Code read: endpoint and service log counts only, response is `no-store`, the model pass masks identifiers first. A test asserts no row, file or log line. Not checked against a running deployment. |
 | Wrong-value rate on held-out letters measured and written down | Measured on two held-out sets, both now spent (`docs/evaluation/`). A third set is needed before more tuning. |
 | Every new ground has an official source; every new rule on the review sheet | **No.** Rules are on the sheet; the official source pack (4.1) was not built (no network to IRDAI sources). No new legal ground was added without one. |
-| All tests and checks pass in one run | See "Gate results" below. |
+| All tests and checks pass in one run | **Not met.** The combined Python run (`pytest apps/api packages`) was started on 2026-12-14 but had produced no result when this was written, so it is unproven. Web, mobile and root checks did pass (below). |
 
 ## Not verified
 
@@ -52,3 +52,14 @@ Sunday: review fixes (calendar semicolon escaping), changelog, this page.
 4. A third held-out set, written before any reader change.
 5. 6.5 timing and 6.6 paper once the OCR engine is available in a test image.
 6. Practitioner review of the 14 rules, if a reviewer can be found.
+
+## Gate results (2026-12-14)
+
+| Check | Result |
+|---|---|
+| Web: type check, eslint, 426 tests | pass (425 before the calendar test was split; 6 calendar tests pass after the fix) |
+| Mobile: type check, 282 tests | pass |
+| Root: `check:generated`, 101 tests | pass |
+| Python, targeted: bimanyay and timeline API (198), follow-up work (200), Thursday's related set (592, 2 skipped) | pass, each run after its change |
+| Python, combined `pytest apps/api packages` in one run | **no result**: two runs were started and neither wrote output. Rerun before any release; do not treat this line as passing. |
+| `lint-imports`, terminology audit, Playwright, image builds | not run |
