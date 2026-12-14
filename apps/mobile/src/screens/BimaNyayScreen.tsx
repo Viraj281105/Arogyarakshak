@@ -23,6 +23,7 @@ import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
 import { LetterReader } from './bimanyay/LetterReader';
+import { ActionTracker } from './tracking/ActionTracker';
 import type { FormPatch } from '../services/confirmFacts';
 import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
@@ -519,6 +520,7 @@ export const BimaNyayScreen: React.FC = () => {
           )}
         </Card>
       )}
+      {caseId && <ActionTracker caseId={caseId} module="bimanyay" />}
       {result && (
         <ClinicalReviewCard
           caseId={caseId}
