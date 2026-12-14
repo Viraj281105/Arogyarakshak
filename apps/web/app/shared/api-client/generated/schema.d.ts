@@ -267,6 +267,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bimanyay/follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow Up Letter
+         * @description Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the
+         *     newest facts support; anything the first appeal relied on that they no longer support is listed as dropped.
+         *     Nothing is stored: the request and the letter exist only for this call.
+         */
+        post: operations["follow_up_letter_api_v1_bimanyay_follow_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bimanyay/timeline": {
         parameters: {
             query?: never;
@@ -3530,6 +3552,58 @@ export interface components {
              */
             field_type: string;
         };
+        /** FollowUpInput */
+        FollowUpInput: {
+            /** @description The facts the first appeal was based on. */
+            earlier: components["schemas"]["ClaimDenialInput"];
+            /**
+             * First Appeal Date
+             * @description Date the first appeal was sent (YYYY-MM-DD). Optional.
+             */
+            first_appeal_date?: string | null;
+            /** @description The facts in the insurer's newest letter. Same shape; with no reply, the same as `earlier`. */
+            now: components["schemas"]["ClaimDenialInput"];
+            /**
+             * Reply Date
+             * @description Date of the insurer's reply (YYYY-MM-DD). Optional.
+             */
+            reply_date?: string | null;
+            /**
+             * Reply Kind
+             * @description What the insurer did since the first appeal.
+             * @enum {string}
+             */
+            reply_kind: "REJECTED_AGAIN" | "NEW_REASON" | "PART_PAID" | "NO_REPLY";
+        };
+        /** FollowUpResult */
+        FollowUpResult: {
+            /**
+             * Changes
+             * @description What differs from the first appeal, from the facts only.
+             */
+            changes?: string[];
+            /**
+             * Grounds Now
+             * @description The grounds the newest facts support, or why none can be stated.
+             */
+            grounds_now: string;
+            /** Information Needed */
+            information_needed?: string[];
+            /** Letter */
+            letter: string;
+            /**
+             * No Longer Relied On
+             * @description Provisions the first appeal rested on that the newest facts no longer support.
+             */
+            no_longer_relied_on?: string[];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "GROUNDS_FOUND" | "NEEDS_MORE_INFORMATION" | "NO_GROUNDS_FOUND";
+            /** Questions For Insurer */
+            questions_for_insurer?: string[];
+        };
         /** FormFieldInfo */
         FormFieldInfo: {
             /**
@@ -5226,6 +5300,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DenialLetterReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    follow_up_letter_api_v1_bimanyay_follow_up_post: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUpResult"];
                 };
             };
             /** @description Validation Error */

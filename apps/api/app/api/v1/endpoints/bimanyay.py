@@ -29,9 +29,12 @@ from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
 from bimanyay import (
     ClaimDenialInput,
     DisputeAuditResult,
+    FollowUpInput,
+    FollowUpResult,
     GrievanceTrackerResponse,
     analyze_insurance_denial,
     calculate_grievance_timeline,
+    draft_follow_up,
 )
 
 logger = logging.getLogger("arogyarakshak.api.bimanyay")
@@ -148,6 +151,23 @@ async def analyze_denial(
         # Type only: the message or a SQL parameter can carry the policy number.
         logger.error("Error analyzing claim denial (%s)", type(exc).__name__)
         raise
+
+
+@router.post("/follow-up", response_model=FollowUpResult, status_code=status.HTTP_200_OK)
+async def follow_up_letter(
+    req: FollowUpInput,
+    response: Response,
+    language: str = "en",
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the
+    newest facts support; anything the first appeal relied on that they no longer support is listed as dropped.
+    Nothing is stored: the request and the letter exist only for this call.
+    """
+    # The letter quotes the person's own documents: keep it out of any shared cache.
+    response.headers["Cache-Control"] = "no-store"
+    return draft_follow_up(req, language=language)
 
 
 @router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)

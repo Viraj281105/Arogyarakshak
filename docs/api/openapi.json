@@ -2756,6 +2756,119 @@
         "title": "FlagRequest",
         "type": "object"
       },
+      "FollowUpInput": {
+        "properties": {
+          "earlier": {
+            "$ref": "#/components/schemas/ClaimDenialInput",
+            "description": "The facts the first appeal was based on."
+          },
+          "first_appeal_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date the first appeal was sent (YYYY-MM-DD). Optional.",
+            "title": "First Appeal Date"
+          },
+          "now": {
+            "$ref": "#/components/schemas/ClaimDenialInput",
+            "description": "The facts in the insurer's newest letter. Same shape; with no reply, the same as `earlier`."
+          },
+          "reply_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the insurer's reply (YYYY-MM-DD). Optional.",
+            "title": "Reply Date"
+          },
+          "reply_kind": {
+            "description": "What the insurer did since the first appeal.",
+            "enum": [
+              "REJECTED_AGAIN",
+              "NEW_REASON",
+              "PART_PAID",
+              "NO_REPLY"
+            ],
+            "title": "Reply Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "earlier",
+          "now",
+          "reply_kind"
+        ],
+        "title": "FollowUpInput",
+        "type": "object"
+      },
+      "FollowUpResult": {
+        "properties": {
+          "changes": {
+            "description": "What differs from the first appeal, from the facts only.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "grounds_now": {
+            "description": "The grounds the newest facts support, or why none can be stated.",
+            "title": "Grounds Now",
+            "type": "string"
+          },
+          "information_needed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Information Needed",
+            "type": "array"
+          },
+          "letter": {
+            "title": "Letter",
+            "type": "string"
+          },
+          "no_longer_relied_on": {
+            "description": "Provisions the first appeal rested on that the newest facts no longer support.",
+            "items": {
+              "type": "string"
+            },
+            "title": "No Longer Relied On",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "GROUNDS_FOUND",
+              "NEEDS_MORE_INFORMATION",
+              "NO_GROUNDS_FOUND"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "questions_for_insurer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions For Insurer",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome",
+          "grounds_now",
+          "letter"
+        ],
+        "title": "FollowUpResult",
+        "type": "object"
+      },
       "FormFieldInfo": {
         "properties": {
           "current_value": {
@@ -6253,6 +6366,70 @@
           }
         },
         "summary": "Read Denial Letter Route",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/follow-up": {
+      "post": {
+        "description": "Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the\nnewest facts support; anything the first appeal relied on that they no longer support is listed as dropped.\nNothing is stored: the request and the letter exist only for this call.",
+        "operationId": "follow_up_letter_api_v1_bimanyay_follow_up_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowUpInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUpResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Follow Up Letter",
         "tags": [
           "BimaNyay (Insurance Denials)"
         ]

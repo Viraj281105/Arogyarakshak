@@ -21,6 +21,7 @@ from bimanyay.drafter import (
     draft_ombudsman_statement,
 )
 from bimanyay.tracker import calculate_grievance_timeline
+from bimanyay.follow_up import FollowUpInput, FollowUpResult, draft_follow_up
 
 
 def analyze_insurance_denial(input_data: ClaimDenialInput, language: str = "en") -> DisputeAuditResult:
@@ -61,6 +62,9 @@ __all__ = [
     "draft_ombudsman_statement",
     "calculate_grievance_timeline",
     "analyze_insurance_denial",
+    "FollowUpInput",
+    "FollowUpResult",
+    "draft_follow_up",
     "ClinicalReviewTrigger",
     "assess_clinical_review_need",
 ]
