@@ -1120,10 +1120,6 @@ const mr: Record<string, string> = {
   "Home": "मुख्य पान",
   "ArogyaRakshak — Healthcare deserves transparency": "ArogyaRakshak — आरोग्यसेवेत पारदर्शकता हवी",
   "Check hospital bills, claim denials, medicine prices and scheme eligibility against public CGHS, NPPA, IRDAI and scheme references. Every finding shows its basis.": "रुग्णालयाची बिले, दावा नकार, औषधांच्या किमती आणि योजना पात्रता सार्वजनिक CGHS, NPPA, IRDAI आणि योजना संदर्भांशी तपासा. प्रत्येक निष्कर्ष आपला आधार दाखवतो.",
-  "Understand your healthcare. Know your next step.": "तुमची आरोग्यसेवा समजून घ्या. पुढील पाऊल जाणा.",
-  "Healthcare deserves": "आरोग्यसेवेत हवी",
-  "transparency.": "पारदर्शकता.",
-  "Healthcare is complicated. ArogyaRakshak helps you understand what happened, identify issues worth investigating, prepare the next steps and keep track of what follows, so you do not have to figure everything out alone. Every finding shows its basis, and when something cannot be checked it says so.": "आरोग्यसेवा गुंतागुंतीची आहे. काय घडले ते समजून घेणे, तपासण्याजोग्या बाबी ओळखणे, पुढील पावले तयार करणे आणि नंतर काय होते याचा मागोवा ठेवणे यात ArogyaRakshak मदत करते, म्हणजे तुम्हाला सर्व एकट्याने सोडवावे लागत नाही. प्रत्येक निष्कर्ष आपला आधार दाखवतो आणि काही तपासता येत नसेल तर तसे सांगतो.",
   "Your original file is not kept": "तुमची मूळ फाइल ठेवली जात नाही",
   "It is read, then discarded. Extracted details stay until you delete the case or it expires.": "ती वाचली जाते आणि टाकून दिली जाते. काढलेले तपशील तुम्ही केस हटवेपर्यंत किंवा ती कालबाह्य होईपर्यंत राहतात.",
   "Nothing starts without consent": "संमतीशिवाय काहीही सुरू होत नाही",
@@ -2049,6 +2045,12 @@ const mr: Record<string, string> = {
   "Nothing you entered is different from the first time.": "तुम्ही दिलेल्या माहितीत पहिल्यांदापेक्षा काहीही वेगळे नाही.",
   "Points from your first appeal that the letter drops": "तुमच्या पहिल्या अपिलातील ज्या मुद्द्यांना पत्र सोडून देते",
   "The facts you now have do not support these, so the letter does not repeat them.": "तुमच्याकडे आता असलेली तथ्ये यांना आधार देत नाहीत, म्हणून पत्र त्यांची पुनरावृत्ती करत नाही.",
+  "For a rejected or part-paid health insurance claim": "नाकारलेल्या किंवा अंशतः दिलेल्या आरोग्य विमा दाव्यासाठी",
+  "Was your health claim": "तुमचा आरोग्य दावा",
+  "rejected?": "नाकारला गेला का?",
+  "Upload the insurer's letter. ArogyaRakshak reads it, you check what it read, and you get an appeal letter that shows its basis, with reminders before each deadline. It checks and drafts; it does not decide your claim or promise any result.": "विमा कंपनीचे पत्र अपलोड करा. ArogyaRakshak ते वाचते, त्यात काय वाचले ते तुम्ही तपासता, आणि तुम्हाला आधार दाखवणारे अपील पत्र मिळते, तसेच प्रत्येक अंतिम तारखेआधी आठवणी. ते तपासते आणि मसुदा बनवते; ते तुमच्या दाव्याचा निर्णय घेत नाही आणि कोणताही निकाल सांगत नाही.",
+  "Upload your rejection letter": "तुमचे नाकारल्याचे पत्र अपलोड करा",
+  "See what else it checks": "ते आणखी काय तपासते ते पाहा",
 };
 
 export default mr;
