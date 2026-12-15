@@ -28,6 +28,8 @@ export class LetterReadError extends Error {
     message: string,
     public readonly retryAfter: number | null = null,
     public readonly vars: Record<string, string | number> = {},
+    /** The HTTP status behind a "busy" answer: only 503 (the reader is occupied) is worth waiting for, not 429. */
+    public readonly status: number | null = null,
   ) {
     super(message);
     this.name = "LetterReadError";
@@ -90,9 +92,58 @@ export async function readDenialLetter(file: File): Promise<DenialLetterRead> {
       throw new LetterReadError("type", SENTENCES.type);
     case 429:
     case 503:
-      throw new LetterReadError("busy", SENTENCES.busy, retryAfterSeconds(res));
+      throw new LetterReadError("busy", SENTENCES.busy, retryAfterSeconds(res), {}, res.status);
     default:
       // The server's own text is not shown for a server error: it is not written for this screen.
       throw new LetterReadError("other", SENTENCES.other);
+  }
+}
+
+/** Automatic retries when the reader is busy with another image (it reads one at a time and answers 503). */
+export const BUSY_RETRIES = 2;
+const BUSY_WAIT_MIN_SECONDS = 2;
+const BUSY_WAIT_MAX_SECONDS = 15;
+const BUSY_WAIT_DEFAULT_SECONDS = 10;
+
+/** How long to wait before the next attempt: the server's Retry-After, kept between 2 and 15 seconds. */
+export function busyWaitSeconds(retryAfter: number | null): number {
+  if (retryAfter === null) return BUSY_WAIT_DEFAULT_SECONDS;
+  return Math.min(BUSY_WAIT_MAX_SECONDS, Math.max(BUSY_WAIT_MIN_SECONDS, retryAfter));
+}
+
+export interface PatientReadOptions {
+  /** Retries after a 503 "busy" answer; 0 turns them off. */
+  retries?: number;
+  /** Replaceable so a test does not really wait. */
+  sleep?: (ms: number) => Promise<void>;
+  /** Called before each wait: seconds to wait, the attempt about to be made, the most attempts. */
+  onWait?: (seconds: number, attempt: number, attempts: number) => void;
+  /** Aborting (the person left the screen) ends the wait and sends nothing more. */
+  signal?: AbortSignal;
+}
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function aborted(): Error {
+  const e = new Error("The read was cancelled.");
+  e.name = "AbortError";
+  return e;
+}
+
+/** {@link readDenialLetter}, but a 503 "busy" answer is waited out and tried again up to `retries` times. Any other
+ *  problem (a refused file, a rate limit, a dropped connection, a server error) is thrown at once, as before. */
+export async function readDenialLetterPatiently(file: File, options: PatientReadOptions = {}): Promise<DenialLetterRead> {
+  const { retries = BUSY_RETRIES, sleep = realSleep, onWait, signal } = options;
+  for (let attempt = 1; ; attempt++) {
+    if (signal?.aborted) throw aborted();
+    try {
+      return await readDenialLetter(file);
+    } catch (e) {
+      const err = toLetterError(e);
+      if (err.kind !== "busy" || err.status !== 503 || attempt > retries) throw err;
+      const seconds = busyWaitSeconds(err.retryAfter);
+      onWait?.(seconds, attempt + 1, retries + 1);
+      await sleep(seconds * 1000);
+    }
   }
 }

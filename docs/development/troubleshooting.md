@@ -544,7 +544,7 @@ reference they have.
 
 ### The stress run shows 503 on `letter.read`
 The document reader runs one image at a time and answers "busy" (503, `Retry-After: 10`) when more are waiting. That is
-the designed behaviour; a client should retry. It is not counted as a server fault in `ClaimFlowRouteErrors`, but
+the designed behaviour. Since 2026-12-15 the web and mobile apps retry by themselves: after a 503 they wait (web: the `Retry-After` seconds, kept between 2 and 15; mobile: 10 s, because the shared client does not pass the header on) and try again up to 2 more times, saying "The letter reader is busy with another letter. Trying again in N seconds", before they show the busy message and the Try again button. A 429, a dropped connection or any other error is shown at once, and leaving the screen ends the wait. A Hindi or Marathi photo holds the reader for about 10 s, so a queue of them takes longer to clear than the retries cover. It is not counted as a server fault in `ClaimFlowRouteErrors`, but
 `DenialLetterOcrBusy` fires when it persists.
 
 ### The stress run fills the disk or is slow to start

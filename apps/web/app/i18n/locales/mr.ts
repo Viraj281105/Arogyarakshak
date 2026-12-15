@@ -1943,6 +1943,7 @@ const mr: Record<string, string> = {
   "Choose a different letter": "दुसरे पत्र निवडा",
   "Reading your letter. A photo can take a few seconds.": "तुमचे पत्र वाचले जात आहे. फोटोसाठी काही सेकंद लागू शकतात.",
   "Try again in about {seconds} seconds.": "सुमारे {seconds} सेकंदांनी पुन्हा प्रयत्न करा.",
+  "The letter reader is busy with another letter. Trying again in {seconds} seconds (attempt {attempt} of {attempts}).": "पत्र वाचणारा सध्या दुसऱ्या पत्रात व्यस्त आहे. {seconds} सेकंदांत पुन्हा प्रयत्न करत आहोत (प्रयत्न {attempt}/{attempts}).",
   "We could not read text from this document. A clearer photo or a text PDF usually helps.": "आम्हाला या दस्तऐवजातून मजकूर वाचता आला नाही. अधिक स्पष्ट फोटो किंवा मजकूर असलेली PDF यांनी सहसा मदत होते.",
   "You can type the details below instead.": "त्याऐवजी तुम्ही खाली तपशील स्वतः भरू शकता.",
   "We read {found} of {total} facts from your letter.": "आम्ही तुमच्या पत्रातून {total} पैकी {found} तथ्ये वाचली.",

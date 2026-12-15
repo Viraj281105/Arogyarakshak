@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Switch, StyleSheet, AccessibilityInfo } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useNavigation } from '@react-navigation/native';
@@ -6,7 +6,7 @@ import { useTheme } from '../../theme';
 import { Card, Button, Badge } from '../../components';
 import { tr, msg } from '../../translations/tr';
 import { useLanguage } from '../../hooks/useLanguage';
-import { LetterReadError, RETRYABLE, SENTENCES, readDenialLetter, type DenialLetterRead } from '../../services/denialLetter';
+import { LetterReadError, RETRYABLE, SENTENCES, readDenialLetterPatiently, type DenialLetterRead } from '../../services/denialLetter';
 import {
   TYPED,
   actionRows,
@@ -62,6 +62,10 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
   useLanguage(); // redraw the sentences when the language changes
   const navigation = useNavigation<any>();
   const [busy, setBusy] = useState(false);
+  // Set while the reader is busy and we are waiting to try again by ourselves.
+  const [waiting, setWaiting] = useState<{ seconds: number; attempt: number; attempts: number } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []); // leaving the screen ends any wait
   const [problem, setProblem] = useState<LetterReadError | null>(null);
   const [result, setResult] = useState<DenialLetterRead | null>(null);
   const [rows, setRows] = useState<RowState[]>([]);
@@ -79,8 +83,14 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
   const read = async (photo: { uri: string; mimeType: string }) => {
     setBusy(true);
     setProblem(null);
+    setWaiting(null);
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const got = await readDenialLetter(photo);
+      const got = await readDenialLetterPatiently(photo, {
+        signal: controller.signal,
+        onWait: (seconds, attempt, attempts) => setWaiting({ seconds, attempt, attempts }),
+      });
       setResult(got);
       // A screen-reader user is told the check screen has opened (nothing else moves their focus).
       AccessibilityInfo.announceForAccessibility(tr('Check what we read from your letter'));
@@ -89,6 +99,11 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
       setLastPhoto(null);
       await deletePhoto(photo.uri);
     } catch (e) {
+      if ((e as Error)?.name === 'AbortError') {
+        // The screen was left: the photo is still deleted, nothing is shown.
+        await deletePhoto(photo.uri);
+        return;
+      }
       const err = e instanceof LetterReadError ? e : new LetterReadError('other', SENTENCES.other);
       setProblem(err);
       if (RETRYABLE.includes(err.kind)) setLastPhoto(photo);
@@ -98,6 +113,7 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
       }
     } finally {
       setBusy(false);
+      setWaiting(null);
     }
   };
 
@@ -227,7 +243,11 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
           </Text>
         )}
         {busy ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.textSecondary }}>{tr('Reading your letter…')}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: colors.textSecondary }}>
+            {waiting
+              ? tr('The letter reader is busy with another letter. Trying again in {seconds} seconds (attempt {attempt} of {attempts}).', waiting)
+              : tr('Reading your letter…')}
+          </Text>
         ) : (
           <>
             {lastPhoto && <Button title={tr('Try again')} onPress={() => read(lastPhoto)} variant="primary" style={{ marginBottom: spacing.xs }} />}

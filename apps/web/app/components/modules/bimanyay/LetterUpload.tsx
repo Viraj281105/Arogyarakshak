@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { StatePanel } from "../../clinical/StatePanel";
 import { useT } from "../../../i18n/useT";
 import {
@@ -8,7 +8,7 @@ import {
   RETRYABLE,
   type LetterReadError,
   checkLetterFile,
-  readDenialLetter,
+  readDenialLetterPatiently,
   toLetterError,
   type DenialLetterRead,
 } from "../../../lib/denialLetter";
@@ -29,6 +29,12 @@ export const LetterUpload: React.FC<LetterUploadProps> = ({ onRead }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
   const [file, setFile] = useState<File | null>(null);
+  // Set while the reader is busy and we are waiting to try again by ourselves.
+  const [waiting, setWaiting] = useState<{ seconds: number; attempt: number; attempts: number } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Leaving the page ends any wait and sends nothing more.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const reading = phase.name === "reading";
   // A bad file must be replaced; a busy server or a dropped connection can simply be tried again.
@@ -45,12 +51,21 @@ export const LetterUpload: React.FC<LetterUploadProps> = ({ onRead }) => {
   const read = async () => {
     if (!file || reading) return;
     setPhase({ name: "reading" });
+    setWaiting(null);
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const result = await readDenialLetter(file);
+      const result = await readDenialLetterPatiently(file, {
+        signal: controller.signal,
+        onWait: (seconds, attempt, attempts) => setWaiting({ seconds, attempt, attempts }),
+      });
       setPhase({ name: "done", result });
       onRead(result);
     } catch (e) {
+      if ((e as Error)?.name === "AbortError") return; // the page was left: nothing to show
       setPhase({ name: "error", error: toLetterError(e) });
+    } finally {
+      setWaiting(null);
     }
   };
 
@@ -97,7 +112,11 @@ export const LetterUpload: React.FC<LetterUploadProps> = ({ onRead }) => {
 
       <div aria-live="polite">
         {reading && (
-          <StatePanel kind="loading">{tr("Reading your letter. A photo can take a few seconds.")}</StatePanel>
+          <StatePanel kind="loading">
+            {waiting
+              ? tr("The letter reader is busy with another letter. Trying again in {seconds} seconds (attempt {attempt} of {attempts}).", waiting)
+              : tr("Reading your letter. A photo can take a few seconds.")}
+          </StatePanel>
         )}
         {phase.name === "error" && (
           <StatePanel kind="error" onRetry={RETRYABLE.includes(phase.error.kind) ? read : undefined}>

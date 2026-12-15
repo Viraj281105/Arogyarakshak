@@ -335,6 +335,7 @@ export const UI: Record<string, readonly [string, string]> = {
   "The date of the letter cannot be in the future.": ["पत्र की तारीख़ भविष्य की नहीं हो सकती।", "पत्राची तारीख भविष्यातील असू शकत नाही."],
   "The insurer's reason": ["बीमाकर्ता का कारण", "विमा कंपनीचे कारण"],
   "The letter points to more than one type. Pick the one that fits, or leave it and choose in the form.": ["पत्र एक से अधिक प्रकारों की ओर इशारा करता है। जो ठीक बैठे उसे चुनें, या छोड़कर फ़ॉर्म में चुनें।", "पत्र एकापेक्षा जास्त प्रकारांकडे निर्देश करते. जो योग्य वाटेल तो निवडा, किंवा सोडून फॉर्ममध्ये निवडा."],
+  "The letter reader is busy with another letter. Trying again in {seconds} seconds (attempt {attempt} of {attempts}).": ["पत्र पढ़ने वाला अभी दूसरे पत्र में व्यस्त है। {seconds} सेकंड में फिर कोशिश कर रहे हैं (कोशिश {attempt}/{attempts})।", "पत्र वाचणारा सध्या दुसऱ्या पत्रात व्यस्त आहे. {seconds} सेकंदांत पुन्हा प्रयत्न करत आहोत (प्रयत्न {attempt}/{attempts})."],
   "The letter reader is busy. Please try again in a moment.": ["पत्र पढ़ने वाला अभी व्यस्त है। कृपया थोड़ी देर में फिर कोशिश करें।", "पत्र वाचणारी यंत्रणा सध्या व्यस्त आहे. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा."],
   "The letter shows more than one": ["पत्र में एक से अधिक दिखते हैं", "पत्रात एकापेक्षा जास्त दिसतात"],
   "The refused amount is larger than the amount claimed.": ["अस्वीकृत राशि माँगी गई राशि से अधिक है।", "नाकारलेली रक्कम मागितलेल्या रकमेपेक्षा जास्त आहे."],
