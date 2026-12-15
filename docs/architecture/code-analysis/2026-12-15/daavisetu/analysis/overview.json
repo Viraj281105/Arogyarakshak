@@ -1,0 +1,194 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 3,
+    "error": 0,
+    "warning": 2,
+    "info": 1,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 2,
+      "ids": [
+        "COMP-79d242e9444a",
+        "COMP-6d70b62c5ede"
+      ]
+    },
+    {
+      "code": "coupling/import-cycle",
+      "severity": "warning",
+      "count": 1,
+      "ids": [
+        "COUP-e8d03b116e25"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-79d242e9444a",
+    "COUP-e8d03b116e25",
+    "COMP-6d70b62c5ede"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-79d242e9444a",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "evaluate_readiness in daavisetu/readiness.py has cyclomatic complexity 34 (87 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "daavisetu/readiness.py:391",
+        "symbol": "evaluate_readiness",
+        "impact": {
+          "modules": 1,
+          "size": 34,
+          "fanIn": 0,
+          "files": 6
+        }
+      },
+      {
+        "id": "COUP-e8d03b116e25",
+        "code": "coupling/import-cycle",
+        "severity": "warning",
+        "message": "2 files form a dependency cycle containing deferred or conditional imports: daavisetu/generator.py → daavisetu/schema.py → daavisetu/generator.py. Initialization-time behavior is not proven: functions can be called during import, and dynamic imports or guards need execution context. Any module-scope subcycles are reported separately.",
+        "where": "daavisetu/generator.py:23",
+        "symbol": null,
+        "impact": {
+          "modules": 1,
+          "size": 0,
+          "fanIn": 0,
+          "files": 2
+        }
+      },
+      {
+        "id": "COMP-6d70b62c5ede",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "explain_item in daavisetu/readiness.py has cyclomatic complexity 15 (98 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "daavisetu/readiness.py:291",
+        "symbol": "explain_item",
+        "impact": {
+          "modules": 1,
+          "size": 15,
+          "fanIn": 0,
+          "files": 6
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 1,
+      "edges": 0,
+      "hotspots": [],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [],
+      "structuralSignals": []
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-79d242e9444a",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "daavisetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 34,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-e8d03b116e25",
+      "code": "coupling/import-cycle",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "daavisetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 0,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-6d70b62c5ede",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "daavisetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "files": {
+      "analyzed": 6,
+      "excludedByRole": 5,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [],
+    "unresolved": {
+      "external": 32,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

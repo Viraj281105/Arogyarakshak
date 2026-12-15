@@ -1,0 +1,336 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 8,
+    "error": 0,
+    "warning": 2,
+    "info": 6,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 7,
+      "ids": [
+        "COMP-9c12ce31bf55",
+        "COMP-4e210e215b9a",
+        "COMP-796fc8e811ce",
+        "COMP-df89eb83becf",
+        "COMP-75dc4b47f02f",
+        "COMP-aea5a013512a",
+        "COMP-f249f0a5491b"
+      ]
+    },
+    {
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "count": 1,
+      "ids": [
+        "COUP-1c1705297aeb"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-9c12ce31bf55",
+    "COMP-4e210e215b9a",
+    "COMP-796fc8e811ce"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-9c12ce31bf55",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "assess_clinical_plausibility in billnyay/plausibility.py has cyclomatic complexity 74 (174 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "billnyay/plausibility.py:153",
+        "symbol": "assess_clinical_plausibility",
+        "impact": {
+          "modules": 1,
+          "size": 74,
+          "fanIn": 0,
+          "files": 6
+        }
+      },
+      {
+        "id": "COMP-4e210e215b9a",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "temporal_holdout_evaluation in billnyay/outcome/evaluation.py has cyclomatic complexity 26 (57 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "billnyay/outcome/evaluation.py:80",
+        "symbol": "temporal_holdout_evaluation",
+        "impact": {
+          "modules": 1,
+          "size": 26,
+          "fanIn": 0,
+          "files": 4
+        }
+      },
+      {
+        "id": "COMP-796fc8e811ce",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "match_key in billnyay/matching.py has cyclomatic complexity 21 (34 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "billnyay/matching.py:100",
+        "symbol": "match_key",
+        "impact": {
+          "modules": 1,
+          "size": 21,
+          "fanIn": 0,
+          "files": 6
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 4,
+      "edges": 1,
+      "hotspots": [
+        {
+          "id": "billnyay-agents",
+          "path": "billnyay/agents",
+          "files": 10,
+          "loc": 1686,
+          "fanIn": 1,
+          "fanOut": 0,
+          "instability": 0,
+          "entry": [
+            "billnyay/agents/__init__.py",
+            "billnyay/agents/icd_audit.py",
+            "billnyay/agents/auditor.py"
+          ],
+          "readingWeight": 3372
+        },
+        {
+          "id": "billnyay",
+          "path": "billnyay",
+          "files": 6,
+          "loc": 829,
+          "fanIn": 0,
+          "fanOut": 1,
+          "instability": 1,
+          "entry": [
+            "billnyay/__init__.py",
+            "billnyay/bill_query_letter.py",
+            "billnyay/explain.py"
+          ],
+          "readingWeight": 829
+        }
+      ],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [
+        {
+          "from": "billnyay",
+          "to": "billnyay-agents",
+          "weight": 3,
+          "sample": "billnyay/__init__.py:5"
+        }
+      ],
+      "structuralSignals": [
+        {
+          "id": "COUP-1c1705297aeb",
+          "code": "coupling/internal-leak",
+          "severity": "info",
+          "message": "billnyay/agents has an entry point (billnyay/agents/__init__.py), but 1 import from 1 module reach 1 of its internal files directly.",
+          "where": "billnyay/plausibility.py:19",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 1,
+            "files": 10
+          }
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-9c12ce31bf55",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 74,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4e210e215b9a",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-outcome"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 26,
+        "fanIn": 0,
+        "files": 4
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-796fc8e811ce",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-df89eb83becf",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 6
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-75dc4b47f02f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-agents"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 11,
+        "fanIn": 1,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-aea5a013512a",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-agents"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 9,
+        "fanIn": 1,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f249f0a5491b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-agents"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 9,
+        "fanIn": 1,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-1c1705297aeb",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "billnyay-agents"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 1,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "files": {
+      "analyzed": 24,
+      "excludedByRole": 19,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [],
+    "unresolved": {
+      "external": 107,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

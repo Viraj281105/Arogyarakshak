@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d72a9435-c480-4c8d-bf71-40f76748f6a0",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\system-architecture.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\system-architecture.html",
+  "specification": {
+    "sha256": "7b42c4bd810fd59e4ed75c75a1ecf6e7311c04d880318666e8cdf6bc4239256c",
+    "bytes": 2991
+  },
+  "artifact": {
+    "sha256": "ef2a71616b8f8d8fadb52cf937ec0a5465c9dda6ed8b37e023dcab4a690e522a",
+    "bytes": 947357
+  }
+}

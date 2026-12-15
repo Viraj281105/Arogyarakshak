@@ -1,0 +1,174 @@
+{
+ "schema_version": 1,
+ "diagram_type": "class",
+ "meta": {
+  "title": "Rejection-letter reader types",
+  "output": "denial-letter-class.html",
+  "quality_profile": "showcase"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "types": [
+  {
+   "id": "reader",
+   "label": "read_letter",
+   "kind": "class",
+   "sublabel": "rules over the letter text",
+   "row": 0,
+   "col": 0,
+   "methods": [
+    {
+     "name": "read_letter",
+     "parameters": "text: str",
+     "returns": "DenialLetterFacts",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "facts",
+   "label": "DenialLetterFacts",
+   "kind": "class",
+   "sublabel": "nine facts",
+   "row": 0,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "insurer_name",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "policy_number",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "claim_number",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "letter_date",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "claimed_amount",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "paid_amount",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "denied_amount",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "stated_reason",
+     "type": "LetterFact",
+     "visibility": "public"
+    },
+    {
+     "name": "clause_cited",
+     "type": "LetterFact",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "fact",
+   "label": "LetterFact",
+   "kind": "class",
+   "sublabel": "value with a quote",
+   "row": 1,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "state",
+     "type": "FactState",
+     "visibility": "public"
+    },
+    {
+     "name": "value",
+     "type": "str | None",
+     "visibility": "public"
+    },
+    {
+     "name": "quote",
+     "type": "str | None",
+     "visibility": "public"
+    },
+    {
+     "name": "candidates",
+     "type": "list[str]",
+     "visibility": "public"
+    },
+    {
+     "name": "source",
+     "type": "rules | model",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "label": "FactState",
+   "kind": "enum",
+   "sublabel": "found, not_found, unclear",
+   "row": 1,
+   "col": 2
+  },
+  {
+   "id": "model",
+   "label": "fill_gaps",
+   "kind": "class",
+   "sublabel": "optional, quote-only, off by default",
+   "row": 1,
+   "col": 0,
+   "methods": [
+    {
+     "name": "fill_gaps",
+     "parameters": "text, facts",
+     "returns": "DenialLetterFacts",
+     "visibility": "public"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "c1",
+   "from": "reader",
+   "to": "facts",
+   "kind": "dependency",
+   "label": "returns"
+  },
+  {
+   "id": "c2",
+   "from": "facts",
+   "to": "fact",
+   "kind": "composition",
+   "label": "nine of"
+  },
+  {
+   "id": "c3",
+   "from": "fact",
+   "to": "state",
+   "kind": "association",
+   "label": "has"
+  },
+  {
+   "id": "c4",
+   "from": "model",
+   "to": "facts",
+   "kind": "dependency",
+   "label": "fills gaps in"
+  }
+ ]
+}

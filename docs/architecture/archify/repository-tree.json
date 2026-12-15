@@ -1,0 +1,122 @@
+{
+ "schema_version": 1,
+ "diagram_type": "tree",
+ "meta": {
+  "title": "Repository structure",
+  "output": "repository-tree.html",
+  "quality_profile": "showcase"
+ },
+ "layout": {
+  "direction": "right"
+ },
+ "nodes": [
+  {
+   "id": "root",
+   "label": "ArogyaRakshak"
+  },
+  {
+   "id": "apps",
+   "label": "apps",
+   "parent": "root"
+  },
+  {
+   "id": "pk",
+   "label": "packages",
+   "parent": "root"
+  },
+  {
+   "id": "data",
+   "label": "data, docs, scripts",
+   "parent": "root"
+  },
+  {
+   "id": "infra",
+   "label": "infrastructure",
+   "parent": "root"
+  },
+  {
+   "id": "api",
+   "label": "api",
+   "parent": "apps",
+   "sublabel": "FastAPI"
+  },
+  {
+   "id": "web",
+   "label": "web",
+   "parent": "apps",
+   "sublabel": "Next.js"
+  },
+  {
+   "id": "mob",
+   "label": "mobile",
+   "parent": "apps",
+   "sublabel": "Expo"
+  },
+  {
+   "id": "kadi",
+   "label": "kadi",
+   "parent": "pk",
+   "sublabel": "OCR, extraction, letter reader"
+  },
+  {
+   "id": "bill",
+   "label": "billnyay",
+   "parent": "pk",
+   "sublabel": "bill audit"
+  },
+  {
+   "id": "daavi",
+   "label": "daavisetu",
+   "parent": "pk",
+   "sublabel": "pre-auth forms"
+  },
+  {
+   "id": "bima",
+   "label": "bimanyay",
+   "parent": "pk",
+   "sublabel": "claim dispute"
+  },
+  {
+   "id": "scheme",
+   "label": "schemesetu",
+   "parent": "pk",
+   "sublabel": "eligibility"
+  },
+  {
+   "id": "dawa",
+   "label": "dawacheck",
+   "parent": "pk",
+   "sublabel": "medicine prices"
+  },
+  {
+   "id": "synth",
+   "label": "synthetic_corpus",
+   "parent": "data",
+   "sublabel": "50,000 users, stress harness"
+  },
+  {
+   "id": "docs",
+   "label": "docs",
+   "parent": "data",
+   "sublabel": "ADRs, evaluation"
+  },
+  {
+   "id": "obs",
+   "label": "observability",
+   "parent": "infra",
+   "sublabel": "Grafana, Prometheus, OTel"
+  },
+  {
+   "id": "hub",
+   "label": "hub",
+   "parent": "infra",
+   "sublabel": "this links page"
+  },
+  {
+   "id": "k8s",
+   "label": "kubernetes",
+   "parent": "infra",
+   "sublabel": "validated, not deployed"
+  }
+ ]
+}

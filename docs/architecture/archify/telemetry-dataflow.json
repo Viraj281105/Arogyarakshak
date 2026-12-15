@@ -1,0 +1,176 @@
+{
+ "schema_version": 1,
+ "diagram_type": "dataflow",
+ "meta": {
+  "title": "Telemetry and load-test data flow",
+  "output": "telemetry-dataflow.html",
+  "quality_profile": "showcase"
+ },
+ "stages": [
+  {
+   "label": "Sources"
+  },
+  {
+   "label": "Collect"
+  },
+  {
+   "label": "Store"
+  },
+  {
+   "label": "Show"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "api",
+   "type": "backend",
+   "label": "API",
+   "sublabel": "development",
+   "stage": 0,
+   "row": 0
+  },
+  {
+   "id": "stress",
+   "type": "backend",
+   "label": "Stress API",
+   "sublabel": "arogya_stress",
+   "stage": 0,
+   "row": 1
+  },
+  {
+   "id": "harness",
+   "type": "frontend",
+   "label": "Stress harness",
+   "sublabel": "synthetic users",
+   "stage": 0,
+   "row": 2
+  },
+  {
+   "id": "otel",
+   "type": "messagebus",
+   "label": "OTel collector",
+   "sublabel": "scrubs spans",
+   "stage": 1,
+   "row": 0
+  },
+  {
+   "id": "prom",
+   "type": "database",
+   "label": "Prometheus",
+   "sublabel": "metrics, alerts",
+   "stage": 2,
+   "row": 1
+  },
+  {
+   "id": "tempo",
+   "type": "database",
+   "label": "Tempo",
+   "sublabel": "traces",
+   "stage": 2,
+   "row": 0
+  },
+  {
+   "id": "loki",
+   "type": "database",
+   "label": "Loki",
+   "sublabel": "logs",
+   "stage": 2,
+   "row": 2
+  },
+  {
+   "id": "graf",
+   "type": "backend",
+   "label": "Grafana",
+   "sublabel": "6 dashboards",
+   "stage": 3,
+   "row": 1
+  },
+  {
+   "id": "am",
+   "type": "security",
+   "label": "Alertmanager",
+   "sublabel": "4 claim-flow alerts",
+   "stage": 3,
+   "row": 0
+  }
+ ],
+ "flows": [
+  {
+   "id": "f1",
+   "from": "api",
+   "to": "otel",
+   "label": "spans, logs",
+   "variant": "default"
+  },
+  {
+   "id": "f2",
+   "from": "stress",
+   "to": "otel",
+   "label": "spans, logs",
+   "variant": "dashed"
+  },
+  {
+   "id": "f3",
+   "from": "harness",
+   "to": "stress",
+   "label": "HTTP load",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f4",
+   "from": "otel",
+   "to": "tempo",
+   "label": "traces",
+   "variant": "default"
+  },
+  {
+   "id": "f5",
+   "from": "otel",
+   "to": "loki",
+   "label": "logs",
+   "variant": "default"
+  },
+  {
+   "id": "f6",
+   "from": "api",
+   "to": "prom",
+   "label": "scrape /metrics",
+   "variant": "default"
+  },
+  {
+   "id": "f7",
+   "from": "stress",
+   "to": "prom",
+   "label": "scrape",
+   "variant": "dashed"
+  },
+  {
+   "id": "f8",
+   "from": "prom",
+   "to": "graf",
+   "label": "queries",
+   "variant": "default"
+  },
+  {
+   "id": "f9",
+   "from": "prom",
+   "to": "am",
+   "label": "alerts",
+   "variant": "security"
+  },
+  {
+   "id": "f10",
+   "from": "tempo",
+   "to": "graf",
+   "label": "traces",
+   "variant": "default"
+  },
+  {
+   "id": "f11",
+   "from": "loki",
+   "to": "graf",
+   "label": "logs",
+   "variant": "default"
+  }
+ ]
+}

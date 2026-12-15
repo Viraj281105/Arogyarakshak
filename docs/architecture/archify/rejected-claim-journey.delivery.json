@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "bfba487b-3b36-4e5b-b781-047c6bd1670a",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\rejected-claim-journey.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\rejected-claim-journey.html",
+  "specification": {
+    "sha256": "633283dfa20c975206fef2438a7752b30b16d16a6e8327c0eb2c6e1d811a64fe",
+    "bytes": 1924
+  },
+  "artifact": {
+    "sha256": "b0b7e3a87a1b2f5c22b8047b4b6da8ca887a9da57612034bf42fad6384e78a64",
+    "bytes": 933719
+  }
+}

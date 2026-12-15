@@ -1,0 +1,205 @@
+{
+  "verdict": "signals-only",
+  "counts": {
+    "findings": 4,
+    "error": 0,
+    "warning": 0,
+    "info": 4,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "info",
+      "count": 4,
+      "ids": [
+        "COMP-5aeafd71e1e0",
+        "COMP-2cd58fd1d706",
+        "COMP-3f053b76069d",
+        "COMP-83b242d84b66"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-5aeafd71e1e0",
+    "COMP-2cd58fd1d706",
+    "COMP-3f053b76069d"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-5aeafd71e1e0",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "audit_claim_denial in bimanyay/clause_auditor.py has cyclomatic complexity 21 (74 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "bimanyay/clause_auditor.py:30",
+        "symbol": "audit_claim_denial",
+        "impact": {
+          "modules": 1,
+          "size": 21,
+          "fanIn": 0,
+          "files": 12
+        }
+      },
+      {
+        "id": "COMP-2cd58fd1d706",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "match_deduction in bimanyay/deductions.py has cyclomatic complexity 19 (45 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "bimanyay/deductions.py:123",
+        "symbol": "match_deduction",
+        "impact": {
+          "modules": 1,
+          "size": 19,
+          "fanIn": 0,
+          "files": 12
+        }
+      },
+      {
+        "id": "COMP-3f053b76069d",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "_search in bimanyay/deductions.py has cyclomatic complexity 16 and nesting depth 5 (25 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "bimanyay/deductions.py:96",
+        "symbol": "_search",
+        "impact": {
+          "modules": 1,
+          "size": 16,
+          "fanIn": 0,
+          "files": 12
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 1,
+      "edges": 0,
+      "hotspots": [],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [],
+      "structuralSignals": []
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-5aeafd71e1e0",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "bimanyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-2cd58fd1d706",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "bimanyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 0,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-3f053b76069d",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "bimanyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-83b242d84b66",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "bimanyay"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 12
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "files": {
+      "analyzed": 12,
+      "excludedByRole": 11,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [],
+    "unresolved": {
+      "external": 49,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

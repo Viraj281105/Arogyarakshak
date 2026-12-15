@@ -229,6 +229,17 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-15) — Audit fixes, deductions, mobile follow-up, synthetic corpus, stress run, observability (branch `week/2026-12-14`, uncommitted)
+- **Audit fixes:** four gitleaks fingerprints added to `.gitleaksignore` (a storage-key name and fake markers; not yet seen green on GitHub); follow-up letter no longer prints `"...".` (`_quote`); the reader now reads the insurer name from the letterhead (`kadi/denial_letter/insurer.py`; dev split 0 to 19 of 20 correct); photo-quality gate in `app/services/denial_letter.py` (mean OCR confidence below 0.55 asks for a retake, below 0.35 with nothing found refuses).
+- **Third held-out set** (`denial_letters_heldout3_synthetic.jsonl`, 12 letters): scored once before the insurer rule: wrong-value rate 5.6 percent, recall 57.0 percent, insurer name 0 of 12. The set is spent; a fourth is needed before the next held-out score.
+- **Deductions (roadmap 4.4):** `bimanyay/deductions.py` + `POST /api/v1/bimanyay/deductions/match` (stateless, no-store, sign-in required). No web screen yet.
+- **Mobile:** "What to do today" card and the follow-up letter (`NextStep.tsx`, `FollowUpLetter.tsx`); hi/mr strings are machine-translated and unreviewed. Mobile bundle budget (2,700,000 B) not re-checked.
+- **Synthetic corpus (ADR-039, `scripts/synthetic_corpus/`):** 50,000 users, 585,920 documents in MongoDB (`docker-compose.testdata.yml`, port 47110), accounts and cases in the separate Postgres database `arogya_stress`; `stress.py` drives a second API (`stress-api`, port 47111). Reports: `docs/evaluation/stress-findings-2026-12-15.md`.
+- **Defects the stress run found, fixed with tests:** lost status log (`case_ingestion`), duplicate claim submission 500 and 8-character claim-reference collisions (`daavisetu/claims.py`, `generator.py`; new references are 16 characters).
+- **Observability:** `app/telemetry/claim_flow_metrics.py` (9 metrics, 5 spans, closed labels), two dashboards (Rejected-claim flow, Load and stress), four alerts (`arogya-claim-flow`), Prometheus scrapes `stress-api` as `workflow="stress"`; docs in `docs/operations/observability.md`. Verified live: targets up, six dashboards provisioned, `promtool check` clean.
+- **Hub (2026-12-15):** `infrastructure/hub/index.html` now links the load-test API, the two new dashboards and alert rules, 11 Archify diagrams/explainer (`docs/architecture/archify/`, served at `/diagrams/`), code analysis of 11 scopes (`docs/architecture/code-analysis/2026-12-15/`), stress and evaluation reports. Hub mounts added in `docker-compose.stack.yml`. Findings: web 1 error (was 1), mobile 1 (was 2), packages 13 warnings (same).
+- **Not done (the user deferred them to the end):** native-speaker review of hi/mr text, practitioner review of the 14 rules, the real-phone checks (reminders, `.ics`, screen reader), lint-imports, terminology audit, Playwright, a single-invocation full run.
+
 ### Task (2026-12-13) — Audit batch 4: CHIEF-02, Judge, CHIEF-05, REG-03, REG-02 (branch `fix/audit-batch-4`, uncommitted)
 - **CHIEF-02:** `kadi.line_items.looks_like_medicine` treats a drug name with a TRAILING route (IV, IM, SC) as a medicine ("Paracetamol IV"); a leading route ("IV Cannulation") stays a procedure.
 - **Judge:** `run_judge_agent(letter_kind=...)`; `hospital_bill_query` is scored on itemised amounts, a written-explanation request, the CGHS "reference, not a cap" statement, placeholders and stray denial wording. The API passes it for the offline bill letter. Default unchanged; unknown kinds raise `ValueError`.
@@ -848,6 +859,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 - **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
 - **ADR-038 (denial letter facts, proposed 2026-12-13):** each fact read from a rejection letter is `found` (value + quote), `not_found` or `unclear` (2+ candidates); the person confirms before use; nothing is stored. Schema in `packages/kadi/kadi/denial_letter/models.py`.
+- **ADR-039 (synthetic corpus and stress database, accepted 2026-12-15):** invented users and documents in MongoDB, accounts and cases copied to the separate Postgres database `arogya_stress`, served by a second API container with raised limits; test fixtures only, never real documents. `scripts/synthetic_corpus/README.md`.
 - **ADR-029 (Mandatory sign-in):** every `/api/v1` route needs a session except public account routes and staff-credential routes; cases open only for their owner. Supersedes the guest flow of ADR-008/009/026.
 - **ADR-030 (Gmail account email):** optional `MAIL_TRANSPORT=gmail_api`; a new outbound boundary to Google; no healthcare data in mail.
 - **ADR-031 (Action records):** the person records actions and outcomes; no "submitted" state; nothing is sent for them.
@@ -982,6 +994,9 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 17. Recent Changes
+
+### 2026-12-15 — Synthetic corpus, stress harness, claim-flow telemetry, deductions, mobile follow-up
+See section 8. New: `scripts/synthetic_corpus/` (README inside), ADR-039, `docker-compose.testdata.yml` (mirrored to `_infra`), `app/telemetry/claim_flow_metrics.py`, `bimanyay/deductions.py`, `kadi/denial_letter/insurer.py`, dashboards `claim-flow.json` and `load.json`, `docs/evaluation/stress-*.md`. Changed: claim reference length, claim upsert, status-log appends, photo-quality gate. API additive: `POST /api/v1/bimanyay/deductions/match`.
 
 ### 2026-12-14 — Friday items 5.2, 5.4 and 5.7 (brought forward)
 - **5.4** `bimanyay/timeline_i18n.py`: the timeline's titles, instructions, headline, "what is assumed" lines and trust line come back in Hindi or Marathi when `POST /api/v1/bimanyay/timeline` gets `language` (`en`/`hi`/`mr`, default `en`; additive). Citations, rule names and evidence labels stay in English as recorded. The stored record is always the English one. Hindi/Marathi is machine-written and **unreviewed**. Web and mobile now send their language. Rest of issue 189 (the other panels) is not done.

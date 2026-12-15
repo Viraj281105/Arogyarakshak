@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/dawacheck",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "af445c27b707e673544d3b566c420830e591c05b302eac29e4a1d4e77e18466f"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 8
+  },
+  "modules": [
+    {
+      "id": "dawacheck",
+      "label": "dawacheck",
+      "path": "dawacheck",
+      "files": 7,
+      "loc": 1890,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "dawacheck/__init__.py",
+        "dawacheck/checker.py",
+        "dawacheck/explain.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "dawacheck/__init__.py": "dawacheck",
+    "dawacheck/checker.py": "dawacheck",
+    "dawacheck/explain.py": "dawacheck",
+    "dawacheck/metaphone.py": "dawacheck",
+    "dawacheck/prescription_translator.py": "dawacheck",
+    "dawacheck/price_basis.py": "dawacheck",
+    "dawacheck/reference_data.py": "dawacheck"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 25,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

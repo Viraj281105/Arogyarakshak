@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/bimanyay",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "6ee6101e4707f57ed457f8097f331f9fe7d0ee1b7c26eb9dd80b33ed54ca953c"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 11
+  },
+  "modules": [
+    {
+      "id": "bimanyay",
+      "label": "bimanyay",
+      "path": "bimanyay",
+      "files": 12,
+      "loc": 1921,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "bimanyay/__init__.py",
+        "bimanyay/catalogue.py",
+        "bimanyay/categorise.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "bimanyay/__init__.py": "bimanyay",
+    "bimanyay/catalogue.py": "bimanyay",
+    "bimanyay/categorise.py": "bimanyay",
+    "bimanyay/clause_auditor.py": "bimanyay",
+    "bimanyay/clinical_triggers.py": "bimanyay",
+    "bimanyay/deductions.py": "bimanyay",
+    "bimanyay/drafter.py": "bimanyay",
+    "bimanyay/evidence.py": "bimanyay",
+    "bimanyay/follow_up.py": "bimanyay",
+    "bimanyay/models.py": "bimanyay",
+    "bimanyay/timeline_i18n.py": "bimanyay",
+    "bimanyay/tracker.py": "bimanyay"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 49,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

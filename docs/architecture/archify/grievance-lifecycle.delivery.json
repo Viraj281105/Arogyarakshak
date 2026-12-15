@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5b2d1520-dd2e-4a2f-bc2f-614280aabd57",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\grievance-lifecycle.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\grievance-lifecycle.html",
+  "specification": {
+    "sha256": "9d2a220be9223b3995036f8300346c8e2bbe5f405e56dbbb55ac1ac35ace9f89",
+    "bytes": 1899
+  },
+  "artifact": {
+    "sha256": "70aeab4928061a42eb483faeb0559e0602b9c00c3da6f9e684a76f4c6cc923f6",
+    "bytes": 936026
+  }
+}

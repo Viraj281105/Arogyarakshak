@@ -80,6 +80,11 @@ services:
       # The HTML viewers are git-ignored: re-run Archify to have them on a fresh clone
       # (docs/architecture/code-analysis/README.md).
       - ./docs/architecture/code-analysis:/srv/reports:ro
+      # Archify diagrams and the explainer (HTML is git-ignored; re-run Archify to rebuild), evaluation and stress reports
+      - ./docs/architecture/archify:/srv/diagrams:ro
+      - ./docs/evaluation:/srv/evaluation:ro
+      - ./docs/architecture/decisions:/srv/docs/architecture/decisions:ro
+      - ./docs/operations:/srv/docs/operations:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:47103/', timeout=3)"]
       interval: 10s

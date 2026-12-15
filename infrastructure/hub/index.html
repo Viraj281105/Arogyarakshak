@@ -23,6 +23,16 @@ li{border:1px solid #8886;border-radius:.5rem;padding:.6rem .8rem}li a{font-weig
 <li><a href="http://localhost:47101/health">API health</a></li>
 <li><a href="http://localhost:47101/metrics">API metrics</a><span>Raw Prometheus text</span></li>
 </ul>
+<h2>Load-test API (start with docker-compose.testdata.yml)</h2>
+<ul>
+<li><a href="http://localhost:47111/docs">Stress API docs</a><span>Database arogya_stress; synthetic users only</span></li>
+<li><a href="http://localhost:47111/health">Stress API health</a></li>
+<li><a href="http://localhost:47111/metrics">Stress API metrics</a><span>Scraped as workflow=stress</span></li>
+<li><a href="/evaluation/stress-findings-2026-12-15.md">Stress findings</a><span>Two defects found and fixed</span></li>
+<li><a href="/evaluation/stress-load-heavy.md">Heavy load report</a><span>64 workers, 3,000 users</span></li>
+<li><a href="/evaluation/stress-load-standard.md">Standard load report</a><span>24 workers, 400 users</span></li>
+<li><a href="/evaluation/stress-smoke.md">Smoke report</a><span>Every scenario, 60 users</span></li>
+</ul>
 <h2>Dashboards (Grafana, user admin)</h2>
 <ul>
 <li><a href="http://localhost:47104">Grafana home</a></li>
@@ -30,6 +40,10 @@ li{border:1px solid #8886;border-radius:.5rem;padding:.6rem .8rem}li a{font-weig
 <li><a href="http://localhost:47104/d/arogya-llm">LLM calls</a></li>
 <li><a href="http://localhost:47104/d/arogya-pipeline">Case pipeline</a></li>
 <li><a href="http://localhost:47104/d/arogya-slo">SLOs</a></li>
+<li><a href="http://localhost:47104/d/arogya-claim-flow">Rejected-claim flow</a><span>Letter reads, photo quality, deductions, follow-ups</span></li>
+<li><a href="http://localhost:47104/d/arogya-load">Load and stress</a><span>Use while the stress harness runs</span></li>
+<li><a href="http://localhost:47104/alerting/list">Alert rules</a><span>Includes the claim-flow group</span></li>
+
 </ul>
 <h2>Logs, traces, alerts</h2>
 <ul>
@@ -39,7 +53,36 @@ li{border:1px solid #8886;border-radius:.5rem;padding:.6rem .8rem}li a{font-weig
 <li><a href="http://localhost:47105/targets">Prometheus targets</a><span>The host-run API target shows down; expected</span></li>
 <li><a href="http://localhost:47106">Alertmanager</a></li>
 </ul>
-<h2>Code analysis (Archify snapshot, 2026-12-04)</h2>
+<h2>Architecture diagrams (Archify, 2026-12-15)</h2>
+<ul>
+<li><a href="/diagrams/system-architecture.html">System overview</a><span>Apps, API, modules, data, telemetry</span></li>
+<li><a href="/diagrams/rejected-claim-journey.html">Rejected claim: letter to appeal</a><span>Workflow</span></li>
+<li><a href="/diagrams/after-appeal-journey.html">After the appeal</a><span>Deadlines, reply, follow-up</span></li>
+<li><a href="/diagrams/letter-read-sequence.html">Reading a rejection letter</a><span>Sequence</span></li>
+<li><a href="/diagrams/telemetry-dataflow.html">Telemetry and load-test flow</a><span>Dataflow</span></li>
+<li><a href="/diagrams/grievance-lifecycle.html">Dispute escalation</a><span>Lifecycle</span></li>
+<li><a href="/diagrams/data-model-erd.html">Core tables</a><span>ER diagram</span></li>
+<li><a href="/diagrams/denial-letter-class.html">Letter reader types</a><span>Class diagram</span></li>
+<li><a href="/diagrams/repository-tree.html">Repository structure</a><span>Tree</span></li>
+<li><a href="/diagrams/project-timeline.html">Project milestones</a><span>Timeline</span></li>
+<li><a href="/diagrams/stress-findings.html">Stress findings explainer</a><span>One-page explainer</span></li>
+</ul>
+<h2>Code analysis (Archify, 2026-12-15, working tree)</h2>
+<ul>
+<li><a href="/reports/2026-12-15/api/analysis/repo.analysis.html">API</a><span>0 errors, 3 warnings, 14 info</span></li>
+<li><a href="/reports/2026-12-15/web/analysis/repo.analysis.html">Web</a><span>1 error, 33 warnings, 47 info</span></li>
+<li><a href="/reports/2026-12-15/mobile/analysis/repo.analysis.html">Mobile</a><span>1 error, 17 warnings, 35 info</span></li>
+<li><a href="/reports/2026-12-15/packages/analysis/repo.analysis.html">All packages</a><span>0 errors, 13 warnings, 37 info</span></li>
+<li><a href="/reports/2026-12-15/kadi/analysis/repo.analysis.html">Kadi</a><span>0 errors, 7 warnings, 27 info</span></li>
+<li><a href="/reports/2026-12-15/bimanyay/analysis/repo.analysis.html">BimaNyay</a><span>0 errors, 0 warnings, 4 info</span></li>
+<li><a href="/reports/2026-12-15/billnyay/analysis/repo.analysis.html">BillNyay</a><span>0 errors, 2 warnings, 6 info</span></li>
+<li><a href="/reports/2026-12-15/daavisetu/analysis/repo.analysis.html">DaaviSetu</a><span>0 errors, 2 warnings, 1 info</span></li>
+<li><a href="/reports/2026-12-15/schemesetu/analysis/repo.analysis.html">SchemeSetu</a><span>0 errors, 1 warning, 1 info</span></li>
+<li><a href="/reports/2026-12-15/dawacheck/analysis/repo.analysis.html">DawaCheck</a><span>0 errors, 3 warnings, 4 info</span></li>
+<li><a href="/reports/2026-12-15/scripts/analysis/repo.analysis.html">Scripts and synthetic corpus</a><span>0 errors, 4 warnings, 7 info</span></li>
+<li><a href="/reports/">All report files</a></li>
+</ul>
+<h2>Earlier code analysis (2026-12-04)</h2>
 <ul>
 <li><a href="/reports/2026-12-04/api/analysis/repo.analysis.html">API</a><span>0 errors, 3 warnings, 13 info</span></li>
 <li><a href="/reports/2026-12-04/web/analysis/repo.analysis.html">Web</a><span>1 error, 31 warnings, 46 info</span></li>
@@ -47,6 +90,13 @@ li{border:1px solid #8886;border-radius:.5rem;padding:.6rem .8rem}li a{font-weig
 <li><a href="/reports/2026-12-04/packages/analysis/repo.analysis.html">All packages</a><span>0 errors, 13 warnings, 30 info</span></li>
 <li><a href="/reports/2026-12-04/kadi/analysis/repo.analysis.html">Kadi</a><span>0 errors, 8 warnings, 24 info</span></li>
 <li><a href="/reports/">All report files</a></li>
+</ul>
+<h2>Records</h2>
+<ul>
+<li><a href="/evaluation/denial-letters.md">Letter reader evaluation</a><span>Dev and three held-out sets</span></li>
+<li><a href="/evaluation/denial-letters-heldout3-result.json">Held-out set 3 result</a></li>
+<li><a href="/docs/architecture/decisions/ADR-039-synthetic-corpus-and-stress-database.md">ADR-039: corpus and stress database</a></li>
+<li><a href="/docs/operations/observability.md">Observability guide</a></li>
 </ul>
 </main>
 </body>

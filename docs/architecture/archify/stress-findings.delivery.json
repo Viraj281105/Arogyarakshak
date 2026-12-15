@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ddb6f72a-e815-4186-99f7-1a331755c062",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\stress-findings.archify.md",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\stress-findings.html",
+  "specification": {
+    "sha256": "8bf81953365704d7afed963a3123c406f1c1ca20efd7cb9a0509f3c2435a99f8",
+    "bytes": 1859
+  },
+  "artifact": {
+    "sha256": "ec93ff2c7d88fedffd23e94e2d54fca1e92b2407533ddb5f8cf5f550feac530b",
+    "bytes": 590060
+  },
+  "explainer": {
+    "preparedSha256": "9560478a17dca98305ee2cd8797a93cdd0a3a6007b52f7510ebb8a81a0851cc9",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "defect-flow",
+        "inline": true,
+        "sha256": "e46a299f3db93a2d38860a35d381db832695b4bf4377f1caa6a6639e978f3ea9",
+        "bytes": 1277
+      }
+    ]
+  }
+}

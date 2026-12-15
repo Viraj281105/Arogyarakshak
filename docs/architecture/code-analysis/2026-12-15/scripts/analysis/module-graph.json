@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "scripts",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "434fce4174fc774a22ea679b59b5711c6ee5eb4cb64798070ed39a5b5f75865a"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 0
+  },
+  "modules": [
+    {
+      "id": "check_eval_regression",
+      "label": "check_eval_regression.py",
+      "path": "",
+      "files": 1,
+      "loc": 81,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "check_eval_regression.py"
+      ]
+    },
+    {
+      "id": "ci_guardrails",
+      "label": "ci_guardrails.py",
+      "path": "",
+      "files": 1,
+      "loc": 364,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "ci_guardrails.py"
+      ]
+    },
+    {
+      "id": "demo_account",
+      "label": "demo_account.py",
+      "path": "",
+      "files": 1,
+      "loc": 63,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "demo_account.py"
+      ]
+    },
+    {
+      "id": "demo_runtime_smoke",
+      "label": "demo_runtime_smoke.py",
+      "path": "",
+      "files": 1,
+      "loc": 290,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "demo_runtime_smoke.py"
+      ]
+    },
+    {
+      "id": "devanagari_ocr_baseline",
+      "label": "devanagari_ocr_baseline.py",
+      "path": "",
+      "files": 1,
+      "loc": 250,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "devanagari_ocr_baseline.py"
+      ]
+    },
+    {
+      "id": "evaluate_entity_resolution",
+      "label": "evaluate_entity_resolution.py",
+      "path": "",
+      "files": 1,
+      "loc": 91,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "evaluate_entity_resolution.py"
+      ]
+    },
+    {
+      "id": "evaluate_latency",
+      "label": "evaluate_latency.py",
+      "path": "",
+      "files": 1,
+      "loc": 195,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "evaluate_latency.py"
+      ]
+    },
+    {
+      "id": "evaluate_phase4",
+      "label": "evaluate_phase4.py",
+      "path": "",
+      "files": 1,
+      "loc": 124,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "evaluate_phase4.py"
+      ]
+    },
+    {
+      "id": "evaluate_synthetic_docs",
+      "label": "evaluate_synthetic_docs.py",
+      "path": "",
+      "files": 1,
+      "loc": 173,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "evaluate_synthetic_docs.py"
+      ]
+    },
+    {
+      "id": "export_openapi",
+      "label": "export_openapi.py",
+      "path": "",
+      "files": 1,
+      "loc": 30,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "export_openapi.py"
+      ]
+    },
+    {
+      "id": "fetch_ocr_models",
+      "label": "fetch_ocr_models.py",
+      "path": "",
+      "files": 1,
+      "loc": 76,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "fetch_ocr_models.py"
+      ]
+    },
+    {
+      "id": "generate_context_reuse_dataset",
+      "label": "generate_context_reuse_dataset.py",
+      "path": "",
+      "files": 1,
+      "loc": 70,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "generate_context_reuse_dataset.py"
+      ]
+    },
+    {
+      "id": "observability_preflight",
+      "label": "observability_preflight.py",
+      "path": "",
+      "files": 1,
+      "loc": 52,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "observability_preflight.py"
+      ]
+    },
+    {
+      "id": "synthetic_corpus",
+      "label": "synthetic_corpus",
+      "path": "synthetic_corpus",
+      "files": 8,
+      "loc": 1183,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "synthetic_corpus/__init__.py",
+        "synthetic_corpus/build.py",
+        "synthetic_corpus/docs.py"
+      ]
+    },
+    {
+      "id": "synthetic_docs",
+      "label": "synthetic_docs.py",
+      "path": "",
+      "files": 1,
+      "loc": 269,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "synthetic_docs.py"
+      ]
+    },
+    {
+      "id": "terminology_audit",
+      "label": "terminology_audit.py",
+      "path": "",
+      "files": 1,
+      "loc": 121,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "terminology_audit.py"
+      ]
+    },
+    {
+      "id": "test_evidence",
+      "label": "test_evidence",
+      "path": "test_evidence",
+      "files": 3,
+      "loc": 630,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "test_evidence/build_report.py",
+        "test_evidence/collect.py",
+        "test_evidence/md_to_pdf.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "check_eval_regression.py": "check_eval_regression",
+    "ci_guardrails.py": "ci_guardrails",
+    "demo_account.py": "demo_account",
+    "demo_runtime_smoke.py": "demo_runtime_smoke",
+    "devanagari_ocr_baseline.py": "devanagari_ocr_baseline",
+    "evaluate_entity_resolution.py": "evaluate_entity_resolution",
+    "evaluate_latency.py": "evaluate_latency",
+    "evaluate_phase4.py": "evaluate_phase4",
+    "evaluate_synthetic_docs.py": "evaluate_synthetic_docs",
+    "export_openapi.py": "export_openapi",
+    "fetch_ocr_models.py": "fetch_ocr_models",
+    "generate_context_reuse_dataset.py": "generate_context_reuse_dataset",
+    "observability_preflight.py": "observability_preflight",
+    "synthetic_corpus/__init__.py": "synthetic_corpus",
+    "synthetic_corpus/build.py": "synthetic_corpus",
+    "synthetic_corpus/docs.py": "synthetic_corpus",
+    "synthetic_corpus/letters.py": "synthetic_corpus",
+    "synthetic_corpus/people.py": "synthetic_corpus",
+    "synthetic_corpus/render.py": "synthetic_corpus",
+    "synthetic_corpus/stress.py": "synthetic_corpus",
+    "synthetic_corpus/text.py": "synthetic_corpus",
+    "synthetic_docs.py": "synthetic_docs",
+    "terminology_audit.py": "terminology_audit",
+    "test_evidence/build_report.py": "test_evidence",
+    "test_evidence/collect.py": "test_evidence",
+    "test_evidence/md_to_pdf.py": "test_evidence"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 211,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

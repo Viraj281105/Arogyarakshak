@@ -1,0 +1,117 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Rejected claim: from letter to appeal",
+  "output": "rejected-claim-journey.html",
+  "quality_profile": "showcase"
+ },
+ "lanes": [
+  {
+   "id": "p",
+   "label": "Person"
+  },
+  {
+   "id": "r",
+   "label": "Letter reader"
+  },
+  {
+   "id": "a",
+   "label": "Audit and drafting"
+  }
+ ],
+ "mainPath": [
+  "photo",
+  "read",
+  "quality",
+  "confirm",
+  "analyze",
+  "appeal"
+ ],
+ "nodes": [
+  {
+   "id": "photo",
+   "lane": "p",
+   "col": 0,
+   "type": "external",
+   "label": "Photo or file",
+   "sublabel": "rejection letter"
+  },
+  {
+   "id": "read",
+   "lane": "r",
+   "col": 1,
+   "type": "backend",
+   "label": "Read letter",
+   "sublabel": "9 facts with quotes"
+  },
+  {
+   "id": "quality",
+   "lane": "r",
+   "col": 2,
+   "type": "security",
+   "label": "Quality gate",
+   "sublabel": "retake if blurry"
+  },
+  {
+   "id": "confirm",
+   "lane": "p",
+   "col": 3,
+   "type": "frontend",
+   "label": "Confirm facts",
+   "sublabel": "person corrects"
+  },
+  {
+   "id": "analyze",
+   "lane": "a",
+   "col": 4,
+   "type": "backend",
+   "label": "Audit grounds",
+   "sublabel": "14 rules"
+  },
+  {
+   "id": "appeal",
+   "lane": "a",
+   "col": 5,
+   "type": "backend",
+   "label": "Appeal drafts",
+   "sublabel": "GRO, Bima Bharosa, Ombudsman"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "photo",
+   "to": "read"
+  },
+  {
+   "id": "e2",
+   "from": "read",
+   "to": "quality",
+   "label": "OCR"
+  },
+  {
+   "id": "e3",
+   "from": "quality",
+   "to": "confirm",
+   "label": "readable"
+  },
+  {
+   "id": "e3b",
+   "from": "quality",
+   "to": "photo",
+   "label": "retake",
+   "variant": "dashed"
+  },
+  {
+   "id": "e4",
+   "from": "confirm",
+   "to": "analyze"
+  },
+  {
+   "id": "e5",
+   "from": "analyze",
+   "to": "appeal"
+  }
+ ]
+}

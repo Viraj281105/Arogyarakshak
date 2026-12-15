@@ -1,0 +1,336 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 11,
+    "error": 0,
+    "warning": 4,
+    "info": 7,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 11,
+      "ids": [
+        "COMP-f2b3782d68e9",
+        "COMP-e810c6f550c4",
+        "COMP-b00e77fc6027",
+        "COMP-7ab6a7ed372a",
+        "COMP-6012e6724878",
+        "COMP-0e49df475f6b",
+        "COMP-cb012202c6fd",
+        "COMP-183f0ec6a0df",
+        "COMP-b0660fe79f33",
+        "COMP-b076cae54d8b",
+        "COMP-f30460f45d58"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-f2b3782d68e9",
+    "COMP-e810c6f550c4",
+    "COMP-b00e77fc6027"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-f2b3782d68e9",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "build in test_evidence/build_report.py has cyclomatic complexity 54 (183 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "test_evidence/build_report.py:140",
+        "symbol": "build",
+        "impact": {
+          "modules": 1,
+          "size": 54,
+          "fanIn": 0,
+          "files": 3
+        }
+      },
+      {
+        "id": "COMP-e810c6f550c4",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "make_letter in synthetic_corpus/letters.py has cyclomatic complexity 37 (57 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "synthetic_corpus/letters.py:80",
+        "symbol": "make_letter",
+        "impact": {
+          "modules": 1,
+          "size": 37,
+          "fanIn": 0,
+          "files": 8
+        }
+      },
+      {
+        "id": "COMP-b00e77fc6027",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "main in evaluate_phase4.py has cyclomatic complexity 31 (89 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "evaluate_phase4.py:32",
+        "symbol": "main",
+        "impact": {
+          "modules": 1,
+          "size": 31,
+          "fanIn": 0,
+          "files": 1
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 17,
+      "edges": 0,
+      "hotspots": [],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [],
+      "structuralSignals": []
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-f2b3782d68e9",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "test_evidence"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 54,
+        "fanIn": 0,
+        "files": 3
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-e810c6f550c4",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "synthetic_corpus"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 37,
+        "fanIn": 0,
+        "files": 8
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b00e77fc6027",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "evaluate_phase4"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 31,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-7ab6a7ed372a",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "synthetic_corpus"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 25,
+        "fanIn": 0,
+        "files": 8
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-6012e6724878",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "synthetic_corpus"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 0,
+        "files": 8
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-0e49df475f6b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "evaluate_synthetic_docs"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-cb012202c6fd",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "evaluate_synthetic_docs"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-183f0ec6a0df",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "synthetic_corpus"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 8
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b0660fe79f33",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "test_evidence"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 3
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b076cae54d8b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "ci_guardrails"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 12,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f30460f45d58",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "ci_guardrails"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 12,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "files": {
+      "analyzed": 26,
+      "excludedByRole": 0,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [
+      {
+        "adapter": "ts",
+        "files": 26
+      }
+    ],
+    "unresolved": {
+      "external": 211,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

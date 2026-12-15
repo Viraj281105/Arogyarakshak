@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "269b98ee-c9bf-4e4f-a057-eef53e2d470e",
+  "status": "current",
+  "command": "deliver",
+  "type": "class",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\denial-letter-class.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\denial-letter-class.html",
+  "specification": {
+    "sha256": "399ac1b030468e876302657fd2d8f33f7708c7270f5752fc7007bee0a9b1398a",
+    "bytes": 3269
+  },
+  "artifact": {
+    "sha256": "cea34a1230334740bf13b0d1381c7853353040ca2441b4be30258dcb25c816a4",
+    "bytes": 942649
+  }
+}

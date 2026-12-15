@@ -1,0 +1,327 @@
+{
+ "schema_version": 1,
+ "diagram_type": "erd",
+ "meta": {
+  "title": "Core tables: accounts, cases and the rejected-claim flow",
+  "output": "data-model-erd.html",
+  "quality_profile": "standard"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "entities": [
+  {
+   "id": "kadi_users",
+   "label": "kadi_users",
+   "tag": "accounts",
+   "row": 0,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "email",
+     "type": "varchar",
+     "key": "uk"
+    },
+    {
+     "name": "password_hash",
+     "type": "varchar"
+    },
+    {
+     "name": "email_verified_at",
+     "type": "timestamp"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "kadi_sessions",
+   "label": "kadi_sessions",
+   "tag": "accounts",
+   "row": 1,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "user_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_users.id"
+    },
+    {
+     "name": "token_hash",
+     "type": "varchar"
+    },
+    {
+     "name": "transport",
+     "type": "varchar"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp"
+    },
+    {
+     "name": "revoked_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "kadi_cases",
+   "label": "kadi_cases",
+   "tag": "cases",
+   "row": 0,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "owner_user_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_users.id"
+    },
+    {
+     "name": "status",
+     "type": "varchar"
+    },
+    {
+     "name": "consent_opt_in",
+     "type": "boolean"
+    },
+    {
+     "name": "access_token_hash",
+     "type": "varchar"
+    },
+    {
+     "name": "total_charged",
+     "type": "double"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "daavisetu_claims",
+   "label": "daavisetu_claims",
+   "tag": "pre-auth",
+   "row": 1,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "case_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_cases.id"
+    },
+    {
+     "name": "policy_number",
+     "type": "varchar"
+    },
+    {
+     "name": "patient_name",
+     "type": "varchar"
+    },
+    {
+     "name": "estimated_cost",
+     "type": "double"
+    },
+    {
+     "name": "status",
+     "type": "varchar"
+    }
+   ]
+  },
+  {
+   "id": "bimanyay_cases",
+   "label": "bimanyay_cases",
+   "tag": "dispute",
+   "row": 0,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "case_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_cases.id"
+    },
+    {
+     "name": "owner_user_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_users.id"
+    },
+    {
+     "name": "insurer_name",
+     "type": "varchar"
+    },
+    {
+     "name": "claimed_amount",
+     "type": "double"
+    },
+    {
+     "name": "denied_amount",
+     "type": "double"
+    },
+    {
+     "name": "denial_category",
+     "type": "varchar"
+    },
+    {
+     "name": "outcome",
+     "type": "varchar"
+    }
+   ]
+  },
+  {
+   "id": "bimanyay_grievances",
+   "label": "bimanyay_grievances",
+   "tag": "dispute",
+   "row": 1,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "case_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_cases.id"
+    },
+    {
+     "name": "owner_user_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "kadi_users.id"
+    },
+    {
+     "name": "claim_number",
+     "type": "varchar"
+    },
+    {
+     "name": "current_tier",
+     "type": "varchar"
+    },
+    {
+     "name": "date_initiated",
+     "type": "varchar"
+    }
+   ]
+  },
+  {
+   "id": "bimanyay_timeline_events",
+   "label": "bimanyay_timeline_events",
+   "tag": "dispute",
+   "row": 2,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar",
+     "key": "pk"
+    },
+    {
+     "name": "grievance_id",
+     "type": "varchar",
+     "key": "fk",
+     "references": "bimanyay_grievances.id"
+    },
+    {
+     "name": "tier",
+     "type": "varchar"
+    },
+    {
+     "name": "title",
+     "type": "varchar"
+    },
+    {
+     "name": "deadline_date",
+     "type": "varchar"
+    },
+    {
+     "name": "status",
+     "type": "varchar"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r1",
+   "from": "kadi_sessions",
+   "to": "kadi_users",
+   "fromCardinality": "many",
+   "toCardinality": "one",
+   "label": "signs in as"
+  },
+  {
+   "id": "r2",
+   "from": "kadi_cases",
+   "to": "kadi_users",
+   "fromCardinality": "many",
+   "toCardinality": "one",
+   "label": "owned by"
+  },
+  {
+   "id": "r3",
+   "from": "daavisetu_claims",
+   "to": "kadi_cases",
+   "fromCardinality": "one",
+   "toCardinality": "one",
+   "label": "one per case"
+  },
+  {
+   "id": "r4",
+   "from": "bimanyay_cases",
+   "to": "kadi_cases",
+   "fromCardinality": "many",
+   "toCardinality": "one",
+   "label": "audits"
+  },
+  {
+   "id": "r5",
+   "from": "bimanyay_grievances",
+   "to": "kadi_cases",
+   "fromCardinality": "many",
+   "toCardinality": "one",
+   "label": "tracks"
+  },
+  {
+   "id": "r6",
+   "from": "bimanyay_timeline_events",
+   "to": "bimanyay_grievances",
+   "fromCardinality": "many",
+   "toCardinality": "one",
+   "label": "deadlines of"
+  }
+ ]
+}

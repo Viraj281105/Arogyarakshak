@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "Reading a rejection letter",
+  "output": "letter-read-sequence.html",
+  "quality_profile": "showcase"
+ },
+ "participants": [
+  {
+   "id": "p",
+   "type": "external",
+   "label": "Person",
+   "sublabel": "photo"
+  },
+  {
+   "id": "app",
+   "type": "frontend",
+   "label": "App",
+   "sublabel": "web or mobile"
+  },
+  {
+   "id": "api",
+   "type": "backend",
+   "label": "API",
+   "sublabel": "denial-letter/read"
+  },
+  {
+   "id": "ocr",
+   "type": "backend",
+   "label": "OCR",
+   "sublabel": "one image at a time"
+  },
+  {
+   "id": "rd",
+   "type": "backend",
+   "label": "Reader",
+   "sublabel": "rules, optional model"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "p",
+   "to": "app",
+   "y": 160,
+   "label": "take photo",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "app",
+   "to": "api",
+   "y": 192,
+   "label": "POST file",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "api",
+   "to": "ocr",
+   "y": 224,
+   "label": "extract text",
+   "variant": "default"
+  },
+  {
+   "id": "m4",
+   "from": "ocr",
+   "to": "api",
+   "y": 256,
+   "label": "text + confidence",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "api",
+   "to": "rd",
+   "y": 288,
+   "label": "read facts",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "rd",
+   "to": "api",
+   "y": 320,
+   "label": "found / unclear / not found",
+   "variant": "return"
+  },
+  {
+   "id": "m7",
+   "from": "api",
+   "to": "app",
+   "y": 352,
+   "label": "read, partly read or unreadable",
+   "variant": "return"
+  },
+  {
+   "id": "m8",
+   "from": "app",
+   "to": "p",
+   "y": 384,
+   "label": "confirm or retake",
+   "variant": "return"
+  }
+ ]
+}
