@@ -41,6 +41,10 @@ def fetch(
     if unknown:
         raise ValueError(f"unsupported language code(s): {', '.join(unknown)}")
     dest.mkdir(parents=True, exist_ok=True)
+    # EasyOCR builds ONE model for en+hi+mr (the Devanagari one, which reads English too) and does not fetch the
+    # English-only weights. The API also builds an English-only reader (the first pass), so fetch it on its own.
+    if "en" in languages and ({"hi", "mr"} & set(languages)):
+        reader_factory(("en",), dest)
     reader_factory(tuple(languages), dest)
     return sorted(p.name for p in dest.glob("*.pth"))
 

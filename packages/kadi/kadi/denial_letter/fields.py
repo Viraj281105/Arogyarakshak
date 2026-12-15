@@ -60,12 +60,12 @@ def _fact_from(candidates: List[Tuple[str, str]]) -> LetterFact:
 
 _POLICY_LABEL = re.compile(
     r"(?<![A-Za-z])Policy\s*(?P<kind>(?:Number|N[o0O](?![A-Za-z])\.?|Ref(?:erence)?\.?(?:\s*N[o0O](?![A-Za-z])\.?)?))?"
-    r"|पॉलिसी\s*(?P<kind_hi>क्रमांक|क्र\.?|नंबर|संख्या)",
+    r"|पॉलिसी\s*(?P<kind_hi>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या)",
     re.IGNORECASE,
 )
 _CLAIM_LABEL = re.compile(
     r"(?<![A-Za-z])C[l1iI]a[l1iI]m\s*(?P<kind>(?:Number|N[o0O](?![A-Za-z])\.?|Ref(?:erence)?\.?(?:\s*N[o0O](?![A-Za-z])\.?)?))?"
-    r"|(?:दावा|क्लेम)\s*(?P<kind_hi>क्रमांक|क्र\.?|नंबर|संख्या)",
+    r"|(?:दावा|क्लेम)\s*(?P<kind_hi>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या)",
     re.IGNORECASE,
 )
 _ID_TOKEN = re.compile(r"^[A-Z0-9/\-]+$")
@@ -134,7 +134,9 @@ _DATE_PATTERNS = [
     ("mdy_name", re.compile(rf"({_MONTH_RE})\.?\s+{_DAY},?\s+{_YEAR}(?![0-9])", re.IGNORECASE)),
     # A photographed "07.06.2026" can lose its first dot ("07 06.2026"); a space is taken as that dot only when
     # the second separator is a real one.
-    ("dmy_num", re.compile(rf"({_D}{{1,2}})(?:[./\-]|[ \t])({_D}{{1,2}})[./\-]{_YEAR}(?![0-9])")),
+    ("dmy_num", re.compile(rf"({_D}{{1,2}})(?:[ \t]*[./\-][ \t]*|[ \t]+)({_D}{{1,2}})[ \t]*[./\-][ \t]*{_YEAR}(?![0-9])")),
+    # ... or the second one ("25-08 2026"); two bare spaces are not a date.
+    ("dmy_num", re.compile(rf"({_D}{{1,2}})[ \t]*[./\-][ \t]*({_D}{{1,2}})[ \t]+{_YEAR}(?![0-9])")),
     ("ymd_num", re.compile(rf"{_YEAR}-({_D}{{2}})-({_D}{{2}})(?![0-9])")),
 ]
 _DATE_LABEL = re.compile(
@@ -207,13 +209,19 @@ _SPACED_GROUP = (
     rf"[ \t]*,[ \t]*{_D}{{3}}(?!{_D})"
     rf"|[ \t]*,[ \t]*{_D}{{2}}(?=[ \t]*,[ \t]*{_D}{{2,3}}(?!{_D}))"
     rf"|[ \t]+[0-9]{{3}}(?!{_D})"  # the comma lost altogether: "95 000" (real digits only)
+    rf"|[ \t]+\.[ \t]+{_D}{{3}}(?!{_D})"  # a comma read as a dot, spaced on both sides: "95 . 000"
 )
 # What is left after a number that stopped at a comma: a group of three characters with a digit in it
 # ("32,BO0" for "32,800"). The number was cut short, so it is not read at all.
 _CUT_SHORT = re.compile(r"[ \t]*,[ \t]*(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{3}(?![A-Za-z0-9])")
 _NUM = rf"({_D}+(?:,{_D}+|{_SPACED_GROUP})*(?:\.[0-9]+)?)(?![A-Za-z0-9])"
-_CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु\.?|रू\.?)[ \t]*"
+_CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु\.?|रू\.?|(?<![\u0900-\u097F])र[ेै]?(?![\u0900-\u097F]))[ \t]*"
 _AMOUNT_RE = re.compile(_CURRENCY + _NUM)
+# The rupee sign is often lost or misread. A number straight after an amount label is still an amount when it is
+# of a real size (a comma or space group, or four digits or more); "Claim 12345" and "3 items" are not.
+_AMOUNT_LABEL_THEN_NUMBER = re.compile(
+    rf"(?:amount(?:[ \t]+[A-Za-z]+)?|राशि|रक्कम)[ \t:：\-–ः]*{_NUM}", re.IGNORECASE
+)
 _NIL_RE = re.compile(r"(?<![A-Za-z])(?:Nil|NIL|nil)(?![A-Za-z])|शून्य")
 _WORDS_RE = re.compile(r"(?<![A-Za-z])Rupees[ \t]+((?:[A-Za-z]+[ \t\-]+){0,12}[A-Za-z]+)", re.IGNORECASE)
 
@@ -255,6 +263,7 @@ def parse_english_amount_words(words: str) -> Optional[Tuple[int, int]]:
 
 def canonical_amount(token: str) -> Optional[str]:
     """"1,20,OOO" -> "120000"; "48,300.00" -> "48300.00". Digits as written; commas removed."""
+    token = re.sub(r"[ \t]+\.[ \t]+(?=[0-9OolI]{3}(?![0-9OolI]))", "", token)  # "95 . 000": a comma read as a dot
     repaired = _repair_digits(token)
     if repaired is None:
         return None
@@ -270,7 +279,7 @@ _PAID_BEFORE = [
     r"amount\s+(?:paid|payable|settled|admitted|approved|sanctioned|released)",
     r"(?:paid|payable|settled|approved|sanctioned|admissible)\s+amount",
     r"(?<!अ)स्वीकृत\s*राशि", r"भुगतान\s*की\s*(?:गई|जाने\s*वाली)\s*राशि", r"भुगतान\s*योग्य\s*राशि", r"अदा\s*की\s*गई\s*राशि", r"भुगतान\s*राशि", r"देय\s*राशि",
-    r"(?<!ना)मंजूर\s*रक्कम", r"दिलेली\s*रक्कम", r"देय\s*रक्कम", r"अदा\s*केलेली\s*रक्कम",
+    r"(?<!ना)मं?जू?र\s*रक्कम", r"दिलेली\s*रक्कम", r"देय\s*रक्कम", r"अदा\s*केलेली\s*रक्कम",
 ]
 _DENIED_BEFORE = [
     r"(?:amount\s+)?denied", r"amount\s+(?:deducted|disallowed|rejected|repudiated|declined)",
@@ -281,7 +290,7 @@ _DENIED_BEFORE = [
 _CLAIMED_BEFORE = [
     r"(?:claim(?:ed)?|bills?|reimbursement|invoice)\s*(?:amount)?\s*(?:for|of|:)?\s*(?:a\s+sum\s+of\s*)?",
     r"submitted\s+for\s*",
-    r"दावा\s*(?:की\s*गई)?\s*राशि", r"क्लेम\s*राशि", r"दावा\s*रक्कम", r"दाव्याची\s*रक्कम", r"बिल\s*राशि",
+    r"दावा\s*(?:की\s*गई[ंँ]?)?\s*राशि", r"क्लेम\s*राशि", r"दावा\s*रक्कम", r"दाव्याची\s*रक्कम", r"बिल\s*राशि",
 ]
 _PAID_AFTER = [r"(?:is|are|was|has\s+been|will\s+be)\s+(?:paid|settled|released|approved|sanctioned)"]
 _DENIED_AFTER = [
@@ -295,7 +304,7 @@ def _roles_tail(before: str, patterns: List[str]) -> Optional[int]:
     """Start offset of a label that ends right where the amount begins, e.g. 'Amount paid: '."""
     tail = before[-60:]
     for p in patterns:
-        m = re.search(rf"(?:{p})[ \t:：\-–]*$", tail, re.IGNORECASE)
+        m = re.search(rf"(?:{p})[ \t:：\-–ः]*$", tail, re.IGNORECASE)
         if m:
             return len(before) - len(tail) + m.start()
     return None
@@ -343,6 +352,13 @@ def amounts(text: str, original: str) -> Dict[str, LetterFact]:
         value = canonical_amount(m.group(1))
         if value is not None and not _CUT_SHORT.match(text, m.end()):
             mentions.append((m.start(), m.end(), value))
+    taken = [(a, b) for a, b, _ in mentions]
+    for m in _AMOUNT_LABEL_THEN_NUMBER.finditer(text):
+        start, end = m.start(1), m.end(1)
+        value = canonical_amount(m.group(1))
+        sized = value is not None and (len(value.split(".")[0]) >= 4 or re.search(r"[, \t]", m.group(1)))
+        if sized and not any(a <= start < b for a, b in taken):
+            mentions.append((start, end, value))
     for m in _NIL_RE.finditer(text):
         mentions.append((m.start(), m.end(), "0"))
     for m in _WORDS_RE.finditer(text):
