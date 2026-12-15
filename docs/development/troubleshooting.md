@@ -550,3 +550,9 @@ the designed behaviour; a client should retry. It is not counted as a server fau
 ### The stress run fills the disk or is slow to start
 The `large` profile is about 10 GB in the `synthetic_corpus_data` volume. Build `standard` (1.5 GB) instead, or remove the
 volume with `docker compose -f docker-compose.yml -f docker-compose.testdata.yml down -v` (this deletes the test data only).
+
+### A photographed rejection letter shows a wrong amount, or nothing, for a Hindi or Marathi letter
+- **Symptom:** an amount such as `95` instead of `95,000`, or "We could not read text from this document" for a clear Hindi or Marathi photo.
+- **Cause:** the OCR engine sometimes writes `95,000` as `95 , 000` or `95 000`. The reader joins a space-split group of three digits and leaves a number cut short by garbage (`32,BO0`) unread (`kadi/denial_letter/fields.py`, tests `test_denial_letter_ocr_slips.py`). Separately, `OCR_LANGUAGES` defaults to `en`, so a Devanagari image gives text with mean confidence about 0.25 and the reader refuses it.
+- **Fix:** for the first, nothing to do; for the second set `OCR_LANGUAGES=hi,mr,en` and build the image with those weights baked in (`OCR_BAKE_LANGUAGES`, see `docs/evaluation/devanagari-ocr.md`). Not yet measured on letters.
+

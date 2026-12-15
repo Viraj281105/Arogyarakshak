@@ -93,6 +93,10 @@ def _identifier(text: str, original: str, label: "re.Pattern[str]") -> LetterFac
             continue
         if not explicit and not colon and not re.search(r"[A-Za-z/\-]", value):
             continue
+        # Without "Number" or a colon, only something shaped like an identifier counts: a word with a single
+        # digit in it ("Of4icer" for "Officer") is a misread word, not a policy number.
+        if not explicit and not colon and len(re.findall(r"[0-9]", value)) < 4:
+            continue
         end = value_start + rest.find(value) + len(value)
         original_value = original[value_start + rest.find(value) : end]
         found.append((original_value, _quote(original, m.start(), end)))
@@ -128,7 +132,9 @@ _YEAR = rf"({_D}{{4}})"
 _DATE_PATTERNS = [
     ("dmy_name", re.compile(rf"{_DAY}\s+(?:of\s+)?({_MONTH_RE})\.?,?\s*{_YEAR}(?![0-9])", re.IGNORECASE)),
     ("mdy_name", re.compile(rf"({_MONTH_RE})\.?\s+{_DAY},?\s+{_YEAR}(?![0-9])", re.IGNORECASE)),
-    ("dmy_num", re.compile(rf"({_D}{{1,2}})[./\-]({_D}{{1,2}})[./\-]{_YEAR}(?![0-9])")),
+    # A photographed "07.06.2026" can lose its first dot ("07 06.2026"); a space is taken as that dot only when
+    # the second separator is a real one.
+    ("dmy_num", re.compile(rf"({_D}{{1,2}})(?:[./\-]|[ \t])({_D}{{1,2}})[./\-]{_YEAR}(?![0-9])")),
     ("ymd_num", re.compile(rf"{_YEAR}-({_D}{{2}})-({_D}{{2}})(?![0-9])")),
 ]
 _DATE_LABEL = re.compile(
@@ -194,7 +200,18 @@ def letter_date(text: str, original: str) -> LetterFact:
 
 # --------------------------------------------------------------------------- amounts
 
-_NUM = rf"({_D}+(?:,{_D}+)*(?:\.[0-9]+)?)(?![A-Za-z0-9])"
+# A photographed "95,000" often comes back as "95 , 000". A group after a spaced comma is joined only when it
+# is a full group of three digits, or a two-digit Indian group followed by another spaced comma group, so the
+# list "Rs 5, 25 and 30" is not read as 525.
+_SPACED_GROUP = (
+    rf"[ \t]*,[ \t]*{_D}{{3}}(?!{_D})"
+    rf"|[ \t]*,[ \t]*{_D}{{2}}(?=[ \t]*,[ \t]*{_D}{{2,3}}(?!{_D}))"
+    rf"|[ \t]+[0-9]{{3}}(?!{_D})"  # the comma lost altogether: "95 000" (real digits only)
+)
+# What is left after a number that stopped at a comma: a group of three characters with a digit in it
+# ("32,BO0" for "32,800"). The number was cut short, so it is not read at all.
+_CUT_SHORT = re.compile(r"[ \t]*,[ \t]*(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{3}(?![A-Za-z0-9])")
+_NUM = rf"({_D}+(?:,{_D}+|{_SPACED_GROUP})*(?:\.[0-9]+)?)(?![A-Za-z0-9])"
 _CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु\.?|रू\.?)[ \t]*"
 _AMOUNT_RE = re.compile(_CURRENCY + _NUM)
 _NIL_RE = re.compile(r"(?<![A-Za-z])(?:Nil|NIL|nil)(?![A-Za-z])|शून्य")
@@ -241,7 +258,7 @@ def canonical_amount(token: str) -> Optional[str]:
     repaired = _repair_digits(token)
     if repaired is None:
         return None
-    plain = repaired.replace(",", "")
+    plain = re.sub(r"[\s,]", "", repaired)
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", plain):
         return None
     whole, _, frac = plain.partition(".")
@@ -324,7 +341,7 @@ def amounts(text: str, original: str) -> Dict[str, LetterFact]:
     mentions: List[Tuple[int, int, str]] = []  # start, end, value
     for m in _AMOUNT_RE.finditer(text):
         value = canonical_amount(m.group(1))
-        if value is not None:
+        if value is not None and not _CUT_SHORT.match(text, m.end()):
             mentions.append((m.start(), m.end(), value))
     for m in _NIL_RE.finditer(text):
         mentions.append((m.start(), m.end(), "0"))

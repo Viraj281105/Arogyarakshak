@@ -183,3 +183,46 @@ unreviewed. Full output: `denial-letters-heldout3-result.json`.
 Weak points confirmed on a third independent set: the **insurer's name is never read (0 of 12)**, the stated reason
 is correct in 4 of 12 and wrong in 2, and a clause is wrong in 3 of 7 asserted. These are the next fixes, to be made
 on the dev split only; this set is now spent and a fourth is needed before the next held-out score.
+
+## Photographed and scanned letters (2026-12-15, dev-style check, not a held-out score)
+
+The stress run showed photographed letters as the weakest case (wrong-value rate 42.9 percent on photos). To find
+out why, 15 English letters were generated per kind (scan and phone photo, the generator's own noise and tilt, read
+by the real OCR engine in the API image) and every wrong value was traced to the OCR text. The same seeds were read
+before and after each change. These letters come from the same generator as the rules were written against, so this
+is a regression signal and a way to find defects, not a held-out score and not a statement about real phone photos.
+
+**What was wrong.** Mean OCR confidence was 0.78 to 0.79 on letters that still carried wrong values, so the retake
+gate (0.55) did not fire: confidence does not predict these errors. Every wrong *amount* was the same defect: the
+engine returns `95,000` as `95 , 000`, `95 000` or `1,37 ,900` and the reader stopped at the first space and showed
+`95` or `1,37` as the amount. Two more: `07.06.2026` came back as `07 06.2026` and the date was missed, and the
+word `Officer` read as `Of4icer` right after the word `policy` was taken as a policy number.
+
+**What changed** (`packages/kadi/kadi/denial_letter/fields.py`, tests in `test_denial_letter_ocr_slips.py`):
+- A thousands group split by a space is joined only when the digits are all there (`95 , 000`, `95 000`,
+  `1,37 ,900`, `1 , 20 , 000`). Two digits after a space (`5, 25`) are not joined.
+- A number that stops at a comma followed by a garbled group of three characters with a digit in it (`32,BO0`) is
+  now left unread instead of showing `32`.
+- A date may lose its first dot (`07 06.2026`). A day that is gone (`Ach June 2026`) is still not guessed.
+- Without the word "Number" or a colon, a policy or claim number needs at least four digits.
+
+**Result on the same 6 letters per kind, before to after:**
+
+| | wrong-value rate | correct values of 35 to 37 |
+|---|---|---|
+| Scan | 56.5% to 34.8% | 10 to 15 |
+| Phone photo | 37.5% to 16.0% | 15 to 21 |
+
+On all 15 letters per kind after the changes: scan 28.3% wrong, recall 48%; photo 19.6% wrong, recall 50%. No wrong
+amount or date is left on these. What remains is the insurer's name and the policy and claim numbers with one
+character misread (`Mucual` for `Mutual`, `HA/CL` for `HH/CL`, `Tm-IND` for `TH-IND`). They are shown as read, with
+the letter's own words as the quote, and the person corrects them; guessing the right letter would break the rule
+that nothing is shown that is not on the page. Other misses are values the engine dropped (`Rs` with no number, the
+rupee sign read as a `2`, `4th` read as `Ach`).
+
+**Hindi and Marathi photos are not read at all.** The OCR engine loads English only by default (`OCR_LANGUAGES=en`).
+On generated Devanagari scans and photos the mean confidence was 0.22 to 0.29 and nothing was found (0 wrong values,
+0 correct of 107 fields), and the reader answers "not readable, try a clearer photo", which is the wrong advice for
+that cause. Reading them needs `OCR_LANGUAGES=hi,mr,en` with the weights baked into the image; that has not been
+measured on letters and is the next item.
+

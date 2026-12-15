@@ -229,6 +229,11 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-15, later) — Poor-photo work for "Harden it" (uncommitted, on `week/2026-12-14`, whose PR 230 is merged: branch from `main` before committing)
+- **Cause found:** photographed and scanned English letters were read with mean OCR confidence about 0.78, so the retake gate never fired, yet amounts were wrong because the engine writes `95,000` as `95 , 000` / `95 000` and the reader stopped at the first space. Also a lost dot in a date and the word "Officer" read as `Of4icer` taken as a policy number.
+- **Fix** in `packages/kadi/kadi/denial_letter/fields.py` with tests `test_denial_letter_ocr_slips.py`: join a space-split thousands group (digits all present), leave a number cut short by a garbled group unread, accept a date that lost its first dot, require four digits for an unlabeled identifier. Same seeds before to after: scan wrong-value rate 56.5% to 34.8%, photo 37.5% to 16.0%; no wrong amount or date left. Remaining wrong values are one-character misreads in the insurer name and identifiers, shown as read.
+- **Not fixed / open:** Hindi and Marathi photos are unreadable with `OCR_LANGUAGES=en` (confidence 0.22 to 0.29, nothing found) and the "try a clearer photo" message is wrong for that cause; needs `OCR_LANGUAGES=hi,mr,en` with baked weights, not measured. Everything above is on generated letters, not real phone photos. Details: `docs/evaluation/denial-letters.md`, last section.
+
 ### Task (2026-12-15) — Audit fixes, deductions, mobile follow-up, synthetic corpus, stress run, observability (branch `week/2026-12-14`, uncommitted)
 - **Audit fixes:** four gitleaks fingerprints added to `.gitleaksignore` (a storage-key name and fake markers; not yet seen green on GitHub); follow-up letter no longer prints `"...".` (`_quote`); the reader now reads the insurer name from the letterhead (`kadi/denial_letter/insurer.py`; dev split 0 to 19 of 20 correct); photo-quality gate in `app/services/denial_letter.py` (mean OCR confidence below 0.55 asks for a retake, below 0.35 with nothing found refuses).
 - **Third held-out set** (`denial_letters_heldout3_synthetic.jsonl`, 12 letters): scored once before the insurer rule: wrong-value rate 5.6 percent, recall 57.0 percent, insurer name 0 of 12. The set is spent; a fourth is needed before the next held-out score.
