@@ -1,0 +1,154 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 2,
+    "error": 0,
+    "warning": 1,
+    "info": 1,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 2,
+      "ids": [
+        "COMP-3f3f757c50d9",
+        "COMP-da262faecb95"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-3f3f757c50d9",
+    "COMP-da262faecb95"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-3f3f757c50d9",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "verify_citation in schemesetu/citations.py has cyclomatic complexity 29 (65 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "schemesetu/citations.py:211",
+        "symbol": "verify_citation",
+        "impact": {
+          "modules": 1,
+          "size": 29,
+          "fanIn": 0,
+          "files": 11
+        }
+      },
+      {
+        "id": "COMP-da262faecb95",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "explain_eligibility in schemesetu/explain_i18n.py has cyclomatic complexity 16 (38 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "schemesetu/explain_i18n.py:112",
+        "symbol": "explain_eligibility",
+        "impact": {
+          "modules": 1,
+          "size": 16,
+          "fanIn": 0,
+          "files": 11
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 1,
+      "edges": 0,
+      "hotspots": [],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [],
+      "structuralSignals": []
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-3f3f757c50d9",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "schemesetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 29,
+        "fanIn": 0,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-da262faecb95",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "schemesetu"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "files": {
+      "analyzed": 11,
+      "excludedByRole": 9,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [],
+    "unresolved": {
+      "external": 36,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

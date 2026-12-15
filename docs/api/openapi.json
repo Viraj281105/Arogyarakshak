@@ -799,6 +799,28 @@
         "title": "BenchRequest",
         "type": "object"
       },
+      "BillLine": {
+        "properties": {
+          "amount": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "description": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "amount"
+        ],
+        "title": "BillLine",
+        "type": "object"
+      },
       "BoardSeatRequest": {
         "properties": {
           "seated": {
@@ -1878,6 +1900,111 @@
           }
         },
         "title": "DeclineRequest",
+        "type": "object"
+      },
+      "DeductionMatchInput": {
+        "properties": {
+          "deducted_amount": {
+            "description": "The amount the insurer did not pay.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Deducted Amount",
+            "type": "number"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BillLine"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "deducted_amount",
+          "lines"
+        ],
+        "title": "DeductionMatchInput",
+        "type": "object"
+      },
+      "DeductionMatchResult": {
+        "properties": {
+          "bill_total": {
+            "title": "Bill Total",
+            "type": "number"
+          },
+          "consumable_notice": {
+            "default": "Lines marked as possible consumables use a short word list of this project, not the insurer's or IRDAI's list. Check your own policy's list of items it does not pay for.",
+            "title": "Consumable Notice",
+            "type": "string"
+          },
+          "deducted_amount": {
+            "title": "Deducted Amount",
+            "type": "number"
+          },
+          "deducted_share_of_bill": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deducted Share Of Bill"
+          },
+          "match_count": {
+            "default": 0,
+            "title": "Match Count",
+            "type": "integer"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedSet"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "notice": {
+            "default": "This is arithmetic on the amounts you entered, not a finding about the insurer. A match shows lines that add up to the deduction; it does not show these were the lines the insurer meant. Ask the insurer, in writing, for the lines it deducted and the policy clause for each.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "one_match",
+              "several_matches",
+              "no_match",
+              "too_many"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "possible_consumable_lines": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Possible Consumable Lines",
+            "type": "array"
+          },
+          "possible_consumable_total": {
+            "default": 0.0,
+            "title": "Possible Consumable Total",
+            "type": "number"
+          },
+          "searched_sets_up_to": {
+            "title": "Searched Sets Up To",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "outcome",
+          "bill_total",
+          "deducted_amount",
+          "searched_sets_up_to"
+        ],
+        "title": "DeductionMatchResult",
         "type": "object"
       },
       "DeleteAccountRequest": {
@@ -3528,6 +3655,35 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "MatchedSet": {
+        "properties": {
+          "descriptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Descriptions",
+            "type": "array"
+          },
+          "line_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Line Indexes",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "line_indexes",
+          "descriptions",
+          "total"
+        ],
+        "title": "MatchedSet",
         "type": "object"
       },
       "MedicineBenchmark": {
@@ -6314,6 +6470,58 @@
           }
         },
         "summary": "Clinical Statements For Appeal",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/deductions/match": {
+      "post": {
+        "description": "Shows which lines of the person's itemised bill add up to the amount the insurer deducted. Arithmetic on the\namounts sent in; it makes no finding about the insurer. Nothing is stored.",
+        "operationId": "match_deductions_route_api_v1_bimanyay_deductions_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeductionMatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeductionMatchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Match Deductions Route",
         "tags": [
           "BimaNyay (Insurance Denials)"
         ]

@@ -155,3 +155,13 @@ def test_preauth_pdf_survives_every_malformed_and_normal_field_combination():
         )
         pdf_bytes = generate_preauth_pdf(claim_id="CLAIM-FUZZ", claim_input=claim_input)
         assert pdf_bytes.startswith(b"%PDF"), f"PDF build failed for payload: {payload!r}"
+
+
+def test_claim_references_differ_for_cases_that_share_a_prefix():
+    """The first 8 characters of a case id are not unique across cases, and the reference is a primary key."""
+    from daavisetu.generator import ClaimData, generate_claim_package
+
+    data = ClaimData(policy_number="P", patient_name="N", hospital_name="H", diagnosis="D", treatment_plan="T", estimated_cost=1.0)
+    one = generate_claim_package(case_id="CASE-0123456789abcdef", claim_input=data).claim_id
+    two = generate_claim_package(case_id="CASE-01234567ffffffff", claim_input=data).claim_id
+    assert one != two and one.startswith("CLAIM-")

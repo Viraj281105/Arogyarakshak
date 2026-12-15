@@ -526,3 +526,27 @@ PyTorch defaults to one thread per logical processor, which is slower on many-co
 ### `mutmut` or `pip install --user` fails in the container
 mutmut needs `fork()` (Linux), and the API image is a virtual environment that refuses `--user` installs; the script installs
 into `/tmp/tools` instead. Shell scripts mounted from Windows must have LF line endings.
+
+## Load testing with the synthetic corpus (ADR-039, 2026-12-15)
+
+### A document fails with `KeyError: 'CASE-...'` in `case_ingestion._run_pipeline`
+Under hundreds of documents in flight the in-process status log (`processing_status`, capped at 500 cases) dropped the
+oldest case's log while its pipeline still ran, and the next `processing_status[case_id].append(...)` raised. Every
+append now uses `setdefault`, so an evicted log is recreated. Regression test `apps/api/tests/test_case_status_log_eviction.py`.
+Found by the stress run.
+
+### `POST /api/v1/daavisetu/cases/{case_id}/claim` returns 500 (`duplicate key ... daavisetu_claims_pkey`)
+Two causes, both found by the stress run. (1) Two submissions of the same form raced between "is there a claim?" and the
+insert; the endpoint now catches the unique-key error and updates the other request's row
+(`test_daavisetu_claim_double_submit.py`). (2) The reference was `CLAIM-` plus the first 8 characters of the case id,
+which collides across cases; it now uses the first 16 (the whole suffix of a real case id). Existing rows keep the
+reference they have.
+
+### The stress run shows 503 on `letter.read`
+The document reader runs one image at a time and answers "busy" (503, `Retry-After: 10`) when more are waiting. That is
+the designed behaviour; a client should retry. It is not counted as a server fault in `ClaimFlowRouteErrors`, but
+`DenialLetterOcrBusy` fires when it persists.
+
+### The stress run fills the disk or is slow to start
+The `large` profile is about 10 GB in the `synthetic_corpus_data` volume. Build `standard` (1.5 GB) instead, or remove the
+volume with `docker compose -f docker-compose.yml -f docker-compose.testdata.yml down -v` (this deletes the test data only).

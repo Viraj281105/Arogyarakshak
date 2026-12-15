@@ -248,7 +248,8 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
 def generate_claim_package(case_id: str, claim_input: ClaimData) -> ClaimPackage:
     """Auto-fills a claim form and returns the structured claim package with downloadable PDF endpoint."""
     logger.info(f"[DaaviSetu] Auto-filling claim form for Case: {case_id}")
-    claim_id = f"CLAIM-{case_id.replace('CASE-', '')[:8]}"
+    # The whole case suffix (16 hex for a real case): the first 8 characters collided across cases (primary key clash).
+    claim_id = f"CLAIM-{case_id.replace('CASE-', '')[:16]}"
 
     package = ClaimPackage(
         claim_id=claim_id,

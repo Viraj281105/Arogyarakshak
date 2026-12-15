@@ -30,6 +30,23 @@ feeds `arogya_case_processing_seconds`.
 | `arogya_db_pool_size` / `_checked_out` / `_overflow` | none | only for pools that expose counters (not SQLite) |
 | `arogya_llm_calls_total`, `_call_duration_seconds`, `_tokens_total`, `_retries_total`, `_cache_hits_total`, `_circuit_state` | `model` (configured models only, else `other`), `kind`, `outcome`, `direction` | fed by `record_llm_event` (`app/telemetry/llm_metrics.py`); the integrator registers it as the LLM observer once the resilient client lands. Until then these series stay empty. |
 
+Rejected-claim flow (`app/telemetry/claim_flow_metrics.py`, v1.2). Every label is from a closed set; no value, quote, name or amount is ever recorded:
+
+| Metric | Labels | Notes |
+|---|---|---|
+| `arogya_denial_letter_reads_total` | `status`, `source` | status `read`, `partly_read`, `unreadable`, `busy`; source `text`, `pdf`, `image` |
+| `arogya_denial_letter_facts_total` | `field`, `state` | one per field per read; state `found`, `unclear`, `not_found`. A found rate, not an accuracy |
+| `arogya_denial_letter_photo_quality_total` | `quality` | `clear`, `low` (retake message), `refused`, `not_ocr` |
+| `arogya_denial_letter_ocr_confidence` | none | histogram of the mean OCR confidence; 0.55 asks for a retake, 0.35 with nothing found refuses |
+| `arogya_deduction_matches_total`, `arogya_deduction_bill_lines` | `outcome` | `one_match`, `several_matches`, `no_match`, `too_many`; bill size histogram |
+| `arogya_followup_letters_total` | `reply_kind`, `outcome` | follow-up letters by what the insurer did |
+| `arogya_appeal_analyses_total` | `category`, `outcome`, `language` | denial analyses |
+| `arogya_deadline_timelines_total` | `language`, `tier` | timelines calculated, by current tier |
+
+The steps also open spans named `bimanyay.denial_letter.read`, `bimanyay.follow_up`, `bimanyay.deduction_match` and
+`bimanyay.analyze` (attributes `arogya.*`: vocabulary words and counts only; the in-process scrubber and the collector
+still strip anything else).
+
 Standard process, GC and platform metrics are included.
 
 ## SLOs (targets proposed for a demo deployment; not measured results)
@@ -85,9 +102,25 @@ Tear down: `docker compose -f docker-compose.yml -f docker-compose.observability
 ## Dashboards
 
 Provisioned read-only into the "ArogyaRakshak" folder: **API - RED**, **LLM calls**,
-**Case pipeline**, **SLOs**. They are generated from
+**Case pipeline**, **SLOs**, **Rejected-claim flow** (letter reads, photo quality, facts found per field, OCR
+confidence, deduction matching, follow-up letters, appeal analyses, timelines, BimaNyay route latency and errors) and
+**Load and stress** (rate, latency percentiles, 5xx ratio, slowest and busiest routes, DB pool, document processing,
+stage durations, upload rejections, letter reads, process memory and CPU, error logs). They are generated from
 `infrastructure/observability/grafana/build_dashboards.py` (edit it, re-run it, commit the JSON);
 a test fails if the JSON and the generator disagree or a panel queries a metric the API does not export.
+
+## Load-test API and alerts
+
+`docker-compose.testdata.yml` starts a second API (`stress-api`, database `arogya_stress`) that Prometheus scrapes in
+the `api` job with `workflow="stress"` (a never-up target when it is not running; `ApiTargetDown` ignores targets
+that were never up). The **Load and stress** dashboard is meant for use while
+`python -m scripts.synthetic_corpus.stress` runs (see `scripts/synthetic_corpus/README.md`). To watch only that API,
+filter a panel on `workflow="stress"`.
+
+The `arogya-claim-flow` rule group adds four ticket-level alerts (proposed thresholds, not tuned on real traffic):
+`DenialLetterReadsMostlyUnreadable` (over 40 % of at least ten reads in an hour), `DenialLetterOcrBusy` (more than
+five "busy" answers in ten minutes), `DenialLetterPhotoQualityLow` (over half of at least twenty photos low or refused)
+and `ClaimFlowRouteErrors` (over 5 % 5xx on `/api/v1/bimanyay/*`).
 
 ## Privacy rules
 

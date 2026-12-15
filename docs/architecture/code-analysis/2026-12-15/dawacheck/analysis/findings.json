@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/dawacheck",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "af445c27b707e673544d3b566c420830e591c05b302eac29e4a1d4e77e18466f"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 3,
+    "info": 4,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "configDigest": "6352ac7c60ad60d648d6bc7c05bf1960a6db7ad20370d972b422f9e8c9d446a2",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "coverage": {
+      "files": 7,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-d5346dcbdba6",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "benchmark_medicine in dawacheck/checker.py has cyclomatic complexity 23 (150 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/checker.py",
+        "function": "benchmark_medicine",
+        "line": 170,
+        "endLine": 319
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 4,
+        "deepestLine": 227,
+        "length": 150
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/checker.py"
+        ],
+        "lines": [
+          170,
+          319
+        ],
+        "sha256": "f1aac5027a500eb204f53d8680ae7af630f4568ac16404d498ff3f1a986eebfa"
+      }
+    },
+    {
+      "id": "COMP-797507cc88fc",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explain_medicine in dawacheck/explain.py has cyclomatic complexity 22 (150 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/explain.py",
+        "function": "explain_medicine",
+        "line": 61,
+        "endLine": 210
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 2,
+        "deepestLine": 107,
+        "length": 150
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/explain.py"
+        ],
+        "lines": [
+          61,
+          210
+        ],
+        "sha256": "9d02d1a6b904f8cb395eee01562f3a8d435142454d4ddc75721007aea14a18ff"
+      }
+    },
+    {
+      "id": "COMP-99ac9e8030cd",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "double_metaphone in dawacheck/metaphone.py has cyclomatic complexity 74 (194 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/metaphone.py",
+        "function": "double_metaphone",
+        "line": 29,
+        "endLine": 222
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 74,
+        "nesting": 5,
+        "deepestLine": 108,
+        "length": 194
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/metaphone.py"
+        ],
+        "lines": [
+          29,
+          222
+        ],
+        "sha256": "f057df38572599fea48ab407f6a55c4fae93a1b128539842a337b563a34cb98d"
+      }
+    },
+    {
+      "id": "COMP-51e9f7675503",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "compare_with_ceiling in dawacheck/price_basis.py has cyclomatic complexity 15 (60 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/price_basis.py",
+        "function": "compare_with_ceiling",
+        "line": 423,
+        "endLine": 482
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 439,
+        "length": 60
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/price_basis.py"
+        ],
+        "lines": [
+          423,
+          482
+        ],
+        "sha256": "88190a65e6a1bacd00375bad79407b11dda65623cd0daccafca18b6cf0d53a58"
+      }
+    },
+    {
+      "id": "COMP-a1cd00eb89c6",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parse_quantity_text in dawacheck/price_basis.py has cyclomatic complexity 34 (77 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/price_basis.py",
+        "function": "parse_quantity_text",
+        "line": 113,
+        "endLine": 189
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 34,
+        "nesting": 4,
+        "deepestLine": 125,
+        "length": 77
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/price_basis.py"
+        ],
+        "lines": [
+          113,
+          189
+        ],
+        "sha256": "d8feccff489ebd7baccfb1ae05a8b49d9dc8baf008fcc295b680d5c37256fe01"
+      }
+    },
+    {
+      "id": "COMP-30ce202c7af3",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "resolve_billed_price in dawacheck/price_basis.py has cyclomatic complexity 42 (110 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/price_basis.py",
+        "function": "resolve_billed_price",
+        "line": 276,
+        "endLine": 385
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 42,
+        "nesting": 3,
+        "deepestLine": 336,
+        "length": 110
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/price_basis.py"
+        ],
+        "lines": [
+          276,
+          385
+        ],
+        "sha256": "364023853ef1259ee804915be74eb1c85456702623e7c52e714b9bbd166e5fc1"
+      }
+    },
+    {
+      "id": "COMP-6afa28f47368",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "find_phonetic_match in dawacheck/reference_data.py has cyclomatic complexity 21 (45 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "dawacheck/reference_data.py",
+        "function": "find_phonetic_match",
+        "line": 280,
+        "endLine": 324
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 3,
+        "deepestLine": 318,
+        "length": 45
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "dawacheck/reference_data.py"
+        ],
+        "lines": [
+          280,
+          324
+        ],
+        "sha256": "7f7e8c76c6b829cf6407d3150638982769b4146c9a987e676d11f0d46ed65957"
+      }
+    }
+  ]
+}

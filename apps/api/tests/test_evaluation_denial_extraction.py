@@ -94,7 +94,7 @@ def test_dev_split_regression_floor():
     #  * every field except stated_reason never asserts a wrong or spurious value;
     #  * stated_reason is the weak field: 12 of 20 match the labelled sentence (11 before the clause demotion and person tiebreak), 8 are a different
     #    sentence (the reader picks the highest-scoring reason sentence, the author labelled another);
-    #  * insurer_name is not read yet (recall 0).
+    #  * insurer_name is read from the letterhead since 2026-12-15 (19 of 20 on dev; it was 0 of 20 before).
     for field in FIELDS:
         if field != "stated_reason":
             assert fields[field]["wrong"] == 0 and fields[field]["spurious"] == 0, (field, result["wrong_or_spurious"])
@@ -103,7 +103,7 @@ def test_dev_split_regression_floor():
     # wrong reasons became "not found" (week plan 3.6 follow-up). A rise in wrong reasons here is a regression.
     assert fields["stated_reason"]["wrong"] <= 5, fields["stated_reason"]
     assert result["overall"]["wrong_value_rate"] <= 0.03
-    assert fields["insurer_name"]["correct"] == 0 and fields["insurer_name"]["spurious"] == 0
-    assert result["overall"]["recall"] >= 0.79
+    assert fields["insurer_name"]["correct"] >= 18 and fields["insurer_name"]["spurious"] == 0
+    assert result["overall"]["recall"] >= 0.9
     # Every field is scored, none silently dropped.
     assert set(fields) == set(FIELDS)

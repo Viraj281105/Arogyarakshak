@@ -15,7 +15,10 @@ from typing import Literal, Optional
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
+import os
+
 from app.config import settings
+from app.telemetry import claim_flow_metrics as flow
 from bimanyay.categorise import CategorySuggestion, suggest_category
 from kadi.denial_letter import DenialLetterFacts, FactState, fill_gaps, read_letter
 from kadi.llm import LlmRequest, PromptVersion, ResilientLlmClient, register_prompt_version
@@ -37,6 +40,14 @@ UNREADABLE_MESSAGE = (
     "or type the details in by hand."
 )
 PARTIAL_MESSAGE = "Only part of this document could be read, so some facts may be missing."
+LOW_QUALITY_MESSAGE = (
+    "This photo was hard to read, so what we found may be wrong or incomplete. Check every value against "
+    "your letter, or take a clearer photo in good light."
+)
+# Mean engine confidence below which a photographed letter is flagged; below the second figure and with no
+# fact found at all, it is treated as unreadable instead of showing an empty "read" result.
+LOW_QUALITY_CONFIDENCE = 0.55
+UNREADABLE_CONFIDENCE = 0.35
 
 
 _PROMPT = register_prompt_version(PromptVersion("kadi.denial_letter", "1"))
@@ -68,15 +79,36 @@ class DenialLetterReadResponse(BaseModel):
     notice: str = CONFIRM_NOTICE
 
 
+def _mean_confidence(segments) -> Optional[float]:
+    values = [float(seg["confidence"]) for seg in segments or [] if isinstance(seg, dict) and "confidence" in seg]
+    return sum(values) / len(values) if values else None
+
+
+def _source(filename: str) -> str:
+    ext = os.path.splitext(filename or "")[1].lower()
+    return "pdf" if ext == ".pdf" else "text" if ext == ".txt" else "image"
+
+
 def _count(facts: DenialLetterFacts, state: FactState) -> int:
     return sum(1 for s in facts.states().values() if s is state)
 
 
 async def read_denial_letter(file_bytes: bytes, filename: str) -> DenialLetterReadResponse:
+    source = _source(filename)
+    with flow.flow_span("bimanyay.denial_letter.read", source=source) as span:
+        result = await _read_denial_letter(file_bytes, filename, source)
+        if span is not None:
+            span.set_attribute("arogya.status", result.status)
+        return result
+
+
+async def _read_denial_letter(file_bytes: bytes, filename: str, source: str) -> DenialLetterReadResponse:
     parsed = await run_in_threadpool(parse_document, file_bytes=file_bytes, filename=filename)
     if not parsed.get("extraction_ok"):
         if parsed.get("extraction_error") == OCR_BUSY_MESSAGE:
+            flow.record_letter_read("busy", source)
             raise OcrBusy
+        flow.record_letter_read("unreadable", source, quality="refused" if source == "image" else None)
         logger.info("denial letter read: status=unreadable")
         return DenialLetterReadResponse(
             status="unreadable",
@@ -94,15 +126,21 @@ async def read_denial_letter(file_bytes: bytes, filename: str) -> DenialLetterRe
         # Blocking HTTP call: off the event loop.
         facts = await run_in_threadpool(fill_gaps, letter, facts, completer)
     suggestion = suggest_category(facts.stated_reason.value or "")
-    logger.info(
-        "denial letter read: status=%s found=%d unclear=%d",
-        "partly_read" if partial else "read",
-        _count(facts, FactState.FOUND),
-        _count(facts, FactState.UNCLEAR),
-    )
-    return DenialLetterReadResponse(
-        status="partly_read" if partial else "read",
-        message=PARTIAL_MESSAGE if partial else None,
-        facts=facts,
-        category_suggestion=suggestion,
-    )
+    confidence = _mean_confidence(parsed.get("ocr_segments"))
+    found = _count(facts, FactState.FOUND)
+    if confidence is not None and confidence < UNREADABLE_CONFIDENCE and found == 0:
+        flow.record_letter_read("unreadable", source, quality="refused", confidence=confidence)
+        logger.info("denial letter read: status=unreadable found=0")
+        return DenialLetterReadResponse(
+            status="unreadable",
+            message=UNREADABLE_MESSAGE,
+            facts=DenialLetterFacts(),
+            category_suggestion=CategorySuggestion(state="none"),
+        )
+    low_quality = confidence is not None and confidence < LOW_QUALITY_CONFIDENCE
+    status = "partly_read" if (partial or low_quality) else "read"
+    message = PARTIAL_MESSAGE if partial else (LOW_QUALITY_MESSAGE if low_quality else None)
+    quality = "not_ocr" if confidence is None else ("low" if low_quality else "clear")
+    flow.record_letter_read(status, source, states=facts.states(), quality=quality, confidence=confidence)
+    logger.info("denial letter read: status=%s found=%d unclear=%d", status, found, _count(facts, FactState.UNCLEAR))
+    return DenialLetterReadResponse(status=status, message=message, facts=facts, category_suggestion=suggestion)

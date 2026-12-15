@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a6b2bf54-8da9-4a15-b783-08a20d87111b",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\repository-tree.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\repository-tree.html",
+  "specification": {
+    "sha256": "d8cf32503eb4effea484338f40e2cfbdab65323fc07952de1ba1200061243759",
+    "bytes": 2136
+  },
+  "artifact": {
+    "sha256": "5d79eed32de4db3b15d07291e9b3edb04e1685456e4aa6d27d5269f82c2cfd6b",
+    "bytes": 952784
+  }
+}

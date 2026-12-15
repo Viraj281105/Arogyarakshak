@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/billnyay",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "c6de41e4271df1762a5228e2eae699bf194ce9d9793c8eb1b351cba70dacf748"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 2,
+    "info": 6,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "configDigest": "6352ac7c60ad60d648d6bc7c05bf1960a6db7ad20370d972b422f9e8c9d446a2",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "coverage": {
+      "files": 24,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-aea5a013512a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "extract_first_json in billnyay/agents/auditor.py has nesting depth 5 (24 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/agents/auditor.py",
+        "function": "extract_first_json",
+        "line": 65,
+        "endLine": 88
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 9,
+        "nesting": 5,
+        "deepestLine": 84,
+        "length": 24
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/agents/auditor.py"
+        ],
+        "lines": [
+          65,
+          88
+        ],
+        "sha256": "e5b4029e8766fef8b7343164df300813daec13f2ce2bd7a8caaa01c6e270a8c2"
+      }
+    },
+    {
+      "id": "COMP-75dc4b47f02f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_extract_first_json in billnyay/agents/clinician.py has nesting depth 5 (27 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/agents/clinician.py",
+        "function": "_extract_first_json",
+        "line": 45,
+        "endLine": 71
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 11,
+        "nesting": 5,
+        "deepestLine": 67,
+        "length": 27
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/agents/clinician.py"
+        ],
+        "lines": [
+          45,
+          71
+        ],
+        "sha256": "26e7f0d143dc025327d63955c30e2671756339496ceaddac2540fc0c8df2e093"
+      }
+    },
+    {
+      "id": "COMP-f249f0a5491b",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "run_clinician_agent in billnyay/agents/clinician.py has nesting depth 5 (77 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/agents/clinician.py",
+        "function": "run_clinician_agent",
+        "line": 74,
+        "endLine": 150
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 9,
+        "nesting": 5,
+        "deepestLine": 134,
+        "length": 77
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/agents/clinician.py"
+        ],
+        "lines": [
+          74,
+          150
+        ],
+        "sha256": "d355c5b2d9ea122508270c8d792572df817e968000ed0ff7ed8701626773d0ba"
+      }
+    },
+    {
+      "id": "COMP-df89eb83becf",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "explain_audit_line in billnyay/explain.py has cyclomatic complexity 21 (138 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/explain.py",
+        "function": "explain_audit_line",
+        "line": 29,
+        "endLine": 166
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 2,
+        "deepestLine": 91,
+        "length": 138
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/explain.py"
+        ],
+        "lines": [
+          29,
+          166
+        ],
+        "sha256": "5c61ee4521a83e45395446287b9e3dd1ed71ec14a363842010950864c7de270d"
+      }
+    },
+    {
+      "id": "COMP-796fc8e811ce",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "match_key in billnyay/matching.py has cyclomatic complexity 21 (34 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/matching.py",
+        "function": "match_key",
+        "line": 100,
+        "endLine": 133
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 1,
+        "deepestLine": 105,
+        "length": 34
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/matching.py"
+        ],
+        "lines": [
+          100,
+          133
+        ],
+        "sha256": "250ee42d61fee18735a94b4641cb1c8e60c27a1c4574e537ec269d7a9032316f"
+      }
+    },
+    {
+      "id": "COMP-4e210e215b9a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "temporal_holdout_evaluation in billnyay/outcome/evaluation.py has cyclomatic complexity 26 (57 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/outcome/evaluation.py",
+        "function": "temporal_holdout_evaluation",
+        "line": 80,
+        "endLine": 136
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 26,
+        "nesting": 2,
+        "deepestLine": 100,
+        "length": 57
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/outcome/evaluation.py"
+        ],
+        "lines": [
+          80,
+          136
+        ],
+        "sha256": "7aa98c80b4eda7cd7992cb3995213bb52243b58df9f75c937dd978ed0dfb04fc"
+      }
+    },
+    {
+      "id": "COMP-9c12ce31bf55",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "assess_clinical_plausibility in billnyay/plausibility.py has cyclomatic complexity 74 (174 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "billnyay/plausibility.py",
+        "function": "assess_clinical_plausibility",
+        "line": 153,
+        "endLine": 326
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 74,
+        "nesting": 3,
+        "deepestLine": 202,
+        "length": 174
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/plausibility.py"
+        ],
+        "lines": [
+          153,
+          326
+        ],
+        "sha256": "725f787d0702a4983be29ee417c08651ebbb865f829f5bc94cef8482772da935"
+      }
+    },
+    {
+      "id": "COUP-1c1705297aeb",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "billnyay/agents has an entry point (billnyay/agents/__init__.py), but 1 import from 1 module reach 1 of its internal files directly.",
+      "subject": {
+        "module": "billnyay-agents"
+      },
+      "evidence": {
+        "entries": [
+          "billnyay/agents/__init__.py"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "billnyay/agents/icd_audit.py"
+        ],
+        "moduleFiles": 10,
+        "consumers": [
+          "billnyay"
+        ],
+        "viaEntry": 2,
+        "totalImports": 1,
+        "files": [
+          "billnyay/plausibility.py"
+        ],
+        "imports": [
+          {
+            "file": "billnyay/plausibility.py",
+            "line": 19,
+            "to": "billnyay/agents/icd_audit.py"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from billnyay/agents/__init__.py and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "billnyay/agents/icd_audit.py",
+          "billnyay/plausibility.py"
+        ],
+        "sha256": "9a9b68f6c58066e08c20965d7a1ded521be39bd6c78670950148d36933498ba6"
+      }
+    }
+  ]
+}

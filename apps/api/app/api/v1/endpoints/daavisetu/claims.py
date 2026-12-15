@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFil
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.api.contract import file_response
 from app import daavisetu_playbooks as playbooks
@@ -128,25 +129,37 @@ async def generate_pre_auth_form(
 
     # 4. Persist the submitted form. This is what the PDF download renders, so the
     #    document the patient signs matches exactly what they submitted here.
-    existing = await db.execute(
-        select(DaaviSetuClaim).where(DaaviSetuClaim.case_id == case_id)
-    )
-    claim_record = existing.scalar_one_or_none()
+    def _apply(record: DaaviSetuClaim) -> None:
+        record.policy_number = claim_input.policy_number
+        record.patient_name = claim_input.patient_name
+        record.hospital_name = claim_input.hospital_name
+        record.diagnosis = claim_input.diagnosis
+        record.estimated_cost = claim_input.estimated_cost
+        record.treatment_plan = claim_input.treatment_plan
+        record.sum_insured = claim_input.sum_insured
+        record.status = package.status
 
+    async def _existing() -> Optional[DaaviSetuClaim]:
+        found = await db.execute(select(DaaviSetuClaim).where(DaaviSetuClaim.case_id == case_id))
+        return found.scalar_one_or_none()
+
+    claim_record = await _existing()
     if claim_record is None:
         claim_record = DaaviSetuClaim(id=package.claim_id, case_id=case_id)
         db.add(claim_record)
+    _apply(claim_record)
 
-    claim_record.policy_number = claim_input.policy_number
-    claim_record.patient_name = claim_input.patient_name
-    claim_record.hospital_name = claim_input.hospital_name
-    claim_record.diagnosis = claim_input.diagnosis
-    claim_record.estimated_cost = claim_input.estimated_cost
-    claim_record.treatment_plan = claim_input.treatment_plan
-    claim_record.sum_insured = claim_input.sum_insured
-    claim_record.status = package.status
-
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Two submissions of the same form raced (a double tap, a retry): the other one inserted the row first
+        # (unique case_id). Found by the load run. Keep the later submission's values on that row.
+        await db.rollback()
+        claim_record = await _existing()
+        if claim_record is None:
+            raise
+        _apply(claim_record)
+        await db.commit()
 
     logger.info(
         "[DaaviSetu] Persisted claim %s for case %s", claim_record.id, case_id

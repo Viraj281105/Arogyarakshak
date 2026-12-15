@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/daavisetu",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "8a2d3989a279bab73408dbb793d2b72c872162414c48f0b886802c5a916c9cd6"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 5
+  },
+  "modules": [
+    {
+      "id": "daavisetu",
+      "label": "daavisetu",
+      "path": "daavisetu",
+      "files": 6,
+      "loc": 1040,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "daavisetu/__init__.py",
+        "daavisetu/form_filler.py",
+        "daavisetu/generator.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "daavisetu/__init__.py": "daavisetu",
+    "daavisetu/form_filler.py": "daavisetu",
+    "daavisetu/generator.py": "daavisetu",
+    "daavisetu/package_assembler.py": "daavisetu",
+    "daavisetu/readiness.py": "daavisetu",
+    "daavisetu/schema.py": "daavisetu"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 32,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

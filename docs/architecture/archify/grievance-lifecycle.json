@@ -1,0 +1,110 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Insurance dispute escalation",
+  "output": "grievance-lifecycle.html",
+  "quality_profile": "showcase"
+ },
+ "mainPath": [
+  "claim",
+  "appeal",
+  "gro",
+  "bharosa",
+  "ombud"
+ ],
+ "states": [
+  {
+   "id": "claim",
+   "type": "start",
+   "label": "Claim rejected",
+   "sublabel": "letter received"
+  },
+  {
+   "id": "appeal",
+   "type": "active",
+   "label": "Appeal sent",
+   "sublabel": "to the insurer"
+  },
+  {
+   "id": "gro",
+   "type": "waiting",
+   "label": "Grievance officer",
+   "sublabel": "insurer's reply window"
+  },
+  {
+   "id": "bharosa",
+   "type": "waiting",
+   "label": "Bima Bharosa",
+   "sublabel": "IRDAI complaint"
+  },
+  {
+   "id": "ombud",
+   "type": "waiting",
+   "label": "Ombudsman",
+   "sublabel": "final step, one-year limit"
+  },
+  {
+   "id": "paid",
+   "type": "success",
+   "label": "Resolved",
+   "sublabel": "paid or settled"
+  },
+  {
+   "id": "closed",
+   "type": "neutral",
+   "label": "Closed",
+   "sublabel": "limit passed or withdrawn"
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t1",
+   "from": "claim",
+   "to": "appeal",
+   "label": "write appeal"
+  },
+  {
+   "id": "t2",
+   "from": "appeal",
+   "to": "gro",
+   "label": "no answer in time"
+  },
+  {
+   "id": "t3",
+   "from": "gro",
+   "to": "bharosa",
+   "label": "unsatisfied"
+  },
+  {
+   "id": "t4",
+   "from": "bharosa",
+   "to": "ombud",
+   "label": "unsatisfied"
+  },
+  {
+   "id": "t5",
+   "from": "appeal",
+   "to": "paid",
+   "label": "insurer pays"
+  },
+  {
+   "id": "t6",
+   "from": "gro",
+   "to": "paid",
+   "label": "insurer pays"
+  },
+  {
+   "id": "t7",
+   "from": "ombud",
+   "to": "paid",
+   "label": "award"
+  },
+  {
+   "id": "t8",
+   "from": "ombud",
+   "to": "closed",
+   "label": "limit passed"
+  }
+ ]
+}
