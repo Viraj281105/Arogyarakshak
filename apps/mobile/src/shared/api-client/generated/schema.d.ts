@@ -245,6 +245,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bimanyay/deductions/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match Deductions Route
+         * @description Shows which lines of the person's itemised bill add up to the amount the insurer deducted. Arithmetic on the
+         *     amounts sent in; it makes no finding about the insurer. Nothing is stored.
+         */
+        post: operations["match_deductions_route_api_v1_bimanyay_deductions_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bimanyay/denial-letter/read": {
         parameters: {
             query?: never;
@@ -2705,6 +2726,13 @@ export interface components {
              */
             units_per_pack?: number | null;
         };
+        /** BillLine */
+        BillLine: {
+            /** Amount */
+            amount: number;
+            /** Description */
+            description: string;
+        };
         /** BoardSeatRequest */
         BoardSeatRequest: {
             /** Seated */
@@ -3157,6 +3185,56 @@ export interface components {
         DeclineRequest: {
             /** Reason */
             reason?: string | null;
+        };
+        /** DeductionMatchInput */
+        DeductionMatchInput: {
+            /**
+             * Deducted Amount
+             * @description The amount the insurer did not pay.
+             */
+            deducted_amount: number;
+            /** Lines */
+            lines: components["schemas"]["BillLine"][];
+        };
+        /** DeductionMatchResult */
+        DeductionMatchResult: {
+            /** Bill Total */
+            bill_total: number;
+            /**
+             * Consumable Notice
+             * @default Lines marked as possible consumables use a short word list of this project, not the insurer's or IRDAI's list. Check your own policy's list of items it does not pay for.
+             */
+            consumable_notice: string;
+            /** Deducted Amount */
+            deducted_amount: number;
+            /** Deducted Share Of Bill */
+            deducted_share_of_bill?: number | null;
+            /**
+             * Match Count
+             * @default 0
+             */
+            match_count: number;
+            /** Matches */
+            matches?: components["schemas"]["MatchedSet"][];
+            /**
+             * Notice
+             * @default This is arithmetic on the amounts you entered, not a finding about the insurer. A match shows lines that add up to the deduction; it does not show these were the lines the insurer meant. Ask the insurer, in writing, for the lines it deducted and the policy clause for each.
+             */
+            notice: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "one_match" | "several_matches" | "no_match" | "too_many";
+            /** Possible Consumable Lines */
+            possible_consumable_lines?: number[];
+            /**
+             * Possible Consumable Total
+             * @default 0
+             */
+            possible_consumable_total: number;
+            /** Searched Sets Up To */
+            searched_sets_up_to: number;
         };
         /** DeleteAccountRequest */
         DeleteAccountRequest: {
@@ -3908,6 +3986,15 @@ export interface components {
              * @enum {string}
              */
             session_transport: "cookie" | "bearer";
+        };
+        /** MatchedSet */
+        MatchedSet: {
+            /** Descriptions */
+            descriptions: string[];
+            /** Line Indexes */
+            line_indexes: number[];
+            /** Total */
+            total: number;
         };
         /** MedicineBenchmark */
         MedicineBenchmark: {
@@ -5258,6 +5345,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    match_deductions_route_api_v1_bimanyay_deductions_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeductionMatchInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeductionMatchResult"];
                 };
             };
             /** @description Validation Error */

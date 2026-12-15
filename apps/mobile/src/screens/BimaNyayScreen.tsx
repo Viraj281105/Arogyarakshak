@@ -14,7 +14,7 @@ import { useTheme } from '../theme';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, ClinicalReviewCard, ProcessingStatusCard, ExplainToggle } from '../components';
-import { api, BimaNyayAnalysisResponse, DisputeOutcome, BimaNyayTimelineResponse, ApiError } from '../api';
+import { api, BimaNyayAnalysisRequest, BimaNyayAnalysisResponse, DisputeOutcome, BimaNyayTimelineResponse, ApiError } from '../api';
 import { getCaseAccessToken } from '../api/caseAuth';
 import { useOfflineQueue } from '../hooks/useOfflineQueue';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -24,6 +24,8 @@ import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
 import { LetterReader } from './bimanyay/LetterReader';
 import { ActionTracker } from './tracking/ActionTracker';
+import { NextStep } from './bimanyay/NextStep';
+import { FollowUpLetter } from './bimanyay/FollowUpLetter';
 import type { FormPatch } from '../services/confirmFacts';
 import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
@@ -82,6 +84,8 @@ export const BimaNyayScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BimaNyayAnalysisResponse | null>(null);
   const [timeline, setTimeline] = useState<BimaNyayTimelineResponse | null>(null);
+  // The facts the first analysis was sent with: the follow-up letter starts from them.
+  const [analysedFacts, setAnalysedFacts] = useState<BimaNyayAnalysisRequest | null>(null);
   const [reminderNote, setReminderNote] = useState<string | null>(null);
   const [remindersOn, setRemindersOn] = useState(false);
   React.useEffect(() => {
@@ -141,6 +145,7 @@ export const BimaNyayScreen: React.FC = () => {
         caseId ? getCaseAccessToken(caseId) : undefined
       );
       setResult(analysisResult);
+      setAnalysedFacts(analysisPayload);
 
       // Also fetch the statutory timeline, but only from a date the person gave.
       if (!startDate.trim()) {
@@ -470,6 +475,7 @@ export const BimaNyayScreen: React.FC = () => {
       )}
 
       {/* Timeline */}
+      <NextStep events={timeline?.timeline_events} />
       {timeline && timeline.timeline_events.length > 0 && (
         <Card>
           <Text style={[styles.cardTitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
@@ -520,6 +526,7 @@ export const BimaNyayScreen: React.FC = () => {
           )}
         </Card>
       )}
+      {result && analysedFacts && <FollowUpLetter earlier={analysedFacts} language={language} />}
       {caseId && <ActionTracker caseId={caseId} module="bimanyay" />}
       {result && (
         <ClinicalReviewCard
