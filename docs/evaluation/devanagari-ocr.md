@@ -118,3 +118,11 @@ itself was not changed in a way that affects these figures.)
 2. Latency options and preprocessing experiments, judged by CER once references exist.
 3. Low-confidence routing recall (ADR-011).
 4. Image build/CI model packaging (see the handoff), wiring `partial`/`warnings` into case ingestion.
+
+## Photographed letters: the second pass (2026-12-15)
+Image uploads (not PDF pages) can be read twice: `OCR_LANGUAGES` (default `en`) first, then `OCR_FALLBACK_LANGUAGES`
+(for example `hi,mr,en`) when the first reading's mean confidence is below `OCR_FALLBACK_CONFIDENCE` (0.4); the
+higher-confidence reading is kept. Missing weights or a failed second pass keep the first reading. The image must be
+built with `OCR_BAKE_LANGUAGES=en,hi,mr` (the fetch script gets the English weights separately, because EasyOCR builds a single Devanagari model for `en,hi,mr`). Image reads take longer when the second pass runs: about 9 to 12 s for a generated Hindi or Marathi letter against 3.5 s for an English one. Measured on generated letters in `docs/evaluation/denial-letters.md`
+(last section); confidence is the engine's own score, not accuracy.
+

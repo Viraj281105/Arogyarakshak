@@ -220,9 +220,42 @@ the letter's own words as the quote, and the person corrects them; guessing the 
 that nothing is shown that is not on the page. Other misses are values the engine dropped (`Rs` with no number, the
 rupee sign read as a `2`, `4th` read as `Ach`).
 
-**Hindi and Marathi photos are not read at all.** The OCR engine loads English only by default (`OCR_LANGUAGES=en`).
-On generated Devanagari scans and photos the mean confidence was 0.22 to 0.29 and nothing was found (0 wrong values,
-0 correct of 107 fields), and the reader answers "not readable, try a clearer photo", which is the wrong advice for
-that cause. Reading them needs `OCR_LANGUAGES=hi,mr,en` with the weights baked into the image; that has not been
-measured on letters and is the next item.
+### Hindi and Marathi photographs (2026-12-15, same kind of check)
+
+**Before:** with `OCR_LANGUAGES=en` the OCR engine cannot read Devanagari. On generated scans and photos the mean
+confidence was 0.22 to 0.29, nothing was found (0 correct of 107 fields, 0 wrong) and the reader said "try a clearer
+photo", which is the wrong advice for that cause.
+
+**Why not just load `hi,mr,en` for every image:** it reads Devanagari, but English letters get worse (mean
+confidence 0.79 to 0.55; correct values on 8 English scans 22 down to 6). So the English reader runs first and the
+Devanagari reader runs only when that reading is garbage (`OCR_FALLBACK_LANGUAGES=hi,mr,en`, below
+`OCR_FALLBACK_CONFIDENCE=0.4`); the better reading is kept (`packages/kadi/kadi/ocr/ocr_parser.py`, tests
+`test_ocr_fallback.py`). English results with the fallback on are unchanged (confidence 0.81, 22 correct).
+
+**Reader rules for what the Devanagari model gets wrong** (`fields.py`, tests
+`test_denial_letter_devanagari_ocr_slips.py`, every case taken from real OCR output on a generated letter): a dropped
+anusvara or vowel sign in a label (`क्रमांक` read `कमाक` or `करमाक`, `संख्या` read `सख्या`, `मंजूर` read `मंजर`), spaces
+around the date separators, the rupee sign read as `र` or `रे`, a comma read as a dot (`95 . 000`), and an amount that
+comes right after its label with no rupee sign at all (`दावा रक्कम 35, 500`, taken only when it has a digit group or
+four digits, so `Claim 12345` and `3 items` are not amounts).
+
+**Result, 8 generated letters per kind** (correct values / wrong values / of about 47 fields each):
+
+| | before (English OCR only) | fallback on, first rules | fallback on, final rules |
+|---|---|---|---|
+| Hindi scan | 0 / 0 | 6 / 12 | 12 / 13 |
+| Hindi photo | 0 / 0 | 11 / 5 | 13 / 5 |
+| Marathi scan | 0 / 0 | 14 / 8 | 17 / 11 |
+| Marathi photo | 0 / 0 | 13 / 8 | 16 / 10 |
+
+On 20 Hindi and Marathi letters by field, final rules: claimed amount 11 correct (was 5), letter date 12 (was 6),
+claim number 5, policy number 6, paid amount 4. The dev-split text letters did not move (wrong-value rate 2.8 percent).
+
+**What is still wrong or missed.** Wrong values are mostly one-character misreads shown as read: the insurer name
+(`लिमिटेड` with a stray nukta) and the Latin letters of the policy number (`PH-LED` for `PH-MED`); and three claimed
+amounts where the engine misread a digit or read the rupee sign as a digit (`15000` for `95000`, `270000` for
+`70000`). Misses: the paid amount of `0` is usually dropped by the engine (16 of 20), and a label whose first word is
+garbled (`दावा` read `GIa|`) is left unread rather than guessed, because `की गई राशि` alone could be the claimed or the
+paid amount. The person confirms every value against the quoted words either way. These are generated letters with
+the generator's noise, not real phone photos.
 
