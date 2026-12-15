@@ -4,3 +4,10 @@
 # A fake value in a test that checks production refuses the Grafana dev default
 # ("a-long-unique-secret-123"). Not a credential.
 fab1f23165cd9650e25c0abb60b58c1786a217c4:apps/api/tests/test_telemetry_tracing.py:generic-api-key:83
+#
+# A localStorage key name ("arogya.sla.reminders.v1"), not a credential.
+564f7bfb054f51ea898180e302c1b26508d1bf70:apps/mobile/src/services/notificationScheduler.ts:generic-api-key:52
+# Fake values in the chaos tests (stubbed Groq key / test tokens). Not credentials.
+8bb4ecac3b39e17062b1c1c3038733b2e54ebbf6:tests/chaos/test_chaos_llm.py:generic-api-key:18
+8bb4ecac3b39e17062b1c1c3038733b2e54ebbf6:tests/chaos/chaos_harness.py:generic-api-key:43
+8bb4ecac3b39e17062b1c1c3038733b2e54ebbf6:tests/chaos/chaos_harness.py:generic-api-key:44

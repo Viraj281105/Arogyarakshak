@@ -97,3 +97,9 @@ def test_dates_must_be_real_and_in_the_past():
         with pytest.raises(ValidationError):
             follow(reply_date=bad)
     assert follow(reply_date="").reply_date is None
+
+
+def test_a_reason_ending_in_a_full_stop_does_not_read_quote_stop_quote_stop():
+    r = draft_follow_up(follow({"denial_reason_raw": "Declined for a waiting period."}))
+    line = next(c for c in r.changes if "Declined for a waiting period" in c)
+    assert '."."' not in line and '.".' not in line

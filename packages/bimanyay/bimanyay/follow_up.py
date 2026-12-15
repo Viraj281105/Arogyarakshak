@@ -183,10 +183,15 @@ def _money(value: float) -> str:
     return f"{value:,.2f}"
 
 
+def _quote(text: str) -> str:
+    """A quoted reason without its own closing stop, so the sentence around it does not end `".".`."""
+    return (text or "").strip().rstrip(".。।!? ")
+
+
 def _changes(a: ClaimDenialInput, b: ClaimDenialInput, t: dict) -> List[str]:
     out: List[str] = []
     if _norm(a.denial_reason_raw) != _norm(b.denial_reason_raw):
-        out.append(t["reason_changed"].format(now=b.denial_reason_raw, before=a.denial_reason_raw))
+        out.append(t["reason_changed"].format(now=_quote(b.denial_reason_raw), before=_quote(a.denial_reason_raw)))
     if abs(a.denied_or_deducted_amount - b.denied_or_deducted_amount) >= 0.005:
         out.append(t["amount_changed"].format(now=_money(b.denied_or_deducted_amount), before=_money(a.denied_or_deducted_amount)))
     if bool(b.fraud_alleged) and not a.fraud_alleged:
@@ -237,7 +242,7 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
         t["changed"] + "\n" + ("\n".join(f"- {c}" for c in changes) if changes else t["unchanged"]),
     ]
     if not changes:
-        parts[-1] += "\n" + t["reason_same"].format(now=b.denial_reason_raw)
+        parts[-1] += "\n" + t["reason_same"].format(now=_quote(b.denial_reason_raw))
     if now.outcome == "GROUNDS_FOUND":
         parts.append(f'{t["grounds"]}\n{now.grounds}')
         rules = "\n".join(f"- {r.clause_reference} ({r.statute_or_circular}): {r.violation_summary}" for r in now.violations)
