@@ -27,6 +27,9 @@ scrape_configs:
         labels: {workflow: compose}
       - targets: ["host.docker.internal:47101"]
         labels: {workflow: host}
+      # The load-test API (docker-compose.testdata.yml, its own database arogya_stress). Absent unless started.
+      - targets: ["stress-api:47101"]
+        labels: {workflow: stress}
 
   - job_name: prometheus
     static_configs:

@@ -88,3 +88,36 @@ groups:
         annotations:
           summary: An observability component is not answering scrapes
           description: Check docker compose ps for the stack.
+
+  # Rejected-claim flow (v1.2). These watch the reading of rejection letters; the thresholds are proposals to tune
+  # with real traffic, not measured results.
+  - name: arogya-claim-flow
+    rules:
+      - alert: DenialLetterReadsMostlyUnreadable
+        expr: sum(increase(arogya_denial_letter_reads_total{status="unreadable"}[1h])) / sum(increase(arogya_denial_letter_reads_total[1h])) > 0.4 and sum(increase(arogya_denial_letter_reads_total[1h])) >= 10
+        for: 15m
+        labels: {severity: ticket, area: claim_flow}
+        annotations:
+          summary: More than 40 % of rejection letters could not be read
+          description: Over the last hour at least ten letters were submitted and most were refused as unreadable. Check the OCR engine, the photo-quality gate (OCR confidence below 0.35) and whether a recent change broke text extraction.
+      - alert: DenialLetterOcrBusy
+        expr: sum(increase(arogya_denial_letter_reads_total{status="busy"}[10m])) > 5
+        for: 5m
+        labels: {severity: ticket, area: claim_flow}
+        annotations:
+          summary: The document reader is turning people away because it is at capacity
+          description: More than five letter reads in 10 minutes were answered with "busy" (HTTP 503). The OCR engine runs one image at a time; look at the load dashboard before raising its concurrency.
+      - alert: DenialLetterPhotoQualityLow
+        expr: sum(increase(arogya_denial_letter_photo_quality_total{quality=~"low|refused"}[1h])) / sum(increase(arogya_denial_letter_photo_quality_total[1h])) > 0.5 and sum(increase(arogya_denial_letter_photo_quality_total[1h])) >= 20
+        for: 30m
+        labels: {severity: ticket, area: claim_flow}
+        annotations:
+          summary: Most photographed letters are coming in too poor to read well
+          description: Over half of photographed or scanned letters were low quality or refused over the last hour. The retake guidance may not be reaching people; check the capture screen and the guidance text.
+      - alert: ClaimFlowRouteErrors
+        expr: sum(rate(arogya_http_requests_total{route=~"/api/v1/bimanyay/.*", status=~"5.."}[10m])) / sum(rate(arogya_http_requests_total{route=~"/api/v1/bimanyay/.*"}[10m])) > 0.05 and sum(rate(arogya_http_requests_total{route=~"/api/v1/bimanyay/.*"}[10m])) > 0.01
+        for: 10m
+        labels: {severity: ticket, area: claim_flow}
+        annotations:
+          summary: The BimaNyay endpoints are returning 5xx
+          description: More than 5 % of requests to /api/v1/bimanyay/* ended in a 5xx over 10 minutes.

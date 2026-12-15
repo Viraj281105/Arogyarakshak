@@ -62,6 +62,9 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No | `http://127.0.0.1:47108` | OTLP/HTTP base URL of the collector (`/v1/traces` is appended). Keep it on this machine or the compose stack (`otel-collector`); a warning is logged for any other host. |
 | `OTEL_SERVICE_NAME` | No | `arogyarakshak-api` | `service.name` resource attribute on spans. |
 | `OTEL_TRACES_SAMPLER_RATIO` | No | `1.0` | Head sampling ratio between 0 and 1 (parent-based). |
+| `MONGO_HOST_PORT` | No | `47110` | Host port (loopback) of the synthetic-corpus MongoDB in `docker-compose.testdata.yml`. Test data only. |
+| `STRESS_API_HOST_PORT` | No | `47111` | Host port (loopback) of the load-test API in `docker-compose.testdata.yml` (database `arogya_stress`). |
+| `STRESS_TRACE_RATIO` | No | `0.1` | `OTEL_TRACES_SAMPLER_RATIO` of the load-test API, so a load run does not flood Tempo. |
 | `GRAFANA_ADMIN_PASSWORD` | Production: **Yes** (when the stack is used) | `arogyarakshak-dev-only` | Grafana admin password for the observability stack. The Grafana container refuses to start under `APP_ENV=production` while this is the development default or shorter than 12 characters; `python scripts/observability_preflight.py` performs the same check first. Anonymous access is always off. |
 
 > **Note on CORS:** the web client signs in with a cookie, so its origin must be listed. When
