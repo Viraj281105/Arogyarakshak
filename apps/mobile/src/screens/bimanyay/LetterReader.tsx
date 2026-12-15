@@ -6,7 +6,7 @@ import { useTheme } from '../../theme';
 import { Card, Button, Badge } from '../../components';
 import { tr, msg } from '../../translations/tr';
 import { useLanguage } from '../../hooks/useLanguage';
-import { LetterReadError, RETRYABLE, SENTENCES, readDenialLetterPatiently, type DenialLetterRead } from '../../services/denialLetter';
+import { LetterReadError, RETRYABLE, SENTENCES, letterNoteKey, readDenialLetterPatiently, type DenialLetterRead } from '../../services/denialLetter';
 import {
   TYPED,
   actionRows,
@@ -270,8 +270,8 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
       <Text style={{ color: colors.textSecondary, fontSize: 12, marginVertical: spacing.xs }}>
         {tr('We read this from your letter. Check each one against the letter, and correct anything that is wrong. Nothing is used in your appeal until you confirm it.')}
       </Text>
-      {result.status === 'partly_read' && (
-        <Text style={[styles.warn, { color: colors.textSecondary }]}>{tr('We could only read part of this document, so some facts may be missing.')}</Text>
+      {letterNoteKey(result) && (
+        <Text style={[styles.warn, { color: colors.textSecondary }]}>{tr(letterNoteKey(result)!)}</Text>
       )}
       <Text accessibilityLiveRegion="polite" style={{ color: colors.textSecondary, fontSize: 12, marginBottom: spacing.xs }}>
         {tr('{done} of {total} confirmed', { done: confirmedCount(rows, today), total: actionRows(rows).length })}

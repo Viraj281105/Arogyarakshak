@@ -129,3 +129,33 @@ def test_the_same_language_set_is_not_run_twice(scripted, monkeypatch):
 
 def test_unavailable_error_type_is_exported():
     assert issubclass(OCRModelsUnavailableError, RuntimeError)
+
+
+# The result says whether the second pass was involved, so the person is told the real cause of a poor reading.
+
+def test_a_clear_english_reading_reports_no_second_pass(scripted, monkeypatch):
+    monkeypatch.setenv("OCR_FALLBACK_LANGUAGES", "hi,mr,en")
+    scripted.readings = {EN: CLEAR_ENGLISH}
+    assert parse_document(_png(), "letter.png")["ocr_second_pass"] is None
+
+
+def test_garbage_with_the_fallback_off_says_the_script_is_not_enabled(scripted):
+    scripted.readings = {EN: GARBAGE}
+    assert parse_document(_png(), "letter.png")["ocr_second_pass"] == "off"
+
+
+def test_garbage_that_was_read_again_says_the_second_pass_ran(scripted, monkeypatch):
+    monkeypatch.setenv("OCR_FALLBACK_LANGUAGES", "hi,mr,en")
+    scripted.readings = {EN: GARBAGE, DEVANAGARI: [("ql Aof4", 0.2)]}
+    assert parse_document(_png(), "letter.png")["ocr_second_pass"] == "ran"
+
+
+def test_missing_devanagari_weights_say_unavailable(scripted, monkeypatch):
+    monkeypatch.setenv("OCR_FALLBACK_LANGUAGES", "hi,mr,en")
+    scripted.readings = {EN: GARBAGE}
+    scripted.fail_for = {DEVANAGARI}
+    assert parse_document(_png(), "letter.png")["ocr_second_pass"] == "unavailable"
+
+
+def test_a_text_file_has_no_second_pass():
+    assert parse_document(b"Policy No: X-1234\n", "letter.txt")["ocr_second_pass"] is None

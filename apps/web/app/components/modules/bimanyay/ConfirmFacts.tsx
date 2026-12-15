@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { StatusBadge } from "../../ui/Badges";
 import { useT } from "../../../i18n/useT";
-import type { DenialLetterRead } from "../../../lib/denialLetter";
+import { letterNoteKey, type DenialLetterRead } from "../../../lib/denialLetter";
 import {
   TYPED,
   actionRows,
@@ -182,7 +182,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
       <p className="bn-fine">
         {tr("We read this from your letter. Check each one against the letter, and correct anything that is wrong. Nothing is used in your appeal until you confirm it.")}
       </p>
-      {result.status === "partly_read" && <p className="bn-fine bm-fact-warn">{tr("We could only read part of this document, so some facts may be missing.")}</p>}
+      {letterNoteKey(result) && <p className="bn-fine bm-fact-warn">{tr(letterNoteKey(result)!)}</p>}
       <p className="bn-fine" aria-live="polite">{tr("{done} of {total} confirmed", { done, total })}</p>
 
       {rows.map(renderRow)}

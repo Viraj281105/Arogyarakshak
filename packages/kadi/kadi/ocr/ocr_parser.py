@@ -160,27 +160,34 @@ def _mean_confidence(results) -> Optional[float]:
     return sum(values) / len(values) if values else None
 
 
-def _reread_if_garbage(img, results):
-    """Read the image again with OCR_FALLBACK_LANGUAGES when the first reading is garbage, and keep the
+def _reread(img, results):
+    """``(results, state)``: the reading to keep and whether a second pass was involved. ``state`` is None when the
+    first reading was good enough, ``"ran"`` when the second pass ran, ``"off"`` when the first reading was garbage
+    but no fallback is set, and ``"unavailable"`` when its weights or the run failed. Read the image again with OCR_FALLBACK_LANGUAGES when the first reading is garbage, and keep the
     better of the two (higher mean engine confidence). English text read by the English reader scores
     0.5 to 0.9; a Devanagari letter read by it scores 0.2 to 0.3. Loading the Devanagari model for every
     image made English letters worse (measured 0.79 to 0.55), which is why this is a second pass and not
     the default language set. Missing weights or a failed second pass keep the first reading."""
-    fallback = get_ocr_fallback_languages()
-    if not fallback or set(fallback) == set(get_ocr_languages()):
-        return results
     first = _mean_confidence(results)
     if first is not None and first >= _fallback_confidence():
-        return results
+        return results, None
+    fallback = get_ocr_fallback_languages()
+    if not fallback or set(fallback) == set(get_ocr_languages()):
+        return results, "off"
     try:
         second = _get_easyocr_reader(fallback).readtext(img)
     except OCRModelsUnavailableError:
-        return results
+        return results, "unavailable"
     except Exception as e:
         logger.warning("Second OCR pass failed: %s", type(e).__name__)
-        return results
+        return results, "unavailable"
     better = _mean_confidence(second)
-    return second if better is not None and (first is None or better > first) else results
+    return (second if better is not None and (first is None or better > first) else results), "ran"
+
+
+def _reread_if_garbage(img, results):
+    """The reading to keep; see :func:`_reread`."""
+    return _reread(img, results)[0]
 
 
 # EasyOCR's Reader() loads its recognition/detection model weights from disk on construction
@@ -300,6 +307,7 @@ def _result(
     pages_read: Optional[int] = None,
     skipped_reasons: Optional[Dict[str, int]] = None,
     partial_reason: Optional[str] = None,
+    second_pass: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Builds the parser result, deriving line items only from real extracted text."""
     cleaned = (text or "").strip()
@@ -308,6 +316,9 @@ def _result(
         pages_read = 1 if extraction_ok else 0
     skipped = sum(reasons.values())
     return {
+        # None, "ran", "off" or "unavailable": whether the Devanagari second pass was involved (see _reread). Lets the
+        # caller name the real cause of a poor photograph instead of a generic "take a clearer photo".
+        "ocr_second_pass": second_pass,
         # Per-segment OCR readings with the engine's own confidence (images and OCR'd PDF
         # pages, the latter with a 1-based "page"; a trusted PDF text layer has no recognition
         # uncertainty). Used to route low-confidence readings to human transcription.
@@ -380,7 +391,7 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
             return _result("", filename, False, "The image could not be decoded.")
-        results = _reread_if_garbage(img, reader.readtext(img))
+        results, second_pass = _reread(img, reader.readtext(img))
         text = _rows(results)
         segments = _segments(results)
     except UnsupportedOCRLanguageError as e:
@@ -394,8 +405,8 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
     finally:
         _ocr_slot.release()
     if not text.strip():
-        return _result("", filename, False, "No text could be recognised in the image.")
-    return _result(text, filename, True, ocr_segments=segments)
+        return _result("", filename, False, "No text could be recognised in the image.", second_pass=second_pass)
+    return _result(text, filename, True, ocr_segments=segments, second_pass=second_pass)
 
 
 def _rows(results) -> str:

@@ -8,6 +8,7 @@ import {
   RETRYABLE,
   type LetterReadError,
   checkLetterFile,
+  letterNoteKey,
   readDenialLetterPatiently,
   toLetterError,
   type DenialLetterRead,
@@ -125,12 +126,12 @@ export const LetterUpload: React.FC<LetterUploadProps> = ({ onRead }) => {
           </StatePanel>
         )}
         {phase.name === "done" && phase.result.status === "unreadable" && (
-          <StatePanel kind="warning">{tr("We could not read text from this document. A clearer photo or a text PDF usually helps.")} {tr("You can type the details below instead.")}</StatePanel>
+          <StatePanel kind="warning">{tr(letterNoteKey(phase.result)!)} {tr("You can type the details below instead.")}</StatePanel>
         )}
         {phase.name === "done" && phase.result.status !== "unreadable" && (
           <StatePanel kind="success">
             {tr("We read {found} of {total} facts from your letter.", { found, total: FACT_COUNT })}{" "}
-            {phase.result.status === "partly_read" ? `${tr("We could only read part of this document, so some facts may be missing.")} ` : ""}
+            {letterNoteKey(phase.result) ? `${tr(letterNoteKey(phase.result)!)} ` : ""}
             {tr("Nothing has been filled in for you. Check each one below.")}
           </StatePanel>
         )}

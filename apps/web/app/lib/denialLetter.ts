@@ -147,3 +147,31 @@ export async function readDenialLetterPatiently(file: File, options: PatientRead
     }
   }
 }
+
+/** What to tell the person about a poor reading, from the API's `note` (the cause) and `status`. An English
+ *  interface sentence (a translation key); null when nothing needs saying. Before 2026-12-15 every poor photo got
+ *  "only part of this document" and every unreadable one "a clearer photo usually helps", which is wrong for a Hindi
+ *  or Marathi letter that the reader could not read. An older API without `note` keeps those two sentences. */
+export const NOTES = {
+  partial: msg("We could only read part of this document, so some facts may be missing."),
+  lowQuality: msg("This photo was hard to read, so what we found may be wrong or incomplete. Check every value against your letter, or take a clearer photo in good light."),
+  scriptTriedRead: msg("This photo was hard to read, even after we tried Hindi and Marathi as well, so what we found may be wrong or incomplete. Check every value against your letter."),
+  scriptNotEnabledRead: msg("This photo was hard to read, so what we found may be wrong or incomplete. If the letter is in Hindi or Marathi, this reader is not set up for those languages here yet. Check every value against your letter."),
+  unreadable: msg("We could not read text from this document. A clearer photo or a text PDF usually helps."),
+  scriptTriedUnreadable: msg("We could not read this photo, even after trying Hindi and Marathi as well. Photograph one page flat, in good light, close enough to fill the frame."),
+  scriptNotEnabledUnreadable: msg("We could not read this photo. If the letter is in Hindi or Marathi, this reader is not set up for those languages here yet. A clearer photo may help if it is in English."),
+} as const;
+
+export function letterNoteKey(result: Pick<DenialLetterRead, "status" | "note">): string | null {
+  const { status, note } = result;
+  if (status === "unreadable") {
+    if (note === "script_tried") return NOTES.scriptTriedUnreadable;
+    if (note === "script_not_enabled") return NOTES.scriptNotEnabledUnreadable;
+    return NOTES.unreadable;
+  }
+  if (note === "partial") return NOTES.partial;
+  if (note === "low_quality") return NOTES.lowQuality;
+  if (note === "script_tried") return NOTES.scriptTriedRead;
+  if (note === "script_not_enabled") return NOTES.scriptNotEnabledRead;
+  return status === "partly_read" ? NOTES.partial : null;
+}

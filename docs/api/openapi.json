@@ -2107,6 +2107,23 @@
             ],
             "title": "Message"
           },
+          "note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "partial",
+                  "low_quality",
+                  "script_tried",
+                  "script_not_enabled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "notice": {
             "default": "These are what the rules read from your letter. Check each one against the letter and correct it; nothing is used in an appeal until you confirm it.",
             "title": "Notice",
