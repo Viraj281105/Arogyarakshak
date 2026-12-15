@@ -6,7 +6,7 @@ from kadi.denial_letter import FactState, LetterFact, fill_gaps, read_letter
 from kadi.denial_letter.model_pass import SYSTEM_PROMPT
 
 LETTER = (
-    "Sample Mutual Health Insurance Company\n"
+    "Sample Mutual Health Plan Company\n"
     "Patient Name: Asha Testperson\n"
     "Policy No: SYN-POL-4455\n"
     "Claim No: SYN-CLM-9021\n"
@@ -30,7 +30,7 @@ def _model(answer):
 
 def _gaps():
     facts = read_letter(LETTER)
-    assert facts.insurer_name.state is FactState.NOT_FOUND  # the rules do not read the insurer
+    assert facts.insurer_name.state is FactState.NOT_FOUND  # a letterhead with no insurance word is not read by the rules
     assert facts.stated_reason.state is FactState.NOT_FOUND  # and found no known reason wording
     return facts
 
@@ -42,12 +42,12 @@ def test_no_callable_returns_the_rules_reading_unchanged():
 
 def test_a_quote_from_the_letter_fills_a_gap_and_is_labelled_model():
     model = _model({
-        "insurer_name": "Sample Mutual Health Insurance Company",
+        "insurer_name": "Sample Mutual Health Plan Company",
         "stated_reason": "the claim has been closed as the treatment is not payable under the plan",
     })
     facts = fill_gaps(LETTER, _gaps(), model)
     assert facts.insurer_name.state is FactState.FOUND
-    assert facts.insurer_name.value == "Sample Mutual Health Insurance Company"
+    assert facts.insurer_name.value == "Sample Mutual Health Plan Company"
     assert facts.insurer_name.source == "model"
     assert facts.stated_reason.value.startswith("the claim has been closed")
     assert facts.stated_reason.source == "model"
@@ -102,11 +102,11 @@ def test_the_letter_sent_to_the_model_is_masked():
     sent = model.calls[0][1]
     assert "Asha Testperson" not in sent
     assert "SYN-POL-4455" not in sent and "SYN-CLM-9021" not in sent
-    assert "Sample Mutual Health Insurance Company" in sent  # what the model is allowed to read
+    assert "Sample Mutual Health Plan Company" in sent  # what the model is allowed to read
 
 
 def test_a_quote_that_contains_the_redaction_mark_is_dropped():
-    text = "Sample Mutual Health Insurance Company\nPolicy No: [REDACTED]\nDear Sir\n"
+    text = "Sample Mutual Health Plan Company\nPolicy No: [REDACTED]\nDear Sir\n"
     model = _model({"insurer_name": "Policy No: [REDACTED]"})
     facts = fill_gaps(text, read_letter(text), model)
     assert facts.insurer_name.state is FactState.NOT_FOUND

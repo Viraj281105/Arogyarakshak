@@ -22,6 +22,7 @@ from bimanyay.drafter import (
 )
 from bimanyay.tracker import calculate_grievance_timeline
 from bimanyay.follow_up import FollowUpInput, FollowUpResult, draft_follow_up
+from bimanyay.deductions import DeductionMatchInput, DeductionMatchResult, match_deduction
 
 
 def analyze_insurance_denial(input_data: ClaimDenialInput, language: str = "en") -> DisputeAuditResult:

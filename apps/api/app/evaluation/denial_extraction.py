@@ -64,6 +64,10 @@ SPLIT_FILES = {
     # Written 2026-12-13 after the first held-out set was spent (docs/evaluation/denial-letters.md); never
     # read by anyone tuning the reader. Scored once, when the reader is frozen again.
     "heldout2": "denial_letters_heldout2_synthetic.jsonl",
+    # Written 2026-12-15 after heldout2 was spent. 12 letters (4 en, 4 hi, 4 mr) in layouts the dev and earlier
+    # held-out sets do not use (tabular notices, "Re:" letters, one letter with two competing amounts). Written
+    # before the reader was changed that day; scored once.
+    "heldout3": "denial_letters_heldout3_synthetic.jsonl",
 }
 
 

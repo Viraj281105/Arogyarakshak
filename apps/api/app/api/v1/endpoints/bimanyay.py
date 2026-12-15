@@ -24,10 +24,13 @@ from app.consent import require_case_consent
 from app.database import get_db
 from app.models import BimaNyayCase, BimaNyayGrievance, BimaNyayTimelineEvent, KadiCase
 from app.services.accounts import Principal
+from app.telemetry import claim_flow_metrics as flow
 from app.services.denial_letter import ALLOWED_LETTER_EXTENSIONS, DenialLetterReadResponse, OcrBusy, read_denial_letter
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
 from bimanyay import (
     ClaimDenialInput,
+    DeductionMatchInput,
+    DeductionMatchResult,
     DisputeAuditResult,
     FollowUpInput,
     FollowUpResult,
@@ -35,6 +38,7 @@ from bimanyay import (
     analyze_insurance_denial,
     calculate_grievance_timeline,
     draft_follow_up,
+    match_deduction,
 )
 
 logger = logging.getLogger("arogyarakshak.api.bimanyay")
@@ -120,7 +124,9 @@ async def analyze_denial(
     """
     linked_case = await _authorize_optional_case(case_id, db, principal)
     try:
-        result = analyze_insurance_denial(req, language=language)
+        with flow.flow_span("bimanyay.analyze", category=str(req.denial_category), language=language):
+            result = analyze_insurance_denial(req, language=language)
+        flow.record_appeal_analysis(str(req.denial_category), str(result.outcome), language)
 
         # Persist audit record in database
         record_id = str(uuid.uuid4())
@@ -167,7 +173,29 @@ async def follow_up_letter(
     """
     # The letter quotes the person's own documents: keep it out of any shared cache.
     response.headers["Cache-Control"] = "no-store"
-    return draft_follow_up(req, language=language)
+    with flow.flow_span("bimanyay.follow_up", reply_kind=str(req.reply_kind), language=language):
+        result = draft_follow_up(req, language=language)
+    flow.record_followup(str(req.reply_kind), str(result.outcome))
+    return result
+
+
+@router.post("/deductions/match", response_model=DeductionMatchResult, status_code=status.HTTP_200_OK)
+async def match_deductions_route(
+    req: DeductionMatchInput,
+    response: Response,
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Shows which lines of the person's itemised bill add up to the amount the insurer deducted. Arithmetic on the
+    amounts sent in; it makes no finding about the insurer. Nothing is stored.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    with flow.flow_span("bimanyay.deduction_match", lines=len(req.lines)) as span:
+        result = match_deduction(req)
+        if span is not None:
+            span.set_attribute("arogya.outcome", result.outcome)
+    flow.record_deduction_match(result.outcome, len(req.lines))
+    return result
 
 
 @router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)
@@ -239,6 +267,8 @@ async def track_timeline(
             current_tier=req.current_tier,
             insurer_reply_date=req.insurer_reply_date,
         )
+
+        flow.record_timeline(str(req.language), str(req.current_tier))
 
         # Persist grievance record
         grievance_id = str(uuid.uuid4())

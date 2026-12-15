@@ -162,3 +162,24 @@ the confirm screen always shows the reason quote beside the category. A wrong re
 this change reduces; a missing one only means the person types it.
 
 Next evidence needed: a third held-out set written by someone else, scored once.
+
+---
+
+## Third held-out set (scored once, 2026-12-15, reader unchanged since the second set)
+
+12 new synthetic letters (`en-18`..`en-21`, `hi-14`..`hi-17`, `mr-14`..`mr-17`; file
+`denial_letters_heldout3_synthetic.jsonl`, split `heldout3`) were written before any reader change that day and
+scored once with the reader as it stood after the second set. They use layouts the earlier sets lack: a tabular
+decision notice, a "Re:" letter, a OCR-noisy letter (`O` for `0`), a letter with no claim number, and one letter
+with two competing claimed amounts. Labels were written by hand; Hindi and Marathi text is machine-written and
+unreviewed. Full output: `denial-letters-heldout3-result.json`.
+
+| | held-out 3 (12 letters, 108 fields) | held-out 2 | held-out 1 |
+|---|---|---|---|
+| **Wrong-value rate** | **5.6%** (5 wrong + 1 spurious) | 4.6% | 6.7% |
+| Recall | 57.0% | 60.6% | 64.7% |
+| Precision | 89.1% | 91.9% | 90.2% |
+
+Weak points confirmed on a third independent set: the **insurer's name is never read (0 of 12)**, the stated reason
+is correct in 4 of 12 and wrong in 2, and a clause is wrong in 3 of 7 asserted. These are the next fixes, to be made
+on the dev split only; this set is now spent and a fourth is needed before the next held-out score.

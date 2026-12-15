@@ -107,7 +107,7 @@ def test_nothing_about_the_letter_is_logged(caplog):
 
 # --- optional model pass (task 2.3) ------------------------------------------------------------------------
 
-NAMED_LETTER = "Sample Mutual Health Insurance Company\n" + LETTER
+NAMED_LETTER = "Sample Mutual Health Plan Company\n" + LETTER
 
 
 def test_model_pass_is_off_by_default_and_the_rules_alone_answer(monkeypatch):
@@ -135,13 +135,13 @@ def test_an_enabled_model_pass_fills_a_gap_with_a_verified_quote(monkeypatch):
 
     def fake(system, prompt):
         seen.append(prompt)
-        return '{"insurer_name": "Sample Mutual Health Insurance Company", "stated_reason": "invented words not in the letter"}'
+        return '{"insurer_name": "Sample Mutual Health Plan Company", "stated_reason": "invented words not in the letter"}'
 
     monkeypatch.setattr(svc, "_model_completer", lambda: fake)
     body = _post(NAMED_LETTER.encode()).json()
     assert body["facts"]["insurer_name"] == {
-        "state": "found", "value": "Sample Mutual Health Insurance Company",
-        "quote": "Sample Mutual Health Insurance Company", "candidates": [], "source": "model",
+        "state": "found", "value": "Sample Mutual Health Plan Company",
+        "quote": "Sample Mutual Health Plan Company", "candidates": [], "source": "model",
     }
     assert body["facts"]["policy_number"]["source"] == "rules"
     assert "SYN-POL-4455" not in seen[0]
