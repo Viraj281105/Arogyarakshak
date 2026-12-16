@@ -259,3 +259,26 @@ garbled (`दावा` read `GIa|`) is left unread rather than guessed, because
 paid amount. The person confirms every value against the quoted words either way. These are generated letters with
 the generator's noise, not real phone photos.
 
+## Fourth held-out set, written blind (scored once, 2026-12-16, reader at `97c8f22`)
+
+12 synthetic letters (`en-22`..`en-25`, `hi-18`..`hi-21`, `mr-18`..`mr-21`; `denial_letters_heldout4_synthetic.jsonl`,
+SHA-256 prefix `5bef54abc16f3b6d`). Unlike sets 1 to 3, they were written by a model agent that was given only the
+letter format and labelling rules, and told not to open the reader, the earlier sets or the docs (it reports that it
+did not; project notes and recent commit titles were in its context automatically). The format was checked without
+reading the letters, and the reader was not changed. Full output: `denial-letters-heldout4-result.json`.
+
+| | held-out 4 (blind) | held-out 3 | held-out 2 | held-out 1 |
+|---|---|---|---|---|
+| **Wrong-value rate** | **8.3%** (8 wrong + 1 spurious) | 5.6% | 4.6% | 6.7% |
+| Recall | 58.0% | 57.0% | 60.6% | 64.7% |
+| Precision | 85.0% | 89.1% | 91.9% | 90.2% |
+
+By field (correct / wrong or spurious / missed, out of 12 letters): insurer name 6/2/4, policy number 9/0/3, claim
+number 9/0/2, letter date 5/0/7, claimed amount 8/1/3, paid amount 3/0/2, refused amount 3/0/1, stated reason 6/2/4,
+clause 2/4/3.
+
+**Reading it.** This is the worst wrong-value rate of the four. The clause is the weakest field (4 wrong of 6
+asserted), and the letter date is missed in 7 of 12 (never wrong). The sets differ in author and layout, and 12
+letters are few, so the difference from set 3 is not evidence that the reader got worse. It is still synthetic,
+model-written text with unreviewed Hindi and Marathi, on typed text rather than photographs: it says nothing about
+real insurer letters. **This set is now spent.** The clause and date fixes are to be made on the dev split only.

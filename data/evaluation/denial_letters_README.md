@@ -141,3 +141,7 @@ The held-out split was scored once, on 2026-12-13, with the rules at commit `7ee
 Differences from the first sets: several letters are short (about 60 to 130 words, shorter than the 120 to 300 above); the reason is placed among other plausible sentences (a clause recital, a notice rule, an annexure list, a sentence before the decision) so a reader that takes the first or the most clause-like sentence gets it wrong; one letter has no claim number and several have no clause; Hindi and Marathi mix scripts and digits. Labels are judgement calls where a letter has two reason-like sentences (for example `en-13`, `en-15`, `hi-11`); the gold is the sentence that states the cause. Hindi and Marathi are machine-written and unreviewed.
 
 The second held-out set (`heldout2`) was scored once on 2026-12-13 with the reader at `3237e79`: see `docs/evaluation/denial-letters.md`. It is **spent** as well.
+
+## Fourth held-out set (`heldout4`)
+
+`denial_letters_heldout4_synthetic.jsonl`: 12 letters (`en-22`..`en-25`, `hi-18`..`hi-21`, `mr-18`..`mr-21`), written on 2026-12-16 by a model agent given the format and labelling rules only, not the reader, earlier sets or docs. Scored once the same day with the reader at `97c8f22`: see `docs/evaluation/denial-letters.md`. It is **spent**.
