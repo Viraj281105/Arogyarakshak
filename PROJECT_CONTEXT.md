@@ -229,6 +229,9 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-16) — Last mobile advisory (branch `security/semver-advisory`)
+- `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6 in `apps/mobile/package-lock.json` only (GHSA-rfgr-cjwv-66j6). `npm audit` reports 0; 330 tests, type check and Android export pass.
+
 ### Task (2026-12-16) — Dependency alerts 187 (`glob`) and 170 (`minimatch`) (branch `security/dependency-alerts`)
 - `@lhci/cli` 0.16.1 → 0.17.0 (root); an override `@expo/fingerprint` → `minimatch ^11.0.8` (mobile), to be removed once Expo asks for 11. This replaces the "3 moderate `minimatch`" mobile status recorded below; one moderate `semver` advisory remains. No real Lighthouse, prebuild or device run.
 ### Task (2026-12-16) — Mobile part-payment deductions panel (branch `feat/mobile-deductions`)
