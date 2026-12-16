@@ -13,6 +13,10 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **The part-payment panel could show an old answer** after the refused amount changed, or when a reply arrived
+  after the bill had been edited. An answer is now shown only while its inputs are still on screen.
+- **A bill row kept its serial number in the item name** when the description opened with a single
+  letter ("5 X Ray Chest"). "X Ray", "C Arm" and "C Section" rows now drop it; "2 D Echo" keeps its number.
 - **CHIEF-02: "Paracetamol IV" was read as a procedure.** A drug name followed by a route (IV, IM, SC)
   is now a medicine, so DawaCheck no longer reports "no medicine in the case". A leading route
   ("IV Cannulation") is still a procedure.
