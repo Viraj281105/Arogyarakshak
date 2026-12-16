@@ -122,7 +122,8 @@ _HEADER_FIELD_RE = re.compile(
 # A table row "<serial?> <description> <qty> <rate> <amount>", accepted only when the
 # columns multiply out; otherwise the numbers stay part of the description.
 _NUMBER = r"\d[\d,]*(?:\.\d{1,2})?"
-_SERIAL = r"(?:\d{1,3}[.)]?\s+(?=[A-Za-z]{2}))?"
+# A serial is followed by a word. Single-letter openings are listed, so "2 D Echo" keeps its number.
+_SERIAL = r"(?:\d{1,3}[.)]?\s+(?=[A-Za-z]{2}|X[\s-]?ray|C[\s-](?:arm|section)))?"
 _TABLE_ROW_RE = re.compile(
     rf"^\s*{_SERIAL}(?P<name>\S.*?)\s+(?P<qty>\d{{1,3}})\s+{_CURRENCY}?\s*(?P<rate>{_NUMBER})"
     rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",

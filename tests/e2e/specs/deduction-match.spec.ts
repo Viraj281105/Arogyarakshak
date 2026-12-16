@@ -41,3 +41,33 @@ test('the panel starts from the refused amount already in the form, and fits a p
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('an answer does not stay on screen after the amount it was for changes', async ({ page }) => {
+  await page.goto('/app/case/bimanyay');
+  const panel = page.getByRole('region', { name: 'Paid only part of your bill?' });
+  await page.locator('#bm-denied').fill('2250');
+  await panel.getByLabel('Your bill, one item a line, with the amount at the end').fill(BILL);
+  await panel.getByRole('button', { name: 'Find the lines' }).click();
+  await expect(panel).toContainText('One set of lines on your bill adds up to the amount deducted.');
+  await page.locator('#bm-denied').fill('123');
+  await expect(panel.getByLabel('Amount the insurer did not pay (₹)')).toHaveValue('123');
+  await expect(panel).not.toContainText('adds up to the amount deducted');
+});
+
+test('a reply that arrives after the bill was edited is not shown', async ({ page }) => {
+  await page.goto('/app/case/bimanyay');
+  const panel = page.getByRole('region', { name: 'Paid only part of your bill?' });
+  let release = () => {};
+  const held = new Promise<void>((done) => { release = done; });
+  await page.route('**/deductions/match', async (route) => { await held; await route.continue(); });
+  await panel.getByLabel('Amount the insurer did not pay (₹)').fill('2250');
+  const box = panel.getByLabel('Your bill, one item a line, with the amount at the end');
+  await box.fill(BILL);
+  await panel.getByRole('button', { name: 'Find the lines' }).click();
+  await box.fill('Room rent 9000');
+  const answered = page.waitForResponse('**/deductions/match');
+  release();
+  await answered;
+  await page.waitForTimeout(500);
+  await expect(panel).not.toContainText('adds up to the amount deducted');
+});

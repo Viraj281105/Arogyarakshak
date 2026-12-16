@@ -232,6 +232,10 @@ arogyarakshak/
 ### Task (2026-12-16) — Mobile part-payment deductions panel (branch `feat/mobile-deductions`)
 - The web panel on the mobile BimaNyay screen (`DeductionMatch.tsx`, `services/deductions.ts`), with the same translations. 330 mobile tests and the type check pass. Not run on a phone or emulator, or against a live API.
 - Android bundle 2,715,979 B; budget raised to 2,750,000 B (maintainer's ruling, `docs/development/performance-budgets.md`).
+### Task (2026-12-16) — Case-bill check and two fixes (branch `fix/case-bill-lines`)
+- "Use the bill in my case" is confirmed on an uploaded itemised bill (`tests/e2e/specs/case-bill-lines.spec.ts`: 7 lines, right amounts, matching works).
+- Fixed: a table row opening with a single letter ("5 X Ray Chest", "C Arm") kept its serial number in the item name (`kadi/line_items.py`); the deductions panel showed an old answer after its inputs changed.
+- Verified: 461 web tests, eslint, tsc; Playwright 71 passed against a web image built from this branch. The running `api` image does not include the bill-reader fix.
 
 ### Task (2026-12-16) — Letter date and clause forms (branch `fix/clause-and-date-reading`)
 - `kadi/denial_letter`: more date forms and place-date lines; event dates and "your ... dated" are not the letter date; "Clause No.", Devanagari "क्रमांक / क्र.", IRDAI "Code Excl"; statutes are not policy clauses. Tests: `test_denial_letter_date_and_clause_forms.py`. Dev figures unchanged; not measured on held-out letters (needs a fifth set).
