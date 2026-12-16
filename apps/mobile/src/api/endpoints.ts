@@ -14,6 +14,8 @@ import {
   BimaNyayAnalysisResponse,
   BimaNyayTimelineRequest,
   BimaNyayTimelineResponse,
+  DeductionMatchRequest,
+  DeductionResult,
   SchemeSetuEligibilityRequest,
   SchemeResult,
   DawaCheckBenchmarkRequest,
@@ -178,6 +180,9 @@ export const api = {
       ),
     followUp: (data: unknown, language: string = 'en') =>
       apiClient.post<FollowUpResult>(`/api/v1/bimanyay/follow-up?language=${encodeURIComponent(language)}`, data),
+    // Part payment: arithmetic on the lines the person sends; the API stores nothing.
+    matchDeduction: (data: DeductionMatchRequest) =>
+      apiClient.post<DeductionResult>('/api/v1/bimanyay/deductions/match', data),
     getTimeline: (data: BimaNyayTimelineRequest) =>
       apiClient.post<BimaNyayTimelineResponse>('/api/v1/bimanyay/timeline', data),
   },

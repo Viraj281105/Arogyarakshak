@@ -90,3 +90,25 @@ export interface FollowUpResult {
   questions_for_insurer: string[];
   letter: string;
 }
+
+/** Part payment (POST /api/v1/bimanyay/deductions/match): arithmetic on the person's own bill lines. */
+export interface BillLine {
+  description: string;
+  amount: number;
+}
+
+export interface DeductionMatchRequest {
+  deducted_amount: number;
+  lines: BillLine[];
+}
+
+export interface DeductionResult {
+  outcome: 'one_match' | 'several_matches' | 'no_match' | 'too_many';
+  match_count: number;
+  /** `line_indexes` point into the lines that were sent. */
+  matches?: { line_indexes: number[]; descriptions: string[] }[];
+  /** How many lines a set could hold in this search; under 4 for long bills. */
+  searched_sets_up_to: number;
+  possible_consumable_lines?: number[];
+  possible_consumable_total: number;
+}
