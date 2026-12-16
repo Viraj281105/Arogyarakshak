@@ -20,7 +20,7 @@ describe('mobile BimaNyay shows an outcome, what is missing and what to ask', ()
   });
 
   it('renders the three outcomes, missing facts, questions and the review limit', () => {
-    for (const label of ['Grounds to contest found', 'More information needed', 'No ground found by these rules',
+    for (const label of ['Grounds to contest found', 'More information needed', 'Not covered by these rules',
       'What would change the answer', 'Ask the insurer in writing', 'have not been reviewed by an insurance lawyer'])
       assert.ok(screen.includes(label), label);
     assert.match(screen, /result\.information_needed/);
@@ -65,5 +65,32 @@ describe('mobile DawaCheck says which ceiling prices it used', () => {
   it('claims neither a generic dispensing duty nor bioequivalence', () => {
     const m = translations.en.modules.dawacheck;
     assert.doesNotMatch(`${m.desc} ${m.statutoryNoticeBody}`, /bioequivalent|required to dispense|punishable/i);
+  });
+});
+
+// A rejection the rules do not cover must be selectable, or the user is pushed to pick a wrong one.
+describe('mobile BimaNyay accepts a rejection type that is not listed', () => {
+  const form = readFileSync(join(__dirname, '..', ...'src/screens/BimaNyayScreen.tsx'.split('/')), 'utf8');
+  const reader = readFileSync(join(__dirname, '..', ...'src/screens/bimanyay/LetterReader.tsx'.split('/')), 'utf8');
+
+  it('offers "Another reason" as OTHER', () => {
+    assert.match(form, /OTHER/);
+    assert.ok(form.includes('Another reason (not listed)'));
+  });
+
+  it('never tells the user to pick the closest type instead', () => {
+    assert.doesNotMatch(reader, /closest type/);
+    assert.ok(reader.includes('Another reason (not listed)'));
+  });
+});
+
+// The type of rejection decides which rule runs, so the person picks it; nothing is picked for them.
+describe('mobile BimaNyay does not preselect a rejection type', () => {
+  const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'BimaNyayScreen.tsx'), 'utf8');
+
+  it('starts empty, and neither sends nor queues a check until one is chosen', () => {
+    assert.match(screen, /\[denialCategory, setDenialCategory\] = useState\(''\)/);
+    const handler = screen.slice(screen.indexOf('const handleAnalyze'), screen.indexOf('const analysisPayload'));
+    assert.match(handler, /if \(!denialCategory\) \{[^}]*Choose the type of rejection[^}]*return;/);
   });
 });

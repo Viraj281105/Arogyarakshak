@@ -11,7 +11,7 @@ import { msg } from "../../../i18n/format";
 const OUTCOME: Record<DisputeOutcome, { label: string; badge: string }> = {
   GROUNDS_FOUND: { label: msg("Grounds to contest found"), badge: "badge-success" },
   NEEDS_MORE_INFORMATION: { label: msg("More information needed"), badge: "badge-warning" },
-  NO_GROUNDS_FOUND: { label: msg("No ground found by these rules"), badge: "badge-warning" },
+  NO_GROUNDS_FOUND: { label: msg("Not covered by these rules"), badge: "badge-warning" },
 };
 
 /** The outcome of the rule check, what would change it, what to ask the insurer, the provisions a

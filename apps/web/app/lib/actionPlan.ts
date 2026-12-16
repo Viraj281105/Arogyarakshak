@@ -232,7 +232,7 @@ export function bimanyayPlan(result: DisputeAuditResult, timeline: GrievanceTime
         ? tr("The rule check found points you can raise about this decision. That does not mean the insurer will change it.")
         : result.outcome === "NEEDS_MORE_INFORMATION"
           ? tr("The rule check cannot yet say whether there is a ground. The facts listed would change the answer.")
-          : tr("These rules found no ground. That does not mean the decision is correct. You can still ask the insurer to explain it."),
+          : tr("These rules do not cover this kind of rejection, so they cannot say whether you have a ground. That does not mean the decision is correct. You can still ask the insurer to explain it."),
     findings,
     uncertainties: [
       tr("Your policy wording was not read, so policy clauses are not assessed."),

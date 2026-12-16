@@ -15,7 +15,7 @@ describe('BimaNyay shows an outcome, what is missing and what to ask', () => {
   });
 
   it('all three outcomes, the missing facts and the questions are rendered, with the review limit', () => {
-    for (const label of ['Grounds to contest found', 'More information needed', 'No ground found by these rules',
+    for (const label of ['Grounds to contest found', 'More information needed', 'Not covered by these rules',
       'What would change the answer', 'Ask the insurer in writing', 'have not been reviewed by an insurance lawyer'])
       assert.ok(summary.includes(label), label);
     assert.match(summary, /information_needed/);
@@ -57,5 +57,38 @@ describe('DawaCheck says which ceiling prices it used', () => {
   it('the case medicine list shows the same statement', () => {
     const panel = readFileSync(join(process.cwd(), 'app', 'components', 'clinical', 'CaseMedicineTrustPanel.tsx'), 'utf-8');
     assert.match(panel, /tr\("These are NPPA ceilings effective 1 April 2026\./);
+  });
+});
+
+// A rejection the rules do not cover must be selectable, or the user is pushed to pick a wrong one.
+describe('web BimaNyay accepts a rejection type that is not listed', () => {
+  const form = readFileSync(join(__dirname, '..', ...'app/components/modules/BimaNyayView.tsx'.split('/')), 'utf8');
+  const reader = readFileSync(join(__dirname, '..', ...'app/components/modules/bimanyay/ConfirmFacts.tsx'.split('/')), 'utf8');
+
+  it('offers "Another reason" as OTHER', () => {
+    assert.match(form, /OTHER/);
+    assert.ok(form.includes('Another reason (not listed)'));
+  });
+
+  it('never tells the user to pick the closest type instead', () => {
+    assert.doesNotMatch(reader, /closest type/);
+    assert.ok(reader.includes('Another reason (not listed)'));
+  });
+});
+
+// The type of rejection decides which rule runs, so the person picks it; nothing is picked for them.
+describe('web BimaNyay does not preselect a rejection type', () => {
+  const read = (...p: string[]) => readFileSync(join(__dirname, '..', 'app', 'components', 'modules', ...p), 'utf8');
+  const form = read('BimaNyayView.tsx');
+
+  it('starts empty and will not check until one is chosen', () => {
+    assert.match(form, /\[denialCategory, setDenialCategory\] = useState\(""\)/);
+    assert.ok(form.includes('Choose the type of rejection'));
+    assert.match(form, /bimaNyayFormComplete =[^;]*denialCategory !== ""/);
+  });
+
+  it('the follow-up form can show every type the first form offers', () => {
+    const offered = (src: string) => [...src.matchAll(/<option value="([A-Z_]{5,})"/g)].map((m) => m[1]).sort();
+    assert.deepStrictEqual(offered(read('bimanyay', 'FollowUpLetter.tsx')), offered(form));
   });
 });

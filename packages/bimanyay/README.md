@@ -11,7 +11,7 @@
 > outcome data exists.
 
 - **Denial check (`bimanyay/clause_auditor.py`)** returns `GROUNDS_FOUND`, `NEEDS_MORE_INFORMATION` or
-  `NO_GROUNDS_FOUND`, with the facts still needed and questions to put to the insurer in writing.
+  `NO_GROUNDS_FOUND`, with the facts still needed and questions to put to the insurer in writing. `NO_GROUNDS_FOUND` is reached only when no rule covers the category (for example `OTHER`, the forms' "Another reason (not listed)"), so its wording says the rules do not cover this kind of rejection.
   - Ground 1: the 60-month moratorium (paragraph 13), only when fraud is not alleged.
   - Ground 2: the letter points to no specific policy term (paragraph 17(b)).
   - Pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials state no

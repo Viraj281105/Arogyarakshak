@@ -36,7 +36,7 @@ const BIMA_BHAROSA_URL = 'https://bimabharosa.irdai.gov.in/';
 const OUTCOME: Record<DisputeOutcome, { label: string; variant: 'success' | 'warning' }> = {
   GROUNDS_FOUND: { label: msg('Grounds to contest found'), variant: 'success' },
   NEEDS_MORE_INFORMATION: { label: msg('More information needed'), variant: 'warning' },
-  NO_GROUNDS_FOUND: { label: msg('No ground found by these rules'), variant: 'warning' },
+  NO_GROUNDS_FOUND: { label: msg('Not covered by these rules'), variant: 'warning' },
 };
 
 const ANSWERS = [
@@ -69,7 +69,7 @@ export const BimaNyayScreen: React.FC = () => {
   const [policyAge, setPolicyAge] = useState('');
   const [claimedAmount, setClaimedAmount] = useState('');
   const [deniedAmount, setDeniedAmount] = useState('');
-  const [denialCategory, setDenialCategory] = useState('PED_NON_DISCLOSURE');
+  const [denialCategory, setDenialCategory] = useState('');
   const [denialReason, setDenialReason] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
   const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
@@ -118,6 +118,11 @@ export const BimaNyayScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'gro' | 'bimabharosa' | 'ombudsman'>('gro');
 
   const handleAnalyze = async () => {
+    // Checked before anything is sent or queued: the type decides which rule runs, so it is never assumed.
+    if (!denialCategory) {
+      setError(tr('Choose the type of rejection'));
+      return;
+    }
     setLoading(true);
     setError(null);
     setOfflineQueued(false);
@@ -210,6 +215,7 @@ export const BimaNyayScreen: React.FC = () => {
     DELAYED_INTIMATION: m.denialCategoryDelayedIntimation,
     EXCLUSION_CLAUSE: tr('Policy exclusion'),
     NOT_MEDICALLY_NECESSARY: tr('Treatment said not to be medically necessary'),
+    OTHER: tr('Another reason (not listed)'),
   };
 
   const handleCopy = async () => {
@@ -293,6 +299,7 @@ export const BimaNyayScreen: React.FC = () => {
               ['DELAYED_INTIMATION', m.denialCategoryDelayedIntimation],
               ['EXCLUSION_CLAUSE', tr('Policy exclusion')],
               ['NOT_MEDICALLY_NECESSARY', tr('Treatment said not to be medically necessary')],
+              ['OTHER', tr('Another reason (not listed)')],
             ] as const
           ).map(([value, label]) => (
             <Button

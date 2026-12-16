@@ -26,6 +26,9 @@ export interface SchemeSetuEligibilityRequest {
   location_state: string;
   category: string;
   medical_need: string;
+  /** Omitted when not answered; either one decides PM-JAY. */
+  has_member_aged_70_or_above?: boolean;
+  is_asha_or_anganwadi_family?: boolean;
 }
 
 export interface SchemeSource {

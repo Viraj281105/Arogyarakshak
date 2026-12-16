@@ -88,7 +88,7 @@ const SCHEMES_CHECKED = [
     where: msg("All states"),
     basis:
       msg("Families listed under SECC-2011 or a state-verified database, ASHA / Anganwadi families, and everyone aged 70 or above. No income ceiling."),
-    decided: msg("Cannot be decided here — none of these facts is asked for, so the result is always “verification needed”."),
+    decided: msg("Eligible if someone is 70 or above, or the family includes an ASHA or Anganwadi worker or helper. Otherwise “verification needed”: the beneficiary list is not checked here."),
     source: msg("PIB, written reply in the Lok Sabha, 28 Mar 2025"),
   },
   {
@@ -99,6 +99,13 @@ const SCHEMES_CHECKED = [
     source: msg("Government of Maharashtra district portals restating the GR of 28 July 2023"),
   },
 ];
+
+const ANSWERS = [
+  ["unknown", msg("Not sure")],
+  ["yes", msg("Yes")],
+  ["no", msg("No")],
+] as const;
+type Answer = (typeof ANSWERS)[number][0];
 
 /** "state_of_residence" -> "State of residence"; prose entries pass through. */
 const humanize = (s: string) => (/^[a-z_]+$/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ") : s);
@@ -113,6 +120,13 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   const [state, setState] = useState("");
   const [category, setCategory] = useState("");
   const [medicalNeed, setMedicalNeed] = useState("");
+  // "Not sure" is not sent: the rules then leave PM-JAY undecided instead of assuming "no".
+  const [senior, setSenior] = useState<Answer>("unknown");
+  const [healthWorker, setHealthWorker] = useState<Answer>("unknown");
+  const pmjayAnswers = {
+    ...(senior === "unknown" ? {} : { has_member_aged_70_or_above: senior === "yes" }),
+    ...(healthWorker === "unknown" ? {} : { is_asha_or_anganwadi_family: healthWorker === "yes" }),
+  };
   const [hasChecked, setHasChecked] = useState(false);
   // Opt-in, unchecked by default: income is stored against a case only when the patient asks.
   const [saveToCase, setSaveToCase] = useState(false);
@@ -127,6 +141,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
         location_state: state,
         ...(category ? { category } : {}),
         medical_need: medicalNeed.trim(),
+        ...pmjayAnswers,
       },
     });
   };
@@ -144,6 +159,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
         // Neither decides eligibility; a category is sent only when the person chose one.
         ...(category ? { category } : {}),
         medical_need: medicalNeed.trim(),
+        ...pmjayAnswers,
       },
     });
     if (caseId && saveToCase) {
@@ -176,7 +192,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
 
       <section className="case-panel bn-card" aria-labelledby="ss-form-title">
         <h3 id="ss-form-title">{tr("Your details")}</h3>
-        <p className="bn-fine">{tr("Only your state changes the result today. Income is recorded but never decides eligibility, because neither scheme sets an official income ceiling. Category and medical need are optional and not used to decide.")}</p>
+        <p className="bn-fine">{tr("Your state and the two PM-JAY questions can change the result. Income is recorded but never decides eligibility, because neither scheme sets an official income ceiling. Category and medical need are optional and not used to decide.")}</p>
         <div className="ds-grid">
           <div className="ds-field">
             <label className="input-label" htmlFor="ss-income">
@@ -195,6 +211,32 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
               {STATES.map((s) => (
                 <option key={s} value={s}>
                   {tr(s)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="ds-field">
+            <label className="input-label" htmlFor="ss-senior">
+              {tr("Is anyone in your family aged 70 or above?")}
+              <span className="ds-optional">{tr("optional · can decide PM-JAY")}</span>
+            </label>
+            <select id="ss-senior" className="select-field" value={senior} onChange={(e) => setSenior(e.target.value as Answer)}>
+              {ANSWERS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {tr(label)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="ds-field">
+            <label className="input-label" htmlFor="ss-health-worker">
+              {tr("Is anyone in your family an ASHA, Anganwadi worker or helper?")}
+              <span className="ds-optional">{tr("optional · can decide PM-JAY")}</span>
+            </label>
+            <select id="ss-health-worker" className="select-field" value={healthWorker} onChange={(e) => setHealthWorker(e.target.value as Answer)}>
+              {ANSWERS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {tr(label)}
                 </option>
               ))}
             </select>
