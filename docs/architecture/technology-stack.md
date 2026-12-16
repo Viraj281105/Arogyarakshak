@@ -281,7 +281,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 - The **New Architecture** is the SDK default; bundle ids `com.arogyarakshak.mobile`; permission: camera only, with a message that images are processed in memory under the zero-retention policy; `expo-secure-store` holds the session.
 - Screens: Home, SignIn, CameraScan, BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck.
 - It is **not published** to any store. A browser preview is built with `npx expo export --platform web` and served from a `python:3.13-slim` container on port 47102 (not the native app).
-- The `overrides` block pins `postcss ^8.5.28` and `@xmldom/xmldom ^0.8.15` inside `@expo/plist` for security advisories.
+- The `overrides` block pins `postcss ^8.5.28` and `@xmldom/xmldom ^0.8.15` inside `@expo/plist` for security advisories, and `minimatch ^11.0.8` inside `@expo/fingerprint` (added 2026-12-16; remove it once `@expo/fingerprint` itself asks for `minimatch` 11 or later).
 - Upgraded from SDK 52 to SDK 58 on 2026-12-09. Not yet run on a device or emulator. React 19.3.0 here, 19.2.4 on web.
 
 ---
