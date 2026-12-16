@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" role="img" aria-label="ArogyaRakshak: a rejection letter is read and turned into an appeal draft that you check and send">
+<title>ArogyaRakshak: a rejection letter is read and turned into an appeal draft that you check and send</title>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif}.dot{opacity:.25;animation:pulse 4s ease-in-out infinite}@keyframes pulse{50%{opacity:.9}}.scan{animation:scan 3.2s ease-in-out infinite}@keyframes scan{50%{transform:translateY(176px)}}.flow{animation:march 1s linear infinite}@keyframes march{to{stroke-dashoffset:-16}}.ecg{stroke-dasharray:900;animation:draw 5s linear infinite}@keyframes draw{0%{stroke-dashoffset:900}60%,100%{stroke-dashoffset:0}}.line{animation:appear 6s ease-out infinite backwards}@keyframes appear{0%{opacity:0}12%,100%{opacity:1}}.tick{animation:pop 6s ease-out infinite}@keyframes pop{0%,55%{opacity:0}65%,100%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<rect x="0" y="0" width="1200" height="400" rx="24" fill="#142F2B" stroke="none" />
+<circle class="dot" style="animation-delay:0.0s" cx="70" cy="60" r="5" fill="#91B49C"/>
+<circle class="dot" style="animation-delay:0.6s" cx="210" cy="330" r="5" fill="#91B49C"/>
+<circle class="dot" style="animation-delay:1.2s" cx="600" cy="40" r="5" fill="#91B49C"/>
+<circle class="dot" style="animation-delay:1.7999999999999998s" cx="660" cy="360" r="5" fill="#91B49C"/>
+<circle class="dot" style="animation-delay:2.4s" cx="1150" cy="50" r="5" fill="#91B49C"/>
+<circle class="dot" style="animation-delay:3.0s" cx="1120" cy="355" r="5" fill="#91B49C"/>
+<text x="60" y="118" font-size="58" fill="#F4F1E8" font-weight="800" text-anchor="start" >ArogyaRakshak</text>
+<text x="62" y="160" font-size="26" fill="#91B49C" font-weight="600" text-anchor="start" >आरोग्यरक्षक</text>
+<text x="62" y="222" font-size="27" fill="#F4F1E8" font-weight="700" text-anchor="start" >Was your health insurance claim rejected?</text>
+<text x="62" y="258" font-size="19" fill="#D5E7D9" font-weight="400" text-anchor="start" >Read the letter. Check what was read. Draft the appeal.</text>
+<text x="62" y="286" font-size="19" fill="#D5E7D9" font-weight="400" text-anchor="start" >Keep track of every deadline. You decide what to send.</text>
+<path class="ecg" d="M60 345 H180 l12 -28 16 52 14 -40 10 16 H360 l12 -28 16 52 14 -40 10 16 H600" fill="none" stroke="#91B49C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(720,58)">
+<rect x="0" y="0" width="180" height="250" rx="12" fill="#F4F1E8" stroke="none" />
+<text x="18" y="34" font-size="12" fill="#52635A" font-weight="700" text-anchor="start" >CLAIM DECISION</text>
+<rect x="18" y="52" width="144" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect x="18" y="74" width="128" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect x="18" y="96" width="138" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect x="18" y="118" width="96" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect x="18" y="140" width="144" height="8" rx="4" fill="#E9C9BF" stroke="none" />
+<rect x="18" y="162" width="118" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect x="18" y="184" width="132" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect x="18" y="206" width="80" height="8" rx="4" fill="#E2E2D8" stroke="none" />
+<rect class="scan" x="6" y="44" width="168" height="4" rx="2" fill="#397A58"/>
+</g>
+<path class="flow" d="M916 183 H966" stroke="#91B49C" stroke-width="4" fill="none" stroke-dasharray="8 8"/>
+<path d="M962 173 l16 10 -16 10z" fill="#91B49C"/>
+<g transform="translate(992,58)">
+<rect x="0" y="0" width="156" height="250" rx="12" fill="#244C42" stroke="#91B49C" />
+<text x="16" y="34" font-size="12" fill="#D5E7D9" font-weight="700" text-anchor="start" >APPEAL DRAFT</text>
+<rect class="line" style="animation-delay:1.2s" x="16" y="54" width="124" height="8" rx="4" fill="#91B49C"/>
+<rect class="line" style="animation-delay:1.5499999999999998s" x="16" y="78" width="110" height="8" rx="4" fill="#91B49C"/>
+<rect class="line" style="animation-delay:1.9s" x="16" y="102" width="120" height="8" rx="4" fill="#91B49C"/>
+<rect class="line" style="animation-delay:2.25s" x="16" y="126" width="90" height="8" rx="4" fill="#91B49C"/>
+<rect class="line" style="animation-delay:2.5999999999999996s" x="16" y="150" width="124" height="8" rx="4" fill="#91B49C"/>
+<rect class="line" style="animation-delay:2.95s" x="16" y="174" width="100" height="8" rx="4" fill="#91B49C"/>
+<g class="tick"><circle cx="78" cy="212" r="22" fill="#D5E7D9"/><path d="M67 212 l8 9 16 -18" stroke="#142F2B" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+</g>
+<text x="810" y="340" font-size="13" fill="#D5E7D9" font-weight="400" text-anchor="middle" >read in memory, then discarded</text>
+<text x="1070" y="340" font-size="13" fill="#D5E7D9" font-weight="400" text-anchor="middle" >yours to check and send</text>
+</svg>

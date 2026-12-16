@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" width="1200" role="img" aria-label="Five steps: upload the letter, check what was read, get the rule check, draft three letters, follow up before deadlines">
+<title>Five steps: upload the letter, check what was read, get the rule check, draft three letters, follow up before deadlines</title>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif}.run{animation:run 8s linear infinite}@keyframes run{to{transform:translateX(960px)}}.ring{animation:glow 8s ease-in-out infinite}@keyframes glow{0%,20%,100%{stroke-width:3}8%{stroke-width:9}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<rect x="0" y="0" width="1200" height="270" rx="20" fill="#F4F1E8" stroke="#E2E2D8" />
+<text x="600" y="42" font-size="22" fill="#1D2925" font-weight="700" text-anchor="middle" >A rejected claim, step by step</text>
+<path d="M120 122 H1080" stroke="#91B49C" stroke-width="4" fill="none"/>
+<circle class="run" cx="120" cy="122" r="9" fill="#C28A35"/>
+<circle class="ring" style="animation-delay:0.0s" cx="120" cy="122" r="34" fill="#D5E7D9" stroke="#397A58" stroke-width="3"/>
+<text x="120" y="130" font-size="24" fill="#142F2B" font-weight="800" text-anchor="middle" >1</text>
+<text x="120" y="190" font-size="20" fill="#1D2925" font-weight="700" text-anchor="middle" >Upload</text>
+<text x="120" y="214" font-size="16" fill="#1D2925" font-weight="400" text-anchor="middle" >the rejection letter</text>
+<text x="120" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >PDF, photo or text</text>
+<circle class="ring" style="animation-delay:1.6s" cx="360" cy="122" r="34" fill="#D5E7D9" stroke="#397A58" stroke-width="3"/>
+<text x="360" y="130" font-size="24" fill="#142F2B" font-weight="800" text-anchor="middle" >2</text>
+<text x="360" y="190" font-size="20" fill="#1D2925" font-weight="700" text-anchor="middle" >Check</text>
+<text x="360" y="214" font-size="16" fill="#1D2925" font-weight="400" text-anchor="middle" >what was read</text>
+<text x="360" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >tick or correct each value</text>
+<circle class="ring" style="animation-delay:3.2s" cx="600" cy="122" r="34" fill="#D5E7D9" stroke="#397A58" stroke-width="3"/>
+<text x="600" y="130" font-size="24" fill="#142F2B" font-weight="800" text-anchor="middle" >3</text>
+<text x="600" y="190" font-size="20" fill="#1D2925" font-weight="700" text-anchor="middle" >Get</text>
+<text x="600" y="214" font-size="16" fill="#1D2925" font-weight="400" text-anchor="middle" >the rule check</text>
+<text x="600" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >with its basis</text>
+<circle class="ring" style="animation-delay:4.800000000000001s" cx="840" cy="122" r="34" fill="#D5E7D9" stroke="#397A58" stroke-width="3"/>
+<text x="840" y="130" font-size="24" fill="#142F2B" font-weight="800" text-anchor="middle" >4</text>
+<text x="840" y="190" font-size="20" fill="#1D2925" font-weight="700" text-anchor="middle" >Draft</text>
+<text x="840" y="214" font-size="16" fill="#1D2925" font-weight="400" text-anchor="middle" >three letters</text>
+<text x="840" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >GRO, Bima Bharosa, Ombudsman</text>
+<circle class="ring" style="animation-delay:6.4s" cx="1080" cy="122" r="34" fill="#D5E7D9" stroke="#397A58" stroke-width="3"/>
+<text x="1080" y="130" font-size="24" fill="#142F2B" font-weight="800" text-anchor="middle" >5</text>
+<text x="1080" y="190" font-size="20" fill="#1D2925" font-weight="700" text-anchor="middle" >Follow up</text>
+<text x="1080" y="214" font-size="16" fill="#1D2925" font-weight="400" text-anchor="middle" >before deadlines</text>
+<text x="1080" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >reminders and replies</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" role="img" aria-label="An uncertain medicine reading is held back and sent to two blind human readers; only agreement settles it">
+<title>An uncertain medicine reading is held back and sent to two blind human readers; only agreement settles it</title>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif}.flow{animation:march 1s linear infinite}@keyframes march{to{stroke-dashoffset:-14}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<rect x="0" y="0" width="1200" height="300" rx="20" fill="#F4F1E8" stroke="#E2E2D8" />
+<text x="40" y="46" font-size="22" fill="#1D2925" font-weight="700" text-anchor="start" >An uncertain reading is never price-checked</text>
+<rect x="40" y="130" width="210" height="72" rx="12" fill="#fff" stroke="#52769B" stroke-width="2"/>
+<text x="145.0" y="160" font-size="16" fill="#1D2925" font-weight="700" text-anchor="middle" >OCR reading</text>
+<text x="145.0" y="184" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >“Augmntn 625” ?</text>
+<rect x="320" y="130" width="210" height="72" rx="12" fill="#fff" stroke="#C28A35" stroke-width="2"/>
+<text x="425.0" y="160" font-size="16" fill="#1D2925" font-weight="700" text-anchor="middle" >Held back</text>
+<text x="425.0" y="184" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >no price, no verdict</text>
+<rect x="600" y="80" width="230" height="72" rx="12" fill="#fff" stroke="#8066A5" stroke-width="2"/>
+<text x="715.0" y="110" font-size="16" fill="#1D2925" font-weight="700" text-anchor="middle" >Reader A</text>
+<text x="715.0" y="134" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >blind to B and to the guess</text>
+<rect x="600" y="186" width="230" height="72" rx="12" fill="#fff" stroke="#8066A5" stroke-width="2"/>
+<text x="715.0" y="216" font-size="16" fill="#1D2925" font-weight="700" text-anchor="middle" >Reader B</text>
+<text x="715.0" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >blind to A and to the guess</text>
+<rect x="910" y="80" width="250" height="72" rx="12" fill="#fff" stroke="#397A58" stroke-width="2"/>
+<text x="1035.0" y="110" font-size="16" fill="#1D2925" font-weight="700" text-anchor="middle" >They agree</text>
+<text x="1035.0" y="134" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >settled, then compared</text>
+<rect x="910" y="186" width="250" height="72" rx="12" fill="#fff" stroke="#C28A35" stroke-width="2"/>
+<text x="1035.0" y="216" font-size="16" fill="#1D2925" font-weight="700" text-anchor="middle" >They disagree</text>
+<text x="1035.0" y="240" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >“confirm with the pharmacist”</text>
+<path class="flow" d="M250 166 H320" stroke="#244C42" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+<path class="flow" d="M530 166 C565 166 565 116 600 116" stroke="#244C42" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+<path class="flow" d="M530 166 C565 166 565 222 600 222" stroke="#244C42" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+<path class="flow" d="M830 116 H910" stroke="#244C42" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+<path class="flow" d="M830 222 H910" stroke="#244C42" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+</svg>
