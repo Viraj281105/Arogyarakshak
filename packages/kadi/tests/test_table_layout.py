@@ -180,3 +180,15 @@ def test_single_spaced_figures_without_a_column_heading_stay_in_the_name():
 def test_single_spaced_figures_under_a_column_heading_are_columns():
     text = "Particulars Qty Rate Amount\nConsultation 2 500 1,000"
     assert parse_line_items(text) == [{"item": "Consultation (Qty 2)", "charged": 1000.0}]
+
+
+# The serial number column is dropped even when the description opens with a single letter.
+@pytest.mark.parametrize("name", ["X Ray Chest", "X-Ray Chest", "X RAY CHEST", "XRAY CHEST", "C Arm Charges", "C ARM", "C-Section Delivery"])
+def test_a_serial_number_before_a_single_letter_word_is_not_part_of_the_name(name):
+    text = f"S.No Particulars Qty Rate Amount\n5  {name}  1  700.00  700.00"
+    assert parse_line_items(text) == [{"item": f"{name} (Qty 1)", "charged": 700.0}]
+
+
+def test_a_number_that_belongs_to_the_name_is_kept():
+    text = "Particulars Qty Rate Amount\n2 D Echo  1  2,000.00  2,000.00"
+    assert parse_line_items(text) == [{"item": "2 D Echo (Qty 1)", "charged": 2000.0}]

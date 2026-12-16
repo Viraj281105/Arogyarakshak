@@ -32,7 +32,8 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmoun
   const [bill, setBill] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const [result, setResult] = useState<DeductionResult | null>(null);
+  // An answer is kept with the inputs it was for, so it is shown only while they are still on screen.
+  const [answer, setAnswer] = useState<{ forInput: string; result: DeductionResult } | null>(null);
 
   // Until the person types here, the field follows the form's refused amount.
   const amountText = typed ?? deniedAmount;
@@ -41,9 +42,11 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmoun
   const total = lines.reduce((sum, l) => sum + l.amount, 0);
   const tooMany = lines.length > MAX_BILL_LINES;
   const ready = amount !== null && amount > 0 && lines.length > 0 && !tooMany && !busy;
+  const input = JSON.stringify([amountText, bill]);
+  const result = answer?.forInput === input ? answer.result : null;
 
   const changed = () => {
-    setResult(null);
+    setAnswer(null);
     setProblem("");
   };
 
@@ -68,7 +71,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmoun
     changed();
     setBusy(true);
     try {
-      setResult(await matchDeduction({ deducted_amount: amount, lines }));
+      setAnswer({ forInput: input, result: await matchDeduction({ deducted_amount: amount, lines }) });
     } catch (e) {
       setProblem(
         (e as { status?: number }).status === 401
