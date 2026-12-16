@@ -229,6 +229,8 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Result (2026-12-16) — Fourth held-out letter set (branch `eval/heldout-4`)
+- Written blind by a model agent (format rules only), scored once, reader unchanged (`97c8f22`): wrong-value rate 8.3% (8 wrong, 1 spurious of 108), recall 58.0%, precision 85.0%. Weakest: clause (2 correct, 4 wrong), letter date (7 of 12 missed, none wrong). The set is spent. Next fixes go on the dev split only; details in `docs/evaluation/denial-letters.md`.
 ### Task (2026-12-16) — Deductions web screen (roadmap 4.4), branch `feat/deductions-screen`
 - **What:** a "Paid only part of your bill?" panel in BimaNyay (`apps/web/app/components/modules/bimanyay/DeductionMatch.tsx`, `apps/web/app/lib/deductions.ts`): the amount deducted (starts from the form's refused amount, editable), the bill pasted one item a line, or taken from the case's bill lines (`POST /api/v1/billnyay/cases/{id}/audit`), then `POST /api/v1/bimanyay/deductions/match`. Lines without an amount or name are named, never dropped. Wording states arithmetic only. Hindi and Marathi are machine translated and unreviewed.
 - **Verified:** 461 web tests, eslint, tsc; Playwright 68 passed (new `deduction-match.spec.ts` against the real API, an axe scan of the panel, a phone width, and a case-bill step in the walkthrough).
