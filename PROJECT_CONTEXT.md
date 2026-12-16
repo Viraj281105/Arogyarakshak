@@ -232,6 +232,9 @@ arogyarakshak/
 ### Task (2026-12-16) — Letter date and clause forms (branch `fix/clause-and-date-reading`)
 - `kadi/denial_letter`: more date forms and place-date lines; event dates and "your ... dated" are not the letter date; "Clause No.", Devanagari "क्रमांक / क्र.", IRDAI "Code Excl"; statutes are not policy clauses. Tests: `test_denial_letter_date_and_clause_forms.py`. Dev figures unchanged; not measured on held-out letters (needs a fifth set).
 
+### Task (2026-12-16) — README with recordings and diagrams (branch `docs/readme-visuals`)
+- `README.md` rewritten around screen recordings (`docs/assets/readme/*.webp`, synthetic data, web app), five hand-written SVGs and three Mermaid diagrams. Stale facts fixed (test totals, sign-in, mobile and deployment status). The recordings and figures are a snapshot of 2026-12-16 and need retaking when those screens or numbers change; the capture script was temporary and is not in the repo.
+
 ### Result (2026-12-16) — Fourth held-out letter set (branch `eval/heldout-4`)
 - Written blind by a model agent (format rules only), scored once, reader unchanged (`97c8f22`): wrong-value rate 8.3% (8 wrong, 1 spurious of 108), recall 58.0%, precision 85.0%. Weakest: clause (2 correct, 4 wrong), letter date (7 of 12 missed, none wrong). The set is spent. Next fixes go on the dev split only; details in `docs/evaluation/denial-letters.md`.
 ### Task (2026-12-16) — Deductions web screen (roadmap 4.4), branch `feat/deductions-screen`

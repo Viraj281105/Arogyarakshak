@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" role="img" aria-label="The uploaded file is read in memory and never written to disk; only facts, a digest and a redacted excerpt are kept">
+<title>The uploaded file is read in memory and never written to disk; only facts, a digest and a redacted excerpt are kept</title>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif}.flow{animation:march 1s linear infinite}@keyframes march{to{stroke-dashoffset:-18}}.file{animation:go 5s ease-in-out infinite}@keyframes go{0%,15%{transform:translateX(0);opacity:1}55%,80%{transform:translateX(330px);opacity:0}81%{transform:translateX(0);opacity:0}100%{opacity:1}}.keep{animation:in 5s ease-out infinite backwards}@keyframes in{0%{opacity:.15}30%,100%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<rect x="0" y="0" width="1200" height="320" rx="20" fill="#F4F1E8" stroke="#E2E2D8" />
+<text x="40" y="46" font-size="22" fill="#1D2925" font-weight="700" text-anchor="start" >What happens to the file you upload</text>
+<g class="file">
+<rect x="60" y="110" width="100" height="130" rx="10" fill="#fff" stroke="#244C42" stroke-width="2"/>
+<text x="110" y="182" font-size="15" fill="#1D2925" font-weight="600" text-anchor="middle" >your file</text>
+</g>
+<rect x="330" y="80" width="320" height="190" rx="18" fill="#D5E7D9" stroke="#397A58" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="490" y="112" font-size="18" fill="#142F2B" font-weight="700" text-anchor="middle" >In memory only</text>
+<text x="490" y="146" font-size="15" fill="#1D2925" font-weight="400" text-anchor="middle" >text is read (OCR)</text>
+<text x="490" y="172" font-size="15" fill="#1D2925" font-weight="400" text-anchor="middle" >facts are pulled out</text>
+<text x="490" y="198" font-size="15" fill="#1D2925" font-weight="400" text-anchor="middle" >names and ID numbers are redacted</text>
+<text x="490" y="244" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >the file itself is never written to disk</text>
+<path class="flow" d="M180 175 H318" stroke="#397A58" stroke-width="4" stroke-dasharray="9 9" fill="none"/>
+<path class="flow" d="M660 175 H768" stroke="#397A58" stroke-width="4" stroke-dasharray="9 9" fill="none"/>
+<g class="keep" style="animation-delay:0.0s">
+<rect x="780" y="70" width="380" height="56" rx="10" fill="#fff" stroke="#E2E2D8" />
+<rect x="780" y="70" width="6" height="56" rx="3" fill="#397A58" stroke="none" />
+<text x="804" y="94" font-size="16" fill="#1D2925" font-weight="700" text-anchor="start" >Extracted facts</text>
+<text x="804" y="114" font-size="13" fill="#52635A" font-weight="400" text-anchor="start" >amounts, dates, references</text>
+</g>
+<g class="keep" style="animation-delay:0.5s">
+<rect x="780" y="138" width="380" height="56" rx="10" fill="#fff" stroke="#E2E2D8" />
+<rect x="780" y="138" width="6" height="56" rx="3" fill="#397A58" stroke="none" />
+<text x="804" y="162" font-size="16" fill="#1D2925" font-weight="700" text-anchor="start" >A SHA-256 digest</text>
+<text x="804" y="182" font-size="13" fill="#52635A" font-weight="400" text-anchor="start" >to spot the same file again</text>
+</g>
+<g class="keep" style="animation-delay:1.0s">
+<rect x="780" y="206" width="380" height="56" rx="10" fill="#fff" stroke="#E2E2D8" />
+<rect x="780" y="206" width="6" height="56" rx="3" fill="#397A58" stroke="none" />
+<text x="804" y="230" font-size="16" fill="#1D2925" font-weight="700" text-anchor="start" >A redacted excerpt</text>
+<text x="804" y="250" font-size="13" fill="#52635A" font-weight="400" text-anchor="start" >at most 1,000 characters</text>
+</g>
+<text x="970" y="298" font-size="13" fill="#52635A" font-weight="400" text-anchor="middle" >Delete the case and everything derived from it goes too</text>
+</svg>
