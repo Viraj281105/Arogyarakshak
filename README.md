@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/readme/hero.svg" alt="ArogyaRakshak (आरोग्यरक्षक): a rejection letter is read and turned into an appeal draft you check and send" width="100%">
+
 # ArogyaRakshak (आरोग्यरक्षक)
 
 [![CI Pipeline](https://github.com/Viraj281105/Arogyarakshak/actions/workflows/ci.yml/badge.svg)](https://github.com/Viraj281105/Arogyarakshak/actions/workflows/ci.yml)
@@ -7,30 +9,89 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg?logo=next.js&logoColor=white)](https://nextjs.org)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
+[![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020.svg?logo=expo&logoColor=white)](https://expo.dev)
+[![Release](https://img.shields.io/github/v/release/Viraj281105/Arogyarakshak)](https://github.com/Viraj281105/Arogyarakshak/releases)
 
-**Was your health insurance claim rejected? Upload the insurer's letter, check what the app read from it, get an appeal letter that shows its basis, and be reminded before each deadline. Evidence-first decision support for Indian patients — every machine output says what it is, and anything uncertain goes to a named human before anyone acts on it.**
+**Evidence-first help for Indian patients after a rejected or part-paid health insurance claim.**<br>
+Every machine output says what it is, and anything uncertain goes to a named human before anyone acts on it.
 
-*B.E. Computer Engineering final-year project · PES Modern College of Engineering, Pune · SPPU 2019 pattern · Team lead: Viraj Jadhao*
-*Status: **release candidate of an academic prototype** — not a production medical, legal or financial service.*
+*B.E. Computer Engineering final-year project · PES Modern College of Engineering, Pune · SPPU 2019 pattern · Team lead: Viraj Jadhao*<br>
+*An academic prototype: not a production medical, legal or financial service.*
 
-[Judge demo guide](docs/JUDGE_DEMO.md) · [Demo kit](demo/README.md) · [Architecture](docs/architecture/overview.md) · [Trust & review model](docs/architecture/clinical-review.md) · [API](docs/api/overview.md)
+[**See it run**](#see-it-run) · [How a claim moves](#how-a-rejected-claim-moves) · [Architecture](#architecture) · [Trust](#trust-and-privacy) · [Accuracy](#what-has-been-measured) · [Run it](#run-it)
 
 </div>
 
 ---
 
-## Start here: a rejected claim
+## See it run
 
-This is the flow the project is built around (BimaNyay, on the shared Kadi layer):
+Screen recordings of the web app running locally. **All names, letters, bills and amounts are synthetic.**
 
-1. **Upload** the insurer's rejection letter (PDF, photo or text). It is read in memory and discarded.
-2. **Check what was read.** Every value is shown with the words it came from; nothing reaches the form until you tick or correct it. If the reader is only guessing the reason, it says so and asks you.
-3. **Get the check and the letters.** The rules say whether a ground was found, more information is needed, or none was found, and always say that "no ground found" does not mean the decision is right. You get letters for the insurer's grievance officer, IRDAI's Bima Bharosa portal and the Insurance Ombudsman, a list of documents that may help, and a clinician-review path where the denial turns on medical judgment.
-4. **Stay with it.** Deadlines in English, Hindi or Marathi (Hindi and Marathi are machine-written and unreviewed); "what to do today"; a calendar file; local phone reminders; a place to record what you did and heard back; and a follow-up letter when the insurer replies, which says what changed and repeats nothing the new facts do not support.
+### A rejection letter to an appeal draft
 
-It checks and drafts. It does not decide a claim, predict an outcome or send anything for you. Walk through it with synthetic data using the [demo guide](docs/DEMO_GUIDE.md); the other four modules are described below.
+<img src="docs/assets/readme/claim.webp" alt="Recording: a rejection letter is chosen, the values read from it are ticked one by one, and the rule check lists questions for the insurer, documents to collect and next steps" width="100%">
 
-## 1. The problem
+The letter is read, each value is shown with the words it came from, and nothing reaches the form until you confirm it. Here the rules need more information, and the app says that instead of inventing a ground.
+
+### Paid only part of your bill?
+
+<div align="center"><img src="docs/assets/readme/deductions.webp" alt="Recording: bill lines are typed in and the app shows which lines add up to the amount not paid" width="760"></div>
+
+Arithmetic on the lines you enter: which of them add up to what the insurer did not pay. It makes no finding about the insurer.
+
+### The front page
+
+<img src="docs/assets/readme/landing.webp" alt="Recording: scrolling the landing page" width="100%">
+
+### On a narrow screen, and in Marathi
+
+<img src="docs/assets/readme/phone-width.webp" alt="Four screens of the web app at phone width, the last one in Marathi" width="100%">
+
+The web app at phone width (not the native app). Hindi and Marathi text is machine-written and unreviewed.
+
+## How a rejected claim moves
+
+<img src="docs/assets/readme/journey.svg" alt="Upload, check what was read, get the rule check, draft three letters, follow up before deadlines" width="100%">
+
+It checks and drafts. It does not decide a claim, predict an outcome or send anything for you. Walk through it with the [demo guide](docs/DEMO_GUIDE.md).
+
+```mermaid
+sequenceDiagram
+    actor P as Patient
+    participant W as Web or mobile
+    participant A as API (FastAPI)
+    participant K as Kadi and BimaNyay
+    P->>W: chooses the rejection letter
+    W->>A: POST /bimanyay/denial-letter/read
+    A->>K: read text in memory
+    K-->>A: proposed values, each with its quote
+    A-->>W: proposals only, the file is discarded
+    P->>W: ticks or corrects each value
+    W->>A: POST /bimanyay/analyze
+    A->>K: rule check
+    K-->>W: outcome, questions, documents, three drafts
+    P->>P: checks a draft and sends it themselves
+```
+
+The three letters follow the escalation route, and the tracker counts the days at each step:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Insurer: claim rejected or part paid
+    Insurer: Grievance officer (15 days)
+    Bharosa: IRDAI Bima Bharosa (15 more days)
+    Ombudsman: Insurance Ombudsman (within 365 days)
+    Insurer --> Resolved: reply accepted
+    Insurer --> Bharosa: no reply or not satisfied
+    Bharosa --> Resolved: resolved
+    Bharosa --> Ombudsman: still not satisfied
+    Ombudsman --> Resolved
+    Resolved --> [*]
+```
+
+## The problem
 
 A family at a hospital billing desk or holding an insurance rejection letter usually has no way to check what they are told:
 
@@ -39,14 +100,14 @@ A family at a hospital billing desk or holding an insurance rejection letter usu
 - **Pre-authorization** fails for missing paperwork nobody told the patient about.
 - **Welfare schemes** (PM-JAY, MJPJAY) go unused because eligibility is opaque.
 
-## 2. Why typical "healthcare AI" fails here
+## Why typical "healthcare AI" fails here
 
 - **It sounds certain when it is not.** An OCR misread ("Augmntn") or an LLM "correction" of a drug name silently becomes a fact, and a price check or appeal is built on it.
 - **It compares incompatible things.** A strip price (₹33 for 15 tablets) against a per-tablet ceiling (₹2.30) produces an absurd "overcharged by 1,335%".
 - **It manufactures authority.** Generated letters imply a doctor agreed; dashboards show green "verified" badges nobody verified.
 - **It keeps what it should not.** Uploaded medical documents end up on disk "for convenience".
 
-## 3. What ArogyaRakshak does
+## What ArogyaRakshak does
 
 A patient uploads a document (bill, prescription, discharge summary, denial letter). The shared **Kadi** layer extracts entities in memory and discards the file. Five modules then work on the case — but only on information that has been **settled**:
 
@@ -55,7 +116,7 @@ A patient uploads a document (bill, prescription, discharge summary, denial lett
 - clinical questions go to a **named, conflict-declared doctor** whose statement is attached **verbatim** — never rewritten by the software;
 - every step is recorded in an **append-only audit trail** and shown to the patient as a plain-language **case timeline**.
 
-## 4. Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -72,7 +133,7 @@ flowchart LR
 
 Domain packages are pure Python and DB-agnostic; persistence lives in `apps/api`, with shared use cases in `apps/api/app/services` and thin route modules. These boundaries are enforced in CI by import-linter contracts ([module boundaries](docs/architecture/module-boundaries.md), ADR-018). One API process, one database, no service extraction yet ([ADR-021](docs/architecture/decisions/ADR-021-modular-monolith-and-deployment-topology.md), [service catalog](docs/architecture/service-catalog.md)). Schema changes are Alembic migrations ([ADR-020](docs/architecture/decisions/ADR-020-alembic-schema-migrations.md)). Details: [overview](docs/architecture/overview.md), [components](docs/architecture/components.md), [ADRs](docs/architecture/decisions/), [runbook](docs/operations/runbook.md).
 
-## 5. Modules
+### The modules
 
 | Module | What it does | Reference data |
 |---|---|---|
@@ -80,10 +141,12 @@ Domain packages are pure Python and DB-agnostic; persistence lives in `apps/api`
 | **BillNyay** | Line-by-line bill audit, clinical plausibility (not necessity), 5-agent appeal letter, signed PDF | CGHS rate subset (curated JSON) |
 | **DawaCheck** | Medicine price vs NPPA ceiling **per tablet/capsule/vial**, with an explicit price basis; generic suggestions | 11 formulations, NPPA ceilings of 1 April 2026 |
 | **DaaviSetu** | Pre-authorization documentation readiness (never approval odds), institution playbooks, Annexure-B PDF | Generic checklist + private playbooks |
-| **BimaNyay** | Denial clause audit, 3-tier appeals (GRO → Bima Bharosa → Ombudsman), SLA tracker | IRDAI Master Circular 2024 (cited clauses) |
+| **BimaNyay** | Denial clause audit, 3-tier appeals (GRO → Bima Bharosa → Ombudsman), SLA tracker, part-payment line matching | IRDAI Master Circular 2024 (cited clauses) |
 | **SchemeSetu** | Provisional PM-JAY / MJPJAY eligibility with sources (income is non-determinative) | Cited official criteria |
 
-## 6. Trust model
+## Trust and privacy
+
+<img src="docs/assets/readme/trust.svg" alt="An uncertain medicine reading is held back and read by two blind human readers" width="100%">
 
 Every value carries its provenance and is shown with it:
 
@@ -101,13 +164,15 @@ Rules the code enforces (and tests pin):
 - **Safety floor**: board-approved keyword rules; a failed evaluation shows **"Safety check unavailable"**, never "no issue".
 - **No manufactured authority**: verification labels come only from the server; no reviewer is checked against a real medical council (none is integrated), so the best a real reviewer shows is "Self-declared"; demo personas show "Demo verification only".
 
-## 7. Human-in-the-loop design
+### Human in the loop
 
 - **OCR readers** (pharmacist / transcriptionist): two blind readings; agreement settles the entry, disagreement escalates to "confirm with the pharmacist".
 - **Clinical reviewers** (doctors): patient consent per review → assignment by ID → mandatory conflict-of-interest declaration before evidence opens → private draft → lock → finalize with an explicit confirmation sentence. Finalized statements are immutable and versioned; withdrawal or supersession re-signs the stored appeal PDF.
 - **Safety governance**: rules need independent board approval to activate and two members to retire.
 
-## 8. Privacy and retention
+### Privacy and retention
+
+<img src="docs/assets/readme/privacy.svg" alt="The uploaded file is read in memory; only facts, a digest and a redacted excerpt are kept" width="100%">
 
 - The **uploaded file is never stored** — it is processed in memory. Only a SHA-256 digest (duplicate guard), extracted entities, and a **redacted** 1,000-character excerpt are kept.
 - The patient's name is extracted in memory and **not persisted**; the excerpt is stripped of names, phone numbers, Aadhaar/PAN and addresses (direct identifiers only — this is not formal anonymisation).
@@ -115,7 +180,47 @@ Rules the code enforces (and tests pin):
 - **Sign-in is required** for every case and module (ADR-029); a case opens only for the account that owns it. Public pages, registration, sign-in, password reset and email verification are the exceptions. Account email is off unless Gmail is configured (ADR-030).
 - Designed around DPDP Act 2023 data-minimisation principles; **no compliance certification is claimed**.
 
-## 9. Demo mode
+## What has been measured
+
+<img src="docs/assets/readme/evaluation.svg" alt="Wrong-value rate of the letter reader on four held-out sets: 6.7, 4.6, 5.6 and 8.3 percent" width="100%">
+
+| Held-out set | Wrong-value rate | Recall | Precision |
+|---|---|---|---|
+| 1 (10 letters) | 6.7% | 64.7% | 90.2% |
+| 2 (12 letters) | 4.6% | 60.6% | 91.9% |
+| 3 (12 letters) | 5.6% | 57.0% | 89.1% |
+| 4 (12 letters, written blind) | 8.3% | 58.0% | 85.0% |
+
+These letters are synthetic, and **accuracy on real insurer letters is unmeasured**. Sets 1 to 3 were written by someone who knew the reader's rules; set 4 was not. Up to 3 of set 4's 9 wrong values may be faults in its labels. Details: [letter reader results](docs/evaluation/denial-letters.md).
+
+### Tests
+
+| Suite | Result on 2026-12-16 |
+|---|---|
+| Python (API and packages) | 2,944 passed, 12 skipped |
+| Web | 461 passed |
+| Mobile | 315 passed |
+| Browser (Playwright, against the running stack) | 68 passed |
+
+```bash
+python -m pytest apps/api packages        # backend
+PYTHONPATH=apps/api lint-imports          # architecture contracts (ADR-018)
+cd apps/web && npm test && npm run lint && npm run build
+cd apps/mobile && npm test && npm run type-check
+python scripts/ci_guardrails.py           # no stored uploads, model ban, table prefixes, secrets, port binding
+```
+
+## Run it
+
+```bash
+git clone https://github.com/Viraj281105/Arogyarakshak.git && cd Arogyarakshak
+cp .env.example .env            # GROQ_API_KEY is optional: without it extraction is rule-based
+docker compose up --build       # postgres + api (:47101) + web (:47100)
+```
+
+Full guide: [docs/development/setup.md](docs/development/setup.md). Releases: [latest and candidates](https://github.com/Viraj281105/Arogyarakshak/releases).
+
+### Demo mode
 
 `CLINICAL_DEMO_MODE=true` (never with `APP_ENV=production` — the API refuses to start) enables a deterministic demo kit:
 
@@ -125,30 +230,7 @@ Rules the code enforces (and tests pin):
 
 What is simulated: the documents, the reviewer personas and their "Demo verification only" status, the demo safety rules and playbooks, and Scenario C's OCR confidences. Everything else is the real code path. See [docs/JUDGE_DEMO.md](docs/JUDGE_DEMO.md).
 
-## 10. Setup
-
-```bash
-git clone https://github.com/Viraj281105/Arogyarakshak.git && cd Arogyarakshak
-cp .env.example .env            # GROQ_API_KEY optional: without it extraction is rule-based and deterministic
-docker compose up --build       # postgres + api (:47101) + web (:47100)
-```
-
-Local (no Docker for the API): Python 3.11, `pip install -r apps/api/requirements.txt` and `pip install -e packages/<each>`, then `uvicorn app.main:app` from `apps/api`; `npm install && npm run dev` in `apps/web`. Full guide: [docs/development/setup.md](docs/development/setup.md).
-
-## 11. Testing
-
-```bash
-python -m pytest                          # backend: packages + API + infrastructure policy (SQLite, FKs enforced)
-PYTHONPATH=apps/api lint-imports          # architecture contracts (ADR-018)
-cd apps/web && npm test && npm run lint && npm run build
-cd apps/mobile && npm test && npm run type-check
-python scripts/ci_guardrails.py           # BYOD, model ban, table prefixes, secrets, port binding
-python scripts/demo_runtime_smoke.py --api http://127.0.0.1:47101 --admin-key <key>   # A–D over HTTP against a running API
-```
-
-Latest local results (2026-09-27): backend **1,011 passed, 6 skipped**; web **93**; mobile **115**; guardrails **8/8**; demo runtime smoke **49/49 on PostgreSQL 16**. Exact numbers are kept current in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md#15-testing-status).
-
-## 12. Demo scenarios
+### Demo scenarios
 
 | | Scenario | Shows |
 |---|---|---|
@@ -159,23 +241,24 @@ Latest local results (2026-09-27): backend **1,011 passed, 6 skipped**; web **93
 
 Scripts: [demo/scenarios/](demo/scenarios/). Each is also an automated test.
 
-## 13. Limitations (said out loud)
+## Limitations, said out loud
 
-- Reference data are **curated subsets** (11 NPPA formulations at the April 2026 ceilings, selected CGHS rows of October 2025 for NABH Tier I, a 6-code plausibility table) — absence from them proves nothing, and most bill lines are not compared. BimaNyay states a ground in only two situations (moratorium, or no policy term named) and otherwise says what it still needs to know; no insurance-law practitioner has reviewed the rules. Not safe for real users yet: see `docs/business/BUSINESS_STRATEGY_2026-11-25.md`.
-- A **confidently misread** OCR word is not detectable; only low-confidence readings are routed to humans.
-- Conservative name matching can hold back legitimate abbreviations (safe, but more human work).
-- Live processing progress is **in memory per API process**. A restart mid-processing is now recorded and the user is told to re-upload (ADR-019), but the document itself is never stored, so it cannot be retried server-side. The API must therefore run as **one process**.
-- **Hindi/Marathi** copy needs native-speaker review.
-- No real registry verification of reviewers; no user accounts; keyword safety rules miss paraphrase and negation.
+- Reference data are **curated subsets** (11 NPPA formulations at the April 2026 ceilings, selected CGHS rows of October 2025 for NABH Tier I, a 6-code plausibility table). Absence from them proves nothing, and most bill lines are not compared.
+- BimaNyay states a ground in only two situations (the five-year moratorium, or no policy term named) and otherwise says what it still needs to know. **No insurance-law practitioner has reviewed the rules.**
+- **Hindi and Marathi** text is machine-written and needs native-speaker review.
+- A **confidently misread** OCR word cannot be detected; only low-confidence readings go to humans.
+- Live processing progress is held in memory, so the API runs as **one process** (ADR-019).
+- No real registry verification of reviewers. Keyword safety rules miss paraphrase and negation.
+- The native mobile app is not published in any store and its phone behaviour is still being checked. Nothing is deployed publicly.
+- Not safe for real users yet: see [the business strategy note](docs/business/BUSINESS_STRATEGY_2026-11-25.md).
 
-## 14. Implemented vs planned
+## Implemented and planned
 
 | Status | Items |
 |---|---|
-| **IMPLEMENTED** | Kadi pipeline, trust gate, human transcription consensus, DawaCheck price basis, BillNyay audit/plausibility/appeal/signed PDF, clinical review & safety governance, DaaviSetu readiness, BimaNyay appeals/SLA, SchemeSetu, case timeline, per-case tokens, retention sweep, demo kit |
+| **IMPLEMENTED** | Kadi pipeline, trust gate, human transcription consensus, DawaCheck price basis, BillNyay audit/plausibility/appeal/signed PDF, rejection-letter reader, part-payment line matching, accounts and sign-in, clinical review & safety governance, DaaviSetu readiness, BimaNyay appeals/SLA, SchemeSetu, case timeline, per-case tokens, retention sweep, demo kit |
 | **DEMO-ONLY** | Synthetic documents, demo personas and "Demo verification only", demo safety rules/playbook, Scenario C OCR replay, demo reset / scenario loaders |
 | **PLANNED (not implemented)** | Real registry verification, FAISS/pgvector search (no code; the unwired scaffold was removed), IndicXlit (blocked, #29), outcome probabilities (no dataset, #90), Jan Aushadhi store map |
-| **NOT RUNTIME-VERIFIED** | Mobile app on a device/emulator (statically tested only), real Groq inference (no key available during verification), the 2026-10-19 multi-stage container images and the Kubernetes manifests (rendered and policy-tested, never built locally or applied to a cluster), Alembic on PostgreSQL (CI only), backup restore |
 
 ---
 
