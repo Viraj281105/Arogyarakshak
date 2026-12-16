@@ -229,6 +229,8 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-16) — Dependency alerts 187 (`glob`) and 170 (`minimatch`) (branch `security/dependency-alerts`)
+- `@lhci/cli` 0.16.1 → 0.17.0 (root); an override `@expo/fingerprint` → `minimatch ^11.0.8` (mobile), to be removed once Expo asks for 11. This replaces the "3 moderate `minimatch`" mobile status recorded below; one moderate `semver` advisory remains. No real Lighthouse, prebuild or device run.
 ### Task (2026-12-16) — Mobile part-payment deductions panel (branch `feat/mobile-deductions`)
 - The web panel on the mobile BimaNyay screen (`DeductionMatch.tsx`, `services/deductions.ts`), with the same translations. 330 mobile tests and the type check pass. Not run on a phone or emulator, or against a live API.
 - Android bundle 2,715,979 B; budget raised to 2,750,000 B (maintainer's ruling, `docs/development/performance-budgets.md`).

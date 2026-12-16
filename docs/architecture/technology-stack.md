@@ -258,7 +258,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 - **Rendering:** Next.js App Router; dev server `next dev -p 47100`; `tsconfig` strict with `moduleResolution: bundler`, target ES2017. **No Tailwind**: styling is plain CSS with design tokens from `packages/design-tokens`.
 - **Routes:** `/`, `/about`, `/how-it-works`, `/security`, `/help`, `/platform` and `/platform/[module]`, `/login`, `/register`, `/verify`, `/forgot-password`, `/reset-password`, `/app` with `/app/case`, `/app/case/[module]`, `/app/case/reports`, `/app/settings`, and `/review` (clinical review). `/clinical-review` redirects permanently (308) to `/review`.
 - **Rules enforced by ESLint:** animation libraries (`motion`, `framer-motion`, `lenis`, `gsap`) may only be imported inside `app/motion`.
-- **Performance:** Lighthouse CI (`@lhci/cli` 0.16.1) with a mobile profile, LCP error above 2000 ms and warn above 1500 ms, CLS error above 0.1; a bundle-size budget script runs in CI.
+- **Performance:** Lighthouse CI (`@lhci/cli` 0.17.0) with a mobile profile, LCP error above 2000 ms and warn above 1500 ms, CLS error above 0.1; a bundle-size budget script runs in CI.
 - **Languages:** English first; Hindi and Marathi strings are flagged for native-speaker review.
 - **Docker:** `node:20-alpine`, build then runtime stage, non-root user 10001, port 47100.
 
@@ -281,7 +281,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 - The **New Architecture** is the SDK default; bundle ids `com.arogyarakshak.mobile`; permission: camera only, with a message that images are processed in memory under the zero-retention policy; `expo-secure-store` holds the session.
 - Screens: Home, SignIn, CameraScan, BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck.
 - It is **not published** to any store. A browser preview is built with `npx expo export --platform web` and served from a `python:3.13-slim` container on port 47102 (not the native app).
-- The `overrides` block pins `postcss ^8.5.28` and `@xmldom/xmldom ^0.8.15` inside `@expo/plist` for security advisories.
+- The `overrides` block pins `postcss ^8.5.28` and `@xmldom/xmldom ^0.8.15` inside `@expo/plist` for security advisories, and `minimatch ^11.0.8` inside `@expo/fingerprint` (added 2026-12-16; remove it once `@expo/fingerprint` itself asks for `minimatch` 11 or later).
 - Upgraded from SDK 52 to SDK 58 on 2026-12-09. Not yet run on a device or emulator. React 19.3.0 here, 19.2.4 on web.
 
 ---
@@ -296,7 +296,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 
 The three are **vendored (copied)** into `apps/web/app/{generated,shared}` and `apps/mobile/src/{generated,shared}` (ADR-022). Never edit the copies; run `npm run generate`, then `npm run check:generated` fails if any copy is stale.
 
-Root `package.json` (`arogyarakshak-tooling`, private, not a workspace): `@lhci/cli` 0.16.1, `openapi-typescript` 7.13.0, `tsx` ^4.23.15 (locked 4.23.15), `typescript` 5.9.3 transitive. Scripts: `generate`, `check:generated`, `test`, `check:web-budget`, `check:mobile-budget`.
+Root `package.json` (`arogyarakshak-tooling`, private, not a workspace): `@lhci/cli` 0.17.0, `openapi-typescript` 7.13.0, `tsx` ^4.23.15 (locked 4.23.15), `typescript` 5.9.3 transitive. Scripts: `generate`, `check:generated`, `test`, `check:web-budget`, `check:mobile-budget`.
 
 ---
 

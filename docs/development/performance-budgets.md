@@ -127,8 +127,9 @@ external URLs), mobile form factor with the same throttling as the baseline (sim
 - `largest-contentful-paint` above 2000 ms: error (the spec target). Above 1500 ms: warning.
 
 The 2000 ms budget is the spec target, not a loosened number. The figures in `performance-baseline.md` (LCP about 2.3 s)
-came from the Lighthouse 12.8.2 CLI; this gate runs `@lhci/cli` 0.16.1, which bundles Lighthouse 13.6, and on the same
-machine it measures much lower (LCP 0.92-0.94 s on 2026-11-15, for the same profile). The discrepancy between the two
+came from the Lighthouse 12.8.2 CLI; this gate ran `@lhci/cli` 0.16.1, which bundles Lighthouse 13.6, and on the same
+machine it measured much lower (LCP 0.92-0.94 s on 2026-11-15, for the same profile). Since 2026-12-16 the gate runs
+`@lhci/cli` 0.17.0 (Lighthouse 13.8.0); those figures have not been re-measured with it. The discrepancy between the two
 tools is unexplained. If CI on a GitHub runner measures LCP above 2000 ms, investigate before loosening anything; any
 loosening must be recorded here with the measured value and the reason.
 
