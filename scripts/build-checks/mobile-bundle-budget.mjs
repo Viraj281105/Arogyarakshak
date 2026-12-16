@@ -12,7 +12,8 @@ import { pathToFileURL } from "node:url";
 // (see docs/development/performance-budgets.md, mobile section).
 // Raised to 2,700,000 on 2026-12-14: the rejected-claim features (expo-notifications, the action tracker, the
 // letter reader screens and their Hindi/Marathi text) measured 2,661,401 B in CI. See performance-budgets.md.
-export const MOBILE_BUNDLE_BUDGET_BYTES = 2_700_000;
+// Raised to 2,750,000 on 2026-12-16 for the part-payment deductions panel (docs/development/performance-budgets.md).
+export const MOBILE_BUNDLE_BUDGET_BYTES = 2_750_000;
 
 const fmt = (n) => n.toLocaleString("en-US");
 
