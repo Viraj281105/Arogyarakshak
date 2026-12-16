@@ -80,7 +80,7 @@ apps/mobile/
 ## 3. Development Setup
 
 ### 3.1 Prerequisites
-- Node.js >= 18.0 (Node 24 recommended)
+- Node.js 22.13+ (`^22.13.0`, `^24.3.0` or `>=26`, as React Native 0.88 requires; Node 24 recommended)
 - npm >= 9.0
 - Expo Go app on Android/iOS (or Android Studio / Xcode simulator)
 
