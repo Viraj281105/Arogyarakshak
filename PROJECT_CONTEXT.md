@@ -233,6 +233,9 @@ arogyarakshak/
 - The web panel on the mobile BimaNyay screen (`DeductionMatch.tsx`, `services/deductions.ts`), with the same translations. 330 mobile tests and the type check pass. Not run on a phone or emulator, or against a live API.
 - Android bundle 2,715,979 B; budget raised to 2,750,000 B (maintainer's ruling, `docs/development/performance-budgets.md`).
 
+### Task (2026-12-16) — Letter date and clause forms (branch `fix/clause-and-date-reading`)
+- `kadi/denial_letter`: more date forms and place-date lines; event dates and "your ... dated" are not the letter date; "Clause No.", Devanagari "क्रमांक / क्र.", IRDAI "Code Excl"; statutes are not policy clauses. Tests: `test_denial_letter_date_and_clause_forms.py`. Dev figures unchanged; not measured on held-out letters (needs a fifth set).
+
 ### Task (2026-12-16) — README with recordings and diagrams (branch `docs/readme-visuals`)
 - `README.md` rewritten around screen recordings (`docs/assets/readme/*.webp`, synthetic data, web app), five hand-written SVGs and three Mermaid diagrams. Stale facts fixed (test totals, sign-in, mobile and deployment status). The recordings and figures are a snapshot of 2026-12-16 and need retaking when those screens or numbers change; the capture script was temporary and is not in the repo.
 

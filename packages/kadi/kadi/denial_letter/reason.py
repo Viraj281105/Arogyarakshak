@@ -203,9 +203,14 @@ def stated_reason(original: str) -> LetterFact:
 _NUM = r"\d+(?:\.\d+)*"
 _SUB = r"(?:\(\s*[A-Za-zऀ-ॿ]{1,2}\s*\))?"
 _NAME = r"(?:[ \t]*\([^()\n]{3,60}\))?"
+# "Clause No. 4.2", "खंड क्रमांक 4.2", "कलम क्र. 4.2".
+_NUMBERED = r"(?:\s+(?:No\.?|Number|क्रमांक|क्र\.?|संख्या))?\s*"
+# A provision of a law or a regulator's document is not a clause of the person's policy.
+_STATUTE = re.compile(r"[ \t]*,?\s+of\s+(?:the\s+)?(?:(?![Pp][Oo][Ll][Ii][Cc])[^.\n;]){0,60}?(?<![A-Za-z])(?:Act|Rules|Regulations|Circular)(?![A-Za-z])")
 _CLAUSE = re.compile(
-    rf"(?:Section\s+{_NUM}\s*,\s*)?(?:Exclusion\s+)?(?:Clause|Condition|Article|Para(?:graph)?|Section|Exclusion)\s+{_NUM}{_SUB}{_NAME}"
-    rf"|(?:अपवर्जन\s+)?(?:खंड|धारा|कलम)\s+{_NUM}{_SUB}{_NAME}",
+    rf"(?:Section\s+{_NUM}\s*,\s*)?(?:Exclusion\s+)?(?:Clause|Condition|Article|Para(?:graph)?|Section|Exclusion)(?![A-Za-z]){_NUMBERED}{_NUM}{_SUB}{_NAME}"
+    rf"|(?:Exclusion\s+)?Code[ \t:\-]*Excl[ \t\-]?\d{{2}}"  # IRDAI's standard exclusion codes, "Code Excl01"
+    rf"|(?:अपवर्जन\s+)?(?:खंड|धारा|कलम){_NUMBERED}{_NUM}{_SUB}{_NAME}",
     re.IGNORECASE,
 )
 
@@ -214,6 +219,8 @@ def clause_cited(text: str, original: str) -> LetterFact:
     """References such as "Clause 2.21" exactly as written; ``text`` is the digit-normalised twin of ``original``."""
     seen: Dict[str, str] = {}
     for m in _CLAUSE.finditer(text):
+        if _STATUTE.match(text, m.end()):
+            continue
         ref = original[m.start() : m.end()].strip()
         seen.setdefault(re.sub(r"\s+", " ", ref).casefold(), ref)
     values = list(seen.values())
