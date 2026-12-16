@@ -13,6 +13,7 @@ from app.evaluation.denial_extraction import (
     classify,
     evaluate_denial_extraction,
     load_letters,
+    SPLIT_FILES,
 )
 from kadi.denial_letter import DenialLetterFacts, LetterFact
 
@@ -81,6 +82,16 @@ def test_heldout_split_is_refused_unless_asked_for_by_name():
         load_letters("heldout")
     with pytest.raises(ValueError):
         load_letters("test")
+
+
+@pytest.mark.parametrize("split", sorted(s for s in SPLIT_FILES if s.startswith("heldout")))
+def test_every_heldout_split_is_guarded_and_complete(split):
+    """Checks the file is there and whole, without scoring it."""
+    with pytest.raises(HeldoutNotAllowed):
+        load_letters(split)
+    rows = load_letters(split, allow_heldout=True)
+    assert len(rows) == (10 if split == "heldout" else 12)
+    assert {r["split"] for r in rows} == {split}
 
 
 def test_dev_split_regression_floor():

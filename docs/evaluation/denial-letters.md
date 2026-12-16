@@ -282,3 +282,13 @@ asserted), and the letter date is missed in 7 of 12 (never wrong). The sets diff
 letters are few, so the difference from set 3 is not evidence that the reader got worse. It is still synthetic,
 model-written text with unreviewed Hindi and Marathi, on typed text rather than photographs: it says nothing about
 real insurer letters. **This set is now spent.** The clause and date fixes are to be made on the dev split only.
+
+**Labels in doubt (found after scoring; the scored file and figures are left as they were).**
+
+- `en-25` `claimed_amount` is labelled `unclear`, but the letter names Rs. 67,850 as the "Claimed amount"; Rs. 76,580 is
+  the hospital bill. The one spurious value counted above rests on this label.
+- 2 of the 4 "wrong" clauses differ from the label only by the bracketed name that this project keeps after the number
+  (counted without reading the letters). The brief given to the blind author did not say to keep it. The other 2 are
+  real: the reader returned part of the reference.
+
+So up to 3 of the 9 wrong or spurious values may be faults of the labels and not of the reader.

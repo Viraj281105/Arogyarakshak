@@ -142,6 +142,10 @@ Differences from the first sets: several letters are short (about 60 to 130 word
 
 The second held-out set (`heldout2`) was scored once on 2026-12-13 with the reader at `3237e79`: see `docs/evaluation/denial-letters.md`. It is **spent** as well.
 
+## Third held-out set (`heldout3`)
+
+`denial_letters_heldout3_synthetic.jsonl`: 12 letters (`en-18`..`en-21`, `hi-14`..`hi-17`, `mr-14`..`mr-17`), written on 2026-12-15 before any reader change that day, in layouts the earlier sets lack. Scored once the same day with the reader as it stood after the second set: see `docs/evaluation/denial-letters.md`. It is **spent**.
+
 ## Fourth held-out set (`heldout4`)
 
 `denial_letters_heldout4_synthetic.jsonl`: 12 letters (`en-22`..`en-25`, `hi-18`..`hi-21`, `mr-18`..`mr-21`), written on 2026-12-16 by a model agent given the format and labelling rules only, not the reader, earlier sets or docs. Scored once the same day with the reader at `97c8f22`: see `docs/evaluation/denial-letters.md`. It is **spent**.
