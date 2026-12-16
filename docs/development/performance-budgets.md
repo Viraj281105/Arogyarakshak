@@ -8,7 +8,7 @@ are in [`performance-baseline.md`](performance-baseline.md).
 | Web (`apps/web`) | Initial JS per route, gzip, excluding `noModule` polyfills (Wave 3 B1) | **170 KB**, with a ratchet for known violations (below) | `scripts/build-checks/web-bundle-budget.mjs`, `web-ci` job |
 | Web `/` (mobile profile, 4x CPU, slow 4G) | Largest Contentful Paint | **2000 ms** (error; the spec target). Warning at 1500 ms | Lighthouse CI, `apps/web/lighthouserc.json` |
 | Web `/` | Cumulative Layout Shift | **0.1** (error) | Lighthouse CI |
-| Mobile (`apps/mobile`) | Android Hermes `.hbc` bundle | **2,700,000 B** (was 2,600,000 until 2026-12-14, 2,900,000 until 2026-11-18) | `scripts/build-checks/mobile-bundle-budget.mjs`, `mobile-ci` job |
+| Mobile (`apps/mobile`) | Android Hermes `.hbc` bundle | **2,750,000 B** (was 2,700,000 until 2026-12-16, 2,600,000 until 2026-12-14) | `scripts/build-checks/mobile-bundle-budget.mjs`, `mobile-ci` job |
 
 ## Web initial JS: 170 KB budget and the KNOWN_VIOLATIONS ratchet
 
@@ -175,7 +175,13 @@ Not verified: the GitHub `ubuntu-latest` runner. There `local(Arial)` / `local(T
 (Liberation fonts may or may not be aliased), so the adjusted fallback may not apply; the preload still makes a
 pre-paint swap likely. Read the first CI value; do not loosen the 0.1 limit.
 
-## Mobile bundle: 2,700,000 B
+## Mobile bundle: 2,750,000 B
+
+**Ruling 2026-12-16 (raised from 2,700,000 B, maintainer's decision).** `main` measured 2,694,546 B, only 5,454 B
+under the old budget. The part-payment deductions panel (roadmap 4.4, already on the web) adds 21,433 B, mostly
+its English, Hindi and Marathi text, for 2,715,979 B (offline `expo export` in Docker). It brings no new
+dependency. Trimming was the alternative; the maintainer chose to keep the panel matching the web. 2,750,000 B
+leaves about 34 KB, so the next screen of this size will need a trim or another ruling.
 
 **Ruling 2026-12-14 (raised from 2,600,000 B).** CI measured 2,661,401 B on the `week/2026-12-14` branch, 61,401 B over. The growth is the rejected-claim work: `expo-notifications`, the letter-reader and action-tracker screens, and about 140 added Hindi/Marathi strings. It was not split by cause, and no attempt was made to trim it. 2,700,000 B leaves 38,599 B of margin (about 1.4%). This is a judgement to accept the cost of the features, not a measured need; revisit it if the bundle keeps growing. The history below is unchanged.
 

@@ -26,6 +26,7 @@ import { LetterReader } from './bimanyay/LetterReader';
 import { ActionTracker } from './tracking/ActionTracker';
 import { NextStep } from './bimanyay/NextStep';
 import { FollowUpLetter } from './bimanyay/FollowUpLetter';
+import { DeductionMatch } from './bimanyay/DeductionMatch';
 import type { FormPatch } from '../services/confirmFacts';
 import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
@@ -377,6 +378,8 @@ export const BimaNyayScreen: React.FC = () => {
           disabled={loading}
         />
       </Card>
+
+      <DeductionMatch caseId={caseId} deniedAmount={deniedAmount} />
 
       {/* Results */}
       {result && (
