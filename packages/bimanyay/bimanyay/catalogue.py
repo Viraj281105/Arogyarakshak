@@ -29,17 +29,20 @@ DELAY_CIRCULAR = "IRDA/NL/CIR/MISC/149/06/2017"
 _GROUNDS: Dict[str, Dict[str, str]] = {
     "moratorium": {
         "en": (
-            "The policy has {policy_age_years} years of continuous coverage and no fraud is alleged. After 60 months "
+            "As I read the policy records, it has {policy_age_years} years of continuous coverage, and as I read the "
+            "insurer's letter, it does not allege fraud. After 60 months "
             "of continuous coverage a health policy or claim cannot be contested for non-disclosure or "
             "misrepresentation, except for established fraud."
         ),
         "hi": (
-            "पॉलिसी में {policy_age_years} वर्षों का निरंतर बीमा है और धोखाधड़ी का आरोप नहीं है। 60 महीनों के निरंतर "
+            "मेरी समझ के अनुसार पॉलिसी में {policy_age_years} वर्षों का निरंतर बीमा है, और मेरी समझ में बीमा कंपनी के पत्र में "
+            "धोखाधड़ी का आरोप नहीं है। 60 महीनों के निरंतर "
             "बीमा के बाद, सिद्ध धोखाधड़ी को छोड़कर, किसी स्वास्थ्य पॉलिसी या दावे को जानकारी न देने या गलत जानकारी देने के "
             "आधार पर चुनौती नहीं दी जा सकती।"
         ),
         "mr": (
-            "पॉलिसीला {policy_age_years} वर्षांचे सलग विमा संरक्षण आहे आणि फसवणुकीचा आरोप नाही. 60 महिन्यांच्या सलग "
+            "माझ्या समजुतीनुसार पॉलिसीला {policy_age_years} वर्षांचे सलग विमा संरक्षण आहे, आणि माझ्या समजुतीनुसार विमा "
+            "कंपनीच्या पत्रात फसवणुकीचा आरोप नाही. 60 महिन्यांच्या सलग "
             "विमा संरक्षणानंतर, सिद्ध फसवणूक वगळता, माहिती न दिल्याच्या किंवा चुकीची माहिती दिल्याच्या कारणावरून आरोग्य "
             "पॉलिसी किंवा दावा आव्हानित करता येत नाही."
         ),
@@ -129,6 +132,35 @@ _INFORMATION: Dict[str, Dict[str, str]] = {
         "hi": "दावे की सूचना या दस्तावेज़ देर से क्यों दिए गए, और इसका क्या प्रमाण है?",
         "mr": "दाव्याची सूचना किंवा कागदपत्रे उशिरा का दिली, आणि त्याचा पुरावा काय आहे?",
     },
+    "medical_necessity": {
+        "en": (
+            "What clinical reason does the insurer give for saying the treatment was not medically necessary, and which records did it "
+            "rely on? Ask the treating doctor to record, in their own words, why the treatment was needed."
+        ),
+        "hi": (
+            "बीमा कंपनी उपचार को चिकित्सकीय रूप से आवश्यक न बताने का क्या चिकित्सीय कारण देती है, और उसने किन रिकॉर्ड पर भरोसा किया? "
+            "उपचार करने वाले चिकित्सक से कहें कि वे अपने शब्दों में लिखें कि उपचार क्यों ज़रूरी था।"
+        ),
+        "mr": (
+            "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता असे म्हणण्यासाठी विमा कंपनी कोणते वैद्यकीय कारण देते, आणि तिने कोणत्या नोंदींवर "
+            "अवलंबून राहिले? उपचार करणाऱ्या वैद्यकीय व्यावसायिकाला त्यांच्या स्वतःच्या शब्दांत उपचार का आवश्यक होता ते लिहायला सांगा."
+        ),
+    },
+    "exclusion": {
+        "en": (
+            "What is the clause number and the exact wording of the exclusion the insurer relies on, and does that wording actually "
+            "describe this treatment? Compare the wording with the diagnosis and procedure in the discharge summary; how it applies "
+            "is the insurer's to explain."
+        ),
+        "hi": (
+            "बीमा कंपनी जिस अपवर्जन पर निर्भर है उसकी खंड संख्या और सटीक शब्द क्या हैं, और क्या वे शब्द वास्तव में इस उपचार का वर्णन "
+            "करते हैं? शब्दों की तुलना डिस्चार्ज सारांश के निदान और प्रक्रिया से करें; वह कैसे लागू होता है, यह बताना बीमा कंपनी का काम है।"
+        ),
+        "mr": (
+            "विमा कंपनी ज्या अपवर्जनावर अवलंबून आहे त्याचा कलम क्रमांक आणि नेमके शब्द कोणते, आणि ते शब्द खरोखर या उपचाराचे वर्णन "
+            "करतात का? शब्दांची तुलना डिस्चार्ज सारांशातील निदान आणि प्रक्रियेशी करा; ते कसे लागू होते हे सांगणे विमा कंपनीचे काम आहे."
+        ),
+    },
     "policy_terms": {
         "en": "Does the letter point to specific policy terms? Find the exact policy wording it relies on.",
         "hi": "क्या पत्र में पॉलिसी की विशिष्ट शर्तों का उल्लेख है? वह जिन शब्दों पर निर्भर है, उन्हें पॉलिसी में खोजें।",
@@ -171,6 +203,16 @@ _QUESTIONS: Dict[str, Dict[str, str]] = {
             "करण्यास सांगते. ते मार्गदर्शन कसे लागू केले ते कृपया सांगा."
         ),
     },
+    "necessity_basis": {
+        "en": "Please state the clinical criteria you applied and the records you relied on to conclude that the treatment was not medically necessary, and who reviewed them.",
+        "hi": "कृपया बताएँ कि उपचार को चिकित्सकीय रूप से आवश्यक न मानने के लिए आपने कौन-से चिकित्सीय मानदंड लागू किए, किन रिकॉर्ड पर भरोसा किया, और उन्हें किसने जाँचा।",
+        "mr": "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता या निष्कर्षासाठी तुम्ही कोणते वैद्यकीय निकष लावले, कोणत्या नोंदींवर अवलंबून राहिलात, आणि त्या कोणी तपासल्या ते कृपया सांगा.",
+    },
+    "exclusion_text": {
+        "en": "Please quote the number and exact wording of the exclusion relied on, and explain how it applies to this treatment.",
+        "hi": "कृपया जिस अपवर्जन पर निर्भरता है उसकी संख्या और सटीक शब्द उद्धृत करें, और बताएँ कि वह इस उपचार पर कैसे लागू होता है।",
+        "mr": "ज्या अपवर्जनावर अवलंबून आहात त्याचा क्रमांक आणि नेमके शब्द उद्धृत करा, आणि ते या उपचाराला कसे लागू होते ते सांगा.",
+    },
     "documents": {
         "en": f"Please say which documents were requested from the hospital ({CIRCULAR}, Chapter I, paragraph 17(c)).",
         "hi": f"कृपया बताएँ कि अस्पताल से कौन-से दस्तावेज़ माँगे गए ({CIRCULAR}, अध्याय I, पैरा 17(c))।",
@@ -189,17 +231,17 @@ _VIOLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
     "moratorium": {
         "en": {
             "clause_reference": "Chapter I, paragraph 13 (Moratorium Period)",
-            "violation_summary": "The claim is contested for non-disclosure after 60 months of continuous coverage, with no fraud alleged.",
+            "violation_summary": "The claim is contested for non-disclosure after 60 months of continuous coverage, and as I read the insurer's letter it alleges no fraud.",
             "legal_remedy": "Ask the insurer to withdraw this ground and reassess the claim.",
         },
         "hi": {
             "clause_reference": "अध्याय I, पैरा 13 (मोरेटोरियम अवधि)",
-            "violation_summary": "60 महीनों के निरंतर बीमा के बाद, धोखाधड़ी के आरोप के बिना, जानकारी न देने के आधार पर दावे का विरोध किया गया है।",
+            "violation_summary": "60 महीनों के निरंतर बीमा के बाद, जानकारी न देने के आधार पर दावे का विरोध किया गया है, और मेरी समझ में बीमा कंपनी के पत्र में धोखाधड़ी का आरोप नहीं है।",
             "legal_remedy": "बीमाकर्ता से यह आधार वापस लेने और दावे का पुनर्मूल्यांकन करने को कहें।",
         },
         "mr": {
             "clause_reference": "प्रकरण I, परिच्छेद 13 (मोरेटोरियम कालावधी)",
-            "violation_summary": "60 महिन्यांच्या सलग विमा संरक्षणानंतर, फसवणुकीचा आरोप नसताना, माहिती न दिल्याच्या कारणावरून दाव्याला विरोध केला आहे.",
+            "violation_summary": "60 महिन्यांच्या सलग विमा संरक्षणानंतर माहिती न दिल्याच्या कारणावरून दाव्याला विरोध केला आहे, आणि माझ्या समजुतीनुसार विमा कंपनीच्या पत्रात फसवणुकीचा आरोप नाही.",
             "legal_remedy": "विमा कंपनीला हे कारण मागे घेऊन दाव्याचे पुनर्मूल्यांकन करण्यास सांगा.",
         },
     },

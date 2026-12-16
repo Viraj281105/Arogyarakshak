@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/billnyay",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "c6de41e4271df1762a5228e2eae699bf194ce9d9793c8eb1b351cba70dacf748"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 19
+  },
+  "modules": [
+    {
+      "id": "billnyay",
+      "label": "billnyay",
+      "path": "billnyay",
+      "files": 6,
+      "loc": 829,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "billnyay/__init__.py",
+        "billnyay/bill_query_letter.py",
+        "billnyay/explain.py"
+      ]
+    },
+    {
+      "id": "billnyay-agents",
+      "label": "billnyay/agents",
+      "path": "billnyay/agents",
+      "files": 10,
+      "loc": 1686,
+      "fanIn": 1,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "billnyay/agents/__init__.py",
+        "billnyay/agents/icd_audit.py",
+        "billnyay/agents/auditor.py"
+      ]
+    },
+    {
+      "id": "billnyay-outcome",
+      "label": "billnyay/outcome",
+      "path": "billnyay/outcome",
+      "files": 4,
+      "loc": 373,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "billnyay/outcome/__init__.py",
+        "billnyay/outcome/dataset.py",
+        "billnyay/outcome/estimator.py"
+      ]
+    },
+    {
+      "id": "billnyay-tools",
+      "label": "billnyay/tools",
+      "path": "billnyay/tools",
+      "files": 4,
+      "loc": 270,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "billnyay/tools/__init__.py",
+        "billnyay/tools/bima_bharosa_crawler.py",
+        "billnyay/tools/pdf_compiler.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "billnyay/__init__.py": "billnyay",
+    "billnyay/agents/__init__.py": "billnyay-agents",
+    "billnyay/agents/auditor.py": "billnyay-agents",
+    "billnyay/agents/barrister.py": "billnyay-agents",
+    "billnyay/agents/clinician.py": "billnyay-agents",
+    "billnyay/agents/consensus.py": "billnyay-agents",
+    "billnyay/agents/feedback_loop.py": "billnyay-agents",
+    "billnyay/agents/icd_audit.py": "billnyay-agents",
+    "billnyay/agents/judge.py": "billnyay-agents",
+    "billnyay/agents/prompt_safety.py": "billnyay-agents",
+    "billnyay/agents/regulatory.py": "billnyay-agents",
+    "billnyay/bill_query_letter.py": "billnyay",
+    "billnyay/explain.py": "billnyay",
+    "billnyay/matching.py": "billnyay",
+    "billnyay/outcome/__init__.py": "billnyay-outcome",
+    "billnyay/outcome/dataset.py": "billnyay-outcome",
+    "billnyay/outcome/estimator.py": "billnyay-outcome",
+    "billnyay/outcome/evaluation.py": "billnyay-outcome",
+    "billnyay/plausibility.py": "billnyay",
+    "billnyay/rate_basis.py": "billnyay",
+    "billnyay/tools/__init__.py": "billnyay-tools",
+    "billnyay/tools/bima_bharosa_crawler.py": "billnyay-tools",
+    "billnyay/tools/pdf_compiler.py": "billnyay-tools",
+    "billnyay/tools/pdf_integrity.py": "billnyay-tools"
+  },
+  "edges": [
+    {
+      "from": "billnyay",
+      "to": "billnyay-agents",
+      "weight": 3,
+      "kinds": {
+        "eager": 3,
+        "implicit": 1,
+        "static": 3
+      },
+      "evidence": [
+        {
+          "file": "billnyay/__init__.py",
+          "line": 5,
+          "to": "billnyay/agents/__init__.py"
+        },
+        {
+          "file": "billnyay/plausibility.py",
+          "line": 19,
+          "to": "billnyay/agents/__init__.py",
+          "implicit": true
+        },
+        {
+          "file": "billnyay/plausibility.py",
+          "line": 19,
+          "to": "billnyay/agents/icd_audit.py"
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 107,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

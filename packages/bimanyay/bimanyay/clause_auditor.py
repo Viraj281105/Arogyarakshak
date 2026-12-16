@@ -7,6 +7,7 @@ information needed, or no ground found by these rules. It never estimates the ch
 The rules have NOT been reviewed by an insurance-law practitioner.
 """
 
+import re
 from dataclasses import dataclass, field
 from typing import List
 
@@ -32,7 +33,8 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     ``language`` ("en", "hi", "mr"; anything else is English) only selects wording; the outcome
     never depends on it. Hindi/Marathi wording is NEEDS NATIVE-SPEAKER QA.
     """
-    category = input_data.denial_category.strip().upper()
+    # "pre-existing disease" and "PRE_EXISTING" are the same category (audit 2026-12-11, RT-02).
+    category = re.sub(r"[\s\-]+", "_", input_data.denial_category.strip().upper())
     grounds: List[str] = []
     violations: List[str] = []
     needed: List[str] = []
@@ -56,6 +58,18 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     elif "ROOM_RENT" in category:
         covered = True
         needed.append("room_rent")
+    elif "NECESSAR" in category:
+        # No ground is stated: no official source on medical necessity has been read (ADR-033). The rules ask for the
+        # insurer's clinical basis, and the clinical-review trigger routes the dispute to a named clinician.
+        covered = True
+        needed.append("medical_necessity")
+        questions.append("necessity_basis")
+    elif "EXCLUSION" in category:
+        # The rules cannot read the exclusion's wording or judge whether it describes the treatment, so they never
+        # report "no ground" here: they ask for the clause and how it applies.
+        covered = True
+        needed.append("exclusion")
+        questions.append("exclusion_text")
     elif "DELAY" in category:
         covered = True
         needed.append("delay")

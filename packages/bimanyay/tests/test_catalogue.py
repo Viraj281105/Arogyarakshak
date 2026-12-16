@@ -23,7 +23,7 @@ CASES = {
     "investigation": dict(policy_age_years=3.0, denial_category="INVESTIGATION_ONLY"),
     "room_rent": dict(policy_age_years=2.0, denial_category="ROOM_RENT_CAPPING", policy_clause_cited=False),
     "delay": dict(policy_age_years=1.0, denial_category="DELAYED_INTIMATION"),
-    "nothing_found": dict(policy_age_years=4.0, denial_category="EXCLUSION_CLAUSE", policy_clause_cited=True),
+    "nothing_found": dict(policy_age_years=4.0, denial_category="OTHER", policy_clause_cited=True),
     "no_coverage_figure": dict(policy_age_years=0.0, denial_category="ped_non_disclosure"),
 }
 # User-supplied fields are Devanagari so that any Latin word left in a hi/mr letter is

@@ -38,6 +38,11 @@ DEFAULT_OCR_LANGUAGES: Tuple[str, ...] = ("en",)
 SUPPORTED_OCR_LANGUAGES = frozenset({"en", "hi", "mr"})
 OCR_LANGUAGES_ENV = "OCR_LANGUAGES"
 DEVANAGARI_OCR_LANGUAGES = frozenset({"hi", "mr"})
+# A second pass for photographed Devanagari letters (see _reread_if_garbage). Off unless the language set is
+# given; the confidence is the first reading's mean engine score below which the second pass runs.
+OCR_FALLBACK_LANGUAGES_ENV = "OCR_FALLBACK_LANGUAGES"
+OCR_FALLBACK_CONFIDENCE_ENV = "OCR_FALLBACK_CONFIDENCE"
+DEFAULT_FALLBACK_CONFIDENCE = 0.40
 
 # Bounds on the work one PDF can cause (all env-configurable except the hard ceilings).
 PDF_OCR_DPI = 200
@@ -117,27 +122,72 @@ def _pdf_max_pixels() -> int:
     return int(_env_number("OCR_PDF_MAX_PIXELS", DEFAULT_PDF_MAX_PIXELS, 10_000, MAX_IMAGE_PIXELS))
 
 
-def get_ocr_languages() -> Tuple[str, ...]:
-    """The OCR language tuple from OCR_LANGUAGES (comma separated), default ("en",).
-
-    Codes are lower-cased, de-duplicated and kept in order. An unknown code raises
-    UnsupportedOCRLanguageError instead of being passed to the model loader.
-    """
-    raw = os.environ.get(OCR_LANGUAGES_ENV, "")
+def _parse_languages(env_name: str) -> Tuple[str, ...]:
+    """Codes from a comma separated environment variable, lower-cased, de-duplicated, in order.
+    An unknown code raises UnsupportedOCRLanguageError instead of reaching the model loader."""
+    raw = os.environ.get(env_name, "")
     codes: List[str] = []
     for part in raw.split(","):
         code = part.strip().lower()
         if code and code not in codes:
             codes.append(code)
-    if not codes:
-        return DEFAULT_OCR_LANGUAGES
     unknown = [c for c in codes if c not in SUPPORTED_OCR_LANGUAGES]
     if unknown:
         raise UnsupportedOCRLanguageError(
-            f"Unsupported {OCR_LANGUAGES_ENV} code(s): {', '.join(unknown)}. "
+            f"Unsupported {env_name} code(s): {', '.join(unknown)}. "
             f"Supported: {', '.join(sorted(SUPPORTED_OCR_LANGUAGES))}."
         )
     return tuple(codes)
+
+
+def get_ocr_languages() -> Tuple[str, ...]:
+    """The OCR language tuple from OCR_LANGUAGES (comma separated), default ("en",)."""
+    return _parse_languages(OCR_LANGUAGES_ENV) or DEFAULT_OCR_LANGUAGES
+
+
+def get_ocr_fallback_languages() -> Tuple[str, ...]:
+    """The language set for a second pass over an image whose first reading is garbage, from
+    OCR_FALLBACK_LANGUAGES (for example ``hi,mr,en``). Empty (the default) means no second pass."""
+    return _parse_languages(OCR_FALLBACK_LANGUAGES_ENV)
+
+
+def _fallback_confidence() -> float:
+    return _env_number(OCR_FALLBACK_CONFIDENCE_ENV, DEFAULT_FALLBACK_CONFIDENCE, 0.0, 1.0)
+
+
+def _mean_confidence(results) -> Optional[float]:
+    values = [float(res[2]) for res in results if len(res) >= 3]
+    return sum(values) / len(values) if values else None
+
+
+def _reread(img, results):
+    """``(results, state)``: the reading to keep and whether a second pass was involved. ``state`` is None when the
+    first reading was good enough, ``"ran"`` when the second pass ran, ``"off"`` when the first reading was garbage
+    but no fallback is set, and ``"unavailable"`` when its weights or the run failed. Read the image again with OCR_FALLBACK_LANGUAGES when the first reading is garbage, and keep the
+    better of the two (higher mean engine confidence). English text read by the English reader scores
+    0.5 to 0.9; a Devanagari letter read by it scores 0.2 to 0.3. Loading the Devanagari model for every
+    image made English letters worse (measured 0.79 to 0.55), which is why this is a second pass and not
+    the default language set. Missing weights or a failed second pass keep the first reading."""
+    first = _mean_confidence(results)
+    if first is not None and first >= _fallback_confidence():
+        return results, None
+    fallback = get_ocr_fallback_languages()
+    if not fallback or set(fallback) == set(get_ocr_languages()):
+        return results, "off"
+    try:
+        second = _get_easyocr_reader(fallback).readtext(img)
+    except OCRModelsUnavailableError:
+        return results, "unavailable"
+    except Exception as e:
+        logger.warning("Second OCR pass failed: %s", type(e).__name__)
+        return results, "unavailable"
+    better = _mean_confidence(second)
+    return (second if better is not None and (first is None or better > first) else results), "ran"
+
+
+def _reread_if_garbage(img, results):
+    """The reading to keep; see :func:`_reread`."""
+    return _reread(img, results)[0]
 
 
 # EasyOCR's Reader() loads its recognition/detection model weights from disk on construction
@@ -257,6 +307,7 @@ def _result(
     pages_read: Optional[int] = None,
     skipped_reasons: Optional[Dict[str, int]] = None,
     partial_reason: Optional[str] = None,
+    second_pass: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Builds the parser result, deriving line items only from real extracted text."""
     cleaned = (text or "").strip()
@@ -265,6 +316,9 @@ def _result(
         pages_read = 1 if extraction_ok else 0
     skipped = sum(reasons.values())
     return {
+        # None, "ran", "off" or "unavailable": whether the Devanagari second pass was involved (see _reread). Lets the
+        # caller name the real cause of a poor photograph instead of a generic "take a clearer photo".
+        "ocr_second_pass": second_pass,
         # Per-segment OCR readings with the engine's own confidence (images and OCR'd PDF
         # pages, the latter with a 1-based "page"; a trusted PDF text layer has no recognition
         # uncertainty). Used to route low-confidence readings to human transcription.
@@ -337,7 +391,7 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
             return _result("", filename, False, "The image could not be decoded.")
-        results = reader.readtext(img)
+        results, second_pass = _reread(img, reader.readtext(img))
         text = _rows(results)
         segments = _segments(results)
     except UnsupportedOCRLanguageError as e:
@@ -351,8 +405,8 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
     finally:
         _ocr_slot.release()
     if not text.strip():
-        return _result("", filename, False, "No text could be recognised in the image.")
-    return _result(text, filename, True, ocr_segments=segments)
+        return _result("", filename, False, "No text could be recognised in the image.", second_pass=second_pass)
+    return _result(text, filename, True, ocr_segments=segments, second_pass=second_pass)
 
 
 def _rows(results) -> str:

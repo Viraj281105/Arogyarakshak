@@ -6,10 +6,12 @@ and multi-tier IRDAI grievance timeline tracking.
 """
 
 import logging
+import os
 import uuid
-from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from datetime import date, datetime
+from typing import Literal, Optional
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -17,17 +19,26 @@ from app.account_auth import require_principal
 from app.case_auth import authorize_case, require_case_access
 from app.clinical.serializers import annex_dict, statement_view
 from app.clinical.service import current_statements_for_case, list_case_reviews
+from app.config import settings
 from app.consent import require_case_consent
 from app.database import get_db
 from app.models import BimaNyayCase, BimaNyayGrievance, BimaNyayTimelineEvent, KadiCase
 from app.services.accounts import Principal
+from app.telemetry import claim_flow_metrics as flow
+from app.services.denial_letter import ALLOWED_LETTER_EXTENSIONS, DenialLetterReadResponse, OcrBusy, read_denial_letter
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
 from bimanyay import (
     ClaimDenialInput,
+    DeductionMatchInput,
+    DeductionMatchResult,
     DisputeAuditResult,
+    FollowUpInput,
+    FollowUpResult,
     GrievanceTrackerResponse,
     analyze_insurance_denial,
     calculate_grievance_timeline,
+    draft_follow_up,
+    match_deduction,
 )
 
 logger = logging.getLogger("arogyarakshak.api.bimanyay")
@@ -60,7 +71,41 @@ class TimelineRequest(BaseModel):
     insurer_name: str = Field(..., description="Insurance company name")
     date_initiated: str = Field(..., description="Date grievance initiated (YYYY-MM-DD)")
     claim_number: Optional[str] = Field(None, description="Insurance claim reference number")
-    current_tier: str = Field(default="LEVEL_1_GRO", description="Current escalation tier")
+    current_tier: Literal["LEVEL_1_GRO", "LEVEL_2_BIMA_BHAROSA", "LEVEL_3_OMBUDSMAN"] = Field(
+        default="LEVEL_1_GRO", description="Current escalation tier"
+    )
+    language: Literal["en", "hi", "mr"] = Field(
+        default="en",
+        description="Language of the titles, instructions and explanations in the response. Hindi and Marathi are unreviewed machine text.",
+    )
+    insurer_reply_date: Optional[str] = Field(
+        None,
+        description=(
+            "Date of the insurer's rejection or reply (YYYY-MM-DD). The Ombudsman's one-year limit "
+            "runs from it; without it the start date is used and the response warns that the real "
+            "deadline may be earlier."
+        ),
+    )
+
+    # Audit 2026-12-11 (RT-05): an unreadable date used to become "today" silently, which
+    # moved every deadline later. Refuse it instead (422 with the standard error payload).
+    @field_validator("date_initiated", "insurer_reply_date")
+    @classmethod
+    def _iso_date(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        try:
+            parsed = datetime.strptime(value, "%Y-%m-%d").date()
+        except ValueError:
+            raise ValueError("Use a real calendar date in the form YYYY-MM-DD.") from None
+        return parsed.isoformat()
+
+    @field_validator("insurer_reply_date")
+    @classmethod
+    def _reply_not_in_future(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and date.fromisoformat(value) > date.today():
+            raise ValueError("The insurer's reply date cannot be in the future.")
+        return value
 
 
 @router.post("/analyze", response_model=DisputeAuditResult, status_code=status.HTTP_200_OK)
@@ -79,7 +124,9 @@ async def analyze_denial(
     """
     linked_case = await _authorize_optional_case(case_id, db, principal)
     try:
-        result = analyze_insurance_denial(req, language=language)
+        with flow.flow_span("bimanyay.analyze", category=str(req.denial_category), language=language):
+            result = analyze_insurance_denial(req, language=language)
+        flow.record_appeal_analysis(str(req.denial_category), str(result.outcome), language)
 
         # Persist audit record in database
         record_id = str(uuid.uuid4())
@@ -112,6 +159,83 @@ async def analyze_denial(
         raise
 
 
+@router.post("/follow-up", response_model=FollowUpResult, status_code=status.HTTP_200_OK)
+async def follow_up_letter(
+    req: FollowUpInput,
+    response: Response,
+    language: str = "en",
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the
+    newest facts support; anything the first appeal relied on that they no longer support is listed as dropped.
+    Nothing is stored: the request and the letter exist only for this call.
+    """
+    # The letter quotes the person's own documents: keep it out of any shared cache.
+    response.headers["Cache-Control"] = "no-store"
+    with flow.flow_span("bimanyay.follow_up", reply_kind=str(req.reply_kind), language=language):
+        result = draft_follow_up(req, language=language)
+    flow.record_followup(str(req.reply_kind), str(result.outcome))
+    return result
+
+
+@router.post("/deductions/match", response_model=DeductionMatchResult, status_code=status.HTTP_200_OK)
+async def match_deductions_route(
+    req: DeductionMatchInput,
+    response: Response,
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Shows which lines of the person's itemised bill add up to the amount the insurer deducted. Arithmetic on the
+    amounts sent in; it makes no finding about the insurer. Nothing is stored.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    with flow.flow_span("bimanyay.deduction_match", lines=len(req.lines)) as span:
+        result = match_deduction(req)
+        if span is not None:
+            span.set_attribute("arogya.outcome", result.outcome)
+    flow.record_deduction_match(result.outcome, len(req.lines))
+    return result
+
+
+@router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)
+async def read_denial_letter_route(
+    response: Response,
+    file: UploadFile = File(..., description="The insurer's rejection letter: PDF, photo or text."),
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the
+    exact words it came from. Nothing is stored: the file, its text and the result exist only
+    for this request. The person must confirm every value before it is used.
+    """
+    extension = os.path.splitext(file.filename or "")[1].lower()
+    if extension not in ALLOWED_LETTER_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Unsupported document type. Allowed: " + ", ".join(sorted(ALLOWED_LETTER_EXTENSIONS)),
+        )
+    file_bytes = await file.read(settings.max_upload_bytes + 1)
+    if not file_bytes:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty document uploaded")
+    if len(file_bytes) > settings.max_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"Document exceeds the {settings.max_upload_bytes // (1024 * 1024)} MB upload limit.",
+        )
+    try:
+        result = await read_denial_letter(file_bytes, file.filename or "")
+    except OcrBusy:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The document reader is busy. Please try again in a moment.",
+            headers={"Retry-After": "10"},
+        ) from None
+    # The result quotes the person's letter: keep it out of any shared cache.
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
 @router.post("/timeline", response_model=GrievanceTrackerResponse, status_code=status.HTTP_200_OK)
 async def track_timeline(
     req: TimelineRequest,
@@ -131,7 +255,20 @@ async def track_timeline(
             date_initiated=req.date_initiated,
             claim_number=req.claim_number,
             current_tier=req.current_tier,
+            insurer_reply_date=req.insurer_reply_date,
+            language=req.language,
         )
+        # The stored record stays in English whatever language the person reads, so the claim pack and any other
+        # reader of it see one canonical wording.
+        stored = timeline if req.language == "en" else calculate_grievance_timeline(
+            insurer_name=req.insurer_name,
+            date_initiated=req.date_initiated,
+            claim_number=req.claim_number,
+            current_tier=req.current_tier,
+            insurer_reply_date=req.insurer_reply_date,
+        )
+
+        flow.record_timeline(str(req.language), str(req.current_tier))
 
         # Persist grievance record
         grievance_id = str(uuid.uuid4())
@@ -146,7 +283,7 @@ async def track_timeline(
         )
         db.add(grievance_record)
 
-        for event in timeline.timeline_events:
+        for event in stored.timeline_events:
             event_record = BimaNyayTimelineEvent(
                 id=str(uuid.uuid4()),
                 grievance_id=grievance_id,

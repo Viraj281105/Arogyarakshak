@@ -25,6 +25,16 @@ export interface RegulatoryViolation {
 
 export type DisputeOutcome = "GROUNDS_FOUND" | "NEEDS_MORE_INFORMATION" | "NO_GROUNDS_FOUND";
 
+export interface FollowUpResult {
+  outcome: DisputeOutcome;
+  changes: string[];
+  grounds_now: string;
+  no_longer_relied_on: string[];
+  information_needed: string[];
+  questions_for_insurer: string[];
+  letter: string;
+}
+
 export interface DisputeAuditResult {
   outcome: DisputeOutcome;
   /** The grounds found, or why none can be stated. */
@@ -37,6 +47,8 @@ export interface DisputeAuditResult {
   level_2_bimabharosa_text: string;
   level_3_ombudsman_grounds: string;
   clinical_review?: ClinicalReviewTrigger | null;
+  /** What to attach to the appeal and who can supply it (suggestions, not legal requirements). */
+  evidence_checklist?: { what: string; from_whom: string }[];
 }
 
 export interface GrievanceTimelineEvent {

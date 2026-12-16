@@ -50,6 +50,21 @@ Open `http://localhost:47100/login`. Use `localhost` for both web and API: `127.
 different site to the sign-in cookie. Over plain HTTP, Chrome accepts the Secure cookie on
 `localhost`; if your browser does not, set `SESSION_COOKIE_SECURE=false` for local use only.
 
+## A claim-rejection walk (about five minutes)
+
+The flow the project leads with. Synthetic letter: `demo/documents/D_insurance_denial_letter.txt`. Do not use a real letter on a demo machine.
+
+1. Sign in, open **BimaNyay** (`/app/case/bimanyay`). Choose *Read my letter* and pick the synthetic letter. Say that the file is read and discarded.
+2. **Check what we read.** The reader finds the policy number (`DEMO-POL-0042`), the claim number (`DEMO-D-7788`) and the stated reason, each with the words it came from. It does **not** find the insurer's name, the letter date, the amounts or the clause: those show "not found" and you type them. Tick or correct each row, then *Use these*. Point out that nothing was filled in for you.
+3. Fill what is still blank with invented values (insurer name, tenure, claimed and denied amounts, diagnosis, the date you sent your complaint). Choose *Does the letter allege fraud?* and *Does it point to specific policy terms?* as the letter says (it names an exclusion clause but no clause number). Press *Check the denial and draft appeals*.
+4. Read the result. Say what each outcome means, that "no ground found" is never "the decision is right", and that a clause the app cannot read is never answered "no ground". Show the **documents that may help** list and who can supply each.
+5. Show **What to do today** (one step and its date) and the deadlines. Add a reply date to show the one-year limit counting from it. Switch to हिंदी and say the text is machine-written.
+6. Press *Add deadlines to my calendar*: the file has generic titles and no health or insurer detail.
+7. Open **The insurer replied? Write a follow-up**. Choose "gave a different reason", change the reason to one alleging fraud and say *yes* to fraud. Show the letter dropping the moratorium point instead of repeating it.
+8. On a phone build (not the web demo): *Remind me before each deadline*, and **Your progress** to record that you sent the appeal.
+
+What this demo does **not** show: a reminder arriving on a real phone (checked by hand only), a scanned photo read by OCR (needs the OCR engine), and anything on a held-out letter.
+
 ## A ten-minute walk
 
 1. **Public site.** The promise, how it works, privacy. Switch to हिंदी or मराठी and say that these

@@ -13,6 +13,11 @@ from bimanyay.models import ClaimDenialInput
 
 _TEXT = {
     "en": {
+        "claim_ref": "Claim No: {claim}",
+        "letter_date": "Date of the insurer's letter: {date}",
+        "claim_placeholder": "[CLAIM NUMBER]",
+        "portal_claim": "Claim No: {claim}.",
+        "portal_date": "The insurer's letter is dated {date}.",
         "to": "TO:\nThe Grievance Redressal Officer (GRO)",
         "subject": "SUBJECT: Request for review of the decision on a claim under Policy No. {policy}",
         "hello": "Dear Sir / Madam,",
@@ -34,6 +39,11 @@ _TEXT = {
         "relief": "9. Relief Sought:\nA direction to {insurer} to review the decision and pay the admissible amount.",
     },
     "hi": {
+        "claim_ref": "दावा संख्या: {claim}",
+        "letter_date": "बीमाकर्ता के पत्र की तारीख़: {date}",
+        "claim_placeholder": "[दावा संख्या]",
+        "portal_claim": "दावा संख्या: {claim}।",
+        "portal_date": "बीमाकर्ता का पत्र {date} का है।",
         "to": "प्रति:\nशिकायत निवारण अधिकारी (GRO)",
         "subject": "विषय: पॉलिसी संख्या {policy} के अंतर्गत दावे के निर्णय की समीक्षा का अनुरोध",
         "hello": "महोदय / महोदया,",
@@ -55,6 +65,11 @@ _TEXT = {
         "relief": "९. प्रार्थित अनुतोष:\n{insurer} को निर्णय की समीक्षा कर देय राशि चुकाने का निर्देश।",
     },
     "mr": {
+        "claim_ref": "दावा क्रमांक: {claim}",
+        "letter_date": "विमा कंपनीच्या पत्राची तारीख: {date}",
+        "claim_placeholder": "[दावा क्रमांक]",
+        "portal_claim": "दावा क्रमांक: {claim}.",
+        "portal_date": "विमा कंपनीचे पत्र {date} चे आहे.",
         "to": "प्रति:\nतक्रार निवारण अधिकारी (GRO)",
         "subject": "विषय: पॉलिसी क्र. {policy} अंतर्गत दाव्यावरील निर्णयाच्या पुनर्विचाराची विनंती",
         "hello": "महोदय / महोदया,",
@@ -86,6 +101,19 @@ def _values(data: ClaimDenialInput) -> dict:
     )
 
 
+def _reference_lines(data: ClaimDenialInput, t: dict, placeholder: bool) -> list[str]:
+    """The claim reference and letter date, only as given. `placeholder` asks the person for a missing claim
+    number in the two letters that are completed by hand; the portal text never carries a placeholder."""
+    lines = []
+    if data.claim_number:
+        lines.append(t["claim_ref"].format(claim=data.claim_number))
+    elif placeholder:
+        lines.append(t["claim_ref"].format(claim=t["claim_placeholder"]))
+    if data.insurer_letter_date:
+        lines.append(t["letter_date"].format(date=data.insurer_letter_date))
+    return lines
+
+
 def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """The letter to the insurer's Grievance Redressal Officer."""
     t = _TEXT[catalogue.normalise_language(language)]
@@ -93,6 +121,7 @@ def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, lang
     parts = [
         t["to"] + "\n" + input_data.insurer_name,
         t["subject"].format(**v),
+        *(["\n".join(_reference_lines(input_data, t, placeholder=True))]),
         t["hello"],
         t["opening"].format(**v),
         f'{t["reason"]}\n"{input_data.denial_reason_raw}"',
@@ -110,14 +139,32 @@ def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, lang
     return "\n\n".join(parts) + "\n"
 
 
+_PORTAL_LIMIT = 2000  # characters accepted by the Bima Bharosa web form
+
+
 def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """Short text within the 2,000-character limit of the Bima Bharosa web form."""
     t = _TEXT[catalogue.normalise_language(language)]
-    parts = [t["portal"].format(**_values(input_data))]
+    values = _values(input_data)
+    tail = []
+    if input_data.claim_number:
+        tail.append(t["portal_claim"].format(claim=input_data.claim_number))
+    if input_data.insurer_letter_date:
+        tail.append(t["portal_date"].format(date=input_data.insurer_letter_date))
     if finding.outcome == "GROUNDS_FOUND":
-        parts.append(t["portal_grounds"].format(grounds=finding.grounds))
-    parts.append(t["portal_ask"])
-    return " ".join(parts)[:2000]
+        tail.append(t["portal_grounds"].format(grounds=finding.grounds))
+    tail.append(t["portal_ask"])
+
+    def build(reason: str) -> str:
+        return " ".join([t["portal"].format(**{**values, "reason_text": reason}), *tail])
+
+    text = build(values["reason_text"])
+    if len(text) > _PORTAL_LIMIT:
+        # Shorten the quoted insurer reason, never the request (audit 2026-12-11, RT-07):
+        # cutting the end dropped the request line. The quote is marked as shortened.
+        room = max(0, len(values["reason_text"]) - (len(text) - _PORTAL_LIMIT) - 1)
+        text = build(values["reason_text"][:room].rstrip() + "…")
+    return text[:_PORTAL_LIMIT]
 
 
 def draft_ombudsman_statement(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
@@ -125,4 +172,5 @@ def draft_ombudsman_statement(input_data: ClaimDenialInput, finding: Finding, la
     t = _TEXT[catalogue.normalise_language(language)]
     v = _values(input_data)
     grounds = finding.grounds if finding.outcome == "GROUNDS_FOUND" else t["own_grounds"]
-    return "\n\n".join([t["statement"], t["fields"].format(**v) + "\n" + grounds, t["relief"].format(**v)]) + "\n"
+    ref = "\n".join(_reference_lines(input_data, t, placeholder=True))
+    return "\n\n".join([t["statement"], ref, t["fields"].format(**v) + "\n" + grounds, t["relief"].format(**v)]) + "\n"

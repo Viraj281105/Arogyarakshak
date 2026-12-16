@@ -9,6 +9,98 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2026-12-11/`). No new
+features; the legal wording still needs a practitioner's review.
+
+### Fixed
+- **CHIEF-02: "Paracetamol IV" was read as a procedure.** A drug name followed by a route (IV, IM, SC)
+  is now a medicine, so DawaCheck no longer reports "no medicine in the case". A leading route
+  ("IV Cannulation") is still a procedure.
+- **The offline hospital-bill query was judged as a denial appeal.** The Judge scored it against a
+  denial code, a clinical section and a statutory section it has no reason to carry, so a correct letter
+  could show "Automated check suggests revision". `run_judge_agent` takes `letter_kind`; the bill query
+  is now checked for itemised amounts, a request for a written explanation, the CGHS "reference, not a
+  cap" statement, leftover placeholders and stray denial wording. The default is unchanged.
+- **CHIEF-05: amounts on the case overview had no rupee sign** ("Potential savings 46750"). Rupee
+  amounts in a stored check summary now show as ₹. The appeal download button no longer says "signed":
+  the PDF carries a tamper-check code, not a legal signature. (The API already refuses to start in
+  production with the default signing secret.)
+- **REG-03: the 5 percent above the NPPA ceiling is now explained.** It is an allowance for GST, not an
+  NPPA rule, and the explanation says where the rate comes from and that it has not been checked
+  against the notification.
+- **REG-02: letters no longer call 30 days an IRDAI mandate.** The offline letters (English, Hindi,
+  Marathi) and the drafting prompt ask for a written reply within 30 days of the letter instead. The
+  rule's source (regulation 27 of the 2016 Regulations) was repealed in 2024 and is unverified.
+
+## [1.2.0-rc.1] - 2026-12-14 (candidate, not released)
+
+The rejected-claim flow, end to end. Everything below is measured on synthetic or team-written data. The legal
+wording and the 14 new denial rules still need a practitioner's review (`docs/validation/denial-rules-review.md`);
+Hindi and Marathi text is machine-translated and unreviewed.
+
+### Added
+- **Read the rejection letter** (`POST /api/v1/bimanyay/denial-letter/read`): the insurer's letter (PDF, photo or text) is
+  read in memory and discarded. Each value (policy and claim number, letter date, amounts, stated reason, clause) is shown
+  with the words it came from; nothing reaches an appeal until the person confirms or corrects it (ADR-038).
+  An optional model pass can only add an exact quotation from the letter, after names and numbers are masked.
+- **Web and mobile screens** to upload or photograph the letter and check what was read.
+- **New denial paths:** not medically necessary, and exclusion clause, with an **evidence checklist** of documents that may
+  help and who can supply each.
+- **Deadlines:** English, Hindi and Marathi timeline; India-time dates; a calendar (`.ics`) file on the web; local phone
+  reminders on mobile (`expo-notifications`); a "What to do today" card on the web.
+- **Follow-up letter** (`POST /api/v1/bimanyay/follow-up`): says what changed after the insurer's reply and repeats no
+  ground the new facts do not support. Stateless.
+- **Mobile action tracker** on the BimaNyay screen, as on the web.
+- Landing page, README and demo guide lead with the rejected-claim flow; `docs/operations/hosting-options.md`
+  compares three single-server options (nothing bought).
+
+### Changed
+- Claim number and letter date now flow into all three appeal drafts. API additions are additive (`docs/api/openapi.json`).
+
+### Not verified
+See `docs/planning/week-2026-12-14-review.md`.
+
+## [1.1.0] - 2026-12-11
+
+Fixes from a read-only audit of 1.0.0 (report: `docs/evaluation/audit-2026-12-11/`). No new
+features. Every result is still measured on synthetic or team-written data, and the legal
+citations have not yet been reviewed by a qualified practitioner.
+
+### Fixed
+- **The Ombudsman deadline could be later than the real one.** BimaNyay counted the Insurance
+  Ombudsman's one-year limit from the dispute start date, and the web and mobile apps always sent
+  today. Rule 14(3)(b) of the Insurance Ombudsman Rules, 2017 counts it from the insurer's reply.
+  `POST /api/v1/bimanyay/timeline` takes an optional `insurer_reply_date`, both apps ask for it,
+  and without it the result says the real deadline may be earlier. A passed limit is shown as
+  overdue at any stage.
+- **The ICD-10 check called a bill "consistent" when only one procedure matched.** An
+  appendicitis bill that also billed a cholecystectomy read as consistent. The check now reports
+  `mixed` and names the procedure the reference expects for a different diagnosis.
+- **Impossible figures produced appeal letters.** A tenure that was not a number gave a "grounds
+  found" letter saying "nan years", and a denied amount larger than the claim went into the letter
+  unchecked. `/bimanyay/analyze` now refuses them (422).
+- **Free-text denial categories** such as "pre-existing disease" now reach the moratorium rule
+  instead of "no grounds found".
+- **Unreadable dates no longer become today.** `/bimanyay/timeline` refuses an unreadable or
+  impossible date, a future reply date and an unknown stage (422).
+- **The Bima Bharosa portal text** shortens the quoted insurer reason instead of cutting off the
+  request at the 2,000-character limit.
+- **Two different operations are no longer offered as duplicates** (for example appendectomy and
+  cholecystectomy), which could drop a bill line from the audit. Entity-resolution evaluation:
+  zero false merges, merge precision and recall unchanged.
+- **The offline bill-query letter** no longer asks the patient to fill in insurer-denial details
+  (`letter_kind` on the appeal response).
+- **Mobile:** a refused form is shown to the user instead of being queued for offline retry.
+
+### Changed
+- The moratorium ground states the patient's tenure and "no fraud alleged" answer as the
+  patient's own reading of their documents, not as established fact (English, Hindi, Marathi).
+- The appeal grounding check now reads "paragraph N" citations, so an invented paragraph number
+  is flagged.
+- API compatibility: additive fields and the new 422 rules are listed in
+  `docs/api/compatibility.md`. Hindi and Marathi strings added in this release are machine
+  translated and unreviewed.
+
 ## [1.0.0] - 2026-12-11
 
 First stable release. It contains everything in 1.0.0-rc.1, rc.2 and rc.3, plus the

@@ -40,6 +40,10 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        # Hindi and Marathi OCR weights (about 215 MB, fetched from the official EasyOCR release host during the
+        # build only). Set to `en` for a smaller image; then also set OCR_FALLBACK_LANGUAGES to empty.
+        OCR_BAKE_LANGUAGES: ${OCR_BAKE_LANGUAGES:-en,hi,mr}
     restart: unless-stopped
     # Local dev only: hot reload. The image's default CMD runs without --reload.
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "47101", "--reload", "--no-access-log"]
@@ -96,6 +100,9 @@ services:
       # Languages EasyOCR loads (weights must be baked into the image, see OCR_BAKE_LANGUAGES) and the
       # PyTorch thread cap for OCR; empty = min(8, processors). See docs/configuration/environment-variables.md.
       OCR_LANGUAGES: ${OCR_LANGUAGES:-en}
+      # Second pass for a photographed Hindi or Marathi letter: runs only when the English reading is garbage.
+      OCR_FALLBACK_LANGUAGES: ${OCR_FALLBACK_LANGUAGES-hi,mr,en}
+      OCR_FALLBACK_CONFIDENCE: ${OCR_FALLBACK_CONFIDENCE:-0.4}
       OCR_TORCH_THREADS: ${OCR_TORCH_THREADS:-}
       SAFETY_RULE_REQUIRED_APPROVALS: ${SAFETY_RULE_REQUIRED_APPROVALS:-1}
       # LLM reliability (ADR-024), read by kadi.llm from the process environment. Empty or

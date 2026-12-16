@@ -1,6 +1,7 @@
 # End-to-end tests
 
 Playwright against the **running** local stack, in the installed Google Chrome. Synthetic data only.
+Set `PW_CHANNEL=` (empty) to use Playwright's own Chromium instead (`npx playwright install --with-deps chromium`), for example in a Linux container with host networking.
 
 ```powershell
 .\scripts\stack.ps1 up

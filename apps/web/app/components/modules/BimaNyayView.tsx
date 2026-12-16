@@ -8,11 +8,19 @@ import { LazyModulePlan } from "../actions/LazyModulePlan";
 import { AppealDrafts } from "./bimanyay/AppealDrafts";
 import { ClinicalSection } from "./bimanyay/ClinicalSection";
 import { DisputeSummary } from "./bimanyay/DisputeSummary";
+import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
+import { DeductionMatch } from "./bimanyay/DeductionMatch";
+import { LetterUpload } from "./bimanyay/LetterUpload";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
+import { NextStep } from "./bimanyay/NextStep";
+import { FollowUpLetter } from "./bimanyay/FollowUpLetter";
+import type { AnalyzedFacts } from "./bimanyay/followUp";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
 import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
+import type { DenialLetterRead } from "../../lib/denialLetter";
+import type { FormPatch } from "../../lib/confirmFacts";
 
 interface BimaNyayViewProps {
   currentLang: Language;
@@ -48,8 +56,24 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // "unknown" is sent as null: the rules then ask for the fact instead of assuming it.
   const [fraudAlleged, setFraudAlleged] = useState("unknown");
   const [clauseCited, setClauseCited] = useState("unknown");
-  // The day the deadlines are counted from (the timeline request's date_initiated).
+  // Date on the insurer's rejection letter (optional): the Ombudsman's one year runs from it.
+  const [replyDate, setReplyDate] = useState("");
+  // The insurer's claim number, which is not the policy number. Optional; never filled in for the person.
+  const [claimNumber, setClaimNumber] = useState("");
+  // The day the person sent (or will send) the step-1 complaint: the deadlines are counted from it.
+  // Asked, never assumed: with no date the deadlines are not calculated.
+  const [startDate, setStartDate] = useState("");
+  // The date the deadlines were actually counted from (the timeline request's date_initiated).
   const [countedFrom, setCountedFrom] = useState<string | null>(null);
+  // What the reader proposed from an uploaded rejection letter. Proposals only: a value reaches the form only
+  // through applyLetterValues, which the check screen (ConfirmFacts) calls with the rows the person confirmed.
+  const [letterRead, setLetterRead] = useState<DenialLetterRead | null>(null);
+  // How many confirmed values were added to the form (null until the person has used them), and a key that
+  // restarts the upload step when the person walks away from the check screen.
+  const [lettersApplied, setLettersApplied] = useState<number | null>(null);
+  const [uploadKey, setUploadKey] = useState(0);
+  // Exactly what the first analysis was sent with: the follow-up letter compares the insurer's newest letter to it.
+  const [analyzedFacts, setAnalyzedFacts] = useState<AnalyzedFacts | null>(null);
 
   // Every field feeds a legal appeal letter, so none may be blank or invented.
   const bimaNyayFormComplete =
@@ -64,35 +88,60 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     (v) => v.trim() === ""
   ).length;
 
+  // The ONLY place a value read from the letter enters the form. `patch` holds confirmed rows only (confirmFacts.ts).
+  const applyLetterValues = (patch: FormPatch) => {
+    if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
+    if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
+    if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
+    if (patch.replyDate !== undefined) setReplyDate(patch.replyDate);
+    if (patch.claimedAmount !== undefined) setClaimedAmount(patch.claimedAmount);
+    if (patch.deniedAmount !== undefined) setDeniedAmount(patch.deniedAmount);
+    if (patch.denialReason !== undefined) setDenialReason(patch.denialReason);
+    if (patch.clauseCited !== undefined) setClauseCited(patch.clauseCited);
+    if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
+    setLettersApplied(Object.keys(patch).length);
+    setLetterRead(null);
+  };
+
   const answer = (value: string) => (value === "yes" ? true : value === "no" ? false : null);
 
   const handleAnalyze = async () => {
     if (!bimaNyayFormComplete) return;
+    const facts: AnalyzedFacts = {
+      policy_number: policyNumber,
+      insurer_name: insurerName,
+      policy_age_years: parseFloat(policyAgeYears) || 0,
+      claimed_amount: parseFloat(claimedAmount) || 0,
+      denied_or_deducted_amount: parseFloat(deniedAmount) || 0,
+      denial_category: denialCategory,
+      denial_reason_raw: denialReason,
+      diagnosis,
+      fraud_alleged: answer(fraudAlleged),
+      policy_clause_cited: answer(clauseCited),
+      claim_number: claimNumber.trim() || null,
+      insurer_letter_date: replyDate || null,
+    };
+    setAnalyzedFacts(facts);
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
       headers: caseAuthHeaders(caseToken),
-      body: {
-        policy_number: policyNumber,
-        insurer_name: insurerName,
-        policy_age_years: parseFloat(policyAgeYears) || 0,
-        claimed_amount: parseFloat(claimedAmount) || 0,
-        denied_or_deducted_amount: parseFloat(deniedAmount) || 0,
-        denial_category: denialCategory,
-        denial_reason_raw: denialReason,
-        diagnosis,
-        fraud_alleged: answer(fraudAlleged),
-        policy_clause_cited: answer(clauseCited),
-      },
+      body: facts,
     });
 
-    // Also fetch timeline
-    const today = new Date().toISOString().split("T")[0];
-    setCountedFrom(today);
+    // Also fetch the timeline, but only from a date the person gave: counting from today
+    // when they complained last month would show deadlines that are too late.
+    if (!startDate) {
+      setCountedFrom(null);
+      return;
+    }
+    setCountedFrom(startDate);
     await timelineApi.execute("/api/v1/bimanyay/timeline", {
       body: {
         insurer_name: insurerName,
-        date_initiated: today,
-        claim_number: policyNumber,
+        date_initiated: startDate,
+        claim_number: claimNumber.trim() || null,
         current_tier: "LEVEL_1_GRO",
+        insurer_reply_date: replyDate || null,
+        language: currentLang,
       },
     });
   };
@@ -161,6 +210,40 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         </div>
         <p className="bn-fine">{tr("Copy these from the insurer's denial letter. Every field goes into the appeal drafts, so nothing is guessed or filled in for you.")}</p>
 
+        <LetterUpload
+          key={uploadKey}
+          onRead={(read) => {
+            setLetterRead(read);
+            setLettersApplied(null);
+          }}
+        />
+        {letterRead && letterRead.status !== "unreadable" && (
+          <ConfirmFacts
+            result={letterRead}
+            categoryLabels={{
+              PED_NON_DISCLOSURE: t.denialCategoryPedNonDisclosure,
+              ROOM_RENT_CAPPING: t.denialCategoryRoomRentCapping,
+              INVESTIGATION_ONLY: t.denialCategoryInvestigationOnly,
+              DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
+              EXCLUSION_CLAUSE: tr("Policy exclusion"),
+              NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
+            }}
+            onApply={applyLetterValues}
+            onCancel={() => {
+              setLetterRead(null);
+              setUploadKey((k) => k + 1);
+            }}
+          />
+        )}
+        {lettersApplied !== null && (
+          <StatePanel kind="success">
+            {lettersApplied === 1
+              ? tr("1 value from your letter was added to the form below.")
+              : tr("{count} values from your letter were added to the form below.", { count: lettersApplied })}{" "}
+            {tr("Check the form, fill in anything still empty, then press the check button.")}
+          </StatePanel>
+        )}
+
         <fieldset className="bm-group">
           <legend>{tr("The policy")}</legend>
           <div className="bm-grid-3">
@@ -201,6 +284,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
                 <option value="ROOM_RENT_CAPPING">{t.denialCategoryRoomRentCapping}</option>
                 <option value="INVESTIGATION_ONLY">{t.denialCategoryInvestigationOnly}</option>
                 <option value="DELAYED_INTIMATION">{t.denialCategoryDelayedIntimation}</option>
+                <option value="EXCLUSION_CLAUSE">{tr("Policy exclusion")}</option>
+                <option value="NOT_MEDICALLY_NECESSARY">{tr("Treatment said not to be medically necessary")}</option>
               </select>
             </div>
             {text("bm-diagnosis", t.diagnosis, diagnosis, setDiagnosis)}
@@ -208,6 +293,47 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <div className="ds-grid">
             {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
             {question("bm-terms", tr("Does the letter point to specific policy terms?"), clauseCited, setClauseCited)}
+          </div>
+          <div className="ds-grid">
+            <div className="ds-field">
+              <label className="input-label" htmlFor="bm-claim-number">
+                {tr("Claim number (not the policy number)")}
+              </label>
+              <input id="bm-claim-number" type="text" className="input-field" value={claimNumber} onChange={(e) => setClaimNumber(e.target.value)} />
+            </div>
+            <div className="ds-field">
+              <label className="input-label" htmlFor="bm-start-date">
+                {tr("Date you sent (or will send) the first complaint")}
+              </label>
+              <input
+                id="bm-start-date"
+                type="date"
+                className="input-field"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                aria-describedby="bm-start-date-hint"
+              />
+              <p id="bm-start-date-hint" className="bn-fine">
+                {tr("Your deadlines are counted from this date. Leave it empty and no deadlines are calculated.")}
+              </p>
+            </div>
+          </div>
+          <div className="ds-field">
+            <label className="input-label" htmlFor="bm-reply-date">
+              {tr("Date of the insurer's rejection letter")}
+            </label>
+            <input
+              id="bm-reply-date"
+              type="date"
+              className="input-field"
+              value={replyDate}
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => setReplyDate(e.target.value)}
+              aria-describedby="bm-reply-date-hint"
+            />
+            <p id="bm-reply-date-hint" className="bn-fine">
+              {tr("The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one.")}
+            </p>
           </div>
           <div className="ds-field">
             <label className="input-label" htmlFor="bm-reason">
@@ -244,13 +370,17 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         )}
       </section>
 
+      <DeductionMatch caseId={caseId} caseToken={caseToken} deniedAmount={deniedAmount} />
+
       {/* Real Audit Results */}
       {result && (
         <div className="bm-results">
+          <NextStep timeline={timelineApi.data} currentLang={currentLang} />
           <DisputeSummary result={result} currentLang={currentLang} />
           <LazyModulePlan module="bimanyay" result={result} timeline={timelineApi.data?.timeline_events ?? []} caseId={caseId} />
           <ClinicalSection result={result} caseId={caseId} caseToken={caseToken} insurerName={insurerName} />
           <AppealDrafts result={result} currentLang={currentLang} />
+          {analyzedFacts && <FollowUpLetter key={JSON.stringify(analyzedFacts)} earlier={analyzedFacts} currentLang={currentLang} caseToken={caseToken} />}
           {/* Real Statutory SLA Tracker */}
           <SlaTimeline
             timeline={timelineApi.data}

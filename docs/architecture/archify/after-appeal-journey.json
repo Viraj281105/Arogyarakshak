@@ -1,0 +1,108 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "After the appeal: deadlines, reply and follow-up",
+  "output": "after-appeal-journey.html",
+  "quality_profile": "showcase"
+ },
+ "lanes": [
+  {
+   "id": "p",
+   "label": "Person"
+  },
+  {
+   "id": "a",
+   "label": "App"
+  }
+ ],
+ "mainPath": [
+  "appeal",
+  "deadlines",
+  "reply",
+  "follow",
+  "deduct",
+  "next"
+ ],
+ "nodes": [
+  {
+   "id": "appeal",
+   "lane": "a",
+   "col": 0,
+   "type": "backend",
+   "label": "Appeal drafted",
+   "sublabel": "three tiers"
+  },
+  {
+   "id": "deadlines",
+   "lane": "a",
+   "col": 1,
+   "type": "backend",
+   "label": "Deadlines",
+   "sublabel": "calendar, reminders"
+  },
+  {
+   "id": "reply",
+   "lane": "p",
+   "col": 2,
+   "type": "external",
+   "label": "Insurer replies",
+   "sublabel": "or stays silent"
+  },
+  {
+   "id": "follow",
+   "lane": "a",
+   "col": 3,
+   "type": "backend",
+   "label": "Follow-up letter",
+   "sublabel": "what changed"
+  },
+  {
+   "id": "deduct",
+   "lane": "a",
+   "col": 4,
+   "type": "backend",
+   "label": "Match deduction",
+   "sublabel": "to bill lines"
+  },
+  {
+   "id": "next",
+   "lane": "p",
+   "col": 5,
+   "type": "frontend",
+   "label": "Next step",
+   "sublabel": "What to do today"
+  }
+ ],
+ "edges": [
+  {
+   "id": "a1",
+   "from": "appeal",
+   "to": "deadlines"
+  },
+  {
+   "id": "a2",
+   "from": "deadlines",
+   "to": "reply",
+   "label": "wait"
+  },
+  {
+   "id": "a3",
+   "from": "reply",
+   "to": "follow",
+   "label": "reply kind"
+  },
+  {
+   "id": "a4",
+   "from": "follow",
+   "to": "deduct",
+   "variant": "dashed",
+   "label": "part paid"
+  },
+  {
+   "id": "a5",
+   "from": "deduct",
+   "to": "next"
+  }
+ ]
+}

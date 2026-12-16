@@ -10,6 +10,7 @@ import { TimelineChart } from "../../ui/Charts";
 import type { GrievanceTrackerResponse } from "./types";
 import { useT } from "../../../i18n/useT";
 import { LOCALE, msg } from "../../../i18n/format";
+import { buildIcs } from "./calendar";
 
 // Statutory SLA tier states (bimanyay.tracker) in plain language.
 const SLA_STATUS_LABEL: Record<string, string> = {
@@ -34,10 +35,16 @@ function daysUntil(iso: string): number | null {
   return Math.round((d.getTime() - today.getTime()) / 86_400_000);
 }
 
-const formatDate = (iso: string, lang: Language) => {
+export const formatDate = (iso: string, lang: Language) => {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
 };
+
+/** Today as YYYY-MM-DD in the person's own calendar (not UTC). */
+export function localToday(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 /** The statutory grievance deadlines (bimanyay.tracker), each with its explanation trail;
  *  before they are calculated, the three escalation tiers in general terms. */
@@ -59,6 +66,36 @@ export function SlaTimeline({
   const tr = useT();
   const t = translations[currentLang].modules.bimanyay;
   const events = timeline?.timeline_events ?? [];
+  const [calendarNote, setCalendarNote] = React.useState<string | null>(null);
+
+  // The file is made here from the deadlines on screen; nothing is sent. Titles carry no health or personal detail.
+  const addToCalendar = () => {
+    const ics = buildIcs(
+      events,
+      {
+        summary: {
+          LEVEL_1_GRO: tr("ArogyaRakshak: insurer reply window ends"),
+          LEVEL_2_BIMA_BHAROSA: tr("ArogyaRakshak: Bima Bharosa step due"),
+          LEVEL_3_OMBUDSMAN: tr("ArogyaRakshak: Ombudsman one-year limit"),
+        },
+        description: tr("Open ArogyaRakshak to see the next step. Check this date against your own records: it is counted from the dates you entered."),
+      },
+      localToday(),
+    );
+    if (!ics) {
+      setCalendarNote(tr("There is no upcoming deadline to add."));
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "arogyarakshak-deadlines.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setCalendarNote(tr("Calendar file saved. Open it to add the dates to your calendar."));
+  };
 
   return (
     <section className="case-panel bn-card" aria-labelledby="bm-deadlines-title">
@@ -66,7 +103,7 @@ export function SlaTimeline({
         <h3 id="bm-deadlines-title">{t.timelineTitle}</h3>
       </div>
       {countedFrom && events.length > 0 && (
-        <p className="bn-fine">{tr("Counted from today ({value}), assuming you send the step-1 appeal today. Calendar days; holidays are not applied.", { value: formatDate(countedFrom, currentLang) })}</p>
+        <p className="bn-fine">{tr("Counted from the date you entered ({value}). Calendar days; holidays are not applied.", { value: formatDate(countedFrom, currentLang) })}</p>
       )}
       {events.length > 0 && (
         <ListenSummary lang={currentLang} panel="deadline" summary={buildDeadlineSummary(events, currentLang)} />
@@ -87,6 +124,10 @@ export function SlaTimeline({
               detail: SLA_STATUS_LABEL[ev.status] ? tr(SLA_STATUS_LABEL[ev.status]) : ev.status,
             }))}
           />
+          <div className="ds-form-actions">
+            <button type="button" className="btn btn-secondary" onClick={addToCalendar}>{tr("Add deadlines to my calendar")}</button>
+            <span className="ds-hint" role="status" aria-live="polite">{calendarNote}</span>
+          </div>
           <ol className="timeline bm-deadlines">
           {events.map((event, idx) => {
             const days = daysUntil(event.deadline_date);

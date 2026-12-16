@@ -8,7 +8,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg?logo=next.js&logoColor=white)](https://nextjs.org)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 
-**Evidence-first decision support for Indian patients facing hospital bills, insurance denials and medicine prices — where every machine output says what it is, and anything uncertain goes to a named human before anyone acts on it.**
+**Was your health insurance claim rejected? Upload the insurer's letter, check what the app read from it, get an appeal letter that shows its basis, and be reminded before each deadline. Evidence-first decision support for Indian patients — every machine output says what it is, and anything uncertain goes to a named human before anyone acts on it.**
 
 *B.E. Computer Engineering final-year project · PES Modern College of Engineering, Pune · SPPU 2019 pattern · Team lead: Viraj Jadhao*
 *Status: **release candidate of an academic prototype** — not a production medical, legal or financial service.*
@@ -18,6 +18,17 @@
 </div>
 
 ---
+
+## Start here: a rejected claim
+
+This is the flow the project is built around (BimaNyay, on the shared Kadi layer):
+
+1. **Upload** the insurer's rejection letter (PDF, photo or text). It is read in memory and discarded.
+2. **Check what was read.** Every value is shown with the words it came from; nothing reaches the form until you tick or correct it. If the reader is only guessing the reason, it says so and asks you.
+3. **Get the check and the letters.** The rules say whether a ground was found, more information is needed, or none was found, and always say that "no ground found" does not mean the decision is right. You get letters for the insurer's grievance officer, IRDAI's Bima Bharosa portal and the Insurance Ombudsman, a list of documents that may help, and a clinician-review path where the denial turns on medical judgment.
+4. **Stay with it.** Deadlines in English, Hindi or Marathi (Hindi and Marathi are machine-written and unreviewed); "what to do today"; a calendar file; local phone reminders; a place to record what you did and heard back; and a follow-up letter when the insurer replies, which says what changed and repeats nothing the new facts do not support.
+
+It checks and drafts. It does not decide a claim, predict an outcome or send anything for you. Walk through it with synthetic data using the [demo guide](docs/DEMO_GUIDE.md); the other four modules are described below.
 
 ## 1. The problem
 

@@ -64,6 +64,7 @@ forbidden_modules =
     kadi.timeline
     kadi.triggers
     kadi.clinical_review
+    kadi.denial_letter
     kadi.ocr
     kadi.resolution
     kadi.retrieval

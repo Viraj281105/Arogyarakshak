@@ -182,13 +182,13 @@ async def _run_pipeline(
         # loop for the entire OCR duration, stalling every other request (including
         # /health and every other case's SSE stream) for as long as this document takes
         # to read. run_in_threadpool runs it on FastAPI's worker thread pool instead.
-        processing_status[case_id].append({"status": "ocr_start", "progress": 30, "log": "Running document OCR parser..."})
+        processing_status.setdefault(case_id, []).append({"status": "ocr_start", "progress": 30, "log": "Running document OCR parser..."})
         # Demo mode only: the committed synthetic Scenario C document replays a recorded
         # OCR + extraction result (app.clinical.demo_ocr) so the demo is reproducible.
         replay = demo_ocr_replay(digest, settings.clinical_demo_mode)
         if replay is not None:
             parsed, replayed_extraction = replay
-            processing_status[case_id].append({"status": "demo_fixture", "progress": 35, "log": DEMO_REPLAY_LOG})
+            processing_status.setdefault(case_id, []).append({"status": "demo_fixture", "progress": 35, "log": DEMO_REPLAY_LOG})
         else:
             replayed_extraction = None
             with stage_timer("ocr"):
@@ -200,7 +200,7 @@ async def _run_pipeline(
         if not parsed.get("extraction_ok", False):
             reason = parsed.get("extraction_error") or "The document could not be read."
             logger.warning("Extraction failed for case=%s type=%s: %s", case_id, extension, reason)
-            processing_status[case_id].append({
+            processing_status.setdefault(case_id, []).append({
                 "status": "failed",
                 "progress": 100,
                 "log": reason,
@@ -222,7 +222,7 @@ async def _run_pipeline(
         # urllib.request.urlopen call (kadi/extraction.py) when GROQ_API_KEY is
         # configured — a blocking network call directly on the event loop, same
         # starvation risk as the OCR step above.
-        processing_status[case_id].append({"status": "extraction_start", "progress": 60, "log": "Extracting clinical & billing entities with Kadi agent..."})
+        processing_status.setdefault(case_id, []).append({"status": "extraction_start", "progress": 60, "log": "Extracting clinical & billing entities with Kadi agent..."})
         if replayed_extraction is not None:
             extracted = replayed_extraction
         else:
@@ -238,7 +238,7 @@ async def _run_pipeline(
         extracted.extraction_warnings.extend(parse_warnings)
 
         # Step 3: Entity resolution and database write using dedicated session
-        processing_status[case_id].append({"status": "database_write", "progress": 80, "log": "Saving structured entities to database..."})
+        processing_status.setdefault(case_id, []).append({"status": "database_write", "progress": 80, "log": "Saving structured entities to database..."})
 
         if db is not None and getattr(db, "is_active", False):
             session_cm = _wrap_session(db)
@@ -251,15 +251,15 @@ async def _run_pipeline(
             )
             case = result.scalar_one_or_none()
             if not case:
-                logger.error(f"Case {case_id} not found during background processing.")
-                processing_status[case_id].append({"status": "failed", "progress": 100, "log": "Failed: Case not found"})
+                logger.warning("Case %s was deleted while its document was being processed; the result is dropped.", case_id)
+                processing_status.setdefault(case_id, []).append({"status": "failed", "progress": 100, "log": "Failed: Case not found"})
                 _record_case_latency(case_id, "failed")
                 return
 
             # Re-checked here as well as at upload: two identical uploads can be queued
             # before either finishes.
             if await _document_already_ingested(session, case_id, digest):
-                processing_status[case_id].append(_duplicate_event())
+                processing_status.setdefault(case_id, []).append(_duplicate_event())
                 _record_case_latency(case_id, "completed")
                 return
 
@@ -267,7 +267,7 @@ async def _run_pipeline(
 
             with stage_timer("entity_resolution"):
                 summary = await resolve_and_attach(session, case, mentions, source="upload")
-            processing_status[case_id].append({
+            processing_status.setdefault(case_id, []).append({
                 "status": "entity_resolution",
                 "progress": 85,
                 "log": (
@@ -278,7 +278,7 @@ async def _run_pipeline(
 
             flags_log = await _route_uncertain_readings(session, case, case_id, parsed, text, summary)
             if flags_log:
-                processing_status[case_id].append({"status": "transcription_flags", "progress": 87, "log": flags_log})
+                processing_status.setdefault(case_id, []).append({"status": "transcription_flags", "progress": 87, "log": flags_log})
 
             if total_cost > 0:
                 case.total_charged += total_cost
@@ -300,7 +300,7 @@ async def _run_pipeline(
             with stage_timer("database_write"):
                 await session.commit()
 
-            processing_status[case_id].append({
+            processing_status.setdefault(case_id, []).append({
                 "status": "module_checks",
                 "progress": 90,
                 "log": "Checking which modules have enough context to run automatically...",
@@ -316,7 +316,7 @@ async def _run_pipeline(
             completion += f" Warning: only part of this document could be read ({partial_reason}). Review it before relying on the results."
         if extracted.extraction_warnings:
             completion += " Note: this extraction was flagged for review — see case details."
-        processing_status[case_id].append({"status": "completed", "progress": 100, "log": completion})
+        processing_status.setdefault(case_id, []).append({"status": "completed", "progress": 100, "log": completion})
         _record_case_latency(case_id, "completed")
         logger.info(
             "Background task succeeded for case=%s: %d new entities, %d merged, %d pending review.",

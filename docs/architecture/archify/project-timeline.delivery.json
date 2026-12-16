@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3849d582-8b43-49c9-a356-a0f60fc1aec8",
+  "status": "current",
+  "command": "deliver",
+  "type": "timeline",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\project-timeline.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\project-timeline.html",
+  "specification": {
+    "sha256": "96162751c20e3ff4dfec89fbaff54bdb2634ed05bd2e2ca330e36a3886441907",
+    "bytes": 1626
+  },
+  "artifact": {
+    "sha256": "e09bec92b9242fff3aede0b4f6b34fce2915d81f6a1467e6f3f085ca3906df36",
+    "bytes": 934389
+  }
+}

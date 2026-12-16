@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f1da76a5-c360-4e9c-ae65-f7db5fe2fdf1",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\data-model-erd.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\data-model-erd.html",
+  "specification": {
+    "sha256": "c60b8c88623a63f46556493fc23ecde018367436bbc8a61be3f373041b124d1c",
+    "bytes": 5866
+  },
+  "artifact": {
+    "sha256": "1733863564b396704ee121c05d7cd6fcb9a2877c08f5acc7754e1dad63d17d0a",
+    "bytes": 966560
+  }
+}

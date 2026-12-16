@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c9b61e40-c189-482a-a19b-f5a3158f79f6",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\after-appeal-journey.json",
+  "output": "D:\\FinalYearProject\\Arogyarakshak\\docs\\architecture\\archify\\after-appeal-journey.html",
+  "specification": {
+    "sha256": "6b221871395beb42aee020b246ef2b666f6e4788e3f403e492891c0e98e539d5",
+    "bytes": 1787
+  },
+  "artifact": {
+    "sha256": "1f440ce641215b0dbae049fd108fa6c479d0c826f336e2d41a779653cb48173a",
+    "bytes": 932398
+  }
+}

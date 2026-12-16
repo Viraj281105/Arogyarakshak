@@ -2,24 +2,35 @@
 Pydantic Schemas for BimaNyay Insurance Denial and Grievance Engine.
 """
 
+from datetime import date
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from kadi.explanation import Explanation
 
 from .clinical_triggers import ClinicalReviewTrigger
+from .evidence import AppealEvidenceItem
 
 
 class ClaimDenialInput(BaseModel):
     """Input payload representing a denied or partially settled insurance claim."""
     policy_number: str = Field(..., description="Insurance policy number")
     insurer_name: str = Field(..., description="Name of insurance provider")
-    policy_age_years: float = Field(..., description="Continuous renewal tenure in years")
-    claimed_amount: float = Field(..., description="Total claimed hospital expenses")
-    denied_or_deducted_amount: float = Field(..., description="Disallowed claim amount")
+    # Bounds (audit 2026-12-11, RT-01/RT-06): every figure goes into a legal letter, so a value
+    # that cannot be true (NaN, negative, more denied than claimed) is refused, never drafted.
+    policy_age_years: float = Field(
+        ..., ge=0, le=100, allow_inf_nan=False, description="Continuous renewal tenure in years (0-100)"
+    )
+    claimed_amount: float = Field(
+        ..., gt=0, allow_inf_nan=False, description="Total claimed hospital expenses (more than 0)"
+    )
+    denied_or_deducted_amount: float = Field(
+        ..., ge=0, allow_inf_nan=False,
+        description="Disallowed claim amount (0 or more, and not more than the claimed amount)",
+    )
     denial_category: str = Field(
         ...,
-        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'"
+        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'"
     )
     denial_reason_raw: str = Field(..., description="Exact rejection reason quoted by insurer")
     diagnosis: str = Field(..., description="Primary clinical diagnosis")
@@ -29,6 +40,40 @@ class ClaimDenialInput(BaseModel):
     policy_clause_cited: Optional[bool] = Field(
         None, description="Whether the insurer's letter points to specific policy terms. None means not known."
     )
+
+    # Printed in the drafts exactly as given; never filled from another field (the policy number is not a claim number).
+    claim_number: Optional[str] = Field(
+        None, max_length=60, description="The insurer's claim reference, as written on its letter. Optional."
+    )
+    insurer_letter_date: Optional[str] = Field(
+        None, description="Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional."
+    )
+
+    @field_validator("claim_number", "insurer_letter_date", mode="before")
+    @classmethod
+    def _blank_is_not_given(cls, value):
+        return None if isinstance(value, str) and not value.strip() else (value.strip() if isinstance(value, str) else value)
+
+    @field_validator("insurer_letter_date")
+    @classmethod
+    def _real_past_date(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            raise ValueError("Use a real calendar date in the form YYYY-MM-DD.") from None
+        if parsed.isoformat() != value:
+            raise ValueError("Use a real calendar date in the form YYYY-MM-DD.")
+        if parsed > date.today():
+            raise ValueError("The date of the insurer's letter cannot be in the future.")
+        return value
+
+    @model_validator(mode="after")
+    def _denied_not_more_than_claimed(self) -> "ClaimDenialInput":
+        if self.denied_or_deducted_amount > self.claimed_amount:
+            raise ValueError("The denied or deducted amount cannot be more than the claimed amount.")
+        return self
 
 
 class RegulatoryViolation(BaseModel):
@@ -57,6 +102,8 @@ class DisputeAuditResult(BaseModel):
     # ADR-011: whether this denial turns on clinical interpretation, so the user can route
     # it to a named human reviewer. Always present; never a prediction of the outcome.
     clinical_review: Optional[ClinicalReviewTrigger] = None
+    # What to attach to the appeal and who can supply it, for this type of denial. Suggestions, not legal requirements.
+    evidence_checklist: List[AppealEvidenceItem] = Field(default_factory=list)
 
 
 class GrievanceTimelineEvent(BaseModel):

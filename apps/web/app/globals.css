@@ -4780,3 +4780,34 @@ a:where(:not([class])) {
   color: var(--text-primary);
   text-decoration: underline;
 }
+
+/* Check what we read from the rejection letter (docs/design/denial-letter-confirm.md) */
+.bm-confirm { gap: 0.9rem; }
+.bm-fact {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem 0.9rem;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.bm-fact legend { font-weight: 600; padding: 0 0.35rem; }
+.bm-fact.is-needs_action { border-color: var(--evidence-provisional-fg); }
+.bm-fact.is-problem { border-color: var(--evidence-insufficient-evidence-fg); }
+.bm-fact.is-done { border-color: var(--evidence-verified-fg); }
+.bm-fact-head { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.bm-fact-quote {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--border-medium);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.bm-fact-quote-label { font-weight: 600; }
+.bm-fact-tick, .bm-fact-choice { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; }
+.bm-fact-tick input, .bm-fact-choice input { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; flex: none; }
+.bm-fact-choices { display: grid; gap: 0.25rem; }
+.bm-fact-warn { color: var(--evidence-provisional-fg); }
+.bm-deduction-list { padding-inline-start: 1.25rem; }
+.bm-fact-problem { color: var(--evidence-insufficient-evidence-fg); }

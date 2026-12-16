@@ -71,6 +71,21 @@ export function DisputeSummary({ result, currentLang }: { result: DisputeAuditRe
 
       {list(tr("Ask the insurer in writing"), result.questions_for_insurer)}
 
+      {(result.evidence_checklist ?? []).length > 0 && (
+        <>
+          <h4 className="bm-subhead">{tr("Documents that may help your appeal")}</h4>
+          <p className="bn-fine">{tr("These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.")}</p>
+          <ul className="bm-violations">
+            {(result.evidence_checklist ?? []).map((item) => (
+              <li key={item.what} className="bm-violation">
+                <p>{item.what}</p>
+                <p className="bn-fine">{tr("Who can give you this: {who}", { who: item.from_whom })}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <ListenSummary
         lang={currentLang}
         panel="appeal"

@@ -79,7 +79,11 @@ class ICDProcedureAuditItem(BaseModel):
     status: str = Field(
         ...,
         description=(
-            '"consistent" (a billed procedure matches the code\'s expected keywords), '
+            '"consistent" (a billed procedure matches the code\'s expected keywords and none '
+            "is one the table expects only for a different diagnosis), "
+            '"mixed" (a billed procedure matches, but another is one the table expects for a '
+            "different diagnosis that is not documented here — see conflicting_procedures; "
+            "worth a human review), "
             '"mismatched" (a code was found and referenced, and at least one procedure '
             "was billed, but none matches — worth a human review), "
             '"no_procedure_billed" (a code was found and referenced, but no procedure '
@@ -90,6 +94,28 @@ class ICDProcedureAuditItem(BaseModel):
         ),
     )
     reference_entry_count: int
+    conflicting_procedures: List[str] = Field(
+        default_factory=list,
+        description=(
+            "Billed procedures the curated table expects for a different diagnosis, not for "
+            "this code. Non-empty only when status is \"mixed\"."
+        ),
+    )
+
+
+def _conflicting_procedures(code: str, procedures_billed: List[str]) -> List[str]:
+    """Procedures that match another reference entry's keywords but not this code's."""
+    own = _ICD10_PROCEDURE_INDEX[code]["expected_procedure_keywords"]
+    others = [
+        keyword
+        for other_code, entry in _ICD10_PROCEDURE_INDEX.items()
+        if other_code != code
+        for keyword in entry["expected_procedure_keywords"]
+    ]
+    return [
+        p for p in procedures_billed
+        if not any(k in p.lower() for k in own) and any(k in p.lower() for k in others)
+    ]
 
 
 def _extract_icd10_code(diagnosis_text: str) -> Optional[str]:
@@ -140,14 +166,25 @@ def audit_icd_procedure_consistency(
 
     keywords = reference["expected_procedure_keywords"]
     procedures_lower = [p.lower() for p in procedures_billed]
-    is_consistent = any(
+    any_match = any(
         keyword in procedure for procedure in procedures_lower for keyword in keywords
     )
+    # One matching procedure must not vouch for the rest of the bill (audit 2026-12-11,
+    # CHIEF-01): a procedure the table expects for a different, undocumented diagnosis
+    # makes the result "mixed", never "consistent".
+    conflicting = _conflicting_procedures(code, procedures_billed) if any_match else []
+    if not any_match:
+        status = "mismatched"
+    elif conflicting:
+        status = "mixed"
+    else:
+        status = "consistent"
 
     return ICDProcedureAuditItem(
         icd10_code=code,
         diagnosis_text=diagnosis_text,
         procedures_billed=procedures_billed,
-        status="consistent" if is_consistent else "mismatched",
+        status=status,
         reference_entry_count=entry_count,
+        conflicting_procedures=conflicting,
     )

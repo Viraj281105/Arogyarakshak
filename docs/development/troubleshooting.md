@@ -526,3 +526,32 @@ PyTorch defaults to one thread per logical processor, which is slower on many-co
 ### `mutmut` or `pip install --user` fails in the container
 mutmut needs `fork()` (Linux), and the API image is a virtual environment that refuses `--user` installs; the script installs
 into `/tmp/tools` instead. Shell scripts mounted from Windows must have LF line endings.
+
+## Load testing with the synthetic corpus (ADR-039, 2026-12-15)
+
+### A document fails with `KeyError: 'CASE-...'` in `case_ingestion._run_pipeline`
+Under hundreds of documents in flight the in-process status log (`processing_status`, capped at 500 cases) dropped the
+oldest case's log while its pipeline still ran, and the next `processing_status[case_id].append(...)` raised. Every
+append now uses `setdefault`, so an evicted log is recreated. Regression test `apps/api/tests/test_case_status_log_eviction.py`.
+Found by the stress run.
+
+### `POST /api/v1/daavisetu/cases/{case_id}/claim` returns 500 (`duplicate key ... daavisetu_claims_pkey`)
+Two causes, both found by the stress run. (1) Two submissions of the same form raced between "is there a claim?" and the
+insert; the endpoint now catches the unique-key error and updates the other request's row
+(`test_daavisetu_claim_double_submit.py`). (2) The reference was `CLAIM-` plus the first 8 characters of the case id,
+which collides across cases; it now uses the first 16 (the whole suffix of a real case id). Existing rows keep the
+reference they have.
+
+### The stress run shows 503 on `letter.read`
+The document reader runs one image at a time and answers "busy" (503, `Retry-After: 10`) when more are waiting. That is
+the designed behaviour. Since 2026-12-15 the web and mobile apps retry by themselves: after a 503 they wait (web: the `Retry-After` seconds, kept between 2 and 15; mobile: 10 s, because the shared client does not pass the header on) and try again up to 2 more times, saying "The letter reader is busy with another letter. Trying again in N seconds", before they show the busy message and the Try again button. A 429, a dropped connection or any other error is shown at once, and leaving the screen ends the wait. A Hindi or Marathi photo holds the reader for about 10 s, so a queue of them takes longer to clear than the retries cover. It is not counted as a server fault in `ClaimFlowRouteErrors`, but
+`DenialLetterOcrBusy` fires when it persists.
+
+### The stress run fills the disk or is slow to start
+The `large` profile is about 10 GB in the `synthetic_corpus_data` volume. Build `standard` (1.5 GB) instead, or remove the
+volume with `docker compose -f docker-compose.yml -f docker-compose.testdata.yml down -v` (this deletes the test data only).
+
+### A photographed rejection letter shows a wrong amount, or nothing, for a Hindi or Marathi letter
+- **Symptom:** an amount such as `95` instead of `95,000`, or "We could not read text from this document" for a clear Hindi or Marathi photo.
+- **Cause:** the OCR engine sometimes writes `95,000` as `95 , 000` or `95 000`; the reader joins a space-split group of three digits and leaves a number cut short by garbage (`32,BO0`) unread (`kadi/denial_letter/fields.py`, tests `test_denial_letter_ocr_slips.py`). Separately, the English OCR reader cannot read Devanagari (mean confidence about 0.25), so a Devanagari image is read a second time with the Devanagari reader when `OCR_FALLBACK_LANGUAGES` is set.
+- **Fix:** for the first, nothing to do. For the second, build the image with the weights (`OCR_BAKE_LANGUAGES=en,hi,mr`, the `docker-compose.yml` default) and set `OCR_FALLBACK_LANGUAGES=hi,mr,en`. Without the weights the second pass is skipped silently and the first reading is kept. If **English** images then fail with "OCR models not installed", the image was built with an old `fetch_ocr_models.py` that skipped `english_g2.pth` when `hi` or `mr` was requested; rebuild with the current script (`ls /opt/easyocr/model` should show `craft_mlt_25k.pth`, `english_g2.pth` and `devanagari.pth`). Do not set `OCR_LANGUAGES=hi,mr,en` for this: it makes English letters worse. See `docs/evaluation/denial-letters.md`, last section. What the person is told for a poor photo depends on `note` in the response (`script_tried`, `script_not_enabled`, `low_quality`, `partial`); "not set up for Hindi or Marathi" means the second pass did not run, so check `OCR_FALLBACK_LANGUAGES` and the weights.

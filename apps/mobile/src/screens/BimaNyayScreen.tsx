@@ -14,7 +14,7 @@ import { useTheme } from '../theme';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
 import { Card, Button, Badge, ClinicalReviewCard, ProcessingStatusCard, ExplainToggle } from '../components';
-import { api, BimaNyayAnalysisResponse, DisputeOutcome, BimaNyayTimelineResponse, ApiError } from '../api';
+import { api, BimaNyayAnalysisRequest, BimaNyayAnalysisResponse, DisputeOutcome, BimaNyayTimelineResponse, ApiError } from '../api';
 import { getCaseAccessToken } from '../api/caseAuth';
 import { useOfflineQueue } from '../hooks/useOfflineQueue';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -22,6 +22,12 @@ import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
+import { LetterReader } from './bimanyay/LetterReader';
+import { ActionTracker } from './tracking/ActionTracker';
+import { NextStep } from './bimanyay/NextStep';
+import { FollowUpLetter } from './bimanyay/FollowUpLetter';
+import type { FormPatch } from '../services/confirmFacts';
+import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
 /** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
 const BIMA_BHAROSA_URL = 'https://bimabharosa.irdai.gov.in/';
@@ -67,11 +73,45 @@ export const BimaNyayScreen: React.FC = () => {
   const [diagnosis, setDiagnosis] = useState('');
   const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
   const [clauseCited, setClauseCited] = useState<Answer>('unknown');
+  // Date on the insurer's rejection letter (YYYY-MM-DD, optional): the Ombudsman's one year runs from it.
+  const [replyDate, setReplyDate] = useState('');
+  // The insurer's claim number (not the policy number) and the day the step-1 complaint was or will be sent
+  // (YYYY-MM-DD). Both are asked, never filled in: with no start date the deadlines are not calculated.
+  const [claimNumber, setClaimNumber] = useState('');
+  const [startDate, setStartDate] = useState('');
 
   // Result state
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BimaNyayAnalysisResponse | null>(null);
   const [timeline, setTimeline] = useState<BimaNyayTimelineResponse | null>(null);
+  // The facts the first analysis was sent with: the follow-up letter starts from them.
+  const [analysedFacts, setAnalysedFacts] = useState<BimaNyayAnalysisRequest | null>(null);
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  const [remindersOn, setRemindersOn] = useState(false);
+  React.useEffect(() => {
+    remindersAreOn().then(setRemindersOn, () => setRemindersOn(false));
+  }, []);
+
+  /** Local reminders only: asked for by the person, with the phone's own permission prompt. */
+  const toggleReminders = async () => {
+    if (remindersOn) {
+      await turnOffDeadlineReminders();
+      setRemindersOn(false);
+      setReminderNote(tr('Reminders are off.'));
+      return;
+    }
+    const outcome = await turnOnDeadlineReminders(timeline?.timeline_events ?? []);
+    setRemindersOn(outcome.status === 'on');
+    setReminderNote(
+      outcome.status === 'on'
+        ? tr('Reminders are on: {count} set.', { count: outcome.count })
+        : outcome.status === 'none'
+          ? tr('There is no upcoming deadline to remind you about.')
+          : outcome.status === 'denied'
+            ? tr("Notifications are turned off for this app. Turn them on in your phone's settings to get reminders.")
+            : tr('Reminders could not be set on this device.'),
+    );
+  };
   const [error, setError] = useState<string | null>(null);
   const [offlineQueued, setOfflineQueued] = useState(false);
   const [activeTab, setActiveTab] = useState<'gro' | 'bimabharosa' | 'ombudsman'>('gro');
@@ -92,6 +132,9 @@ export const BimaNyayScreen: React.FC = () => {
       diagnosis,
       fraud_alleged: answer(fraudAlleged),
       policy_clause_cited: answer(clauseCited),
+      // Optional, printed exactly as given; a blank is not sent (the drafts then show a placeholder).
+      claim_number: claimNumber.trim() || undefined,
+      insurer_letter_date: replyDate.trim() || undefined,
     };
 
     try {
@@ -102,18 +145,30 @@ export const BimaNyayScreen: React.FC = () => {
         caseId ? getCaseAccessToken(caseId) : undefined
       );
       setResult(analysisResult);
+      setAnalysedFacts(analysisPayload);
 
-      // Also fetch statutory timeline
-      const today = new Date().toISOString().split('T')[0];
+      // Also fetch the statutory timeline, but only from a date the person gave.
+      if (!startDate.trim()) {
+        setTimeline(null);
+        return;
+      }
       const timelineResult = await api.bimanyay.getTimeline({
         insurer_name: insurerName,
-        date_initiated: today,
-        claim_number: policyNumber,
+        date_initiated: startDate.trim(),
+        claim_number: claimNumber.trim() || undefined,
         current_tier: 'LEVEL_1_GRO',
+        insurer_reply_date: replyDate.trim() || null,
+        language: language as 'en' | 'hi' | 'mr',
       });
       setTimeline(timelineResult);
     } catch (err) {
       const apiErr = err as ApiError;
+      // A form the server refused (422) would be refused again on every retry: show why, never queue it.
+      if (apiErr.statusCode === 422) {
+        setOfflineQueued(false);
+        setError(tr('Some details cannot be right (for example, more denied than claimed, or a date not written as YYYY-MM-DD). Check them and try again.'));
+        return;
+      }
       const queuedId = await enqueueAction('ANALYZE_DENIAL', {
         data: analysisPayload,
         language,
@@ -132,6 +187,28 @@ export const BimaNyayScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  /** The ONLY place a value read from the letter reaches the form, and only a value the person confirmed. */
+  const applyLetterValues = (patch: FormPatch) => {
+    if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
+    if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
+    if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
+    if (patch.replyDate !== undefined) setReplyDate(patch.replyDate);
+    if (patch.claimedAmount !== undefined) setClaimedAmount(patch.claimedAmount);
+    if (patch.deniedAmount !== undefined) setDeniedAmount(patch.deniedAmount);
+    if (patch.denialReason !== undefined) setDenialReason(patch.denialReason);
+    if (patch.clauseCited !== undefined) setClauseCited('yes');
+    if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
+  };
+
+  const categoryLabels: Record<string, string> = {
+    PED_NON_DISCLOSURE: m.denialCategoryPedNonDisclosure,
+    ROOM_RENT_CAPPING: m.denialCategoryRoomRentCapping,
+    INVESTIGATION_ONLY: m.denialCategoryInvestigationOnly,
+    DELAYED_INTIMATION: m.denialCategoryDelayedIntimation,
+    EXCLUSION_CLAUSE: tr('Policy exclusion'),
+    NOT_MEDICALLY_NECESSARY: tr('Treatment said not to be medically necessary'),
   };
 
   const handleCopy = async () => {
@@ -154,6 +231,8 @@ export const BimaNyayScreen: React.FC = () => {
       <ModuleHeader module="bimanyay" title={m.title} badge={m.statutory} variant="danger" description={m.desc} />
 
       <ProcessingStatusCard proc={proc} />
+
+      <LetterReader categoryLabels={categoryLabels} onApply={applyLetterValues} />
 
       {/* Input Form */}
       <Card style={{ marginBottom: spacing.md }}>
@@ -211,6 +290,8 @@ export const BimaNyayScreen: React.FC = () => {
               ['ROOM_RENT_CAPPING', m.denialCategoryRoomRentCapping],
               ['INVESTIGATION_ONLY', m.denialCategoryInvestigationOnly],
               ['DELAYED_INTIMATION', m.denialCategoryDelayedIntimation],
+              ['EXCLUSION_CLAUSE', tr('Policy exclusion')],
+              ['NOT_MEDICALLY_NECESSARY', tr('Treatment said not to be medically necessary')],
             ] as const
           ).map(([value, label]) => (
             <Button
@@ -237,6 +318,31 @@ export const BimaNyayScreen: React.FC = () => {
           placeholderTextColor={colors.textMuted}
           value={diagnosis}
           onChangeText={setDiagnosis}
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr('Claim number (not the policy number)')}
+          placeholderTextColor={colors.textMuted}
+          value={claimNumber}
+          onChangeText={setClaimNumber}
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr('Date you sent (or will send) the first complaint (YYYY-MM-DD)')}
+          placeholderTextColor={colors.textMuted}
+          value={startDate}
+          onChangeText={setStartDate}
+          keyboardType="numbers-and-punctuation"
+          accessibilityHint={tr('Your deadlines are counted from this date. Leave it empty and no deadlines are calculated.')}
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr("Date of the insurer's rejection letter (YYYY-MM-DD)")}
+          placeholderTextColor={colors.textMuted}
+          value={replyDate}
+          onChangeText={setReplyDate}
+          keyboardType="numbers-and-punctuation"
+          accessibilityHint={tr('The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one.')}
         />
 
         {(
@@ -305,6 +411,25 @@ export const BimaNyayScreen: React.FC = () => {
             ) : null
           )}
 
+          {(result.evidence_checklist ?? []).length > 0 && (
+            <View style={{ marginBottom: spacing.sm }}>
+              <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 13, marginBottom: 4 }}>
+                {tr('Documents that may help your appeal')}
+              </Text>
+              <Text style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 4 }}>
+                {tr("These are suggestions, not legal requirements. A doctor's note has to be written and signed by the doctor, in their own words.")}
+              </Text>
+              {(result.evidence_checklist ?? []).map((item) => (
+                <View key={item.what} style={{ marginBottom: 4 }}>
+                  <Text style={{ color: colors.textSecondary, fontSize: 12 }}>• {item.what}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: 12, marginLeft: 10 }}>
+                    {tr('Who can give you this: {who}', { who: item.from_whom })}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+
           {/* Appeal Tabs */}
           <View style={[styles.row, { marginBottom: spacing.sm }]}>
             <Button
@@ -350,6 +475,7 @@ export const BimaNyayScreen: React.FC = () => {
       )}
 
       {/* Timeline */}
+      <NextStep events={timeline?.timeline_events} />
       {timeline && timeline.timeline_events.length > 0 && (
         <Card>
           <Text style={[styles.cardTitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
@@ -367,6 +493,14 @@ export const BimaNyayScreen: React.FC = () => {
               <ExplainToggle explanation={event.explanation} />
             </View>
           ))}
+          <Button
+            title={remindersOn ? tr('Turn reminders off') : tr('Remind me before each deadline')}
+            onPress={toggleReminders}
+            variant="secondary"
+          />
+          <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: spacing.xs }} accessibilityLiveRegion="polite">
+            {reminderNote ?? tr('Reminders stay on this phone. They show a date, never your health details.')}
+          </Text>
         </Card>
       )}
 
@@ -392,6 +526,8 @@ export const BimaNyayScreen: React.FC = () => {
           )}
         </Card>
       )}
+      {result && analysedFacts && <FollowUpLetter earlier={analysedFacts} language={language} />}
+      {caseId && <ActionTracker caseId={caseId} module="bimanyay" />}
       {result && (
         <ClinicalReviewCard
           caseId={caseId}

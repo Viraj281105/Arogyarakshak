@@ -180,3 +180,6 @@ def test_scenario_a_offline_letter_is_a_bill_query_not_a_claim_rejection_appeal(
     # Not the insurer claim-rejection template.
     for phrase in ("MEDICAL NECESSITY", "Claim Rejection", "Claims Review Committee", "चिकित्सा आवश्यकता", "वैद्यकीय गरज"):
         assert phrase.lower() not in letter.lower(), phrase
+    # Audit 2026-12-11 (CHIEF-04): the client must be told which kind of letter this is, so
+    # it does not ask the patient to fill in insurer-denial details for a bill query.
+    assert body["letter_kind"] == "hospital_bill_query"

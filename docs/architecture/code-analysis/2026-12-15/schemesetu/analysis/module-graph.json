@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "f36df6a468780d3248d45fc3511756d76d0bd1e1",
+    "sourceKind": "working-tree",
+    "root": "packages/schemesetu",
+    "url": "https://github.com/Viraj281105/Arogyarakshak.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "38e021d28ea596835300a952a702ab1a59ed29d34c5ba101b3f12c09342d39ef"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 9
+  },
+  "modules": [
+    {
+      "id": "schemesetu",
+      "label": "schemesetu",
+      "path": "schemesetu",
+      "files": 11,
+      "loc": 1403,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "schemesetu/__init__.py",
+        "schemesetu/agent.py",
+        "schemesetu/citations.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "schemesetu/__init__.py": "schemesetu",
+    "schemesetu/agent.py": "schemesetu",
+    "schemesetu/citations.py": "schemesetu",
+    "schemesetu/dialect_normalizer.py": "schemesetu",
+    "schemesetu/explain_i18n.py": "schemesetu",
+    "schemesetu/ranking.py": "schemesetu",
+    "schemesetu/reasoning_agent.py": "schemesetu",
+    "schemesetu/thresholds.py": "schemesetu",
+    "schemesetu/transition_adviser.py": "schemesetu",
+    "schemesetu/trend_estimator.py": "schemesetu",
+    "schemesetu/triggers.py": "schemesetu"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 36,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

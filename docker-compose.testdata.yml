@@ -1,0 +1,67 @@
+# ──────────────────────────────────────────────────────────────────────
+# ArogyaRakshak — large synthetic test corpus (dev and stress testing only)
+# ──────────────────────────────────────────────────────────────────────
+# An override joining the project's network. MongoDB holds the generated documents (GridFS) with their
+# ground-truth labels; accounts and cases for load tests go to a SEPARATE Postgres database
+# (arogya_stress) on the project's own Postgres, never the development database.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.testdata.yml up -d mongo
+#   see scripts/synthetic_corpus/README.md
+#
+# Every record is invented. Nothing here is a real person or document. Local use only: the port is bound to
+# 127.0.0.1 and the data never leaves this machine.
+# ──────────────────────────────────────────────────────────────────────
+
+name: arogyarakshak
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-47110}:27017"
+    volumes:
+      - synthetic_corpus_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # A second API process for load tests, on its OWN database (arogya_stress, created by
+  # scripts/synthetic_corpus/stress_db.py). Rate limits are raised so a single load generator is not throttled; the
+  # development API keeps its normal limits, and the limiter itself is exercised by the "rate_limit" stress scenario
+  # against that one. Prometheus scrapes it in the `api` job with workflow="stress" (see prometheus.yml).
+  stress-api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        OCR_BAKE_LANGUAGES: ${OCR_BAKE_LANGUAGES:-en,hi,mr}
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "47101", "--no-access-log"]
+    ports:
+      - "127.0.0.1:${STRESS_API_HOST_PORT:-47111}:47101"
+    environment:
+      DATABASE_URL: postgresql://arogyarakshak:arogyarakshak@postgres:5432/arogya_stress
+      SCHEMA_MANAGEMENT: none
+      APP_ENV: development
+      CLINICAL_DEMO_MODE: "true"
+      SESSION_COOKIE_SECURE: "false"
+      RATE_LIMIT_PER_MINUTE: "1000000"
+      AUTH_RATE_LIMIT_PER_MINUTE: "1000000"
+      LOG_FORMAT: json
+      METRICS_ENABLED: "true"
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: arogyarakshak-api-stress
+      OTEL_TRACES_SAMPLER_RATIO: ${STRESS_TRACE_RATIO:-0.1}
+      GROQ_API_KEY: ""
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  synthetic_corpus_data:

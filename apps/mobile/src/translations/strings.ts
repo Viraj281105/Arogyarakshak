@@ -317,7 +317,7 @@ export const translations: Record<Language, MobileTranslations> = {
         appealLlmBacked: 'Grounded by a live LLM analysis of this case\'s documents.',
         appealTemplateNotice: 'Offline template: no AI backend configured, so this is a static statutory draft, not a case-specific analysis. Review carefully before sending.',
         appealFactsNotExtracted: 'Denial details could not be extracted from your document. Fill in the denial code, insurer reason, and policy clause yourself before sending.',
-        downloadAppealPdf: 'Download Signed Appeal PDF',
+        downloadAppealPdf: 'Download Appeal PDF with Tamper-check Code',
         shareAppealBtn: 'Share Appeal Letter',
       },
       daavisetu: {
@@ -516,7 +516,7 @@ export const translations: Record<Language, MobileTranslations> = {
         appealLlmBacked: 'इस केस के दस्तावेज़ों के लाइव एआई विश्लेषण पर आधारित।',
         appealTemplateNotice: 'ऑफ़लाइन टेम्पलेट: कोई एआई बैकएंड कॉन्फ़िगर नहीं है, इसलिए यह एक स्थिर सांविधिक मसौदा है, केस-विशिष्ट विश्लेषण नहीं। भेजने से पहले ध्यान से समीक्षा करें।',
         appealFactsNotExtracted: 'आपके दस्तावेज़ से अस्वीकृति विवरण नहीं निकाला जा सका। भेजने से पहले अस्वीकृति कोड, बीमाकर्ता का कारण और पॉलिसी खंड स्वयं भरें।',
-        downloadAppealPdf: 'हस्ताक्षरित अपील पीडीएफ डाउनलोड करें',
+        downloadAppealPdf: 'छेड़छाड़-जाँच कोड के साथ अपील पीडीएफ डाउनलोड करें',
         shareAppealBtn: 'अपील पत्र साझा करें',
       },
       daavisetu: {
@@ -715,7 +715,7 @@ export const translations: Record<Language, MobileTranslations> = {
         appealLlmBacked: 'या केसच्या कागदपत्रांच्या थेट एआय विश्लेषणावर आधारित.',
         appealTemplateNotice: 'ऑफलाइन टेम्पलेट: कोणतेही एआय बॅकएंड कॉन्फिगर केलेले नाही, त्यामुळे हा एक स्थिर वैधानिक मसुदा आहे, केस-विशिष्ट विश्लेषण नाही. पाठवण्यापूर्वी काळजीपूर्वक पुनरावलोकन करा.',
         appealFactsNotExtracted: 'तुमच्या कागदपत्रातून नकाराचा तपशील काढता आला नाही. पाठवण्यापूर्वी नकार कोड, विमा कंपनीचे कारण आणि पॉलिसी कलम स्वतः भरा.',
-        downloadAppealPdf: 'स्वाक्षरीकृत अपील पीडीएफ डाउनलोड करा',
+        downloadAppealPdf: 'छेडछाड-तपासणी कोडसह अपील पीडीएफ डाउनलोड करा',
         shareAppealBtn: 'अपील पत्र सामायिक करा',
       },
       daavisetu: {

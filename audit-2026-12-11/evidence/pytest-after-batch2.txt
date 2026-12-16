@@ -1,0 +1,15 @@
+C:\Users\VIRAJ\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:571: CalledProcessError
+============================== warnings summary ===============================
+packages/kadi/tests/test_ocr_baseline_script.py::test_real_easyocr_reads_a_rendered_english_line_when_weights_are_cached
+apps/api/tests/test_api.py::test_real_image_ocr_upload_and_persistence
+  D:\FinalYearProject\Arogyarakshak\.venv\Lib\site-packages\torch\utils\data\dataloader.py:665: UserWarning: 'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.
+    warnings.warn(warn_msg)
+
+apps/api/tests/test_telemetry_scrubbing.py: 25 warnings
+  D:\FinalYearProject\Arogyarakshak\apps\api\app\telemetry\span_scrub.py:64: DeprecationWarning: You should use instrumentation_scope. Deprecated since version 1.11.1.
+    instrumentation_info=span.instrumentation_info,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED apps/api/tests/test_telemetry_tracing.py::test_importing_telemetry_does_not_import_opentelemetry_sdk
+1 failed, 3017 passed, 9 skipped, 27 warnings in 426.79s (0:07:06)

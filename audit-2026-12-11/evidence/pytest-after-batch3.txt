@@ -1,0 +1,6 @@
+    instrumentation_info=span.instrumentation_info,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED apps/api/tests/test_evaluation_retrieval.py::test_corpus_file_still_equals_what_the_source_modules_produce
+1 failed, 3025 passed, 9 skipped, 27 warnings in 427.38s (0:07:07)

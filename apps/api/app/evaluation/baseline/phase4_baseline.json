@@ -48,17 +48,17 @@
       "tolerance": 0.0
     },
     "crma.crma": {
-      "value": 0.48,
+      "value": 0.52,
       "direction": "higher",
       "tolerance": 0.0
     },
     "crma.wrongful.f1": {
-      "value": 0.38095238095238093,
+      "value": 0.45454545454545453,
       "direction": "higher",
       "tolerance": 0.0
     },
     "crma.clause_accuracy": {
-      "value": 0.3333333333333333,
+      "value": 0.4166666666666667,
       "direction": "higher",
       "tolerance": 0.0
     },
@@ -93,7 +93,7 @@
       "tolerance": 0.0
     },
     "appeal.mean_score": {
-      "value": 0.5506666666666666,
+      "value": 0.5633333333333335,
       "direction": "higher",
       "tolerance": 0.0
     },
@@ -103,7 +103,7 @@
       "tolerance": 0.0
     },
     "appeal.per_category.justification": {
-      "value": 0.10666666666666667,
+      "value": 0.1333333333333333,
       "direction": "higher",
       "tolerance": 0.0
     },
@@ -163,7 +163,7 @@
       "tolerance": 0.0
     },
     "context_reuse.dpr": {
-      "value": 0.8421,
+      "value": 0.8571,
       "direction": "higher",
       "tolerance": 0.0
     }
@@ -182,6 +182,6 @@
     "retrieval.queries": 63,
     "retrieval.answerable": 42,
     "context_reuse.n_scenarios": 5,
-    "context_reuse.n_requests": 22
+    "context_reuse.n_requests": 24
   }
 }

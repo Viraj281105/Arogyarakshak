@@ -24,14 +24,35 @@ def test_nothing_is_downloaded_without_the_explicit_flag(fetch, monkeypatch, tmp
 
 
 def test_download_flag_calls_the_reader_with_downloads_enabled(fetch, tmp_path):
-    seen = {}
+    seen = []
 
     def factory(languages, dest):
-        seen["languages"] = tuple(languages)
+        seen.append(tuple(languages))
         (dest / "devanagari.pth").write_bytes(b"x")
 
-    files = fetch.fetch(["en", "hi"], tmp_path / "model", reader_factory=factory)
-    assert seen["languages"] == ("en", "hi") and files == ["devanagari.pth"]
+    files = fetch.fetch(["hi"], tmp_path / "model", reader_factory=factory)
+    assert seen == [("hi",)] and files == ["devanagari.pth"]
+
+
+def test_english_and_devanagari_are_fetched_separately(fetch, tmp_path):
+    """EasyOCR builds one model for en+hi+mr and never fetches the English-only weights, so a reader for English
+    alone then fails with "models not installed" (found when the image was first built with en,hi,mr)."""
+    seen = []
+
+    def factory(languages, dest):
+        seen.append(tuple(languages))
+        name = "devanagari.pth" if {"hi", "mr"} & set(languages) else "english_g2.pth"
+        (dest / name).write_bytes(b"x")
+
+    files = fetch.fetch(["en", "hi", "mr"], tmp_path / "model", reader_factory=factory)
+    assert seen == [("en",), ("en", "hi", "mr")]
+    assert files == ["devanagari.pth", "english_g2.pth"]
+
+
+def test_english_only_is_one_download(fetch, tmp_path):
+    seen = []
+    fetch.fetch(["en"], tmp_path / "model", reader_factory=lambda languages, dest: seen.append(tuple(languages)))
+    assert seen == [("en",)]
 
 
 def test_unknown_language_is_rejected_before_any_download(fetch, tmp_path):

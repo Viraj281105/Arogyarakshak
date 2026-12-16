@@ -7,7 +7,7 @@ Computes milestones and statutory deadlines under:
 3. Insurance Ombudsman Rules 2017 - 1 year (365 days) limitation period.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
 from kadi.explanation import (
@@ -21,6 +21,7 @@ from kadi.explanation import (
 )
 
 from bimanyay.models import GrievanceTimelineEvent, GrievanceTrackerResponse
+from bimanyay.timeline_i18n import t
 
 # Citations exactly as recorded in this module (see the docstring above and the Tier 3
 # instructions). The runtime does not re-verify them against the source texts.
@@ -35,6 +36,15 @@ _TIER_RULES = {
 }
 
 
+# India has no daylight saving, so a fixed +05:30 offset is exact (and needs no tz database in the container).
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def india_today() -> date:
+    """Today's date in India. The server may run in UTC, where between 18:30 and 24:00 the date is still yesterday's in India."""
+    return datetime.now(_IST).date()
+
+
 def _explain_deadline(
     tier: str,
     deadline: date,
@@ -44,44 +54,47 @@ def _explain_deadline(
     start_date_read: bool,
     current_tier: str,
     today: date,
+    reply_date: Optional[date] = None,
+    language: str = "en",
 ) -> Explanation:
     name, days, source = _TIER_RULES[tier]
     after_gro = tier == "LEVEL_2_BIMA_BHAROSA"
     undetermined = [
         Undetermined(
             code="CLOCK_START_ASSUMED",
-            reason=(
-                "The deadline is counted from the dispute start date given to the app. When the insurer actually "
-                "received or acknowledged the dispute is not recorded."
-            ),
+            reason=t("u_clock_start", language),
         ),
         Undetermined(
             code="CALENDAR_DAYS",
-            reason="Days are counted as calendar days; holidays and working-day rules are not applied.",
+            reason=t("u_calendar_days", language),
         ),
     ]
     if not start_date_read:
         undetermined.insert(0, Undetermined(
             code="START_DATE_UNREADABLE",
-            reason="The start date given could not be read, so today's date was used. Check every date below.",
+            reason=t("u_start_unreadable", language),
         ))
     if after_gro:
         undetermined.append(Undetermined(
             code="ESCALATION_DATE_ASSUMED",
-            reason=(
-                "This window is placed immediately after the 15-day GRO window; the date the complaint was "
-                "actually escalated is not recorded."
-            ),
+            reason=t("u_escalation", language),
         ))
+    from_reply = tier == "LEVEL_3_OMBUDSMAN" and reply_date is not None
     if tier == "LEVEL_3_OMBUDSMAN":
-        undetermined.append(Undetermined(
-            code="REJECTION_DATE_NOT_USED",
-            reason=(
-                "The rule counts one year from the insurer's rejection or unsatisfactory reply; the system uses "
-                "the dispute start date instead and does not know the rejection date."
-            ),
-        ))
-    headline = f"This deadline is {deadline.isoformat()} — {days} days {'after the GRO deadline' if after_gro else 'after the dispute start date'}."
+        # The clock-start caveat is about the dispute start date, which this tier no longer
+        # uses once the insurer's reply date is known.
+        if from_reply:
+            undetermined = [u for u in undetermined if u.code != "CLOCK_START_ASSUMED"]
+        else:
+            undetermined.append(Undetermined(
+                code="REJECTION_DATE_NOT_USED",
+                reason=t("u_rejection_not_used", language),
+            ))
+    if from_reply:
+        basis = t("basis_reply", language, reply=reply_date.isoformat())
+    else:
+        basis = t("basis_gro" if after_gro else "basis_start", language)
+    headline = t("headline", language, deadline=deadline.isoformat(), days=days, basis=basis)
     return Explanation(
         finding_type="BIMANYAY_DEADLINE",
         headline=headline,
@@ -92,6 +105,11 @@ def _explain_deadline(
                 provenance=ProvenanceClass.USER_ENTERED if start_date_read else ProvenanceClass.NOT_RECORDED,
             ),
             EvidenceItem(label="Current escalation stage", value=current_tier, provenance=ProvenanceClass.USER_ENTERED),
+            *(
+                [EvidenceItem(label="Insurer's rejection or reply date", value=reply_date.isoformat(),
+                              provenance=ProvenanceClass.USER_ENTERED)]
+                if from_reply else []
+            ),
         ],
         rules=[
             RuleUsed(
@@ -105,7 +123,8 @@ def _explain_deadline(
             ),
             RuleUsed(
                 kind="COMPUTATION",
-                name="Deadline = " + ("GRO deadline" if after_gro else "start date") + f" + {days} days; status from stage and today's date",
+                name="Deadline = " + ("insurer reply date" if from_reply else "GRO deadline" if after_gro else "start date")
+                + f" + {days} days; status from stage and today's date",
                 facts=[
                     fact("Deadline", deadline.isoformat()),
                     fact("Status", status),
@@ -115,8 +134,8 @@ def _explain_deadline(
         ],
         trust=TrustState(
             code="RULE_COMPUTED",
-            label="Computed from the date you entered",
-            detail="Exact arithmetic on your date; the period itself is as cited, not independently re-checked at runtime.",
+            label=t("trust_label", language),
+            detail=t("trust_detail", language),
         ),
         undetermined=undetermined,
     )
@@ -126,7 +145,10 @@ def calculate_grievance_timeline(
     insurer_name: str,
     date_initiated: str,
     claim_number: Optional[str] = None,
-    current_tier: str = "LEVEL_1_GRO"
+    current_tier: str = "LEVEL_1_GRO",
+    insurer_reply_date: Optional[str] = None,
+    language: str = "en",
+    today: Optional[date] = None,
 ) -> GrievanceTrackerResponse:
     """
     Computes statutory escalation deadlines starting from the date the dispute was first raised.
@@ -136,25 +158,38 @@ def calculate_grievance_timeline(
         date_initiated: Date dispute was registered (ISO format YYYY-MM-DD)
         claim_number: Unique insurance claim identifier
         current_tier: Current escalation level ('LEVEL_1_GRO', 'LEVEL_2_BIMA_BHAROSA', 'LEVEL_3_OMBUDSMAN')
+        insurer_reply_date: Date of the insurer's rejection or reply (YYYY-MM-DD), optional. The
+            Ombudsman's one-year limit runs from it (rule 14(3)(b)); without it the dispute
+            start date is used and the result says the real deadline may be earlier.
 
     Returns:
         GrievanceTrackerResponse containing milestone deadlines and actionable instructions.
     """
+    today = today or india_today()
     start_date_read = True
     try:
         init_date = datetime.strptime(date_initiated, "%Y-%m-%d").date()
     except (ValueError, TypeError):
-        init_date = date.today()
+        init_date = today
         start_date_read = False
 
-    today = date.today()
+    reply_date: Optional[date] = None
+    if insurer_reply_date:
+        try:
+            reply_date = datetime.strptime(insurer_reply_date, "%Y-%m-%d").date()
+        except (ValueError, TypeError):
+            reply_date = None  # unreadable: fall back to the start date, and say so
 
     # Deadlines
     gro_deadline = init_date + timedelta(days=15)
     bima_deadline = gro_deadline + timedelta(days=15)
-    ombudsman_deadline = init_date + timedelta(days=365)
+    # Audit 2026-12-11 (REG-01): rule 14(3)(b) counts from the insurer's reply.
+    ombudsman_deadline = (reply_date or init_date) + timedelta(days=365)
 
     def determine_status(deadline: date, tier_name: str) -> str:
+        # A limitation period that has run out is overdue whatever stage the dispute is at.
+        if tier_name == "LEVEL_3_OMBUDSMAN" and today > deadline:
+            return "OVERDUE"
         if current_tier == tier_name:
             return "OVERDUE" if today > deadline else "ACTIVE"
         if tier_name == "LEVEL_1_GRO" and current_tier in ("LEVEL_2_BIMA_BHAROSA", "LEVEL_3_OMBUDSMAN"):
@@ -167,45 +202,35 @@ def calculate_grievance_timeline(
         return _explain_deadline(
             tier, deadline, determine_status(deadline, tier),
             start_date=init_date, start_date_read=start_date_read, current_tier=current_tier, today=today,
+            reply_date=reply_date, language=language,
         )
 
     events: List[GrievanceTimelineEvent] = [
         GrievanceTimelineEvent(
             tier="LEVEL_1_GRO",
-            title=f"Tier 1: Insurer GRO Representation ({insurer_name})",
+            title=t("title_gro", language, insurer=insurer_name),
             deadline_date=gro_deadline.isoformat(),
             status=determine_status(gro_deadline, "LEVEL_1_GRO"),
             explanation=explain("LEVEL_1_GRO", gro_deadline),
-            instructions=(
-                "Submit the formal appeal to the Grievance Redressal Officer of the insurance company. "
-                "By IRDAI mandate, the insurer must acknowledge within 3 working days and resolve within 15 days."
-            )
+            instructions=t("instr_gro", language)
         ),
         GrievanceTimelineEvent(
             tier="LEVEL_2_BIMA_BHAROSA",
-            title="Tier 2: IRDAI Bima Bharosa Portal Escalation",
+            title=t("title_bima", language),
             deadline_date=bima_deadline.isoformat(),
             status=determine_status(bima_deadline, "LEVEL_2_BIMA_BHAROSA"),
             explanation=explain("LEVEL_2_BIMA_BHAROSA", bima_deadline),
-            instructions=(
-                "If the insurer fails to resolve within 15 days or rejects the appeal, register an online "
-                "complaint on the IRDAI Bima Bharosa portal (bimabharosa.irdai.gov.in) with the GRO token reference."
-            )
+            instructions=t("instr_bima", language)
         ),
         GrievanceTimelineEvent(
             tier="LEVEL_3_OMBUDSMAN",
-            title="Tier 3: Insurance Ombudsman Complaint",
+            title=t("title_omb", language),
             deadline_date=ombudsman_deadline.isoformat(),
             status=determine_status(ombudsman_deadline, "LEVEL_3_OMBUDSMAN"),
             explanation=explain("LEVEL_3_OMBUDSMAN", ombudsman_deadline),
             # Rule citations verified 2026-09-13 against the CIO consolidated text
             # (cioins.co.in, "as amended till 09.11.2023") and G.S.R. 828(E).
-            instructions=(
-                "File a written or online complaint with the jurisdictional Insurance Ombudsman within one year "
-                "of the insurer's rejection or unsatisfactory reply (Insurance Ombudsman Rules, 2017, rule 14(3)(b)). "
-                "The award is binding on the insurer (rule 17(8)) and cannot exceed INR 50 lakh including relevant "
-                "expenses (rule 17(3)(ii), as amended by G.S.R. 828(E) dated 09.11.2023)."
-            )
+            instructions=t("instr_omb", language) + ("" if reply_date else t("instr_omb_no_reply", language))
         )
     ]
 

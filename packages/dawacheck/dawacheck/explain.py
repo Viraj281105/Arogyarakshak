@@ -21,6 +21,7 @@ from kadi.explanation import (
 
 from dawacheck.checker import MedicineBenchmark
 from dawacheck.price_basis import ComparisonStatus
+from dawacheck.reference_data import MEDICINE_GST_BASIS
 
 logger = logging.getLogger("arogyarakshak.dawacheck.explain")
 
@@ -142,6 +143,7 @@ def explain_medicine(
             facts=[
                 fact("Ceiling price", f"{_money(b.nppa_ceiling_price)} per {b.unit_label}, before GST"),
                 fact("Highest price not flagged (ceiling plus 5 percent GST)", _money(b.max_price_with_gst)),
+                fact("Why up to 5 percent is allowed above the ceiling", MEDICINE_GST_BASIS),
                 fact("Reference strength (mg)", f"{b.reference_dosage_mg:g}" if b.reference_dosage_mg else None),
                 fact("Strength parsed from your medicine name (mg)", f"{b.queried_dosage_mg:g}" if b.queried_dosage_mg else None),
                 fact("How the name was matched", _MATCH_METHOD_TEXT.get(b.match_method, b.match_method)),

@@ -13,6 +13,7 @@ from bimanyay.models import (
     GrievanceTrackerResponse,
 )
 from bimanyay.clause_auditor import audit_claim_denial
+from bimanyay.evidence import checklist_for
 from bimanyay.clinical_triggers import ClinicalReviewTrigger, assess_clinical_review_need
 from bimanyay.drafter import (
     draft_gro_appeal_letter,
@@ -20,6 +21,8 @@ from bimanyay.drafter import (
     draft_ombudsman_statement,
 )
 from bimanyay.tracker import calculate_grievance_timeline
+from bimanyay.follow_up import FollowUpInput, FollowUpResult, draft_follow_up
+from bimanyay.deductions import DeductionMatchInput, DeductionMatchResult, match_deduction
 
 
 def analyze_insurance_denial(input_data: ClaimDenialInput, language: str = "en") -> DisputeAuditResult:
@@ -44,6 +47,7 @@ def analyze_insurance_denial(input_data: ClaimDenialInput, language: str = "en")
         clinical_review=assess_clinical_review_need(
             input_data.denial_category, input_data.denial_reason_raw, input_data.diagnosis
         ),
+        evidence_checklist=checklist_for(input_data.denial_category, language),
     )
 
 
@@ -59,6 +63,9 @@ __all__ = [
     "draft_ombudsman_statement",
     "calculate_grievance_timeline",
     "analyze_insurance_denial",
+    "FollowUpInput",
+    "FollowUpResult",
+    "draft_follow_up",
     "ClinicalReviewTrigger",
     "assess_clinical_review_need",
 ]

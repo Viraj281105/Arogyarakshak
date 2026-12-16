@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "ArogyaRakshak system overview",
+  "output": "system-architecture.html",
+  "quality_profile": "showcase"
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "user",
+   "type": "external",
+   "label": "Patient or family",
+   "sublabel": "en / hi / mr"
+  },
+  {
+   "id": "web",
+   "type": "frontend",
+   "label": "Web app",
+   "sublabel": "Next.js :47100"
+  },
+  {
+   "id": "mobile",
+   "type": "frontend",
+   "label": "Mobile app",
+   "sublabel": "Expo, camera capture"
+  },
+  {
+   "id": "api",
+   "type": "backend",
+   "label": "FastAPI",
+   "sublabel": "one process :47101",
+   "tag": "sign-in required"
+  },
+  {
+   "id": "kadi",
+   "type": "backend",
+   "label": "Kadi",
+   "sublabel": "OCR, extraction, letter reader"
+  },
+  {
+   "id": "modules",
+   "type": "backend",
+   "label": "Domain modules",
+   "sublabel": "BillNyay, DaaviSetu, BimaNyay, SchemeSetu, DawaCheck"
+  },
+  {
+   "id": "pg",
+   "type": "database",
+   "label": "PostgreSQL",
+   "sublabel": "accounts, cases, entities"
+  },
+  {
+   "id": "groq",
+   "type": "cloud",
+   "label": "Groq",
+   "sublabel": "optional LLM pass"
+  },
+  {
+   "id": "obs",
+   "type": "cloud",
+   "label": "Prometheus, Loki, Tempo",
+   "sublabel": "via OTel collector"
+  },
+  {
+   "id": "graf",
+   "type": "cloud",
+   "label": "Grafana",
+   "sublabel": "6 dashboards, alerts"
+  }
+ ],
+ "connections": [
+  {
+   "id": "u-web",
+   "from": "user",
+   "to": "web",
+   "label": "browser",
+   "variant": "emphasis"
+  },
+  {
+   "id": "u-mob",
+   "from": "user",
+   "to": "mobile",
+   "label": "phone",
+   "variant": "emphasis"
+  },
+  {
+   "id": "web-api",
+   "from": "web",
+   "to": "api",
+   "label": "REST + SSE"
+  },
+  {
+   "id": "mob-api",
+   "from": "mobile",
+   "to": "api",
+   "label": "REST"
+  },
+  {
+   "id": "api-kadi",
+   "from": "api",
+   "to": "kadi",
+   "label": "upload, read"
+  },
+  {
+   "id": "api-mod",
+   "from": "api",
+   "to": "modules",
+   "label": "audit, appeal"
+  },
+  {
+   "id": "api-pg",
+   "from": "api",
+   "to": "pg",
+   "label": "SQL"
+  },
+  {
+   "id": "kadi-groq",
+   "from": "kadi",
+   "to": "groq",
+   "label": "quote-only, off by default",
+   "variant": "dashed"
+  },
+  {
+   "id": "api-obs",
+   "from": "api",
+   "to": "obs",
+   "label": "metrics, traces, logs",
+   "variant": "dashed"
+  },
+  {
+   "id": "obs-graf",
+   "from": "obs",
+   "to": "graf",
+   "label": "queries"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Privacy",
+   "items": [
+    "Uploaded documents are processed in memory and not kept",
+    "The model pass sees only the letter text and must quote it"
+   ]
+  },
+  {
+   "dot": "emerald",
+   "title": "Scope",
+   "items": [
+    "One API process by design (ADR-019)",
+    "Hindi and Marathi text is machine-translated and unreviewed"
+   ]
+  }
+ ]
+}

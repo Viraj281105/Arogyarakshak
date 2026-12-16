@@ -9,6 +9,9 @@ caller chooses to link to a case, not a breaking change to the existing feature.
 """
 
 import asyncio
+import re
+
+import pytest
 
 from sqlalchemy import select
 
@@ -67,6 +70,23 @@ def test_analyze_without_case_id_still_works_standalone():
 def test_timeline_without_case_id_still_works_standalone():
     res = client.post("/api/v1/bimanyay/timeline", json=TIMELINE_PAYLOAD)
     assert res.status_code == 200
+
+
+@pytest.mark.parametrize("language", ["hi", "mr"])
+def test_timeline_is_returned_in_the_asked_language_but_stored_in_english(language):
+    """Task 5.4: the person reads Hindi/Marathi; the stored record keeps one canonical English wording."""
+    from app.models import BimaNyayTimelineEvent
+
+    payload = {**TIMELINE_PAYLOAD, "insurer_name": "Lang Test Insurer", "language": language}
+    res = client.post("/api/v1/bimanyay/timeline", json=payload)
+    assert res.status_code == 200
+    titles = [e["title"] for e in res.json()["timeline_events"]]
+    assert all(re.search(r"[\u0900-\u097F]", t) for t in titles)
+    stored = _with_session(lambda s: s.execute(select(BimaNyayTimelineEvent.title)))
+    stored_titles = stored.scalars().all()
+    assert "Tier 2: IRDAI Bima Bharosa Portal Escalation" in stored_titles
+    assert not any(re.search(r"[\u0900-\u097F]", t) for t in stored_titles)
+    assert client.post("/api/v1/bimanyay/timeline", json={**TIMELINE_PAYLOAD, "language": "fr"}).status_code == 422
 
 
 # ---------------------------------------------------------------------------
@@ -191,3 +211,63 @@ def test_deleting_a_case_does_not_touch_an_unrelated_standalone_bimanyay_record(
         lambda s: s.execute(select(BimaNyayCase).where(BimaNyayCase.case_id.is_(None)))
     )
     assert len(standalone_after.scalars().all()) == count_before
+
+
+# ---------------------------------------------------------------------------
+# Audit 2026-12-11 (RT-05): a date or stage that cannot be read is refused, never
+# silently replaced with today, which moved every deadline later.
+# ---------------------------------------------------------------------------
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"date_initiated": "11/12/2026"},
+        {"date_initiated": "2026-02-30"},
+        {"insurer_reply_date": "10/01/2026"},
+        {"insurer_reply_date": "2999-01-01"},
+        {"current_tier": "LEVEL_9_BOGUS"},
+    ],
+)
+def test_timeline_refuses_unreadable_dates_and_unknown_stages(override):
+    res = client.post("/api/v1/bimanyay/timeline", json={**TIMELINE_PAYLOAD, **override})
+    assert res.status_code == 422
+    body = res.json()
+    assert "detail" in body and "message" in body
+
+
+def test_timeline_accepts_a_reply_date():
+    res = client.post("/api/v1/bimanyay/timeline", json={**TIMELINE_PAYLOAD, "insurer_reply_date": "2026-01-10"})
+    assert res.status_code == 200
+    assert res.json()["timeline_events"][2]["deadline_date"] == "2027-01-10"
+
+
+def test_denied_more_than_claimed_is_refused():
+    res = client.post("/api/v1/bimanyay/analyze", json={**DENIAL_PAYLOAD, "denied_or_deducted_amount": 10**9})
+    assert res.status_code == 422
+
+
+def test_follow_up_letter_is_drafted_and_nothing_is_stored():
+    from app.models import BimaNyayCase
+
+    base = {
+        "policy_number": "SYN-FU-1", "insurer_name": "Synthetic Insurer", "policy_age_years": 6, "claimed_amount": 100000,
+        "denied_or_deducted_amount": 60000, "denial_category": "PED_NON_DISCLOSURE",
+        "denial_reason_raw": "Pre-existing disease not disclosed.", "diagnosis": "synthetic condition",
+        "fraud_alleged": False, "policy_clause_cited": True,
+    }
+    before = _with_session(lambda s: s.execute(select(BimaNyayCase.id))).scalars().all()
+    res = client.post(
+        "/api/v1/bimanyay/follow-up?language=hi",
+        json={"earlier": base, "now": {**base, "fraud_alleged": True}, "reply_kind": "REJECTED_AGAIN", "reply_date": "2026-12-10"},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["outcome"] != "GROUNDS_FOUND" and body["no_longer_relied_on"] and body["letter"]
+    assert res.headers["cache-control"] == "no-store"
+    after = _with_session(lambda s: s.execute(select(BimaNyayCase.id))).scalars().all()
+    assert after == before
+    other = {**base, "policy_number": "SOMETHING-ELSE"}
+    assert client.post("/api/v1/bimanyay/follow-up", json={"earlier": base, "now": other, "reply_kind": "NO_REPLY"}).status_code == 422

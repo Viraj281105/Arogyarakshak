@@ -201,8 +201,10 @@ def exported_names():
     """Sample names the API's registry can export: its # TYPE lines plus the pool gauges, which
     only render when an engine with pool counters is registered (so they are listed explicitly
     to keep this independent of test order)."""
-    from app.telemetry import metrics as m
+    from app.telemetry import claim_flow_metrics, context_metrics, metrics as m
 
+    claim_flow_metrics._bind()  # registered lazily; bind so the names are listed whatever ran before
+    context_metrics._counters()
     names = set(m.DB_POOL_METRICS)
     for line in m.render().decode().splitlines():
         if line.startswith("# TYPE "):
@@ -233,7 +235,8 @@ def test_prometheus_config_scrapes_both_api_workflows_under_one_job_and_loads_ru
     assert jobs["api"]["metrics_path"] == "/metrics"
     targets = [t for sc in jobs["api"]["static_configs"] for t in sc["targets"]]
     # in-compose API and an API started on the host (works without editing any file)
-    assert set(targets) == {"api:47101", "host.docker.internal:47101"}
+    # plus the load-test API of docker-compose.testdata.yml (workflow="stress"; a never-up target when not started)
+    assert set(targets) == {"api:47101", "host.docker.internal:47101", "stress-api:47101"}
     assert "file_sd_configs" not in jobs["api"]
     assert "api-host" not in jobs, "dashboards and rules assume a single `api` job"
     assert {"prometheus", "alertmanager", "loki", "tempo", "otel-collector"} <= set(jobs)
@@ -330,10 +333,10 @@ def dashboards():
     return {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (OBS / "grafana" / "dashboards").glob("*.json")}
 
 
-def test_four_dashboards_with_unique_uids_and_known_datasources_and_metrics():
+def test_six_dashboards_with_unique_uids_and_known_datasources_and_metrics():
     dash = dashboards()
-    assert set(dash) == {"api-red.json", "llm.json", "pipeline.json", "slo.json"}
-    assert len({d["uid"] for d in dash.values()}) == 4
+    assert set(dash) == {"api-red.json", "llm.json", "pipeline.json", "slo.json", "claim-flow.json", "load.json"}
+    assert len({d["uid"] for d in dash.values()}) == 6
     known = exported_names() | recorded_names()
     for name, d in dash.items():
         ids = [p["id"] for p in d["panels"]]
@@ -351,7 +354,8 @@ def test_committed_dashboards_match_their_generator():
     spec = importlib.util.spec_from_file_location("build_dashboards", OBS / "grafana" / "build_dashboards.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    built = {"api-red.json": module.api_red, "llm.json": module.llm, "pipeline.json": module.pipeline, "slo.json": module.slo}
+    built = {"api-red.json": module.api_red, "llm.json": module.llm, "pipeline.json": module.pipeline, "slo.json": module.slo,
+             "claim-flow.json": module.claim_flow, "load.json": module.load}
     assert built == dashboards()
 
 

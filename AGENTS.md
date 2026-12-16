@@ -205,3 +205,24 @@ Before declaring any task or issue complete, execute this sequence:
 4. **Docs as Code Gate**: Update `PROJECT_CONTEXT.md` (Current Work, Recent Changes, Next Tasks, Handoff Notes) and any touched architecture/API docs.
 5. **Diff Inspection**: Run `git diff` to ensure no accidental files or unintended edits exist.
 6. **No Persistent Files**: Verify no temporary document uploads were left behind in the filesystem.
+
+<!-- docker-mirror:begin -->
+## Docker files: write them here, then copy them to the _infra mirror
+
+Whenever you create or change a Docker file in this project, write it in this repo first,
+then copy it to the reference mirror at the same relative path:
+
+    D:\Code\_infra\project-docker\College\FinalYearProject\Arogyarakshak\
+
+Run this after every Docker change (it copies all of this project's Docker files):
+
+    D:\Code\_infra\scripts\sync-docker-registry.ps1 -Path "D:\FinalYearProject\Arogyarakshak"
+
+- Docker files are: `Dockerfile*`, `*.dockerfile`, `compose*.yaml` / `docker-compose*.yml`,
+  `.dockerignore` and anything in `.devcontainer/`.
+- The repo copy is the source of truth. Never edit the mirror by hand; re-run the sync instead.
+- If you delete or rename a Docker file in the repo, delete the old copy from the mirror too.
+- No local `.venv` / `venv` / `node_modules` and no host `pip install` / `npm install`:
+  run projects on the shared images, see `D:\Code\_infra\README.md`. A project without its own
+  Docker setup gets one with `D:\Code\_infra\scripts\new-dev-env.ps1 -Path <project>`.
+<!-- docker-mirror:end -->

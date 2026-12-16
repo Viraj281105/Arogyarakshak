@@ -433,6 +433,24 @@
         "title": "ActionStatus",
         "type": "string"
       },
+      "AppealEvidenceItem": {
+        "properties": {
+          "from_whom": {
+            "title": "From Whom",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "from_whom"
+        ],
+        "title": "AppealEvidenceItem",
+        "type": "object"
+      },
       "AppealResponse": {
         "properties": {
           "appeal_letter": {
@@ -484,6 +502,15 @@
           "language": {
             "default": "en",
             "title": "Language",
+            "type": "string"
+          },
+          "letter_kind": {
+            "default": "insurer_denial_appeal",
+            "enum": [
+              "insurer_denial_appeal",
+              "hospital_bill_query"
+            ],
+            "title": "Letter Kind",
             "type": "string"
           },
           "llm_backed": {
@@ -772,6 +799,28 @@
         "title": "BenchRequest",
         "type": "object"
       },
+      "BillLine": {
+        "properties": {
+          "amount": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "description": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "amount"
+        ],
+        "title": "BillLine",
+        "type": "object"
+      },
       "BoardSeatRequest": {
         "properties": {
           "seated": {
@@ -811,6 +860,21 @@
           "template"
         ],
         "title": "Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post",
+        "type": "object"
+      },
+      "Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The insurer's rejection letter: PDF, photo or text.",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post",
         "type": "object"
       },
       "Body_upload_document_api_v1_kadi_cases__case_id__upload_post": {
@@ -1296,6 +1360,53 @@
         "title": "CaseResponse",
         "type": "object"
       },
+      "CategorySuggestion": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "state": {
+            "enum": [
+              "suggested",
+              "unclear",
+              "none"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unsupported_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsupported Kind"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "CategorySuggestion",
+        "type": "object"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": {
@@ -1422,13 +1533,27 @@
       "ClaimDenialInput": {
         "description": "Input payload representing a denied or partially settled insurance claim.",
         "properties": {
+          "claim_number": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The insurer's claim reference, as written on its letter. Optional.",
+            "title": "Claim Number"
+          },
           "claimed_amount": {
-            "description": "Total claimed hospital expenses",
+            "description": "Total claimed hospital expenses (more than 0)",
+            "exclusiveMinimum": 0.0,
             "title": "Claimed Amount",
             "type": "number"
           },
           "denial_category": {
-            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'",
+            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'",
             "title": "Denial Category",
             "type": "string"
           },
@@ -1438,7 +1563,8 @@
             "type": "string"
           },
           "denied_or_deducted_amount": {
-            "description": "Disallowed claim amount",
+            "description": "Disallowed claim amount (0 or more, and not more than the claimed amount)",
+            "minimum": 0.0,
             "title": "Denied Or Deducted Amount",
             "type": "number"
           },
@@ -1459,13 +1585,27 @@
             "description": "Whether the insurer's letter alleges fraud. None means not known.",
             "title": "Fraud Alleged"
           },
+          "insurer_letter_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional.",
+            "title": "Insurer Letter Date"
+          },
           "insurer_name": {
             "description": "Name of insurance provider",
             "title": "Insurer Name",
             "type": "string"
           },
           "policy_age_years": {
-            "description": "Continuous renewal tenure in years",
+            "description": "Continuous renewal tenure in years (0-100)",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Policy Age Years",
             "type": "number"
           },
@@ -1762,6 +1902,111 @@
         "title": "DeclineRequest",
         "type": "object"
       },
+      "DeductionMatchInput": {
+        "properties": {
+          "deducted_amount": {
+            "description": "The amount the insurer did not pay.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Deducted Amount",
+            "type": "number"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BillLine"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "deducted_amount",
+          "lines"
+        ],
+        "title": "DeductionMatchInput",
+        "type": "object"
+      },
+      "DeductionMatchResult": {
+        "properties": {
+          "bill_total": {
+            "title": "Bill Total",
+            "type": "number"
+          },
+          "consumable_notice": {
+            "default": "Lines marked as possible consumables use a short word list of this project, not the insurer's or IRDAI's list. Check your own policy's list of items it does not pay for.",
+            "title": "Consumable Notice",
+            "type": "string"
+          },
+          "deducted_amount": {
+            "title": "Deducted Amount",
+            "type": "number"
+          },
+          "deducted_share_of_bill": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deducted Share Of Bill"
+          },
+          "match_count": {
+            "default": 0,
+            "title": "Match Count",
+            "type": "integer"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedSet"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "notice": {
+            "default": "This is arithmetic on the amounts you entered, not a finding about the insurer. A match shows lines that add up to the deduction; it does not show these were the lines the insurer meant. Ask the insurer, in writing, for the lines it deducted and the policy clause for each.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "one_match",
+              "several_matches",
+              "no_match",
+              "too_many"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "possible_consumable_lines": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Possible Consumable Lines",
+            "type": "array"
+          },
+          "possible_consumable_total": {
+            "default": 0.0,
+            "title": "Possible Consumable Total",
+            "type": "number"
+          },
+          "searched_sets_up_to": {
+            "title": "Searched Sets Up To",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "outcome",
+          "bill_total",
+          "deducted_amount",
+          "searched_sets_up_to"
+        ],
+        "title": "DeductionMatchResult",
+        "type": "object"
+      },
       "DeleteAccountRequest": {
         "properties": {
           "password": {
@@ -1809,6 +2054,105 @@
         "title": "DemoResetRequest",
         "type": "object"
       },
+      "DenialLetterFacts": {
+        "description": "What was read from one rejection letter. Every field defaults to ``not_found``.",
+        "properties": {
+          "claim_number": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "claimed_amount": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "clause_cited": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "denied_amount": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "insurer_name": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "letter_date": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "paid_amount": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "policy_number": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "stated_reason": {
+            "$ref": "#/components/schemas/LetterFact"
+          }
+        },
+        "title": "DenialLetterFacts",
+        "type": "object"
+      },
+      "DenialLetterReadResponse": {
+        "properties": {
+          "category_suggestion": {
+            "$ref": "#/components/schemas/CategorySuggestion"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/DenialLetterFacts"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "partial",
+                  "low_quality",
+                  "script_tried",
+                  "script_not_enabled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "notice": {
+            "default": "These are what the rules read from your letter. Check each one against the letter and correct it; nothing is used in an appeal until you confirm it.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "requires_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "read",
+              "partly_read",
+              "unreadable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "facts",
+          "category_suggestion"
+        ],
+        "title": "DenialLetterReadResponse",
+        "type": "object"
+      },
       "DisputeAuditResult": {
         "description": "What the rules say about a claim decision. No score: there is no outcome data (#90).",
         "properties": {
@@ -1821,6 +2165,13 @@
                 "type": "null"
               }
             ]
+          },
+          "evidence_checklist": {
+            "items": {
+              "$ref": "#/components/schemas/AppealEvidenceItem"
+            },
+            "title": "Evidence Checklist",
+            "type": "array"
           },
           "information_needed": {
             "description": "Facts that would change the answer.",
@@ -2520,6 +2871,15 @@
         "title": "FactDecisionRequest",
         "type": "object"
       },
+      "FactState": {
+        "enum": [
+          "found",
+          "not_found",
+          "unclear"
+        ],
+        "title": "FactState",
+        "type": "string"
+      },
       "FlagRequest": {
         "properties": {
           "entity_id": {
@@ -2538,6 +2898,119 @@
           "entity_id"
         ],
         "title": "FlagRequest",
+        "type": "object"
+      },
+      "FollowUpInput": {
+        "properties": {
+          "earlier": {
+            "$ref": "#/components/schemas/ClaimDenialInput",
+            "description": "The facts the first appeal was based on."
+          },
+          "first_appeal_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date the first appeal was sent (YYYY-MM-DD). Optional.",
+            "title": "First Appeal Date"
+          },
+          "now": {
+            "$ref": "#/components/schemas/ClaimDenialInput",
+            "description": "The facts in the insurer's newest letter. Same shape; with no reply, the same as `earlier`."
+          },
+          "reply_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the insurer's reply (YYYY-MM-DD). Optional.",
+            "title": "Reply Date"
+          },
+          "reply_kind": {
+            "description": "What the insurer did since the first appeal.",
+            "enum": [
+              "REJECTED_AGAIN",
+              "NEW_REASON",
+              "PART_PAID",
+              "NO_REPLY"
+            ],
+            "title": "Reply Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "earlier",
+          "now",
+          "reply_kind"
+        ],
+        "title": "FollowUpInput",
+        "type": "object"
+      },
+      "FollowUpResult": {
+        "properties": {
+          "changes": {
+            "description": "What differs from the first appeal, from the facts only.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "grounds_now": {
+            "description": "The grounds the newest facts support, or why none can be stated.",
+            "title": "Grounds Now",
+            "type": "string"
+          },
+          "information_needed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Information Needed",
+            "type": "array"
+          },
+          "letter": {
+            "title": "Letter",
+            "type": "string"
+          },
+          "no_longer_relied_on": {
+            "description": "Provisions the first appeal rested on that the newest facts no longer support.",
+            "items": {
+              "type": "string"
+            },
+            "title": "No Longer Relied On",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "GROUNDS_FOUND",
+              "NEEDS_MORE_INFORMATION",
+              "NO_GROUNDS_FOUND"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "questions_for_insurer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions For Insurer",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome",
+          "grounds_now",
+          "letter"
+        ],
+        "title": "FollowUpResult",
         "type": "object"
       },
       "FormFieldInfo": {
@@ -2789,6 +3262,14 @@
       },
       "ICDProcedureAuditItem": {
         "properties": {
+          "conflicting_procedures": {
+            "description": "Billed procedures the curated table expects for a different diagnosis, not for this code. Non-empty only when status is \"mixed\".",
+            "items": {
+              "type": "string"
+            },
+            "title": "Conflicting Procedures",
+            "type": "array"
+          },
           "diagnosis_text": {
             "title": "Diagnosis Text",
             "type": "string"
@@ -2816,7 +3297,7 @@
             "type": "integer"
           },
           "status": {
-            "description": "\"consistent\" (a billed procedure matches the code's expected keywords), \"mismatched\" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), \"no_procedure_billed\" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), \"code_not_found\" (no ICD-10 code could be parsed from the diagnosis text), or \"code_not_in_reference\" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).",
+            "description": "\"consistent\" (a billed procedure matches the code's expected keywords and none is one the table expects only for a different diagnosis), \"mixed\" (a billed procedure matches, but another is one the table expects for a different diagnosis that is not documented here — see conflicting_procedures; worth a human review), \"mismatched\" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), \"no_procedure_billed\" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), \"code_not_found\" (no ICD-10 code could be parsed from the diagnosis text), or \"code_not_in_reference\" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).",
             "title": "Status",
             "type": "string"
           }
@@ -3110,6 +3591,56 @@
         "title": "LatencySummary",
         "type": "object"
       },
+      "LetterFact": {
+        "description": "One fact from the letter: a value, where it came from, and how sure we are.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "source": {
+            "default": "rules",
+            "enum": [
+              "rules",
+              "model"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FactState",
+            "default": "not_found"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "title": "LetterFact",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -3141,6 +3672,35 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "MatchedSet": {
+        "properties": {
+          "descriptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Descriptions",
+            "type": "array"
+          },
+          "line_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Line Indexes",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "line_indexes",
+          "descriptions",
+          "total"
+        ],
+        "title": "MatchedSet",
         "type": "object"
       },
       "MedicineBenchmark": {
@@ -4905,6 +5465,11 @@
           "current_tier": {
             "default": "LEVEL_1_GRO",
             "description": "Current escalation tier",
+            "enum": [
+              "LEVEL_1_GRO",
+              "LEVEL_2_BIMA_BHAROSA",
+              "LEVEL_3_OMBUDSMAN"
+            ],
             "title": "Current Tier",
             "type": "string"
           },
@@ -4916,6 +5481,29 @@
           "insurer_name": {
             "description": "Insurance company name",
             "title": "Insurer Name",
+            "type": "string"
+          },
+          "insurer_reply_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the insurer's rejection or reply (YYYY-MM-DD). The Ombudsman's one-year limit runs from it; without it the start date is used and the response warns that the real deadline may be earlier.",
+            "title": "Insurer Reply Date"
+          },
+          "language": {
+            "default": "en",
+            "description": "Language of the titles, instructions and explanations in the response. Hindi and Marathi are unreviewed machine text.",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language",
             "type": "string"
           }
         },
@@ -5899,6 +6487,174 @@
           }
         },
         "summary": "Clinical Statements For Appeal",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/deductions/match": {
+      "post": {
+        "description": "Shows which lines of the person's itemised bill add up to the amount the insurer deducted. Arithmetic on the\namounts sent in; it makes no finding about the insurer. Nothing is stored.",
+        "operationId": "match_deductions_route_api_v1_bimanyay_deductions_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeductionMatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeductionMatchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Match Deductions Route",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/denial-letter/read": {
+      "post": {
+        "description": "Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the\nexact words it came from. Nothing is stored: the file, its text and the result exist only\nfor this request. The person must confirm every value before it is used.",
+        "operationId": "read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DenialLetterReadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Read Denial Letter Route",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/follow-up": {
+      "post": {
+        "description": "Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the\nnewest facts support; anything the first appeal relied on that they no longer support is listed as dropped.\nNothing is stored: the request and the letter exist only for this call.",
+        "operationId": "follow_up_letter_api_v1_bimanyay_follow_up_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowUpInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUpResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Follow Up Letter",
         "tags": [
           "BimaNyay (Insurance Denials)"
         ]

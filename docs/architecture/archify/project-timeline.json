@@ -1,0 +1,68 @@
+{
+ "schema_version": 1,
+ "diagram_type": "timeline",
+ "meta": {
+  "title": "Project milestones, December 2026",
+  "output": "project-timeline.html",
+  "quality_profile": "showcase",
+  "evidence": "illustrative",
+  "timezone": "Asia/Kolkata",
+  "subtitle": "Dates taken from PROJECT_CONTEXT.md; clock times are placeholders."
+ },
+ "lanes": [
+  {
+   "id": "rel",
+   "label": "Release"
+  },
+  {
+   "id": "qa",
+   "label": "Quality"
+  },
+  {
+   "id": "feat",
+   "label": "Rejected-claim work"
+  }
+ ],
+ "events": [
+  {
+   "id": "a",
+   "at": "2026-12-04T10:00:00+05:30",
+   "title": "Code analysis snapshot",
+   "detail": "Archify reports for api, web, mobile, packages and kadi.",
+   "lane": "qa",
+   "kind": "default"
+  },
+  {
+   "id": "b",
+   "at": "2026-12-12T10:00:00+05:30",
+   "title": "v1.1.0 tagged",
+   "detail": "Release workflow built wheels, tarballs and SBOMs.",
+   "lane": "rel",
+   "kind": "change"
+  },
+  {
+   "id": "c",
+   "at": "2026-12-13T10:00:00+05:30",
+   "title": "Audit batch 4",
+   "detail": "3,030 backend tests passed; ADR-038 letter reader drafted.",
+   "lane": "qa",
+   "kind": "action"
+  },
+  {
+   "id": "d",
+   "at": "2026-12-14T10:00:00+05:30",
+   "title": "Deadlines, reminders, follow-up letter",
+   "detail": "Items 5.1 to 5.7 brought forward.",
+   "lane": "feat",
+   "kind": "change"
+  },
+  {
+   "id": "e",
+   "at": "2026-12-15T10:00:00+05:30",
+   "title": "Synthetic corpus and stress run",
+   "detail": "586k documents; two defects found and fixed; new dashboards and alerts.",
+   "lane": "qa",
+   "kind": "recovery"
+  }
+ ]
+}

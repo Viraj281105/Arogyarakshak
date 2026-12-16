@@ -1,6 +1,8 @@
 import { apiClient } from './client';
 import { clearCaseAccessToken } from './caseAuth';
+import { turnOffDeadlineReminders } from '../services/notificationScheduler';
 import {
+  FollowUpResult,
   CaseResponse,
   CaseCreatedResponse,
   UploadResponse,
@@ -73,6 +75,8 @@ export const api = {
     deleteCase: async (caseId: string) => {
       const result = await apiClient.delete<void>(`/api/v1/kadi/cases/${caseId}`);
       clearCaseAccessToken(caseId);
+      // Reminders must not outlive the case data they were made from (turnOff never throws).
+      await turnOffDeadlineReminders();
       return result;
     },
 
@@ -172,6 +176,8 @@ export const api = {
       apiClient.get<{ human_clinical_statement_attached: boolean; annex_text: string }>(
         `/api/v1/bimanyay/cases/${enc(caseId)}/clinical-statements`
       ),
+    followUp: (data: unknown, language: string = 'en') =>
+      apiClient.post<FollowUpResult>(`/api/v1/bimanyay/follow-up?language=${encodeURIComponent(language)}`, data),
     getTimeline: (data: BimaNyayTimelineRequest) =>
       apiClient.post<BimaNyayTimelineResponse>('/api/v1/bimanyay/timeline', data),
   },

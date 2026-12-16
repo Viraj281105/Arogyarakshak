@@ -68,8 +68,20 @@ test('4. BimaNyay analyses the denial and drafts appeals', async () => {
   await page.locator('#bm-diagnosis').fill('Ischaemic stroke');
   await page.getByRole('button', { name: 'Check the denial and draft appeals' }).click();
   await expect(page.getByText('Checking the denial against IRDAI rules')).toBeHidden({ timeout: 120_000 });
-  await expect(page.locator('main')).toContainText('Tier 1: Insurer GRO Representation');
+  await expect(page.locator('main')).toContainText('Tier 1: Insurer GRO Appeal');
   await expect(page.locator('main')).toContainText('Ask the insurer in writing');
+});
+
+test('4b. the deductions panel can take the bill from the case', async () => {
+  await page.goto('/app/case/bimanyay');
+  const panel = page.getByRole('region', { name: 'Paid only part of your bill?' });
+  const audited = page.waitForResponse((r) => r.url().endsWith('/audit') && r.request().method() === 'POST');
+  await panel.getByRole('button', { name: 'Use the bill in my case' }).click();
+  const answer = await audited;
+  expect(answer.status()).toBe(200);
+  const { audit_items: items } = await answer.json();
+  if (items.length === 0) await expect(panel).toContainText('No bill lines were found in your case.');
+  else await expect(panel.getByLabel('Your bill, one item a line, with the amount at the end')).toHaveValue(new RegExp(String(items[0].charged)));
 });
 
 test('5. SchemeSetu and DawaCheck work inside the case', async () => {

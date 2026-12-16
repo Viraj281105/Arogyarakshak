@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "baseline": null,
+  "comparison": null,
+  "findings": {
+    "COMP-79d242e9444a": {
+      "status": "open"
+    },
+    "COMP-6d70b62c5ede": {
+      "status": "open"
+    },
+    "COUP-e8d03b116e25": {
+      "status": "open"
+    }
+  }
+}

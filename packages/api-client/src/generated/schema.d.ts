@@ -243,6 +243,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bimanyay/deductions/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match Deductions Route
+         * @description Shows which lines of the person's itemised bill add up to the amount the insurer deducted. Arithmetic on the
+         *     amounts sent in; it makes no finding about the insurer. Nothing is stored.
+         */
+        post: operations["match_deductions_route_api_v1_bimanyay_deductions_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bimanyay/denial-letter/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Denial Letter Route
+         * @description Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the
+         *     exact words it came from. Nothing is stored: the file, its text and the result exist only
+         *     for this request. The person must confirm every value before it is used.
+         */
+        post: operations["read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bimanyay/follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow Up Letter
+         * @description Drafts the reply to the insurer's answer to a first appeal. It says what changed and states only the grounds the
+         *     newest facts support; anything the first appeal relied on that they no longer support is listed as dropped.
+         *     Nothing is stored: the request and the letter exist only for this call.
+         */
+        post: operations["follow_up_letter_api_v1_bimanyay_follow_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bimanyay/timeline": {
         parameters: {
             query?: never;
@@ -2488,6 +2553,13 @@ export interface components {
          * @enum {string}
          */
         ActionStatus: "planned" | "draft_prepared" | "sent" | "awaiting_response" | "response_received" | "further_action_needed" | "resolved" | "partially_resolved" | "unresolved" | "closed" | "withdrawn";
+        /** AppealEvidenceItem */
+        AppealEvidenceItem: {
+            /** From Whom */
+            from_whom: string;
+            /** What */
+            what: string;
+        };
         /** AppealResponse */
         AppealResponse: {
             /** Appeal Letter */
@@ -2532,6 +2604,12 @@ export interface components {
              * @default en
              */
             language: string;
+            /**
+             * Letter Kind
+             * @default insurer_denial_appeal
+             * @enum {string}
+             */
+            letter_kind: "insurer_denial_appeal" | "hospital_bill_query";
             /** Llm Backed */
             llm_backed: boolean;
             /** Pdf Download Url */
@@ -2646,6 +2724,13 @@ export interface components {
              */
             units_per_pack?: number | null;
         };
+        /** BillLine */
+        BillLine: {
+            /** Amount */
+            amount: number;
+            /** Description */
+            description: string;
+        };
         /** BoardSeatRequest */
         BoardSeatRequest: {
             /** Seated */
@@ -2660,6 +2745,14 @@ export interface components {
         Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post: {
             /** Template */
             template: string;
+        };
+        /** Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post */
+        Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post: {
+            /**
+             * File
+             * @description The insurer's rejection letter: PDF, photo or text.
+             */
+            file: string;
         };
         /** Body_upload_document_api_v1_kadi_cases__case_id__upload_post */
         Body_upload_document_api_v1_kadi_cases__case_id__upload_post: {
@@ -2846,6 +2939,20 @@ export interface components {
             /** Total Charged */
             total_charged: number;
         };
+        /** CategorySuggestion */
+        CategorySuggestion: {
+            /** Candidates */
+            candidates?: string[];
+            /** Category */
+            category?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "suggested" | "unclear" | "none";
+            /** Unsupported Kind */
+            unsupported_kind?: string | null;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /** Current Password */
@@ -2915,13 +3022,18 @@ export interface components {
          */
         ClaimDenialInput: {
             /**
+             * Claim Number
+             * @description The insurer's claim reference, as written on its letter. Optional.
+             */
+            claim_number?: string | null;
+            /**
              * Claimed Amount
-             * @description Total claimed hospital expenses
+             * @description Total claimed hospital expenses (more than 0)
              */
             claimed_amount: number;
             /**
              * Denial Category
-             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION'
+             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'
              */
             denial_category: string;
             /**
@@ -2931,7 +3043,7 @@ export interface components {
             denial_reason_raw: string;
             /**
              * Denied Or Deducted Amount
-             * @description Disallowed claim amount
+             * @description Disallowed claim amount (0 or more, and not more than the claimed amount)
              */
             denied_or_deducted_amount: number;
             /**
@@ -2945,13 +3057,18 @@ export interface components {
              */
             fraud_alleged?: boolean | null;
             /**
+             * Insurer Letter Date
+             * @description Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional.
+             */
+            insurer_letter_date?: string | null;
+            /**
              * Insurer Name
              * @description Name of insurance provider
              */
             insurer_name: string;
             /**
              * Policy Age Years
-             * @description Continuous renewal tenure in years
+             * @description Continuous renewal tenure in years (0-100)
              */
             policy_age_years: number;
             /**
@@ -3067,6 +3184,56 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** DeductionMatchInput */
+        DeductionMatchInput: {
+            /**
+             * Deducted Amount
+             * @description The amount the insurer did not pay.
+             */
+            deducted_amount: number;
+            /** Lines */
+            lines: components["schemas"]["BillLine"][];
+        };
+        /** DeductionMatchResult */
+        DeductionMatchResult: {
+            /** Bill Total */
+            bill_total: number;
+            /**
+             * Consumable Notice
+             * @default Lines marked as possible consumables use a short word list of this project, not the insurer's or IRDAI's list. Check your own policy's list of items it does not pay for.
+             */
+            consumable_notice: string;
+            /** Deducted Amount */
+            deducted_amount: number;
+            /** Deducted Share Of Bill */
+            deducted_share_of_bill?: number | null;
+            /**
+             * Match Count
+             * @default 0
+             */
+            match_count: number;
+            /** Matches */
+            matches?: components["schemas"]["MatchedSet"][];
+            /**
+             * Notice
+             * @default This is arithmetic on the amounts you entered, not a finding about the insurer. A match shows lines that add up to the deduction; it does not show these were the lines the insurer meant. Ask the insurer, in writing, for the lines it deducted and the policy clause for each.
+             */
+            notice: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "one_match" | "several_matches" | "no_match" | "too_many";
+            /** Possible Consumable Lines */
+            possible_consumable_lines?: number[];
+            /**
+             * Possible Consumable Total
+             * @default 0
+             */
+            possible_consumable_total: number;
+            /** Searched Sets Up To */
+            searched_sets_up_to: number;
+        };
         /** DeleteAccountRequest */
         DeleteAccountRequest: {
             /** Password */
@@ -3091,11 +3258,53 @@ export interface components {
             confirm: string;
         };
         /**
+         * DenialLetterFacts
+         * @description What was read from one rejection letter. Every field defaults to ``not_found``.
+         */
+        DenialLetterFacts: {
+            claim_number?: components["schemas"]["LetterFact"];
+            claimed_amount?: components["schemas"]["LetterFact"];
+            clause_cited?: components["schemas"]["LetterFact"];
+            denied_amount?: components["schemas"]["LetterFact"];
+            insurer_name?: components["schemas"]["LetterFact"];
+            letter_date?: components["schemas"]["LetterFact"];
+            paid_amount?: components["schemas"]["LetterFact"];
+            policy_number?: components["schemas"]["LetterFact"];
+            stated_reason?: components["schemas"]["LetterFact"];
+        };
+        /** DenialLetterReadResponse */
+        DenialLetterReadResponse: {
+            category_suggestion: components["schemas"]["CategorySuggestion"];
+            facts: components["schemas"]["DenialLetterFacts"];
+            /** Message */
+            message?: string | null;
+            /** Note */
+            note?: ("partial" | "low_quality" | "script_tried" | "script_not_enabled") | null;
+            /**
+             * Notice
+             * @default These are what the rules read from your letter. Check each one against the letter and correct it; nothing is used in an appeal until you confirm it.
+             */
+            notice: string;
+            /**
+             * Requires Confirmation
+             * @default true
+             * @constant
+             */
+            requires_confirmation: true;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "partly_read" | "unreadable";
+        };
+        /**
          * DisputeAuditResult
          * @description What the rules say about a claim decision. No score: there is no outcome data (#90).
          */
         DisputeAuditResult: {
             clinical_review?: components["schemas"]["ClinicalReviewTrigger"] | null;
+            /** Evidence Checklist */
+            evidence_checklist?: components["schemas"]["AppealEvidenceItem"][];
             /**
              * Information Needed
              * @description Facts that would change the answer.
@@ -3406,6 +3615,11 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * FactState
+         * @enum {string}
+         */
+        FactState: "found" | "not_found" | "unclear";
         /** FlagRequest */
         FlagRequest: {
             /** Entity Id */
@@ -3415,6 +3629,58 @@ export interface components {
              * @default MEDICINE_NAME
              */
             field_type: string;
+        };
+        /** FollowUpInput */
+        FollowUpInput: {
+            /** @description The facts the first appeal was based on. */
+            earlier: components["schemas"]["ClaimDenialInput"];
+            /**
+             * First Appeal Date
+             * @description Date the first appeal was sent (YYYY-MM-DD). Optional.
+             */
+            first_appeal_date?: string | null;
+            /** @description The facts in the insurer's newest letter. Same shape; with no reply, the same as `earlier`. */
+            now: components["schemas"]["ClaimDenialInput"];
+            /**
+             * Reply Date
+             * @description Date of the insurer's reply (YYYY-MM-DD). Optional.
+             */
+            reply_date?: string | null;
+            /**
+             * Reply Kind
+             * @description What the insurer did since the first appeal.
+             * @enum {string}
+             */
+            reply_kind: "REJECTED_AGAIN" | "NEW_REASON" | "PART_PAID" | "NO_REPLY";
+        };
+        /** FollowUpResult */
+        FollowUpResult: {
+            /**
+             * Changes
+             * @description What differs from the first appeal, from the facts only.
+             */
+            changes?: string[];
+            /**
+             * Grounds Now
+             * @description The grounds the newest facts support, or why none can be stated.
+             */
+            grounds_now: string;
+            /** Information Needed */
+            information_needed?: string[];
+            /** Letter */
+            letter: string;
+            /**
+             * No Longer Relied On
+             * @description Provisions the first appeal rested on that the newest facts no longer support.
+             */
+            no_longer_relied_on?: string[];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "GROUNDS_FOUND" | "NEEDS_MORE_INFORMATION" | "NO_GROUNDS_FOUND";
+            /** Questions For Insurer */
+            questions_for_insurer?: string[];
         };
         /** FormFieldInfo */
         FormFieldInfo: {
@@ -3535,6 +3801,11 @@ export interface components {
         };
         /** ICDProcedureAuditItem */
         ICDProcedureAuditItem: {
+            /**
+             * Conflicting Procedures
+             * @description Billed procedures the curated table expects for a different diagnosis, not for this code. Non-empty only when status is "mixed".
+             */
+            conflicting_procedures?: string[];
             /** Diagnosis Text */
             diagnosis_text: string;
             /** Icd10 Code */
@@ -3545,7 +3816,7 @@ export interface components {
             reference_entry_count: number;
             /**
              * Status
-             * @description "consistent" (a billed procedure matches the code's expected keywords), "mismatched" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), "no_procedure_billed" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), "code_not_found" (no ICD-10 code could be parsed from the diagnosis text), or "code_not_in_reference" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).
+             * @description "consistent" (a billed procedure matches the code's expected keywords and none is one the table expects only for a different diagnosis), "mixed" (a billed procedure matches, but another is one the table expects for a different diagnosis that is not documented here — see conflicting_procedures; worth a human review), "mismatched" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), "no_procedure_billed" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), "code_not_found" (no ICD-10 code could be parsed from the diagnosis text), or "code_not_in_reference" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).
              */
             status: string;
         };
@@ -3679,6 +3950,26 @@ export interface components {
              */
             violations: number;
         };
+        /**
+         * LetterFact
+         * @description One fact from the letter: a value, where it came from, and how sure we are.
+         */
+        LetterFact: {
+            /** Candidates */
+            candidates?: string[];
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Source
+             * @default rules
+             * @enum {string}
+             */
+            source: "rules" | "model";
+            /** @default not_found */
+            state: components["schemas"]["FactState"];
+            /** Value */
+            value?: string | null;
+        };
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -3695,6 +3986,15 @@ export interface components {
              * @enum {string}
              */
             session_transport: "cookie" | "bearer";
+        };
+        /** MatchedSet */
+        MatchedSet: {
+            /** Descriptions */
+            descriptions: string[];
+            /** Line Indexes */
+            line_indexes: number[];
+            /** Total */
+            total: number;
         };
         /** MedicineBenchmark */
         MedicineBenchmark: {
@@ -4413,8 +4713,9 @@ export interface components {
              * Current Tier
              * @description Current escalation tier
              * @default LEVEL_1_GRO
+             * @enum {string}
              */
-            current_tier: string;
+            current_tier: "LEVEL_1_GRO" | "LEVEL_2_BIMA_BHAROSA" | "LEVEL_3_OMBUDSMAN";
             /**
              * Date Initiated
              * @description Date grievance initiated (YYYY-MM-DD)
@@ -4425,6 +4726,18 @@ export interface components {
              * @description Insurance company name
              */
             insurer_name: string;
+            /**
+             * Insurer Reply Date
+             * @description Date of the insurer's rejection or reply (YYYY-MM-DD). The Ombudsman's one-year limit runs from it; without it the start date is used and the response warns that the real deadline may be earlier.
+             */
+            insurer_reply_date?: string | null;
+            /**
+             * Language
+             * @description Language of the titles, instructions and explanations in the response. Hindi and Marathi are unreviewed machine text.
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "hi" | "mr";
         };
         /** TokenRequest */
         TokenRequest: {
@@ -5032,6 +5345,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    match_deductions_route_api_v1_bimanyay_deductions_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeductionMatchInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeductionMatchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DenialLetterReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    follow_up_letter_api_v1_bimanyay_follow_up_post: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUpResult"];
                 };
             };
             /** @description Validation Error */

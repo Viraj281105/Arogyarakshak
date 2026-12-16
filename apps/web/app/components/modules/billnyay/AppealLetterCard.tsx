@@ -64,7 +64,7 @@ ${appealData.clinical_annex}`);
       {!appealData.llm_backed && (
         <div className="bn-notice is-warning" role="note">{tr("Offline template: no AI backend is configured, so this is a static statutory draft, not a case-specific analysis. Review carefully before sending.")}</div>
       )}
-      {!appealData.denial_facts_extracted && (
+      {!appealData.denial_facts_extracted && appealData.letter_kind !== "hospital_bill_query" && (
         <div className="bn-notice is-warning" role="note">{tr("Denial details could not be extracted from your document. Fill in the denial code, insurer reason, and policy clause yourself before sending.")}</div>
       )}
 
@@ -87,7 +87,7 @@ ${appealData.clinical_annex}`);
         <button type="button" className="btn btn-primary" onClick={handleDownloadAppealPdf}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="lp-icon">
             <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-          </svg>{tr("Download signed appeal PDF")}</button>
+          </svg>{tr("Download appeal PDF with tamper-check code")}</button>
         <button type="button" className="btn btn-ghost" onClick={() => void handleCopy()}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="lp-icon">
             <path d="M8 8h11v12H8zM5 16V4h11" />

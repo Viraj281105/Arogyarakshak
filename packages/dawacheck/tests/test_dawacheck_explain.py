@@ -25,6 +25,18 @@ def test_compared_overcharge_explains_the_row_and_basis():
     assert row["Highest price not flagged (ceiling plus 5 percent GST)"] == "₹2.15"
 
 
+def test_the_five_percent_allowance_is_labelled_as_a_tax_allowance_with_its_source():
+    """REG-03: the band above the ceiling is GST, not an NPPA rule, and its source must be shown."""
+    b = benchmark_medicine("Dolo 650", 5.0, price_basis="PER_UNIT")
+    exp = explain_medicine(
+        brand_name="Dolo 650", benchmark=b, name_provenance=ProvenanceClass.USER_ENTERED,
+        trust_code="USER_ENTERED", trust_label="Entered by you", entered_by_user=True,
+    )
+    basis = _facts(exp, "REFERENCE_TABLE_ROW")["Why up to 5 percent is allowed above the ceiling"]
+    assert "GST" in basis and "not an NPPA rule" in basis
+    assert "56th" in basis and "not been checked against the notification" in basis
+
+
 def test_cannot_compare_reports_the_recorded_reason_and_no_verdict():
     b = benchmark_medicine("Dolo 650", 60.0, price_facts=None, read_name_for_quantity=True, allow_api_default=False)
     assert b is not None and b.comparison_status.value == "CANNOT_COMPARE"

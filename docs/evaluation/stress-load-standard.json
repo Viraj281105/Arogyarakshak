@@ -1,0 +1,502 @@
+{
+ "mode": "load",
+ "base_url": "http://stress-api:47101",
+ "users_sampled": 400,
+ "users_signed_in": 400,
+ "concurrency": 24,
+ "duration_s": 182.3,
+ "sign_in_s": 24.6,
+ "requests": 3475,
+ "requests_per_s": 19.1,
+ "server_errors": 23,
+ "operations": {
+  "auth.login": {
+   "count": 400,
+   "p50_ms": 1066.0,
+   "p95_ms": 3581.9,
+   "p99_ms": 5170.5,
+   "max_ms": 5398.1,
+   "mean_ms": 1412.7,
+   "codes": {
+    "200": 400
+   },
+   "server_errors": 0
+  },
+  "auth.me": {
+   "count": 75,
+   "p50_ms": 334.0,
+   "p95_ms": 2857.1,
+   "p99_ms": 25156.0,
+   "max_ms": 25156.0,
+   "mean_ms": 1079.2,
+   "codes": {
+    "200": 75
+   },
+   "server_errors": 0
+  },
+  "billnyay.appeal": {
+   "count": 29,
+   "p50_ms": 999.7,
+   "p95_ms": 2754.7,
+   "p99_ms": 3153.1,
+   "max_ms": 3153.1,
+   "mean_ms": 1305.3,
+   "codes": {
+    "200": 29
+   },
+   "server_errors": 0
+  },
+  "billnyay.audit": {
+   "count": 29,
+   "p50_ms": 336.7,
+   "p95_ms": 2833.1,
+   "p99_ms": 2979.0,
+   "max_ms": 2979.0,
+   "mean_ms": 768.9,
+   "codes": {
+    "200": 29
+   },
+   "server_errors": 0
+  },
+  "billnyay.icd_audit": {
+   "count": 29,
+   "p50_ms": 498.5,
+   "p95_ms": 2673.4,
+   "p99_ms": 2850.3,
+   "max_ms": 2850.3,
+   "mean_ms": 782.0,
+   "codes": {
+    "200": 29
+   },
+   "server_errors": 0
+  },
+  "billnyay.outcome": {
+   "count": 125,
+   "p50_ms": 346.1,
+   "p95_ms": 2264.2,
+   "p99_ms": 2818.3,
+   "max_ms": 3907.6,
+   "mean_ms": 725.6,
+   "codes": {
+    "200": 125
+   },
+   "server_errors": 0
+  },
+  "bimanyay.analyze": {
+   "count": 125,
+   "p50_ms": 529.5,
+   "p95_ms": 2664.9,
+   "p99_ms": 6478.3,
+   "max_ms": 21578.0,
+   "mean_ms": 1098.7,
+   "codes": {
+    "200": 125
+   },
+   "server_errors": 0
+  },
+  "bimanyay.follow_up": {
+   "count": 500,
+   "p50_ms": 332.7,
+   "p95_ms": 2068.5,
+   "p99_ms": 4032.4,
+   "max_ms": 6077.1,
+   "mean_ms": 680.5,
+   "codes": {
+    "200": 500
+   },
+   "server_errors": 0
+  },
+  "bimanyay.timeline": {
+   "count": 125,
+   "p50_ms": 327.5,
+   "p95_ms": 1992.3,
+   "p99_ms": 3957.0,
+   "max_ms": 4043.2,
+   "mean_ms": 675.4,
+   "codes": {
+    "200": 125
+   },
+   "server_errors": 0
+  },
+  "cases.claim_pack": {
+   "count": 147,
+   "p50_ms": 524.4,
+   "p95_ms": 1946.2,
+   "p99_ms": 3905.7,
+   "max_ms": 4782.1,
+   "mean_ms": 761.3,
+   "codes": {
+    "200": 147
+   },
+   "server_errors": 0
+  },
+  "cases.create": {
+   "count": 147,
+   "p50_ms": 498.8,
+   "p95_ms": 2437.7,
+   "p99_ms": 3737.0,
+   "max_ms": 4344.7,
+   "mean_ms": 757.0,
+   "codes": {
+    "201": 147
+   },
+   "server_errors": 0
+  },
+  "cases.delete": {
+   "count": 147,
+   "p50_ms": 473.5,
+   "p95_ms": 2615.5,
+   "p99_ms": 5479.0,
+   "max_ms": 6299.4,
+   "mean_ms": 864.8,
+   "codes": {
+    "204": 147
+   },
+   "server_errors": 0
+  },
+  "cases.get": {
+   "count": 147,
+   "p50_ms": 280.7,
+   "p95_ms": 2279.6,
+   "p99_ms": 4353.9,
+   "max_ms": 7234.7,
+   "mean_ms": 583.4,
+   "codes": {
+    "200": 147
+   },
+   "server_errors": 0
+  },
+  "cases.list": {
+   "count": 75,
+   "p50_ms": 373.8,
+   "p95_ms": 2610.4,
+   "p99_ms": 4080.1,
+   "max_ms": 4080.1,
+   "mean_ms": 847.6,
+   "codes": {
+    "200": 75
+   },
+   "server_errors": 0
+  },
+  "cases.timeline": {
+   "count": 147,
+   "p50_ms": 527.4,
+   "p95_ms": 2469.2,
+   "p99_ms": 3773.5,
+   "max_ms": 4581.6,
+   "mean_ms": 808.9,
+   "codes": {
+    "200": 147
+   },
+   "server_errors": 0
+  },
+  "daavisetu.claim": {
+   "count": 24,
+   "p50_ms": 437.4,
+   "p95_ms": 3793.7,
+   "p99_ms": 4869.0,
+   "max_ms": 4869.0,
+   "mean_ms": 1018.4,
+   "codes": {
+    "200": 24
+   },
+   "server_errors": 0
+  },
+  "daavisetu.claim_pdf": {
+   "count": 24,
+   "p50_ms": 268.6,
+   "p95_ms": 3036.7,
+   "p99_ms": 5663.3,
+   "max_ms": 5663.3,
+   "mean_ms": 817.7,
+   "codes": {
+    "200": 24
+   },
+   "server_errors": 0
+  },
+  "daavisetu.readiness": {
+   "count": 24,
+   "p50_ms": 423.8,
+   "p95_ms": 3847.5,
+   "p99_ms": 4719.3,
+   "max_ms": 4719.3,
+   "mean_ms": 1045.7,
+   "codes": {
+    "200": 24
+   },
+   "server_errors": 0
+  },
+  "dawacheck.benchmark": {
+   "count": 165,
+   "p50_ms": 329.3,
+   "p95_ms": 2671.8,
+   "p99_ms": 3378.5,
+   "max_ms": 4012.4,
+   "mean_ms": 712.5,
+   "codes": {
+    "200": 110,
+    "404": 55
+   },
+   "server_errors": 0
+  },
+  "dawacheck.translate": {
+   "count": 55,
+   "p50_ms": 332.2,
+   "p95_ms": 3102.4,
+   "p99_ms": 4082.4,
+   "max_ms": 4082.4,
+   "mean_ms": 704.0,
+   "codes": {
+    "200": 55
+   },
+   "server_errors": 0
+  },
+  "deductions.match": {
+   "count": 42,
+   "p50_ms": 689.6,
+   "p95_ms": 3707.7,
+   "p99_ms": 30002.5,
+   "max_ms": 30002.5,
+   "mean_ms": 1894.7,
+   "codes": {
+    "200": 42
+   },
+   "server_errors": 0
+  },
+  "deductions.no_match": {
+   "count": 42,
+   "p50_ms": 412.0,
+   "p95_ms": 2801.5,
+   "p99_ms": 3167.8,
+   "max_ms": 3167.8,
+   "mean_ms": 781.8,
+   "codes": {
+    "200": 42
+   },
+   "server_errors": 0
+  },
+  "health": {
+   "count": 60,
+   "p50_ms": 347.7,
+   "p95_ms": 2847.2,
+   "p99_ms": 4519.9,
+   "max_ms": 4519.9,
+   "mean_ms": 800.1,
+   "codes": {
+    "200": 60
+   },
+   "server_errors": 0
+  },
+  "letter.read": {
+   "count": 246,
+   "p50_ms": 599.1,
+   "p95_ms": 33024.8,
+   "p99_ms": 36480.4,
+   "max_ms": 46098.9,
+   "mean_ms": 5708.2,
+   "codes": {
+    "200": 223,
+    "503": 23
+   },
+   "server_errors": 23
+  },
+  "schemesetu.eligibility": {
+   "count": 72,
+   "p50_ms": 620.2,
+   "p95_ms": 2856.7,
+   "p99_ms": 3882.3,
+   "max_ms": 3882.3,
+   "mean_ms": 952.1,
+   "codes": {
+    "200": 72
+   },
+   "server_errors": 0
+  },
+  "upload.pdf": {
+   "count": 38,
+   "p50_ms": 503.9,
+   "p95_ms": 2516.0,
+   "p99_ms": 3700.7,
+   "max_ms": 3700.7,
+   "mean_ms": 881.2,
+   "codes": {
+    "202": 38
+   },
+   "server_errors": 0
+  },
+  "upload.photo": {
+   "count": 31,
+   "p50_ms": 545.8,
+   "p95_ms": 3504.6,
+   "p99_ms": 7989.5,
+   "max_ms": 7989.5,
+   "mean_ms": 1074.3,
+   "codes": {
+    "202": 31
+   },
+   "server_errors": 0
+  },
+  "upload.scan": {
+   "count": 27,
+   "p50_ms": 514.6,
+   "p95_ms": 2249.2,
+   "p99_ms": 3202.3,
+   "max_ms": 3202.3,
+   "mean_ms": 794.0,
+   "codes": {
+    "202": 27
+   },
+   "server_errors": 0
+  },
+  "upload.txt": {
+   "count": 378,
+   "p50_ms": 493.6,
+   "p95_ms": 2977.2,
+   "p99_ms": 4532.8,
+   "max_ms": 7030.0,
+   "mean_ms": 918.2,
+   "codes": {
+    "202": 378
+   },
+   "server_errors": 0
+  }
+ },
+ "scenarios_ok": {
+  "read_letters": 225,
+  "bill_audit": 65,
+  "rejected_claim": 157,
+  "scheme": 72,
+  "session": 75,
+  "preauth": 68,
+  "deductions": 50,
+  "health": 20,
+  "pharmacy": 55,
+  "upload_all_kinds": 147
+ },
+ "scenarios_failed": {},
+ "errors": {},
+ "letter_reader": {
+  "status": {
+   "read": 206,
+   "unreadable": 15,
+   "partly_read": 2
+  },
+  "accuracy": {
+   "correct": 1166,
+   "missed": 149,
+   "category_match": 100,
+   "ok_absent": 206,
+   "wrong": 35,
+   "spurious": 5
+  },
+  "by_reason": {
+   "NOT_MEDICALLY_NECESSARY": {
+    "correct": 112,
+    "missed": 5,
+    "ok_absent": 18,
+    "wrong": 5
+   },
+   "DELAYED_INTIMATION": {
+    "correct": 118,
+    "ok_absent": 30,
+    "wrong": 8,
+    "missed": 19
+   },
+   "INVESTIGATION_ONLY": {
+    "correct": 117,
+    "ok_absent": 26,
+    "missed": 3,
+    "wrong": 1
+   },
+   "ROOM_RENT_CAPPING": {
+    "correct": 111,
+    "missed": 43,
+    "ok_absent": 3,
+    "wrong": 4
+   },
+   "WAITING_PERIOD": {
+    "correct": 126,
+    "ok_absent": 26,
+    "wrong": 5,
+    "missed": 11
+   },
+   "NON_PAYABLE_ITEMS": {
+    "correct": 144,
+    "missed": 18,
+    "wrong": 5,
+    "ok_absent": 1
+   },
+   "EXCLUSION_COSMETIC": {
+    "correct": 136,
+    "ok_absent": 32,
+    "missed": 18,
+    "spurious": 3
+   },
+   "EXCLUSION_DENTAL": {
+    "correct": 104,
+    "ok_absent": 24,
+    "spurious": 2,
+    "missed": 14,
+    "wrong": 3
+   },
+   "FRAUD_ALLEGED": {
+    "correct": 101,
+    "ok_absent": 28,
+    "missed": 18
+   },
+   "PED_NON_DISCLOSURE": {
+    "correct": 97,
+    "ok_absent": 18,
+    "wrong": 4
+   }
+  },
+  "by_variant": {
+   "txt": {
+    "correct": 1105,
+    "missed": 30,
+    "ok_absent": 180,
+    "wrong": 31,
+    "spurious": 5
+   },
+   "pdf": {
+    "correct": 57,
+    "ok_absent": 13,
+    "missed": 42
+   },
+   "photo": {
+    "missed": 60,
+    "wrong": 3,
+    "ok_absent": 10,
+    "correct": 4
+   },
+   "scan": {
+    "missed": 17,
+    "ok_absent": 3,
+    "wrong": 1
+   }
+  },
+  "by_language": {
+   "hi": {
+    "correct": 300,
+    "missed": 79,
+    "ok_absent": 63,
+    "wrong": 4,
+    "spurious": 2
+   },
+   "en": {
+    "correct": 521,
+    "ok_absent": 85,
+    "wrong": 25,
+    "spurious": 2,
+    "missed": 25
+   },
+   "mr": {
+    "correct": 345,
+    "ok_absent": 58,
+    "missed": 45,
+    "spurious": 1,
+    "wrong": 6
+   }
+  }
+ }
+}
