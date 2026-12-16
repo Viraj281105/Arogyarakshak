@@ -3278,6 +3278,8 @@ export interface components {
             facts: components["schemas"]["DenialLetterFacts"];
             /** Message */
             message?: string | null;
+            /** Note */
+            note?: ("partial" | "low_quality" | "script_tried" | "script_not_enabled") | null;
             /**
              * Notice
              * @default These are what the rules read from your letter. Check each one against the letter and correct it; nothing is used in an appeal until you confirm it.

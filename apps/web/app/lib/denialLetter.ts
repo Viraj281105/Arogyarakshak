@@ -28,6 +28,8 @@ export class LetterReadError extends Error {
     message: string,
     public readonly retryAfter: number | null = null,
     public readonly vars: Record<string, string | number> = {},
+    /** The HTTP status behind a "busy" answer: only 503 (the reader is occupied) is worth waiting for, not 429. */
+    public readonly status: number | null = null,
   ) {
     super(message);
     this.name = "LetterReadError";
@@ -90,9 +92,86 @@ export async function readDenialLetter(file: File): Promise<DenialLetterRead> {
       throw new LetterReadError("type", SENTENCES.type);
     case 429:
     case 503:
-      throw new LetterReadError("busy", SENTENCES.busy, retryAfterSeconds(res));
+      throw new LetterReadError("busy", SENTENCES.busy, retryAfterSeconds(res), {}, res.status);
     default:
       // The server's own text is not shown for a server error: it is not written for this screen.
       throw new LetterReadError("other", SENTENCES.other);
   }
+}
+
+/** Automatic retries when the reader is busy with another image (it reads one at a time and answers 503). */
+export const BUSY_RETRIES = 2;
+const BUSY_WAIT_MIN_SECONDS = 2;
+const BUSY_WAIT_MAX_SECONDS = 15;
+const BUSY_WAIT_DEFAULT_SECONDS = 10;
+
+/** How long to wait before the next attempt: the server's Retry-After, kept between 2 and 15 seconds. */
+export function busyWaitSeconds(retryAfter: number | null): number {
+  if (retryAfter === null) return BUSY_WAIT_DEFAULT_SECONDS;
+  return Math.min(BUSY_WAIT_MAX_SECONDS, Math.max(BUSY_WAIT_MIN_SECONDS, retryAfter));
+}
+
+export interface PatientReadOptions {
+  /** Retries after a 503 "busy" answer; 0 turns them off. */
+  retries?: number;
+  /** Replaceable so a test does not really wait. */
+  sleep?: (ms: number) => Promise<void>;
+  /** Called before each wait: seconds to wait, the attempt about to be made, the most attempts. */
+  onWait?: (seconds: number, attempt: number, attempts: number) => void;
+  /** Aborting (the person left the screen) ends the wait and sends nothing more. */
+  signal?: AbortSignal;
+}
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function aborted(): Error {
+  const e = new Error("The read was cancelled.");
+  e.name = "AbortError";
+  return e;
+}
+
+/** {@link readDenialLetter}, but a 503 "busy" answer is waited out and tried again up to `retries` times. Any other
+ *  problem (a refused file, a rate limit, a dropped connection, a server error) is thrown at once, as before. */
+export async function readDenialLetterPatiently(file: File, options: PatientReadOptions = {}): Promise<DenialLetterRead> {
+  const { retries = BUSY_RETRIES, sleep = realSleep, onWait, signal } = options;
+  for (let attempt = 1; ; attempt++) {
+    if (signal?.aborted) throw aborted();
+    try {
+      return await readDenialLetter(file);
+    } catch (e) {
+      const err = toLetterError(e);
+      if (err.kind !== "busy" || err.status !== 503 || attempt > retries) throw err;
+      const seconds = busyWaitSeconds(err.retryAfter);
+      onWait?.(seconds, attempt + 1, retries + 1);
+      await sleep(seconds * 1000);
+    }
+  }
+}
+
+/** What to tell the person about a poor reading, from the API's `note` (the cause) and `status`. An English
+ *  interface sentence (a translation key); null when nothing needs saying. Before 2026-12-15 every poor photo got
+ *  "only part of this document" and every unreadable one "a clearer photo usually helps", which is wrong for a Hindi
+ *  or Marathi letter that the reader could not read. An older API without `note` keeps those two sentences. */
+export const NOTES = {
+  partial: msg("We could only read part of this document, so some facts may be missing."),
+  lowQuality: msg("This photo was hard to read, so what we found may be wrong or incomplete. Check every value against your letter, or take a clearer photo in good light."),
+  scriptTriedRead: msg("This photo was hard to read, even after we tried Hindi and Marathi as well, so what we found may be wrong or incomplete. Check every value against your letter."),
+  scriptNotEnabledRead: msg("This photo was hard to read, so what we found may be wrong or incomplete. If the letter is in Hindi or Marathi, this reader is not set up for those languages here yet. Check every value against your letter."),
+  unreadable: msg("We could not read text from this document. A clearer photo or a text PDF usually helps."),
+  scriptTriedUnreadable: msg("We could not read this photo, even after trying Hindi and Marathi as well. Photograph one page flat, in good light, close enough to fill the frame."),
+  scriptNotEnabledUnreadable: msg("We could not read this photo. If the letter is in Hindi or Marathi, this reader is not set up for those languages here yet. A clearer photo may help if it is in English."),
+} as const;
+
+export function letterNoteKey(result: Pick<DenialLetterRead, "status" | "note">): string | null {
+  const { status, note } = result;
+  if (status === "unreadable") {
+    if (note === "script_tried") return NOTES.scriptTriedUnreadable;
+    if (note === "script_not_enabled") return NOTES.scriptNotEnabledUnreadable;
+    return NOTES.unreadable;
+  }
+  if (note === "partial") return NOTES.partial;
+  if (note === "low_quality") return NOTES.lowQuality;
+  if (note === "script_tried") return NOTES.scriptTriedRead;
+  if (note === "script_not_enabled") return NOTES.scriptNotEnabledRead;
+  return status === "partly_read" ? NOTES.partial : null;
 }
