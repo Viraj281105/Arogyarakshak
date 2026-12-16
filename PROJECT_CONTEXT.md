@@ -229,7 +229,7 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-16) — Deductions web screen (roadmap 4.4), uncommitted on `feat/deductions-screen` (cut from PR 232's branch)
+### Task (2026-12-16) — Deductions web screen (roadmap 4.4), branch `feat/deductions-screen`
 - **What:** a "Paid only part of your bill?" panel in BimaNyay (`apps/web/app/components/modules/bimanyay/DeductionMatch.tsx`, `apps/web/app/lib/deductions.ts`): the amount deducted (starts from the form's refused amount, editable), the bill pasted one item a line, or taken from the case's bill lines (`POST /api/v1/billnyay/cases/{id}/audit`), then `POST /api/v1/bimanyay/deductions/match`. Lines without an amount or name are named, never dropped. Wording states arithmetic only. Hindi and Marathi are machine translated and unreviewed.
 - **Verified:** 461 web tests, eslint, tsc; Playwright 68 passed (new `deduction-match.spec.ts` against the real API, an axe scan of the panel, a phone width, and a case-bill step in the walkthrough).
 - **Open:** no mobile screen; a bill line whose last number is not the amount would be misread (the panel shows the count and total so the person can check); the walkthrough's case-bill step accepts either lines or the "no bill lines" message.
