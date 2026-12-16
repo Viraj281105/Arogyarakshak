@@ -130,7 +130,7 @@ _D = r"[0-9OolI]"
 _DAY = rf"({_D}{{1,2}})(?:st|nd|rd|th)?"
 _YEAR = rf"({_D}{{4}})"
 _DATE_PATTERNS = [
-    ("dmy_name", re.compile(rf"{_DAY}\s+(?:of\s+)?({_MONTH_RE})\.?,?\s*{_YEAR}(?![0-9])", re.IGNORECASE)),
+    ("dmy_name", re.compile(rf"{_DAY}(?:\s+(?:of\s+)?|[ \t]*[\-/.][ \t]*)({_MONTH_RE})\.?[,\-/]?\s*{_YEAR}(?![0-9])", re.IGNORECASE)),
     ("mdy_name", re.compile(rf"({_MONTH_RE})\.?\s+{_DAY},?\s+{_YEAR}(?![0-9])", re.IGNORECASE)),
     # A photographed "07.06.2026" can lose its first dot ("07 06.2026"); a space is taken as that dot only when
     # the second separator is a real one.
@@ -140,8 +140,21 @@ _DATE_PATTERNS = [
     ("ymd_num", re.compile(rf"{_YEAR}-({_D}{{2}})-({_D}{{2}})(?![0-9])")),
 ]
 _DATE_LABEL = re.compile(
-    r"(?<![A-Za-z])(?:Dispatch\s+date|Date[d]?)(?![A-Za-z])|दिनांक|तारीख|तारिख", re.IGNORECASE
+    r"(?<![A-Za-z])(?:Dispatch\s+date|Date\s+of\s+(?:this\s+)?(?:letter|notice|issue|communication|dispatch)|Date[d]?)"
+    r"(?![A-Za-z])|दिनांक|तारीख|तारिख",
+    re.IGNORECASE,
 )
+# A date label that belongs to an event or another document, not to this letter: "Admission Date", "भर्ती दिनांक",
+# "your claim intimation dated".
+_OTHER_DATE = re.compile(
+    r"(?:admission|admitted|discharge|intimation|birth|accident|injury|loss|commencement|inception|start|expiry"
+    r"|renewal|receipt|received|submission|surgery|treatment|भर्ती|भरती|डिस्चार्ज|सूचना|जन्म|प्रवेश|दाखल(?:ा)?|सुट्टी)"
+    r"(?:[ \t]+(?:की|चा|ची|का))?[ \t]*$"
+    r"|(?<![A-Za-z])your(?![A-Za-z])[^.\n:|]*$",
+    re.IGNORECASE,
+)
+# "Pune, 12 November 2026": a place of one to three words, a comma, then the date alone.
+_PLACE = re.compile(r"(?:[^\W\d_][\w\u0900-\u097F.]*[ \t]+){0,2}[^\W\d_][\w\u0900-\u097F.]*[ \t]*,[ \t]*")
 
 
 def _to_int(token: str) -> Optional[int]:
@@ -177,6 +190,9 @@ def letter_date(text: str, original: str) -> LetterFact:
     """The date the letter is written, from a "Date:" style label or a date standing alone near the top."""
     found: List[Tuple[str, str]] = []
     for m in _DATE_LABEL.finditer(text):
+        before = text[text.rfind("\n", 0, m.start()) + 1 : m.start()]
+        if _OTHER_DATE.search(before):
+            continue
         sep = re.match(r"[ \t]*[:：\-–.]*[ \t]*", text[m.end():])
         pos = m.end() + (sep.end() if sep else 0)
         hit = _date_at(text, pos)
@@ -194,6 +210,9 @@ def letter_date(text: str, original: str) -> LetterFact:
                 break
             lead = len(line) - len(line.lstrip())
             hit = _date_at(text, offset + lead)
+            place = _PLACE.match(stripped) if hit is None else None
+            if place:
+                hit = _date_at(text, offset + lead + place.end())
             if hit and offset + lead + len(stripped) <= hit[1] + 1:
                 found.append((hit[0], _quote(original, offset + lead, hit[1])))
         offset += len(line) + 1

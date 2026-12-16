@@ -259,3 +259,15 @@ garbled (`दावा` read `GIa|`) is left unread rather than guessed, because
 paid amount. The person confirms every value against the quoted words either way. These are generated letters with
 the generator's noise, not real phone photos.
 
+## Date and clause forms (2026-12-16, not scored on held-out)
+
+Set 4 showed the clause and the letter date as weak. The dev letters show neither problem (clause 12 of 12, date 20
+of 20), so the change was made from common Indian letter forms, written as invented lines in
+`packages/kadi/tests/test_denial_letter_date_and_clause_forms.py`, not from any held-out letter:
+
+- Date: `12-Nov-2026`, "Date of letter / issue / notice", "Pune, 12 November 2026". A date labelled as an admission,
+  discharge, intimation or other event, or as "your ... dated", is no longer taken as the letter's date.
+- Clause: "Clause No. 4.2", "खंड क्रमांक 4.2", "कलम क्र. 4.2", IRDAI "Code Excl01". A provision of an Act, Rules,
+  Regulations or Circular is no longer offered as a policy clause.
+
+Dev figures are unchanged, and **the effect on new letters is unknown**: a fifth held-out set is needed to measure it.
