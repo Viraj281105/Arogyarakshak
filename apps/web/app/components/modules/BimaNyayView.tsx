@@ -9,6 +9,7 @@ import { AppealDrafts } from "./bimanyay/AppealDrafts";
 import { ClinicalSection } from "./bimanyay/ClinicalSection";
 import { DisputeSummary } from "./bimanyay/DisputeSummary";
 import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
+import { DeductionMatch } from "./bimanyay/DeductionMatch";
 import { LetterUpload } from "./bimanyay/LetterUpload";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import { NextStep } from "./bimanyay/NextStep";
@@ -368,6 +369,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <StatePanel kind="error" onRetry={handleAnalyze}>{tr("Could not check the denial: {error}", { error: analyzeApi.error })}</StatePanel>
         )}
       </section>
+
+      <DeductionMatch caseId={caseId} caseToken={caseToken} deniedAmount={deniedAmount} />
 
       {/* Real Audit Results */}
       {result && (
