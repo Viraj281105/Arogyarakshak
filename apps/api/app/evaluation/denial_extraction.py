@@ -68,6 +68,9 @@ SPLIT_FILES = {
     # held-out sets do not use (tabular notices, "Re:" letters, one letter with two competing amounts). Written
     # before the reader was changed that day; scored once.
     "heldout3": "denial_letters_heldout3_synthetic.jsonl",
+    # Written 2026-12-16 by an agent told the letter format and labelling rules only, and not to open the reader,
+    # earlier letter sets or docs (the sets before this were written by someone who knew the rules). Scored once.
+    "heldout4": "denial_letters_heldout4_synthetic.jsonl",
 }
 
 
