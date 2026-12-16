@@ -229,6 +229,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, not committed)
+- SchemeSetu (plan item S1): optional `has_member_aged_70_or_above` and `is_asha_or_anganwadi_family` on the eligibility routes; a yes gives `eligible` for PM-JAY, anything else stays `ambiguous`. Web and phone ask both ("Not sure" is not sent). Not stored in the income profile, so the background re-check does not use them.
+- BimaNyay (I7): `NO_GROUNDS_FOUND` keeps its wire value but now reads "not covered by these rules". Web and phone gained "Another reason (not listed)" (`OTHER`), and the letter reader no longer advises picking the closest type. New Hindi and Marathi strings are machine-written and unreviewed.
+- Verified 2026-12-17 in Docker: Python 3,377 passed, 19 skipped, 1 failed only because the container has no `git` (its `git check-ignore` passes on the host); ruff gate and 6 import contracts pass; web 466, phone 334, shared 101 tests, types and web lint pass; both paths checked in a browser against a throwaway API. Phone screens were not run on a device.
+- Still open: the BimaNyay forms preselect "Pre-Existing Disease Non-Disclosure", so an untouched field audits the wrong type.
+
 ### Task (2026-12-16) — Last mobile advisory (branch `security/semver-advisory`)
 - `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6 in `apps/mobile/package-lock.json` only (GHSA-rfgr-cjwv-66j6). `npm audit` reports 0; 330 tests, type check and Android export pass.
 
@@ -705,6 +711,9 @@ None. Ready for Product Phase 2 when directed by user.
 
 ## 9. Next Tasks
 
+### Proposed 2026-12-16: depth in every module
+`docs/planning/module-depth-plan.md` sets a twelve-point bar for BimaNyay, BillNyay, DawaCheck, SchemeSetu, DaaviSetu and Kadi, with work items and months. Items S1 and I7 are built (section 8); the rest is not yet accepted. If accepted it replaces the roadmap's claim-rejection-only rule; the roadmap's other decisions stand.
+
 ### From 2026-12-13 (roadmap: `docs/planning/roadmap-2026-12.md`)
 **This week (14 to 20 December):** follow `docs/planning/week-2026-12-14.md`. Goal: upload an insurer's rejection letter, confirm the facts read from it, get a correct appeal, be reminded of deadlines. Found while planning, not yet fixed: the web form sends the policy number as the claim number and counts deadlines from today (`BimaNyayView.tsx`); no code reads denial letters; the app is on Expo SDK 58.1, so "SDK 52" elsewhere in this file and issue 193 are out of date.
 **Decision 2026-12-13:** no IP registration, company formation, grant or government approach, and no health-mission sandbox work until after July 2027 (the maintainer cannot manage everything at once). Until then: keep building and testing.
@@ -1045,6 +1054,9 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 17. Recent Changes
+
+### 2026-12-17 — SchemeSetu PM-JAY questions; BimaNyay "not covered" result
+See section 8.
 
 ### 2026-12-15 — Synthetic corpus, stress harness, claim-flow telemetry, deductions, mobile follow-up
 See section 8. New: `scripts/synthetic_corpus/` (README inside), ADR-039, `docker-compose.testdata.yml` (mirrored to `_infra`), `app/telemetry/claim_flow_metrics.py`, `bimanyay/deductions.py`, `kadi/denial_letter/insurer.py`, dashboards `claim-flow.json` and `load.json`, `docs/evaluation/stress-*.md`. Changed: claim reference length, claim upsert, status-log appends, photo-quality gate. API additive: `POST /api/v1/bimanyay/deductions/match`.

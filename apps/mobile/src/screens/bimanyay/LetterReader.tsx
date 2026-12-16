@@ -327,14 +327,14 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
         )}
         {category.kind === 'unavailable' && (
           <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>
-            {tr("Your letter's reason looks like a policy exclusion. This form cannot check that type yet, so choose the closest type in the form yourself.")}
+            {tr("Your letter's reason looks like a policy exclusion. Check that against the letter, then choose “Policy exclusion” or “Another reason (not listed)” in the form.")}
           </Text>
         )}
         {(category.kind === 'none' || (category.kind === 'unclear' && category.candidates.length === 0)) && (
           <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>
             {tr('We could not tell the type of denial from the reason.')}{' '}
             {category.kind === 'none' && category.unsupported
-              ? tr('Your insurer\'s reason is a type this form does not check yet. Choose the closest type in the form yourself.')
+              ? tr("Your insurer's reason is a type these rules do not check yet. Choose “Another reason (not listed)” in the form.")
               : tr('Choose it in the form.')}
           </Text>
         )}

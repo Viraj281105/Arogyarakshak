@@ -38,6 +38,8 @@ async def build_case_eligibility(
     category: str,
     medical_need: Optional[str],
     db: AsyncSession,
+    has_member_aged_70_or_above: Optional[bool] = None,
+    is_asha_or_anganwadi_family: Optional[bool] = None,
 ) -> List[SchemeResult]:
     """Shared by the route above and Kadi's auto-triggers (#32, #92). Callers enforce
     consent first."""
@@ -46,6 +48,8 @@ async def build_case_eligibility(
         raise CaseMedicalNeedMissing()
     return check_eligibility(
         EligibilityRequest(
-            income=income, location_state=location_state, category=category, medical_need=medical_need
+            income=income, location_state=location_state, category=category, medical_need=medical_need,
+            has_member_aged_70_or_above=has_member_aged_70_or_above,
+            is_asha_or_anganwadi_family=is_asha_or_anganwadi_family,
         )
     )

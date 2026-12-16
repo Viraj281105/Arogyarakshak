@@ -7,7 +7,8 @@ def test_reasoning_trace_covers_pmjay_for_any_state():
     result = reason_about_eligibility(req)
 
     pmjay_steps = {s.criterion: s for s in result.reasoning_trace if s.scheme.startswith("PMJAY")}
-    assert set(pmjay_steps) == {"beneficiary_identification", "annual_income"}
+    assert set(pmjay_steps) == {"beneficiary_identification", "family_member_aged_70_or_above",
+                                "asha_anganwadi_family", "annual_income"}
 
     identification = pmjay_steps["beneficiary_identification"]
     assert identification.determinative is True

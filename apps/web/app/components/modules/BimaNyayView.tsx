@@ -227,6 +227,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
               EXCLUSION_CLAUSE: tr("Policy exclusion"),
               NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
+              OTHER: tr("Another reason (not listed)"),
             }}
             onApply={applyLetterValues}
             onCancel={() => {
@@ -286,6 +287,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
                 <option value="DELAYED_INTIMATION">{t.denialCategoryDelayedIntimation}</option>
                 <option value="EXCLUSION_CLAUSE">{tr("Policy exclusion")}</option>
                 <option value="NOT_MEDICALLY_NECESSARY">{tr("Treatment said not to be medically necessary")}</option>
+                <option value="OTHER">{tr("Another reason (not listed)")}</option>
               </select>
             </div>
             {text("bm-diagnosis", t.diagnosis, diagnosis, setDiagnosis)}

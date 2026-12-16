@@ -7,7 +7,7 @@ but never decides a verdict: neither scheme defines an income ceiling in those s
 """
 
 import logging
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
 from schemesetu.thresholds import MJPJAY, PMJAY, Citation, format_inr
@@ -22,6 +22,12 @@ class EligibilityRequest(BaseModel):
     location_state: str = Field(..., description="State of residence")
     category: str = Field("General", description="Social category (e.g. SC, ST, OBC, General)")
     medical_need: str = Field(..., description="Details of medical procedure or condition")
+    # None = not answered. Either one being true is enough for PM-JAY on the cited sources;
+    # false for both decides nothing, because a listed family qualifies too.
+    has_member_aged_70_or_above: Optional[bool] = Field(None, description="A family member is aged 70 or above")
+    is_asha_or_anganwadi_family: Optional[bool] = Field(
+        None, description="A family member is an ASHA, Anganwadi Worker or Anganwadi Helper"
+    )
 
 
 # Inputs the API accepts that influence no verdict. `category` and `medical_need` are not
@@ -66,6 +72,54 @@ def _income_note(income: float) -> str:
     )
 
 
+def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult:
+    """PM-JAY from the two facts that can be asked. SECC-2011 / state-database listing cannot be, so without a
+    "yes" the answer stays "ambiguous" and is never "ineligible"."""
+    senior = request.has_member_aged_70_or_above
+    worker = request.is_asha_or_anganwadi_family
+    listing, worker_criterion, age_criterion = PMJAY.criteria_not_evaluated
+
+    decided: List[str] = []
+    grounds: List[str] = []
+    if senior:
+        decided.append("family_member_aged_70_or_above")
+        grounds.append(
+            "A family member aged 70 or above is eligible irrespective of income; this answer is about that member, "
+            "and the rest of the family depends on the other conditions."
+        )
+    if worker:
+        decided.append("asha_anganwadi_family")
+        grounds.append("Families of ASHA, Anganwadi Workers and Anganwadi Helpers are covered.")
+
+    unchecked = [listing]
+    if worker is None:
+        unchecked.append(worker_criterion)
+    if senior is None:
+        unchecked.append(age_criterion)
+
+    if decided:
+        verdict = "eligible"
+        reason = f"{' '.join(grounds)} Your answers were not verified against documents. {income_note}"
+    else:
+        verdict = "ambiguous"
+        unanswered = " A question not answered here could still decide it." if None in (senior, worker) else ""
+        reason = (
+            f"AB PM-JAY eligibility is not income-based. {PMJAY.official_basis} Whether your family is on the "
+            f"beneficiary list is not checked here, so eligibility cannot be determined.{unanswered} {income_note}"
+        )
+
+    return SchemeResult(
+        scheme_name=PMJAY.scheme_name,
+        estimated_eligibility=verdict,
+        reason=reason,
+        claim_guide_steps=list(PMJAY.verification_steps),
+        criteria_evaluated=decided,
+        criteria_not_evaluated=unchecked + UNUSED_INPUTS,
+        criteria_provenance=PMJAY.provenance,
+        sources=PMJAY.citations,
+    )
+
+
 def check_eligibility(request: EligibilityRequest) -> List[SchemeResult]:
     """Check eligibility across PMJAY and MJPJAY based on intake data."""
     logger.info(f"[SchemeSetu] Assessing eligibility for state: {request.location_state}")
@@ -79,23 +133,8 @@ def check_eligibility(request: EligibilityRequest) -> List[SchemeResult]:
     state_normalization = normalize_state_name(request.location_state)
     matching_state = state_normalization.normalized or request.location_state
 
-    # PMJAY (national): eligibility rests on listing, occupation or age, none of which is
-    # collected, so the verdict can only be "ambiguous" whatever the income.
-    results = [
-        SchemeResult(
-            scheme_name=PMJAY.scheme_name,
-            estimated_eligibility="ambiguous",
-            reason=(
-                f"AB PM-JAY eligibility is not income-based. {PMJAY.official_basis} None of these "
-                f"facts is collected here, so eligibility cannot be determined. {income_note}"
-            ),
-            claim_guide_steps=list(PMJAY.verification_steps),
-            criteria_evaluated=[],
-            criteria_not_evaluated=PMJAY.criteria_not_evaluated + UNUSED_INPUTS,
-            criteria_provenance=PMJAY.provenance,
-            sources=PMJAY.citations,
-        )
-    ]
+    # PMJAY (national): age 70+ or an ASHA/Anganwadi family decides it; listing is not collected.
+    results = [_pmjay_result(request, income_note)]
 
     # MJPJAY (Maharashtra): covers all families in the state, so stated residence decides.
     if MJPJAY.applies_to_state(matching_state):

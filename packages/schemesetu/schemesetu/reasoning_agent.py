@@ -56,6 +56,10 @@ def _income(req: EligibilityRequest) -> str:
     return f"Rs {format_inr(req.income)}"
 
 
+def _answer(value: Optional[bool]) -> str:
+    return "not answered" if value is None else ("Yes" if value else "No")
+
+
 _NO_INCOME_CEILING = "No income ceiling in the cited official criteria; recorded, not used to decide"
 
 # The structured criteria index this agent reasons over — the same rules
@@ -70,6 +74,24 @@ _CRITERIA_INDEX: List[dict] = [
         "determinative": True,
         "value": lambda req: "not collected",
         "check": lambda req: None,
+        "applies": lambda req: True,
+    },
+    {
+        "scheme": PMJAY.scheme_name,
+        "criterion": "family_member_aged_70_or_above",
+        "rule": "A family member aged 70 or above is eligible irrespective of income",
+        "determinative": True,
+        "value": lambda req: _answer(req.has_member_aged_70_or_above),
+        "check": lambda req: req.has_member_aged_70_or_above,
+        "applies": lambda req: True,
+    },
+    {
+        "scheme": PMJAY.scheme_name,
+        "criterion": "asha_anganwadi_family",
+        "rule": "ASHA, Anganwadi Worker and Anganwadi Helper families are covered",
+        "determinative": True,
+        "value": lambda req: _answer(req.is_asha_or_anganwadi_family),
+        "check": lambda req: req.is_asha_or_anganwadi_family,
         "applies": lambda req: True,
     },
     {

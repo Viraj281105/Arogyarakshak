@@ -37,14 +37,23 @@ router = APIRouter()
 
 
 # --- Pydantic Schemas ---------------------------------------------------------
-class IntakeEligibilityRequest(BaseModel):
+class PmjayQuestions(BaseModel):
+    """The two yes/no facts that can decide PM-JAY. Omit (or null) when not answered. Not stored."""
+
+    has_member_aged_70_or_above: Optional[bool] = Field(None, description="A family member is aged 70 or above")
+    is_asha_or_anganwadi_family: Optional[bool] = Field(
+        None, description="A family member is an ASHA, Anganwadi Worker or Anganwadi Helper"
+    )
+
+
+class IntakeEligibilityRequest(PmjayQuestions):
     income: Number = Field(..., description="Annual family income in INR", json_schema_extra={"example": 120000.0})
     location_state: str = Field(..., description="State of residence", json_schema_extra={"example": "Maharashtra"})
     category: str = Field(default="General", description="Social category", json_schema_extra={"example": "OBC"})
     medical_need: str = Field(..., description="Medical procedure or diagnosis", json_schema_extra={"example": "Heart bypass"})
 
 
-class CaseIntakeEligibilityRequest(BaseModel):
+class CaseIntakeEligibilityRequest(PmjayQuestions):
     """Intake for /cases/{case_id}/eligibility (#23).
 
     income, location_state and category are never derivable from a hospital bill, so
@@ -75,6 +84,8 @@ async def check_scheme_eligibility(intake: IntakeEligibilityRequest):
         location_state=intake.location_state,
         category=intake.category,
         medical_need=intake.medical_need,
+        has_member_aged_70_or_above=intake.has_member_aged_70_or_above,
+        is_asha_or_anganwadi_family=intake.is_asha_or_anganwadi_family,
     )
 
     results = check_eligibility(req)
@@ -104,6 +115,8 @@ async def check_case_scheme_eligibility(
             location_state=intake.location_state,
             category=intake.category,
             medical_need=intake.medical_need,
+            has_member_aged_70_or_above=intake.has_member_aged_70_or_above,
+            is_asha_or_anganwadi_family=intake.is_asha_or_anganwadi_family,
             db=db,
         )
     except CaseMedicalNeedMissing:
@@ -253,6 +266,8 @@ async def eligibility_reasoning(intake: IntakeEligibilityRequest):
         location_state=intake.location_state,
         category=intake.category,
         medical_need=intake.medical_need,
+        has_member_aged_70_or_above=intake.has_member_aged_70_or_above,
+        is_asha_or_anganwadi_family=intake.is_asha_or_anganwadi_family,
     )
     return reason_about_eligibility(req)
 
@@ -300,11 +315,15 @@ async def eligibility_transition(intake: TransitionEligibilityRequest):
         location_state=intake.previous.location_state,
         category=intake.previous.category,
         medical_need=intake.previous.medical_need,
+        has_member_aged_70_or_above=intake.previous.has_member_aged_70_or_above,
+        is_asha_or_anganwadi_family=intake.previous.is_asha_or_anganwadi_family,
     )
     current_req = EligibilityRequest(
         income=intake.current.income,
         location_state=intake.current.location_state,
         category=intake.current.category,
         medical_need=intake.current.medical_need,
+        has_member_aged_70_or_above=intake.current.has_member_aged_70_or_above,
+        is_asha_or_anganwadi_family=intake.current.is_asha_or_anganwadi_family,
     )
     return advise_transition(previous_req, current_req)

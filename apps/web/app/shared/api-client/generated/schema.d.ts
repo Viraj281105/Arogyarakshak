@@ -2881,11 +2881,21 @@ export interface components {
              */
             category: string;
             /**
+             * Has Member Aged 70 Or Above
+             * @description A family member is aged 70 or above
+             */
+            has_member_aged_70_or_above?: boolean | null;
+            /**
              * Income
              * @description Annual family income in INR
              * @example 120000
              */
             income: number;
+            /**
+             * Is Asha Or Anganwadi Family
+             * @description A family member is an ASHA, Anganwadi Worker or Anganwadi Helper
+             */
+            is_asha_or_anganwadi_family?: boolean | null;
             /**
              * Location State
              * @description State of residence
@@ -3897,11 +3907,21 @@ export interface components {
              */
             category: string;
             /**
+             * Has Member Aged 70 Or Above
+             * @description A family member is aged 70 or above
+             */
+            has_member_aged_70_or_above?: boolean | null;
+            /**
              * Income
              * @description Annual family income in INR
              * @example 120000
              */
             income: number;
+            /**
+             * Is Asha Or Anganwadi Family
+             * @description A family member is an ASHA, Anganwadi Worker or Anganwadi Helper
+             */
+            is_asha_or_anganwadi_family?: boolean | null;
             /**
              * Location State
              * @description State of residence

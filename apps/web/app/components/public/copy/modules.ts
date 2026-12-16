@@ -248,7 +248,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "Each escalation step, from the insurer's grievance officer to the Ombudsman, has its own deadline. Missing one can close the route.",
     ],
     does: [
-      "Says one of three things: grounds to contest found, more information needed, or no ground found by these rules. It gives a ground only for the 60-month moratorium (no fraud alleged) and for a decision that names no policy term.",
+      "Says one of three things: grounds to contest found, more information needed, or that these rules do not cover this kind of rejection. It gives a ground only for the 60-month moratorium (no fraud alleged) and for a decision that names no policy term.",
       "Lists the facts that would change the answer and the questions to ask the insurer in writing.",
       "Drafts a letter to the insurer's Grievance Redressal Officer, a summary of up to 2,000 characters for the Bima Bharosa portal, and an Ombudsman statement. These are templates, not language-model output.",
       "Writes the drafts in English, Hindi or Marathi.",
@@ -310,18 +310,18 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "Families need to know what to check and whom to ask before a hospital admission, not after it.",
     ],
     does: [
-      "Applies deterministic rules and reports each scheme as eligible or ambiguous. Only your stated state of residence decides anything: MJPJAY covers every family in Maharashtra, while PM-JAY's criteria (SECC-2011 or state database listing, ASHA and Anganwadi families, age 70 and over) are not collected, so PM-JAY is always ambiguous.",
+      "Applies deterministic rules and reports each scheme as eligible or ambiguous. MJPJAY is decided by your stated state of residence: it covers every family in Maharashtra. PM-JAY is eligible if someone is 70 or above or the family includes an ASHA or Anganwadi worker or helper; otherwise it is ambiguous, because the beneficiary list (SECC-2011 or a state database) is not checked.",
       "Records income, social category and medical need, and reports them as not evaluated: neither scheme defines an annual income ceiling in the cited sources, and category and need are not criteria in them.",
       "Shows a step-by-step reasoning trace. Each sentence carries a citation status, mapped to an evidence badge.",
       "Explains what changes when a family moves between PM-JAY and MJPJAY, and keeps an income profile on the case only if you save one; you can delete it.",
     ],
     steps: [
-      { title: "Tell it the basics", body: "State of residence (a Maharashtra city name or a Devanagari spelling is recognised), income, social category and medical need." },
+      { title: "Tell it the basics", body: "State of residence (a Maharashtra city name or a Devanagari spelling is recognised), whether anyone is 70 or above or an ASHA or Anganwadi worker, income, social category and medical need." },
       { title: "Apply the criteria", body: "From one source of truth with citations and their retrieval date." },
       { title: "Show the reasoning", body: "Criterion by criterion, with what was checked and what could not be." },
       { title: "Point to the next step", body: "How to claim where the reading is eligible; how to verify where it is ambiguous." },
     ],
-    inputs: ["State of residence (decides)", "Annual income (recorded, not decisive)", "Social category (recorded)", "Medical need (recorded)"],
+    inputs: ["State of residence (decides)", "Age 70 or above, and ASHA or Anganwadi family (either can decide PM-JAY)", "Annual income (recorded, not decisive)", "Social category (recorded)", "Medical need (recorded)"],
     outputs: ["A provisional reading per scheme", "The reasoning trace with citation statuses", "Steps to claim or verify", "Official sources with dates"],
     evidence: ["provisional", "verified", "unevaluated", "external", "user-provided"],
     example: {
@@ -330,7 +330,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       rows: [
         { label: "State", value: "\"Pune\" interpreted as Maharashtra (city name)", evidence: "rule-engine", note: "Residence is not verified against documents" },
         { label: "MJPJAY", value: "Eligible (provisional): the scheme covers all families in Maharashtra", evidence: "provisional" },
-        { label: "PM-JAY", value: "Ambiguous: needs SECC-2011 or state database listing, which is not collected", evidence: "unevaluated" },
+        { label: "PM-JAY", value: "Ambiguous: no one is 70 or above or an ASHA or Anganwadi worker, and the beneficiary list is not checked", evidence: "unevaluated" },
         { label: "Income ₹1,80,000", value: "Recorded, not used to decide", evidence: "user-provided" },
         { label: "Next step", value: "Ask the Arogya Mitra desk at an empanelled hospital", evidence: "external" },
       ],
@@ -339,7 +339,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     limitations: [
       "Every result is provisional. It is not an official eligibility decision.",
       "Only two schemes are covered: PM-JAY and MJPJAY.",
-      "PM-JAY is always reported as needing verification, because its listing criteria are not collected.",
+      "PM-JAY needs verification unless someone is 70 or above or in an ASHA or Anganwadi family, because the beneficiary list is not checked.",
       "The MJPJAY order itself (GR of 28 July 2023) could not be retrieved; the citations are Government of Maharashtra portals that restate it.",
       "There is no empanelled-hospital directory.",
     ],

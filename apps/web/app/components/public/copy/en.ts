@@ -135,8 +135,8 @@ const FAQ_EN: FaqItem[] = [
   {
     id: "pmjay",
     topic: "modules",
-    question: "Why does SchemeSetu always say PM-JAY is \"ambiguous\"?",
-    answer: ["PM-JAY eligibility rests on SECC-2011 or state database listing, being an ASHA or Anganwadi family, or being 70 or older. SchemeSetu does not collect any of these, so it cannot decide and says so. It tells you how to verify at an empanelled hospital's Ayushman desk."],
+    question: "Why does SchemeSetu say PM-JAY is \"ambiguous\"?",
+    answer: ["PM-JAY eligibility rests on SECC-2011 or state database listing, being an ASHA or Anganwadi family, or being 70 or older. SchemeSetu asks about the last two, and a yes to either means eligible. It cannot check the beneficiary list, so otherwise it cannot decide and says so. It tells you how to verify at an empanelled hospital's Ayushman desk."],
     keywords: "schemesetu ayushman pmjay eligibility",
   },
   {

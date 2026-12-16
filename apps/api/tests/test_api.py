@@ -2123,8 +2123,8 @@ def test_eligibility_reasoning_returns_verdict_and_trace():
     assert res.status_code == 200
     data = res.json()
     assert len(data["scheme_results"]) == 2
-    # Maharashtra: PMJAY identification + PMJAY income + MJPJAY state + MJPJAY income = 4 steps.
-    assert len(data["reasoning_trace"]) == 4
+    # Maharashtra: PMJAY identification, age 70+, ASHA/Anganwadi and income + MJPJAY state and income = 6 steps.
+    assert len(data["reasoning_trace"]) == 6
     assert data["criteria_considered"]
     assert data["criteria_not_considered"]
 

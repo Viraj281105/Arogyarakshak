@@ -211,8 +211,8 @@ export const listenCopy: Record<Language, ListenCopy> = {
         simple: "We cannot say yet. We need a few more facts.",
       },
       noneFound: {
-        standard: "These rules found no ground. That does not mean the decision is correct.",
-        simple: "We found no reason to challenge it, but that does not mean the insurer is right.",
+        standard: "These rules do not cover this kind of rejection. That does not mean the decision is correct.",
+        simple: "Our rules cannot check this kind of rejection. That does not mean the insurer is right.",
       },
       provisions: {
         standard: "{n} provisions are listed as the basis.",
@@ -354,8 +354,8 @@ export const listenCopy: Record<Language, ListenCopy> = {
         simple: "अभी कह नहीं सकते। कुछ और जानकारी चाहिए।",
       },
       noneFound: {
-        standard: "इन नियमों को कोई आधार नहीं मिला। इसका अर्थ यह नहीं कि निर्णय सही है।",
-        simple: "हमें चुनौती देने की वजह नहीं मिली, पर इसका मतलब यह नहीं कि बीमा कंपनी सही है।",
+        standard: "ये नियम इस प्रकार की अस्वीकृति पर लागू नहीं हैं। इसका अर्थ यह नहीं कि निर्णय सही है।",
+        simple: "हमारे नियम इस तरह की अस्वीकृति की जाँच नहीं कर सकते। इसका अर्थ यह नहीं कि बीमा कंपनी सही है।",
       },
       provisions: {
         standard: "आधार के रूप में {n} प्रावधान दिए गए हैं।",
@@ -497,8 +497,8 @@ export const listenCopy: Record<Language, ListenCopy> = {
         simple: "अजून सांगता येत नाही. आणखी थोडी माहिती हवी.",
       },
       noneFound: {
-        standard: "या नियमांना कोणतेही कारण आढळले नाही. याचा अर्थ निर्णय योग्य आहे असा नाही.",
-        simple: "आम्हाला आव्हान देण्याचे कारण सापडले नाही, पण म्हणून विमा कंपनी बरोबर आहे असे नाही.",
+        standard: "हे नियम या प्रकारच्या नकारासाठी नाहीत. याचा अर्थ निर्णय योग्य आहे असा नाही.",
+        simple: "आमचे नियम अशा नकाराची तपासणी करू शकत नाहीत. याचा अर्थ विमा कंपनी बरोबर आहे असा नाही.",
       },
       provisions: {
         standard: "आधार म्हणून {n} तरतुदी दिल्या आहेत.",

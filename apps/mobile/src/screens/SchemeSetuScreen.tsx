@@ -7,7 +7,14 @@ import { Card, Button, Badge } from '../components';
 import { api, SchemeResult, ApiError } from '../api';
 import { useOfflineQueue } from '../hooks/useOfflineQueue';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
-import { tr } from '../translations/tr';
+import { msg, tr } from '../translations/tr';
+
+const ANSWERS = [
+  ['unknown', msg('Not sure')],
+  ['yes', msg('Yes')],
+  ['no', msg('No')],
+] as const;
+type Answer = (typeof ANSWERS)[number][0];
 
 export const SchemeSetuScreen: React.FC = () => {
   const { colors, spacing, typography } = useTheme();
@@ -23,6 +30,9 @@ export const SchemeSetuScreen: React.FC = () => {
   const [state, setState] = useState('');
   const [category, setCategory] = useState('General');
   const [medicalNeed, setMedicalNeed] = useState('');
+  // "Not sure" is not sent: the rules then leave PM-JAY undecided instead of assuming "no".
+  const [senior, setSenior] = useState<Answer>('unknown');
+  const [healthWorker, setHealthWorker] = useState<Answer>('unknown');
 
   // Result state
   const [loading, setLoading] = useState(false);
@@ -40,6 +50,8 @@ export const SchemeSetuScreen: React.FC = () => {
       location_state: state,
       category,
       medical_need: medicalNeed,
+      ...(senior === 'unknown' ? {} : { has_member_aged_70_or_above: senior === 'yes' }),
+      ...(healthWorker === 'unknown' ? {} : { is_asha_or_anganwadi_family: healthWorker === 'yes' }),
     };
 
     try {
@@ -106,6 +118,29 @@ export const SchemeSetuScreen: React.FC = () => {
           value={medicalNeed}
           onChangeText={setMedicalNeed}
         />
+
+        {(
+          [
+            [tr('Is anyone in your family aged 70 or above?'), senior, setSenior],
+            [tr('Is anyone in your family an ASHA, Anganwadi worker or helper?'), healthWorker, setHealthWorker],
+          ] as const
+        ).map(([question, value, setValue]) => (
+          <View key={question} style={{ marginBottom: spacing.sm }}>
+            <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.xs }}>{question}</Text>
+            <View style={[styles.row, { flexWrap: 'wrap' }]}>
+              {ANSWERS.map(([option, label]) => (
+                <Button
+                  key={option}
+                  title={tr(label)}
+                  onPress={() => setValue(option)}
+                  variant={value === option ? 'primary' : 'secondary'}
+                  size="sm"
+                  style={{ marginRight: spacing.xs }}
+                />
+              ))}
+            </View>
+          </View>
+        ))}
 
         {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 

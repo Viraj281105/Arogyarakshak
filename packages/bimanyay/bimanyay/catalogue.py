@@ -68,16 +68,17 @@ _GROUNDS: Dict[str, Dict[str, str]] = {
     },
     "none_found": {
         "en": (
-            "These rules found no ground to contest this decision. That does not mean the decision is correct: they cover "
-            "only a few situations and have not been reviewed by an insurance lawyer."
+            "These rules do not cover this kind of rejection, so they cannot say whether you have a ground to contest it. "
+            "That does not mean the decision is correct. Only a few situations are covered, and no insurance lawyer has "
+            "reviewed the rules."
         ),
         "hi": (
-            "इन नियमों को इस निर्णय को चुनौती देने का कोई आधार नहीं मिला। इसका अर्थ यह नहीं कि निर्णय सही है: ये केवल कुछ "
-            "स्थितियों पर लागू हैं और किसी बीमा वकील ने इनकी समीक्षा नहीं की है।"
+            "ये नियम इस प्रकार की अस्वीकृति पर लागू नहीं हैं, इसलिए वे नहीं बता सकते कि इसे चुनौती देने का आधार है या नहीं। "
+            "इसका अर्थ यह नहीं कि निर्णय सही है। केवल कुछ स्थितियाँ शामिल हैं, और किसी बीमा वकील ने नियमों की समीक्षा नहीं की है।"
         ),
         "mr": (
-            "या नियमांना या निर्णयाला आव्हान देण्याचे कोणतेही कारण आढळले नाही. याचा अर्थ निर्णय योग्य आहे असा नाही: हे नियम "
-            "फक्त काही परिस्थितींसाठी आहेत आणि कोणत्याही विमा वकिलाने त्यांचे पुनरावलोकन केलेले नाही."
+            "हे नियम या प्रकारच्या नकारासाठी नाहीत, त्यामुळे त्याला आव्हान देण्याचे कारण आहे की नाही हे ते सांगू शकत नाहीत. "
+            "याचा अर्थ निर्णय योग्य आहे असा नाही. फक्त काही परिस्थिती समाविष्ट आहेत, आणि कोणत्याही विमा वकिलाने नियमांचे पुनरावलोकन केलेले नाही."
         ),
     },
 }

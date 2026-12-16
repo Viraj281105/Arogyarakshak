@@ -36,7 +36,7 @@ const BIMA_BHAROSA_URL = 'https://bimabharosa.irdai.gov.in/';
 const OUTCOME: Record<DisputeOutcome, { label: string; variant: 'success' | 'warning' }> = {
   GROUNDS_FOUND: { label: msg('Grounds to contest found'), variant: 'success' },
   NEEDS_MORE_INFORMATION: { label: msg('More information needed'), variant: 'warning' },
-  NO_GROUNDS_FOUND: { label: msg('No ground found by these rules'), variant: 'warning' },
+  NO_GROUNDS_FOUND: { label: msg('Not covered by these rules'), variant: 'warning' },
 };
 
 const ANSWERS = [
@@ -210,6 +210,7 @@ export const BimaNyayScreen: React.FC = () => {
     DELAYED_INTIMATION: m.denialCategoryDelayedIntimation,
     EXCLUSION_CLAUSE: tr('Policy exclusion'),
     NOT_MEDICALLY_NECESSARY: tr('Treatment said not to be medically necessary'),
+    OTHER: tr('Another reason (not listed)'),
   };
 
   const handleCopy = async () => {
@@ -293,6 +294,7 @@ export const BimaNyayScreen: React.FC = () => {
               ['DELAYED_INTIMATION', m.denialCategoryDelayedIntimation],
               ['EXCLUSION_CLAUSE', tr('Policy exclusion')],
               ['NOT_MEDICALLY_NECESSARY', tr('Treatment said not to be medically necessary')],
+              ['OTHER', tr('Another reason (not listed)')],
             ] as const
           ).map(([value, label]) => (
             <Button

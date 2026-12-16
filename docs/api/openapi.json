@@ -1213,11 +1213,35 @@
             "title": "Category",
             "type": "string"
           },
+          "has_member_aged_70_or_above": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is aged 70 or above",
+            "title": "Has Member Aged 70 Or Above"
+          },
           "income": {
             "description": "Annual family income in INR",
             "example": 120000.0,
             "title": "Income",
             "type": "number"
+          },
+          "is_asha_or_anganwadi_family": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is an ASHA, Anganwadi Worker or Anganwadi Helper",
+            "title": "Is Asha Or Anganwadi Family"
           },
           "location_state": {
             "description": "State of residence",
@@ -3467,11 +3491,35 @@
             "title": "Category",
             "type": "string"
           },
+          "has_member_aged_70_or_above": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is aged 70 or above",
+            "title": "Has Member Aged 70 Or Above"
+          },
           "income": {
             "description": "Annual family income in INR",
             "example": 120000.0,
             "title": "Income",
             "type": "number"
+          },
+          "is_asha_or_anganwadi_family": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is an ASHA, Anganwadi Worker or Anganwadi Helper",
+            "title": "Is Asha Or Anganwadi Family"
           },
           "location_state": {
             "description": "State of residence",
