@@ -369,6 +369,7 @@ export const UI: Record<string, readonly [string, string]> = {
   "{done} of {total} confirmed": ["{total} में से {done} की पुष्टि हुई", "{total} पैकी {done} ची पुष्टी झाली"],
   // Task 4.2/4.3/4.5: new denial types and the evidence checklist. Machine translation, not reviewed.
   "Policy exclusion": ["पॉलिसी का अपवर्जन", "पॉलिसीतील अपवर्जन"],
+  "Choose the type of rejection": ["अस्वीकृति का प्रकार चुनें", "नकाराचा प्रकार निवडा"],
   "Another reason (not listed)": ["कोई अन्य कारण (सूची में नहीं)", "इतर कारण (यादीत नाही)"],
   "Treatment said not to be medically necessary": ["उपचार चिकित्सकीय रूप से आवश्यक न बताया गया", "उपचार वैद्यकीयदृष्ट्या आवश्यक नव्हता असे सांगितले"],
   "Documents that may help your appeal": ["दस्तावेज़ जो आपकी अपील में मदद कर सकते हैं", "कागदपत्रे जी तुमच्या अपीलमध्ये मदत करू शकतात"],

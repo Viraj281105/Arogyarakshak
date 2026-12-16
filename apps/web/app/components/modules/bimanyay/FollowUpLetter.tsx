@@ -121,6 +121,7 @@ export function FollowUpLetter({ earlier, currentLang, caseToken }: { earlier: A
                     <option value="DELAYED_INTIMATION">{t.denialCategoryDelayedIntimation}</option>
                     <option value="EXCLUSION_CLAUSE">{tr("Policy exclusion")}</option>
                     <option value="NOT_MEDICALLY_NECESSARY">{tr("Treatment said not to be medically necessary")}</option>
+                    <option value="OTHER">{tr("Another reason (not listed)")}</option>
                   </select>,
                 )}
                 {field(

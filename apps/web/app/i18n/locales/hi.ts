@@ -2037,6 +2037,7 @@ const hi: Record<string, string> = {
   "Confirmed": "पुष्टि हो गई",
   "I agree": "मैं सहमत हूँ",
   "Policy exclusion": "पॉलिसी का अपवर्जन",
+  "Choose the type of rejection": "अस्वीकृति का प्रकार चुनें",
   "Another reason (not listed)": "कोई अन्य कारण (सूची में नहीं)",
   "Treatment said not to be medically necessary": "उपचार चिकित्सकीय रूप से आवश्यक न बताया गया",
   "Documents that may help your appeal": "दस्तावेज़ जो आपकी अपील में मदद कर सकते हैं",

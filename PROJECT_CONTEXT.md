@@ -229,11 +229,11 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, not committed)
+### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, committed, not pushed)
 - SchemeSetu (plan item S1): optional `has_member_aged_70_or_above` and `is_asha_or_anganwadi_family` on the eligibility routes; a yes gives `eligible` for PM-JAY, anything else stays `ambiguous`. Web and phone ask both ("Not sure" is not sent). Not stored in the income profile, so the background re-check does not use them.
 - BimaNyay (I7): `NO_GROUNDS_FOUND` keeps its wire value but now reads "not covered by these rules". Web and phone gained "Another reason (not listed)" (`OTHER`), and the letter reader no longer advises picking the closest type. New Hindi and Marathi strings are machine-written and unreviewed.
 - Verified 2026-12-17 in Docker: Python 3,377 passed, 19 skipped, 1 failed only because the container has no `git` (its `git check-ignore` passes on the host); ruff gate and 6 import contracts pass; web 466, phone 334, shared 101 tests, types and web lint pass; both paths checked in a browser against a throwaway API. Phone screens were not run on a device.
-- Still open: the BimaNyay forms preselect "Pre-Existing Disease Non-Disclosure", so an untouched field audits the wrong type.
+- Follow-on the same day: the rejection type now starts empty on web and phone; web keeps the button off and the phone asks for it before sending or queuing. The web follow-up form also offers "Another reason", which it lacked. Web 468 and phone 335 tests, types and web lint pass; web checked in a browser. `tests/e2e/specs/walkthrough.spec.ts` now picks a type; the Playwright suite was not run.
 
 ### Task (2026-12-16) — Last mobile advisory (branch `security/semver-advisory`)
 - `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6 in `apps/mobile/package-lock.json` only (GHSA-rfgr-cjwv-66j6). `npm audit` reports 0; 330 tests, type check and Android export pass.

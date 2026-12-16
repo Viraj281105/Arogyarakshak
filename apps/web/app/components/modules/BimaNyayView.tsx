@@ -50,7 +50,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const [policyAgeYears, setPolicyAgeYears] = useState("");
   const [claimedAmount, setClaimedAmount] = useState("");
   const [deniedAmount, setDeniedAmount] = useState("");
-  const [denialCategory, setDenialCategory] = useState("PED_NON_DISCLOSURE");
+  const [denialCategory, setDenialCategory] = useState("");
   const [denialReason, setDenialReason] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
   // "unknown" is sent as null: the rules then ask for the fact instead of assuming it.
@@ -83,8 +83,9 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     claimedAmount.trim() !== "" &&
     deniedAmount.trim() !== "" &&
     denialReason.trim() !== "" &&
-    diagnosis.trim() !== "";
-  const missingCount = [policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialReason, diagnosis].filter(
+    diagnosis.trim() !== "" &&
+    denialCategory !== "";
+  const missingCount = [policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialReason, diagnosis, denialCategory].filter(
     (v) => v.trim() === ""
   ).length;
 
@@ -281,6 +282,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
                 <span className="ds-required">{tr("required")}</span>
               </label>
               <select id="bm-category" className="select-field" value={denialCategory} onChange={(e) => setDenialCategory(e.target.value)}>
+                <option value="" disabled>{tr("Choose the type of rejection")}</option>
                 <option value="PED_NON_DISCLOSURE">{t.denialCategoryPedNonDisclosure}</option>
                 <option value="ROOM_RENT_CAPPING">{t.denialCategoryRoomRentCapping}</option>
                 <option value="INVESTIGATION_ONLY">{t.denialCategoryInvestigationOnly}</option>

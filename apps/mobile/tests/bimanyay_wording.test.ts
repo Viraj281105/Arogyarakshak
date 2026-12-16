@@ -83,3 +83,14 @@ describe('mobile BimaNyay accepts a rejection type that is not listed', () => {
     assert.ok(reader.includes('Another reason (not listed)'));
   });
 });
+
+// The type of rejection decides which rule runs, so the person picks it; nothing is picked for them.
+describe('mobile BimaNyay does not preselect a rejection type', () => {
+  const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'BimaNyayScreen.tsx'), 'utf8');
+
+  it('starts empty, and neither sends nor queues a check until one is chosen', () => {
+    assert.match(screen, /\[denialCategory, setDenialCategory\] = useState\(''\)/);
+    const handler = screen.slice(screen.indexOf('const handleAnalyze'), screen.indexOf('const analysisPayload'));
+    assert.match(handler, /if \(!denialCategory\) \{[^}]*Choose the type of rejection[^}]*return;/);
+  });
+});

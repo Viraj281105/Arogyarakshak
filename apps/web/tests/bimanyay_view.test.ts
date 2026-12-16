@@ -75,3 +75,20 @@ describe('web BimaNyay accepts a rejection type that is not listed', () => {
     assert.ok(reader.includes('Another reason (not listed)'));
   });
 });
+
+// The type of rejection decides which rule runs, so the person picks it; nothing is picked for them.
+describe('web BimaNyay does not preselect a rejection type', () => {
+  const read = (...p: string[]) => readFileSync(join(__dirname, '..', 'app', 'components', 'modules', ...p), 'utf8');
+  const form = read('BimaNyayView.tsx');
+
+  it('starts empty and will not check until one is chosen', () => {
+    assert.match(form, /\[denialCategory, setDenialCategory\] = useState\(""\)/);
+    assert.ok(form.includes('Choose the type of rejection'));
+    assert.match(form, /bimaNyayFormComplete =[^;]*denialCategory !== ""/);
+  });
+
+  it('the follow-up form can show every type the first form offers', () => {
+    const offered = (src: string) => [...src.matchAll(/<option value="([A-Z_]{5,})"/g)].map((m) => m[1]).sort();
+    assert.deepStrictEqual(offered(read('bimanyay', 'FollowUpLetter.tsx')), offered(form));
+  });
+});

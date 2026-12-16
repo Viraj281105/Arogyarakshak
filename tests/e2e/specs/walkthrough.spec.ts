@@ -66,6 +66,7 @@ test('4. BimaNyay analyses the denial and drafts appeals', async () => {
   await page.locator('#bm-denied').fill('250000');
   await page.locator('#bm-reason').fill('Treatment denied as not medically necessary');
   await page.locator('#bm-diagnosis').fill('Ischaemic stroke');
+  await page.locator('#bm-category').selectOption('NOT_MEDICALLY_NECESSARY');
   await page.getByRole('button', { name: 'Check the denial and draft appeals' }).click();
   await expect(page.getByText('Checking the denial against IRDAI rules')).toBeHidden({ timeout: 120_000 });
   await expect(page.locator('main')).toContainText('Tier 1: Insurer GRO Appeal');

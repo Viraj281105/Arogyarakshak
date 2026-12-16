@@ -69,7 +69,7 @@ export const BimaNyayScreen: React.FC = () => {
   const [policyAge, setPolicyAge] = useState('');
   const [claimedAmount, setClaimedAmount] = useState('');
   const [deniedAmount, setDeniedAmount] = useState('');
-  const [denialCategory, setDenialCategory] = useState('PED_NON_DISCLOSURE');
+  const [denialCategory, setDenialCategory] = useState('');
   const [denialReason, setDenialReason] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
   const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
@@ -118,6 +118,11 @@ export const BimaNyayScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'gro' | 'bimabharosa' | 'ombudsman'>('gro');
 
   const handleAnalyze = async () => {
+    // Checked before anything is sent or queued: the type decides which rule runs, so it is never assumed.
+    if (!denialCategory) {
+      setError(tr('Choose the type of rejection'));
+      return;
+    }
     setLoading(true);
     setError(null);
     setOfflineQueued(false);
