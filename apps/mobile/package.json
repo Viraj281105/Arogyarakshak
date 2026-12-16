@@ -47,6 +47,9 @@
     "postcss": "^8.5.28",
     "@expo/plist": {
       "@xmldom/xmldom": "^0.8.15"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
     }
   }
 }

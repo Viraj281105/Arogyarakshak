@@ -78,3 +78,22 @@ compression with `undici`; web lint, type-check, tests 343/343, build and bundle
 tests 236/236.
 
 Not checked: `expo prebuild`, a device or emulator run, a Lighthouse CI run, GitHub CI.
+
+## Follow-up, 2026-12-16: `glob` (alert 187) and `minimatch` (alert 170)
+
+The sections above describe the state on 2026-11-25 (Expo SDK 52); the app is now on SDK 58.
+
+| Alert | Pulled in by | Change |
+|---|---|---|
+| 187, `glob` 7.2.3, root | `@lhci/cli` 0.16.1 → `chrome-launcher` 0.13 → `rimraf` 3 (no fixed `glob` 7) | `@lhci/cli` 0.17.0, which no longer brings `rimraf` or `glob` |
+| 170, `minimatch` 10.2.6, mobile | `expo` → `@expo/fingerprint` 0.22.0 (`^10.2.6`; no fixed 10.x, and 0.23.0 asks for the same) | npm override: `@expo/fingerprint` → `minimatch` `^11.0.8` (locked 11.0.13) |
+
+**Remove the override** once `@expo/fingerprint` itself asks for `minimatch` 11 or later. It crosses a
+major version: 11 has a new matching engine. `@expo/fingerprint` uses only the `Minimatch` class, and
+on the mobile tree its ignore matching and project hash were identical under 10.2.6 and 11.0.13.
+
+Checked in Docker: clean `npm ci`; root `npm audit` 0; neither package in the mobile audit (one
+moderate `semver` advisory remains there, outside this change); root tests 101/101, generated-file
+check, mobile type-check, tests 315/315, Android export within budget, and `lhci assert` with the
+committed config on made-up reports. Not checked: a real Lighthouse run (no Chrome in the image),
+`expo prebuild`, a device run, GitHub CI.

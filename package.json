@@ -10,7 +10,7 @@
     "check:mobile-budget": "node scripts/build-checks/mobile-bundle-budget.mjs"
   },
   "devDependencies": {
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "openapi-typescript": "7.13.0",
     "tsx": "^4.23.15",
     "typescript": "5.9.3"

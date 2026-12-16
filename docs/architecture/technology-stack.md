@@ -258,7 +258,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 - **Rendering:** Next.js App Router; dev server `next dev -p 47100`; `tsconfig` strict with `moduleResolution: bundler`, target ES2017. **No Tailwind**: styling is plain CSS with design tokens from `packages/design-tokens`.
 - **Routes:** `/`, `/about`, `/how-it-works`, `/security`, `/help`, `/platform` and `/platform/[module]`, `/login`, `/register`, `/verify`, `/forgot-password`, `/reset-password`, `/app` with `/app/case`, `/app/case/[module]`, `/app/case/reports`, `/app/settings`, and `/review` (clinical review). `/clinical-review` redirects permanently (308) to `/review`.
 - **Rules enforced by ESLint:** animation libraries (`motion`, `framer-motion`, `lenis`, `gsap`) may only be imported inside `app/motion`.
-- **Performance:** Lighthouse CI (`@lhci/cli` 0.16.1) with a mobile profile, LCP error above 2000 ms and warn above 1500 ms, CLS error above 0.1; a bundle-size budget script runs in CI.
+- **Performance:** Lighthouse CI (`@lhci/cli` 0.17.0) with a mobile profile, LCP error above 2000 ms and warn above 1500 ms, CLS error above 0.1; a bundle-size budget script runs in CI.
 - **Languages:** English first; Hindi and Marathi strings are flagged for native-speaker review.
 - **Docker:** `node:20-alpine`, build then runtime stage, non-root user 10001, port 47100.
 
@@ -296,7 +296,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 
 The three are **vendored (copied)** into `apps/web/app/{generated,shared}` and `apps/mobile/src/{generated,shared}` (ADR-022). Never edit the copies; run `npm run generate`, then `npm run check:generated` fails if any copy is stale.
 
-Root `package.json` (`arogyarakshak-tooling`, private, not a workspace): `@lhci/cli` 0.16.1, `openapi-typescript` 7.13.0, `tsx` ^4.23.15 (locked 4.23.15), `typescript` 5.9.3 transitive. Scripts: `generate`, `check:generated`, `test`, `check:web-budget`, `check:mobile-budget`.
+Root `package.json` (`arogyarakshak-tooling`, private, not a workspace): `@lhci/cli` 0.17.0, `openapi-typescript` 7.13.0, `tsx` ^4.23.15 (locked 4.23.15), `typescript` 5.9.3 transitive. Scripts: `generate`, `check:generated`, `test`, `check:web-budget`, `check:mobile-budget`.
 
 ---
 
