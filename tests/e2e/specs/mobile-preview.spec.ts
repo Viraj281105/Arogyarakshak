@@ -1,9 +1,9 @@
 import { expect, test, devices } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { ACCOUNT_FILE } from '../account';
+import { ACCOUNT_FILE, CHANNEL } from '../account';
 
 // The mobile app's web build. It does not exercise the camera, secure storage or a device.
-test.use({ ...devices['Pixel 7'], channel: 'chrome' });
+test.use({ ...devices['Pixel 7'], channel: CHANNEL });
 
 test('the mobile preview signs in and opens every module tab', async ({ page }) => {
   const account = JSON.parse(readFileSync(ACCOUNT_FILE, 'utf-8'));

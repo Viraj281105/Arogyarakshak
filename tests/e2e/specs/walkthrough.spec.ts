@@ -68,7 +68,7 @@ test('4. BimaNyay analyses the denial and drafts appeals', async () => {
   await page.locator('#bm-diagnosis').fill('Ischaemic stroke');
   await page.getByRole('button', { name: 'Check the denial and draft appeals' }).click();
   await expect(page.getByText('Checking the denial against IRDAI rules')).toBeHidden({ timeout: 120_000 });
-  await expect(page.locator('main')).toContainText('Tier 1: Insurer GRO Representation');
+  await expect(page.locator('main')).toContainText('Tier 1: Insurer GRO Appeal');
   await expect(page.locator('main')).toContainText('Ask the insurer in writing');
 });
 
