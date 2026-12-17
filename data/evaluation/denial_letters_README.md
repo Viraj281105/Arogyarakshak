@@ -1,4 +1,4 @@
-# Synthetic denial-letter evaluation set (30 letters)
+# Synthetic denial-letter evaluation set (78 letters in six splits)
 
 **These letters are synthetic. They measure nothing about real insurer letters.** Every insurer, person,
 hospital, policy number, claim number and amount is invented (for example "Example General Insurance
@@ -19,10 +19,15 @@ were written by hand before any extractor existed, so no label was tuned to an e
 |---|---|---|---|---|---|
 | `denial_letters_dev_synthetic.jsonl` | dev | 20 | 8 | 6 | 6 |
 | `denial_letters_heldout_synthetic.jsonl` | heldout | 10 | 4 | 3 | 3 |
-| Total | | 30 | 12 | 9 | 9 |
+| `denial_letters_heldout2_synthetic.jsonl` | heldout2 | 12 | 5 | 4 | 3 |
+| `denial_letters_heldout3_synthetic.jsonl` | heldout3 | 12 | 4 | 4 | 4 |
+| `denial_letters_heldout4_synthetic.jsonl` | heldout4 | 12 | 4 | 4 | 4 |
+| `denial_letters_heldout5_synthetic.jsonl` | heldout5 | 12 | 4 | 4 | 4 |
+| Total | | 78 | 29 | 25 | 24 |
 
-Ids: `en-01`..`en-12`, `hi-01`..`hi-09`, `mr-01`..`mr-09`. Held-out ids are `en-09`..`en-12`,
-`hi-07`..`hi-09`, `mr-07`..`mr-09`.
+The table above is the current list; the first two rows are the original 30 letters (ids `en-01`..`en-12`,
+`hi-01`..`hi-09`, `mr-01`..`mr-09`; held-out ids `en-09`..`en-12`, `hi-07`..`hi-09`, `mr-07`..`mr-09`). Each later
+split has its own section at the end of this file. Every held-out split is spent once scored.
 
 **Use of the splits.** Build and tune rules and prompts on the dev split only. The held-out split must be
 **scored once**, when the extractor is frozen, and the result reported as it is. If you read held-out
@@ -96,7 +101,7 @@ A letter can carry several of these.
 | Numeric date (dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy) | 1 | 1 | 2 |
 | Waiting-period exclusion | 0 | 2 | 2 |
 
-Field states across all 30 letters:
+Field states across the original 30 letters (dev and the first held-out set; later splits are not included):
 
 | Field | found | not_found | unclear |
 |---|---|---|---|
