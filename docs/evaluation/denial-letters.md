@@ -1,6 +1,7 @@
 # Rejection-letter reader: held-out results (week plan task 3.6)
 
-Two held-out sets have been scored, each once: the first below, the second in the section "Second held-out set".
+Five held-out sets have been scored, each once: the first below, then one section each for the second, third, fourth
+and fifth ("Second held-out set" to "Fifth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
 **All numbers on this page are on synthetic letters** (written by us, not real insurer letters), 10 of them. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
