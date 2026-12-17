@@ -84,7 +84,22 @@ _ADVICE = re.compile(
     r"\byou\s+(?:may|can|are\s+(?:free|welcome)\s+to)\s+(?:submit|re-?submit|re-?apply|apply|file|re-?file|claim|approach)"
     r"|\bfresh\s+claim\b|\bre-?submi(?:t|ssion)\b|\bre-?appl(?:y|ication)\b"
     r"|(?:नया|पुनः|दोबारा|फिर\s*से)\s+दावा|दावा\s+(?:फिर\s*से|दोबारा|पुनः)"
-    r"|(?:पुन्हा|नवीन|नव्याने)\s+दावा|दावा\s+पुन्हा",
+    r"|(?:पुन्हा|नवीन|नव्याने)\s+दावा|दावा\s+पुन्हा"
+    # The way to appeal is not the reason: "within 15 days" there is the appeal deadline, not a late-notice rule.
+    r"|\byou\s+(?:may|can|are\s+(?:free|welcome)\s+to)\s+(?:represent|write|approach|appeal|contact|petition)"
+    r"|\b(?:if|in\s+case)\s+you\s+(?:disagree|are\s+not\s+satisfied|wish\s+to)\b|\bplease\s+write\s+to\b"
+    r"|\bgrievance\s+(?:officer|cell|redressal)\b|\bombudsman\b"
+    r"|असहमत|शिकायत\s*निवारण|(?:लिखित\s*रूप\s*से|लिख\s*कर)\s*(?:बता|सूचित)|लिख\s*सकते|संपर्क\s*कर\s*सकते"
+    r"|तक्रार\s*निवारण|लेखी\s*कळवावे|असहमत",
+    re.IGNORECASE,
+)
+
+# A letter that says a matter "is not treated as the ground" tells the reader it is not the reason, so that sentence
+# and the other sentences of the same kind are not candidates.
+_DISCLAIMS_GROUND = re.compile(
+    r"\bnot\s+(?:been\s+)?(?:treated|considered|taken|held|regarded)\s+as\s+(?:the\s+|a\s+)?(?:ground|basis|reason)"
+    r"|\bnot\s+(?:the|a)\s+(?:ground|basis|reason)\b|\bis\s+not\s+a\s+ground\b"
+    r"|आधार\s+(?:नहीं\s+माना|नहीं\s+बनाया)|आधार\s+मानले\s+नाही|कारण\s+मानले\s+नाही",
     re.IGNORECASE,
 )
 
@@ -233,13 +248,28 @@ def _distinct_texts(original: str, spans) -> List[str]:
     return seen[:3]
 
 
+def _disclaimed_kinds(original: str, spans: List[Tuple[int, int]]) -> set:
+    kinds = set()
+    for a, b in spans:
+        sentence = original[a:b]
+        if _DISCLAIMS_GROUND.search(sentence):
+            _, kind = _strength(sentence)
+            if kind:
+                kinds.add(kind)
+    return kinds
+
+
 def stated_reason(original: str) -> LetterFact:
     scored = []
-    for a, b in _sentences(original):
+    spans = _sentences(original)
+    disclaimed = _disclaimed_kinds(original, spans)
+    for a, b in spans:
         sentence = original[a:b]
         if _ADVICE.search(sentence):
             continue
         strength, kind = _strength(sentence)
+        if kind in disclaimed:
+            continue
         if strength:
             scored.append((_ranked_strength(sentence, strength), kind, a, b))
     if not scored:

@@ -414,3 +414,31 @@ reader chose a sentence about something else (a rent limit where the cause was a
 non-disclosure, and so on). So the held-out stated-reason problem is mostly real, not the author's taste, and dev hides it
 because the rules were tuned on dev. Accepting either sentence helps by about one to two points of wrong-value rate and leaves
 a rate of 5.6% to 7.4%. I have not read those nine letters; they are the thing to read next, on a fresh set rather than these.
+
+## The nine different-kind reason errors, read (2026-12-17; sets 4, 5 and 6 are spent and now also read)
+
+I read the nine stated-reason values on held-out sets 4 to 6 that the same-kind measure called a different kind of reason
+(predicted against label). Those sets were already spent; reading them means they can no longer say anything about a rule
+fixed because of them, and no letter text was copied into a test or the rules.
+
+| Group | Letters | What happened |
+|---|---|---|
+| Appeal-route sentence taken as the reason (real fault) | `mr-20`, `en-30`, `en-31` | "you may represent your case to the Grievance Cell within 30 days", "write to the Grievance Officer ... within 15 days", "notify in writing within 15 days". The late-notice pattern `within N days` matched the appeal deadline. |
+| A ground the letter disclaims (real fault) | `en-33` | The reader chose "intimation reached us nine days after admission"; the letter says the delay "is not treated as the ground". |
+| Already fixed before this change | `en-27` | A "Label : value" notice block read as one sentence (set 5 was scored before the PR 245 fix). |
+| Two defensible reasons, or a lexicon gap | `en-29`, `mr-25`, `hi-24`, `hi-25` | The letter gives two reasons and the author labelled the other one, or the label's wording is not in the lexicon (Hindi "आनुपातिक" for proportionate, "भुगतान देय नहीं") so the kind check could not match. Not reader faults; the same-kind figure under-credits them. |
+
+So four of the nine were real faults still open and one was already fixed. The same-kind measure's "different kind" bucket
+over-states real faults by the lexicon gaps; it is not a count of faults.
+
+**Rule changes** (`kadi/denial_letter/reason.py`, tests in `test_denial_letter_reason_forms.py`, written first, 6 failed):
+
+- A sentence that tells the person how to appeal ("you may represent ... / write to the Grievance Officer", "if you disagree",
+  an Ombudsman or grievance-cell line; Hindi and Marathi equivalents) is never the reason, like resubmission advice.
+- A sentence that says a matter "is not treated as the ground / not the basis" (and Hindi and Marathi forms) is not a
+  candidate, and neither are the other sentences of that kind in the same letter.
+
+166 `test_denial_letter_*` tests in `packages/kadi/tests` and the `apps/api` denial tests (43 passed, 2 skipped) pass. Dev
+figures are unchanged (12 correct / 5 wrong / 3 missed). **The effect on new letters is unknown**: a seventh held-out set,
+written before anyone reads the reader's output on it, is the next measurement. The lexicon gaps were left alone: adding the
+words seen in the spent letters would be tuning to them.

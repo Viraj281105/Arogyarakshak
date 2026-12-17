@@ -102,3 +102,48 @@ def test_a_refusal_that_states_the_amount_is_still_the_reason():
 def test_a_claim_recital_alone_is_not_asserted_as_the_reason():
     text = "You have claimed Rs. 1,20,000 for treatment taken at Example Aesthetic Care Hospital."
     assert stated_reason(text).state is not FactState.FOUND
+
+
+# The way to appeal is not the reason. "within 15 days" in a grievance line is the appeal deadline, not a late-notice
+# rule. Lines are invented, written from the shape of the failures; no held-out letter was copied.
+def test_an_appeal_route_sentence_is_not_the_reason():
+    text = (
+        "If you disagree with this decision, you may represent your case to the Grievance Officer within 15 days.\n"
+        "The claim is not payable as the waiting period of 24 months has not been completed.\n"
+    )
+    assert stated_reason(text).value.startswith("The claim is not payable")
+
+
+def test_a_please_write_to_line_with_a_deadline_is_not_the_reason():
+    text = (
+        "Please write to the Grievance Cell within 30 days if you have a valid reason for the delay.\n"
+        "The treatment is excluded under the policy as it is cosmetic in nature.\n"
+    )
+    assert "excluded" in stated_reason(text).value
+
+
+def test_marathi_and_hindi_appeal_lines_are_not_the_reason():
+    mr = "विलंबाचे सबळ कारण असल्यास १५ दिवसांत लेखी कळवावे.\nप्रतीक्षा कालावधी पूर्ण न झाल्यामुळे दावा नाकारला आहे.\n"
+    hi = "यदि विलंब का कोई ठोस कारण हो तो आप 15 दिनों में लिखित रूप से बता सकते हैं।\nप्रतीक्षा अवधि पूरी न होने के कारण दावा अस्वीकृत किया गया है।\n"
+    assert stated_reason(mr).value.startswith("प्रतीक्षा कालावधी")
+    assert stated_reason(hi).value.startswith("प्रतीक्षा अवधि")
+
+
+def test_a_late_notice_reason_that_names_its_deadline_is_still_the_reason():
+    text = "The claim is rejected because you informed us 21 days after discharge, and not within 48 hours as the policy requires."
+    assert stated_reason(text).state is FactState.FOUND
+
+
+# A letter that says a matter "is not treated as the ground" is telling the reader it is not the reason.
+def test_a_ground_the_letter_disclaims_is_not_the_reason():
+    text = (
+        "Intimation of the admission reached us nine days after the admission.\n"
+        "The delay in intimation is not treated as the ground for this decision.\n"
+        "The claim is not payable as the surgery falls within the waiting period.\n"
+    )
+    assert "waiting period" in stated_reason(text).value
+
+
+def test_a_disclaimed_ground_alone_gives_no_reason():
+    text = "The delay in intimation is not treated as the ground for this decision.\n"
+    assert stated_reason(text).state is not FactState.FOUND
