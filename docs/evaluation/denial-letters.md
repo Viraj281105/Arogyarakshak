@@ -1,9 +1,9 @@
 # Rejection-letter reader: held-out results (week plan task 3.6)
 
-Five held-out sets have been scored, each once: the first below, then one section each for the second, third, fourth
-and fifth ("Second held-out set" to "Fifth held-out set"). The figures in the first section (10 letters) are for the first set only.
+Six held-out sets have been scored, each once: the first below, then one section each for the second to the sixth
+("Second held-out set" to "Sixth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
-**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 58 held-out letters across the five sets (10, 12, 12, 12 and 12), plus the 20-letter dev split. They
+**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 70 held-out letters across the six sets (10, 12, 12, 12, 12 and 12), plus the 20-letter dev split. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
 insurer letters and must not be quoted as one (issue 186). The Hindi and Marathi letters and their labels are
 machine-written and unreviewed.
@@ -359,6 +359,41 @@ after** (wrong-value rate 2.8%, stated reason 12 correct / 5 wrong / 3 missed of
 **its effect on new letters is unknown**: a sixth held-out set is needed. Not run here: the full suite on PostgreSQL (CI does that).
 
 A first version of the rule cut after every "Label : value" line and so split a sentence that wraps onto a second line (demo letter D's "Decision: ..."); CI's end-to-end test caught it. A label line now ends its unit only when it ends a sentence or the next line starts a new one (a label, a blank line, a capital or a digit); a lower-case or Devanagari next line is a continuation. In a Hindi notice block, a label line without a full stop followed by another Devanagari line is therefore read as one sentence.
+
+## Sixth held-out set, written blind (scored once, 2026-12-17, reader at `a6abe23`)
+
+12 synthetic letters (`en-30`..`en-33`, `hi-26`..`hi-29`, `mr-26`..`mr-29`; `denial_letters_heldout6_synthetic.jsonl`,
+SHA-256 prefix `adb1bdda937a574e`), written by a model agent given only the letter format and labelling rules (the
+same brief as set 5; it reports opening no other file). I did not read the letters; the format was checked by script, and
+the reader was not changed. The reader is the one with the stated-reason fix of PR 245 (notice blocks and resubmission
+advice), so this is the first held-out score after that change. Full output: `denial-letters-heldout6-result.json`.
+
+| | held-out 6 (blind) | held-out 5 | held-out 4 | held-out 3 |
+|---|---|---|---|---|
+| **Wrong-value rate** | **7.4%** (7 wrong + 1 spurious) | 8.3% | 8.3% | 5.6% |
+| Recall | 67.1% | 74.4% | 58.0% | 57.0% |
+| Precision | 88.1% | 88.2% | 85.0% | 89.1% |
+
+By field (correct / wrong or spurious / missed / abstained, of 12 letters): insurer name 11/0/1/0, policy number 11/0/1/0,
+claim number 8/0/1/3, letter date 10/1/1/0, claimed amount 5/1/5/1, paid amount 4/0/3/5, refused amount 2/0/4/6, stated
+reason 3/5/4/0, clause 5/1/2/4.
+
+**Reading it.** The stated reason is still the weak field: 3 correct and 5 wrong, the same as set 5 (3 and 6), and all four
+English letters are wrong. So the PR 245 fix did not move this number on new letters; it addressed two faults seen on set
+5, and these letters fail in other ways. I have not read the six wrong values and did not tune anything. The wrong-value
+rate (7.4%) is within the range of the earlier sets, and 12 letters are too few to call it better or worse. Recall is lower
+than on set 5 (67% against 74%): the refused and paid amounts are often not read (4 and 3 missed, with 6 and 5 abstentions).
+
+**Labels in doubt (from the author's report, before scoring; the file and figures are left as written).** Several letters
+give two reason-like sentences and the author chose the one stating the cause (`en-30`, `en-33`, `hi-26`, `hi-29`, `mr-26`,
+`mr-28`, `mr-29`); `hi-28`, `en-33` and `mr-29` carry an `unclear` amount the reader could argue about (`hi-28`'s
+`claimed_amount` counts as the one spurious value); `mr-28`'s clause is an annexure item, not a numbered clause; `en-30` and
+`hi-26` have a `denied_amount` taken from the sentence that restates the claimed figure. I did not check how many of the 8
+wrong or spurious values are label faults.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text and 12 letters: it says nothing about real insurer
+letters. **This set is now spent.** Next: read why the reason fails on the dev split's lookalikes before changing the rule, and
+write a seventh set before the next score.
 
 ## Stated-reason rule: claim recitals, and what the dev failures really are (2026-12-17, not scored on held-out)
 
