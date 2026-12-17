@@ -72,3 +72,78 @@ def test_a_wrapped_line_under_an_unrelated_label_is_not_dropped():
 def test_a_block_line_without_a_full_stop_still_ends_before_the_next_sentence():
     text = BLOCK  # "Remarks : ..." has no full stop and is followed by a capitalised line
     assert "Kindly" not in stated_reason(text).value
+
+
+# A sentence that only recites the claim ("you claimed Rs. ... for treatment at ...") can match the reason words through
+# a hospital's or a plan's name; it states what was claimed, not why the claim was refused. Lines are invented.
+def test_a_claim_recital_with_a_matching_hospital_name_is_not_the_reason():
+    text = (
+        "You have claimed Rs. 1,20,000 for treatment taken at Example Aesthetic Care Hospital between 3 and 5 November 2026.\n"
+        "Such procedures are not covered under the policy.\n"
+    )
+    fact = stated_reason(text)
+    assert fact.state is FactState.FOUND
+    assert fact.value == "Such procedures are not covered under the policy."
+
+
+def test_a_claim_recital_in_marathi_is_not_the_reason():
+    text = (
+        "आपण नमुना सौंदर्य रुग्णालयात घेतलेल्या उपचारासाठी रु. १,८५,०००/- चा दावा केला आहे.\n"
+        "अशा शस्त्रक्रिया पॉलिसीच्या अपवर्जन यादीत समाविष्ट आहेत.\n"
+    )
+    assert stated_reason(text).value.startswith("अशा शस्त्रक्रिया")
+
+
+def test_a_refusal_that_states_the_amount_is_still_the_reason():
+    text = "Your claim of Rs. 90,000 is not payable because the condition was pre-existing and not disclosed."
+    assert stated_reason(text).state is FactState.FOUND
+
+
+def test_a_claim_recital_alone_is_not_asserted_as_the_reason():
+    text = "You have claimed Rs. 1,20,000 for treatment taken at Example Aesthetic Care Hospital."
+    assert stated_reason(text).state is not FactState.FOUND
+
+
+# The way to appeal is not the reason. "within 15 days" in a grievance line is the appeal deadline, not a late-notice
+# rule. Lines are invented, written from the shape of the failures; no held-out letter was copied.
+def test_an_appeal_route_sentence_is_not_the_reason():
+    text = (
+        "If you disagree with this decision, you may represent your case to the Grievance Officer within 15 days.\n"
+        "The claim is not payable as the waiting period of 24 months has not been completed.\n"
+    )
+    assert stated_reason(text).value.startswith("The claim is not payable")
+
+
+def test_a_please_write_to_line_with_a_deadline_is_not_the_reason():
+    text = (
+        "Please write to the Grievance Cell within 30 days if you have a valid reason for the delay.\n"
+        "The treatment is excluded under the policy as it is cosmetic in nature.\n"
+    )
+    assert "excluded" in stated_reason(text).value
+
+
+def test_marathi_and_hindi_appeal_lines_are_not_the_reason():
+    mr = "विलंबाचे सबळ कारण असल्यास १५ दिवसांत लेखी कळवावे.\nप्रतीक्षा कालावधी पूर्ण न झाल्यामुळे दावा नाकारला आहे.\n"
+    hi = "यदि विलंब का कोई ठोस कारण हो तो आप 15 दिनों में लिखित रूप से बता सकते हैं।\nप्रतीक्षा अवधि पूरी न होने के कारण दावा अस्वीकृत किया गया है।\n"
+    assert stated_reason(mr).value.startswith("प्रतीक्षा कालावधी")
+    assert stated_reason(hi).value.startswith("प्रतीक्षा अवधि")
+
+
+def test_a_late_notice_reason_that_names_its_deadline_is_still_the_reason():
+    text = "The claim is rejected because you informed us 21 days after discharge, and not within 48 hours as the policy requires."
+    assert stated_reason(text).state is FactState.FOUND
+
+
+# A letter that says a matter "is not treated as the ground" is telling the reader it is not the reason.
+def test_a_ground_the_letter_disclaims_is_not_the_reason():
+    text = (
+        "Intimation of the admission reached us nine days after the admission.\n"
+        "The delay in intimation is not treated as the ground for this decision.\n"
+        "The claim is not payable as the surgery falls within the waiting period.\n"
+    )
+    assert "waiting period" in stated_reason(text).value
+
+
+def test_a_disclaimed_ground_alone_gives_no_reason():
+    text = "The delay in intimation is not treated as the ground for this decision.\n"
+    assert stated_reason(text).state is not FactState.FOUND

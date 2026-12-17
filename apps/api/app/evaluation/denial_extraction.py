@@ -24,6 +24,13 @@ abstained  gold is ``not_found`` / ``unclear`` and the reader also did not asser
 * recall             = correct / (correct + wrong + missed): of the facts the letter states, how many it got
 * wrong_value_rate   = (wrong + spurious) / letters: how often it put a false value in front of the person
 
+**Two defensible reason sentences.** A letter often has two sentences that each state the reason (the fact, "you were
+admitted for investigations only", and the rule, "which is not within the definition of hospitalisation"), and the label is
+one author's pick. The strict figures above count the other one as ``wrong``. ``stated_reason_same_kind`` reports, beside
+them and without changing them, how many of those strict wrongs are a sentence of the same kind of reason as the label
+(same ``kadi.denial_letter.reason`` lexicon kind), and the wrong-value rate if those were accepted. The kind comes from the
+reader's own lexicon, so this can over-credit; it is a second reading, not a replacement.
+
 A wrong value is the costly error (the person is asked to confirm it), a miss is cheap (they type it).
 So read ``wrong_value_rate`` first. ``stated_reason`` matches when either normalised sentence contains the
 other, because the label is one author's choice of the reason sentence; every other field must match exactly
@@ -40,6 +47,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from kadi.denial_letter import DenialLetterFacts, read_letter
+from kadi.denial_letter.reason import reason_kinds
 
 logger = logging.getLogger("arogyarakshak.evaluation.denial_extraction")
 
@@ -74,6 +82,10 @@ SPLIT_FILES = {
     # Written 2026-12-17 blind, by an agent told the letter format and labelling rules only (as for heldout4).
     # Written after the date and clause changes of 2026-12-16, to measure them. Scored once.
     "heldout5": "denial_letters_heldout5_synthetic.jsonl",
+    # Written 2026-12-17 blind, as heldout4 and heldout5, after the stated-reason fix (PR 245). Scored once.
+    "heldout6": "denial_letters_heldout6_synthetic.jsonl",
+    # Written 2026-12-17 blind, as heldout4 to heldout6, after the appeal-line and disclaimed-ground fixes. Scored once.
+    "heldout7": "denial_letters_heldout7_synthetic.jsonl",
 }
 
 
@@ -128,6 +140,30 @@ def _summarise(counts: Dict[str, int], letters: int) -> Dict[str, Any]:
     }
 
 
+def _shares_a_reason_kind(gold_value: Optional[str], predicted_value: Optional[str]) -> bool:
+    return bool(set(reason_kinds(gold_value or "")) & set(reason_kinds(predicted_value or "")))
+
+
+def _same_kind_summary(rows, reader, strict_wrong: int, problems, n: int) -> Dict[str, Any]:
+    by_id = {r["id"]: r for r in rows}
+    same = 0
+    for problem in problems:
+        if problem["field"] != "stated_reason" or problem["outcome"] != "wrong":
+            continue
+        row = by_id[problem["id"]]
+        predicted = getattr(reader(row["text"]), "stated_reason")
+        if _shares_a_reason_kind(row["labels"]["stated_reason"].get("value"), predicted.value):
+            same += 1
+    other_wrong_or_spurious = len(problems) - strict_wrong
+    total_fields = n * len(FIELDS)
+    return {
+        "strict_wrong": strict_wrong,
+        "same_kind": same,
+        "different_kind": strict_wrong - same,
+        "wrong_value_rate_if_same_kind_accepted": _ratio(other_wrong_or_spurious + strict_wrong - same, total_fields),
+    }
+
+
 def evaluate_denial_extraction(
     rows: List[Dict[str, Any]],
     reader: Callable[[str], DenialLetterFacts] = read_letter,
@@ -150,6 +186,7 @@ def evaluate_denial_extraction(
                 problems.append({"id": row["id"], "field": field, "outcome": outcome})
 
     n = len(rows)
+    same_kind = _same_kind_summary(rows, reader, per_field["stated_reason"]["wrong"], problems, n)
     totals = {o: sum(per_field[f][o] for f in FIELDS) for o in OUTCOMES}
     result = {
         "metric": "DENIAL_LETTER_FIELD_EXTRACTION",
@@ -160,6 +197,7 @@ def evaluate_denial_extraction(
         "overall": _summarise(totals, n * len(FIELDS)),
         "per_language": per_language,
         "wrong_or_spurious": problems,
+        "stated_reason_same_kind": same_kind,
     }
     logger.info(
         "Denial letter extraction over %d letters: wrong_value_rate=%s recall=%s",

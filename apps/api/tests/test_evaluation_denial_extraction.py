@@ -118,3 +118,44 @@ def test_dev_split_regression_floor():
     assert result["overall"]["recall"] >= 0.9
     # Every field is scored, none silently dropped.
     assert set(fields) == set(FIELDS)
+
+
+# --- the "either defensible sentence" measure -------------------------------------------------------------------------
+
+
+def _reader_returning(value):
+    def read(_text):
+        facts = {f: LetterFact.not_found() for f in FIELDS}
+        facts["stated_reason"] = LetterFact.found(value, value)
+        return DenialLetterFacts(**facts)
+
+    return read
+
+
+def _reason_row(gold_value):
+    row = _row("en-x")
+    row["labels"]["stated_reason"] = _gold(gold_value)
+    return row
+
+
+def test_a_different_sentence_of_the_same_kind_is_counted_separately_not_as_correct():
+    row = _reason_row("You were admitted for investigations only.")
+    reader = _reader_returning("Admission for investigations only is not within the definition of hospitalisation.")
+    result = evaluate_denial_extraction([row], reader=reader)
+    assert result["per_field"]["stated_reason"]["wrong"] == 1  # the strict figure is unchanged
+    same = result["stated_reason_same_kind"]
+    assert same == {"strict_wrong": 1, "same_kind": 1, "different_kind": 0, "wrong_value_rate_if_same_kind_accepted": 0.0}
+
+
+def test_a_sentence_of_another_kind_stays_wrong_under_both_measures():
+    row = _reason_row("The disease was pre-existing and not disclosed.")
+    reader = _reader_returning("The room rent exceeds the eligible limit.")
+    same = evaluate_denial_extraction([row], reader=reader)["stated_reason_same_kind"]
+    assert (same["strict_wrong"], same["same_kind"], same["different_kind"]) == (1, 0, 1)
+    assert same["wrong_value_rate_if_same_kind_accepted"] == round(1 / 9, 4)
+
+
+def test_a_sentence_with_no_reason_wording_is_never_the_same_kind():
+    row = _reason_row("You were admitted for investigations only.")
+    same = evaluate_denial_extraction([row], reader=_reader_returning("Thank you for your patience."))["stated_reason_same_kind"]
+    assert same["same_kind"] == 0 and same["different_kind"] == 1
