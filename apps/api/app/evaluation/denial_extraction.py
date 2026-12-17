@@ -74,6 +74,8 @@ SPLIT_FILES = {
     # Written 2026-12-17 blind, by an agent told the letter format and labelling rules only (as for heldout4).
     # Written after the date and clause changes of 2026-12-16, to measure them. Scored once.
     "heldout5": "denial_letters_heldout5_synthetic.jsonl",
+    # Written 2026-12-17 blind, as heldout4 and heldout5, after the stated-reason fix (PR 245). Scored once.
+    "heldout6": "denial_letters_heldout6_synthetic.jsonl",
 }
 
 
