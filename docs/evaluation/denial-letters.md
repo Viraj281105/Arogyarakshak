@@ -386,3 +386,31 @@ Tests: four new cases in `packages/kadi/tests/test_denial_letter_reason_forms.py
 labels were often the other of two defensible sentences), are label choices. If the scorer also accepted the sentence that
 states the cause, or if the label allowed two quotes, the stated-reason wrong-value rate would measure the reader and not
 the author's taste. That changes what the number means across all six sets, so it needs your decision before I change it.
+
+## Accepting either defensible reason sentence: the same-kind measure (2026-12-17)
+
+Decision (maintainer): the scorer should not penalise the reader for picking the other defensible sentence. The strict figures
+are kept exactly as they were, so every number above stays comparable and the regression gate does not move. Beside them
+`evaluate_denial_extraction` now returns `stated_reason_same_kind`: of the strict stated-reason "wrong" values, how many are a
+sentence of the **same kind of reason** as the label (the lexicon kinds in `kadi/denial_letter/reason.py`, for example both
+about an exclusion or both about a late intimation), and the wrong-value rate if those were accepted. The kind is the
+reader's own lexicon, so it can over-credit. Tests: three new cases in `apps/api/tests/test_evaluation_denial_extraction.py`
+(13 pass).
+
+I applied it without changing any reader: dev with the current reader, and sets 4, 5 and 6 with the reader as it was when each
+was scored (`97c8f22`, `5060408`, `a6abe23`). Sets 1 to 3 were not recomputed (no reader commit was recorded for them). This
+is a second reading of existing outputs under a metric chosen after the results were known, not new evidence.
+
+| Split | Strict stated-reason wrong | Same kind as the label | Different kind | Wrong-value rate, strict | If same kind accepted |
+|---|---|---|---|---|---|
+| dev (current reader) | 5 | 5 | 0 | 2.8% | 0.0% |
+| held-out 4 | 2 | 1 | 1 | 8.3% | 7.4% |
+| held-out 5 | 6 | 1 | 5 | 8.3% | 7.4% |
+| held-out 6 | 5 | 2 | 3 | 7.4% | 5.6% |
+
+**What this shows.** On dev, all five "wrong" reasons are the label-style kind, so accepting either sentence takes dev to
+zero. On the held-out sets only 4 of 13 are (1, 1 and 2), and **9 of 13 are a different kind of reason from the label**: the
+reader chose a sentence about something else (a rent limit where the cause was a waiting period, a fact where the cause was
+non-disclosure, and so on). So the held-out stated-reason problem is mostly real, not the author's taste, and dev hides it
+because the rules were tuned on dev. Accepting either sentence helps by about one to two points of wrong-value rate and leaves
+a rate of 5.6% to 7.4%. I have not read those nine letters; they are the thing to read next, on a fresh set rather than these.
