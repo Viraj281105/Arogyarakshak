@@ -1076,6 +1076,12 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 17. Recent Changes
 
+### 2026-12-17 — Letter reader: more ways to write numbers and amounts (branch `fix/field-recall`)
+- **Changed** `kadi/denial_letter/fields.py`; **added** `kadi/denial_letter/number_words.py`. The reader now knows the Hindi and Marathi abbreviations "नं.", "सं.", "न०", a bare "पॉलिसी:" and "विमा पत्र क्रमांक"; more amount labels ("दावे की रकम", "दावा केलेली रक्कम", "कटौती", "वजावट", "स्वीकृत भुगतान", "खाते में भेजी गई राशि", "Amount approved and paid", "Amount claimed as per form", "amount payable ... is Nil"); amounts inside a sentence ("₹23,180 का आपका दावा", "Rs. 31,500 देता येणार नाहीत"); and amounts written in Hindi or Marathi words ("एक लाख बीस हज़ार रुपये", "अठ्ठावन्न हजार पाचशे रुपये फक्त"). Words are read only when every word is in the table (0 to 99 plus सौ/शे, हजार, लाख, करोड़/कोटी) and in a valid order; one unknown or misspelt word and the amount is `not_found`, never a smaller number. This reverses the earlier "amounts in words are not read" behaviour (the old test was replaced).
+- **How it was made**: tests first (`test_denial_letter_recall_forms.py`, 50 cases, every line invented), written from the shape of what the reader held back on when sets 4 to 6 were scored. That means the spent sets were read for diagnosis, as before; their figures are not re-scored (the scorer refuses it) and set 7 is not on this branch yet.
+- **Measured**: dev went from 145 to 148 correct of 180 facts, wrong 5 (unchanged, all stated reason), missed 7 to 4. On sets 4 to 6 the five fields went from 35 held-back facts to 3, but those are the sets that were read to write the rules, so that drop is not evidence. On sets 1 to 6 (checked with the classifier, not the scorer) no new wrong or spurious value appeared; the one set-3 spurious (`mr-17`) was already in its recorded result. The earlier spurious claimed amount on `hi-28` is now correctly `unclear`; `en-25` is still spurious. **The held-out effect is unknown**: write an eighth set before the next score.
+- **Tests**: 207 `test_denial_letter_*` in `packages/kadi/tests` pass; 47 passed, 2 skipped in `apps/api` (denial and scorer); `lint-imports` 6 kept, 0 broken. Not run: the full suite on PostgreSQL, the terminology audit, Playwright. After merging PR #246, rerun the set-7 check.
+
 ### 2026-12-17 — SchemeSetu PM-JAY questions; BimaNyay "not covered" result
 See section 8.
 

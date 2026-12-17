@@ -360,6 +360,22 @@ after** (wrong-value rate 2.8%, stated reason 12 correct / 5 wrong / 3 missed of
 
 A first version of the rule cut after every "Label : value" line and so split a sentence that wraps onto a second line (demo letter D's "Decision: ..."); CI's end-to-end test caught it. A label line now ends its unit only when it ends a sentence or the next line starts a new one (a label, a blank line, a capital or a digit); a lower-case or Devanagari next line is a continuation. In a Hindi notice block, a label line without a full stop followed by another Devanagari line is therefore read as one sentence.
 
+## Number and amount forms (2026-12-17, not scored on held-out)
+
+After sets 4 to 6 the facts the reader still held back were mostly the policy number, claim number and the three amounts: 35 of them on sets 4 to 6. Reading them showed four shapes: Hindi and Marathi abbreviations ("नं.", "सं.", "न०", a bare "पॉलिसी:"), amount labels the reader did not know, an amount that sits inside a sentence, and an amount written in words.
+
+The rules were changed from invented lines (`packages/kadi/tests/test_denial_letter_recall_forms.py`, 50 cases). Words are read by `kadi/denial_letter/number_words.py`: a table of 0 to 99 in Hindi and Marathi listed by value, plus सौ/शे, हजार, लाख and करोड़/कोटी; a leading scale, two counts in a row or any word outside the table refuses the whole amount. A wrong amount harms the person more than a held-back one, so a misspelt word is never rounded to something smaller.
+
+| Check | Before | After |
+|---|---|---|
+| Dev facts correct (of 180) | 145 | 148 |
+| Dev wrong | 5 | 5 (all stated reason) |
+| Dev missed | 7 | 4 |
+| Held back on sets 4 to 6, these five fields | 35 | 3 (not evidence: those sets were read to write the rules) |
+| New wrong or spurious on sets 1 to 6 | | none (checked with the classifier; the scorer refuses a second score) |
+
+**Limit.** The spent sets were read to find these shapes, so their figures cannot be used for this change. The effect on new letters is unknown until an eighth set, written blind, is scored once. The number-word table was written from memory of the two languages and is checked only by tests; a Marathi or Hindi speaker should read it (human review item).
+
 ## Sixth held-out set, written blind (scored once, 2026-12-17, reader at `a6abe23`)
 
 12 synthetic letters (`en-30`..`en-33`, `hi-26`..`hi-29`, `mr-26`..`mr-29`; `denial_letters_heldout6_synthetic.jsonl`,

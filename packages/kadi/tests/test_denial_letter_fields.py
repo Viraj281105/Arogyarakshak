@@ -107,8 +107,13 @@ def test_amount_in_english_words():
     assert f.claimed_amount.value == "72500"
 
 
-def test_amounts_written_only_in_hindi_words_are_not_found():
+def test_amounts_written_in_hindi_words_are_read_when_every_word_is_known():
     f = read_fields("आपके द्वारा प्रस्तुत एक लाख पच्चीस हजार रुपये मात्र के दावे पर विचार किया गया।\n")
+    assert (f.claimed_amount.state, f.claimed_amount.value) == (FactState.FOUND, "125000")
+
+
+def test_amounts_in_hindi_words_with_an_unknown_word_are_not_found():
+    f = read_fields("आपके द्वारा प्रस्तुत एक लाख पच्चीसा हजार रुपये मात्र के दावे पर विचार किया गया।\n")
     assert f.claimed_amount.state is FactState.NOT_FOUND
 
 
