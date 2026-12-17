@@ -71,6 +71,9 @@ SPLIT_FILES = {
     # Written 2026-12-16 by an agent told the letter format and labelling rules only, and not to open the reader,
     # earlier letter sets or docs (the sets before this were written by someone who knew the rules). Scored once.
     "heldout4": "denial_letters_heldout4_synthetic.jsonl",
+    # Written 2026-12-17 blind, by an agent told the letter format and labelling rules only (as for heldout4).
+    # Written after the date and clause changes of 2026-12-16, to measure them. Scored once.
+    "heldout5": "denial_letters_heldout5_synthetic.jsonl",
 }
 
 

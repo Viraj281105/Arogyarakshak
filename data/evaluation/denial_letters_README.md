@@ -149,3 +149,7 @@ The second held-out set (`heldout2`) was scored once on 2026-12-13 with the read
 ## Fourth held-out set (`heldout4`)
 
 `denial_letters_heldout4_synthetic.jsonl`: 12 letters (`en-22`..`en-25`, `hi-18`..`hi-21`, `mr-18`..`mr-21`), written on 2026-12-16 by a model agent given the format and labelling rules only, not the reader, earlier sets or docs. Scored once the same day with the reader at `97c8f22`: see `docs/evaluation/denial-letters.md`. It is **spent**.
+
+## Fifth held-out set (`heldout5`)
+
+`denial_letters_heldout5_synthetic.jsonl`: 12 letters (`en-26`..`en-29`, `hi-22`..`hi-25`, `mr-22`..`mr-25`), written on 2026-12-17 by a model agent given the format and labelling rules only. Scored once the same day with the reader at `5060408`: see `docs/evaluation/denial-letters.md`. It is **spent**.
