@@ -50,3 +50,25 @@ def test_hindi_and_marathi_advice_is_not_the_reason():
     mr = "प्रतीक्षा कालावधीमुळे दावा नाकारला आहे.\nकालावधी संपल्यावर तुम्ही पुन्हा दावा करू शकता.\n"
     assert stated_reason(hi).value.startswith("दावा प्रतीक्षा अवधि")
     assert stated_reason(mr).value.startswith("प्रतीक्षा कालावधीमुळे")
+
+
+def test_a_decision_line_that_wraps_onto_the_next_line_stays_one_sentence():
+    text = (
+        "Claim Repudiation Letter\n"
+        "Decision: The claim is repudiated under the pre-existing disease exclusion clause, on the ground\n"
+        "that hypertension was not disclosed at proposal.\n"
+        "You may represent to the Grievance Redressal Officer within 15 days.\n"
+    )
+    fact = stated_reason(text)
+    assert fact.state is FactState.FOUND
+    assert "pre-existing disease exclusion clause" in fact.value and "not disclosed at proposal" in fact.value
+
+
+def test_a_wrapped_line_under_an_unrelated_label_is_not_dropped():
+    text = "Note: the claim is rejected because the disease was\npre-existing and not disclosed.\n"
+    assert "pre-existing" in stated_reason(text).value
+
+
+def test_a_block_line_without_a_full_stop_still_ends_before_the_next_sentence():
+    text = BLOCK  # "Remarks : ..." has no full stop and is followed by a capitalised line
+    assert "Kindly" not in stated_reason(text).value

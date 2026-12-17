@@ -74,7 +74,7 @@ _SENTENCE_END = re.compile(
 # value of any other label ("Policy Type : Exclusion Plus") says nothing about why the claim was refused.
 _LABEL_LINE = re.compile(r"^[ \t]*([^\s:：\d][^\n:：]{0,40}?)[ \t]*[:：][ \t]*(?=\S)", re.MULTILINE)
 _REASON_LABEL = re.compile(
-    r"remarks?|reasons?|grounds?|basis|rejection|repudiation|comments?|कारण|टिप्पणी|शेरा|नोंद|आधार",
+    r"remarks?|reasons?|grounds?|basis|rejection|repudiation|decision|outcome|conclusion|comments?|कारण|निर्णय|टिप्पणी|शेरा|नोंद|आधार",
     re.IGNORECASE,
 )
 
@@ -89,6 +89,17 @@ _ADVICE = re.compile(
 )
 
 
+def _wraps_onto_next_line(original: str, line_end: int) -> bool:
+    """A label line that does not end its sentence and whose next line carries on in lower case or Devanagari
+    ("Decision: ... on the ground" / "that hypertension was not disclosed.") is one sentence, not a block line."""
+    if original[:line_end].rstrip().endswith((".", "!", "?", "।")):
+        return False
+    nxt = original[line_end + 1 :].lstrip(" \t")
+    if not nxt or nxt[0] == "\n" or _LABEL_LINE.match(original, line_end + 1):
+        return False
+    return nxt[0].islower() or "\u0900" <= nxt[0] <= "\u097f"
+
+
 def _sentences(original: str) -> List[Tuple[int, int]]:
     """(start, end) of each sentence in the original text; blank lines and notice-block lines also end one."""
     label_lines = list(_LABEL_LINE.finditer(original))
@@ -96,7 +107,7 @@ def _sentences(original: str) -> List[Tuple[int, int]]:
     for m in label_lines:
         line_end = original.find("\n", m.end())
         line_cuts.add((m.start() - 1, m.start()) if m.start() > 0 else (0, 0))
-        if line_end != -1:
+        if line_end != -1 and not _wraps_onto_next_line(original, line_end):
             line_cuts.add((line_end, line_end + 1))
     cuts = sorted(
         {(m.start(), m.end()) for m in _SENTENCE_END.finditer(original)}
@@ -116,7 +127,7 @@ def _sentences(original: str) -> List[Tuple[int, int]]:
             continue
         label = _LABEL_LINE.match(original, a)
         if label and label.end() <= b:
-            if not _REASON_LABEL.search(label.group(1)):
+            if not _REASON_LABEL.search(label.group(1)) and "\n" not in original[a:b].strip():
                 continue
             a = label.end()
         out.append((a, b))
