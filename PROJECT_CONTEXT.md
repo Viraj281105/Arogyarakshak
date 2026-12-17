@@ -257,6 +257,9 @@ arogyarakshak/
 ### Task (2026-12-16) — README with recordings and diagrams (branch `docs/readme-visuals`)
 - `README.md` rewritten around screen recordings (`docs/assets/readme/*.webp`, synthetic data, web app), five hand-written SVGs and three Mermaid diagrams. Stale facts fixed (test totals, sign-in, mobile and deployment status). The recordings and figures are a snapshot of 2026-12-16 and need retaking when those screens or numbers change; the capture script was temporary and is not in the repo.
 
+### Change (2026-12-17) — Stated-reason rule (branch `fix/reason-rule`, uncommitted)
+- `kadi/denial_letter/reason.py`: a "Label : value" notice line is its own unit and only reason-labelled lines (Remarks, Reason, कारण...) are candidates; advice about resubmitting ("you may submit a fresh claim...", Hindi, Marathi) is never the reason. Test: `test_denial_letter_reason_forms.py`. Dev figures unchanged; 153 kadi denial tests pass; `apps/api` tests not run. Four of the six set-5 reason errors were label choices in two-reason letters and were left alone. Needs a sixth held-out set to measure.
+
 ### Result (2026-12-16) — Fourth held-out letter set (branch `eval/heldout-4`)
 - Written blind by a model agent (format rules only), scored once, reader unchanged (`97c8f22`): wrong-value rate 8.3% (8 wrong, 1 spurious of 108), recall 58.0%, precision 85.0%. Weakest: clause (2 correct, 4 wrong), letter date (7 of 12 missed, none wrong). The set is spent. Next fixes go on the dev split only; details in `docs/evaluation/denial-letters.md`.
 ### Task (2026-12-16) — Deductions web screen (roadmap 4.4), branch `feat/deductions-screen`
