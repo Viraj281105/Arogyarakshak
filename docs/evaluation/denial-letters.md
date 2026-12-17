@@ -338,3 +338,24 @@ the author picked one; `en-29`'s clause is cited only for the second reason. `mr
 
 **This set is now spent.** Next: fix the stated-reason rule and the two date failures on the dev split only, then a
 sixth set.
+
+## Stated-reason rule: notice blocks and advice (2026-12-17, not scored on held-out)
+
+After the fifth set, I read the six wrong `stated_reason` values (predicted against label) to see why. That means I read
+parts of the spent set 5, and nothing from it was copied into a test or the rules. Two were real reader faults; the other
+four were two-reason letters where the reader picked a defensible sentence and the author a different one, so they are
+label choices, not faults, and the rule was not changed for them.
+
+- **Notice blocks.** A "Label : value" block has no sentence ends, so the whole block was read as one sentence and the quote
+  was cut at the length limit. Each such line is now its own unit, and only a line labelled as the reason (Remarks, Reason,
+  Grounds, Basis, कारण, टिप्पणी, शेरा, नोंद, आधार) is a candidate; its label is not part of the quote. The value of any other
+  label ("Policy Type : Exclusion Plus") is ignored.
+- **Advice.** "You may submit a fresh claim after the waiting period ends" repeats the reason's words and was chosen over the
+  sentence that states the reason. Advice about resubmitting or re-applying (English, Hindi, Marathi) is never the reason.
+
+Tests: `packages/kadi/tests/test_denial_letter_reason_forms.py`, written from invented lines before the change (4 of 5
+failed first). All 156 `test_denial_letter_*` tests in `packages/kadi/tests` pass, and so do the `apps/api` denial-letter tests (39 passed, 2 skipped). **Dev figures are identical before and
+after** (wrong-value rate 2.8%, stated reason 12 correct / 5 wrong / 3 missed of 20), so the change is not tuned to dev and
+**its effect on new letters is unknown**: a sixth held-out set is needed. Not run here: the full suite on PostgreSQL (CI does that).
+
+A first version of the rule cut after every "Label : value" line and so split a sentence that wraps onto a second line (demo letter D's "Decision: ..."); CI's end-to-end test caught it. A label line now ends its unit only when it ends a sentence or the next line starts a new one (a label, a blank line, a capital or a digit); a lower-case or Devanagari next line is a continuation. In a Hindi notice block, a label line without a full stop followed by another Devanagari line is therefore read as one sentence.

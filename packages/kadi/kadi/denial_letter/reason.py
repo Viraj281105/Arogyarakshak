@@ -69,11 +69,50 @@ _SENTENCE_END = re.compile(
 )
 
 
+# A "Label : value" line of a notice block ("Remarks : Room rent charged ..."). The block has no sentence ends, so
+# without this the whole block read as one sentence. Only a line whose label names the reason is a candidate; the
+# value of any other label ("Policy Type : Exclusion Plus") says nothing about why the claim was refused.
+_LABEL_LINE = re.compile(r"^[ \t]*([^\s:：\d][^\n:：]{0,40}?)[ \t]*[:：][ \t]*(?=\S)", re.MULTILINE)
+_REASON_LABEL = re.compile(
+    r"remarks?|reasons?|grounds?|basis|rejection|repudiation|decision|outcome|conclusion|comments?|कारण|निर्णय|टिप्पणी|शेरा|नोंद|आधार",
+    re.IGNORECASE,
+)
+
+# Advice about what to do next ("you may submit a fresh claim after the waiting period ends") repeats the reason's
+# words without stating the reason, so it is never taken as the reason.
+_ADVICE = re.compile(
+    r"\byou\s+(?:may|can|are\s+(?:free|welcome)\s+to)\s+(?:submit|re-?submit|re-?apply|apply|file|re-?file|claim|approach)"
+    r"|\bfresh\s+claim\b|\bre-?submi(?:t|ssion)\b|\bre-?appl(?:y|ication)\b"
+    r"|(?:नया|पुनः|दोबारा|फिर\s*से)\s+दावा|दावा\s+(?:फिर\s*से|दोबारा|पुनः)"
+    r"|(?:पुन्हा|नवीन|नव्याने)\s+दावा|दावा\s+पुन्हा",
+    re.IGNORECASE,
+)
+
+
+def _wraps_onto_next_line(original: str, line_end: int) -> bool:
+    """A label line that does not end its sentence and whose next line carries on in lower case or Devanagari
+    ("Decision: ... on the ground" / "that hypertension was not disclosed.") is one sentence, not a block line."""
+    if original[:line_end].rstrip().endswith((".", "!", "?", "।")):
+        return False
+    nxt = original[line_end + 1 :].lstrip(" \t")
+    if not nxt or nxt[0] == "\n" or _LABEL_LINE.match(original, line_end + 1):
+        return False
+    return nxt[0].islower() or "\u0900" <= nxt[0] <= "\u097f"
+
+
 def _sentences(original: str) -> List[Tuple[int, int]]:
-    """(start, end) of each sentence in the original text; blank lines also end a sentence."""
+    """(start, end) of each sentence in the original text; blank lines and notice-block lines also end one."""
+    label_lines = list(_LABEL_LINE.finditer(original))
+    line_cuts = set()
+    for m in label_lines:
+        line_end = original.find("\n", m.end())
+        line_cuts.add((m.start() - 1, m.start()) if m.start() > 0 else (0, 0))
+        if line_end != -1 and not _wraps_onto_next_line(original, line_end):
+            line_cuts.add((line_end, line_end + 1))
     cuts = sorted(
         {(m.start(), m.end()) for m in _SENTENCE_END.finditer(original)}
         | {(m.start(), m.end()) for m in re.finditer(r"\n[ \t]*\n", original)}
+        | {c for c in line_cuts if c != (0, 0)}
     )
     spans: List[Tuple[int, int]] = []
     start = 0
@@ -82,7 +121,17 @@ def _sentences(original: str) -> List[Tuple[int, int]]:
             spans.append((start, cut_start))
             start = cut_end
     spans.append((start, len(original)))
-    return [(a, b) for a, b in spans if original[a:b].strip()]
+    out: List[Tuple[int, int]] = []
+    for a, b in spans:
+        if not original[a:b].strip():
+            continue
+        label = _LABEL_LINE.match(original, a)
+        if label and label.end() <= b:
+            if not _REASON_LABEL.search(label.group(1)) and "\n" not in original[a:b].strip():
+                continue
+            a = label.end()
+        out.append((a, b))
+    return out
 
 
 def _strength(sentence: str) -> Tuple[int, str]:
@@ -168,6 +217,8 @@ def stated_reason(original: str) -> LetterFact:
     scored = []
     for a, b in _sentences(original):
         sentence = original[a:b]
+        if _ADVICE.search(sentence):
+            continue
         strength, kind = _strength(sentence)
         if strength:
             scored.append((_ranked_strength(sentence, strength), kind, a, b))
