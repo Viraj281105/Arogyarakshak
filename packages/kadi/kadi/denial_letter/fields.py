@@ -7,8 +7,8 @@ Everything here is deterministic text matching. It returns ``LetterFact`` object
   * ``found``     only when a label or amount-context rule matched, with the exact quote;
   * ``unclear``   when the letter gives two or more different readings for one fact;
   * ``not_found`` otherwise. A fact is never derived (the denied amount is not
-    "claimed minus paid"), and an amount written only in Hindi or Marathi words is
-    reported ``not_found`` rather than guessed.
+    "claimed minus paid"), and an amount written in Hindi or Marathi words is read only
+    when every word is in the number-word table (``number_words``); one unknown word and it is ``not_found``.
 
 Devanagari digits are matched as ASCII digits (the mapping is one character to one
 character, so quote offsets are those of the original text); the fact value is
@@ -21,6 +21,7 @@ import re
 from datetime import date
 from typing import Dict, List, Optional, Tuple
 
+from kadi.denial_letter.number_words import words_before_rupees
 from kadi.denial_letter.models import MAX_QUOTE_CHARS, DenialLetterFacts, LetterFact
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -60,12 +61,13 @@ def _fact_from(candidates: List[Tuple[str, str]]) -> LetterFact:
 
 _POLICY_LABEL = re.compile(
     r"(?<![A-Za-z])Policy\s*(?P<kind>(?:Number|N[o0O](?![A-Za-z])\.?|Ref(?:erence)?\.?(?:\s*N[o0O](?![A-Za-z])\.?)?))?"
-    r"|पॉलिसी\s*(?P<kind_hi>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या)",
+    r"|पॉलिसी\s*(?P<kind_hi>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या|नं\.?|न0|सं\.?)?"
+    r"|विमा\s*पत्र\s*(?P<kind_hi2>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या)",
     re.IGNORECASE,
 )
 _CLAIM_LABEL = re.compile(
     r"(?<![A-Za-z])C[l1iI]a[l1iI]m\s*(?P<kind>(?:Number|N[o0O](?![A-Za-z])\.?|Ref(?:erence)?\.?(?:\s*N[o0O](?![A-Za-z])\.?)?))?"
-    r"|(?:दावा|क्लेम)\s*(?P<kind_hi>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या)",
+    r"|(?:दावा|क्लेम)\s*(?P<kind_hi>(?:क़?|क़)(?:्र|र)?मा[ंँ]?क|क्र\.?|नं?बर|सं?ख्या|नं\.?|न0|सं\.?)",
     re.IGNORECASE,
 )
 _ID_TOKEN = re.compile(r"^[A-Z0-9/\-]+$")
@@ -74,7 +76,7 @@ _ID_TOKEN = re.compile(r"^[A-Z0-9/\-]+$")
 def _identifier(text: str, original: str, label: "re.Pattern[str]") -> LetterFact:
     found: List[Tuple[str, str]] = []
     for m in label.finditer(text):
-        explicit = bool(m.group("kind") or m.group("kind_hi"))
+        explicit = any(v for k, v in m.groupdict().items() if k.startswith("kind") and v)
         pos = m.end()
         sep = re.match(r"[ \t]*([:：\-–.]?)[ \t]*", text[pos:])
         colon = bool(sep and sep.group(1) == ":")
@@ -234,7 +236,7 @@ _SPACED_GROUP = (
 # ("32,BO0" for "32,800"). The number was cut short, so it is not read at all.
 _CUT_SHORT = re.compile(r"[ \t]*,[ \t]*(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{3}(?![A-Za-z0-9])")
 _NUM = rf"({_D}+(?:,{_D}+|{_SPACED_GROUP})*(?:\.[0-9]+)?)(?![A-Za-z0-9])"
-_CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु\.?|रू\.?|(?<![\u0900-\u097F])र[ेै]?(?![\u0900-\u097F]))[ \t]*"
+_CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु(?:पये|पए)|रु\.?|रू\.?|(?<![\u0900-\u097F])र[ेै]?(?![\u0900-\u097F]))[ \t]*"
 _AMOUNT_RE = re.compile(_CURRENCY + _NUM)
 # The rupee sign is often lost or misread. A number straight after an amount label is still an amount when it is
 # of a real size (a comma or space group, or four digits or more); "Claim 12345" and "3 items" are not.
@@ -242,7 +244,7 @@ _AMOUNT_LABEL_THEN_NUMBER = re.compile(
     rf"(?:amount(?:[ \t]+[A-Za-z]+)?|राशि|रक्कम)[ \t:：\-–ः]*{_NUM}", re.IGNORECASE
 )
 _NIL_RE = re.compile(r"(?<![A-Za-z])(?:Nil|NIL|nil)(?![A-Za-z])|शून्य")
-_WORDS_RE = re.compile(r"(?<![A-Za-z])Rupees[ \t]+((?:[A-Za-z]+[ \t\-]+){0,12}[A-Za-z]+)", re.IGNORECASE)
+_WORDS_RE = re.compile(r"(?<![A-Za-z])Rupees[ \t]*\n?[ \t]*((?:[A-Za-z]+[ \t\-]+){0,12}[A-Za-z]+)", re.IGNORECASE)
 
 _UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -299,24 +301,38 @@ _PAID_BEFORE = [
     r"(?:paid|payable|settled|approved|sanctioned|admissible)\s+amount",
     r"(?<!अ)स्वीकृत\s*राशि", r"भुगतान\s*की\s*(?:गई|जाने\s*वाली)\s*राशि", r"भुगतान\s*योग्य\s*राशि", r"अदा\s*की\s*गई\s*राशि", r"भुगतान\s*राशि", r"देय\s*राशि",
     r"(?<!ना)मं?जू?र\s*रक्कम", r"दिलेली\s*रक्कम", r"देय\s*रक्कम", r"अदा\s*केलेली\s*रक्कम",
+    r"स्वीकृत\s*भुगतान", r"खाते\s*में\s*भेजी\s*गई\s*राशि", r"amount\s+approved\s+and\s+paid",
+    r"amount\s+payable(?:\s+under\s+(?:the\s+)?(?:claim|policy))?(?:\s+is)?",
 ]
 _DENIED_BEFORE = [
     r"(?:amount\s+)?denied", r"amount\s+(?:deducted|disallowed|rejected|repudiated|declined)",
     r"(?:deducted|disallowed|rejected|repudiated|declined|non-?payable)\s+amount", r"deductions?",
     r"अस्वीकृत\s*राशि", r"काटी\s*गई\s*राशि", r"कटौती\s*(?:की\s*गई)?\s*राशि", r"नामंजूर\s*रक्कम", r"वजा\s*(?:केलेली)?\s*रक्कम",
     r"कपात\s*(?:केलेली)?\s*रक्कम", r"नाकारलेली\s*रक्कम",
+    r"(?:कुल\s*)?कटौती", r"(?:कुल\s*)?वजावट", r"(?:कुल\s*)?कपात",
 ]
 _CLAIMED_BEFORE = [
     r"(?:claim(?:ed)?|bills?|reimbursement|invoice)\s*(?:amount)?\s*(?:for|of|:)?\s*(?:a\s+sum\s+of\s*)?",
     r"submitted\s+for\s*",
     r"दावा\s*(?:की\s*गई[ंँ]?)?\s*राशि", r"क्लेम\s*राशि", r"दावा\s*रक्कम", r"दाव्याची\s*रक्कम", r"बिल\s*राशि",
+    r"दावे\s*की\s*(?:रकम|राशि|रक्कम)", r"दावा\s*केलेली\s*रक्कम", r"अनुरोधित\s*राशि",
+    r"claimed\s+(?:was|is)", r"claim(?:ed)?\s+as\s+per\s+(?:the\s+)?(?:claim\s+)?form", r"reimbursement\s+of\s+expenses\s+of",
 ]
-_PAID_AFTER = [r"(?:is|are|was|has\s+been|will\s+be)\s+(?:paid|settled|released|approved|sanctioned)"]
+_PAID_AFTER = [
+    r"(?:is|are|was|has\s+been|will\s+be)\s+(?:paid|settled|released|approved|sanctioned)",
+    r"(?:मान्य|मंजूर|स्वीकृत)\s*(?:करण्यात\s*आल[ेा]|केल[ेा]|किया\s*गया|की\s*गई)",
+]
 _DENIED_AFTER = [
     r"(?:is|are|was|stands|has\s+been|have\s+been|being)?\s*(?:hereby\s+)?(?:not\s+payable|denied|disallowed|deducted|rejected|repudiated|not\s+admissible|not\s+admitted|non-?payable)",
     r"(?:की|का|चा|ची)\s*कटौती",
+    r"claimed\s+is\s+(?:hereby\s+)?(?:repudiated|rejected|denied|not\s+payable)",
+    r"(?:देता\s*येणार\s*नाही|देय\s*नाही|देय\s*नहीं|भुगतान\s*नहीं)",
 ]
-_CLAIMED_AFTER = [r"(?:के|का|की|चा|ची|चे)\s*(?:भुगतान\s*का\s*)?(?:संशोधित\s*|सुधारित\s*)?(?:दावा|दावे|क्लेम|बिल|बिले)"]
+_CLAIMED_AFTER = [r"(?:के|का|की|चा|ची|चे)\s*(?:आपका|आपकी|आपके|आपला|आपली|आपले|तुमचा|तुमची)?\s*(?:भुगतान\s*का\s*)?(?:संशोधित\s*|सुधारित\s*)?(?:दावा|दावे|क्लेम|बिल|बिले)",
+    r"(?:की|का)\s*(?:राशि|रक्कम)\s*(?:का|चा)\s*(?:दावा|क्लेम)",
+    r"च्या\s*(?:खर्चाच्या\s*)?प्रतिपूर्ती",
+    r"(?:या\s*)?रकमे(?:च्या|चा|ची)\s*(?:दावा|दाव्या)",
+]
 
 
 def _roles_tail(before: str, patterns: List[str]) -> Optional[int]:
@@ -388,6 +404,8 @@ def amounts(text: str, original: str) -> Dict[str, LetterFact]:
         end = m.start(1) + len(re.match(rf"(?:[A-Za-z]+[ \t\-]+){{0,{used - 1}}}[A-Za-z]+", m.group(1)).group(0))
         tail = re.match(r"[ \t]+only", text[end:], re.IGNORECASE)
         mentions.append((m.start(), end + (tail.end() if tail else 0), str(value)))
+    for w_start, w_end, w_value in words_before_rupees(text):
+        mentions.append((w_start, w_end, str(w_value)))
     mentions.sort()
     by_role: Dict[str, List[Tuple[str, str]]] = {"claimed": [], "paid": [], "denied": []}
     for i, (start, end, value) in enumerate(mentions):
