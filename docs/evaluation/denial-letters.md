@@ -1,8 +1,9 @@
 # Rejection-letter reader: held-out results (week plan task 3.6)
 
-Two held-out sets have been scored, each once: the first below, the second in the section "Second held-out set".
+Five held-out sets have been scored, each once: the first below, then one section each for the second, third, fourth
+and fifth ("Second held-out set" to "Fifth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
-**All numbers on this page are on synthetic letters** (written by us, not real insurer letters), 10 of them. They
+**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 58 held-out letters across the five sets (10, 12, 12, 12 and 12), plus the 20-letter dev split. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
 insurer letters and must not be quoted as one (issue 186). The Hindi and Marathi letters and their labels are
 machine-written and unreviewed.
@@ -306,6 +307,38 @@ of 20), so the change was made from common Indian letter forms, written as inven
 
 Dev figures are unchanged, and **the effect on new letters is unknown**: a fifth held-out set is needed to measure it.
 
+## Fifth held-out set, written blind (scored once, 2026-12-17, reader at `5060408`)
+
+12 synthetic letters (`en-26`..`en-29`, `hi-22`..`hi-25`, `mr-22`..`mr-25`; `denial_letters_heldout5_synthetic.jsonl`,
+SHA-256 prefix `0a84216fd4c07010`), written by a model agent given only the letter format and labelling rules and told
+not to open the reader, the earlier sets or the docs (as for set 4). I did not read the letters; the format was checked by
+script, and the reader was not changed. It was written after the 16 December date and clause changes, to measure them.
+Full output: `denial-letters-heldout5-result.json`.
+
+| | held-out 5 (blind) | held-out 4 (blind) | held-out 3 | held-out 2 | held-out 1 |
+|---|---|---|---|---|---|
+| **Wrong-value rate** | **8.3%** (9 wrong, 0 spurious) | 8.3% | 5.6% | 4.6% | 6.7% |
+| Recall | 74.4% | 58.0% | 57.0% | 60.6% | 64.7% |
+| Precision | 88.2% | 85.0% | 89.1% | 91.9% | 90.2% |
+
+By field (correct / wrong or spurious / missed / abstained, of 12 letters): insurer name 10/1/1/0, policy number
+9/0/3/0, claim number 8/0/1/3, letter date 10/2/0/0, claimed amount 7/0/4/1, paid amount 7/0/0/5, refused amount
+5/0/2/5, stated reason 3/6/3/0, clause 8/0/0/4.
+
+**Reading it.** Recall is higher than on any earlier set, and the clause and date fields, the two weak ones in set 4,
+are better here (clause 8 correct and none wrong, against 2 of 6 before; date 10 of 12 correct, against 5, and 2 wrong,
+against none). The wrong-value rate is unchanged at 8.3%, and 6 of the 9 wrong values are the **stated reason**. Different
+authors and layouts, 12 letters and synthetic, unreviewed Hindi and Marathi mean this does not show that the changes
+helped; it is a consistent signal only. The reader's date rule returned a wrong date for `hi-23` and `hi-25`.
+
+**Labels in doubt (from the author's report, before scoring; the file and figures are left as written).** `en-27`: the
+letterhead is a TPA acting for the insurer, labelled as the insurer. `en-29` and `hi-25`: the letter gives two reasons and
+the author picked one; `en-29`'s clause is cited only for the second reason. `mr-25` `paid_amount`: two figures labelled
+`unclear`. So some of the 6 stated-reason and the one insurer-name errors may be faults of the labels; I did not check which.
+
+**This set is now spent.** Next: fix the stated-reason rule and the two date failures on the dev split only, then a
+sixth set.
+
 ## Stated-reason rule: notice blocks and advice (2026-12-17, not scored on held-out)
 
 After the fifth set, I read the six wrong `stated_reason` values (predicted against label) to see why. That means I read
@@ -321,7 +354,8 @@ label choices, not faults, and the rule was not changed for them.
   sentence that states the reason. Advice about resubmitting or re-applying (English, Hindi, Marathi) is never the reason.
 
 Tests: `packages/kadi/tests/test_denial_letter_reason_forms.py`, written from invented lines before the change (4 of 5
-failed first). All 153 `test_denial_letter_*` tests in `packages/kadi/tests` pass. **Dev figures are identical before and
+failed first). All 156 `test_denial_letter_*` tests in `packages/kadi/tests` pass, and so do the `apps/api` denial-letter tests (39 passed, 2 skipped). **Dev figures are identical before and
 after** (wrong-value rate 2.8%, stated reason 12 correct / 5 wrong / 3 missed of 20), so the change is not tuned to dev and
-**its effect on new letters is unknown**: a sixth held-out set is needed. Not run here: the `apps/api` denial tests and the
-full suite (the test image lacks the API dependencies).
+**its effect on new letters is unknown**: a sixth held-out set is needed. Not run here: the full suite on PostgreSQL (CI does that).
+
+A first version of the rule cut after every "Label : value" line and so split a sentence that wraps onto a second line (demo letter D's "Decision: ..."); CI's end-to-end test caught it. A label line now ends its unit only when it ends a sentence or the next line starts a new one (a label, a blank line, a capital or a digit); a lower-case or Devanagari next line is a continuation. In a Hindi notice block, a label line without a full stop followed by another Devanagari line is therefore read as one sentence.
