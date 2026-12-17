@@ -190,10 +190,30 @@ _GIVES_CAUSE = re.compile(
 )
 
 
+# A sentence that recites the claim ("you have claimed Rs. 1,20,000 for treatment at ...") says what was claimed, not
+# why it was refused, and can match the reason words only through a hospital's or a plan's name. It ranks one step
+# lower, unless it also says the claim is refused or gives a cause.
+_RECITES_CLAIM = re.compile(
+    r"\b(?:have\s+|had\s+)?claimed\b|दावा\s*(?:केला|केलेला|किया)",
+    re.IGNORECASE,
+)
+_REFUSES = re.compile(
+    r"\bnot\s+(?:payable|admissible|accepted|covered|tenable)\b|\bcannot\b|\bcan\s?not\b|\brejected\b|\brepudiat|\bdeclined\b|"
+    r"नामंजूर|नाकार|देय\s+नाही|अस्वीकृत|अस्वीकार|भुगतान\s+नहीं|स्वीकार\s+नहीं",
+    re.IGNORECASE,
+)
+
+
+def _recites_claim(sentence: str) -> bool:
+    return bool(_MONEY.search(sentence) and _RECITES_CLAIM.search(sentence) and not _REFUSES.search(sentence))
+
+
 def _mentions_only(sentence: str) -> bool:
     if _GIVES_CAUSE.search(sentence):
         return False
-    return bool(_CLAUSE.search(sentence) or _POINTER.search(sentence) or _RECITES_RULE.search(sentence))
+    return bool(
+        _CLAUSE.search(sentence) or _POINTER.search(sentence) or _RECITES_RULE.search(sentence) or _recites_claim(sentence)
+    )
 
 
 def _ranked_strength(sentence: str, strength: int) -> int:

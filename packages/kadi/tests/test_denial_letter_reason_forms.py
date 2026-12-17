@@ -72,3 +72,33 @@ def test_a_wrapped_line_under_an_unrelated_label_is_not_dropped():
 def test_a_block_line_without_a_full_stop_still_ends_before_the_next_sentence():
     text = BLOCK  # "Remarks : ..." has no full stop and is followed by a capitalised line
     assert "Kindly" not in stated_reason(text).value
+
+
+# A sentence that only recites the claim ("you claimed Rs. ... for treatment at ...") can match the reason words through
+# a hospital's or a plan's name; it states what was claimed, not why the claim was refused. Lines are invented.
+def test_a_claim_recital_with_a_matching_hospital_name_is_not_the_reason():
+    text = (
+        "You have claimed Rs. 1,20,000 for treatment taken at Example Aesthetic Care Hospital between 3 and 5 November 2026.\n"
+        "Such procedures are not covered under the policy.\n"
+    )
+    fact = stated_reason(text)
+    assert fact.state is FactState.FOUND
+    assert fact.value == "Such procedures are not covered under the policy."
+
+
+def test_a_claim_recital_in_marathi_is_not_the_reason():
+    text = (
+        "आपण नमुना सौंदर्य रुग्णालयात घेतलेल्या उपचारासाठी रु. १,८५,०००/- चा दावा केला आहे.\n"
+        "अशा शस्त्रक्रिया पॉलिसीच्या अपवर्जन यादीत समाविष्ट आहेत.\n"
+    )
+    assert stated_reason(text).value.startswith("अशा शस्त्रक्रिया")
+
+
+def test_a_refusal_that_states_the_amount_is_still_the_reason():
+    text = "Your claim of Rs. 90,000 is not payable because the condition was pre-existing and not disclosed."
+    assert stated_reason(text).state is FactState.FOUND
+
+
+def test_a_claim_recital_alone_is_not_asserted_as_the_reason():
+    text = "You have claimed Rs. 1,20,000 for treatment taken at Example Aesthetic Care Hospital."
+    assert stated_reason(text).state is not FactState.FOUND

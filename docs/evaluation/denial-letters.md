@@ -359,3 +359,30 @@ after** (wrong-value rate 2.8%, stated reason 12 correct / 5 wrong / 3 missed of
 **its effect on new letters is unknown**: a sixth held-out set is needed. Not run here: the full suite on PostgreSQL (CI does that).
 
 A first version of the rule cut after every "Label : value" line and so split a sentence that wraps onto a second line (demo letter D's "Decision: ..."); CI's end-to-end test caught it. A label line now ends its unit only when it ends a sentence or the next line starts a new one (a label, a blank line, a capital or a digit); a lower-case or Devanagari next line is a continuation. In a Hindi notice block, a label line without a full stop followed by another Devanagari line is therefore read as one sentence.
+
+## Stated-reason rule: claim recitals, and what the dev failures really are (2026-12-17, not scored on held-out)
+
+I listed the five wrong and three missed `stated_reason` values on the **dev** split (predicted against label); I did not
+read the wrong values of sets 5 or 6 for this. They are not all the same kind of failure:
+
+- **Style, not fault (`en-02`, `hi-02`, `hi-06`, `mr-03`):** the author labelled the factual sentence ("you were admitted
+  for investigations only") and the reader picked the sentence that states the rule and its consequence ("... is not
+  within the definition of hospitalisation, therefore not payable"), or the other way round. Both are defensible
+  statements of the reason, but the scorer only accepts a prediction that contains the label (or the reverse), so these
+  count as wrong. Changing the rule to match the author's taste would be tuning to the labels, so I left them.
+- **A fault (`mr-02`):** the reader picked "you have claimed Rs. 1,85,000 for treatment at Example Aesthetic Hospital",
+  which only recites the claim and matched the reason words through the hospital's name. A sentence that recites the claim
+  (an amount plus "claimed" or "दावा केला") and does not say the claim is refused or give a cause now ranks one step lower.
+  "With reference to your claim for Rs. ..., we found you had pre-existing hypertension" is not touched (an existing test
+  caught a first, broader version). `mr-02` now picks a different, defensible sentence about the surgery being aesthetic,
+  so the dev count does not change (still 12 correct / 5 wrong / 3 missed of 20).
+- **Deliberate abstentions (`en-03`, `en-04`, `en-06`):** the best sentence cites a clause, points at a list or recites a
+  rule, so the reader returns nothing rather than guess (the abstention rule added after the second held-out set).
+
+Tests: four new cases in `packages/kadi/tests/test_denial_letter_reason_forms.py`, written first (3 failed). All 160
+`test_denial_letter_*` tests in `packages/kadi/tests` pass, and so do the `apps/api` denial tests (40 passed, 2 skipped).
+
+**Decision for the maintainer.** Four of the five dev "wrong" values, and probably many on the held-out sets (the author's
+labels were often the other of two defensible sentences), are label choices. If the scorer also accepted the sentence that
+states the cause, or if the label allowed two quotes, the stated-reason wrong-value rate would measure the reader and not
+the author's taste. That changes what the number means across all six sets, so it needs your decision before I change it.
