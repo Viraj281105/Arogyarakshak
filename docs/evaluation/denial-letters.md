@@ -3,7 +3,7 @@
 Five held-out sets have been scored, each once: the first below, then one section each for the second, third, fourth
 and fifth ("Second held-out set" to "Fifth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
-**All numbers on this page are on synthetic letters** (written by us, not real insurer letters), 10 of them. They
+**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 58 held-out letters across the five sets (10, 12, 12, 12 and 12), plus the 20-letter dev split. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
 insurer letters and must not be quoted as one (issue 186). The Hindi and Marathi letters and their labels are
 machine-written and unreviewed.
