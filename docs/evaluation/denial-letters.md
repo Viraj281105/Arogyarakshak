@@ -1,9 +1,9 @@
 # Rejection-letter reader: held-out results (week plan task 3.6)
 
-Five held-out sets have been scored, each once: the first below, then one section each for the second, third, fourth
-and fifth ("Second held-out set" to "Fifth held-out set"). The figures in the first section (10 letters) are for the first set only.
+Seven held-out sets have been scored, each once: the first below, then one section each for the second to the seventh
+("Second held-out set" to "Sixth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
-**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 58 held-out letters across the five sets (10, 12, 12, 12 and 12), plus the 20-letter dev split. They
+**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 82 held-out letters across the seven sets (10, then 12 each), plus the 20-letter dev split. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
 insurer letters and must not be quoted as one (issue 186). The Hindi and Marathi letters and their labels are
 machine-written and unreviewed.
@@ -375,3 +375,158 @@ The rules were changed from invented lines (`packages/kadi/tests/test_denial_let
 | New wrong or spurious on sets 1 to 6 | | none (checked with the classifier; the scorer refuses a second score) |
 
 **Limit.** The spent sets were read to find these shapes, so their figures cannot be used for this change. The effect on new letters is unknown until an eighth set, written blind, is scored once. The number-word table was written from memory of the two languages and is checked only by tests; a Marathi or Hindi speaker should read it (human review item).
+
+## Sixth held-out set, written blind (scored once, 2026-12-17, reader at `a6abe23`)
+
+12 synthetic letters (`en-30`..`en-33`, `hi-26`..`hi-29`, `mr-26`..`mr-29`; `denial_letters_heldout6_synthetic.jsonl`,
+SHA-256 prefix `adb1bdda937a574e`), written by a model agent given only the letter format and labelling rules (the
+same brief as set 5; it reports opening no other file). I did not read the letters; the format was checked by script, and
+the reader was not changed. The reader is the one with the stated-reason fix of PR 245 (notice blocks and resubmission
+advice), so this is the first held-out score after that change. Full output: `denial-letters-heldout6-result.json`.
+
+| | held-out 6 (blind) | held-out 5 | held-out 4 | held-out 3 |
+|---|---|---|---|---|
+| **Wrong-value rate** | **7.4%** (7 wrong + 1 spurious) | 8.3% | 8.3% | 5.6% |
+| Recall | 67.1% | 74.4% | 58.0% | 57.0% |
+| Precision | 88.1% | 88.2% | 85.0% | 89.1% |
+
+By field (correct / wrong or spurious / missed / abstained, of 12 letters): insurer name 11/0/1/0, policy number 11/0/1/0,
+claim number 8/0/1/3, letter date 10/1/1/0, claimed amount 5/1/5/1, paid amount 4/0/3/5, refused amount 2/0/4/6, stated
+reason 3/5/4/0, clause 5/1/2/4.
+
+**Reading it.** The stated reason is still the weak field: 3 correct and 5 wrong, the same as set 5 (3 and 6), and all four
+English letters are wrong. So the PR 245 fix did not move this number on new letters; it addressed two faults seen on set
+5, and these letters fail in other ways. I have not read the six wrong values and did not tune anything. The wrong-value
+rate (7.4%) is within the range of the earlier sets, and 12 letters are too few to call it better or worse. Recall is lower
+than on set 5 (67% against 74%): the refused and paid amounts are often not read (4 and 3 missed, with 6 and 5 abstentions).
+
+**Labels in doubt (from the author's report, before scoring; the file and figures are left as written).** Several letters
+give two reason-like sentences and the author chose the one stating the cause (`en-30`, `en-33`, `hi-26`, `hi-29`, `mr-26`,
+`mr-28`, `mr-29`); `hi-28`, `en-33` and `mr-29` carry an `unclear` amount the reader could argue about (`hi-28`'s
+`claimed_amount` counts as the one spurious value); `mr-28`'s clause is an annexure item, not a numbered clause; `en-30` and
+`hi-26` have a `denied_amount` taken from the sentence that restates the claimed figure. I did not check how many of the 8
+wrong or spurious values are label faults.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text and 12 letters: it says nothing about real insurer
+letters. **This set is now spent.** Next: read why the reason fails on the dev split's lookalikes before changing the rule, and
+write a seventh set before the next score.
+
+## Stated-reason rule: claim recitals, and what the dev failures really are (2026-12-17, not scored on held-out)
+
+I listed the five wrong and three missed `stated_reason` values on the **dev** split (predicted against label); I did not
+read the wrong values of sets 5 or 6 for this. They are not all the same kind of failure:
+
+- **Style, not fault (`en-02`, `hi-02`, `hi-06`, `mr-03`):** the author labelled the factual sentence ("you were admitted
+  for investigations only") and the reader picked the sentence that states the rule and its consequence ("... is not
+  within the definition of hospitalisation, therefore not payable"), or the other way round. Both are defensible
+  statements of the reason, but the scorer only accepts a prediction that contains the label (or the reverse), so these
+  count as wrong. Changing the rule to match the author's taste would be tuning to the labels, so I left them.
+- **A fault (`mr-02`):** the reader picked "you have claimed Rs. 1,85,000 for treatment at Example Aesthetic Hospital",
+  which only recites the claim and matched the reason words through the hospital's name. A sentence that recites the claim
+  (an amount plus "claimed" or "दावा केला") and does not say the claim is refused or give a cause now ranks one step lower.
+  "With reference to your claim for Rs. ..., we found you had pre-existing hypertension" is not touched (an existing test
+  caught a first, broader version). `mr-02` now picks a different, defensible sentence about the surgery being aesthetic,
+  so the dev count does not change (still 12 correct / 5 wrong / 3 missed of 20).
+- **Deliberate abstentions (`en-03`, `en-04`, `en-06`):** the best sentence cites a clause, points at a list or recites a
+  rule, so the reader returns nothing rather than guess (the abstention rule added after the second held-out set).
+
+Tests: four new cases in `packages/kadi/tests/test_denial_letter_reason_forms.py`, written first (3 failed). All 160
+`test_denial_letter_*` tests in `packages/kadi/tests` pass, and so do the `apps/api` denial tests (40 passed, 2 skipped).
+
+**Decision for the maintainer.** Four of the five dev "wrong" values, and probably many on the held-out sets (the author's
+labels were often the other of two defensible sentences), are label choices. If the scorer also accepted the sentence that
+states the cause, or if the label allowed two quotes, the stated-reason wrong-value rate would measure the reader and not
+the author's taste. That changes what the number means across all six sets, so it needs your decision before I change it.
+
+## Accepting either defensible reason sentence: the same-kind measure (2026-12-17)
+
+Decision (maintainer): the scorer should not penalise the reader for picking the other defensible sentence. The strict figures
+are kept exactly as they were, so every number above stays comparable and the regression gate does not move. Beside them
+`evaluate_denial_extraction` now returns `stated_reason_same_kind`: of the strict stated-reason "wrong" values, how many are a
+sentence of the **same kind of reason** as the label (the lexicon kinds in `kadi/denial_letter/reason.py`, for example both
+about an exclusion or both about a late intimation), and the wrong-value rate if those were accepted. The kind is the
+reader's own lexicon, so it can over-credit. Tests: three new cases in `apps/api/tests/test_evaluation_denial_extraction.py`
+(13 pass).
+
+I applied it without changing any reader: dev with the current reader, and sets 4, 5 and 6 with the reader as it was when each
+was scored (`97c8f22`, `5060408`, `a6abe23`). Sets 1 to 3 were not recomputed (no reader commit was recorded for them). This
+is a second reading of existing outputs under a metric chosen after the results were known, not new evidence.
+
+| Split | Strict stated-reason wrong | Same kind as the label | Different kind | Wrong-value rate, strict | If same kind accepted |
+|---|---|---|---|---|---|
+| dev (current reader) | 5 | 5 | 0 | 2.8% | 0.0% |
+| held-out 4 | 2 | 1 | 1 | 8.3% | 7.4% |
+| held-out 5 | 6 | 1 | 5 | 8.3% | 7.4% |
+| held-out 6 | 5 | 2 | 3 | 7.4% | 5.6% |
+
+**What this shows.** On dev, all five "wrong" reasons are the label-style kind, so accepting either sentence takes dev to
+zero. On the held-out sets only 4 of 13 are (1, 1 and 2), and **9 of 13 are a different kind of reason from the label**: the
+reader chose a sentence about something else (a rent limit where the cause was a waiting period, a fact where the cause was
+non-disclosure, and so on). So the held-out stated-reason problem is mostly real, not the author's taste, and dev hides it
+because the rules were tuned on dev. Accepting either sentence helps by about one to two points of wrong-value rate and leaves
+a rate of 5.6% to 7.4%. I have not read those nine letters; they are the thing to read next, on a fresh set rather than these.
+
+## The nine different-kind reason errors, read (2026-12-17; sets 4, 5 and 6 are spent and now also read)
+
+I read the nine stated-reason values on held-out sets 4 to 6 that the same-kind measure called a different kind of reason
+(predicted against label). Those sets were already spent; reading them means they can no longer say anything about a rule
+fixed because of them, and no letter text was copied into a test or the rules.
+
+| Group | Letters | What happened |
+|---|---|---|
+| Appeal-route sentence taken as the reason (real fault) | `mr-20`, `en-30`, `en-31` | "you may represent your case to the Grievance Cell within 30 days", "write to the Grievance Officer ... within 15 days", "notify in writing within 15 days". The late-notice pattern `within N days` matched the appeal deadline. |
+| A ground the letter disclaims (real fault) | `en-33` | The reader chose "intimation reached us nine days after admission"; the letter says the delay "is not treated as the ground". |
+| Already fixed before this change | `en-27` | A "Label : value" notice block read as one sentence (set 5 was scored before the PR 245 fix). |
+| Two defensible reasons, or a lexicon gap | `en-29`, `mr-25`, `hi-24`, `hi-25` | The letter gives two reasons and the author labelled the other one, or the label's wording is not in the lexicon (Hindi "आनुपातिक" for proportionate, "भुगतान देय नहीं") so the kind check could not match. Not reader faults; the same-kind figure under-credits them. |
+
+So four of the nine were real faults still open and one was already fixed. The same-kind measure's "different kind" bucket
+over-states real faults by the lexicon gaps; it is not a count of faults.
+
+**Rule changes** (`kadi/denial_letter/reason.py`, tests in `test_denial_letter_reason_forms.py`, written first, 6 failed):
+
+- A sentence that tells the person how to appeal ("you may represent ... / write to the Grievance Officer", "if you disagree",
+  an Ombudsman or grievance-cell line; Hindi and Marathi equivalents) is never the reason, like resubmission advice.
+- A sentence that says a matter "is not treated as the ground / not the basis" (and Hindi and Marathi forms) is not a
+  candidate, and neither are the other sentences of that kind in the same letter.
+
+166 `test_denial_letter_*` tests in `packages/kadi/tests` and the `apps/api` denial tests (43 passed, 2 skipped) pass. Dev
+figures are unchanged (12 correct / 5 wrong / 3 missed). **The effect on new letters is unknown**: a seventh held-out set,
+written before anyone reads the reader's output on it, is the next measurement. The lexicon gaps were left alone: adding the
+words seen in the spent letters would be tuning to them.
+
+## Seventh held-out set, written blind (scored once, 2026-12-17, reader at `cfccb2c`)
+
+12 synthetic letters (`en-34`..`en-37`, `hi-30`..`hi-33`, `mr-30`..`mr-33`; `denial_letters_heldout7_synthetic.jsonl`,
+SHA-256 prefix `8f9e427168f304fa`), written by a model agent given only the letter format and labelling rules (the same brief
+as set 6, plus the line "write them the way real letters are written, including whatever such letters usually contain
+besides the decision"; it was not pointed at appeal paragraphs or disclaimed grounds). It reports opening no other file. I
+checked the format by script and did not read the letters. The reader is the one after the appeal-line and disclaimed-ground
+fixes, **which were made from reading sets 4 to 6, so this is the first held-out set the fixes were not designed on**. Full
+output: `denial-letters-heldout7-result.json`.
+
+| | held-out 7 (blind) | held-out 6 | held-out 5 | held-out 4 |
+|---|---|---|---|---|
+| **Wrong-value rate** | **3.7%** (3 wrong + 1 spurious) | 7.4% | 8.3% | 8.3% |
+| Recall | 66.7% | 67.1% | 74.4% | 58.0% |
+| Precision | 93.6% | 88.1% | 88.2% | 85.0% |
+
+By field (correct / wrong or spurious / missed / abstained, of 12 letters): insurer name 11/0/1/0, policy number 8/0/4/0,
+claim number 6/0/3/3, letter date 12/0/0/0, claimed amount 5/0/5/2, paid amount 4/1/2/5, refused amount 3/0/4/5, stated
+reason 5/3/4/0, clause 4/0/3/5. All four wrong or spurious values are in the three Marathi letters (stated reason in
+`mr-30`, `mr-31`, `mr-33`; a spurious paid amount in `mr-33`); the English and Hindi letters have none.
+
+Same-kind reading (see "Accepting either defensible reason sentence"): of the 3 strict wrong reasons, 2 are the same kind of
+reason as the label, so the rate would be 1.9%.
+
+**Reading it.** This is the lowest wrong-value rate of the seven sets and the first on letters the fixes were not made from,
+which is encouraging; the fixes (appeal lines, disclaimed grounds, claim recitals, notice blocks) are all things such letters
+contain. It is **not** shown that they caused it: a different author wrote these letters, 12 letters are few, a difference
+of four to five values is within the spread between sets (4.6% to 8.3% before), and none of the four errors was read. Recall
+is unchanged (66.7%): the reader still holds back on about a third of the facts, mostly the policy number (4 missed), the
+claimed amount (5) and the refused amount (4). Marathi is the weak language on this set, with the reason in three of four
+letters. Labels the author flagged: `mr-32`'s reason spans two sentences, `hi-33`'s clause is an annexure, `en-37`'s amount
+quote includes words, and several letters give two reason sentences.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is
+now spent.** Next: read the four errors and the missed policy numbers on the dev split's lookalikes, and an eighth set before
+the next score.

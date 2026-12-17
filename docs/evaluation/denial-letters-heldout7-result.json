@@ -1,0 +1,168 @@
+{
+  "metric": "DENIAL_LETTER_FIELD_EXTRACTION",
+  "synthetic": true,
+  "letters": 12,
+  "lenient_match_fields": [
+    "stated_reason"
+  ],
+  "per_field": {
+    "insurer_name": {
+      "correct": 11,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 1,
+      "abstained": 0,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 0.9167,
+      "wrong_value_rate": 0.0
+    },
+    "policy_number": {
+      "correct": 8,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 4,
+      "abstained": 0,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "wrong_value_rate": 0.0
+    },
+    "claim_number": {
+      "correct": 6,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 3,
+      "abstained": 3,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "wrong_value_rate": 0.0
+    },
+    "letter_date": {
+      "correct": 12,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 0,
+      "abstained": 0,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "wrong_value_rate": 0.0
+    },
+    "claimed_amount": {
+      "correct": 5,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 5,
+      "abstained": 2,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 0.5,
+      "wrong_value_rate": 0.0
+    },
+    "paid_amount": {
+      "correct": 4,
+      "wrong": 0,
+      "spurious": 1,
+      "missed": 2,
+      "abstained": 5,
+      "letters": 12,
+      "precision": 0.8,
+      "recall": 0.6667,
+      "wrong_value_rate": 0.0833
+    },
+    "denied_amount": {
+      "correct": 3,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 4,
+      "abstained": 5,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 0.4286,
+      "wrong_value_rate": 0.0
+    },
+    "stated_reason": {
+      "correct": 5,
+      "wrong": 3,
+      "spurious": 0,
+      "missed": 4,
+      "abstained": 0,
+      "letters": 12,
+      "precision": 0.625,
+      "recall": 0.4167,
+      "wrong_value_rate": 0.25
+    },
+    "clause_cited": {
+      "correct": 4,
+      "wrong": 0,
+      "spurious": 0,
+      "missed": 3,
+      "abstained": 5,
+      "letters": 12,
+      "precision": 1.0,
+      "recall": 0.5714,
+      "wrong_value_rate": 0.0
+    }
+  },
+  "overall": {
+    "correct": 58,
+    "wrong": 3,
+    "spurious": 1,
+    "missed": 26,
+    "abstained": 20,
+    "letters": 108,
+    "precision": 0.9355,
+    "recall": 0.6667,
+    "wrong_value_rate": 0.037
+  },
+  "per_language": {
+    "en": {
+      "letters": 4,
+      "correct": 21,
+      "wrong": 0,
+      "spurious": 0
+    },
+    "hi": {
+      "letters": 4,
+      "correct": 18,
+      "wrong": 0,
+      "spurious": 0
+    },
+    "mr": {
+      "letters": 4,
+      "correct": 19,
+      "wrong": 3,
+      "spurious": 1
+    }
+  },
+  "wrong_or_spurious": [
+    {
+      "id": "mr-30",
+      "field": "stated_reason",
+      "outcome": "wrong"
+    },
+    {
+      "id": "mr-31",
+      "field": "stated_reason",
+      "outcome": "wrong"
+    },
+    {
+      "id": "mr-33",
+      "field": "paid_amount",
+      "outcome": "spurious"
+    },
+    {
+      "id": "mr-33",
+      "field": "stated_reason",
+      "outcome": "wrong"
+    }
+  ],
+  "stated_reason_same_kind": {
+    "strict_wrong": 3,
+    "same_kind": 2,
+    "different_kind": 1,
+    "wrong_value_rate_if_same_kind_accepted": 0.0185
+  }
+}
