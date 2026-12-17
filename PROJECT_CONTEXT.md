@@ -257,6 +257,9 @@ arogyarakshak/
 ### Task (2026-12-16) — README with recordings and diagrams (branch `docs/readme-visuals`)
 - `README.md` rewritten around screen recordings (`docs/assets/readme/*.webp`, synthetic data, web app), five hand-written SVGs and three Mermaid diagrams. Stale facts fixed (test totals, sign-in, mobile and deployment status). The recordings and figures are a snapshot of 2026-12-16 and need retaking when those screens or numbers change; the capture script was temporary and is not in the repo.
 
+### Result (2026-12-17) — Fifth held-out letter set
+- Written blind by a model agent (format rules only), scored once with the reader at `5060408` (after the 16 Dec date and clause changes): wrong-value rate 8.3% (9 wrong, 0 spurious of 108), recall 74.4%, precision 88.2%. Clause 8 correct / 0 wrong; date 10 correct / 2 wrong (`hi-23`, `hi-25`); stated reason is the weak field (3 correct, 6 wrong). Some wrong values may be label faults (TPA letterhead, two-reason letters). The set is spent; next, fix the reason rule and the date failures on the dev split, then write a sixth set. Details: `docs/evaluation/denial-letters.md`; output `docs/evaluation/denial-letters-heldout5-result.json`.
+
 ### Result (2026-12-16) — Fourth held-out letter set (branch `eval/heldout-4`)
 - Written blind by a model agent (format rules only), scored once, reader unchanged (`97c8f22`): wrong-value rate 8.3% (8 wrong, 1 spurious of 108), recall 58.0%, precision 85.0%. Weakest: clause (2 correct, 4 wrong), letter date (7 of 12 missed, none wrong). The set is spent. Next fixes go on the dev split only; details in `docs/evaluation/denial-letters.md`.
 ### Task (2026-12-16) — Deductions web screen (roadmap 4.4), branch `feat/deductions-screen`
