@@ -1,9 +1,9 @@
 # Rejection-letter reader: held-out results (week plan task 3.6)
 
-Six held-out sets have been scored, each once: the first below, then one section each for the second to the sixth
+Seven held-out sets have been scored, each once: the first below, then one section each for the second to the seventh
 ("Second held-out set" to "Sixth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
-**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 70 held-out letters across the six sets (10, 12, 12, 12, 12 and 12), plus the 20-letter dev split. They
+**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 82 held-out letters across the seven sets (10, then 12 each), plus the 20-letter dev split. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
 insurer letters and must not be quoted as one (issue 186). The Hindi and Marathi letters and their labels are
 machine-written and unreviewed.
@@ -477,3 +477,40 @@ over-states real faults by the lexicon gaps; it is not a count of faults.
 figures are unchanged (12 correct / 5 wrong / 3 missed). **The effect on new letters is unknown**: a seventh held-out set,
 written before anyone reads the reader's output on it, is the next measurement. The lexicon gaps were left alone: adding the
 words seen in the spent letters would be tuning to them.
+
+## Seventh held-out set, written blind (scored once, 2026-12-17, reader at `cfccb2c`)
+
+12 synthetic letters (`en-34`..`en-37`, `hi-30`..`hi-33`, `mr-30`..`mr-33`; `denial_letters_heldout7_synthetic.jsonl`,
+SHA-256 prefix `8f9e427168f304fa`), written by a model agent given only the letter format and labelling rules (the same brief
+as set 6, plus the line "write them the way real letters are written, including whatever such letters usually contain
+besides the decision"; it was not pointed at appeal paragraphs or disclaimed grounds). It reports opening no other file. I
+checked the format by script and did not read the letters. The reader is the one after the appeal-line and disclaimed-ground
+fixes, **which were made from reading sets 4 to 6, so this is the first held-out set the fixes were not designed on**. Full
+output: `denial-letters-heldout7-result.json`.
+
+| | held-out 7 (blind) | held-out 6 | held-out 5 | held-out 4 |
+|---|---|---|---|---|
+| **Wrong-value rate** | **3.7%** (3 wrong + 1 spurious) | 7.4% | 8.3% | 8.3% |
+| Recall | 66.7% | 67.1% | 74.4% | 58.0% |
+| Precision | 93.6% | 88.1% | 88.2% | 85.0% |
+
+By field (correct / wrong or spurious / missed / abstained, of 12 letters): insurer name 11/0/1/0, policy number 8/0/4/0,
+claim number 6/0/3/3, letter date 12/0/0/0, claimed amount 5/0/5/2, paid amount 4/1/2/5, refused amount 3/0/4/5, stated
+reason 5/3/4/0, clause 4/0/3/5. All four wrong or spurious values are in the three Marathi letters (stated reason in
+`mr-30`, `mr-31`, `mr-33`; a spurious paid amount in `mr-33`); the English and Hindi letters have none.
+
+Same-kind reading (see "Accepting either defensible reason sentence"): of the 3 strict wrong reasons, 2 are the same kind of
+reason as the label, so the rate would be 1.9%.
+
+**Reading it.** This is the lowest wrong-value rate of the seven sets and the first on letters the fixes were not made from,
+which is encouraging; the fixes (appeal lines, disclaimed grounds, claim recitals, notice blocks) are all things such letters
+contain. It is **not** shown that they caused it: a different author wrote these letters, 12 letters are few, a difference
+of four to five values is within the spread between sets (4.6% to 8.3% before), and none of the four errors was read. Recall
+is unchanged (66.7%): the reader still holds back on about a third of the facts, mostly the policy number (4 missed), the
+claimed amount (5) and the refused amount (4). Marathi is the weak language on this set, with the reason in three of four
+letters. Labels the author flagged: `mr-32`'s reason spans two sentences, `hi-33`'s clause is an annexure, `en-37`'s amount
+quote includes words, and several letters give two reason sentences.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is
+now spent.** Next: read the four errors and the missed policy numbers on the dev split's lookalikes, and an eighth set before
+the next score.
