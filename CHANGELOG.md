@@ -13,6 +13,8 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **"Rs. 6.75 lakh" in a rejection letter was read as 6.75.** The letter reader now applies thousand, lakh and crore units in
+  English, Hindi and Marathi, and leaves the amount blank when the unit is unclear ("6.75 L", "4-5 lakh"). "10 lakh, 50 thousand" is read as one amount.
 - **The part-payment panel could show an old answer** after the refused amount changed, or when a reply arrived
   after the bill had been edited. An answer is now shown only while its inputs are still on screen.
 - **A bill row kept its serial number in the item name** when the description opened with a single

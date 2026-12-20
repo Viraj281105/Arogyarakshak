@@ -229,6 +229,11 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Result (2026-12-19) — Eighth held-out letter set (branch `eval/heldout-8`, uncommitted)
+- Scored once with the reader at `d087e43` (after PR 247): wrong-value rate 7.4% (6 wrong, 2 spurious of 108), recall 76.7%, precision 89.6%. On the same letters the reader before PR 247 gives 6.5% and 75.6%, so that change gained one policy number and added one wrong amount. The author read the whole data README, not only its format sections (disclosed). The set is spent.
+- **Defect found and fixed (same branch):** "Rs. 6.75 lakh" was read as `6.75` in all three languages. New `kadi/denial_letter/amount_units.py` applies thousand/lakh/crore units or refuses the amount. 46 tests; dev and sets 1 to 7 unchanged, `mr-35` now right (a check, not a new score). Python suite 3,132 passed, 12 skipped. Web, mobile and Playwright not run (no change there); the running `api` image does not have the fix until rebuilt.
+- Next: the stated reason (the weakest field), then a ninth set before the next score. Details: `docs/evaluation/denial-letters.md`.
+
 ### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, committed, not pushed)
 - SchemeSetu (plan item S1): optional `has_member_aged_70_or_above` and `is_asha_or_anganwadi_family` on the eligibility routes; a yes gives `eligible` for PM-JAY, anything else stays `ambiguous`. Web and phone ask both ("Not sure" is not sent). Not stored in the income profile, so the background re-check does not use them.
 - BimaNyay (I7): `NO_GROUNDS_FOUND` keeps its wire value but now reads "not covered by these rules". Web and phone gained "Another reason (not listed)" (`OTHER`), and the letter reader no longer advises picking the closest type. New Hindi and Marathi strings are machine-written and unreviewed.

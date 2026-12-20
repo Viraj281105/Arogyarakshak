@@ -1,9 +1,9 @@
 # Rejection-letter reader: held-out results (week plan task 3.6)
 
-Seven held-out sets have been scored, each once: the first below, then one section each for the second to the seventh
-("Second held-out set" to "Sixth held-out set"). The figures in the first section (10 letters) are for the first set only.
+Eight held-out sets have been scored, each once: the first below, then one section each for the second to the eighth
+("Second held-out set" to "Eighth held-out set"). The figures in the first section (10 letters) are for the first set only.
 
-**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 82 held-out letters across the seven sets (10, then 12 each), plus the 20-letter dev split. They
+**All numbers on this page are on synthetic letters** (written by us, not real insurer letters): 94 held-out letters across the eight sets (10, then 12 each), plus the 20-letter dev split. They
 show how the reader does on letters written the way we imagined them. They are **not** an accuracy figure for real
 insurer letters and must not be quoted as one (issue 186). The Hindi and Marathi letters and their labels are
 machine-written and unreviewed.
@@ -530,3 +530,64 @@ quote includes words, and several letters give two reason sentences.
 Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is
 now spent.** Next: read the four errors and the missed policy numbers on the dev split's lookalikes, and an eighth set before
 the next score.
+
+## Eighth held-out set, written blind (scored once, 2026-12-19, reader at `d087e43`)
+
+12 synthetic letters (`en-38`..`en-41`, `hi-34`..`hi-37`, `mr-34`..`mr-37`; `denial_letters_heldout8_synthetic.jsonl`,
+SHA-256 prefix `a7d9a0279fee484e`), written by a model agent with the same brief as set 7. The reader is `main` after PR 247
+(more policy and claim number labels, more amount forms, amounts in words). Format checked by script; the letters were not
+read. Full output: `denial-letters-heldout8-result.json`.
+
+**A lapse in the blinding:** the author was told to read only the format sections of `denial_letters_README.md` but reports
+reading all of it, including the case mix and the notes on earlier sets. It reports opening no other repository file. The
+README does not describe the reader's rules, so the set was kept.
+
+| | held-out 8 | held-out 7 | held-out 6 | held-out 5 |
+|---|---|---|---|---|
+| **Wrong-value rate** | **7.4%** (6 wrong + 2 spurious) | 3.7% | 7.4% | 8.3% |
+| Recall | 76.7% | 66.7% | 67.1% | 74.4% |
+| Precision | 89.6% | 93.6% | 88.1% | 88.2% |
+
+By field (correct / wrong or spurious / missed / abstained, of 12 letters): insurer name 10/1/1/0, policy number 12/0/0/0,
+claim number 10/0/0/2, letter date 10/1/1/0, claimed amount 6/2/3/1, paid amount 7/1/2/2, refused amount 4/0/2/6, stated
+reason 6/3/3/0, clause 4/0/3/5. Errors by language: English 3, Hindi 2, Marathi 3. Same-kind reading: 1 of the 3 wrong
+reasons is the same kind as the label, so the rate would be 6.5%.
+
+**What PR 247 did, on these same letters.** Comparing with set 7 mixes new letters with a new reader, so after the score the
+reader from just before PR 247 (`eecf021`) was run on this set too:
+
+| Reader | Correct | Wrong + spurious | Missed | Recall | Wrong-value rate |
+|---|---|---|---|---|---|
+| Before PR 247 (`eecf021`) | 68 | 7 | 17 | 75.6% | 6.5% |
+| After PR 247 (`d087e43`) | 69 | 8 | 15 | 76.7% | 7.4% |
+
+PR 247 gained one policy number and turned one missed claimed amount into a wrong one (`mr-35`). So most of the recall gain
+over set 7 comes from the letters, not from the change, and the large gain seen on sets 4 to 6 did not carry over.
+
+**A defect found: "lakh" after a decimal figure is dropped.** The author's report says `mr-35` writes amounts as "रु. 4.25 लाख".
+Invented lines confirm the fault: `Claimed amount: Rs. 6.75 lakh` is read as `6.75`, not `675000`, in English, Hindi and
+Marathi. It is older than PR 247, which made one more Marathi phrasing reach it. It is the likely cause of the `mr-35` error
+(not checked against the letter). The person would be shown a rejected claim of Rs. 6.75. The score above includes the fault; the fix is in the next section.
+
+**Reading it.** The wrong-value rate is back in the range of sets 4 to 6, so set 7's 3.7% should not be quoted as the
+reader's level. Neither of the proposed pass marks in `docs/planning/module-depth-plan.md` is met (recall 80%, wrong-value
+rate 3% or lower). The stated reason is still the weakest field. Labels the author flagged: `hi-37`'s paid amount is labelled
+unclear but could be read as its second figure (it counts as a spurious value), and `en-39` comes from a TPA and is labelled
+with the insurer (its insurer name counts as wrong).
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text, 12 letters: it says nothing about real insurer letters.
+**This set is now spent.** Next: fix the "lakh" defect from invented lines, tests first, then the stated reason; a ninth set
+before the next score.
+
+## Amounts with a unit: "Rs. 6.75 lakh" (2026-12-19, after set 8 was scored)
+
+`kadi/denial_letter/amount_units.py` applies the unit that follows a figure: thousand, lakh or lac, crore, हजार, लाख, करोड़,
+कोटी, with Marathi case endings ("लाखांचा"), units joined to the digits ("6.75lakh") and two-part amounts ("4 lakh 25
+thousand"). If something that looks like a unit follows and the amount is not certain, the amount is `not_found`, never the
+bare figure: "6.75 L", "1.2 Cr", "2 million", "4 lakh 25", "4-5 lakh". A figure cut at its decimal point ("6" from "6.75L") is
+refused too.
+
+46 cases in `packages/kadi/tests/test_denial_letter_scaled_amounts.py`, from invented lines and written first (39 failed).
+Same letters before and after: dev and sets 1 to 7 unchanged; set 8 goes from 69 to 70 correct and 6 to 5 wrong (`mr-35`).
+Set 8 was already spent and led to this fix, so that is a check that the fault is gone, **not** a new score: set 8's figures
+stay 7.4% and 76.7%.

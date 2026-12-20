@@ -86,6 +86,8 @@ SPLIT_FILES = {
     "heldout6": "denial_letters_heldout6_synthetic.jsonl",
     # Written 2026-12-17 blind, as heldout4 to heldout6, after the appeal-line and disclaimed-ground fixes. Scored once.
     "heldout7": "denial_letters_heldout7_synthetic.jsonl",
+    # Written 2026-12-19 blind, as heldout4 to heldout7, after the number and amount changes (PR 247). Scored once.
+    "heldout8": "denial_letters_heldout8_synthetic.jsonl",
 }
 
 
