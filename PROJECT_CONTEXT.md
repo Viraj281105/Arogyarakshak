@@ -229,7 +229,7 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-20) — Safety fixes A1 to A4 from the strategy audit (branch `fix/safety-a1-a4`, worktree `.claude/worktrees/safety`, not committed)
+### Task (2026-12-20) — Safety fixes A1 to A4 from the strategy audit (branch `fix/safety-a1-a4`, pull request open)
 - Source: `docs/strategy-audit-2026-12-19/` (untracked, in the main checkout). Decision record: ADR-040.
 - **Letters:** `billnyay/agents/letter_gate.py` blocks any detail with no source; the shared extractor moved to `kadi/letter_claims.py`. The gate found 66 of 74 reworded inventions on its first run (`data/evaluation/letter_fabrications_synthetic.jsonl`); the eight misses were fixed, so the set is now a regression test. **No live model output has been scored.**
 - **Law:** rule 13(1)(b) and 14(3)(a), 14(4) were read in the CIO PDF. The 14 days come from IRDAI's policyholder site; the 2024 circular itself was not read. The rest of RT-04 is still open.
@@ -237,7 +237,7 @@ arogyarakshak/
 - **Totals:** `kadi/document_kind.py` recognises insurer letters: 102 of 102 synthetic letters, tuned on sets 1 to 6; set 7 scored 12 of 12.
 - **Schema:** migration `0006_dispute_letters` (three nullable text columns). It ran on Postgres 16.
 - **Maintainer still has to:** switch on Zero Data Retention in the Groq console and ask Groq in writing whether patient data needs an agreement; get the Hindi and Marathi consent text reviewed; ask a lawyer about DPDP rule 8(3).
-- **Verified 2026-12-20 in Docker, offline:** Python 4,198 passed, 26 skipped; web 486, mobile 337; types, web lint, production build, 6 import contracts and `ci_guardrails.py` pass. The web journey (upload, letters, download, claim pack) was walked in a browser against a throwaway Postgres. Playwright was not run.
+- **Verified 2026-12-20 in Docker, offline:** Python 4,244 passed, 26 skipped (after merging main with PR 248); web 486, mobile 337; types, web lint, production build, 6 import contracts and `ci_guardrails.py` pass. The web journey (upload, letters, download, claim pack) was walked in a browser against a throwaway Postgres. Playwright was not run.
 - **Known limits:** mobile was not run on a device; the BillNyay and BimaNyay letter engines are still separate; the reviewer workflow and safety board are unchanged.
 
 ### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, committed, not pushed)
