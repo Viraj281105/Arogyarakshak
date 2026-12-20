@@ -3301,6 +3301,11 @@ export interface components {
              */
             notice: string;
             /**
+             * Reason Options
+             * @default []
+             */
+            reason_options: components["schemas"]["ReasonOption"][];
+            /**
              * Requires Confirmation
              * @default true
              * @constant
@@ -4380,6 +4385,15 @@ export interface components {
             unreadable: boolean;
             /** Value */
             value?: string | null;
+        };
+        /**
+         * ReasonOption
+         * @description One sentence of the letter that may be the insurer's reason, and the rejection type that sentence points to.
+         */
+        ReasonOption: {
+            category_suggestion: components["schemas"]["CategorySuggestion"];
+            /** Text */
+            text: string;
         };
         /** ReasoningStep */
         ReasoningStep: {

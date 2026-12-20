@@ -46,7 +46,7 @@ import logging
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from kadi.denial_letter import DenialLetterFacts, read_letter
+from kadi.denial_letter import DenialLetterFacts, read_letter, reason_options
 from kadi.denial_letter.reason import reason_kinds
 
 logger = logging.getLogger("arogyarakshak.evaluation.denial_extraction")
@@ -164,6 +164,24 @@ def _same_kind_summary(rows, reader, strict_wrong: int, problems, n: int) -> Dic
         "different_kind": strict_wrong - same,
         "wrong_value_rate_if_same_kind_accepted": _ratio(other_wrong_or_spurious + strict_wrong - same, total_fields),
     }
+
+
+def evaluate_reason_options(rows: List[Dict[str, Any]]) -> Dict[str, int]:
+    """How often the labelled reason is among the sentences offered to the person, and how often it is the first.
+    Kept apart from the field scores: an option is a question to the person, not an assertion by the reader."""
+    result = {"letters": 0, "in_options": 0, "first_option": 0, "none_offered": 0, "options_shown": 0}
+    for row in rows:
+        gold = row["labels"]["stated_reason"]
+        if gold["state"] != "found":
+            continue
+        options = reason_options(row["text"])
+        matches = [_values_match("stated_reason", gold["value"], o) for o in options]
+        result["letters"] += 1
+        result["in_options"] += any(matches)
+        result["first_option"] += any(matches[:1])
+        result["none_offered"] += not options
+        result["options_shown"] += len(options)
+    return result
 
 
 def evaluate_denial_extraction(

@@ -11,13 +11,14 @@ import {
   TYPED,
   actionRows,
   amountWarnings,
-  categoryState,
+  letterCategory,
+  letterRows,
+  picksAnotherReason,
   chooseCandidate,
   collectPatch,
   confirmedCount,
   dateIsOverAYearOld,
   editRow,
-  initialRows,
   isReady,
   rowProblem,
   rowStatus,
@@ -94,7 +95,7 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
       setResult(got);
       // A screen-reader user is told the check screen has opened (nothing else moves their focus).
       AccessibilityInfo.announceForAccessibility(tr('Check what we read from your letter'));
-      setRows(initialRows(got.facts));
+      setRows(letterRows(got));
       setCategoryChoice(null);
       setLastPhoto(null);
       await deletePhoto(photo.uri);
@@ -121,7 +122,11 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
     navigation.navigate('CameraScan', { documentType: 'denial', captureOnly: true, onCaptured: read });
 
   const today = localToday();
-  const update = (next: RowState) => setRows((all) => all.map((r) => (r.spec.field === next.spec.field ? next : r)));
+  const update = (next: RowState) => {
+    // The type was agreed for the reason picked before: a new reason needs a new answer.
+    if (picksAnotherReason(rows, next)) setCategoryChoice(null);
+    setRows((all) => all.map((r) => (r.spec.field === next.spec.field ? next : r)));
+  };
 
   const input = (r: RowState, label: string) => (
     <TextInput
@@ -143,7 +148,7 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
     const problemText = rowProblem(r, today);
     const isDate = r.spec.kind === 'date';
     const stateText =
-      r.fact.state === 'found' ? tr('Found in your letter') : r.fact.state === 'unclear' ? tr('The letter shows more than one') : tr('Not found');
+      r.fact.state === 'found' ? tr('Found in your letter') : r.fact.state === 'unclear' ? (f !== 'stated_reason' ? tr('The letter shows more than one') : status !== 'done' ? tr('Pick the reason') : r.choice === TYPED ? tr('Not found') : tr('Found in your letter')) : tr('Not found');
     return (
       <View key={f} style={[styles.fact, { borderColor: status === 'problem' ? colors.statusDanger : colors.borderSubtle }]}>
         <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 14 }}>{label}</Text>
@@ -157,6 +162,11 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
 
         {r.fact.state === 'unclear' && (
           <View style={{ marginTop: spacing.xs }}>
+            {f === 'stated_reason' && (
+              <Text style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 4 }}>
+                {tr('Pick the sentence that says why they refused or cut the claim. If several do, pick the main one.')}
+              </Text>
+            )}
             {(r.fact.candidates ?? []).map((c) => (
               <Button
                 key={c}
@@ -258,11 +268,11 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
     );
   }
 
-  const category = categoryState(result.category_suggestion);
+  const category = letterCategory(result, rows);
   const ready = isReady(rows, today);
   const warnings = amountWarnings(rows, today);
-  const reasonFact = result.facts.stated_reason;
-  const reasonQuote = reasonFact?.state === 'found' ? reasonFact.quote : null;
+  const reasonRow = rows.find((r) => r.spec.field === 'stated_reason');
+  const reasonQuote = reasonRow?.fact.state === 'found' ? reasonRow.fact.quote : reasonRow?.choice !== TYPED ? reasonRow?.choice : null;
 
   return (
     <Card style={{ marginBottom: spacing.md }}>
@@ -287,6 +297,11 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
 
       <View style={[styles.fact, { borderColor: colors.borderSubtle }]}>
         <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 14 }}>{tr('Type of denial')}</Text>
+        {category.kind === 'waiting' && (
+          <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>
+            {tr("Pick the insurer's reason above first. We will then suggest the type.")}
+          </Text>
+        )}
         {category.kind === 'suggested' && (
           <>
             <Text style={{ color: colors.textPrimary, marginTop: 4 }}>

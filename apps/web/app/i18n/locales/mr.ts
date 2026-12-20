@@ -2093,6 +2093,9 @@ const mr: Record<string, string> = {
   "Print or save as PDF": "प्रिंट करा किंवा PDF जतन करा",
   "The print window was blocked. Download the letter instead.": "प्रिंट विंडो अडवली गेली. त्याऐवजी पत्र डाउनलोड करा.",
   "Someone seriously ill right now? Call 108 or 112. This app cannot help in an emergency.": "आत्ता कोणी गंभीर आजारी आहे का? 108 किंवा 112 वर कॉल करा. हे अॅप आणीबाणीत मदत करू शकत नाही.",
+  "Pick the reason": "कारण निवडा",
+  "Pick the sentence that says why they refused or cut the claim. If several do, pick the main one.": "दावा का नाकारला किंवा कमी केला हे सांगणारे वाक्य निवडा. अनेक असल्यास मुख्य वाक्य निवडा.",
+  "Pick the insurer's reason above first. We will then suggest the type.": "आधी वर विमा कंपनीचे कारण निवडा. मग आम्ही प्रकार सुचवू.",
 };
 
 export default mr;

@@ -2158,6 +2158,14 @@
             "title": "Notice",
             "type": "string"
           },
+          "reason_options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReasonOption"
+            },
+            "title": "Reason Options",
+            "type": "array"
+          },
           "requires_confirmation": {
             "const": true,
             "default": true,
@@ -4554,6 +4562,24 @@
           }
         },
         "title": "ReadingRequest",
+        "type": "object"
+      },
+      "ReasonOption": {
+        "description": "One sentence of the letter that may be the insurer's reason, and the rejection type that sentence points to.",
+        "properties": {
+          "category_suggestion": {
+            "$ref": "#/components/schemas/CategorySuggestion"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "category_suggestion"
+        ],
+        "title": "ReasonOption",
         "type": "object"
       },
       "ReasoningStep": {

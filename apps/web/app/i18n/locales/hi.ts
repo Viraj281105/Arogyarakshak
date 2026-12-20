@@ -2093,6 +2093,9 @@ const hi: Record<string, string> = {
   "Print or save as PDF": "प्रिंट करें या PDF सहेजें",
   "The print window was blocked. Download the letter instead.": "प्रिंट विंडो रोक दी गई। इसके बदले पत्र डाउनलोड करें।",
   "Someone seriously ill right now? Call 108 or 112. This app cannot help in an emergency.": "कोई अभी गंभीर रूप से बीमार है? 108 या 112 पर कॉल करें। यह ऐप आपातकाल में मदद नहीं कर सकता।",
+  "Pick the reason": "कारण चुनें",
+  "Pick the sentence that says why they refused or cut the claim. If several do, pick the main one.": "वह वाक्य चुनें जो बताता है कि दावा क्यों अस्वीकार या कम किया गया। कई हों तो मुख्य वाक्य चुनें।",
+  "Pick the insurer's reason above first. We will then suggest the type.": "पहले ऊपर बीमा कंपनी का कारण चुनें। फिर हम प्रकार सुझाएँगे।",
 };
 
 export default hi;

@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import type { DenialLetterRead } from '../src/services/denialLetter';
 import {
   FORM_CATEGORIES, TYPED, actionRows, amountWarnings, categoryState, chooseCandidate, collectPatch, confirmedCount,
-  dateIsOverAYearOld, dateProblem, editRow, initialRows, isReady, pendingCount, rowStatus, tickRow,
+  dateIsOverAYearOld, dateProblem, editRow, initialRows, isReady, letterCategory, letterRows, pendingCount, picksAnotherReason, rowStatus, tickRow,
   type RowState,
 } from '../src/services/confirmFacts';
 
@@ -237,5 +237,63 @@ describe('the mobile screens keep the letter safe', () => {
 
   it('the reader names no score or verdict', () => {
     assert.doesNotMatch(reader, /confidence|accuracy|score/i);
+  });
+});
+
+// The reader is right about half the time when it names one reason (docs/evaluation/denial-letters.md), so with two
+// or more possible sentences the person picks, and the suggested type follows the pick.
+describe('picking the insurer’s reason', () => {
+  const type = (category: string) => ({ state: 'suggested', category, candidates: [], unsupported_kind: null });
+  const none = { state: 'none', category: null, candidates: [], unsupported_kind: null };
+  const read = (options: { text: string; category_suggestion: unknown }[], reason: unknown = found('Stay was for tests.')) =>
+    ({ facts: facts({ stated_reason: reason }), category_suggestion: type('INVESTIGATION_ONLY'), reason_options: options }) as unknown as DenialLetterRead;
+  const two = read([
+    { text: 'Stay was for tests.', category_suggestion: type('INVESTIGATION_ONLY') },
+    { text: 'Room rent was above the limit.', category_suggestion: type('ROOM_RENT_CAPPING') },
+    { text: 'The bills were not submitted.', category_suggestion: none },
+  ]);
+
+  it('with several sentences nothing is chosen for the person', () => {
+    const reason = row(letterRows(two), 'stated_reason');
+    assert.equal(reason.fact.state, 'unclear');
+    assert.deepEqual(reason.fact.candidates, ['Stay was for tests.', 'Room rent was above the limit.', 'The bills were not submitted.']);
+    assert.equal(reason.value, '');
+    assert.equal(rowStatus(reason, TODAY), 'needs_action');
+    assert.equal(letterCategory(two, letterRows(two)).kind, 'waiting');
+  });
+  it('the type follows the sentence that was picked', () => {
+    const pick = (text: string) => replace(letterRows(two), chooseCandidate(row(letterRows(two), 'stated_reason'), text));
+    assert.deepEqual(letterCategory(two, pick('Room rent was above the limit.')), { kind: 'suggested', category: 'ROOM_RENT_CAPPING' });
+    assert.equal(letterCategory(two, pick('The bills were not submitted.')).kind, 'none');
+    assert.equal(letterCategory(two, pick(TYPED)).kind, 'none');
+    assert.equal(collectPatch(pick('Room rent was above the limit.'), TODAY, null).denialReason, 'Room rent was above the limit.');
+  });
+  it('one sentence is shown for a tick, even when the reader would not have named it', () => {
+    const one = read([{ text: 'The bills were not submitted.', category_suggestion: none }], nf);
+    const reason = row(letterRows(one), 'stated_reason');
+    assert.equal(reason.fact.state, 'found');
+    assert.equal(reason.fact.quote, 'The bills were not submitted.');
+    assert.equal(reason.confirmed, false);
+    assert.equal(letterCategory(one, letterRows(one)).kind, 'none');
+  });
+  it('an older server that sends no options works as before', () => {
+    const old = { ...two, reason_options: undefined } as unknown as DenialLetterRead;
+    assert.equal(row(letterRows(old), 'stated_reason').fact.state, 'found');
+    assert.deepEqual(letterCategory(old, letterRows(old)), { kind: 'suggested', category: 'INVESTIGATION_ONLY' });
+  });
+  it('only picking another reason drops the agreed type, not ticking or typing', () => {
+    const rows = letterRows(two);
+    const reason = row(rows, 'stated_reason');
+    const first = chooseCandidate(reason, 'Stay was for tests.');
+    assert.equal(picksAnotherReason(rows, first), true);
+    assert.equal(picksAnotherReason(replace(rows, first), chooseCandidate(first, 'Stay was for tests.')), false);
+    const typed = chooseCandidate(reason, TYPED);
+    assert.equal(picksAnotherReason(replace(rows, typed), editRow(typed, 'My words')), false);
+    const single = letterRows(read([{ text: 'Stay was for tests.', category_suggestion: type('INVESTIGATION_ONLY') }]));
+    assert.equal(picksAnotherReason(single, tickRow(row(single, 'stated_reason'), true)), false);
+    assert.equal(picksAnotherReason(rows, editRow(row(rows, 'policy_number'), 'P-1')), false);
+  });
+  it('the other facts are untouched', () => {
+    assert.equal(row(letterRows(two), 'policy_number').fact.state, 'not_found');
   });
 });

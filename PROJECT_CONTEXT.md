@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-20) — The person picks the insurer's reason (branch `eval/heldout-8`, committed, not pushed)
+- `kadi.denial_letter.reason_options` offers up to three sentences; `POST /bimanyay/denial-letter/read` returns them as `reason_options`, each with its own type suggestion (additive). With two or more the apps ask and preselect nothing; with one they propose it for a tick.
+- Right reason among the options: 22 of 24 on sets 7 and 8 (set aside, checked once), against 11 of 24 named right before. Synthetic letters only. `stated_reason` and past scores are unchanged.
+- The rules live in `confirmFacts.ts` (`letterRows`, `letterCategory`, `picksAnotherReason`), identical on web and phone. Picking another reason clears a type already agreed; ticking does not.
+- Checked in a browser against a throwaway API (English, and Marathi at phone width). Playwright and a real phone were not run; `tests/e2e/specs/denial-letter.spec.ts` gained one assertion.
+- Next: the shared claim record (B1), which needs an ADR on storing quotes.
+
 ### Task (2026-12-20) — Safety fixes A1 to A4 from the strategy audit (branch `fix/safety-a1-a4`, merged as PR 249)
 - Source: `docs/strategy-audit-2026-12-19/` (untracked, in the main checkout). Decision record: ADR-040.
 - **Letters:** `billnyay/agents/letter_gate.py` blocks any detail with no source; the shared extractor moved to `kadi/letter_claims.py`. The gate found 66 of 74 reworded inventions on its first run (`data/evaluation/letter_fabrications_synthetic.jsonl`); the eight misses were fixed, so the set is now a regression test. **No live model output has been scored.**

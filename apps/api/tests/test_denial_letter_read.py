@@ -145,3 +145,29 @@ def test_an_enabled_model_pass_fills_a_gap_with_a_verified_quote(monkeypatch):
     }
     assert body["facts"]["policy_number"]["source"] == "rules"
     assert "SYN-POL-4455" not in seen[0]
+
+
+# --- picking the reason (2026-12-20) ----------------------------------------------------------------
+
+TWO_REASONS = (
+    "Sample Insurer Ltd\nDear Policyholder,\n"
+    "You were admitted for investigations only. "
+    "The room rent was above your limit, hence a proportionate deduction applies.\n"
+)
+
+
+def test_each_possible_reason_comes_with_its_own_type():
+    options = _post(TWO_REASONS.encode()).json()["reason_options"]
+    by_type = {o["category_suggestion"].get("category"): o["text"] for o in options}
+    assert "investigations only" in by_type["INVESTIGATION_ONLY"]
+    assert "room rent" in by_type["ROOM_RENT_CAPPING"]
+
+
+def test_the_reading_is_always_one_of_the_options():
+    body = _post(LETTER.encode()).json()
+    assert body["facts"]["stated_reason"]["value"] in [o["text"] for o in body["reason_options"]]
+    assert len(body["reason_options"]) <= 3
+
+
+def test_an_unreadable_letter_offers_no_reason():
+    assert _post(b"", "letter.pdf").status_code in (400, 422) or _post(b"%PDF-1.4 broken", "letter.pdf").json()["reason_options"] == []

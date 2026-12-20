@@ -33,6 +33,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **You can pick the insurer's reason from the letter.** When several sentences could be the reason, the app shows up to
+  three and asks, instead of naming one and often being wrong. The suggested rejection type follows the sentence you pick.
+  Web and phone, in three languages.
 - Download, print and an optional name (kept on the device) for the three BimaNyay letters on the web.
 - A fixed line to call 108 or 112 beside every upload.
 

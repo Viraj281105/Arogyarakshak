@@ -592,3 +592,23 @@ first 46 failed; the last five, for a comma between the parts, were added on 202
 Same letters before and after: dev and sets 1 to 7 unchanged; set 8 goes from 69 to 70 correct and 6 to 5 wrong (`mr-35`).
 Set 8 was already spent and led to this fix, so that is a check that the fault is gone, **not** a new score: set 8's figures
 stay 7.4% and 76.7%.
+
+## Letting the person pick the reason (2026-12-20)
+
+The stated reason was the weakest field: over the eight held-out sets it was found 38% of the time, and 53% of the reasons
+it named were right. `kadi/denial_letter/reason_options.py` now ranks every sentence and offers up to three. It adds cues
+that work for any reason (because, therefore, refusal words, what the records show) to the reason words. With two or more
+options the apps ask the person and name none; `stated_reason` itself, and every score above, is unchanged.
+
+| Letters | Reader names the right reason | Right reason among the options | First option right |
+|---|---|---|---|
+| Dev and sets 1 to 6 (90), used to build the ranking | 43 | 82 | 57 |
+| **Sets 7 and 8 (24), set aside and checked once** | **11** | **22** | 20 |
+
+About 2.6 options are shown per letter. Afterwards one filter was added for footers and headings ("This is a computer
+generated document"), found on the demo letter; it changed the options of one letter and none of the counts.
+
+**Reading it.** Sets 7 and 8 were not used to build the ranking, but their scores as whole sets were already known. Twenty-four
+letters is few: 22 of 24 is compatible with a true rate from about 74% to 98%. All letters are synthetic and the Hindi and
+Marathi cues are unreviewed. Whether people pick the right sentence has not been tested. A floor in
+`apps/api/tests/test_evaluation_denial_extraction.py` (104 of 114 in the options) guards against a silent drop.

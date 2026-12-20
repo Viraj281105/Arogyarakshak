@@ -8,13 +8,14 @@ import {
   TYPED,
   actionRows,
   amountWarnings,
-  categoryState,
+  letterCategory,
+  letterRows,
+  picksAnotherReason,
   chooseCandidate,
   collectPatch,
   confirmedCount,
   dateIsOverAYearOld,
   editRow,
-  initialRows,
   isReady,
   rowProblem,
   rowStatus,
@@ -45,8 +46,8 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
   const tr = useT();
   const today = localToday();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [rows, setRows] = useState<RowState[]>(() => initialRows(result.facts));
-  const category = categoryState(result.category_suggestion);
+  const [rows, setRows] = useState<RowState[]>(() => letterRows(result));
+  const category = letterCategory(result, rows);
   // The category the person agreed to or chose; null until they do. Never applied on its own.
   const [categoryChoice, setCategoryChoice] = useState<string | null>(null);
 
@@ -55,7 +56,11 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
   // "None of these" reveals a text box: move focus into it once it exists, so a keyboard or screen-reader user lands there.
   const focusWhenShown = (id: string) => { setTimeout(() => document.getElementById(id)?.focus(), 0); };
 
-  const update = (next: RowState) => setRows((all) => all.map((r) => (r.spec.field === next.spec.field ? next : r)));
+  const update = (next: RowState) => {
+    // The type was agreed for the reason picked before: a new reason needs a new answer.
+    if (picksAnotherReason(rows, next)) setCategoryChoice(null);
+    setRows((all) => all.map((r) => (r.spec.field === next.spec.field ? next : r)));
+  };
 
   const ready = isReady(rows, today);
   const total = actionRows(rows).length;
@@ -84,7 +89,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
     const status = rowStatus(row, today);
     const problem = rowProblem(row, today);
     const isDate = row.spec.kind === "date";
-    const stateText = row.fact.state === "found" ? tr("Found in your letter") : row.fact.state === "unclear" ? tr("The letter shows more than one") : tr("Not found");
+    const stateText = row.fact.state === "found" ? tr("Found in your letter") : row.fact.state === "unclear" ? (f !== "stated_reason" ? tr("The letter shows more than one") : status !== "done" ? tr("Pick the reason") : row.choice === TYPED ? tr("Not found") : tr("Found in your letter")) : tr("Not found");
     const input =
       row.spec.kind === "long" ? (
         <textarea id={id} className="textarea-field" rows={3} value={row.value} onChange={(e) => update(editRow(row, e.target.value))} aria-describedby={problem ? `${id}-problem` : undefined} />
@@ -105,7 +110,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
       <fieldset key={f} className={`bm-fact is-${status}`}>
         <legend>{labels[f]}</legend>
         <div className="bm-fact-head">
-          <StatusBadge tone={row.fact.state === "found" ? "success" : row.fact.state === "unclear" ? "warning" : "neutral"}>{stateText}</StatusBadge>
+          <StatusBadge tone={row.fact.state === "found" || (f === "stated_reason" && status === "done" && row.fact.state === "unclear" && row.choice !== TYPED) ? "success" : row.fact.state === "unclear" ? "warning" : "neutral"}>{stateText}</StatusBadge>
           {status === "needs_action" && <StatusBadge tone="warning">{tr("Needs your check")}</StatusBadge>}
           {status === "problem" && <StatusBadge tone="danger">{tr("Cannot be used as it is")}</StatusBadge>}
           {status === "done" && row.fact.state !== "not_found" && <StatusBadge tone="success">{tr("Confirmed")}</StatusBadge>}
@@ -114,6 +119,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
 
         {row.fact.state === "unclear" && (
           <div role="radiogroup" aria-label={labels[f]} className="bm-fact-choices">
+            {f === "stated_reason" && <p>{tr("Pick the sentence that says why they refused or cut the claim. If several do, pick the main one.")}</p>}
             {(row.fact.candidates ?? []).map((c) => (
               <label key={c} className="bm-fact-choice">
                 <input type="radio" name={id} checked={row.choice === c} onChange={() => update(chooseCandidate(row, c))} />
@@ -173,8 +179,8 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
     );
   };
 
-  const reasonFact = result.facts.stated_reason;
-  const reasonQuote = reasonFact?.state === "found" ? reasonFact.quote : null;
+  const reasonRow = rows.find((r) => r.spec.field === "stated_reason");
+  const reasonQuote = reasonRow?.fact.state === "found" ? reasonRow.fact.quote : reasonRow?.choice !== TYPED ? reasonRow?.choice : null;
 
   return (
     <section className="bm-group bm-confirm" aria-labelledby="bm-confirm-title">
@@ -195,6 +201,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
 
       <fieldset className="bm-fact">
         <legend>{tr("Type of denial")}</legend>
+        {category.kind === "waiting" && <p>{tr("Pick the insurer's reason above first. We will then suggest the type.")}</p>}
         {category.kind === "suggested" && (
           <>
             <p>{tr("We think this is:")} <strong>{categoryLabels[category.category] ?? category.category}</strong></p>

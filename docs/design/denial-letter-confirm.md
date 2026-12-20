@@ -45,6 +45,7 @@ Each field is exactly one of these. They differ by **text and shape, never by co
 |---|---|---|---|
 | **Found** | `state: found` | The value in an editable box, the quote under it ("From your letter: ..."), a "Looks right" check. | Check it, then tick "This is correct" (or edit it, which ticks it for them). |
 | **Unclear** | `state: unclear` | "The letter shows more than one." The candidates as radio choices, plus "None of these, I will type it". No value is chosen for them. | Pick one or type. Cannot be confirmed until they do. |
+| **The insurer's reason, several possible** | two or more `reason_options` | "Pick the reason", with up to three of the letter's sentences as radio choices, whatever `stated_reason` says. The type of denial waits for the pick and follows it; picking another reason clears an agreed type (2026-12-20). | Pick one or type. |
 | **Missing** | `state: not_found` | "We could not find this in your letter." An empty box. | Type it, or leave it empty if it is optional or the letter does not say. |
 | **Unreadable** | `status: unreadable` (whole letter) | A banner instead of the list: "We could not read this document." Why it may have failed, and two buttons: "Try another photo or file" and "Type the details instead". | Choose one. The form is left exactly as it was. |
 

@@ -85,6 +85,21 @@ export function initialRows(facts: DenialLetterRead["facts"]): RowState[] {
   });
 }
 
+/**
+ * The rows for a letter. When the letter has several sentences that may be the reason, the person picks one: the
+ * reader's own pick is right only about half the time, so it is not shown as the answer. One sentence is proposed
+ * for a tick like any other fact. A server that sends no options behaves as before.
+ */
+export function letterRows(read: DenialLetterRead): RowState[] {
+  const texts = (read.reason_options ?? []).map((o) => o.text);
+  const reason = read.facts.stated_reason;
+  const source = reason?.source ?? "rules";
+  let fact = reason;
+  if (texts.length > 1) fact = { state: "unclear", value: null, quote: null, candidates: texts, source };
+  else if (texts.length === 1 && reason?.state !== "found") fact = { state: "found", value: texts[0], quote: texts[0], candidates: [], source };
+  return initialRows({ ...read.facts, stated_reason: fact });
+}
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** The reason a date cannot be used, or null. `today` is an ISO date. */
@@ -180,6 +195,8 @@ export type CategoryState =
   /** A suggestion the form cannot take yet: shown as information, not applied. */
   | { kind: "unavailable"; category: string }
   | { kind: "unclear"; candidates: string[] }
+  /** The person has not picked the reason yet, and the type depends on it. */
+  | { kind: "waiting" }
   | { kind: "none"; unsupported: string | null };
 
 export function categoryState(s: DenialLetterRead["category_suggestion"]): CategoryState {
@@ -188,6 +205,22 @@ export function categoryState(s: DenialLetterRead["category_suggestion"]): Categ
   }
   if (s.state === "unclear") return { kind: "unclear", candidates: (s.candidates ?? []).filter((c) => FORM_CATEGORIES.includes(c)) };
   return { kind: "none", unsupported: s.unsupported_kind ?? null };
+}
+
+/** True when `next` picks a different reason: a type agreed for the old one no longer applies. */
+export function picksAnotherReason(rows: readonly RowState[], next: RowState): boolean {
+  return next.spec.field === "stated_reason" && next.choice !== rows.find((r) => r.spec.field === "stated_reason")?.choice;
+}
+
+/** The suggested type for the reason the person picked. A reason they typed themselves gets no suggestion. */
+export function letterCategory(read: DenialLetterRead, rows: readonly RowState[]): CategoryState {
+  const options = read.reason_options ?? [];
+  if (options.length === 0) return categoryState(read.category_suggestion);
+  if (options.length === 1) return categoryState(options[0].category_suggestion);
+  const choice = rows.find((r) => r.spec.field === "stated_reason")?.choice ?? null;
+  if (choice === null) return { kind: "waiting" };
+  const picked = options.find((o) => o.text === choice);
+  return picked ? categoryState(picked.category_suggestion) : { kind: "none", unsupported: null };
 }
 
 /**
