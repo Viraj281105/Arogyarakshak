@@ -16,6 +16,7 @@ from dawacheck.price_basis import (
     compare_with_ceiling,
     resolve_billed_price,
 )
+from dawacheck.awareness_stats import record_benchmark_outcome
 from dawacheck.reference_data import (
     NPPA_REFERENCE_DATA,
     REFERENCE_SOURCE,
@@ -167,7 +168,7 @@ def _data_source() -> str:
     return REFERENCE_SOURCE
 
 
-def benchmark_medicine(
+def _benchmark_medicine_unrecorded(
     brand_name: str,
     mrp: float,
     dosage_hint: Optional[str] = None,
@@ -317,6 +318,37 @@ def benchmark_medicine(
         benchmark.is_overcharged,
     )
     return benchmark
+
+
+def benchmark_medicine(
+    brand_name: str,
+    mrp: float,
+    dosage_hint: Optional[str] = None,
+    *,
+    price_basis: Optional[str] = None,
+    units_per_pack: Optional[float] = None,
+    quantity: Optional[float] = None,
+    price_facts: Optional[Mapping[str, Any]] = None,
+    read_name_for_quantity: bool = True,
+    allow_api_default: bool = True,
+) -> Optional[MedicineBenchmark]:
+    result = _benchmark_medicine_unrecorded(
+        brand_name,
+        mrp,
+        dosage_hint,
+        price_basis=price_basis,
+        units_per_pack=units_per_pack,
+        quantity=quantity,
+        price_facts=price_facts,
+        read_name_for_quantity=read_name_for_quantity,
+        allow_api_default=allow_api_default,
+    )
+    # #91: aggregate, PII-free count of whether a generic alternative was shown.
+    record_benchmark_outcome(result)
+    return result
+
+
+benchmark_medicine.__doc__ = _benchmark_medicine_unrecorded.__doc__
 
 
 def benchmark_from_known_generic(
