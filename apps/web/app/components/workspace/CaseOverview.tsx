@@ -12,7 +12,6 @@ import { useLanguage } from "../../shell/ShellProvider";
 import { shellCopy } from "../../shell/shellCopy";
 import { TransitionLink } from "../../shell/TransitionLink";
 import { useCase } from "./CaseProvider";
-import { ClaimDetails } from "./ClaimDetails";
 import { DocumentsKept } from "./DocumentsKept";
 import { caseCopy, type CaseCopy } from "./caseCopy";
 import { overviewCopy, type OverviewCopy } from "./overviewCopy";
@@ -26,6 +25,9 @@ const SafetyEscalationBanner = dynamic(() => import("../clinical/SafetyEscalatio
 });
 const EntityResolutionReview = dynamic(() => import("../EntityResolutionReview").then((m) => m.EntityResolutionReview), {
   loading: () => <LazyPanel minHeight="4rem" />,
+});
+const ClaimDetails = dynamic(() => import("./ClaimDetails").then((m) => m.ClaimDetails), {
+  loading: () => <LazyPanel minHeight="10rem" />,
 });
 const TimelineExplorer = dynamic(() => import("./TimelineExplorer").then((m) => m.TimelineExplorer), {
   loading: () => <LazyPanel minHeight="12rem" />,
