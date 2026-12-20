@@ -3,7 +3,10 @@ import test from "node:test";
 import {
   appealFacts,
   claimFactPaths,
+  clearedFacts,
   factsFromForm,
+  followUpBase,
+  followUpGap,
   followUpStart,
   formFromFacts,
   isFromCase,
@@ -56,6 +59,15 @@ test("the form saves only what is filled in, as typed, and a yes about a clause 
   ]);
 });
 
+test("an optional detail the person cleared, or a clause they said is not there, does not come back", () => {
+  const facts = [...COMPLETE, fact("claim_number", "C-1"), fact("letter_date", "2026-10-30"), fact("clause_cited", "4.1")];
+  assert.deepEqual(clearedFacts(facts, { claimNumber: " ", replyDate: "2026-10-30", clauseCited: "yes" }), ["claim_number"]);
+  assert.deepEqual(clearedFacts(facts, { claimNumber: "C-1", replyDate: "", clauseCited: "no" }), ["letter_date", "clause_cited"]);
+  assert.deepEqual(clearedFacts(facts, { claimNumber: "C-2", replyDate: "2026-10-30", clauseCited: "unknown" }), []);
+  // Nothing was saved or loaded: an empty field says nothing.
+  assert.deepEqual(clearedFacts([], { claimNumber: "", replyDate: "", clauseCited: "no" }), []);
+});
+
 test("a field is marked as from the case only while it still holds the saved value", () => {
   assert.equal(isFromCase(COMPLETE, "policy_number", "P-1"), true);
   assert.equal(isFromCase(COMPLETE, "policy_number", "P-2"), false);
@@ -105,6 +117,29 @@ test("a typing mistake corrected the same day is not a change in the insurer's p
 test("a half-typed date is not used to choose a value", () => {
   const facts = swap(fact("denied_amount", "1000", "2026-11-20", [["4000", "2026-11-01", "2026-11-20"]]));
   assert.equal(followUpStart(facts, "2026-11")?.needsFirstDate, true);
+});
+
+test("facts checked on this visit are compared as sent, unless the record shows an older value", () => {
+  const now = { ...appealFacts(COMPLETE)!, fraud_alleged: false, denied_or_deducted_amount: 1000 };
+  const same = followUpBase(COMPLETE, now, "");
+  assert.equal(same?.earlier, now);
+  assert.equal(same?.fromSaved, false);
+  const facts = swap(fact("denied_amount", "1000", "2026-11-20", [["4000", "2026-11-01", "2026-11-20"]]));
+  const later = followUpBase(facts, now, "2026-11-05");
+  assert.equal(later?.earlier.denied_or_deducted_amount, 4000);
+  assert.equal(later?.current, now);
+  assert.equal(followUpBase([], null, ""), null);
+  assert.equal(followUpBase([], now, "")?.earlier, now);
+});
+
+test("the letter is not written while it could state a false change", () => {
+  const facts = swap(fact("denied_amount", "1000", "2026-11-20", [["4000", "2026-11-01", "2026-11-20"]]));
+  assert.equal(followUpGap(followUpBase(facts, null, "")!, "no", "unknown"), "FIRST_DATE");
+  const base = followUpBase(facts, null, "2026-11-05")!;
+  assert.equal(followUpGap(base, "yes", "unknown"), "FIRST_FRAUD");
+  assert.equal(followUpGap(base, "yes", "yes"), null);
+  assert.equal(followUpGap(base, "no", "unknown"), null);
+  assert.equal(followUpGap(followUpBase(COMPLETE, appealFacts(COMPLETE), "")!, "yes", "unknown"), null);
 });
 
 test("incomplete saved facts start nothing", () => {

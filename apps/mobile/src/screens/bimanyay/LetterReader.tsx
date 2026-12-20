@@ -15,6 +15,7 @@ import {
   letterRows,
   picksAnotherReason,
   chooseCandidate,
+  collectFacts,
   collectPatch,
   confirmedCount,
   dateIsOverAYearOld,
@@ -26,6 +27,7 @@ import {
   type FormPatch,
   type RowState,
 } from '../../services/confirmFacts';
+import type { ClaimFactInput } from '../../shared/api-client';
 
 /** Today as YYYY-MM-DD in the person's own calendar (not UTC), which is the day on their letter. */
 export function localToday(): string {
@@ -50,7 +52,7 @@ interface Props {
   /** Names for the categories the form offers, in the person's language. */
   categoryLabels: Record<string, string>;
   /** Called once with the confirmed values only. The ONLY way a letter's value reaches the form. */
-  onApply: (patch: FormPatch) => void;
+  onApply: (patch: FormPatch, facts: ClaimFactInput[]) => void;
 }
 
 /**
@@ -366,7 +368,7 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
         disabled={!ready}
         onPress={() => {
           if (!ready) return;
-          onApply(collectPatch(rows, today, categoryChoice));
+          onApply(collectPatch(rows, today, categoryChoice), collectFacts(rows, today, categoryChoice));
           setResult(null);
           setRows([]);
         }}

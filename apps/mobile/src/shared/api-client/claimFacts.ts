@@ -78,6 +78,15 @@ export function factsFromForm(form: Partial<DisputeForm>): ClaimFactInput[] {
   });
 }
 
+/** Saved details this form now contradicts: an optional field the person emptied, or a clause they say is not there. */
+export function clearedFacts(saved: readonly ClaimFact[], form: Pick<DisputeForm, "claimNumber" | "replyDate" | "clauseCited">): FactKey[] {
+  const gone: FactKey[] = [];
+  if (!form.claimNumber.trim()) gone.push("claim_number");
+  if (!form.replyDate.trim()) gone.push("letter_date");
+  if (form.clauseCited === "no") gone.push("clause_cited");
+  return gone.filter((key) => factValue(saved, key) !== undefined);
+}
+
 /** The facts an appeal rests on, as the BimaNyay routes take them. */
 export interface AppealFacts {
   policy_number: string;
@@ -134,7 +143,9 @@ export interface FollowUpStart {
   earlier: AppealFacts;
   /** The newest saved facts: what the person starts editing from. */
   current: AppealFacts;
-  /** A fact was changed on a later day, so only the date of the first appeal says which value it used. */
+  /** A fact was changed on a later day than it was first saved. */
+  changed: boolean;
+  /** It was, and no usable date is given: only the date of the first appeal says which value that appeal used. */
   needsFirstDate: boolean;
 }
 
@@ -149,5 +160,32 @@ export function followUpStart(facts: readonly ClaimFact[], firstAppealDate: stri
     const held = day === null ? undefined : values.filter((v) => v.day <= day).pop() ?? values[0];
     return held ? { ...f, value: held.value } : f;
   });
-  return { earlier: appealFacts(then) ?? current, current, needsFirstDate: changed && day === null };
+  return { earlier: appealFacts(then) ?? current, current, changed, needsFirstDate: changed && day === null };
+}
+
+export interface FollowUpBase {
+  earlier: AppealFacts;
+  current: AppealFacts;
+  needsFirstDate: boolean;
+  /** The comparison uses saved facts, which do not say whether the first letter alleged fraud. */
+  fromSaved: boolean;
+}
+
+/**
+ * What a follow-up compares. Facts checked on this visit are compared as they were sent, unless the saved record shows
+ * that a fact changed since an earlier day: then the facts just checked may already be the insurer's newest ones.
+ */
+export function followUpBase(saved: readonly ClaimFact[], checkedNow: AppealFacts | null, firstAppealDate: string): FollowUpBase | null {
+  const start = followUpStart(saved, firstAppealDate);
+  if (checkedNow && !start?.changed) return { earlier: checkedNow, current: checkedNow, needsFirstDate: false, fromSaved: false };
+  if (!start) return null;
+  return { earlier: start.earlier, current: checkedNow ?? start.current, needsFirstDate: start.needsFirstDate, fromSaved: true };
+}
+
+export type FollowUpGap = "FIRST_DATE" | "FIRST_FRAUD";
+
+/** What the person still has to say before the letter can state truthfully what changed. Answers are "yes", "no" or "unknown". */
+export function followUpGap(base: FollowUpBase, fraudNow: string, fraudFirst: string): FollowUpGap | null {
+  if (base.needsFirstDate) return "FIRST_DATE";
+  return base.fromSaved && fraudNow === "yes" && fraudFirst === "unknown" ? "FIRST_FRAUD" : null;
 }

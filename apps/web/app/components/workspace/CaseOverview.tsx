@@ -12,6 +12,7 @@ import { useLanguage } from "../../shell/ShellProvider";
 import { shellCopy } from "../../shell/shellCopy";
 import { TransitionLink } from "../../shell/TransitionLink";
 import { useCase } from "./CaseProvider";
+import { ClaimDetails } from "./ClaimDetails";
 import { DocumentsKept } from "./DocumentsKept";
 import { caseCopy, type CaseCopy } from "./caseCopy";
 import { overviewCopy, type OverviewCopy } from "./overviewCopy";
@@ -124,6 +125,7 @@ export function CaseOverview({
       <InsightsAndActions key={`ins-${ref.id}-${cs.version}`} c={c} lang={lang} consent={consent} />
       <EntityResolutionReview key={`res-${ref.id}-${cs.version}`} caseId={ref.id} caseToken={token} currentLang={lang} />
       <LazyActionTracker key={`act-${ref.id}`} caseId={ref.id} />
+      {consent && <ClaimDetails key={`claim-${ref.id}`} caseId={ref.id} />}
       {cs.detail && <DocumentsKept c={c} lang={lang} entities={cs.detail.entities} emptyArt={docsEmptyArt} />}
       <TimelineExplorer key={`tl-${ref.id}`} refreshKey={cs.version} />
       <EvidenceGraph key={`graph-${ref.id}-${cs.version}`} />

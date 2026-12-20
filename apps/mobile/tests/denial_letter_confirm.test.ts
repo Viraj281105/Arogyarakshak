@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import type { DenialLetterRead } from '../src/services/denialLetter';
 import {
   FORM_CATEGORIES, TYPED, actionRows, amountWarnings, categoryState, chooseCandidate, collectPatch, confirmedCount,
-  dateIsOverAYearOld, dateProblem, editRow, initialRows, isReady, letterCategory, letterRows, pendingCount, picksAnotherReason, rowStatus, tickRow,
+  dateIsOverAYearOld, dateProblem, editRow, initialRows, isReady, letterCategory, collectFacts, letterRows, pendingCount, picksAnotherReason, rowStatus, tickRow,
   type RowState,
 } from '../src/services/confirmFacts';
 
@@ -160,6 +160,37 @@ describe('the denial category', () => {
   });
 });
 
+describe('the confirmed rows as facts to keep (ADR-041)', () => {
+  const keys = (rows: ReturnType<typeof initialRows>) => collectFacts(rows, TODAY, null).map((f) => f.key);
+  it('an unconfirmed value is never kept', () => {
+    const rows = initialRows(facts({ policy_number: found('P-1'), claimed_amount: unclear('1', '2'), paid_amount: found('5') }));
+    assert.deepEqual(keys(rows), []);
+  });
+  it('a ticked value is marked as the letter, an edited one as typed', () => {
+    let rows = initialRows(facts({ policy_number: found('P-1'), insurer_name: found('Sample') }));
+    rows = replace(rows, tickRow(row(rows, 'policy_number'), true));
+    rows = replace(rows, editRow(row(rows, 'insurer_name'), 'Sample Insurer'));
+    const kept = collectFacts(rows, TODAY, 'MADE_UP');
+    assert.deepEqual(kept.map((f) => [f.key, f.value, f.source]), [['insurer_name', 'Sample Insurer', 'typed'], ['policy_number', 'P-1', 'insurer_letter']]);
+    assert.ok(kept.every((f) => f.quote === undefined));
+  });
+  it("only the reason and the clause carry the letter's words, and not once edited", () => {
+    let rows = initialRows(facts({ stated_reason: found('Bills missing'), clause_cited: found('4.1') }));
+    rows = replace(rows, tickRow(row(rows, 'stated_reason'), true));
+    rows = replace(rows, tickRow(row(rows, 'clause_cited'), true));
+    assert.ok(collectFacts(rows, TODAY, null).every((f) => f.quote));
+    rows = replace(rows, editRow(row(rows, 'clause_cited'), '4.2'));
+    assert.equal(collectFacts(rows, TODAY, null).find((f) => f.key === 'clause_cited')?.quote, undefined);
+  });
+  it('a picked reason is the letter, a typed one is not, and the agreed type goes along', () => {
+    let rows = initialRows(facts({ stated_reason: unclear('Bills missing', 'Late notice') }));
+    rows = replace(rows, chooseCandidate(row(rows, 'stated_reason'), 'Late notice'));
+    assert.deepEqual(collectFacts(rows, TODAY, 'DELAYED_INTIMATION').map((f) => [f.key, f.source]), [['stated_reason', 'insurer_letter'], ['denial_category', 'typed']]);
+    rows = replace(rows, editRow(chooseCandidate(row(rows, 'stated_reason'), TYPED), 'My words'));
+    assert.deepEqual(collectFacts(rows, TODAY, null).map((f) => f.source), ['typed']);
+  });
+});
+
 describe('counting', () => {
   it('N of M counts rows that need action, not missing ones', () => {
     let rows = initialRows(facts({ policy_number: found('P'), claimed_amount: unclear('1', '2'), paid_amount: found('0') }));
@@ -212,7 +243,7 @@ describe('the mobile screens keep the letter safe', () => {
   it('only applyLetterValues sets the form from a letter, and the reader cannot reach a form setter', () => {
     assert.match(view, /<LetterReader categoryLabels=\{categoryLabels\} onApply=\{applyLetterValues\} \/>/);
     assert.doesNotMatch(reader, /\bset(PolicyNumber|InsurerName|ClaimNumber|ReplyDate|ClaimedAmount|DeniedAmount|DenialReason|ClauseCited|DenialCategory)\b/);
-    assert.match(reader, /onApply\(collectPatch\(rows, today, categoryChoice\)\)/);
+    assert.match(reader, /onApply\(collectPatch\(rows, today, categoryChoice\), collectFacts\(rows, today, categoryChoice\)\)/);
   });
 
   it('the claim number and letter date are sent only as the person left them', () => {

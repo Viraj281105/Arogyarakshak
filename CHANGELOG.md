@@ -33,6 +33,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **Your claim details come back.** What you confirm from a letter or type into BimaNyay or DaaviSetu is saved with your case and
+  fills in the forms next time, on web and phone. You can see, change and remove each one, and it is deleted with the case. The
+  follow-up letter can now be written days later. The consent text names the policy number and the illness (ADR-041).
 - **You can pick the insurer's reason from the letter.** When several sentences could be the reason, the app shows up to
   three and asks, instead of naming one and often being wrong. The suggested rejection type follows the sentence you pick.
   Web and phone, in three languages.

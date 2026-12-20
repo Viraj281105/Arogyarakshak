@@ -1,0 +1,205 @@
+"use client";
+
+import React, { useEffect, useId, useState } from "react";
+import { LOCALE, msg } from "../../i18n/format";
+import { useT } from "../../i18n/useT";
+import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
+import type { ClaimFact, FactKey } from "../../shared/api-client";
+import { useLanguage } from "../../shell/ShellProvider";
+import { translations } from "../../translations";
+import { ConfirmationDialog } from "../ui/Overlays";
+import { ErrorState, LoadingState } from "../ui/States";
+
+const LABEL: Record<FactKey, string> = {
+  insurer_name: msg("Insurer"),
+  policy_number: msg("Policy number"),
+  claim_number: msg("Claim number"),
+  letter_date: msg("Date of the insurer's rejection letter"),
+  claimed_amount: msg("Amount you claimed"),
+  paid_amount: msg("Amount the insurer paid"),
+  denied_amount: msg("Amount refused"),
+  stated_reason: msg("The insurer's reason"),
+  clause_cited: msg("Clause the insurer cites"),
+  denial_category: msg("Type of denial"),
+  diagnosis: msg("Diagnosis"),
+  hospital_name: msg("Hospital"),
+  sum_insured: msg("Sum insured"),
+  policy_age_years: msg("Years the policy has been held"),
+};
+const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(["claimed_amount", "paid_amount", "denied_amount", "sum_insured"]);
+
+/** The facts the person confirmed for this case (ADR-041): they can see, correct and remove every one. */
+export function ClaimDetails({ caseId }: { caseId: string }) {
+  const tr = useT();
+  const [facts, setFacts] = useState<ClaimFact[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadClaimFacts(caseId)
+      .then((list) => {
+        if (cancelled) return;
+        setFacts(list);
+        setError(null);
+      })
+      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : String(err)));
+    return () => {
+      cancelled = true;
+    };
+  }, [caseId, tick]);
+
+  return (
+    <section className="ws-section" aria-labelledby="ws-claim-title">
+      <h2 id="ws-claim-title" className="ws-section-title">{tr("Your claim details")}</h2>
+      <p className="ws-section-lede">
+        {tr("What you confirmed or typed for this claim. It fills in the forms so you do not type it twice. It is deleted with the case: when you delete it, or 90 days after you started it. The patient's name is not in this list.")}
+      </p>
+      {error ? (
+        <ErrorState
+          title={tr("Your claim details could not be loaded")}
+          action={<button type="button" className="btn btn-secondary btn-compact" onClick={() => setTick((n) => n + 1)}>{tr("Try again")}</button>}
+        >
+          <p>{error}</p>
+        </ErrorState>
+      ) : facts === null ? (
+        <LoadingState label={tr("Loading your claim details…")} minHeight="4rem" />
+      ) : facts.length === 0 ? (
+        <p className="ws-muted">{tr("Nothing saved yet. Details are saved when you confirm them from a letter, check a denial or fill in the pre-authorisation form.")}</p>
+      ) : (
+        <ul className="ws-actions">
+          {facts.map((fact) => (
+            <FactRow key={fact.key} caseId={caseId} fact={fact} onChanged={setFacts} onRemoved={() => setFacts((all) => all?.filter((f) => f.key !== fact.key) ?? null)} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact: ClaimFact; onChanged: (facts: ClaimFact[]) => void; onRemoved: () => void }) {
+  const tr = useT();
+  const [lang] = useLanguage();
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const t = translations[lang].modules.bimanyay;
+  const types: Record<string, string> = {
+    PED_NON_DISCLOSURE: t.denialCategoryPedNonDisclosure,
+    ROOM_RENT_CAPPING: t.denialCategoryRoomRentCapping,
+    INVESTIGATION_ONLY: t.denialCategoryInvestigationOnly,
+    DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
+    EXCLUSION_CLAUSE: tr("Policy exclusion"),
+    NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
+    OTHER: tr("Another reason (not listed)"),
+  };
+  const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
+  const shown = (value: string) => {
+    if (fact.key === "denial_category") return types[value] ?? value;
+    if (AMOUNTS.has(fact.key)) return `₹${Number(value).toLocaleString("en-IN")}`;
+    // A date on a letter is a calendar day: midday keeps it the same day in every time zone.
+    return fact.key === "letter_date" ? day(`${value}T12:00:00`) : value;
+  };
+  const label = tr(LABEL[fact.key]);
+
+  const run = async (work: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = draft?.trim();
+    if (!value) return;
+    void run(async () => {
+      onChanged(await saveClaimFacts(caseId, [{ key: fact.key, value, source: "typed" }]));
+      setDraft(null);
+    });
+  };
+  const remove = () => {
+    setConfirm(false);
+    void run(async () => {
+      await removeClaimFact(caseId, fact.key);
+      onRemoved();
+    });
+  };
+
+  const control = { id, value: draft ?? "", autoFocus: true };
+  return (
+    <li className="ws-action">
+      <div className="ws-action-main">
+        {draft === null ? (
+          <>
+            <p className="ws-muted">{label}</p>
+            <p className="ws-action-title">{shown(fact.value)}</p>
+            <p className="ws-muted">
+              {fact.source === "insurer_letter"
+                ? tr("From the insurer's letter, confirmed by you on {date}", { date: day(fact.confirmed_at) })
+                : tr("Entered by you on {date}", { date: day(fact.confirmed_at) })}
+            </p>
+            {fact.quote && <blockquote className="bm-fact-quote">{fact.quote}</blockquote>}
+            {fact.earlier.length > 0 && (
+              <details>
+                <summary>{tr("Earlier values ({count})", { count: fact.earlier.length })}</summary>
+                <ul>
+                  {fact.earlier.map((e) => (
+                    <li key={e.replaced_at}>{tr("{value}, until {date}", { value: shown(e.value), date: day(e.replaced_at) })}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        ) : (
+          <form onSubmit={save}>
+            <label className="input-label" htmlFor={id}>{label}</label>
+            {fact.key === "denial_category" ? (
+              <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
+                {Object.entries(types).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </select>
+            ) : fact.key === "stated_reason" ? (
+              <textarea {...control} className="textarea-field" rows={3} onChange={(e) => setDraft(e.target.value)} />
+            ) : (
+              <input
+                {...control}
+                className="input-field"
+                type={fact.key === "letter_date" ? "date" : "text"}
+                inputMode={AMOUNTS.has(fact.key) || fact.key === "policy_age_years" ? "decimal" : undefined}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+            )}
+            <div className="ds-form-actions">
+              <button type="submit" className="btn btn-primary btn-compact" disabled={busy || !draft.trim()}>{busy ? tr("Saving…") : tr("Save")}</button>
+              <button type="button" className="btn btn-ghost btn-compact" onClick={() => { setDraft(null); setError(null); }}>{tr("Cancel")}</button>
+            </div>
+          </form>
+        )}
+        {error && <p className="ws-error" role="alert">{error}</p>}
+      </div>
+      {draft === null && (
+        <>
+          <button type="button" className="btn btn-secondary btn-compact" disabled={busy} aria-label={tr("Change: {name}", { name: label })} onClick={() => setDraft(fact.value)}>{tr("Change")}</button>
+          <button type="button" className="btn btn-ghost btn-compact" disabled={busy} aria-label={tr("Remove: {name}", { name: label })} onClick={() => setConfirm(true)}>{tr("Remove")}</button>
+        </>
+      )}
+      <ConfirmationDialog
+        open={confirm}
+        onCancel={() => setConfirm(false)}
+        onConfirm={remove}
+        title={tr("Remove this detail?")}
+        consequence={tr("“{name}” and its earlier values are erased from this case. This cannot be undone. Letters you already drafted do not change.", { name: label })}
+        confirmLabel={tr("Remove")}
+        cancelLabel={tr("Cancel")}
+        destructive
+      />
+    </li>
+  );
+}

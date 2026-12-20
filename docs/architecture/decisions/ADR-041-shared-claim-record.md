@@ -1,6 +1,6 @@
 # ADR-041: One shared claim record per case
 
-- **Status:** Proposed (2026-12-20). Nothing is built. The maintainer decides the three questions at the end.
+- **Status:** Accepted and built (2026-12-20). The maintainer approved option B with all three recommended answers.
 - **Date:** 2026-12-20
 
 ## Context
@@ -42,7 +42,10 @@ Table `kadi_case_facts`, one row for each fact: key, value, where it came from (
 (reason and clause only), when it was confirmed, and when it was replaced.
 
 Facts in the first version: insurer, policy number, claim number, letter date, claimed, paid and refused amounts, stated reason,
-cited clause, rejection type, diagnosis, hospital, sum insured.
+cited clause, rejection type, diagnosis, hospital, sum insured, **years the policy has been held**.
+
+The last one was added while building, not in the approved list. An appeal cannot be rebuilt without it, so a follow-up days
+later would have meant typing it again. BimaNyay already stored it in its own row; here the person can see and remove it.
 
 **Not stored here:** the patient's name, any unconfirmed value, and the letter itself. DaaviSetu still stores the name on its own
 form, as today.
@@ -80,7 +83,24 @@ Each step can be merged alone. Step 1 has no visible effect. If time is short, s
 
 **Left for later:** policy start date instead of "years held" (with the dated rules, B2), and reading policy documents (B7).
 
-## Decisions needed
+## As built
+- Rules: `packages/kadi/kadi/claim_facts.py` and `packages/api-client/src/claimFacts.ts` (shared by web and phone).
+  Service: `app/services/claim_facts.py`. Routes: `GET`, `PUT` and `DELETE /api/v1/kadi/cases/{id}/facts`. Migration `0007_case_facts`.
+- A source is `typed` or `insurer_letter`. BimaNyay reads the letter without adding it to the case, so there is no document number to give.
+- Names found in the reason, the clause and the diagnosis are masked before saving, so a filled-in reason can show
+  `[REDACTED]`; the form says so. Masking finds most names, not every one.
+- Emptying the claim number or the letter date, or answering "No" about policy terms, removes the saved fact at the next check.
+- A fact keeps its 20 newest earlier values. Removing a fact removes those too.
+- **Which facts did the first appeal use?** If a fact changed on a later day, the follow-up asks when the first appeal was sent and
+  uses the values held at the end of that day. A correction made the same day counts as a typing mistake.
+- **Whether fraud was alleged is not stored.** When it matters, the follow-up asks whether the first letter said so too, so the letter
+  cannot call an old allegation new.
+- The amount paid and the sum insured are accepted by the API but no screen saves them yet: the amount paid is shown without a tick,
+  so the person has not confirmed it, and no form asks for the sum insured.
+- The phone shows and removes facts on the BimaNyay screen; correcting one is done in the form.
+
+## Decisions taken
+All three recommendations were approved on 2026-12-20.
 1. **Which quotes to keep.** Recommended: the reason and the clause only. The alternative is all of them (option C).
 2. **Keep a value after it is corrected?** Recommended: yes, until the case is deleted, because the follow-up letter compares
    old and new. The alternative is to overwrite it, and then follow-ups work only in one sitting.

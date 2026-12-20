@@ -1,0 +1,49 @@
+// The confirmed claim facts of a case (ADR-041). The rules are shared with the web in shared/api-client.
+import { apiClient } from '../api/client';
+import type { ApiError } from '../api';
+import { claimFactPaths, type ClaimFact, type ClaimFactInput, type ClaimFactList, type FactKey } from '../shared/api-client';
+import { msg } from '../translations/tr';
+
+/** A case whose owner did not agree to keep details has none: that is an answer, not a failure. */
+export const loadClaimFacts = (caseId: string): Promise<ClaimFact[]> =>
+  apiClient.get<ClaimFactList>(claimFactPaths.list(caseId)).then(
+    (body) => body.facts,
+    (e: ApiError) => {
+      if (e?.statusCode === 403) return [];
+      throw e;
+    },
+  );
+
+export const saveClaimFacts = (caseId: string, facts: ClaimFactInput[]): Promise<ClaimFact[]> =>
+  apiClient.put<ClaimFactList>(claimFactPaths.list(caseId), { facts }).then((body) => body.facts);
+
+/** Removes the fact and its earlier values. 404 counts as done. */
+export const removeClaimFact = (caseId: string, key: FactKey): Promise<void> =>
+  apiClient.delete<void>(claimFactPaths.one(caseId, key)).catch((e: ApiError) => {
+    if (e?.statusCode !== 404) throw e;
+  });
+
+export const FACT_LABEL: Record<FactKey, string> = {
+  insurer_name: msg('Insurer'),
+  policy_number: msg('Policy number'),
+  claim_number: msg('Claim number'),
+  letter_date: msg("Date of the insurer's rejection letter"),
+  claimed_amount: msg('Amount you claimed'),
+  paid_amount: msg('Amount the insurer paid'),
+  denied_amount: msg('Amount refused'),
+  stated_reason: msg("The insurer's reason"),
+  clause_cited: msg('Clause the insurer cites'),
+  denial_category: msg('Type of denial'),
+  diagnosis: msg('Diagnosis'),
+  hospital_name: msg('Hospital'),
+  sum_insured: msg('Sum insured'),
+  policy_age_years: msg('Years the policy has been held'),
+};
+
+const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(['claimed_amount', 'paid_amount', 'denied_amount', 'sum_insured']);
+
+/** How a saved value is shown; the types of denial come in the person's language from the form. */
+export function factText(key: FactKey, value: string, categoryLabels: Record<string, string>): string {
+  if (key === 'denial_category') return categoryLabels[value] ?? value;
+  return AMOUNTS.has(key) ? `₹${Number(value).toLocaleString('en-IN')}` : value;
+}

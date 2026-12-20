@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import type { DenialLetterRead } from '../app/lib/denialLetter';
 import {
   FORM_CATEGORIES, TYPED, actionRows, amountWarnings, categoryState, chooseCandidate, collectPatch, confirmedCount,
-  dateIsOverAYearOld, dateProblem, editRow, initialRows, isReady, letterCategory, letterRows, pendingCount, picksAnotherReason, rowStatus, tickRow,
+  dateIsOverAYearOld, dateProblem, editRow, initialRows, isReady, letterCategory, collectFacts, letterRows, pendingCount, picksAnotherReason, rowStatus, tickRow,
   type RowState,
 } from '../app/lib/confirmFacts';
 
@@ -156,6 +156,37 @@ describe('the denial category', () => {
     assert.equal(collectPatch(rows, TODAY, 'ROOM_RENT_CAPPING').denialCategory, 'ROOM_RENT_CAPPING');
     assert.equal(collectPatch(rows, TODAY, null).denialCategory, undefined);
     assert.ok(FORM_CATEGORIES.includes('PED_NON_DISCLOSURE'));
+  });
+});
+
+describe('the confirmed rows as facts to keep (ADR-041)', () => {
+  const keys = (rows: ReturnType<typeof initialRows>) => collectFacts(rows, TODAY, null).map((f) => f.key);
+  it('an unconfirmed value is never kept', () => {
+    const rows = initialRows(facts({ policy_number: found('P-1'), claimed_amount: unclear('1', '2'), paid_amount: found('5') }));
+    assert.deepEqual(keys(rows), []);
+  });
+  it('a ticked value is marked as the letter, an edited one as typed', () => {
+    let rows = initialRows(facts({ policy_number: found('P-1'), insurer_name: found('Sample') }));
+    rows = replace(rows, tickRow(row(rows, 'policy_number'), true));
+    rows = replace(rows, editRow(row(rows, 'insurer_name'), 'Sample Insurer'));
+    const kept = collectFacts(rows, TODAY, 'MADE_UP');
+    assert.deepEqual(kept.map((f) => [f.key, f.value, f.source]), [['insurer_name', 'Sample Insurer', 'typed'], ['policy_number', 'P-1', 'insurer_letter']]);
+    assert.ok(kept.every((f) => f.quote === undefined));
+  });
+  it("only the reason and the clause carry the letter's words, and not once edited", () => {
+    let rows = initialRows(facts({ stated_reason: found('Bills missing'), clause_cited: found('4.1') }));
+    rows = replace(rows, tickRow(row(rows, 'stated_reason'), true));
+    rows = replace(rows, tickRow(row(rows, 'clause_cited'), true));
+    assert.ok(collectFacts(rows, TODAY, null).every((f) => f.quote));
+    rows = replace(rows, editRow(row(rows, 'clause_cited'), '4.2'));
+    assert.equal(collectFacts(rows, TODAY, null).find((f) => f.key === 'clause_cited')?.quote, undefined);
+  });
+  it('a picked reason is the letter, a typed one is not, and the agreed type goes along', () => {
+    let rows = initialRows(facts({ stated_reason: unclear('Bills missing', 'Late notice') }));
+    rows = replace(rows, chooseCandidate(row(rows, 'stated_reason'), 'Late notice'));
+    assert.deepEqual(collectFacts(rows, TODAY, 'DELAYED_INTIMATION').map((f) => [f.key, f.source]), [['stated_reason', 'insurer_letter'], ['denial_category', 'typed']]);
+    rows = replace(rows, editRow(chooseCandidate(row(rows, 'stated_reason'), TYPED), 'My words'));
+    assert.deepEqual(collectFacts(rows, TODAY, null).map((f) => f.source), ['typed']);
   });
 });
 

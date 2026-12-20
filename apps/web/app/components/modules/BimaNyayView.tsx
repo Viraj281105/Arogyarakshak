@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Language, translations } from "../../translations";
 import { useApi, caseAuthHeaders } from "../../hooks/useApi";
 import { StatePanel } from "../clinical/StatePanel";
@@ -21,6 +21,8 @@ import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import type { DenialLetterRead } from "../../lib/denialLetter";
 import type { FormPatch } from "../../lib/confirmFacts";
+import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
+import { appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, isFromCase, type ClaimFact, type ClaimFactInput, type FactKey } from "../../shared/api-client";
 
 interface BimaNyayViewProps {
   currentLang: Language;
@@ -75,6 +77,67 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // Exactly what the first analysis was sent with: the follow-up letter compares the insurer's newest letter to it.
   const [analyzedFacts, setAnalyzedFacts] = useState<AnalyzedFacts | null>(null);
 
+  // What the person confirmed for this case before (ADR-041). Their own values, so they may fill the form;
+  // each stays marked "from your case" until it is changed.
+  const [saved, setSaved] = useState<ClaimFact[]>([]);
+  const [filledFromCase, setFilledFromCase] = useState(false);
+  const [saveState, setSaveState] = useState<"saved" | "failed" | null>(null);
+  const lastCase = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!caseId) return;
+    // Another case was open here: none of its values may stay. Otherwise what the person typed first wins.
+    const replace = lastCase.current !== null && lastCase.current !== caseId;
+    lastCase.current = caseId;
+    let cancelled = false;
+    const fill = (facts: ClaimFact[]) => {
+      const form = formFromFacts(facts);
+      const put = (set: React.Dispatch<React.SetStateAction<string>>, value: string | undefined, empty = "") =>
+        set((typed) => (replace || typed === empty ? value ?? empty : typed));
+      put(setPolicyNumber, form.policyNumber);
+      put(setInsurerName, form.insurerName);
+      put(setPolicyAgeYears, form.policyAgeYears);
+      put(setClaimedAmount, form.claimedAmount);
+      put(setDeniedAmount, form.deniedAmount);
+      put(setDenialCategory, form.denialCategory);
+      put(setDenialReason, form.denialReason);
+      put(setDiagnosis, form.diagnosis);
+      put(setClaimNumber, form.claimNumber);
+      put(setReplyDate, form.replyDate);
+      put(setClauseCited, form.clauseCited, "unknown");
+      setSaved(facts);
+      setFilledFromCase(Object.keys(form).length > 0);
+      setSaveState(null);
+      if (replace) {
+        setFraudAlleged("unknown");
+        setStartDate("");
+        setAnalyzedFacts(null);
+      }
+    };
+    loadClaimFacts(caseId).then(
+      (facts) => !cancelled && fill(facts),
+      // The form still works by hand, so a failed load is not an error the person must deal with.
+      () => !cancelled && replace && fill([]),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [caseId]);
+
+  /** Keeps confirmed facts with the case. A failure never stops the check itself. */
+  const keep = async (facts: ClaimFactInput[], cleared: FactKey[] = []) => {
+    if (!caseId || facts.length === 0) return;
+    try {
+      for (const key of cleared) await removeClaimFact(caseId, key);
+      const now = await saveClaimFacts(caseId, facts);
+      if (lastCase.current !== caseId) return;
+      setSaved(now);
+      setSaveState("saved");
+    } catch {
+      if (lastCase.current === caseId) setSaveState("failed");
+    }
+  };
+
   // Every field feeds a legal appeal letter, so none may be blank or invented.
   const bimaNyayFormComplete =
     policyNumber.trim() !== "" &&
@@ -90,7 +153,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   ).length;
 
   // The ONLY place a value read from the letter enters the form. `patch` holds confirmed rows only (confirmFacts.ts).
-  const applyLetterValues = (patch: FormPatch) => {
+  const applyLetterValues = (patch: FormPatch, facts: ClaimFactInput[]) => {
+    void keep(facts);
     if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
     if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
     if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
@@ -123,6 +187,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       insurer_letter_date: replyDate || null,
     };
     setAnalyzedFacts(facts);
+    void keep(factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), clearedFacts(saved, { claimNumber, replyDate, clauseCited }));
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
       headers: caseAuthHeaders(caseToken),
       body: facts,
@@ -155,11 +220,14 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const denied = parseFloat(deniedAmount);
   const deniedShare = claimed > 0 && denied >= 0 ? Math.min(1, denied / claimed) : null;
 
-  const text = (id: string, label: string, value: string, set: (v: string) => void, number = false, step?: string) => (
+  const fromCase = (key: FactKey, value: string) => isFromCase(saved, key, value) && <span className="ds-optional">{tr("from your case")}</span>;
+
+  const text = (id: string, label: string, key: FactKey, value: string, set: (v: string) => void, number = false, step?: string) => (
     <div className="ds-field">
       <label className="input-label" htmlFor={id}>
         {label}
         <span className="ds-required">{tr("required")}</span>
+        {fromCase(key, value)}
       </label>
       <input
         id={id}
@@ -248,20 +316,27 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           </StatePanel>
         )}
 
+        {filledFromCase && (
+          <StatePanel kind="info">
+            {tr("We filled in the details you confirmed for this case before. Check them, and change anything that is different now.")}
+            {denialReason.includes(HIDDEN_MARK) && ` ${tr("Where you see [REDACTED], a name was hidden when the reason was saved. Type it again if your letter needs it.")}`}
+          </StatePanel>
+        )}
+
         <fieldset className="bm-group">
           <legend>{tr("The policy")}</legend>
           <div className="bm-grid-3">
-            {text("bm-policy", t.policyNumber, policyNumber, setPolicyNumber)}
-            {text("bm-insurer", t.insurerName, insurerName, setInsurerName)}
-            {text("bm-tenure", t.policyAgeYears, policyAgeYears, setPolicyAgeYears, true, "0.5")}
+            {text("bm-policy", t.policyNumber, "policy_number", policyNumber, setPolicyNumber)}
+            {text("bm-insurer", t.insurerName, "insurer_name", insurerName, setInsurerName)}
+            {text("bm-tenure", t.policyAgeYears, "policy_age_years", policyAgeYears, setPolicyAgeYears, true, "0.5")}
           </div>
         </fieldset>
 
         <fieldset className="bm-group">
           <legend>{tr("The money")}</legend>
           <div className="ds-grid">
-            {text("bm-claimed", t.claimedAmount, claimedAmount, setClaimedAmount, true)}
-            {text("bm-denied", t.deniedAmount, deniedAmount, setDeniedAmount, true)}
+            {text("bm-claimed", t.claimedAmount, "claimed_amount", claimedAmount, setClaimedAmount, true)}
+            {text("bm-denied", t.deniedAmount, "denied_amount", deniedAmount, setDeniedAmount, true)}
           </div>
           {deniedShare !== null && (
             <div className="bm-share" aria-live="polite">
@@ -282,6 +357,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               <label className="input-label" htmlFor="bm-category">
                 {t.denialCategory}
                 <span className="ds-required">{tr("required")}</span>
+                {fromCase("denial_category", denialCategory)}
               </label>
               <select id="bm-category" className="select-field" value={denialCategory} onChange={(e) => setDenialCategory(e.target.value)}>
                 <option value="" disabled>{tr("Choose the type of rejection")}</option>
@@ -294,7 +370,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
                 <option value="OTHER">{tr("Another reason (not listed)")}</option>
               </select>
             </div>
-            {text("bm-diagnosis", t.diagnosis, diagnosis, setDiagnosis)}
+            {text("bm-diagnosis", t.diagnosis, "diagnosis", diagnosis, setDiagnosis)}
           </div>
           <div className="ds-grid">
             {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
@@ -304,6 +380,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
             <div className="ds-field">
               <label className="input-label" htmlFor="bm-claim-number">
                 {tr("Claim number (not the policy number)")}
+                {fromCase("claim_number", claimNumber)}
               </label>
               <input id="bm-claim-number" type="text" className="input-field" value={claimNumber} onChange={(e) => setClaimNumber(e.target.value)} />
             </div>
@@ -327,6 +404,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <div className="ds-field">
             <label className="input-label" htmlFor="bm-reply-date">
               {tr("Date of the insurer's rejection letter")}
+              {fromCase("letter_date", replyDate)}
             </label>
             <input
               id="bm-reply-date"
@@ -345,6 +423,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
             <label className="input-label" htmlFor="bm-reason">
               {t.denialReason}
               <span className="ds-required">{tr("required")}</span>
+              {fromCase("stated_reason", denialReason)}
             </label>
             <textarea id="bm-reason" className="textarea-field" rows={3} value={denialReason} onChange={(e) => setDenialReason(e.target.value)} />
           </div>
@@ -371,10 +450,27 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               {missingCount === 1 ? tr("1 field still empty.") : tr("{count} fields still empty.", { count: missingCount })}</span>
           )}
         </div>
+        {saveState === "saved" && (
+          <p className="bn-fine" role="status">{tr("These details are saved with your case. You can see, change or remove them on the case page.")}</p>
+        )}
+        {saveState === "failed" && (
+          <p className="bn-fine bm-fact-warn" role="status">{tr("These details could not be saved with your case. You may have to type them again next time.")}</p>
+        )}
         {analyzeApi.error && (
           <StatePanel kind="error" onRetry={handleAnalyze}>{tr("Could not check the denial: {error}", { error: analyzeApi.error })}</StatePanel>
         )}
       </section>
+
+      {/* Also without a check on this visit: the insurer's reply usually comes days later. */}
+      {((result && analyzedFacts) || appealFacts(saved)) && (
+        <FollowUpLetter
+          key={`${caseId ?? ""}:${result ? JSON.stringify(analyzedFacts) : ""}`}
+          saved={saved}
+          checkedNow={result ? analyzedFacts : null}
+          currentLang={currentLang}
+          caseToken={caseToken}
+        />
+      )}
 
       <DeductionMatch caseId={caseId} caseToken={caseToken} deniedAmount={deniedAmount} />
 
@@ -386,7 +482,6 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <LazyModulePlan module="bimanyay" result={result} timeline={timelineApi.data?.timeline_events ?? []} caseId={caseId} />
           <ClinicalSection result={result} caseId={caseId} caseToken={caseToken} insurerName={insurerName} />
           <AppealDrafts result={result} currentLang={currentLang} />
-          {analyzedFacts && <FollowUpLetter key={JSON.stringify(analyzedFacts)} earlier={analyzedFacts} currentLang={currentLang} caseToken={caseToken} />}
           {/* Real Statutory SLA Tracker */}
           <SlaTimeline
             timeline={timelineApi.data}

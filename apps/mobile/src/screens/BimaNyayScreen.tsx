@@ -28,6 +28,9 @@ import { NextStep } from './bimanyay/NextStep';
 import { FollowUpLetter } from './bimanyay/FollowUpLetter';
 import { DeductionMatch } from './bimanyay/DeductionMatch';
 import type { FormPatch } from '../services/confirmFacts';
+import { useClaimFacts } from '../hooks/useClaimFacts';
+import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
+import { appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, type ClaimFactInput } from '../shared/api-client';
 import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
 /** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
@@ -80,6 +83,33 @@ export const BimaNyayScreen: React.FC = () => {
   // (YYYY-MM-DD). Both are asked, never filled in: with no start date the deadlines are not calculated.
   const [claimNumber, setClaimNumber] = useState('');
   const [startDate, setStartDate] = useState('');
+  // What the person confirmed for this case before (ADR-041). What they typed here first wins, unless another
+  // case was open on this screen: then none of its values may stay.
+  const [filledFromCase, setFilledFromCase] = useState(false);
+  const { saved, setSaved, saveState, keep } = useClaimFacts(caseId, (facts, replace) => {
+    const form = formFromFacts(facts);
+    const put = (set: React.Dispatch<React.SetStateAction<string>>, value: string | undefined) =>
+      set((typed) => (replace || !typed ? value ?? '' : typed));
+    put(setPolicyNumber, form.policyNumber);
+    put(setInsurerName, form.insurerName);
+    put(setPolicyAge, form.policyAgeYears);
+    put(setClaimedAmount, form.claimedAmount);
+    put(setDeniedAmount, form.deniedAmount);
+    put(setDenialCategory, form.denialCategory);
+    put(setDenialReason, form.denialReason);
+    put(setDiagnosis, form.diagnosis);
+    put(setClaimNumber, form.claimNumber);
+    put(setReplyDate, form.replyDate);
+    setClauseCited((now) => (replace || now === 'unknown' ? (form.clauseCited ? 'yes' : 'unknown') : now));
+    setFilledFromCase(Object.keys(form).length > 0);
+    if (replace) {
+      setFraudAlleged('unknown');
+      setStartDate('');
+      setResult(null);
+      setTimeline(null);
+      setAnalysedFacts(null);
+    }
+  });
 
   // Result state
   const [loading, setLoading] = useState(false);
@@ -143,6 +173,8 @@ export const BimaNyayScreen: React.FC = () => {
       insurer_letter_date: replyDate.trim() || undefined,
     };
 
+    void keep(factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), clearedFacts(saved, { claimNumber, replyDate, clauseCited }));
+
     try {
       const analysisResult = await api.bimanyay.analyze(
         analysisPayload,
@@ -200,7 +232,8 @@ export const BimaNyayScreen: React.FC = () => {
   };
 
   /** The ONLY place a value read from the letter reaches the form, and only a value the person confirmed. */
-  const applyLetterValues = (patch: FormPatch) => {
+  const applyLetterValues = (patch: FormPatch, facts: ClaimFactInput[]) => {
+    void keep(facts);
     if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
     if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
     if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
@@ -250,6 +283,12 @@ export const BimaNyayScreen: React.FC = () => {
         <Text style={[styles.cardTitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
           {m.cardTitle}
         </Text>
+        {filledFromCase && (
+          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.sm }}>
+            {tr('We filled in the details you confirmed for this case before. Check them, and change anything that is different now.')}
+            {denialReason.includes(HIDDEN_MARK) ? ` ${tr('Where you see [REDACTED], a name was hidden when the reason was saved. Type it again if your letter needs it.')}` : ''}
+          </Text>
+        )}
 
         <TextInput
           style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
@@ -388,6 +427,13 @@ export const BimaNyayScreen: React.FC = () => {
           variant="primary"
           disabled={loading}
         />
+        {saveState && (
+          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginTop: spacing.xs }} accessibilityLiveRegion="polite">
+            {saveState === 'saved'
+              ? tr('These details are saved with your case.')
+              : tr('These details could not be saved with your case. You may have to type them again next time.')}
+          </Text>
+        )}
       </Card>
 
       <DeductionMatch caseId={caseId} deniedAmount={deniedAmount} />
@@ -540,7 +586,16 @@ export const BimaNyayScreen: React.FC = () => {
           )}
         </Card>
       )}
-      {result && analysedFacts && <FollowUpLetter earlier={analysedFacts} language={language} />}
+      {/* Also without a check on this visit: the insurer's reply usually comes days later. */}
+      {((result && analysedFacts) || appealFacts(saved)) && (
+        <FollowUpLetter
+          key={`${caseId ?? ''}:${result ? JSON.stringify(analysedFacts) : ''}`}
+          saved={saved}
+          checkedNow={result ? analysedFacts : null}
+          language={language}
+        />
+      )}
+      {caseId && <ClaimDetailsCard caseId={caseId} facts={saved} categoryLabels={categoryLabels} onChange={setSaved} />}
       {caseId && <ActionTracker caseId={caseId} module="bimanyay" />}
       {result && (
         <ClinicalReviewCard

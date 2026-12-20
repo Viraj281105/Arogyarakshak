@@ -17,6 +17,8 @@ import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
 import { clearActiveCase, resolveCaseId } from '../services/activeCase';
 import { tr } from '../translations/tr';
+import { useClaimFacts } from '../hooks/useClaimFacts';
+import { factValue, type ClaimFactInput } from '../shared/api-client';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type DaaviSetuRouteProp = RouteProp<BottomTabParamList, 'DaaviSetu'>;
@@ -54,8 +56,23 @@ export const DaaviSetuScreen: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [offlineQueued, setOfflineQueued] = useState(false);
 
+  // What the person confirmed for this case before (ADR-041); the patient's name is never among it.
+  const { saveState, keep } = useClaimFacts(caseId, (facts, replace) => {
+    setPolicyId((typed) => (replace || !typed ? factValue(facts, 'policy_number') ?? '' : typed));
+    setHospitalName((typed) => (replace || !typed ? factValue(facts, 'hospital_name') ?? '' : typed));
+    if (replace) {
+      setPatientName('');
+      setTreatmentPlan('');
+      setResult(null);
+    }
+  });
 
   const handleGenerate = async () => {
+    const typed: ClaimFactInput[] = [
+      { key: 'policy_number', value: policyId.trim(), source: 'typed' },
+      { key: 'hospital_name', value: hospitalName.trim(), source: 'typed' },
+    ];
+    void keep(typed.filter((f) => f.value));
     setLoading(true);
     setError(null);
     setOfflineQueued(false);
@@ -191,6 +208,13 @@ export const DaaviSetuScreen: React.FC = () => {
           onChangeText={setTreatmentPlan}
         />
 
+        {saveState && (
+          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginTop: spacing.xs }} accessibilityLiveRegion="polite">
+            {saveState === 'saved'
+              ? tr('These details are saved with your case.')
+              : tr('These details could not be saved with your case. You may have to type them again next time.')}
+          </Text>
+        )}
         {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 
         <View style={{ gap: spacing.xs, marginTop: spacing.xs }}>

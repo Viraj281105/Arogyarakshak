@@ -12,6 +12,7 @@ import {
   letterRows,
   picksAnotherReason,
   chooseCandidate,
+  collectFacts,
   collectPatch,
   confirmedCount,
   dateIsOverAYearOld,
@@ -23,6 +24,7 @@ import {
   type FormPatch,
   type RowState,
 } from "../../../lib/confirmFacts";
+import type { ClaimFactInput } from "../../../shared/api-client";
 
 /** Today as YYYY-MM-DD in the person's own calendar (not UTC), which is the day on their letter. */
 function localToday(): string {
@@ -35,8 +37,8 @@ interface ConfirmFactsProps {
   result: DenialLetterRead;
   /** Names for the categories the form offers, in the person's language. */
   categoryLabels: Record<string, string>;
-  /** Called once with the confirmed values only. */
-  onApply: (patch: FormPatch) => void;
+  /** Called once with the confirmed values only: for the form, and as facts to keep with the case. */
+  onApply: (patch: FormPatch, facts: ClaimFactInput[]) => void;
   onCancel: () => void;
 }
 
@@ -80,7 +82,7 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
   };
 
   const apply = () => {
-    if (ready) onApply(collectPatch(rows, today, categoryChoice));
+    if (ready) onApply(collectPatch(rows, today, categoryChoice), collectFacts(rows, today, categoryChoice));
   };
 
   const renderRow = (row: RowState) => {

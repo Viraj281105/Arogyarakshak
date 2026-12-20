@@ -15,6 +15,23 @@ describe('The dispute belongs to the open case (audit 2026-12-19, D10)', () => {
     assert.match(call, /getCaseAccessToken\(caseId\)/);
   });
 
+  it('confirmed facts are kept with the case, and never the name of the patient (ADR-041)', () => {
+    const dispute = read('screens/BimaNyayScreen.tsx');
+    assert.match(dispute, /const applyLetterValues = \(patch: FormPatch, facts: ClaimFactInput\[\]\) => \{\s+void keep\(facts\);/);
+    assert.match(dispute, /void keep\(factsFromForm\(/);
+    const preauth = read('screens/DaaviSetuScreen.tsx');
+    const kept = preauth.slice(preauth.indexOf('const typed: ClaimFactInput[]'), preauth.indexOf('void keep('));
+    assert.match(kept, /policy_number/);
+    assert.doesNotMatch(kept, /patient/i);
+  });
+
+  it('the scan consent says the policy number and the illness are kept, in every language', () => {
+    const consents = read('translations/strings.ts').match(/consentText: '[^']+'/g) ?? [];
+    for (const word of [/policy number and the illness/, /पॉलिसी नंबर और बीमारी/, /पॉलिसी क्रमांक आणि आजार/]) {
+      assert.equal(consents.filter((c) => word.test(c)).length, 1);
+    }
+  });
+
   it('the scan consent names Groq and the 90 days in every language', () => {
     const consents = read('translations/strings.ts').match(/consentText: '[^']+'/g) ?? [];
     assert.equal(consents.length, 3);

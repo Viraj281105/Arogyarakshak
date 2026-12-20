@@ -1,4 +1,5 @@
 import type { components } from '../shared/api-client';
+import type { ClaimFactInput } from '../shared/api-client';
 import { msg } from '../translations/tr';
 import type { DenialLetterRead } from './denialLetter';
 
@@ -242,6 +243,24 @@ export function collectPatch(rows: readonly RowState[], today: string, category:
   }
   if (category && FORM_CATEGORIES.includes(category)) patch.denialCategory = category;
   return patch;
+}
+
+/**
+ * The same confirmed rows as facts to keep with the case (ADR-041). A value is marked as the letter's only while it is
+ * exactly what the letter says. The letter's own words go along for the reason and the clause only.
+ */
+export function collectFacts(rows: readonly RowState[], today: string, category: string | null): ClaimFactInput[] {
+  const facts: ClaimFactInput[] = [];
+  for (const row of rows) {
+    const value = row.value.trim();
+    if (row.spec.target === null || !value || rowStatus(row, today) !== 'done') continue;
+    const key = row.spec.field;
+    const fromLetter = row.fact.state === 'found' ? value === (row.fact.value ?? '').trim() : row.choice !== null && row.choice !== TYPED;
+    const quote = fromLetter && (key === 'stated_reason' || key === 'clause_cited') ? row.fact.quote : null;
+    facts.push({ key, value, source: fromLetter ? 'insurer_letter' : 'typed', ...(quote ? { quote } : {}) });
+  }
+  if (category && FORM_CATEGORIES.includes(category)) facts.push({ key: 'denial_category', value: category, source: 'typed' });
+  return facts;
 }
 
 /** Plain warnings about the confirmed numbers; they never block. */
