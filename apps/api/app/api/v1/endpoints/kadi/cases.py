@@ -165,6 +165,7 @@ async def upload_document(
         filename=file.filename,
         digest=digest,
         job_id=job_id,
+        events=processing_status[case_id],
     )
 
     return {

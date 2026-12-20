@@ -70,7 +70,7 @@ BimaNyay governs the **post-denial dispute and grievance escalation lifecycle**.
   - **Tier 1**: Formal appeal to Insurer Grievance Redressal Officer (GRO).
   - **Tier 2**: Pre-formatted 2,000-character complaint for IRDAI Bima Bharosa portal.
   - **Tier 3**: Standardized Insurance Ombudsman Form VI (Rule 14(1)(b)) petition package.
-- **Grievance SLA Tracking Engine**: Self-reported progress tracker with automated countdowns for the 15-day GRO window, 15-day Bima Bharosa SLA, and 1-year Ombudsman limitation deadline.
+- **Grievance SLA Tracking Engine**: Self-reported progress tracker with automated countdowns for the 14-day GRO window, 15-day Bima Bharosa SLA, and 1-year Ombudsman limitation deadline.
 
 ---
 

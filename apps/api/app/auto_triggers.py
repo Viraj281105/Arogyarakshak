@@ -28,6 +28,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.background import get_background_session
+from app.observability import error_location
 from app.models import KadiCase, KadiEntity, KadiModuleInsight, SchemeSetuCaseProfile
 from app.services.billnyay_audit import build_case_audit, build_case_icd_audit
 from app.services.case_context import load_case_entities
@@ -186,9 +187,9 @@ async def run_auto_triggers(
             ran.append(
                 await upsert_insight(session, case_id, module_check, status="COMPLETED", trigger=trigger, summary=summary)
             )
-        except Exception:
+        except Exception as exc:
             error_id = uuid.uuid4().hex[:12]
-            logger.error("Auto-trigger %s failed [%s] for case=%s", module_check, error_id, case_id, exc_info=True)
+            logger.error("Auto-trigger %s failed [%s] for case=%s: %s at %s", module_check, error_id, case_id, type(exc).__name__, error_location(exc))
             ran.append(
                 await upsert_insight(session, case_id, module_check, status="FAILED", trigger=trigger, error_id=error_id)
             )
@@ -218,6 +219,6 @@ async def run_triggers_in_background(case_id: str, trigger: str, only: Optional[
         async with get_background_session() as session:
             await run_auto_triggers(session, case_id, trigger, only)
             await session.commit()
-    except Exception:
+    except Exception as exc:
         error_id = uuid.uuid4().hex[:12]
-        logger.error("Background auto-trigger run failed [%s] for case=%s", error_id, case_id, exc_info=True)
+        logger.error("Background auto-trigger run failed [%s] for case=%s: %s at %s", error_id, case_id, type(exc).__name__, error_location(exc))

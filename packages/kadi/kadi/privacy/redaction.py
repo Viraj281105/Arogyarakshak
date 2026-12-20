@@ -18,6 +18,8 @@ re-identifying in a small population. Documentation must not claim more than thi
 import re
 from typing import List, Optional, Pattern, Tuple
 
+from kadi.privacy.names import mask_address_blocks, mask_names
+
 REDACTION_MARK = "[REDACTED]"
 
 # The separator between a label and its value. Historically only ":" or "-" (SEC-11
@@ -122,6 +124,36 @@ _PATIENT_NAME_RE = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+_DATE_VALUE = (
+    r"(?:\d{1,4}[/.\-]\w{1,9}[/.\-]\d{1,4}|\d{1,2}(?:st|nd|rd|th)?[^\S\n]+[^\W\d_]+,?[^\S\n]+\d{4}|"
+    r"[^\W\d_]+[^\S\n]+\d{1,2},?[^\S\n]+\d{4})"
+)
+_LABEL_END = r"[^\S\n]*(?:(?:no|number)\b\.?)?[^\S\n]*[:.#\-]?[^\S\n]*)"
+# Date of birth; the insurer's own reference for the claim; a bank account. A plain "Ref No." is left alone:
+# letters cite IRDAI circulars that way.
+_LABELLED_VALUE_PATTERNS: List[Tuple[Pattern[str], str]] = [
+    (
+        re.compile(
+            r"(?P<label>(?<!\w)(?:d\.?o\.?b\.?|date[^\S\n]of[^\S\n]birth|birth[^\S\n]?date|"
+            r"जन्म[^\S\n]?(?:तारीख|तिथि|दिनांक))[^\S\n]*[:\-]?[^\S\n]*)" + _DATE_VALUE,
+            re.IGNORECASE,
+        ),
+        r"\g<label>" + REDACTION_MARK,
+    ),
+    (
+        re.compile(
+            r"(?P<label>(?<!\w)(?:our|your|claim|file)[^\S\n]+ref(?:erence)?\b\.?" + _LABEL_END
+            + r"(?!IRDAI?/)(?=[\w/\-]*\d)[A-Za-z0-9][\w/\-]*",
+            re.IGNORECASE,
+        ),
+        r"\g<label>" + REDACTION_MARK,
+    ),
+    (
+        re.compile(r"(?P<label>(?<!\w)(?:a/?c|account|acct)\b\.?" + _LABEL_END + r"\d[\d \-]{6,20}\d", re.IGNORECASE),
+        r"\g<label>" + REDACTION_MARK,
+    ),
+]
+
 # Free-standing identifiers that can appear anywhere in the text.
 _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
     # Email
@@ -139,9 +171,18 @@ _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
     # Indian mobile number, optionally +91 prefixed. Not preceded by a currency symbol,
     # so billed amounts are never mistaken for phone numbers.
     (
-        re.compile(r"(?<![\d₹.])(?:\+?91[ -]?)?\b[6-9]\d{9}\b(?![\d.])"),
+        re.compile(r"(?<![\d₹.])(?:\+?91[ -]?)?\b[6-9६-९]\d{9}\b(?![\d.])"),
         REDACTION_MARK,
     ),
+    # The same number written in groups, and a landline with its area code.
+    (
+        re.compile(
+            r"(?<![\d₹.,/\-])(?:\+?91[ -]?)?[6-9६-९](?:\d{4}[ -]\d{5}|\d{2}[ -]\d{3}[ -]\d{4})\b(?![.,]?\d)"),
+        REDACTION_MARK,
+    ),
+    (re.compile(r"(?<![\d₹.,/\-])0\d{2,4}[ -]\d{6,8}\b(?![.,]?\d)"), REDACTION_MARK),
+    # UPI ID: like an email address, without the dot.
+    (re.compile(r"(?<![\w.+-])[\w.+-]{2,}@[A-Za-z]{2,}\b(?!\.\w)"), REDACTION_MARK),
 ]
 
 
@@ -154,7 +195,10 @@ def redact_pii(text: str) -> str:
     if not text:
         return text or ""
 
-    redacted = text
+    # Names first: the patterns below would remove the cues that show where a name is.
+    redacted = mask_names(mask_address_blocks(text, REDACTION_MARK), REDACTION_MARK)
+    for pattern, replacement in _LABELLED_VALUE_PATTERNS:
+        redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _LABELLED_IDENTIFIER_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI:

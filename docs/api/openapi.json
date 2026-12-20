@@ -453,6 +453,11 @@
       },
       "AppealResponse": {
         "properties": {
+          "ai_draft_blocked": {
+            "default": false,
+            "title": "Ai Draft Blocked",
+            "type": "boolean"
+          },
           "appeal_letter": {
             "title": "Appeal Letter",
             "type": "string"
@@ -3241,7 +3246,7 @@
             "type": "string"
           },
           "gro_deadline_days": {
-            "default": 15,
+            "default": 14,
             "title": "Gro Deadline Days",
             "type": "integer"
           },
@@ -6953,7 +6958,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim/pdf": {
       "get": {
-        "description": "Downloads the compiled IRDAI Standard Pre-Authorization Form (Annexure-B) PDF.\n\nRenders strictly from the claim submitted via POST .../claim. Nothing on this form is\ninvented: a pre-authorization form is signed and filed with an insurer, so a\nfabricated policy number or a placeholder patient name would be worse than no form.\nIf no claim has been submitted yet, this returns 409 rather than guessing.",
+        "description": "Downloads the pre-authorisation information sheet (PDF), which is not an official form.\n\nRenders strictly from the claim submitted via POST .../claim. Nothing on this form is\ninvented: a pre-authorization form is signed and filed with an insurer, so a\nfabricated policy number or a placeholder patient name would be worse than no form.\nIf no claim has been submitted yet, this returns 409 rather than guessing.",
         "operationId": "download_preauth_pdf_api_v1_daavisetu_cases__case_id__claim_pdf_get",
         "parameters": [
           {
@@ -7156,7 +7161,7 @@
     },
     "/api/v1/daavisetu/claim-form-schema": {
       "get": {
-        "description": "Returns the universal claim form JSON Schema (#79): DaaviSetu's canonical claim\nfields, annotated with the Annexure-B form section each maps to. Static and\ncase-independent, so it takes no case_id and no consent check.",
+        "description": "Returns the universal claim form JSON Schema (#79): DaaviSetu's canonical claim\nfields, annotated with the sheet section each maps to. Static and\ncase-independent, so it takes no case_id and no consent check.",
         "operationId": "claim_form_schema_api_v1_daavisetu_claim_form_schema_get",
         "responses": {
           "200": {

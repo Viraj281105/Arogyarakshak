@@ -45,7 +45,12 @@ export const AppealCard: React.FC<{
         />
       </View>
 
-      {!appealResult.llm_backed && (
+      {appealResult.ai_draft_blocked && (
+        <Notice tone="warning">
+          {tr('The AI draft was discarded because it contained details that are not in your documents. This is the standard letter instead. Add your own facts before sending.')}
+        </Notice>
+      )}
+      {!appealResult.llm_backed && !appealResult.ai_draft_blocked && (
         <Notice tone="warning">{m.appealTemplateNotice}</Notice>
       )}
       {appealResult.llm_backed && (

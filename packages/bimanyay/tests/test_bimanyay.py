@@ -109,9 +109,9 @@ def test_grievance_timeline_deadlines():
     assert timeline.insurer_name == "Star Health"
     assert len(timeline.timeline_events) == 3
     assert timeline.timeline_events[0].tier == "LEVEL_1_GRO"
-    assert timeline.timeline_events[0].deadline_date == "2026-03-16"
+    assert timeline.timeline_events[0].deadline_date == "2026-03-15"
     assert timeline.timeline_events[1].tier == "LEVEL_2_BIMA_BHAROSA"
-    assert timeline.timeline_events[1].deadline_date == "2026-03-31"
+    assert timeline.timeline_events[1].deadline_date == "2026-03-30"
     assert timeline.timeline_events[2].tier == "LEVEL_3_OMBUDSMAN"
     assert timeline.timeline_events[2].deadline_date == "2027-03-01"
 

@@ -29,14 +29,14 @@ cases are genuinely temporary, on a schedule the server itself enforces.
 
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List
 
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.models import KadiCase
+from app.models import BimaNyayCase, BimaNyayGrievance, BimaNyayTimelineEvent, KadiCase
 
 logger = logging.getLogger("arogyarakshak.api.case_retention")
 
@@ -73,6 +73,29 @@ async def sweep_expired_cases(db: AsyncSession) -> int:
     return purged
 
 
+async def sweep_expired_disputes(db: AsyncSession) -> int:
+    """Deletes BimaNyay records made without a case once they are as old as a case may get. They hold a policy
+    number and a diagnosis, and nothing else would ever remove them short of deleting the account."""
+    cutoff = datetime.utcnow() - timedelta(days=settings.case_ttl_days)
+    old_grievances = select(BimaNyayGrievance.id).where(
+        BimaNyayGrievance.case_id.is_(None), BimaNyayGrievance.created_at <= cutoff
+    )
+    try:
+        await db.execute(delete(BimaNyayTimelineEvent).where(BimaNyayTimelineEvent.grievance_id.in_(old_grievances)))
+        removed = 0
+        for model in (BimaNyayGrievance, BimaNyayCase):
+            result = await db.execute(delete(model).where(model.case_id.is_(None), model.created_at <= cutoff))
+            removed += result.rowcount or 0
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        logger.exception("Dispute record sweep failed; will retry on the next sweep.")
+        return 0
+    if removed:
+        logger.info("Retention sweep removed %d stand-alone dispute record(s).", removed)
+    return removed
+
+
 async def sweep_expired_account_records(db: AsyncSession) -> int:
     """ADR-026: deletes revoked, expired or idle sessions and used or expired account
     tokens so those tables stay bounded. Accounts themselves never expire."""
@@ -99,6 +122,7 @@ async def run_retention_sweep_loop(stop_event: asyncio.Event) -> None:
         try:
             async with get_background_session() as session:
                 await sweep_expired_cases(session)
+                await sweep_expired_disputes(session)
                 await sweep_expired_account_records(session)
         except Exception:
             logger.exception("Retention sweep iteration failed; will retry on the next interval.")

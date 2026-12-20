@@ -80,7 +80,7 @@ The three letters follow the escalation route, and the tracker counts the days a
 stateDiagram-v2
     direction LR
     [*] --> Insurer: claim rejected or part paid
-    Insurer: Grievance officer (15 days)
+    Insurer: Grievance officer (14 days)
     Bharosa: IRDAI Bima Bharosa (15 more days)
     Ombudsman: Insurance Ombudsman (within 365 days)
     Insurer --> Resolved: reply accepted
@@ -140,7 +140,7 @@ Domain packages are pure Python and DB-agnostic; persistence lives in `apps/api`
 | **Kadi** (`packages/kadi`) | Transient OCR (EasyOCR/PyMuPDF), rule-based or Groq extraction, cross-script entity resolution, OCR-uncertainty plan, medicine trust gate, clinical-review domain, case timeline | — |
 | **BillNyay** | Line-by-line bill audit, clinical plausibility (not necessity), 5-agent appeal letter, signed PDF | CGHS rate subset (curated JSON) |
 | **DawaCheck** | Medicine price vs NPPA ceiling **per tablet/capsule/vial**, with an explicit price basis; generic suggestions | 11 formulations, NPPA ceilings of 1 April 2026 |
-| **DaaviSetu** | Pre-authorization documentation readiness (never approval odds), institution playbooks, Annexure-B PDF | Generic checklist + private playbooks |
+| **DaaviSetu** | Pre-authorization documentation readiness (never approval odds), institution playbooks, information sheet for the hospital desk (not an official form) | Generic checklist + private playbooks |
 | **BimaNyay** | Denial clause audit, 3-tier appeals (GRO → Bima Bharosa → Ombudsman), SLA tracker, part-payment line matching | IRDAI Master Circular 2024 (cited clauses) |
 | **SchemeSetu** | Provisional PM-JAY / MJPJAY eligibility with sources (income is non-determinative) | Cited official criteria |
 
@@ -175,7 +175,8 @@ Rules the code enforces (and tests pin):
 <img src="docs/assets/readme/privacy.svg" alt="The uploaded file is read in memory; only facts, a digest and a redacted excerpt are kept" width="100%">
 
 - The **uploaded file is never stored** — it is processed in memory. Only a SHA-256 digest (duplicate guard), extracted entities, and a **redacted** 1,000-character excerpt are kept.
-- The patient's name is extracted in memory and **not persisted**; the excerpt is stripped of names, phone numbers, Aadhaar/PAN and addresses (direct identifiers only — this is not formal anonymisation).
+- Names, phone numbers, Aadhaar/PAN and addresses are **masked** in the excerpt and in any text sent to the AI service. Masking works by patterns and can miss some; this is not formal anonymisation.
+- With a Groq key and the person's consent, masked text goes to Groq, which stores data in the United States. Without consent, only local rules read the document.
 - A case is deleted on request (`DELETE /api/v1/kadi/cases/{id}`) or automatically after `CASE_TTL_DAYS` (default 90). Deletion removes everything derived from the case, including clinical-review records and signed PDFs.
 - **Sign-in is required** for every case and module (ADR-029); a case opens only for the account that owns it. Public pages, registration, sign-in, password reset and email verification are the exceptions. Account email is off unless Gmail is configured (ADR-030).
 - Designed around DPDP Act 2023 data-minimisation principles; **no compliance certification is claimed**.

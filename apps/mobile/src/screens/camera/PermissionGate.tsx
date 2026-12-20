@@ -38,7 +38,7 @@ export const PermissionGate: React.FC<{ loading: boolean; onRequest: () => void;
         <Text style={[styles.permissionMsg, { color: colors.textSecondary, fontSize: typography.sizes.sm, lineHeight: typography.lineHeights.sm, marginVertical: spacing.md, textAlign: 'center' }]}>
           {t.scanner.cameraPermissionMsg}
         </Text>
-        <Badge label={tr('BYOD Zero Retention')} variant="brand" style={{ alignSelf: 'center', marginBottom: spacing.lg }} />
+        <Badge label={tr('Your file is not kept')} variant="brand" style={{ alignSelf: 'center', marginBottom: spacing.lg }} />
 
         <Button
           title={t.scanner.grantPermission}

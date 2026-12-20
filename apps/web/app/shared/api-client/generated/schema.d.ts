@@ -406,7 +406,7 @@ export interface paths {
         };
         /**
          * Download Preauth Pdf
-         * @description Downloads the compiled IRDAI Standard Pre-Authorization Form (Annexure-B) PDF.
+         * @description Downloads the pre-authorisation information sheet (PDF), which is not an official form.
          *
          *     Renders strictly from the claim submitted via POST .../claim. Nothing on this form is
          *     invented: a pre-authorization form is signed and filed with an insurer, so a
@@ -476,7 +476,7 @@ export interface paths {
         /**
          * Claim Form Schema
          * @description Returns the universal claim form JSON Schema (#79): DaaviSetu's canonical claim
-         *     fields, annotated with the Annexure-B form section each maps to. Static and
+         *     fields, annotated with the sheet section each maps to. Static and
          *     case-independent, so it takes no case_id and no consent check.
          */
         get: operations["claim_form_schema_api_v1_daavisetu_claim_form_schema_get"];
@@ -2564,6 +2564,11 @@ export interface components {
         };
         /** AppealResponse */
         AppealResponse: {
+            /**
+             * Ai Draft Blocked
+             * @default false
+             */
+            ai_draft_blocked: boolean;
             /** Appeal Letter */
             appeal_letter: string;
             /** Case Id */
@@ -3790,7 +3795,7 @@ export interface components {
             date_initiated: string;
             /**
              * Gro Deadline Days
-             * @default 15
+             * @default 14
              */
             gro_deadline_days: number;
             /** Insurer Name */

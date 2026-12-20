@@ -61,8 +61,11 @@ ${appealData.clinical_annex}`);
       </div>
       <p className="bn-fine">{tr("This letter is drafted by software. It is not legal advice and not a clinician's opinion; review it before sending.")}</p>
 
-      {!appealData.llm_backed && (
-        <div className="bn-notice is-warning" role="note">{tr("Offline template: no AI backend is configured, so this is a static statutory draft, not a case-specific analysis. Review carefully before sending.")}</div>
+      {appealData.ai_draft_blocked && (
+        <div className="bn-notice is-warning" role="note">{tr("The AI draft was discarded because it contained details that are not in your documents. This is the standard letter instead. Add your own facts before sending.")}</div>
+      )}
+      {!appealData.llm_backed && !appealData.ai_draft_blocked && (
+        <div className="bn-notice is-warning" role="note">{tr("Standard letter: no AI draft was available, so this letter says nothing specific about your case. Add your own facts before sending.")}</div>
       )}
       {!appealData.denial_facts_extracted && appealData.letter_kind !== "hospital_bill_query" && (
         <div className="bn-notice is-warning" role="note">{tr("Denial details could not be extracted from your document. Fill in the denial code, insurer reason, and policy clause yourself before sending.")}</div>

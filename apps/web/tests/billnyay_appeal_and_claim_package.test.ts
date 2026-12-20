@@ -26,9 +26,9 @@ describe('BillNyay web view drafts and downloads the appeal letter (#18/#66)', (
     assert.ok(/caseAuthHeaders\(caseToken\)/.test(fnMatch![0]), 'must attach the case access token');
   });
 
-  it('never claims LLM grounding when llm_backed is false — renders the offline-template disclosure', () => {
+  it('never claims LLM grounding when llm_backed is false — renders the standard-letter disclosure', () => {
     assert.ok(
-      /!appealData\.llm_backed[\s\S]{0,700}Offline template/.test(billNyayViewSrc),
+      /!appealData\.llm_backed[\s\S]{0,700}Standard letter/.test(billNyayViewSrc),
       'llm_backed === false must render a disclosure, not be silently dropped'
     );
   });

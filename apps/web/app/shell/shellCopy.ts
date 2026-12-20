@@ -82,7 +82,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
   en: {
     appName: APP_NAME.en,
     tagline: "Statutory Healthcare Cost & Insurance Rights Intelligence",
-    byodBadge: "BYOD: Zero Document Retention",
+    byodBadge: "Your file is not kept",
     byodDescription: "Files are parsed in transient RAM memory and purged immediately after extraction.",
     prototype: "Prototype",
     prototypeTitle: "Release candidate of an academic project — not a production medical or legal service",
@@ -136,7 +136,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
       sources: "Reference sources",
       explore: "Explore",
       notAdvice: "Not legal or medical advice",
-      zeroRetention: "Zero Document Retention (BYOD)",
+      zeroRetention: "Uploaded files are not kept",
       academic: "Academic prototype",
       copyright: "© 2026 ArogyaRakshak (आरोग्यरक्षक) — Open Source AGPL-3.0 License",
     },
@@ -144,7 +144,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
   hi: {
     appName: APP_NAME.hi,
     tagline: "संवैधानिक स्वास्थ्य खर्च और बीमा अधिकार विश्लेषण",
-    byodBadge: "BYOD: शून्य दस्तावेज़ संचयन नीति",
+    byodBadge: "आपकी फ़ाइल नहीं रखी जाती",
     byodDescription: "दस्तावेज़ केवल अस्थायी रैम (RAM) में प्रोसेस होते हैं और निष्कर्षण के तुरंत बाद हटा दिए जाते हैं।",
     // NEEDS NATIVE-SPEAKER QA: every string from here to `tabs` is new in WS4.
     prototype: "प्रोटोटाइप",
@@ -202,7 +202,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
       sources: "संदर्भ स्रोत",
       explore: "देखें",
       notAdvice: "कानूनी या चिकित्सा सलाह नहीं",
-      zeroRetention: "शून्य दस्तावेज़ संचयन (BYOD)",
+      zeroRetention: "अपलोड की गई फ़ाइलें नहीं रखी जातीं",
       academic: "शैक्षणिक प्रोटोटाइप",
       copyright: "© 2026 आरोग्यरक्षक (ArogyaRakshak) — ओपन सोर्स AGPL-3.0 लाइसेंस",
     },
@@ -210,7 +210,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
   mr: {
     appName: APP_NAME.mr,
     tagline: "वैधानिक आरोग्य खर्च व विमा हक्क मार्गदर्शन",
-    byodBadge: "BYOD: शून्य दस्तऐवज संचयन",
+    byodBadge: "तुमची फाइल ठेवली जात नाही",
     byodDescription: "दस्तऐवज फक्त तात्पुरत्या रॅम (RAM) मध्ये तपासले जातात आणि लगेच नष्ट केले जातात.",
     // NEEDS NATIVE-SPEAKER QA: every string from here to `tabs` is new in WS4.
     prototype: "प्रोटोटाइप",
@@ -268,7 +268,7 @@ export const shellCopy: Record<Language, ShellCopy> = {
       sources: "संदर्भ स्रोत",
       explore: "पहा",
       notAdvice: "कायदेशीर किंवा वैद्यकीय सल्ला नाही",
-      zeroRetention: "शून्य दस्तऐवज संचयन (BYOD)",
+      zeroRetention: "अपलोड केलेल्या फाइल ठेवल्या जात नाहीत",
       academic: "शैक्षणिक प्रोटोटाइप",
       copyright: "© 2026 आरोग्यरक्षक (ArogyaRakshak) — ओपन सोर्स AGPL-3.0 परवाना",
     },

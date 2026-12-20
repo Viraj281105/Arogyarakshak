@@ -75,7 +75,7 @@ export const CameraScanScreen: React.FC = () => {
           <Icon name={{ image: 'close' }} size={20} color={colors.paletteWarmIvory} />
         </TouchableOpacity>
 
-        <Badge label={tr('BYOD Zero Retention')} variant="brand" />
+        <Badge label={tr('Your file is not kept')} variant="brand" />
 
         <TouchableOpacity
           onPress={() => setFlashOn((prev) => !prev)}
@@ -127,6 +127,9 @@ export const CameraScanScreen: React.FC = () => {
             {t.scanner.consentText}
           </Text>
         </TouchableOpacity>
+        <Text style={[styles.consentLabel, font('sans', '500'), { fontSize: typography.sizes.xs }]}>
+          {tr('Someone seriously ill right now? Call 108 or 112. This app cannot help in an emergency.')}
+        </Text>
 
         <TouchableOpacity
           onPress={capture}

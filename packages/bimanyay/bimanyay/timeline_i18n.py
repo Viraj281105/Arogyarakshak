@@ -32,28 +32,28 @@ TEXT: Dict[str, Dict[str, str]] = {
     "instr_gro": {
         "en": (
             "Submit the formal appeal to the Grievance Redressal Officer of the insurance company. "
-            "By IRDAI mandate, the insurer must acknowledge within 3 working days and resolve within 15 days."
+            "IRDAI says the insurer must resolve a complaint within 14 days."
         ),
         "hi": (
-            "बीमा कंपनी के शिकायत निवारण अधिकारी को औपचारिक अपील भेजें। IRDAI के निर्देश के अनुसार बीमा कंपनी को "
-            "3 कार्य दिवसों में पावती देनी होती है और 15 दिनों में समाधान करना होता है।"
+            "बीमा कंपनी के शिकायत निवारण अधिकारी को औपचारिक अपील भेजें। IRDAI के अनुसार बीमा कंपनी को "
+            "14 दिनों में शिकायत का समाधान करना होता है।"
         ),
         "mr": (
-            "विमा कंपनीच्या तक्रार निवारण अधिकाऱ्याकडे औपचारिक अपील सादर करा. IRDAI च्या निर्देशानुसार विमा कंपनीने "
-            "3 कामकाजाच्या दिवसांत पोच द्यावी आणि 15 दिवसांत निराकरण करावे."
+            "विमा कंपनीच्या तक्रार निवारण अधिकाऱ्याकडे औपचारिक अपील सादर करा. IRDAI नुसार विमा कंपनीने "
+            "14 दिवसांत तक्रारीचे निराकरण करावे."
         ),
     },
     "instr_bima": {
         "en": (
-            "If the insurer fails to resolve within 15 days or rejects the appeal, register an online "
+            "If the insurer fails to resolve within 14 days or rejects the appeal, register an online "
             "complaint on the IRDAI Bima Bharosa portal (bimabharosa.irdai.gov.in) with the GRO token reference."
         ),
         "hi": (
-            "यदि बीमा कंपनी 15 दिनों में समाधान नहीं करती या अपील अस्वीकार करती है, तो IRDAI के बीमा भरोसा पोर्टल "
+            "यदि बीमा कंपनी 14 दिनों में समाधान नहीं करती या अपील अस्वीकार करती है, तो IRDAI के बीमा भरोसा पोर्टल "
             "(bimabharosa.irdai.gov.in) पर GRO के टोकन संदर्भ के साथ ऑनलाइन शिकायत दर्ज करें।"
         ),
         "mr": (
-            "विमा कंपनीने 15 दिवसांत निराकरण केले नाही किंवा अपील नाकारली, तर IRDAI च्या बीमा भरोसा पोर्टलवर "
+            "विमा कंपनीने 14 दिवसांत निराकरण केले नाही किंवा अपील नाकारली, तर IRDAI च्या बीमा भरोसा पोर्टलवर "
             "(bimabharosa.irdai.gov.in) GRO च्या टोकन संदर्भासह ऑनलाइन तक्रार नोंदवा."
         ),
     },
@@ -87,6 +87,34 @@ TEXT: Dict[str, Dict[str, str]] = {
         "mr": (
             " वरील तारीख वादाच्या सुरुवातीच्या तारखेपासून मोजली आहे कारण विमा कंपनीच्या उत्तराची तारीख दिलेली नाही; "
             "विमा कंपनीने त्याआधी उत्तर दिले असेल, तर तुमची खरी अंतिम तारीख आधीची आहे."
+        ),
+    },
+    "instr_omb_earliest": {
+        "en": (
+            " You can complain once the insurer has rejected your appeal or sent a reply you do not accept, or "
+            "if it has not replied for one month (rule 14(3)(a))."
+        ),
+        "hi": (
+            " बीमा कंपनी के अपील अस्वीकार करने, असंतोषजनक उत्तर देने, या एक महीने तक उत्तर न देने पर आप शिकायत कर सकते हैं "
+            "(नियम 14(3)(a))।"
+        ),
+        "mr": (
+            " विमा कंपनीने अपील नाकारल्यास, असमाधानकारक उत्तर दिल्यास किंवा एक महिना उत्तर न दिल्यास तुम्ही तक्रार करू शकता "
+            "(नियम 14(3)(a))."
+        ),
+    },
+    "instr_omb_late": {
+        "en": (
+            " The year has passed, but the Ombudsman may still accept a late complaint after hearing the insurer's "
+            "objections (rule 14(4)). File as soon as you can and explain in writing why it is late."
+        ),
+        "hi": (
+            " एक वर्ष बीत चुका है, फिर भी बीमा कंपनी की आपत्तियाँ सुनने के बाद लोकपाल देर से की गई शिकायत स्वीकार कर सकते हैं "
+            "(नियम 14(4))। जल्द से जल्द शिकायत करें और देरी का कारण लिखित में बताएँ।"
+        ),
+        "mr": (
+            " एक वर्ष उलटून गेले आहे, तरी विमा कंपनीच्या हरकती ऐकल्यानंतर लोकपाल उशिरा केलेली तक्रार स्वीकारू शकतात "
+            "(नियम 14(4)). शक्य तितक्या लवकर तक्रार करा आणि उशिराचे कारण लेखी सांगा."
         ),
     },
     "headline": {
@@ -135,11 +163,11 @@ TEXT: Dict[str, Dict[str, str]] = {
     },
     "u_escalation": {
         "en": (
-            "This window is placed immediately after the 15-day GRO window; the date the complaint was "
+            "This window is placed immediately after the 14-day GRO window; the date the complaint was "
             "actually escalated is not recorded."
         ),
-        "hi": "यह अवधि 15 दिनों की GRO अवधि के तुरंत बाद रखी गई है; शिकायत असल में किस तारीख को आगे बढ़ाई गई, यह दर्ज नहीं है।",
-        "mr": "हा कालावधी 15 दिवसांच्या GRO कालावधीनंतर लगेच धरला आहे; तक्रार प्रत्यक्षात कोणत्या तारखेला पुढे नेली ते नोंदलेले नाही.",
+        "hi": "यह अवधि 14 दिनों की GRO अवधि के तुरंत बाद रखी गई है; शिकायत असल में किस तारीख को आगे बढ़ाई गई, यह दर्ज नहीं है।",
+        "mr": "हा कालावधी 14 दिवसांच्या GRO कालावधीनंतर लगेच धरला आहे; तक्रार प्रत्यक्षात कोणत्या तारखेला पुढे नेली ते नोंदलेले नाही.",
     },
     "u_rejection_not_used": {
         "en": (

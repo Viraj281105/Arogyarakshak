@@ -3,11 +3,11 @@ DaaviSetu — Universal Claim Form Data Mapping.
 
 A single JSON Schema describing the canonical pre-authorization/claim fields DaaviSetu
 collects (hospital, policy details, procedure, cost), annotated with the physical form
-section each field renders into on the IRDAI Standard Cashless Pre-Authorization Request
-Form (Annexure-B) — the actual document `daavisetu.generator.generate_preauth_pdf`
+section each field renders into on the pre-authorisation
+information sheet — the actual document `daavisetu.generator.generate_preauth_pdf`
 produces today.
 
-"Universal" means one internal schema that every output format (the Annexure-B PDF
+"Universal" means one internal schema that every output format (the information-sheet PDF
 today; any other insurer form layout added later) maps from, so a client never has to
 hardcode DaaviSetu's field names to know what a claim form needs. It is not a claim
 that this already covers every insurer's proprietary form — ArogyaRakshak has no
@@ -17,7 +17,7 @@ actually generates.
 
 from typing import Any, Dict, List
 
-# Physical field labels, exactly as printed on the Annexure-B PDF
+# Physical field labels, exactly as printed on the information-sheet PDF
 # (packages/daavisetu/daavisetu/generator.py). This is the single source of truth for
 # those labels — the PDF generator imports them from here rather than duplicating the
 # strings, so the schema and the rendered form cannot drift apart.
@@ -32,7 +32,7 @@ FORM_SECTIONS: Dict[str, str] = {
 
 # Groups fields the way a claim is actually assembled: who is claiming, under what
 # policy, where/for what clinical reason, and at what cost. `sum_insured` (#84) has no
-# fixed Annexure-B field — the standard form does not carry the policy limit — so it is
+# field on the sheet, which does not carry the policy limit — so it is
 # grouped under "policy" without an `x-form-section` entry.
 FORM_GROUPS: Dict[str, List[str]] = {
     "patient": ["patient_name"],
@@ -45,7 +45,7 @@ FORM_GROUPS: Dict[str, List[str]] = {
 def get_claim_form_json_schema() -> Dict[str, Any]:
     """Returns DaaviSetu's `ClaimData` JSON Schema, annotated with form metadata.
 
-    Each property gains `x-form-section` (the Annexure-B label it renders into, where
+    Each property gains `x-form-section` (the label it renders into, where
     one exists) and `x-form-group`. A client can build an intake form or map to a
     different document layout from this alone, without hardcoding field names.
 

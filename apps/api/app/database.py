@@ -16,6 +16,8 @@ async_db_url = settings.database_url.replace("postgresql://", "postgresql+asyncp
 engine_kwargs = {
     "future": True,
     "pool_pre_ping": True,
+    # A database error would otherwise print the statement's values (diagnosis, policy number) in the log.
+    "hide_parameters": True,
 }
 if "sqlite" in async_db_url:
     engine_kwargs["connect_args"] = {"check_same_thread": False}

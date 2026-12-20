@@ -48,11 +48,12 @@ def test_redaction_alias_is_the_privacy_implementation():
     assert kadi.redaction.__all__ == ["REDACTION_MARK", "contains_direct_identifier", "redact_pii"]
 
 
-def test_privacy_package_imports_nothing_from_kadi():
+def test_privacy_package_imports_nothing_else_from_kadi():
+    """Its own modules may use each other; nothing outside the package may be imported."""
     offenders = {
-        str(path.relative_to(KADI_ROOT)): sorted(_kadi_imports(path))
+        str(path.relative_to(KADI_ROOT)): outside
         for path in (KADI_ROOT / "privacy").glob("*.py")
-        if _kadi_imports(path)
+        if (outside := sorted(n for n in _kadi_imports(path) if not n.startswith("kadi.privacy")))
     }
     assert offenders == {}
 

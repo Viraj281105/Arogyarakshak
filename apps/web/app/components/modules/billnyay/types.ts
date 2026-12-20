@@ -73,6 +73,8 @@ export interface AppealResponse {
   /** "hospital_bill_query" for the offline letter built from the bill audit. */
   letter_kind?: "insurer_denial_appeal" | "hospital_bill_query";
   llm_backed: boolean;
+  /** An AI draft was discarded because it stated a detail found in none of its sources. */
+  ai_draft_blocked?: boolean;
   consensus: { final_verdict: string; weighted_score: number; is_unanimous: boolean };
   revision_count: number;
   document_sha256: string;

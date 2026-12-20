@@ -23,6 +23,7 @@ from app.consent import require_case_consent
 from app.database import get_db
 from app.models import (
     BillNyayAppeal,
+    BimaNyayCase,
     BimaNyayGrievance,
     BimaNyayTimelineEvent,
     DaaviSetuClaim,
@@ -118,6 +119,25 @@ async def download_claim_pack(
         await db.execute(select(BillNyayAppeal.appeal_letter).where(BillNyayAppeal.case_id == case_id))
     ).scalar_one_or_none()
 
+    # The latest dispute drafts (BimaNyay), as they were shown.
+    dispute = (
+        await db.execute(
+            select(BimaNyayCase)
+            .where(BimaNyayCase.case_id == case_id, BimaNyayCase.gro_letter.is_not(None))
+            .order_by(BimaNyayCase.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    dispute_letters = (
+        {
+            "1. To the insurer's grievance officer": dispute.gro_letter,
+            "2. For the IRDAI Bima Bharosa portal": dispute.bima_bharosa_text,
+            "3. Statement for the Insurance Ombudsman": dispute.ombudsman_statement,
+        }
+        if dispute
+        else None
+    )
+
     # 5. DawaCheck rows (deterministic). The helper stages learned brand mappings on the
     # session; this read-only route discards them rather than committing.
     medicines = [m.model_dump(mode="json") for m in await build_case_medicine_benchmarks(case_id, db)]
@@ -140,6 +160,7 @@ async def download_claim_pack(
             grievances=grievances,
             audit=audit,
             appeal_letter=appeal_letter,
+            dispute_letters=dispute_letters,
             medicines=medicines,
             preauth_pdf=preauth_pdf,
             claim_id=claim.id if claim else None,

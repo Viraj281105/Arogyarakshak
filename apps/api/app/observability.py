@@ -144,6 +144,14 @@ def route_template(request: Request) -> str:
     return "<unmatched>"
 
 
+def error_location(exc: BaseException) -> str:
+    """The innermost frame's ``file:line in function``: where it failed, without the message or any value."""
+    frames = traceback.extract_tb(exc.__traceback__)
+    if not frames:
+        return "unknown"
+    return f"{frames[-1].filename.replace(chr(92), '/').rsplit('/', 1)[-1]}:{frames[-1].lineno} in {frames[-1].name}"
+
+
 def internal_error_response(request: Request, exc: BaseException) -> JSONResponse:
     """The 500 answer for an unhandled exception, with its server-side log line.
 
@@ -153,8 +161,7 @@ def internal_error_response(request: Request, exc: BaseException) -> JSONRespons
     amounts), which must not reach a log (PHI rule). The body carries no exception text either.
     """
     error_id = uuid.uuid4().hex[:12]
-    frames = traceback.extract_tb(exc.__traceback__)
-    where = f"{frames[-1].filename.replace(chr(92), '/').rsplit('/', 1)[-1]}:{frames[-1].lineno} in {frames[-1].name}" if frames else "unknown"
+    where = error_location(exc)
     error_logger.error(
         "Unhandled exception [%s] %s on %s at %s", error_id, type(exc).__name__, route_template(request), where
     )

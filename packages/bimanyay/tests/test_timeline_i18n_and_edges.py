@@ -10,8 +10,8 @@ from bimanyay.tracker import calculate_grievance_timeline as timeline, india_tod
 
 # User-supplied text is Devanagari so any Latin word left in a hi/mr event is system-written.
 INSURER = "सिंथेटिक बीमा"
-# Acronyms, the portal address and the letters of cited rule numbers: 14(3)(b), 17(3)(ii), G.S.R. 828(E).
-ALLOWED_LATIN = {"irdai", "gro", "g", "s", "r", "e", "b", "ii", "bimabharosa", "gov", "in"}
+# Acronyms, the portal address and the letters of cited rule numbers: 14(3)(a), 14(3)(b), 17(3)(ii), G.S.R. 828(E).
+ALLOWED_LATIN = {"irdai", "gro", "g", "s", "r", "e", "a", "b", "ii", "bimabharosa", "gov", "in"}
 LATIN = re.compile(r"[A-Za-z][A-Za-z0-9]*")
 
 
@@ -75,18 +75,18 @@ def test_a_leap_year_inside_the_period_makes_the_year_limit_one_day_earlier_not_
 
 
 def test_the_short_windows_cross_a_leap_day_and_month_ends_correctly():
-    r = timeline("X", "2028-02-14", today=date(2028, 2, 15))
+    r = timeline("X", "2028-02-15", today=date(2028, 2, 16))
     assert [e.deadline_date for e in r.timeline_events[:2]] == ["2028-02-29", "2028-03-15"]
     r = timeline("X", "2026-12-31", today=date(2027, 1, 1))
-    assert [e.deadline_date for e in r.timeline_events[:2]] == ["2027-01-15", "2027-01-30"]
+    assert [e.deadline_date for e in r.timeline_events[:2]] == ["2027-01-14", "2027-01-29"]
     r = timeline("X", "2027-01-31", today=date(2027, 2, 1))
-    assert r.timeline_events[0].deadline_date == "2027-02-15"
+    assert r.timeline_events[0].deadline_date == "2027-02-14"
 
 
 def test_the_deadline_day_itself_is_still_active_and_the_next_day_is_overdue():
-    on = timeline("X", "2026-12-01", today=date(2026, 12, 16)).timeline_events[0]
-    after = timeline("X", "2026-12-01", today=date(2026, 12, 17)).timeline_events[0]
-    assert on.deadline_date == "2026-12-16" and on.status == "ACTIVE"
+    on = timeline("X", "2026-12-01", today=date(2026, 12, 15)).timeline_events[0]
+    after = timeline("X", "2026-12-01", today=date(2026, 12, 16)).timeline_events[0]
+    assert on.deadline_date == "2026-12-15" and on.status == "ACTIVE"
     assert after.status == "OVERDUE"
 
 
@@ -109,7 +109,7 @@ def test_an_insurer_reply_before_the_start_date_sets_the_year_limit_from_the_rep
     assert "after the insurer's reply of 2026-06-01" in omb.explanation.headline
     assert "your real deadline is earlier" not in omb.instructions
     # the short windows still count from the start date
-    assert r.timeline_events[0].deadline_date == "2026-12-25"
+    assert r.timeline_events[0].deadline_date == "2026-12-24"
 
 
 def test_an_unreadable_reply_date_is_ignored_and_the_warning_stays():

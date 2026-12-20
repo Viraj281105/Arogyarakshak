@@ -59,7 +59,7 @@ const en = {
     colConfidence: "Reading confidence",
     noConfidence: "Not recorded",
     ocrSource: "OCR",
-    notKept: "Your name is never stored, even in these details.",
+    notKept: "Names are masked before details are kept. Masking can miss some.",
   },
 };
 
@@ -120,7 +120,7 @@ export const overviewCopy: Record<Language, OverviewCopy> = {
       colConfidence: "पढ़ने का भरोसा",
       noConfidence: "दर्ज नहीं",
       ocrSource: "OCR",
-      notKept: "आपका नाम कभी संग्रहीत नहीं होता, इन विवरणों में भी नहीं।",
+      notKept: "विवरण रखने से पहले नाम छिपाए जाते हैं। कुछ छूट सकते हैं।",
     },
   },
   mr: {
@@ -176,7 +176,7 @@ export const overviewCopy: Record<Language, OverviewCopy> = {
       colConfidence: "वाचनाचा विश्वास",
       noConfidence: "नोंदलेले नाही",
       ocrSource: "OCR",
-      notKept: "तुमचे नाव कधीही साठवले जात नाही, या तपशिलांतही नाही.",
+      notKept: "तपशील ठेवण्यापूर्वी नावे झाकली जातात. काही सुटू शकतात.",
     },
   },
 };
