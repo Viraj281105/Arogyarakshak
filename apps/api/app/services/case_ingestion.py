@@ -23,9 +23,10 @@ from typing import Any, Dict, List, Optional
 
 from fastapi.concurrency import run_in_threadpool
 from kadi.clinical_review.transcription import OcrSegment, select_uncertain_segments
-from kadi.extraction import extract_entities_from_text
+from kadi.document_kind import is_insurer_letter
+from kadi.extraction import extract_entities_from_text, run_heuristic_extraction_fallback
 from kadi.ocr.ocr_parser import parse_document
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -45,6 +46,7 @@ from app.models import (
     KadiCase,
     KadiCaseDocument,
 )
+from app.observability import error_location
 from app.services import document_jobs
 from app.services.ingestion_mentions import build_mentions
 from app.telemetry import context_metrics as context_metrics
@@ -139,6 +141,7 @@ async def process_document_background(
     db: Optional[AsyncSession] = None,
     digest: Optional[str] = None,
     job_id: Optional[str] = None,
+    events: Optional[List[Dict[str, Any]]] = None,
 ):
     """Processes an uploaded document: OCR, extraction, entity resolution, persistence,
     then consent-bounded module auto-triggers.
@@ -146,12 +149,13 @@ async def process_document_background(
     ``job_id`` (ADR-019) is the persisted ``kadi_document_jobs`` row the upload created.
     Its terminal state mirrors the last event of this run's progress stream.
     """
-    # Same list object the pipeline appends to, even if a later upload replaces the map entry.
-    events = processing_status.setdefault(case_id, [])
+    # This upload's own list. A later upload to the same case replaces the map entry; the pipeline must
+    # keep writing here, or the two jobs mix and the first is recorded as failed.
+    events = events if events is not None else processing_status.setdefault(case_id, [])
     await document_jobs.set_state(job_id, document_jobs.PROCESSING)
     # A cancellation (shutdown) propagates and leaves the job in flight on purpose: the
     # next start-up marks it interrupted.
-    await _run_pipeline(case_id, file_bytes, filename, db=db, digest=digest)
+    await _run_pipeline(case_id, file_bytes, filename, db=db, digest=digest, events=events)
     terminal = events[-1] if events else {}
     if terminal.get("status") == "completed":
         state = document_jobs.DUPLICATE if terminal.get("duplicate_document") else document_jobs.COMPLETED
@@ -160,12 +164,21 @@ async def process_document_background(
     await document_jobs.set_state(job_id, state, terminal.get("error_id"))
 
 
+async def _case_has_consent(case_id: str, db: Optional[AsyncSession]) -> bool:
+    """Read from the stored case, not from the caller."""
+    session_cm = _wrap_session(db) if db is not None and getattr(db, "is_active", False) else get_background_session()
+    async with session_cm as session:
+        return bool(await session.scalar(select(KadiCase.consent_opt_in).where(KadiCase.id == case_id)))
+
+
 async def _run_pipeline(
     case_id: str,
     file_bytes: bytes,
     filename: str,
     db: Optional[AsyncSession] = None,
     digest: Optional[str] = None,
+    *,
+    events: List[Dict[str, Any]],
 ):
     # The file name can identify the patient (see KadiCaseDocument); log the type only.
     extension = os.path.splitext(filename or "")[1].lower() or "(none)"
@@ -182,13 +195,13 @@ async def _run_pipeline(
         # loop for the entire OCR duration, stalling every other request (including
         # /health and every other case's SSE stream) for as long as this document takes
         # to read. run_in_threadpool runs it on FastAPI's worker thread pool instead.
-        processing_status.setdefault(case_id, []).append({"status": "ocr_start", "progress": 30, "log": "Running document OCR parser..."})
+        events.append({"status": "ocr_start", "progress": 30, "log": "Running document OCR parser..."})
         # Demo mode only: the committed synthetic Scenario C document replays a recorded
         # OCR + extraction result (app.clinical.demo_ocr) so the demo is reproducible.
         replay = demo_ocr_replay(digest, settings.clinical_demo_mode)
         if replay is not None:
             parsed, replayed_extraction = replay
-            processing_status.setdefault(case_id, []).append({"status": "demo_fixture", "progress": 35, "log": DEMO_REPLAY_LOG})
+            events.append({"status": "demo_fixture", "progress": 35, "log": DEMO_REPLAY_LOG})
         else:
             replayed_extraction = None
             with stage_timer("ocr"):
@@ -200,7 +213,7 @@ async def _run_pipeline(
         if not parsed.get("extraction_ok", False):
             reason = parsed.get("extraction_error") or "The document could not be read."
             logger.warning("Extraction failed for case=%s type=%s: %s", case_id, extension, reason)
-            processing_status.setdefault(case_id, []).append({
+            events.append({
                 "status": "failed",
                 "progress": 100,
                 "log": reason,
@@ -222,14 +235,18 @@ async def _run_pipeline(
         # urllib.request.urlopen call (kadi/extraction.py) when GROQ_API_KEY is
         # configured — a blocking network call directly on the event loop, same
         # starvation risk as the OCR step above.
-        processing_status.setdefault(case_id, []).append({"status": "extraction_start", "progress": 60, "log": "Extracting clinical & billing entities with Kadi agent..."})
+        events.append({"status": "extraction_start", "progress": 60, "log": "Extracting clinical & billing entities with Kadi agent..."})
         if replayed_extraction is not None:
             extracted = replayed_extraction
         else:
             with stage_timer("extraction"):
-                extracted = await run_in_threadpool(
-                    extract_entities_from_text, text, api_key=settings.groq_api_key, model=settings.groq_model
-                )
+                if await _case_has_consent(case_id, db):
+                    extracted = await run_in_threadpool(
+                        extract_entities_from_text, text, api_key=settings.groq_api_key, model=settings.groq_model
+                    )
+                else:
+                    # Without consent nothing leaves this server: the local rules read the document.
+                    extracted = await run_in_threadpool(run_heuristic_extraction_fallback, text)
 
         context_metrics.record_context_work("extraction")  # #112: the one extraction pass per document
 
@@ -238,7 +255,7 @@ async def _run_pipeline(
         extracted.extraction_warnings.extend(parse_warnings)
 
         # Step 3: Entity resolution and database write using dedicated session
-        processing_status.setdefault(case_id, []).append({"status": "database_write", "progress": 80, "log": "Saving structured entities to database..."})
+        events.append({"status": "database_write", "progress": 80, "log": "Saving structured entities to database..."})
 
         if db is not None and getattr(db, "is_active", False):
             session_cm = _wrap_session(db)
@@ -252,22 +269,30 @@ async def _run_pipeline(
             case = result.scalar_one_or_none()
             if not case:
                 logger.warning("Case %s was deleted while its document was being processed; the result is dropped.", case_id)
-                processing_status.setdefault(case_id, []).append({"status": "failed", "progress": 100, "log": "Failed: Case not found"})
+                events.append({"status": "failed", "progress": 100, "log": "Failed: Case not found"})
                 _record_case_latency(case_id, "failed")
                 return
 
             # Re-checked here as well as at upload: two identical uploads can be queued
             # before either finishes.
             if await _document_already_ingested(session, case_id, digest):
-                processing_status.setdefault(case_id, []).append(_duplicate_event())
+                events.append(_duplicate_event())
                 _record_case_latency(case_id, "completed")
                 return
 
-            mentions, total_cost = build_mentions(line_items, extracted, text, filename)
+            # The file name can identify the patient, so a neutral label is stored instead.
+            earlier = await session.scalar(
+                select(func.count()).select_from(KadiCaseDocument).where(KadiCaseDocument.case_id == case_id)
+            )
+            extension_label = os.path.splitext(filename or "")[1].lower()
+            label = f"Document {(earlier or 0) + 1}" + (f" ({extension_label})" if extension_label else "")
+            # The amounts in an insurer's letter describe the claim; they are not charges on a bill.
+            from_insurer = is_insurer_letter(text)
+            mentions, total_cost = build_mentions(line_items, extracted, text, label, insurer_letter=from_insurer)
 
             with stage_timer("entity_resolution"):
                 summary = await resolve_and_attach(session, case, mentions, source="upload")
-            processing_status.setdefault(case_id, []).append({
+            events.append({
                 "status": "entity_resolution",
                 "progress": 85,
                 "log": (
@@ -278,9 +303,11 @@ async def _run_pipeline(
 
             flags_log = await _route_uncertain_readings(session, case, case_id, parsed, text, summary)
             if flags_log:
-                processing_status.setdefault(case_id, []).append({"status": "transcription_flags", "progress": 87, "log": flags_log})
+                events.append({"status": "transcription_flags", "progress": 87, "log": flags_log})
 
-            if total_cost > 0:
+            if from_insurer:
+                pass
+            elif total_cost > 0:
                 case.total_charged += total_cost
             elif extracted.total_amount and extracted.total_amount > 0:
                 case.total_charged += extracted.total_amount
@@ -300,7 +327,7 @@ async def _run_pipeline(
             with stage_timer("database_write"):
                 await session.commit()
 
-            processing_status.setdefault(case_id, []).append({
+            events.append({
                 "status": "module_checks",
                 "progress": 90,
                 "log": "Checking which modules have enough context to run automatically...",
@@ -316,7 +343,7 @@ async def _run_pipeline(
             completion += f" Warning: only part of this document could be read ({partial_reason}). Review it before relying on the results."
         if extracted.extraction_warnings:
             completion += " Note: this extraction was flagged for review — see case details."
-        processing_status.setdefault(case_id, []).append({"status": "completed", "progress": 100, "log": completion})
+        events.append({"status": "completed", "progress": 100, "log": completion})
         _record_case_latency(case_id, "completed")
         logger.info(
             "Background task succeeded for case=%s: %d new entities, %d merged, %d pending review.",
@@ -326,10 +353,9 @@ async def _run_pipeline(
         # The SSE log line is rendered in the browser, so it must not carry the raw
         # exception text. The detail goes to the server log against a correlation id.
         error_id = uuid.uuid4().hex[:12]
-        logger.error(
-            "Background task failed [%s] for case=%s: %s", error_id, case_id, e, exc_info=True
-        )
-        processing_status.setdefault(case_id, []).append({
+        # Type and place only: the message or a traceback can quote the document (SECURITY.md).
+        logger.error("Background task failed [%s] for case=%s: %s at %s", error_id, case_id, type(e).__name__, error_location(e))
+        events.append({
             "status": "failed",
             "progress": 100,
             "log": "Document processing failed. Please try uploading the document again.",

@@ -93,7 +93,8 @@ class ClaimPackage(BaseModel):
 
 
 def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
-    """Generates an authentic IRDAI Standard Cashless Pre-Authorization Form (Annexure-B) PDF."""
+    """An information sheet (PDF) for the hospital's insurance desk. It is this project's own layout, not an official
+    form: an insurer's cashless request form (Part C) is several pages long and mostly filled in by the hospital."""
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -143,9 +144,9 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     story = []
 
     # Header
-    story.append(Paragraph("IRDAI STANDARD CASHLESS PRE-AUTHORIZATION REQUEST FORM", title_style))
+    story.append(Paragraph("CASHLESS PRE-AUTHORISATION: INFORMATION SHEET", title_style))
     story.append(Spacer(1, 3))
-    story.append(Paragraph("ANNEXURE-B | GUIDELINES ON STANDARDIZATION OF HEALTH INSURANCE CLAIMS", sub_style))
+    story.append(Paragraph("For the hospital's insurance desk. This is not an IRDAI or insurer form.", sub_style))
     story.append(Spacer(1, 4))
     story.append(Paragraph(f"Pre-Auth Dossier Ref: <b>{claim_id}</b> | Generated on: {datetime.now().strftime('%d-%b-%Y %H:%M')}", sub_style))
     story.append(Spacer(1, 8))

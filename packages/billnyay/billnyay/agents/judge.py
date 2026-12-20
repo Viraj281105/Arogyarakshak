@@ -27,8 +27,12 @@ inputs wherever a check can be made honestly:
 - tone proxy (replaces "tone_professionalism" as a deterministic proxy — NOT an NLP
   tone judgment): is there a salutation, a closing, and no leftover template
   placeholder text (e.g. "[POLICYHOLDER NAME]", "TODO", "Lorem ipsum")?
-- hallucination_risk: does the letter cite a DIFFERENT denial code or claimed-cited
-  amount than the one actually supplied?
+- hallucination_risk: does the letter cite a DIFFERENT denial code than the one actually
+  supplied, or any amount, number, date, period, law, court case, clinician's opinion or
+  concession that none of its sources contains (letter_gate.py)?
+
+A fabrication is not averaged away: an unsupported detail, an unknown citation or leftover
+placeholder text sets ``blocking``, and the letter is then never approved whatever it scores.
 
 None of these checks is a substitute for a human legal/clinical reviewer, and this file
 says so in `meta` rather than implying otherwise. Where a genuine check cannot be made
@@ -41,6 +45,8 @@ import re
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, model_validator
+
+from billnyay.agents.letter_gate import find_unsupported_claims
 
 logger = logging.getLogger("BillNyay.JudgeAgent")
 logger.setLevel(logging.INFO)
@@ -80,9 +86,15 @@ class SubScores(BaseModel):
     hallucination_risk: int = Field(..., ge=0, le=100)
 
 
+# Issues that make a letter unusable, whatever its score.
+_BLOCKING_ISSUES = {"CITE-1", "HALLUC-1", "GROUND-1", "TONE-1"}
+
+
 class JudgeScorecard(BaseModel):
     overall_score: int
     status: str
+    # True when the letter carries an invented detail or unfinished text: it must not be used.
+    blocking: bool = False
     sub_scores: SubScores
     issues: List[Issue]
     confidence_estimate: float = Field(..., ge=0.0, le=1.0)
@@ -107,7 +119,7 @@ class JudgeScorecard(BaseModel):
             / 4
         )
         values["overall_score"] = min(max(overall, 0), 100)
-        values["status"] = "approve" if overall >= 80 else "needs_revision"
+        values["status"] = "approve" if overall >= 80 and not values.get("blocking") else "needs_revision"
         return values
 
 
@@ -448,6 +460,19 @@ def run_judge_agent(
     issues.extend(tone_issues)
     issues.extend(halluc_issues)
 
+    unsupported = find_unsupported_claims(text, denial_details, regulatory_evidence)
+    if unsupported:
+        hallucination = max(hallucination, 90)
+        issues.append(
+            Issue(
+                id="GROUND-1",
+                severity="high",
+                description="The letter states details that are in neither the case's documents nor the "
+                f"verified law library: {unsupported}.",
+                suggested_fix="Remove each of these. Use only the details supplied, and leave out what is not known.",
+            )
+        )
+
     subs = SubScores(
         factual_accuracy=factual,
         citation_consistency=citation,
@@ -463,6 +488,7 @@ def run_judge_agent(
 
     scorecard = JudgeScorecard(
         sub_scores=subs,
+        blocking=any(issue.id in _BLOCKING_ISSUES for issue in issues),
         issues=issues,
         confidence_estimate=confidence,
         meta={

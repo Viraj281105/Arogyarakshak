@@ -8,6 +8,7 @@ from sqlalchemy import (
     Float,
     Boolean,
     ForeignKey,
+    Text,
 )
 
 from app.database import Base
@@ -44,6 +45,10 @@ class BimaNyayCase(Base):
     is_wrongful = Column(Boolean, nullable=True)
     reversal_probability = Column(Float, nullable=True)
     primary_grounds = Column(String, nullable=True)
+    # The drafts as shown, kept only for a case-linked record so the claim pack can carry them.
+    gro_letter = Column(Text, nullable=True)
+    bima_bharosa_text = Column(Text, nullable=True)
+    ombudsman_statement = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

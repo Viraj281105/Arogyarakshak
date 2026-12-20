@@ -8,7 +8,7 @@ members. Active rules are immutable; changes create a new version.
 
 Honest limits, stated wherever rules are shown:
 - Triggers are keyword matches over extracted case text. They do not understand
-  negation ("no seizures") or context, so they over-escalate by design.
+  negation ("no seizures") or context, and they miss any wording not listed.
 - The set of rules is a floor, never a claim of comprehensive coverage.
 """
 
@@ -148,7 +148,8 @@ class ActiveRule:
 
 def _term_pattern(term: str) -> "re.Pattern[str]":
     escaped = r"\s+".join(re.escape(part) for part in term.split())
-    return re.compile(rf"(?<!\w){escaped}(?!\w)", re.IGNORECASE)
+    # A plural counts too: "seizures" is the more common way to write it.
+    return re.compile(rf"(?<!\w){escaped}(?:e?s)?(?!\w)", re.IGNORECASE)
 
 
 def evaluate_rules(

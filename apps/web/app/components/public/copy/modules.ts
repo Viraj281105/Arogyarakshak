@@ -85,7 +85,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     limitations: [
       "Text recognition is English by default. Devanagari reading must be switched on by the deployment, and handwriting is read poorly.",
       "Redaction removes direct identifiers by pattern. It is not anonymisation: a diagnosis plus a hospital name can still point to a person.",
-      "When a language model is used, the first 6,000 characters of the document text go to Groq's API. Without a key, extraction is rule-based and finds less.",
+      "When a language model is used, the first 6,000 characters of the document text go to Groq in the United States, with names and numbers masked where found. Without it, extraction is rule-based and finds less.",
       "Prompt-injection checks are heuristics. Reworded or translated attacks can get through; that is why extracted totals are cross-checked independently.",
       "Cross-lingual semantic matching (IndicSBERT) is optional and off by default. There is no vector index and no live ABDM gateway pull.",
     ],
@@ -178,7 +178,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     headline: "Ready before the insurer asks.",
     lede:
       "DaaviSetu prepares a cashless pre-authorisation: it shows which kinds of documentation are present and which are missing, fills the form from your case, and packs it for you to submit. It ends at \"package ready\". It never submits anything and never predicts approval.",
-    against: "The IRDAI standard pre-authorisation form",
+    against: "What insurers usually ask for before admission",
     problem: [
       "A cashless request needs a form filled with details spread over several documents, often under time pressure at admission.",
       "A missing paper is usually discovered only when the insurer queries the request.",
@@ -186,7 +186,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     does: [
       "Builds a readiness checklist of the kinds of documentation commonly requested, and marks each found or missing from the case's own evidence.",
       "Keeps every clinical fact at \"needs clinical confirmation\" until a named reviewer confirms it. Software never marks a clinical fact as satisfied.",
-      "Fills a pre-authorisation PDF laid out like the IRDAI standard form (Annexure-B) from the case and the policy details you enter.",
+      "Puts the case and the policy details you enter on an information sheet (PDF) for the hospital's insurance desk. It is not an official form.",
       "Compares the estimated cost with the sum insured you declare, and says nothing about the limit if you declare none.",
       "Fills your insurer's own fillable PDF if you supply it, and builds a ZIP with a manifest that lists what is not included.",
       "Lets you password-protect the PDF or ZIP in your browser before saving it.",
@@ -222,7 +222,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "Password protection covers DaaviSetu downloads only, on the web only. A forgotten password cannot be recovered.",
     ],
     references: [
-      { name: "Pre-authorisation form layout", detail: "Annexure-B of the IRDAI guidelines on standardisation of health insurance claims, as laid out by the generator", date: "The generator records no form version date", location: "packages/daavisetu/daavisetu/generator.py" },
+      { name: "Pre-authorisation form layout", detail: "A short sheet designed by this project. The insurer's own form is longer and is usually filled in by the hospital.", date: "The generator records no form version date", location: "packages/daavisetu/daavisetu/generator.py" },
       { name: "Readiness playbooks", detail: "Checklists of commonly requested documentation, versioned and activated by an institution", date: "Versioned per playbook", location: "packages/daavisetu/daavisetu/readiness.py" },
     ],
     cta: { label: "Prepare a request", href: moduleHref("daavisetu") },
@@ -252,7 +252,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "Lists the facts that would change the answer and the questions to ask the insurer in writing.",
       "Drafts a letter to the insurer's Grievance Redressal Officer, a summary of up to 2,000 characters for the Bima Bharosa portal, and an Ombudsman statement. These are templates, not language-model output.",
       "Writes the drafts in English, Hindi or Marathi.",
-      "Computes the deadlines: 15 days for the grievance officer, 15 more for the Bima Bharosa review, and one year for an Ombudsman complaint, in calendar days.",
+      "Computes the deadlines: 14 days for the grievance officer, 15 more for the Bima Bharosa review, and one year for an Ombudsman complaint, in calendar days.",
     ],
     steps: [
       { title: "Describe the denial", body: "The category, the continuous coverage, the diagnosis, and whether the letter alleges fraud or names policy terms." },
@@ -269,8 +269,8 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       rows: [
         { label: "Outcome", value: "Grounds to contest found: 60-month moratorium (6 years of coverage, no fraud alleged)", evidence: "rule-engine" },
         { label: "Cited provision", value: "IRDAI/HLT/CIR/PRO/84/5/2024, Chapter I, paragraph 13", evidence: "external" },
-        { label: "Grievance officer deadline", value: "20 January 2026 (start + 15 days)", evidence: "rule-engine" },
-        { label: "Bima Bharosa review window", value: "4 February 2026 (+15 days)", evidence: "rule-engine" },
+        { label: "Grievance officer deadline", value: "19 January 2026 (start + 14 days)", evidence: "rule-engine" },
+        { label: "Bima Bharosa review window", value: "3 February 2026 (+15 days)", evidence: "rule-engine" },
         { label: "Ombudsman limitation", value: "5 January 2027 (start + 365 days)", evidence: "rule-engine" },
       ],
       conclusion: "You have the outcome, the questions, three drafts and the dates in one place. Sending each letter is your decision.",

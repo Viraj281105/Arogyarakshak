@@ -26,6 +26,7 @@ from daavisetu.generator import generate_claim_package, generate_preauth_pdf, Cl
 from daavisetu.package_assembler import build_claim_package_zip
 from daavisetu.schema import get_claim_form_json_schema
 from daavisetu.form_filler import fill_pdf_form, list_form_fields, FormFieldInfo, MalformedPdfError
+from daavisetu.fill_validation import validate_filled_pdf
 
 logger = logging.getLogger("arogyarakshak.api.daavisetu")
 router = APIRouter()
@@ -194,7 +195,7 @@ async def download_preauth_pdf(
     case: KadiCase = Depends(require_case_access),
     db: AsyncSession = Depends(get_db),
 ):
-    """Downloads the compiled IRDAI Standard Pre-Authorization Form (Annexure-B) PDF.
+    """Downloads the pre-authorisation information sheet (PDF), which is not an official form.
 
     Renders strictly from the claim submitted via POST .../claim. Nothing on this form is
     invented: a pre-authorization form is signed and filed with an insurer, so a
@@ -261,7 +262,7 @@ async def download_claim_package(
 @router.get("/claim-form-schema")
 async def claim_form_schema() -> Dict[str, Any]:
     """Returns the universal claim form JSON Schema (#79): DaaviSetu's canonical claim
-    fields, annotated with the Annexure-B form section each maps to. Static and
+    fields, annotated with the sheet section each maps to. Static and
     case-independent, so it takes no case_id and no consent check."""
     return get_claim_form_json_schema()
 
@@ -320,6 +321,8 @@ async def fill_claim_template(
     }
     try:
         filled_bytes = fill_pdf_form(template_bytes, field_values)
+        # #82: read the filled file back and check each value landed intact and printable.
+        fill_check = validate_filled_pdf(filled_bytes, field_values)
     except MalformedPdfError as e:
         # SEC-12: a corrupted/non-PDF upload is a client error, not a server crash.
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
@@ -327,5 +330,9 @@ async def fill_claim_template(
     return Response(
         content=filled_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f"attachment; filename=filled_template_{case_id}.pdf"},
+        headers={
+            "Content-Disposition": f"attachment; filename=filled_template_{case_id}.pdf",
+            # Field names only (no values), so no patient data leaves in the header.
+            "X-Fill-Check": fill_check.header_value(),
+        },
     )

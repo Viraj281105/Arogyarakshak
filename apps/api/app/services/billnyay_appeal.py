@@ -30,9 +30,9 @@ from app.clinical.service import current_statements_for_case
 from app.config import settings
 from app.models import BillNyayAppeal, KadiCase, KadiEntity
 from app.services import billnyay_audit
-from app.services.billnyay_llm import llm_client
+from app.services.billnyay_llm import llm_client, standard_appeal_letter
 from app.services.case_context import load_case_entities
-from billnyay.agents.auditor import StructuredDenial, run_auditor_agent
+from billnyay.agents.auditor import StructuredDenial, keep_only_quoted_facts, run_auditor_agent
 from billnyay.agents.clinician import run_clinician_agent
 from billnyay.agents.consensus import (
     ConsensusResult,
@@ -69,9 +69,11 @@ class AppealResponse(BaseModel):
     # denial, or (offline, from the bill audit) a request to the hospital to explain charges.
     # Clients show the "fill in the denial details" notice only for the first.
     letter_kind: Literal["insurer_denial_appeal", "hospital_bill_query"] = "insurer_denial_appeal"
-    # False when GROQ_API_KEY is unset: the letter is a static statutory template rather
-    # than an LLM draft grounded in this case. Callers must be able to tell the two apart.
+    # True only when the letter shown is the AI's own draft. False for the standard letter: no key, a
+    # failed call, or a draft that was discarded. Callers must be able to tell the two apart.
     llm_backed: bool
+    # True when an AI draft was discarded because it stated a detail that is in none of its sources.
+    ai_draft_blocked: bool = False
     # #65 — cooperative pre-drafting vote across Auditor/Clinician/Regulatory, surfaced
     # alongside (not instead of) the Judge's own scoring of the finished letter.
     consensus: Dict[str, Any]
@@ -153,8 +155,14 @@ async def extract_denial(db: AsyncSession, case_id: str, *, empty_text_default: 
     client = llm_client()
     text = await case_document_text(db, case_id) or empty_text_default
     denial = await run_in_threadpool(run_auditor_agent, client=client, denial_text=text) if text else None
-    facts_extracted = denial is not None and not client.used_fallback
-    return DenialExtraction(denial=denial or unspecified_denial(), facts_extracted=facts_extracted, client=client)
+    # A canned fallback response is never a reading of the document, and a live one counts only where it
+    # quotes the document: every other field reads "not specified".
+    if denial is None or client.used_fallback:
+        return DenialExtraction(denial=unspecified_denial(), facts_extracted=False, client=client)
+    denial = keep_only_quoted_facts(denial, text, UNSPECIFIED_FIELD)
+    read = (denial.denial_code, denial.insurer_reason_snippet, denial.policy_clause_text, denial.procedure_denied)
+    return DenialExtraction(
+        denial=denial, facts_extracted=any(value != UNSPECIFIED_FIELD for value in read), client=client)
 
 
 async def clinical_annex_for(db: AsyncSession, case_id: str):
@@ -245,6 +253,19 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         logger.error("[BillNyay] Barrister Agent returned no appeal letter for case %s", case_id)
         raise AppealDraftingFailed()
 
+    ai_draft = bill_letter is None and not client.used_fallback
+    ai_draft_blocked = drafting.blocked and bill_letter is None
+    if ai_draft_blocked:
+        logger.warning("[BillNyay] Draft discarded for case %s: it states details with no source.", case_id)
+        letter = standard_appeal_letter(language).strip()
+        drafting.appeal_letter = letter
+        drafting.scorecard = run_judge_agent(
+            appeal_letter=letter,
+            denial_details=denial,
+            clinical_evidence=clinical_evidence,
+            regulatory_evidence=regulatory_evidence,
+        )
+
     # ADR-011: finalized human statements, rendered verbatim by deterministic code. The
     # LLM-drafted letter never contains them.
     statements, annex = await clinical_annex_for(db, case_id)
@@ -266,7 +287,8 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         appeal_letter=drafting.appeal_letter,
         scorecard=scorecard.model_dump(),
         status=scorecard.status,
-        llm_backed=bool(settings.groq_api_key),
+        llm_backed=ai_draft and not ai_draft_blocked,
+        ai_draft_blocked=ai_draft_blocked,
         denial_facts_extracted=extraction.facts_extracted,
         letter_kind="hospital_bill_query" if bill_letter is not None else "insurer_denial_appeal",
         consensus=consensus.model_dump(mode="json"),
@@ -311,15 +333,15 @@ async def draft_case_grievance(db: AsyncSession, case: KadiCase) -> GrievanceRes
         f"Denial/Reference Code: {denial.denial_code}\n"
         f"Procedure/Service Disputed: {denial.procedure_denied}\n"
         f"Insurer's Stated Reason: {denial.insurer_reason_snippet}\n"
-        f"Disputed Amount: Rs. {case.total_charged:.2f}\n"
-        "The policyholder disputes the above rejection/deduction and seeks reversal "
-        "under the IRDAI (Protection of Policyholders' Interests) Regulations."
+        # The bill total is not the disputed amount, and the disputed amount is not read here.
+        f"Disputed Amount: {UNSPECIFIED_FIELD}\n"
+        "The policyholder disputes the above rejection/deduction and asks for a review."
     )
     # Required fields structure for manual copying
     fields = {
         "Complaint Type": "Claim Rejection / Unfair Deduction",
         "Insurer Category": "Health Insurance Company",
-        "Disputed Amount": f"{case.total_charged:.2f}",
+        "Disputed Amount": UNSPECIFIED_FIELD,
         "Policyholder Consent": "Yes",
     }
     return GrievanceResponse(

@@ -146,6 +146,9 @@ async def analyze_denial(
             diagnosis=req.diagnosis,
             outcome=result.outcome,
             primary_grounds=result.primary_dispute_grounds,
+            gro_letter=result.level_1_gro_appeal if linked_case else None,
+            bima_bharosa_text=result.level_2_bimabharosa_text if linked_case else None,
+            ombudsman_statement=result.level_3_ombudsman_grounds if linked_case else None,
         )
         db.add(case_record)
         await db.commit()
@@ -297,8 +300,8 @@ async def track_timeline(
 
         await db.commit()
         return timeline
-    except Exception:
-        logger.exception("Error tracking grievance timeline for insurer %s", req.insurer_name)
+    except Exception as exc:
+        logger.error("Error tracking grievance timeline (%s)", type(exc).__name__)
         raise
 
 

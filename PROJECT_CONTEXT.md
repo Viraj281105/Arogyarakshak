@@ -229,9 +229,21 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Result (2026-12-19) — Eighth held-out letter set (branch `eval/heldout-8`, uncommitted)
+### Task (2026-12-20) — Safety fixes A1 to A4 from the strategy audit (branch `fix/safety-a1-a4`, merged as PR 249)
+- Source: `docs/strategy-audit-2026-12-19/` (untracked, in the main checkout). Decision record: ADR-040.
+- **Letters:** `billnyay/agents/letter_gate.py` blocks any detail with no source; the shared extractor moved to `kadi/letter_claims.py`. The gate found 66 of 74 reworded inventions on its first run (`data/evaluation/letter_fabrications_synthetic.jsonl`); the eight misses were fixed, so the set is now a regression test. **No live model output has been scored.**
+- **Law:** rule 13(1)(b) and 14(3)(a), 14(4) were read in the CIO PDF. The 14 days come from IRDAI's policyholder site; the 2024 circular itself was not read. The rest of RT-04 is still open.
+- **Masking:** `kadi/privacy/names.py`. 480 of 480 grid cases; every cued name in letter set 7 (not looked at while building) was masked. Names with no cue are missed.
+- **Totals:** `kadi/document_kind.py` recognises insurer letters: 102 of 102 synthetic letters, tuned on sets 1 to 6; set 7 scored 12 of 12.
+- **Schema:** migration `0006_dispute_letters` (three nullable text columns). It ran on Postgres 16.
+- **Maintainer still has to:** switch on Zero Data Retention in the Groq console and ask Groq in writing whether patient data needs an agreement; get the Hindi and Marathi consent text reviewed; ask a lawyer about DPDP rule 8(3).
+- **Verified 2026-12-20 in Docker, offline:** Python 4,244 passed, 26 skipped (after merging main with PR 248); web 486, mobile 337; types, web lint, production build, 6 import contracts and `ci_guardrails.py` pass. The web journey (upload, letters, download, claim pack) was walked in a browser against a throwaway Postgres. Playwright was not run.
+- **Known limits:** mobile was not run on a device; the BillNyay and BimaNyay letter engines are still separate; the reviewer workflow and safety board are unchanged.
+
+### Result (2026-12-19) — Eighth held-out letter set (branch `eval/heldout-8`, committed, not pushed)
 - Scored once with the reader at `d087e43` (after PR 247): wrong-value rate 7.4% (6 wrong, 2 spurious of 108), recall 76.7%, precision 89.6%. On the same letters the reader before PR 247 gives 6.5% and 75.6%, so that change gained one policy number and added one wrong amount. The author read the whole data README, not only its format sections (disclosed). The set is spent.
-- **Defect found and fixed (same branch):** "Rs. 6.75 lakh" was read as `6.75` in all three languages. New `kadi/denial_letter/amount_units.py` applies thousand/lakh/crore units or refuses the amount. 46 tests; dev and sets 1 to 7 unchanged, `mr-35` now right (a check, not a new score). Python suite 3,132 passed, 12 skipped. Web, mobile and Playwright not run (no change there); the running `api` image does not have the fix until rebuilt.
+- **Defect found and fixed (same branch):** "Rs. 6.75 lakh" was read as `6.75` in all three languages. New `kadi/denial_letter/amount_units.py` applies thousand/lakh/crore units or refuses the amount. 51 tests; dev and sets 1 to 7 unchanged, `mr-35` now right (a check, not a new score). Python suite 3,132 passed, 12 skipped. Web, mobile and Playwright not run (no change there); the running `api` image does not have the fix until rebuilt.
+- **First unseen check of the 2026-12-20 safety work on set 8:** 12 of 12 letters recognised as insurer letters; real-looking names all masked ("Mr. Demo Name" was missed because "Name" is treated as a label). It exposed one gap, now fixed: an address under a name with no "To," line.
 - Next: the stated reason (the weakest field), then a ninth set before the next score. Details: `docs/evaluation/denial-letters.md`.
 
 ### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, committed, not pushed)
@@ -1080,6 +1092,13 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ---
 
 ## 17. Recent Changes
+
+### 2026-12-20 — Data-QA issues #76, #91, #93, #82 (branch `sanjali/data-qa-76-91-93-82`)
+- **#76** `dawacheck/variance.py`: per-unit price spread for one formulation (mean, median, sample SD, CV, quartiles, Tukey outliers, deviation from the NPPA ceiling, share above ceiling + GST) and `RunningPriceStats` (Welford, mergeable) for streaming use. Inputs must already be per unit; invalid prices raise.
+- **#91** `dawacheck/awareness_stats.py`: in-memory, PII-free counters of whether a lookup showed a generic alternative (`generic_shown` / `no_generic_recorded` / `not_matched`, per reference ingredient). `benchmark_medicine` is now a thin wrapper that records the outcome (logic unchanged, moved to `_benchmark_medicine_unrecorded`). No DB table, nothing persisted; resets on restart. Not exposed by an endpoint yet.
+- **#93** `kadi/privacy/differential_privacy.py` (stdlib only, ADR-027): two-sided geometric (discrete Laplace) mechanism, `privatize_counts`, `PrivacyBudget`. Used by `AwarenessStats.export_private`. The guarantee depends on the caller's `sensitivity` (max events one case adds to a count); default 1 is only right if each case is counted once.
+- **#82** `daavisetu/fill_validation.py`: reads the filled PDF back and checks each field (missing field, value mismatch, /MaxLen truncation = errors; overflow at font size, non-Latin-1 characters = warnings). Not OCR: the file is digitally generated, so a parse is the meaningful read-back. `POST .../claim/fill-template` now returns an `X-Fill-Check` header (field names only, no values); the PDF is still returned.
+- **Tests**: `test_variance.py`, `test_awareness_stats.py`, `test_differential_privacy.py`, `test_fill_validation.py`. `pytest packages/dawacheck packages/daavisetu packages/kadi` 1315 passed, 13 skipped; `pytest apps/api` 1074 passed, 6 skipped (3 telemetry/event-loop files fail to collect here on `main` too: missing optional deps).
 
 ### 2026-12-17 — Letter reader: more ways to write numbers and amounts (branch `fix/field-recall`)
 - **Changed** `kadi/denial_letter/fields.py`; **added** `kadi/denial_letter/number_words.py`. The reader now knows the Hindi and Marathi abbreviations "नं.", "सं.", "न०", a bare "पॉलिसी:" and "विमा पत्र क्रमांक"; more amount labels ("दावे की रकम", "दावा केलेली रक्कम", "कटौती", "वजावट", "स्वीकृत भुगतान", "खाते में भेजी गई राशि", "Amount approved and paid", "Amount claimed as per form", "amount payable ... is Nil"); amounts inside a sentence ("₹23,180 का आपका दावा", "Rs. 31,500 देता येणार नाहीत"); and amounts written in Hindi or Marathi words ("एक लाख बीस हज़ार रुपये", "अठ्ठावन्न हजार पाचशे रुपये फक्त"). Words are read only when every word is in the table (0 to 99 plus सौ/शे, हजार, लाख, करोड़/कोटी) and in a valid order; one unknown or misspelt word and the amount is `not_found`, never a smaller number. This reverses the earlier "amounts in words are not read" behaviour (the old test was replaced).

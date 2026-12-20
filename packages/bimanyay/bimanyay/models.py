@@ -124,7 +124,7 @@ class GrievanceTrackerResponse(BaseModel):
     insurer_name: str
     date_initiated: str
     current_tier: str
-    gro_deadline_days: int = 15
+    gro_deadline_days: int = 14
     bimabharosa_deadline_days: int = 15
     ombudsman_limitation_days: int = 365
     timeline_events: List[GrievanceTimelineEvent] = []

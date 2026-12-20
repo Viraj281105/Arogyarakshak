@@ -155,6 +155,8 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
           </div>
         </div>
 
+        <p className="intake-notice">{tr("Someone seriously ill right now? Call 108 or 112. This app cannot help in an emergency.")}</p>
+
         <label htmlFor="consent-checkbox" className="consent-wrapper">
           <input
             type="checkbox"

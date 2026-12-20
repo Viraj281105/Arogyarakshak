@@ -24,7 +24,7 @@ def test_billnyay_audit_lines_carry_evidence_row_and_unrecorded_code():
     items = {i["item_name"]: i for i in client.post(f"/api/v1/billnyay/cases/{case_id}/audit").json()["audit_items"]}
     exp = items["OPD Consultation (1 visit)"]["explanation"]
     assert exp["finding_type"] == "BILLNYAY_LINE"
-    assert exp["evidence"][0]["document"] == "hospital_bill.txt"
+    assert exp["evidence"][0]["document"] == "Document 1 (.txt)"
     row = next(r for r in exp["rules"] if r["kind"] == "REFERENCE_TABLE_ROW")
     assert row["source"].startswith("CGHS rate schedule")
     assert {f["label"]: f["value"] for f in row["facts"]}["Reference rate"] == "₹350"
@@ -59,7 +59,7 @@ def test_dawacheck_case_medicine_explanation(monkeypatch):
     exp = row["explanation"]
     assert exp["finding_type"] == "DAWACHECK_MEDICINE"
     assert exp["trust"]["code"] == "MACHINE_EXTRACTED"
-    assert exp["evidence"][0]["document"] == "pharmacy.pdf"
+    assert exp["evidence"][0]["document"] == "Document 1 (.pdf)"
     basis = next(e for e in exp["evidence"] if e["label"].startswith("Price basis"))
     assert basis["source_text"] == "strip of 3"
     assert {r["kind"] for r in exp["rules"]} == {"REFERENCE_TABLE_ROW", "PRICE_BASIS"}
@@ -82,7 +82,7 @@ def test_daavisetu_readiness_items_explain_their_rule():
     items = {i["item_id"]: i for i in client.post(f"/api/v1/daavisetu/cases/{case_id}/readiness", json={}).json()["items"]}
     present = items["hospital_identified"]["explanation"]
     assert present["rules"][0]["kind"] == "ENTITY_PRESENCE_RULE"
-    assert present["evidence"][0]["document"] == "treatment.txt"
+    assert present["evidence"][0]["document"] == "Document 1 (.txt)"
     missing = items["clinical_findings"]["explanation"]
     assert missing["undetermined"][0]["code"] == "NOT_FOUND_IN_SEARCHED_SCOPE"
 

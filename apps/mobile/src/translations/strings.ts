@@ -229,7 +229,7 @@ export const translations: Record<Language, MobileTranslations> = {
   en: {
     appName: sharedCommon.en.appName,
     tagline: 'Healthcare Protection, Claim Justice & Welfare Access',
-    byodBadge: 'Zero Retention (BYOD)',
+    byodBadge: 'Your file is not kept',
     byodDescription: 'Processed in transient memory. No permanent medical document storage.',
     home: {
       promise: 'Understand your healthcare. Know your next step.',
@@ -280,7 +280,7 @@ export const translations: Record<Language, MobileTranslations> = {
       cameraPermissionMsg: 'ArogyaRakshak uses your camera to scan medical bills and denial letters. Images are processed transiently without permanent storage.',
       grantPermission: 'Allow Camera',
       transientMemoryNotice: 'BYOD Guard: Images expunged immediately after OCR extraction.',
-      consentText: 'I consent to transient analysis of this document.',
+      consentText: 'I agree that this document is read to find its details. The file is not kept; the details and a short masked excerpt are kept for up to 90 days, or until I delete the case. If AI reading is on, text with names and numbers masked is sent to Groq, which stores data in the United States. Masking can miss some.',
       consentRequired: 'Please give consent before scanning.',
       scanFirst: 'Scan a document first — consent is captured during the scan.',
     },
@@ -315,7 +315,7 @@ export const translations: Record<Language, MobileTranslations> = {
         appealApprove: '✓ Passed automated quality check',
         appealNeedsRevision: 'Flagged for Revision',
         appealLlmBacked: 'Grounded by a live LLM analysis of this case\'s documents.',
-        appealTemplateNotice: 'Offline template: no AI backend configured, so this is a static statutory draft, not a case-specific analysis. Review carefully before sending.',
+        appealTemplateNotice: 'Standard letter: no AI draft was available, so this letter says nothing specific about your case. Add your own facts before sending.',
         appealFactsNotExtracted: 'Denial details could not be extracted from your document. Fill in the denial code, insurer reason, and policy clause yourself before sending.',
         downloadAppealPdf: 'Download Appeal PDF with Tamper-check Code',
         shareAppealBtn: 'Share Appeal Letter',
@@ -323,9 +323,9 @@ export const translations: Record<Language, MobileTranslations> = {
       daavisetu: {
         title: 'DaaviSetu',
         desc: 'Automate cashless pre-authorization and reimbursement claim application forms.',
-        statutory: 'IRDAI Standard Claim Templates',
+        statutory: 'Not an official form',
         cta: 'Prepare Claim Form',
-        cardTitle: 'Pre-Authorization Details (Annexure-B)',
+        cardTitle: 'Details for the hospital desk',
         patientName: 'Patient Full Name',
         policyId: 'Health Policy / TPA Card ID',
         hospitalName: 'Network Hospital Name',
@@ -342,7 +342,7 @@ export const translations: Record<Language, MobileTranslations> = {
         cost: 'Estimated Cost:',
         status: 'Status:',
         readyForReview: 'Ready for Review',
-        downloadPdf: 'Download IRDAI Standard Form PDF',
+        downloadPdf: 'Download information sheet (PDF)',
         downloadPackage: 'Download Full Claim Package (ZIP)',
       },
       bimanyay: {
@@ -428,7 +428,7 @@ export const translations: Record<Language, MobileTranslations> = {
   hi: {
     appName: sharedCommon.hi.appName,
     tagline: 'स्वास्थ्य सुरक्षा, दावा न्याय एवं योजना सहायता',
-    byodBadge: 'शून्य दस्तावेज़ संचयन (BYOD)',
+    byodBadge: 'आपकी फ़ाइल नहीं रखी जाती',
     byodDescription: 'अस्थायी मेमोरी में संसाधित। कोई स्थायी मेडिकल दस्तावेज़ संचित नहीं होता।',
     home: {
       promise: 'अपनी स्वास्थ्य सेवा समझें। अगला कदम जानें।',
@@ -479,7 +479,7 @@ export const translations: Record<Language, MobileTranslations> = {
       cameraPermissionMsg: 'आरोग्यरक्षक मेडिकल बिलों को स्कैन करने के लिए कैमरे का उपयोग करता है। छवियां बिना स्थायी संचयन के अस्थायी रूप से संसाधित होती हैं।',
       grantPermission: 'अनुमति दें',
       transientMemoryNotice: 'BYOD सुरक्षा: ओसीआर निष्कर्षण के बाद छवियां तुरंत हटा दी जाती हैं।',
-      consentText: 'मैं इस दस्तावेज़ के अस्थायी विश्लेषण की सहमति देता हूँ।',
+      consentText: 'मैं सहमत हूँ कि विवरण निकालने के लिए यह दस्तावेज़ पढ़ा जाए। फ़ाइल नहीं रखी जाती; विवरण और छिपाए गए नामों वाला छोटा अंश 90 दिन तक, या मेरे केस हटाने तक, रखा जाता है। AI पठन चालू होने पर नाम और नंबर छिपाकर पाठ Groq को भेजा जाता है, जो अमेरिका में डेटा रखती है। कुछ नाम या नंबर छूट सकते हैं।',
       consentRequired: 'कृपया स्कैन करने से पहले सहमति दें।',
       scanFirst: 'पहले दस्तावेज़ स्कैन करें — सहमति स्कैन के समय ली जाती है।',
     },
@@ -514,7 +514,7 @@ export const translations: Record<Language, MobileTranslations> = {
         appealApprove: '✓ स्वचालित गुणवत्ता जाँच में उत्तीर्ण', // needs native-speaker QA
         appealNeedsRevision: 'संशोधन हेतु चिह्नित',
         appealLlmBacked: 'इस केस के दस्तावेज़ों के लाइव एआई विश्लेषण पर आधारित।',
-        appealTemplateNotice: 'ऑफ़लाइन टेम्पलेट: कोई एआई बैकएंड कॉन्फ़िगर नहीं है, इसलिए यह एक स्थिर सांविधिक मसौदा है, केस-विशिष्ट विश्लेषण नहीं। भेजने से पहले ध्यान से समीक्षा करें।',
+        appealTemplateNotice: 'मानक पत्र: AI मसौदा उपलब्ध नहीं था, इसलिए इस पत्र में आपके मामले की कोई खास बात नहीं है। भेजने से पहले अपने तथ्य जोड़ें।',
         appealFactsNotExtracted: 'आपके दस्तावेज़ से अस्वीकृति विवरण नहीं निकाला जा सका। भेजने से पहले अस्वीकृति कोड, बीमाकर्ता का कारण और पॉलिसी खंड स्वयं भरें।',
         downloadAppealPdf: 'छेड़छाड़-जाँच कोड के साथ अपील पीडीएफ डाउनलोड करें',
         shareAppealBtn: 'अपील पत्र साझा करें',
@@ -522,9 +522,9 @@ export const translations: Record<Language, MobileTranslations> = {
       daavisetu: {
         title: 'दावेसेतू',
         desc: 'कैशलेस पूर्व-प्राधिकरण और प्रतिपूर्ति दावा आवेदन प्रपत्र स्वतः तैयार करें।',
-        statutory: 'इरडा (IRDAI) मानक दावा प्रपत्र',
+        statutory: 'आधिकारिक फ़ॉर्म नहीं',
         cta: 'दावा प्रपत्र तैयार करें',
-        cardTitle: 'पूर्व-प्राधिकरण विवरण (परिशिष्ट-बी)',
+        cardTitle: 'अस्पताल डेस्क के लिए विवरण',
         patientName: 'मरीज़ का पूरा नाम',
         policyId: 'स्वास्थ्य बीमा / टीपीए कार्ड संख्या',
         hospitalName: 'अस्पताल का नाम',
@@ -541,7 +541,7 @@ export const translations: Record<Language, MobileTranslations> = {
         cost: 'अनुमानित लागत:',
         status: 'स्थिति:',
         readyForReview: 'समीक्षा हेतु तैयार',
-        downloadPdf: 'मानक दावा प्रपत्र पीडीएफ डाउनलोड करें',
+        downloadPdf: 'जानकारी पत्र (PDF) डाउनलोड करें',
         downloadPackage: 'पूर्ण दावा पैकेज डाउनलोड करें (ZIP)',
       },
       bimanyay: {
@@ -627,7 +627,7 @@ export const translations: Record<Language, MobileTranslations> = {
   mr: {
     appName: sharedCommon.mr.appName,
     tagline: 'आरोग्य संरक्षण, दावा न्याय आणि योजना सहाय्य',
-    byodBadge: 'शून्य दस्तऐवज साठवण (BYOD)',
+    byodBadge: 'तुमची फाइल ठेवली जात नाही',
     byodDescription: 'अल्पकालीन मेमरीमध्ये प्रक्रिया. वैद्यकीय दस्तऐवज कायमस्वरूपी साठवले जात नाहीत.',
     home: {
       promise: 'तुमची आरोग्य सेवा समजून घ्या. पुढचे पाऊल जाणा.',
@@ -678,7 +678,7 @@ export const translations: Record<Language, MobileTranslations> = {
       cameraPermissionMsg: 'आरोग्यरक्षक वैद्यकीय बिले स्कॅन करण्यासाठी कॅमेरा वापरतो. चित्रे कायमस्वरूपी साठवणुकीशिवाय तात्पुरती तपासली जातात.',
       grantPermission: 'परवानगी द्या',
       transientMemoryNotice: 'BYOD सुरक्षा: ओसीआर प्रक्रियेनंतर चित्रे तात्काळ नष्ट केली जातात.',
-      consentText: 'मी या दस्तऐवजाच्या तात्पुरत्या विश्लेषणास संमती देतो.',
+      consentText: 'तपशील काढण्यासाठी हे कागदपत्र वाचले जाईल याला माझी संमती आहे. फाइल ठेवली जात नाही; तपशील आणि नावे झाकलेला छोटा उतारा 90 दिवसांपर्यंत, किंवा मी केस हटवेपर्यंत, ठेवला जातो. AI वाचन सुरू असल्यास नावे आणि क्रमांक झाकून मजकूर Groq कडे पाठवला जातो, जी अमेरिकेत डेटा ठेवते. काही नावे किंवा क्रमांक सुटू शकतात.',
       consentRequired: 'कृपया स्कॅन करण्यापूर्वी संमती द्या.',
       scanFirst: 'आधी दस्तऐवज स्कॅन करा — संमती स्कॅनवेळी घेतली जाते.',
     },
@@ -713,7 +713,7 @@ export const translations: Record<Language, MobileTranslations> = {
         appealApprove: '✓ स्वयंचलित गुणवत्ता तपासणी उत्तीर्ण', // needs native-speaker QA
         appealNeedsRevision: 'सुधारणेसाठी चिन्हांकित',
         appealLlmBacked: 'या केसच्या कागदपत्रांच्या थेट एआय विश्लेषणावर आधारित.',
-        appealTemplateNotice: 'ऑफलाइन टेम्पलेट: कोणतेही एआय बॅकएंड कॉन्फिगर केलेले नाही, त्यामुळे हा एक स्थिर वैधानिक मसुदा आहे, केस-विशिष्ट विश्लेषण नाही. पाठवण्यापूर्वी काळजीपूर्वक पुनरावलोकन करा.',
+        appealTemplateNotice: 'प्रमाणित पत्र: AI मसुदा उपलब्ध नव्हता, म्हणून या पत्रात तुमच्या प्रकरणाबद्दल काही विशेष नाही. पाठवण्यापूर्वी तुमची माहिती जोडा.',
         appealFactsNotExtracted: 'तुमच्या कागदपत्रातून नकाराचा तपशील काढता आला नाही. पाठवण्यापूर्वी नकार कोड, विमा कंपनीचे कारण आणि पॉलिसी कलम स्वतः भरा.',
         downloadAppealPdf: 'छेडछाड-तपासणी कोडसह अपील पीडीएफ डाउनलोड करा',
         shareAppealBtn: 'अपील पत्र सामायिक करा',
@@ -721,9 +721,9 @@ export const translations: Record<Language, MobileTranslations> = {
       daavisetu: {
         title: 'दावेसेतू',
         desc: 'कॅशलेस पूर्व-अधिकृतता आणि प्रतिपूर्ती दावा अर्ज आपोआप तयार करा.',
-        statutory: 'आयआरडीएआय प्रमाण दावा अर्ज',
+        statutory: 'अधिकृत अर्ज नाही',
         cta: 'दावा अर्ज तयार करा',
-        cardTitle: 'पूर्व-अधिकृतता तपशील (परिशिष्ट-बी)',
+        cardTitle: 'रुग्णालय डेस्कसाठी तपशील',
         patientName: 'रुग्णाचे पूर्ण नाव',
         policyId: 'आरोग्य विमा / टीपीए कार्ड क्रमांक',
         hospitalName: 'रुग्णालयाचे नाव',
@@ -740,7 +740,7 @@ export const translations: Record<Language, MobileTranslations> = {
         cost: 'अंदाजे खर्च:',
         status: 'स्थिती:',
         readyForReview: 'तपासणीसाठी सज्ज',
-        downloadPdf: 'प्रमाण दावा अर्ज पीडीएफ डाउनलोड करा',
+        downloadPdf: 'माहिती पत्रक (PDF) डाउनलोड करा',
         downloadPackage: 'संपूर्ण दावा पॅकेज डाउनलोड करा (ZIP)',
       },
       bimanyay: {

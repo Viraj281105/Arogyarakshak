@@ -51,6 +51,8 @@ class ClaimPackInput:
     grievances: List[Dict[str, Any]] = field(default_factory=list)
     audit: Optional[Dict[str, Any]] = None
     appeal_letter: Optional[str] = None
+    # The latest BimaNyay drafts: insurer letter, Bima Bharosa text, Ombudsman statement.
+    dispute_letters: Optional[Dict[str, str]] = None
     medicines: List[Dict[str, Any]] = field(default_factory=list)
     preauth_pdf: Optional[bytes] = None
     claim_id: Optional[str] = None
@@ -195,6 +197,20 @@ def _appeal_section(data: ClaimPackInput) -> _Section:
     return _Section("appeal_draft", "04_appeal_draft.txt", "Appeal draft", True, [AI_DRAFTED], "1 appeal draft.", body)
 
 
+def _dispute_section(data: ClaimPackInput) -> _Section:
+    key, filename, title = "insurer_dispute", "06_insurer_dispute_letters.txt", "Letters to the insurer and Ombudsman"
+    if not data.dispute_letters:
+        return _Section(
+            key, filename, title, False, [], f"{NOT_AVAILABLE}: no BimaNyay letters were drafted for this case.",
+            _na("Check the insurer's decision in BimaNyay with this case open to draft them."),
+        )
+    body = "LETTERS DRAFTED IN BIMANYAY (from the details you entered)\nRead, complete and sign each before sending it.\n"
+    for heading, text in data.dispute_letters.items():
+        body += f"\n{'=' * 70}\n{heading}\n{'=' * 70}\n\n{text.strip()}\n"
+    return _Section(
+        key, filename, title, True, [USER_ENTERED, RULE_COMPUTED], f"{len(data.dispute_letters)} drafts.", body)
+
+
 def _medicine_section(data: ClaimPackInput) -> _Section:
     if not data.medicines:
         return _Section(
@@ -262,6 +278,7 @@ def _sections(data: ClaimPackInput) -> List[_Section]:
         _timeline_section(data),
         _audit_section(data),
         _appeal_section(data),
+        _dispute_section(data),
         _medicine_section(data),
         _preauth_section(data),
     ]

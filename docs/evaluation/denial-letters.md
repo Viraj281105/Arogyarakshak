@@ -583,11 +583,12 @@ before the next score.
 
 `kadi/denial_letter/amount_units.py` applies the unit that follows a figure: thousand, lakh or lac, crore, हजार, लाख, करोड़,
 कोटी, with Marathi case endings ("लाखांचा"), units joined to the digits ("6.75lakh") and two-part amounts ("4 lakh 25
-thousand"). If something that looks like a unit follows and the amount is not certain, the amount is `not_found`, never the
+thousand", "4 lakh, 25 thousand"). If something that looks like a unit follows and the amount is not certain, the amount is `not_found`, never the
 bare figure: "6.75 L", "1.2 Cr", "2 million", "4 lakh 25", "4-5 lakh". A figure cut at its decimal point ("6" from "6.75L") is
 refused too.
 
-46 cases in `packages/kadi/tests/test_denial_letter_scaled_amounts.py`, from invented lines and written first (39 failed).
+51 cases in `packages/kadi/tests/test_denial_letter_scaled_amounts.py`, from invented lines and written first (39 of the
+first 46 failed; the last five, for a comma between the parts, were added on 2026-12-20 after "10 lakh, 50 thousand" read as 10 lakh).
 Same letters before and after: dev and sets 1 to 7 unchanged; set 8 goes from 69 to 70 correct and 6 to 5 wrong (`mr-35`).
 Set 8 was already spent and led to this fix, so that is a check that the fault is gone, **not** a new score: set 8's figures
 stay 7.4% and 76.7%.

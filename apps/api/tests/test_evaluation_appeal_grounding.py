@@ -146,7 +146,7 @@ def test_clinician_claims_are_never_grounded_but_doctor_notes_are_not_claims():
 
 
 def test_grounding_uses_the_case_facts_and_the_static_reference():
-    ok = "Policy No. AB-12, INR 1,000.00, INR 400.00, Clause 16, 15 days, 2%, May 29, 2024, Rule 14(1)(b)."
+    ok = "Policy No. AB-12, INR 1,000.00, INR 400.00, Clause 16, 15 days, 2%, May 29, 2024, Rule 13(1)(b)."
     assert ground_letter(ok, FACTS)["ungrounded"] == []
     bad = ground_letter("Policy No. ZZ-9, INR 401.00, Section 45, 7 days, 5%, June 3, 2023.", FACTS)["ungrounded"]
     assert sorted(bad, key=repr) == sorted(

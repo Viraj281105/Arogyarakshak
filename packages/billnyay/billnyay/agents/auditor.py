@@ -165,5 +165,26 @@ def run_auditor_agent(
             return None
 
     sd.raw_evidence_chunks = [line.strip() for line in denial_text.splitlines() if len(line.strip()) > 30][:24]
-    logger.info(f"[Auditor] SUCCESS — Code: {sd.denial_code}, Procedure: {sd.procedure_denied}")
+    # Never log the extracted values: they are health information (SECURITY.md).
+    logger.info("[Auditor] Extraction parsed.")
     return sd
+
+
+_QUOTED_FIELDS = ("denial_code", "insurer_reason_snippet", "policy_clause_text", "procedure_denied")
+
+
+def _plain(text: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", (text or "").lower()).split())
+
+
+def keep_only_quoted_facts(denial: StructuredDenial, source_text: str, unknown: str) -> StructuredDenial:
+    """``denial`` with every field whose wording is not in ``source_text`` replaced by ``unknown``.
+
+    The model is told to copy from the document. This is what makes that true: a paraphrase or an invention
+    would otherwise be printed in a letter as the insurer's own words."""
+    source = f" {_plain(source_text)} "
+    return denial.model_copy(update={
+        field: unknown
+        for field in _QUOTED_FIELDS
+        if not _plain(getattr(denial, field)) or f" {_plain(getattr(denial, field))} " not in source
+    })

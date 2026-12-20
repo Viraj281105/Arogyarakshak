@@ -88,7 +88,7 @@ const FAQ_EN: FaqItem[] = [
     topic: "privacy",
     question: "Is my data sent anywhere?",
     answer: [
-      "When the server has a Groq API key configured, the first 6,000 characters of a document's text are sent to Groq's API so a language model can extract its details, and appeal letters are written the same way. Without a key, rule-based extraction and templated letters run on the server itself.",
+      "If you consent and the server has AI reading switched on, the first 6,000 characters of a document's text are sent to Groq, a company that stores data in the United States, so a language model can extract the details; some appeal letters are drafted the same way. Names and numbers are masked first, but masking can miss some. Otherwise rules and fixed letters run on the server itself.",
       "The web app loads no third-party analytics or tracking scripts, and its fonts are served from the same site. Read-aloud uses only voices installed on your device.",
     ],
     keywords: "groq third party share tracking analytics llm ai",
@@ -231,13 +231,13 @@ export const PUBLIC_EN: PublicCopy = {
       heading: "Bring your document. Take your answers. Leave no file behind.",
       lede: "Privacy here is a set of things the code does, not a promise in a policy.",
       items: [
-        { title: "No document retention", body: "Uploaded files are processed in memory and never written to disk or the database." },
-        { title: "Identifiers removed", body: "Names, phone numbers, Aadhaar, PAN, ABHA numbers and addresses are stripped from the excerpt that is kept." },
+        { title: "No document retention", body: "Uploaded files are read and then discarded. They are never saved to the database. A large file may pass through a temporary file that is deleted straight after." },
+        { title: "Identifiers removed", body: "Names, phone numbers, Aadhaar, PAN, ABHA numbers and addresses are masked in the excerpt that is kept. Masking finds most of them, not every one." },
         { title: "90-day expiry, or now", body: "Cases are erased automatically after 90 days. You can delete one at any time." },
         { title: "Downloads locked in your browser", body: "Pre-authorisation files can be encrypted with a password that never leaves your device." },
       ],
       disclosure:
-        "One honest caveat: when the server has a Groq key, document text is sent to Groq's API for extraction and drafting. The security page explains exactly what goes where.",
+        "One honest caveat: with your consent, and only if AI reading is switched on, masked document text is sent to Groq in the United States for extraction and drafting. The security page explains exactly what goes where.",
       link: { label: "Security and privacy in detail", href: PUBLIC_ROUTES.security },
     },
     languages: {
@@ -277,7 +277,7 @@ export const PUBLIC_EN: PublicCopy = {
       lede: "Kadi (कड़ी, \"link\") is infrastructure, not a sixth check. Anything to do with reading documents or holding case context lives here, once.",
       items: [
         { title: "Extraction", body: "Hospital, diagnosis, procedures, bill lines, medicines and totals, from text or recognised scans." },
-        { title: "Redaction", body: "Direct identifiers removed before anything is stored; the patient name is never stored." },
+        { title: "Redaction", body: "Names and numbers are masked before the excerpt is stored or sent to the AI service. Masking can miss some." },
         { title: "Entity resolution", body: "Mentions of the same medicine or procedure linked across documents and scripts, or put to you when uncertain." },
         { title: "Case timeline and graph", body: "What happened in the case, in order, and how its entities relate, each link with its evidence." },
         { title: "Readiness", body: "For each check: ready, not ready (and what is missing), or blocked because you did not consent to sharing." },
@@ -395,7 +395,7 @@ export const PUBLIC_EN: PublicCopy = {
     controlsHeading: "Controls in this build",
     controls: [
       { title: "Your original file is never stored", body: "Uploads are processed in memory and dropped after extraction. A CI guardrail also fails if an upload storage folder (such as uploads/ or storage/documents/) appears in the repository.", source: "ADR-003 · scripts/ci_guardrails.py" },
-      { title: "Direct identifiers are removed before storage", body: "Names, phone numbers, email addresses, Aadhaar, PAN and ABHA numbers and addresses are stripped from the kept excerpt. The patient name is used in memory only.", source: "packages/kadi/kadi/privacy/redaction.py" },
+      { title: "Direct identifiers are removed before storage", body: "Names, phone numbers, email addresses, Aadhaar, PAN and ABHA numbers and addresses are masked in the kept excerpt and in text sent to the AI service. It works by patterns and can miss some.", source: "packages/kadi/kadi/privacy/redaction.py" },
       { title: "Consent gates shared case context", body: "Checks that read case context verify the consent stored on the case. A request cannot grant itself consent.", source: "apps/api/app/consent.py" },
       { title: "Every case needs your account", body: "The API refuses signed-out requests by default, and only the account that owns a case can open it.", source: "ADR-029 · apps/api/app/auth_gate.py · apps/api/app/case_auth.py" },
       { title: "Passwords are hashed with scrypt", body: "Per-user random salt, N = 2^15, r = 8, p = 3; parameters are stored with the hash so they can be raised. 12 to 128 characters, no composition rules.", source: "ADR-026 · apps/api/app/services/passwords.py" },
@@ -428,7 +428,7 @@ export const PUBLIC_EN: PublicCopy = {
     limitsHeading: "Limitations, stated plainly",
     limitsLede: "None of these is hidden in the code; each is recorded in an ADR or the project's handoff notes.",
     limits: [
-      { title: "Text goes to Groq when a key is set", body: "Extraction and appeal drafting send document text to Groq's API. Redaction is applied to what is stored, not to what is sent for extraction. Without a key, everything runs locally with less capable rules." },
+      { title: "Text goes to Groq when AI reading is on", body: "Extraction and some appeal drafting send document text to Groq, which stores data in the United States. Names and numbers are masked first, but masking can miss some. Without your consent, or with AI reading off, everything runs locally with less capable rules." },
       { title: "Email only where configured", body: "Verification and password reset need the server to be set up with a mail account; by default it is not, so no email is sent. Verification is not required to sign in, so an address can be registered by someone who does not own it." },
       { title: "Redaction is not anonymisation", body: "Pattern-based removal of direct identifiers. A diagnosis and a hospital name together can still point to a person." },
       { title: "Limits reset on restart", body: "Rate limits and the sign-in throttle live in the server's memory, so a restart forgets them." },

@@ -662,12 +662,14 @@ def test_billnyay_grievance_reflects_this_case_not_a_fixed_template():
 
     assert "room categories benchmarking deviations" not in data["complaint_text"]
     assert "Rule 14" not in data["complaint_text"]
-    assert "IRDAI (Protection of Policyholders' Interests) Regulations" in data["complaint_text"]
+    # No regulation is cited: the one it used to name was never checked against its source (audit 2026-12-19).
+    assert "Regulations" not in data["complaint_text"]
     assert data["case_id"] in data["complaint_text"]
     assert "denial_facts_extracted" in data
     assert isinstance(data["denial_facts_extracted"], bool)
-    # Disputed Amount must reflect this case's own total_charged, not a fixed figure.
-    assert data["bima_bharosa_fields"]["Disputed Amount"] == f"{900.0:.2f}"
+    # What the insurer refused is not read here, and the bill total (900) is not it (audit 2026-12-19, D9).
+    assert data["bima_bharosa_fields"]["Disputed Amount"] == "Not specified in the supplied documents"
+    assert "900" not in data["complaint_text"]
 
 
 # ---------------------------------------------------------------------------

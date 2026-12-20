@@ -31,6 +31,8 @@ class DraftingResult(BaseModel):
     scorecard: JudgeScorecard
     revision_count: int
     revision_history: List[RevisionAttempt]
+    # True when the last draft still carries an invented detail: the caller must not use it.
+    blocked: bool = False
 
 
 def _critique_from_scorecard(scorecard: JudgeScorecard) -> str:
@@ -83,7 +85,8 @@ def draft_with_self_correction(
         history.append(
             RevisionAttempt(attempt=attempts + 1, prior_score=scorecard.overall_score, critique=critique)
         )
-        logger.info("[FeedbackLoop] Revision attempt %d — critique: %s", attempts + 1, critique)
+        # The critique can quote the letter, so only its size is logged.
+        logger.info("[FeedbackLoop] Revision attempt %d — %d issue(s)", attempts + 1, len(scorecard.issues))
 
         revised = run_barrister_agent(
             client,
@@ -113,4 +116,5 @@ def draft_with_self_correction(
         scorecard=scorecard,
         revision_count=attempts,
         revision_history=history,
+        blocked=scorecard.blocking,
     )

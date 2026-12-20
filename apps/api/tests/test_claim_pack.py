@@ -144,3 +144,45 @@ def test_pack_is_isolated_per_case():
     assert _track(a).status_code == 200
     z = _zip(client.get(PACK.format(b)))
     assert _files(_manifest(z))["deadline_timeline"]["included"] is False
+
+
+DISPUTE = {"policy_number": "POL-1", "insurer_name": "Acme Health", "policy_age_years": 7, "claimed_amount": 50000,
+           "denied_or_deducted_amount": 20000, "denial_category": "PED", "denial_reason_raw": "Non-disclosure",
+           "diagnosis": "Hypertension", "fraud_alleged": False, "claim_number": "CLM-77"}
+
+
+def test_the_bimanyay_letters_are_in_the_pack():
+    """The insurer-dispute letters are the main result; the pack used to carry only BillNyay's draft."""
+    case_id = make_case()
+    res = client.post(f"/api/v1/bimanyay/analyze?case_id={case_id}&language=hi", json=DISPUTE)
+    assert res.status_code == 200, res.text
+    z = _zip(client.get(PACK.format(case_id)))
+    files = _files(_manifest(z))
+    assert files["insurer_dispute"]["included"] is True
+    text = z.read(files["insurer_dispute"]["file"]).decode()
+    for part in ("level_1_gro_appeal", "level_2_bimabharosa_text", "level_3_ombudsman_grounds"):
+        assert res.json()[part].strip() in text
+    assert "20,000.00" in text
+
+
+def test_only_the_latest_dispute_letters_are_in_the_pack():
+    case_id = make_case()
+    client.post(f"/api/v1/bimanyay/analyze?case_id={case_id}", json=DISPUTE)
+    client.post(f"/api/v1/bimanyay/analyze?case_id={case_id}", json={**DISPUTE, "denied_or_deducted_amount": 12345})
+    z = _zip(client.get(PACK.format(case_id)))
+    text = z.read(_files(_manifest(z))["insurer_dispute"]["file"]).decode()
+    assert "12,345.00" in text and "20,000.00" not in text
+
+
+def test_letters_are_not_stored_without_a_case():
+    from sqlalchemy import select
+
+    from app.models import BimaNyayCase
+    from tests.account_helpers import run_db
+
+    client.post("/api/v1/bimanyay/analyze", json=DISPUTE)
+
+    async def letters(db):
+        return (await db.execute(select(BimaNyayCase.gro_letter).where(BimaNyayCase.case_id.is_(None)))).scalars().all()
+
+    assert not [x for x in run_db(letters) if x]

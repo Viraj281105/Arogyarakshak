@@ -7,6 +7,7 @@ deliberately not (the patient's name; the raw text beyond a redacted excerpt) �
 tests on its own.
 """
 
+import re
 from typing import Any, Dict, List, Tuple
 
 from dawacheck.price_basis import annotate_medicine_price_facts
@@ -15,28 +16,37 @@ from kadi.redaction import redact_pii
 
 from app.kadi_resolution import MentionInput
 
+# "Amount denied", "Claimed", "दावा राशि": a figure's label, not a treatment.
+_AMOUNT_LABEL = re.compile(r"amount|claimed|denied|disallow|approved|payable|sum insured|राशि|रक्कम", re.IGNORECASE)
 
-def build_mentions(line_items: List[Dict[str, Any]], extracted: Any, text: str, filename: str) -> Tuple[List[MentionInput], float]:
+
+def build_mentions(
+    line_items: List[Dict[str, Any]], extracted: Any, text: str, document_label: str, *,
+    insurer_letter: bool = False,
+) -> Tuple[List[MentionInput], float]:
     """(mentions, total of the OCR bill lines). ``extracted`` is a kadi ExtractedEntities;
-    its medicines are annotated in place with grounded quantity/price facts."""
+    its medicines are annotated in place with grounded quantity/price facts.
+
+    ``document_label`` names the document for the person ("Document 2 (.pdf)"), never its file name. An
+    ``insurer_letter`` gives no bill lines, and its amount lines are not procedures."""
     mentions: List[MentionInput] = []
     total_cost = 0.0
 
     # 1. Billing line items from OCR. Never merged by entity resolution: two
     # identical bill lines are separate charges (possible double billing).
-    for item in line_items:
+    for item in [] if insurer_letter else line_items:
         mentions.append(
             MentionInput(
                 entity_type="billing_item",
                 name=item["item"],
                 value=str(item["charged"]),
-                meta={"charged": item["charged"], "source_file": filename},
+                meta={"charged": item["charged"], "source_file": document_label},
             )
         )
         total_cost += item["charged"]
 
     # 2. Structured clinical entities from extraction agent
-    extraction_meta = {"source_file": filename, "source": "kadi_extraction"}
+    extraction_meta = {"source_file": document_label, "source": "kadi_extraction"}
     if extracted.hospital_name:
         mentions.append(
             MentionInput("hospital", extracted.hospital_name, extracted.hospital_name, dict(extraction_meta))
@@ -58,7 +68,7 @@ def build_mentions(line_items: List[Dict[str, Any]], extracted: Any, text: str, 
     # suppressed the procedure entity BillNyay's ICD audit (#64) needs.
     for proc in extracted.procedures:
         proc_name = proc.get("name")
-        if proc_name:
+        if proc_name and not (insurer_letter and _AMOUNT_LABEL.search(proc_name)):
             mentions.append(
                 MentionInput("procedure", proc_name, str(proc.get("amount", 0.0)), {**proc, **extraction_meta})
             )
@@ -80,7 +90,7 @@ def build_mentions(line_items: List[Dict[str, Any]], extracted: Any, text: str, 
     # pipeline reads this to recover denial codes, insurer reasons and policy
     # clauses, so it cannot be dropped — but it must not retain the patient's
     # name, contact details or government IDs.
-    excerpt_meta: Dict[str, Any] = {"source_file": filename, "redacted": True}
+    excerpt_meta: Dict[str, Any] = {"source_file": document_label, "redacted": True}
     # P0-4: an LLM-returned extraction is never trusted merely for being valid
     # JSON — surface any integrity warnings (possible prompt-injection phrasing,
     # or an LLM total_amount that could not be reconciled against a deterministic
