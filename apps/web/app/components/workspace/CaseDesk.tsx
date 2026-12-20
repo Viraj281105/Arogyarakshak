@@ -42,7 +42,7 @@ const DemoControls = dynamic(() => import("../demo/DemoControls").then((m) => m.
 // Shortcut blurbs (transformation M8).
 const SHORTCUT_BLURB: Record<(typeof MODULE_ORDER)[number], string> = {
   billnyay: msg("CGHS line-by-line bill check, ICD-10 consistency hint and appeal draft"),
-  daavisetu: msg("Pre-authorisation readiness and Annexure-B package"),
+  daavisetu: msg("Pre-authorisation readiness and information sheet"),
   bimanyay: msg("IRDAI denial clause check, three-tier appeal drafts and deadlines"),
   schemesetu: msg("Provisional PM-JAY and MJPJAY eligibility with citations"),
   dawacheck: msg("Per-unit NPPA ceiling check and prescription shorthand"),

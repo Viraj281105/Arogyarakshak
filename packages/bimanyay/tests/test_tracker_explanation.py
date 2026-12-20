@@ -15,16 +15,16 @@ def test_each_deadline_cites_its_period_and_source():
     gro = ev["LEVEL_1_GRO"].explanation
     assert gro.finding_type == "BIMANYAY_DEADLINE"
     rule = next(r for r in gro.rules if r.kind == "STATUTORY_PERIOD")
-    assert {f.label: f.value for f in rule.facts}["Period (calendar days)"] == "15"
-    assert "Policyholders' Interests" in rule.source
+    assert {f.label: f.value for f in rule.facts}["Period (calendar days)"] == "14"
+    assert "policyholder.gov.in" in rule.source
     omb = next(r for r in ev["LEVEL_3_OMBUDSMAN"].explanation.rules if r.kind == "STATUTORY_PERIOD")
     assert "rule 14(3)(b)" in omb.source
-    assert "2026-01-16" in gro.headline
+    assert "2026-01-15" in gro.headline
 
 
 def test_clause_not_recorded_for_tiers_where_the_code_cites_none():
     gro = _events()["LEVEL_1_GRO"].explanation
-    assert "Insurer GRO must resolve within 15 days: Specific clause" in gro.not_recorded
+    assert "Insurer GRO must resolve within 14 days: Specific clause" in gro.not_recorded
 
 
 def test_assumptions_are_disclosed_not_hidden():
@@ -39,4 +39,4 @@ def test_unreadable_start_date_is_flagged_instead_of_silently_replaced():
     exp = ev["LEVEL_1_GRO"].explanation
     assert exp.undetermined[0].code == "START_DATE_UNREADABLE"
     assert exp.evidence[0].value is None and "Dispute start date" in exp.not_recorded
-    assert ev["LEVEL_1_GRO"].deadline_date == (india_today() + timedelta(days=15)).isoformat()
+    assert ev["LEVEL_1_GRO"].deadline_date == (india_today() + timedelta(days=14)).isoformat()

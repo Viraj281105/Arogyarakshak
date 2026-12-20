@@ -63,7 +63,10 @@ def _load_law_library() -> List[dict]:
 def run_regulatory_agent(
     denial_data: dict, client=None, **kwargs
 ) -> Dict[str, List[dict]]:
-    """Retrieves relevant statutory provisions and IRDAI rules."""
+    """The statutes a drafted letter may cite: only those checked against a primary source.
+
+    An unverified entry stays in law_library.json for someone to check, but it is withheld here, because
+    whatever is returned is given to the drafting model as law."""
     procedure = denial_data.get("procedure_denied", "")
     reason = denial_data.get("insurer_reason_snippet", "")
     code = denial_data.get("denial_code", "")
@@ -72,7 +75,12 @@ def run_regulatory_agent(
     statutes = _load_law_library()
 
     legal_points = []
+    withheld = 0
     for stat in statutes:
+        # Missing provenance is treated as unverified, never as verified.
+        if stat.get("verification_status", "unverified") != "verified":
+            withheld += 1
+            continue
         name = stat.get("statute_name", "")
         text = stat.get("statute_text", "")
         legal_points.append(
@@ -84,13 +92,13 @@ def run_regulatory_agent(
                 "source_url": stat.get("source_url"),
                 "issued_on": stat.get("issued_on"),
                 "verified_on": stat.get("verified_on"),
-                # Missing provenance is treated as unverified, never as verified.
-                "verification_status": stat.get("verification_status", "unverified"),
+                "verification_status": "verified",
             }
         )
 
     return {
-        "legal_points": legal_points[:4],
+        "legal_points": legal_points,
         "query_used": query_text,
-        "statute_count": len(legal_points[:4]),
+        "statute_count": len(legal_points),
+        "withheld_unverified": withheld,
     }

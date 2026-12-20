@@ -8,7 +8,7 @@ All runtime parameters in **ArogyaRakshak** are controlled via environment varia
 
 | Variable | Required | Default Value | Description & Example |
 |---|---|---|---|
-| `GROQ_API_KEY` | **Yes** (for LLM calls) | `""` (empty) | API key for Groq inference cloud. Example: `gsk_abc123...` |
+| `GROQ_API_KEY` | **Yes** (for LLM calls) | `""` (empty) | API key for Groq inference cloud. Example: `gsk_abc123...`. Text of consented documents is then sent to Groq (United States), masked first. Before real use, switch on **Zero Data Retention** in the Groq console (Data Controls); without it Groq may log inputs for up to 30 days. |
 | `GROQ_MODEL` | No | `openai/gpt-oss-120b` | Model identifier on Groq. Never use deprecated `llama3-70b` or `llama-3.3-70b-versatile`. |
 | `DATABASE_URL` | **Yes** | `postgresql://arogyarakshak:arogyarakshak@postgres:5432/arogyarakshak` | Full SQLAlchemy async database connection URI. When running API locally outside Docker, use `localhost:5432`. |
 | `POSTGRES_USER` | No | `arogyarakshak` | Username for PostgreSQL container. |

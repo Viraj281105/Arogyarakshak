@@ -45,7 +45,7 @@ def test_claim_form_schema_covers_every_field():
 def test_claim_form_schema_groups_sum_insured_under_policy():
     schema = get_claim_form_json_schema()
     assert schema["properties"]["sum_insured"]["x-form-group"] == "policy"
-    assert "sum_insured" not in FORM_SECTIONS, "sum insured has no Annexure-B field"
+    assert "sum_insured" not in FORM_SECTIONS, "sum insured has no field on the sheet"
     assert set(schema["x-form-groups"]) == {"patient", "policy", "hospital_and_procedure", "cost"}
 
 

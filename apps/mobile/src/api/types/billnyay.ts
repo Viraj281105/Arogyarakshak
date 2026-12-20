@@ -64,9 +64,11 @@ export interface BillNyayAppealResponse {
   denial_facts_extracted: boolean;
   /** "hospital_bill_query" for the offline letter built from the bill audit (no insurer denial). */
   letter_kind?: 'insurer_denial_appeal' | 'hospital_bill_query';
-  /** False when GROQ_API_KEY is unset: a static statutory template, not an LLM draft
-   * grounded in this case's actual denial. Must be disclosed to the user, never hidden. */
+  /** False for the standard letter (no AI draft was available, or it was discarded). Must be
+   * disclosed to the user, never hidden. */
   llm_backed: boolean;
+  /** An AI draft was discarded because it stated a detail found in none of its sources. */
+  ai_draft_blocked?: boolean;
   consensus: BillNyayAppealConsensus;
   revision_count: number;
   document_sha256: string;

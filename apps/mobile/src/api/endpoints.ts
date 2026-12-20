@@ -183,8 +183,13 @@ export const api = {
     // Part payment: arithmetic on the lines the person sends; the API stores nothing.
     matchDeduction: (data: DeductionMatchRequest) =>
       apiClient.post<DeductionResult>('/api/v1/bimanyay/deductions/match', data),
-    getTimeline: (data: BimaNyayTimelineRequest) =>
-      apiClient.post<BimaNyayTimelineResponse>('/api/v1/bimanyay/timeline', data),
+    // Linked to the open case like analyze, so the deadlines reach the claim pack.
+    getTimeline: (data: BimaNyayTimelineRequest, caseId?: string, caseToken?: string) =>
+      apiClient.post<BimaNyayTimelineResponse>(
+        `/api/v1/bimanyay/timeline${caseId ? `?case_id=${enc(caseId)}` : ''}`,
+        data,
+        caseId && caseToken ? { headers: { 'X-Case-Access-Token': caseToken } } : undefined
+      ),
   },
 
   // SchemeSetu Welfare Eligibility

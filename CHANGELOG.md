@@ -13,6 +13,28 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **AI-drafted BillNyay letters can no longer carry invented details** (ADR-040). Every amount, number, date, law,
+  court case, doctor's opinion and concession must come from the document or from verified law; otherwise the draft is
+  discarded and a standard letter is used, with a notice. Only verified law reaches the model, and a failed AI call no
+  longer invents the insurer's reason ("DEN-999").
+- **The Ombudsman statement cited the wrong rule.** It is now rule 13(1)(b), read from the official text. The insurer's
+  reply period is 14 days, not 15, and a missed year now explains that a late complaint may still be accepted (rule 14(4)).
+- **Names and contact details reached the AI service.** Masking now covers "Dear Mr. ...", "Policyholder:", "Member
+  Name:", address blocks, dates of birth, spaced phone numbers and more, in three languages.
+- **Consent now says what happens**: Groq, the United States and 90 days. Without consent no text leaves the server.
+- **A rejection letter was added to the hospital bill total**, and the total was printed as the disputed amount.
+- **Deadlines and dispute letters never reached the claim pack.** Both apps now link them to the open case.
+- **Two uploads at once** could mark the first as failed although it was saved.
+- Stand-alone dispute records now expire like cases; original file names are no longer stored; medicine names,
+  denied procedures and database values no longer reach the logs.
+- **The DaaviSetu PDF was titled as an IRDAI standard form.** It is now an information sheet that says it is not one.
+- The demo safety rules missed plurals ("seizures").
+
+### Added
+- Download, print and an optional name (kept on the device) for the three BimaNyay letters on the web.
+- A fixed line to call 108 or 112 beside every upload.
+
+### Fixed (earlier)
 - **The part-payment panel could show an old answer** after the refused amount changed, or when a reply arrived
   after the bill had been edited. An answer is now shown only while its inputs are still on screen.
 - **A bill row kept its serial number in the item name** when the description opened with a single

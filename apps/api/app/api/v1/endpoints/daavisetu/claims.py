@@ -194,7 +194,7 @@ async def download_preauth_pdf(
     case: KadiCase = Depends(require_case_access),
     db: AsyncSession = Depends(get_db),
 ):
-    """Downloads the compiled IRDAI Standard Pre-Authorization Form (Annexure-B) PDF.
+    """Downloads the pre-authorisation information sheet (PDF), which is not an official form.
 
     Renders strictly from the claim submitted via POST .../claim. Nothing on this form is
     invented: a pre-authorization form is signed and filed with an insurer, so a
@@ -261,7 +261,7 @@ async def download_claim_package(
 @router.get("/claim-form-schema")
 async def claim_form_schema() -> Dict[str, Any]:
     """Returns the universal claim form JSON Schema (#79): DaaviSetu's canonical claim
-    fields, annotated with the Annexure-B form section each maps to. Static and
+    fields, annotated with the sheet section each maps to. Static and
     case-independent, so it takes no case_id and no consent check."""
     return get_claim_form_json_schema()
 

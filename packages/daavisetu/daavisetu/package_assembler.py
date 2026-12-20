@@ -2,7 +2,7 @@
 DaaviSetu — Claim Package Assembler (#81).
 
 Bundles everything ArogyaRakshak can honestly assemble for a cashless
-pre-authorization submission into one ZIP: the generated Annexure-B PDF and a
+pre-authorization submission into one ZIP: the information-sheet PDF and a
 redacted case-summary text excerpt (when one exists), plus a manifest that discloses
 exactly what is and is not included.
 
@@ -28,7 +28,7 @@ Generated: {generated_at}
 CONTENTS OF THIS PACKAGE
 -------------------------
 1. preauth_form.pdf
-   The filled IRDAI Standard Cashless Pre-Authorization Request Form (Annexure-B),
+   The pre-authorisation information sheet (not an official form),
    generated from the claim details you submitted.
 {case_summary_line}
 {readiness_line}

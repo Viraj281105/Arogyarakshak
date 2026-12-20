@@ -295,7 +295,7 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
                 <div className="case-panel-head">
                   <h3 id="ds-result-title">{t.preAuthSummary}</h3>
                   <span className="bn-badges">
-                    <span className="badge badge-info" title={tr("Laid out after the IRDAI Annexure-B pre-authorisation form")}>{tr("Annexure-B layout")}</span>
+                    <span className="badge badge-info" title={tr("A summary for the hospital's insurance desk. It is not an IRDAI or insurer form.")}>{tr("Information sheet")}</span>
                     <span className="badge badge-demo code-tabular">{result.claim_id}</span>
                   </span>
                 </div>

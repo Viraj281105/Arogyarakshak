@@ -197,7 +197,7 @@ def benchmark_medicine(
          variants not covered by the alias list (#72).
     Returns None when none of these resolve, rather than guessing.
     """
-    logger.info(f"[DawaCheck] Benchmarking medicine: {brand_name} with MRP: {mrp}")
+    logger.info("[DawaCheck] Benchmarking one medicine.")  # never the name: it is health information
 
     norm_query = brand_name.lower().strip()
     queried_dosage_mg = extract_dosage_mg(brand_name)
@@ -237,8 +237,7 @@ def benchmark_medicine(
     if not matched_data:
         # Absent from the curated subset — NOT evidence that the drug is uncontrolled.
         logger.warning(
-            "[DawaCheck] '%s' is not in the curated reference list (%d formulations).",
-            brand_name,
+            "[DawaCheck] A medicine is not in the curated reference list (%d formulations).",
             len(NPPA_REFERENCE_DATA),
         )
         return None
@@ -248,15 +247,14 @@ def benchmark_medicine(
         # contains the plain amoxicillin key but is a different (combination) product.
         extra = uncovered_drug_tokens(norm_query, matched_key, matched_data)
         if extra:
-            logger.warning("[DawaCheck] '%s' names %s that '%s' does not cover; refusing to price it as that entry.",
-                           brand_name, extra, matched_key)
+            logger.warning("[DawaCheck] %d ingredient(s) the matched entry does not cover; refusing to price.", len(extra))
             return None
 
     is_combination_entry = len(matched_data["ingredient_base"].split()) >= 2
     if is_combination_entry:
         if not _combination_strength_ok(brand_name, norm_query, dosage_hint, matched_data.get("dosage_mg")):
-            logger.warning("[DawaCheck] '%s' states a strength that is not the reference combination strength; "
-                           "a combination ceiling is never scaled from one component, refusing.", brand_name)
+            logger.warning("[DawaCheck] The strength is not the reference combination strength; "
+                           "a combination ceiling is never scaled from one component, refusing.")
             return None
         queried_dosage_mg = matched_data.get("dosage_mg")  # full combined strength; no scaling
 
@@ -265,7 +263,7 @@ def benchmark_medicine(
         resolved = resolve_strength(norm_query, matched_key, matched_data,
                                     queried_dosage_mg or _bare_strength_mg(norm_query))
         if resolved is None:
-            logger.warning("[DawaCheck] No notified ceiling for the strength or form in '%s'.", brand_name)
+            logger.warning("[DawaCheck] No notified ceiling for this strength or form.")
             return None
         if resolved[0] != matched_key:
             match_method = "ingredient_dosage_variant" if match_method != "fuzzy_phonetic" else match_method
@@ -310,11 +308,9 @@ def benchmark_medicine(
     )
 
     logger.info(
-        "[DawaCheck] Benchmarked %s via %s: %s overcharged=%s",
-        brand_name,
+        "[DawaCheck] Benchmarked via %s: %s",
         match_method,
         benchmark.comparison_status.value,
-        benchmark.is_overcharged,
     )
     return benchmark
 

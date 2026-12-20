@@ -158,14 +158,18 @@ export const BimaNyayScreen: React.FC = () => {
         setTimeline(null);
         return;
       }
-      const timelineResult = await api.bimanyay.getTimeline({
+      const timelineResult = await api.bimanyay.getTimeline(
+        {
         insurer_name: insurerName,
         date_initiated: startDate.trim(),
         claim_number: claimNumber.trim() || undefined,
         current_tier: 'LEVEL_1_GRO',
         insurer_reply_date: replyDate.trim() || null,
         language: language as 'en' | 'hi' | 'mr',
-      });
+        },
+        caseId ?? undefined,
+        caseId ? getCaseAccessToken(caseId) : undefined
+      );
       setTimeline(timelineResult);
     } catch (err) {
       const apiErr = err as ApiError;

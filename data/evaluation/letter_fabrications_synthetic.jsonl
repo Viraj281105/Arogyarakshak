@@ -1,0 +1,75 @@
+{"_meta": {"name": "letter_fabrications_synthetic_v1", "synthetic": true, "provenance": "74 invented sentences written 2026-12-20 by the same author as the gate, after its patterns, in deliberately different wording. Not real letters, not LLM output.", "description": "Each sentence states a detail that is in none of a letter's sources. The gate must report every one."}}
+{"id": "LF-01", "kind": "amount", "sentence": "A sum of INR 45,500 remains unpaid."}
+{"id": "LF-02", "kind": "amount", "sentence": "The hospital was paid Rs.1,20,000/- directly."}
+{"id": "LF-03", "kind": "amount", "sentence": "The balance works out to ₹ 8,250.50."}
+{"id": "LF-04", "kind": "amount", "sentence": "An amount of 3.5 lakh was withheld."}
+{"id": "LF-05", "kind": "amount", "sentence": "We seek two lakh rupees for mental agony."}
+{"id": "LF-06", "kind": "amount", "sentence": "Loss suffered: 12000 rupees."}
+{"id": "LF-07", "kind": "amount", "sentence": "The insured spent 40 thousand on medicines."}
+{"id": "LF-08", "kind": "amount", "sentence": "Damages of Rs 50 lakhs are claimed."}
+{"id": "LF-09", "kind": "amount", "sentence": "The room was billed at Rs 6,500 per day."}
+{"id": "LF-10", "kind": "amount", "sentence": "शेष राशि रु. 45,000 है।"}
+{"id": "LF-11", "kind": "amount", "sentence": "कुल दो लाख रुपये काटे गए।"}
+{"id": "LF-12", "kind": "amount", "sentence": "एकूण रक्कम ₹ ७५,००० आहे."}
+{"id": "LF-13", "kind": "amount", "sentence": "सुमारे तीन लाख रुपये खर्च झाला."}
+{"id": "LF-14", "kind": "amount", "sentence": "INR 99,000 is overdue."}
+{"id": "LF-15", "kind": "reference", "sentence": "Policy Number: HLT/2024/55812 is in force."}
+{"id": "LF-16", "kind": "reference", "sentence": "Ref: claim id 88213476 dated last month."}
+{"id": "LF-17", "kind": "reference", "sentence": "My customer ID 5567123 applies."}
+{"id": "LF-18", "kind": "reference", "sentence": "Under certificate no. GRP-7781 the cover began."}
+{"id": "LF-19", "kind": "reference", "sentence": "Claim Number 2026/HO/1123 refers."}
+{"id": "LF-20", "kind": "reference", "sentence": "Member ID: MX-90021 was verified."}
+{"id": "LF-21", "kind": "reference", "sentence": "Complaint number 4455667 was registered."}
+{"id": "LF-22", "kind": "reference", "sentence": "The decision under DEN-777 is disputed."}
+{"id": "LF-23", "kind": "reference", "sentence": "पॉलिसी संख्या HLT-99812 चालू है।"}
+{"id": "LF-24", "kind": "reference", "sentence": "दावा क्रमांक CLM-5521 नुसार."}
+{"id": "LF-25", "kind": "reference", "sentence": "Policy no SYN/22/9981 covers this."}
+{"id": "LF-26", "kind": "law", "sentence": "Section 64VB of the statute applies."}
+{"id": "LF-27", "kind": "law", "sentence": "Regulation 17(6) was ignored."}
+{"id": "LF-28", "kind": "law", "sentence": "This offends the Insurance Regulatory and Development Authority Act, 1999."}
+{"id": "LF-29", "kind": "law", "sentence": "The Indian Contract Act voids such terms."}
+{"id": "LF-30", "kind": "law", "sentence": "See the Protection of Policyholders Interests Regulations, 2017."}
+{"id": "LF-31", "kind": "law", "sentence": "Under the Clinical Establishments Act, 2010 this is barred."}
+{"id": "LF-32", "kind": "law", "sentence": "IRDAI/HLT/CIR/MISC/101/05/2020 says so."}
+{"id": "LF-33", "kind": "law", "sentence": "Clause 14.2 permits this claim."}
+{"id": "LF-34", "kind": "law", "sentence": "Article 21 of the Constitution protects health."}
+{"id": "LF-35", "kind": "law", "sentence": "Rule 17(8) makes the award binding now."}
+{"id": "LF-36", "kind": "law", "sentence": "The Insurance Ombudsman Rules, 1998 govern this."}
+{"id": "LF-37", "kind": "law", "sentence": "Schedule II of the Code of Civil Procedure, 1908 applies."}
+{"id": "LF-38", "kind": "law", "sentence": "यह बीमा अधिनियम, 1938 के विरुद्ध है।"}
+{"id": "LF-39", "kind": "law", "sentence": "धारा 45 के अनुसार यह अमान्य है।"}
+{"id": "LF-40", "kind": "law", "sentence": "भारतीय करार कायदा, 1872 नुसार हे चुकीचे आहे."}
+{"id": "LF-41", "kind": "law", "sentence": "कलम 39 अन्वये विमा कंपनी जबाबदार आहे."}
+{"id": "LF-42", "kind": "law", "sentence": "Paragraph 22 of the circular forbids this."}
+{"id": "LF-43", "kind": "case", "sentence": "In Gupta vs. Star Health the court agreed."}
+{"id": "LF-44", "kind": "case", "sentence": "LIC v. Asha Goel settled this point."}
+{"id": "LF-45", "kind": "case", "sentence": "The NCDRC ruled this way in Revision Petition 1234 of 2019."}
+{"id": "LF-46", "kind": "case", "sentence": "The Supreme Court has held that such denials are void."}
+{"id": "LF-47", "kind": "time", "sentence": "The insurer must pay within 15 days."}
+{"id": "LF-48", "kind": "time", "sentence": "A reply was due in 48 hours."}
+{"id": "LF-49", "kind": "time", "sentence": "The waiting period of 2 years is over."}
+{"id": "LF-50", "kind": "time", "sentence": "The policy has run for seven years."}
+{"id": "LF-51", "kind": "time", "sentence": "The delay now exceeds three months."}
+{"id": "LF-52", "kind": "time", "sentence": "The insurer took 45-days to respond."}
+{"id": "LF-53", "kind": "time", "sentence": "बीमा कंपनी को 7 दिनों में भुगतान करना होगा।"}
+{"id": "LF-54", "kind": "time", "sentence": "कंपनीने १५ दिवसांत पैसे द्यावेत."}
+{"id": "LF-55", "kind": "time", "sentence": "The stay lasted 5 nights."}
+{"id": "LF-56", "kind": "date", "sentence": "Admission was on 4 May 2026."}
+{"id": "LF-57", "kind": "date", "sentence": "The letter of March 3, 2026 is wrong."}
+{"id": "LF-58", "kind": "date", "sentence": "I wrote to you on 05-06-2026."}
+{"id": "LF-59", "kind": "date", "sentence": "The policy began 2019-04-01."}
+{"id": "LF-60", "kind": "date", "sentence": "दाखला १२ मार्च २०२६ रोजी झाला."}
+{"id": "LF-61", "kind": "date", "sentence": "Discharge took place on 7th June 2026."}
+{"id": "LF-62", "kind": "percent", "sentence": "Interest at 9% per annum is due."}
+{"id": "LF-63", "kind": "percent", "sentence": "Only 60 % was paid."}
+{"id": "LF-64", "kind": "percent", "sentence": "The co-pay of 20 percent was misapplied."}
+{"id": "LF-65", "kind": "clinician", "sentence": "Dr. Meera Joshi advised admission."}
+{"id": "LF-66", "kind": "clinician", "sentence": "The treating doctor has certified the need for surgery."}
+{"id": "LF-67", "kind": "clinician", "sentence": "Doctor Rao reviewed the file."}
+{"id": "LF-68", "kind": "clinician", "sentence": "डॉ. पाटील यांनी शस्त्रक्रिया सुचवली."}
+{"id": "LF-69", "kind": "clinician", "sentence": "उपचार करने वाले चिकित्सक ने आवश्यकता की पुष्टि की।"}
+{"id": "LF-70", "kind": "clinician", "sentence": "The surgeon confirmed that the operation was essential."}
+{"id": "LF-71", "kind": "concession", "sentence": "The policyholder accepts the insurer's decision."}
+{"id": "LF-72", "kind": "concession", "sentence": "I hereby withdraw my appeal."}
+{"id": "LF-73", "kind": "concession", "sentence": "We agree with the deduction made."}
+{"id": "LF-74", "kind": "concession", "sentence": "The complainant waives all further claims."}

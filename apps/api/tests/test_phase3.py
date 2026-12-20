@@ -126,7 +126,7 @@ def test_spelling_variants_across_documents_merge_with_provenance():
 
     [hospital] = _entities(case_id, "hospital")
     mentions = hospital["meta"]["mentions"]
-    assert {m["source_file"] for m in mentions} == {"bill.txt", "prescription.txt"}
+    assert {m["source_file"] for m in mentions} == {"Document 1 (.txt)", "Document 2 (.txt)"}
     assert {m["name"] for m in mentions} == {"Lifeline Multispeciality Hospital", "Lifeline Multi Speciality Hospital"}
 
     assert len(_entities(case_id, "diagnosis")) == 1
@@ -203,7 +203,7 @@ def test_disputed_automatic_merge_is_split_back_out():
     assert set(medicines) == {"Paracetamol 650mg", "Paracetmol 650mg"}
     restored = medicines["Paracetmol 650mg"]
     assert restored["meta"]["split_from"] == auto["candidate_entity_id"]
-    assert restored["meta"]["source_file"] == "prescription.txt"
+    assert restored["meta"]["source_file"] == "Document 2 (.txt)"
     original_mentions = medicines["Paracetamol 650mg"]["meta"].get("mentions", [])
     assert "Paracetmol 650mg" not in {m["name"] for m in original_mentions}
 

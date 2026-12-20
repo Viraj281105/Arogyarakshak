@@ -135,7 +135,9 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       return;
     }
     setCountedFrom(startDate);
-    await timelineApi.execute("/api/v1/bimanyay/timeline", {
+    // Linked to the open case, so its deadlines reach the claim pack and are deleted with the case.
+    await timelineApi.execute(`/api/v1/bimanyay/timeline${caseId ? `?case_id=${encodeURIComponent(caseId)}` : ""}`, {
+      headers: caseAuthHeaders(caseToken),
       body: {
         insurer_name: insurerName,
         date_initiated: startDate,
