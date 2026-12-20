@@ -10,7 +10,7 @@ counts. Every proposal still has to be confirmed by the person before it reaches
 """
 
 import logging
-from typing import Literal, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
@@ -20,7 +20,7 @@ import os
 from app.config import settings
 from app.telemetry import claim_flow_metrics as flow
 from bimanyay.categorise import CategorySuggestion, suggest_category
-from kadi.denial_letter import DenialLetterFacts, FactState, fill_gaps, read_letter
+from kadi.denial_letter import DenialLetterFacts, FactState, fill_gaps, read_letter, reason_options
 from kadi.llm import LlmRequest, PromptVersion, ResilientLlmClient, register_prompt_version
 from kadi.ocr.ocr_parser import OCR_BUSY_MESSAGE, parse_document
 
@@ -81,6 +81,13 @@ class OcrBusy(Exception):
     """The OCR engine is occupied by another document; the caller should try again shortly."""
 
 
+class ReasonOption(BaseModel):
+    """One sentence of the letter that may be the insurer's reason, and the rejection type that sentence points to."""
+
+    text: str
+    category_suggestion: CategorySuggestion
+
+
 class DenialLetterReadResponse(BaseModel):
     status: Literal["read", "partly_read", "unreadable"]
     message: Optional[str] = None
@@ -90,6 +97,9 @@ class DenialLetterReadResponse(BaseModel):
     note: Optional[Literal["partial", "low_quality", "script_tried", "script_not_enabled"]] = None
     facts: DenialLetterFacts
     category_suggestion: CategorySuggestion
+    # Up to three sentences to pick the reason from, most likely first. ``facts.stated_reason`` is still the one
+    # the reader would name, or not; with two or more options the apps ask instead of showing that one.
+    reason_options: List[ReasonOption] = []
     requires_confirmation: Literal[True] = True
     notice: str = CONFIRM_NOTICE
 
@@ -125,6 +135,14 @@ def _unreadable(note: Optional[str] = None) -> "DenialLetterReadResponse":
         facts=DenialLetterFacts(),
         category_suggestion=CategorySuggestion(state="none"),
     )
+
+
+def _reason_options(letter: str, facts: DenialLetterFacts) -> List[ReasonOption]:
+    texts = reason_options(letter)
+    named = facts.stated_reason.value
+    if named and named not in texts:  # the reader's own pick, or the optional model's, is always on the list
+        texts = [*texts[:2], named]
+    return [ReasonOption(text=t, category_suggestion=suggest_category(t)) for t in texts]
 
 
 def _source(filename: str) -> str:
@@ -177,4 +195,6 @@ async def _read_denial_letter(file_bytes: bytes, filename: str, source: str) -> 
     quality = "not_ocr" if confidence is None else ("low" if low_quality else "clear")
     flow.record_letter_read(status, source, states=facts.states(), quality=quality, confidence=confidence)
     logger.info("denial letter read: status=%s found=%d unclear=%d", status, found, _count(facts, FactState.UNCLEAR))
-    return DenialLetterReadResponse(status=status, message=message, note=note, facts=facts, category_suggestion=suggestion)
+    return DenialLetterReadResponse(
+        status=status, message=message, note=note, facts=facts, category_suggestion=suggestion,
+        reason_options=_reason_options(letter, facts))

@@ -16,9 +16,9 @@ export interface BimaNyayAnalysisRequest {
   fraud_alleged?: boolean | null;
   policy_clause_cited?: boolean | null;
   /** The insurer's claim number (not the policy number), printed exactly as given. */
-  claim_number?: string;
+  claim_number?: string | null;
   /** Date on the insurer's letter, YYYY-MM-DD. */
-  insurer_letter_date?: string;
+  insurer_letter_date?: string | null;
 }
 
 export interface RegulatoryViolation {
@@ -55,7 +55,7 @@ export interface BimaNyayAnalysisResponse {
 export interface BimaNyayTimelineRequest {
   insurer_name: string;
   date_initiated: string;
-  claim_number?: string;
+  claim_number?: string | null;
   current_tier: string;
   /** Date on the insurer's rejection letter (YYYY-MM-DD); the Ombudsman's one year counts from it. */
   insurer_reply_date?: string | null;

@@ -89,3 +89,22 @@ def test_masking_twice_changes_nothing(form):
     once = redact_pii(form.format(n="Ramesh Kulkarni"))
     assert REDACTION_MARK in once
     assert redact_pii(once) == once
+
+
+@pytest.mark.parametrize("text,secret", [
+    ("Mr. Ramesh Kulkarni\nFlat 4, Shanti Niwas, MG Road\nPune 411004\n\nDear Sir,", ["Shanti", "MG Road", "411004"]),
+    ("Mrs. Sunita Patil,\n12 Lake Lane, Kothrud\n\nRe: your claim", ["Lake Lane", "Kothrud"]),
+    ("श्री रमेश कुलकर्णी\nफ्लैट 4, गांधी मार्ग\nपुणे 411004\n\nविषय: दावा", ["गांधी", "411004"]),
+])
+def test_an_address_under_a_name_is_masked_without_a_to_line(text, secret):
+    """Found on held-out letter en-40, 2026-12-20: only blocks under "To," were handled."""
+    out = redact_pii(text)
+    assert not [s for s in secret if s in out], out
+
+
+@pytest.mark.parametrize("text", [
+    "Mr. Ramesh Kulkarni\nWe regret that your claim for Rs 45,000 is refused.\nReason: waiting period",
+    "Mr. Ramesh Kulkarni\nRoom rent 5000\nRoad ambulance 1200",
+])
+def test_what_follows_a_name_is_kept_when_it_is_not_an_address(text):
+    assert redact_pii(text).split("\n")[1:] == text.split("\n")[1:]

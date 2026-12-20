@@ -52,3 +52,9 @@ where each value came from.
 ## Amendment 2026-12-13: optional model pass (task 2.3)
 
 `LetterFact` gains `source` (`rules` default, or `model`). `kadi.denial_letter.fill_gaps` may ask a language model to fill `insurer_name`, `stated_reason` or `clause_cited` only where the rules found nothing; it never changes a found or unclear fact. The model returns an exact quote, never a value; the value is derived from the quote in code, the quote must appear in the original letter, and a quote that fails that, contains the redaction mark or has the wrong shape for its field is dropped. The letter is masked with `redact_pii` before it is sent, so names and policy/claim numbers are never model-read and amounts and dates stay rule-only. Off by default (`DENIAL_LETTER_LLM_ENABLED`), needs `GROQ_API_KEY`, and any failure returns the rules' reading. The screen labels a model-filled value and asks for extra care. **Not yet done:** the prompt has not been run against a real model, and the pass is not scored; scoring it on the dev letters is a later step.
+
+## Update, 2026-12-20: the reason is a choice
+The reader was right about half the time when it named one reason, and a tick beside a plausible sentence is easy to give.
+The response now also carries `reason_options`, up to three of the letter's own sentences, and the apps ask the person to
+pick when there are two or more. Nothing is preselected. `stated_reason` stays for older clients and for the scores.
+Rejected: changing `stated_reason` to `unclear` in these cases, which would have broken the comparison with past sets.

@@ -21,6 +21,8 @@ test('letter D: upload, check what was read, confirm, and get the appeal drafts'
   const apply = page.getByRole('button', { name: 'Use these in my appeal' });
   await expect(apply).toHaveAttribute('aria-disabled', 'true');
 
+  // With several possible sentences the person picks the reason first; the type depends on it. This letter has one.
+  await expect(page.locator('input[name="bm-fact-stated_reason"]')).toHaveCount(0);
   // The letter names both a non-disclosure and an exclusion clause: the person picks the type.
   await page.locator('input[name="bm-fact-category"]').first().check();
 

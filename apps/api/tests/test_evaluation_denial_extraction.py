@@ -159,3 +159,14 @@ def test_a_sentence_with_no_reason_wording_is_never_the_same_kind():
     row = _reason_row("You were admitted for investigations only.")
     same = evaluate_denial_extraction([row], reader=_reader_returning("Thank you for your patience."))["stated_reason_same_kind"]
     assert same["same_kind"] == 0 and same["different_kind"] == 1
+
+
+def test_the_reason_options_keep_their_measured_coverage():
+    """A floor, not a score: every set is spent. Sets 7 and 8 were set aside while the ranking was built (22 of 24)."""
+    from app.evaluation.denial_extraction import SPLIT_FILES, evaluate_reason_options, load_letters
+
+    rows = [r for split in SPLIT_FILES for r in load_letters(split, allow_heldout=True)]
+    result = evaluate_reason_options(rows)
+    assert result["letters"] == 114
+    assert result["in_options"] >= 104
+    assert result["first_option"] >= 77

@@ -1669,6 +1669,127 @@
         "title": "ClaimDenialInput",
         "type": "object"
       },
+      "ClaimFact": {
+        "properties": {
+          "confirmed_at": {
+            "title": "Confirmed At",
+            "type": "string"
+          },
+          "earlier": {
+            "description": "Values this one replaced, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/EarlierFactValue"
+            },
+            "title": "Earlier",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/FactKey"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FactSource"
+          },
+          "value": {
+            "description": "Names found in the reason, the clause and the diagnosis are masked.",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "source",
+          "quote",
+          "confirmed_at",
+          "earlier"
+        ],
+        "title": "ClaimFact",
+        "type": "object"
+      },
+      "ClaimFactInput": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/FactKey"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The letter's own words. Accepted only for stated_reason and clause_cited.",
+            "title": "Quote"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FactSource"
+          },
+          "value": {
+            "description": "As confirmed or typed by the person.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "source"
+        ],
+        "title": "ClaimFactInput",
+        "type": "object"
+      },
+      "ClaimFactList": {
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "facts"
+        ],
+        "title": "ClaimFactList",
+        "type": "object"
+      },
+      "ClaimFactsUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimFactInput"
+            },
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Facts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "facts"
+        ],
+        "title": "ClaimFactsUpdate",
+        "type": "object"
+      },
       "ClaimPackage": {
         "properties": {
           "claim_id": {
@@ -2158,6 +2279,14 @@
             "title": "Notice",
             "type": "string"
           },
+          "reason_options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReasonOption"
+            },
+            "title": "Reason Options",
+            "type": "array"
+          },
           "requires_confirmation": {
             "const": true,
             "default": true,
@@ -2261,6 +2390,33 @@
           "level_3_ombudsman_grounds"
         ],
         "title": "DisputeAuditResult",
+        "type": "object"
+      },
+      "EarlierFactValue": {
+        "properties": {
+          "confirmed_at": {
+            "title": "Confirmed At",
+            "type": "string"
+          },
+          "replaced_at": {
+            "title": "Replaced At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FactSource"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "source",
+          "confirmed_at",
+          "replaced_at"
+        ],
+        "title": "EarlierFactValue",
         "type": "object"
       },
       "EdgeEvidence": {
@@ -2899,6 +3055,34 @@
         ],
         "title": "FactDecisionRequest",
         "type": "object"
+      },
+      "FactKey": {
+        "enum": [
+          "insurer_name",
+          "policy_number",
+          "claim_number",
+          "letter_date",
+          "claimed_amount",
+          "paid_amount",
+          "denied_amount",
+          "stated_reason",
+          "clause_cited",
+          "denial_category",
+          "diagnosis",
+          "hospital_name",
+          "sum_insured",
+          "policy_age_years"
+        ],
+        "title": "FactKey",
+        "type": "string"
+      },
+      "FactSource": {
+        "enum": [
+          "typed",
+          "insurer_letter"
+        ],
+        "title": "FactSource",
+        "type": "string"
       },
       "FactState": {
         "enum": [
@@ -4554,6 +4738,24 @@
           }
         },
         "title": "ReadingRequest",
+        "type": "object"
+      },
+      "ReasonOption": {
+        "description": "One sentence of the letter that may be the insurer's reason, and the rejection type that sentence points to.",
+        "properties": {
+          "category_suggestion": {
+            "$ref": "#/components/schemas/CategorySuggestion"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "category_suggestion"
+        ],
+        "title": "ReasonOption",
         "type": "object"
       },
       "ReasoningStep": {
@@ -9429,6 +9631,174 @@
         "summary": "Cancel Clinical Review",
         "tags": [
           "Kadi — Clinical Review"
+        ]
+      }
+    },
+    "/api/v1/kadi/cases/{case_id}/facts": {
+      "get": {
+        "description": "The claim facts the person confirmed for this case.",
+        "operationId": "list_claim_facts_api_v1_kadi_cases__case_id__facts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimFactList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Claim Facts",
+        "tags": [
+          "Kadi (Shared Layer)"
+        ]
+      },
+      "put": {
+        "description": "Saves confirmed facts, all or none. Facts not sent stay as they are; a changed one keeps its old value.",
+        "operationId": "save_claim_facts_api_v1_kadi_cases__case_id__facts_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimFactsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimFactList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Save Claim Facts",
+        "tags": [
+          "Kadi (Shared Layer)"
+        ]
+      }
+    },
+    "/api/v1/kadi/cases/{case_id}/facts/{key}": {
+      "delete": {
+        "description": "Removes one fact and every earlier value of it.",
+        "operationId": "remove_claim_fact_api_v1_kadi_cases__case_id__facts__key__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FactKey"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Remove Claim Fact",
+        "tags": [
+          "Kadi (Shared Layer)"
         ]
       }
     },

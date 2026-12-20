@@ -21,6 +21,7 @@ import re
 from datetime import date
 from typing import Dict, List, Optional, Tuple
 
+from kadi.denial_letter.amount_units import UNIT_AHEAD, apply_unit
 from kadi.denial_letter.number_words import words_before_rupees
 from kadi.denial_letter.models import MAX_QUOTE_CHARS, DenialLetterFacts, LetterFact
 
@@ -235,7 +236,7 @@ _SPACED_GROUP = (
 # What is left after a number that stopped at a comma: a group of three characters with a digit in it
 # ("32,BO0" for "32,800"). The number was cut short, so it is not read at all.
 _CUT_SHORT = re.compile(r"[ \t]*,[ \t]*(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{3}(?![A-Za-z0-9])")
-_NUM = rf"({_D}+(?:,{_D}+|{_SPACED_GROUP})*(?:\.[0-9]+)?)(?![A-Za-z0-9])"
+_NUM = rf"({_D}+(?:,{_D}+|{_SPACED_GROUP})*(?:\.[0-9]+)?)(?:(?![A-Za-z0-9])(?!\.[0-9])|{UNIT_AHEAD})"
 _CURRENCY = r"(?:(?<![A-Za-z])(?:Rs|INR)\.?|₹|रु(?:पये|पए)|रु\.?|रू\.?|(?<![\u0900-\u097F])र[ेै]?(?![\u0900-\u097F]))[ \t]*"
 _AMOUNT_RE = re.compile(_CURRENCY + _NUM)
 # The rupee sign is often lost or misread. A number straight after an amount label is still an amount when it is
@@ -385,13 +386,20 @@ def amounts(text: str, original: str) -> Dict[str, LetterFact]:
     mentions: List[Tuple[int, int, str]] = []  # start, end, value
     for m in _AMOUNT_RE.finditer(text):
         value = canonical_amount(m.group(1))
-        if value is not None and not _CUT_SHORT.match(text, m.end()):
-            mentions.append((m.start(), m.end(), value))
+        if value is None or _CUT_SHORT.match(text, m.end()):
+            continue
+        scaled = apply_unit(text, m.end(), value, m.group(1))
+        if scaled is not None:
+            mentions.append((m.start(), scaled[1], scaled[0]))
     taken = [(a, b) for a, b, _ in mentions]
     for m in _AMOUNT_LABEL_THEN_NUMBER.finditer(text):
         start, end = m.start(1), m.end(1)
         value = canonical_amount(m.group(1))
-        sized = value is not None and (len(value.split(".")[0]) >= 4 or re.search(r"[, \t]", m.group(1)))
+        scaled = apply_unit(text, end, value, m.group(1)) if value is not None else None
+        if scaled is None:
+            continue
+        value, end = scaled
+        sized = len(value.split(".")[0]) >= 4 or re.search(r"[, \t]", m.group(1))
         if sized and not any(a <= start < b for a, b in taken):
             mentions.append((start, end, value))
     for m in _NIL_RE.finditer(text):

@@ -6,6 +6,7 @@ import { tr, msg } from '../../translations/tr';
 import { useLanguage } from '../../hooks/useLanguage';
 import { api } from '../../api';
 import type { BimaNyayAnalysisRequest, FollowUpResult } from '../../api/types';
+import { followUpBase, followUpGap, type AppealFacts, type ClaimFact, type FollowUpGap } from '../../shared/api-client';
 import { buildFollowUpBody, followUpProblem, initialEdits, type FollowUpEdits, type FollowUpProblem, type ReplyKind } from '../../services/followUp';
 
 const KINDS: [ReplyKind, string][] = [
@@ -21,20 +22,41 @@ const PROBLEM: Record<FollowUpProblem, string> = {
   REASON_REQUIRED: msg("Write the reason the insurer's newest letter gives."),
 };
 
+const GAP: Record<FollowUpGap, string> = {
+  FIRST_DATE: msg('Your saved details changed after the first time. Enter the date you sent your first appeal, so the letter compares with what you said then.'),
+  FIRST_FRAUD: msg("Say whether the insurer's first letter alleged fraud too, so the letter does not call it new when it is not."),
+};
+
+interface Props {
+  /** The facts saved with the case, with the values they replaced (ADR-041). */
+  saved: ClaimFact[];
+  /** The facts checked on this visit, or null when the person came back for the insurer's reply. */
+  checkedNow: BimaNyayAnalysisRequest | null;
+  language: string;
+}
+
 /**
  * "The insurer replied": a second letter that says what changed and repeats no claim the new facts do not support
  * (week plan 5.5; the web app has the same screen). It starts from what the person entered the first time.
  */
-export const FollowUpLetter: React.FC<{ earlier: BimaNyayAnalysisRequest; language: string; caseToken?: string }> = ({ earlier, language }) => {
+export const FollowUpLetter: React.FC<Props> = ({ saved, checkedNow, language }) => {
   const { colors, spacing, typography } = useTheme();
   useLanguage();
   const [open, setOpen] = useState(false);
-  const [edits, setEdits] = useState<FollowUpEdits>(() => initialEdits(earlier));
+  const checked = checkedNow as AppealFacts | null;
+  const [edits, setEdits] = useState<FollowUpEdits | null>(() => {
+    const start = followUpBase(saved, checked, '');
+    return start && initialEdits(start.current);
+  });
+  const [fraudFirst, setFraudFirst] = useState('unknown');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<FollowUpResult | null>(null);
-  const set = <K extends keyof FollowUpEdits>(k: K, v: FollowUpEdits[K]) => setEdits((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof FollowUpEdits>(k: K, v: FollowUpEdits[K]) => setEdits((p) => p && { ...p, [k]: v });
+  const base = edits && followUpBase(saved, checked, edits.firstAppealDate);
+  if (!edits || !base) return null;
   const noReply = edits.replyKind === 'NO_REPLY';
+  const askFirstFraud = base.fromSaved && !noReply && edits.fraud === 'yes';
 
   const submit = async () => {
     const problem = followUpProblem(edits);
@@ -42,10 +64,16 @@ export const FollowUpLetter: React.FC<{ earlier: BimaNyayAnalysisRequest; langua
       setError(tr(PROBLEM[problem]));
       return;
     }
+    const missing = followUpGap(base, noReply ? 'unknown' : edits.fraud, fraudFirst);
+    if (missing) {
+      setError(tr(GAP[missing]));
+      return;
+    }
+    const earlier = askFirstFraud ? { ...base.earlier, fraud_alleged: fraudFirst === 'yes' } : base.earlier;
     setBusy(true);
     setError(null);
     try {
-      setResult(await api.bimanyay.followUp(buildFollowUpBody(earlier, edits), language));
+      setResult(await api.bimanyay.followUp(buildFollowUpBody(earlier, edits, base.current), language));
     } catch (e) {
       setError(tr('Could not write the follow-up: {error}', { error: (e as { message?: string })?.message || tr('Something went wrong') }));
     } finally {
@@ -84,6 +112,12 @@ export const FollowUpLetter: React.FC<{ earlier: BimaNyayAnalysisRequest; langua
               {chips(ANSWERS, edits.fraud, (v) => set('fraud', v))}
               <Text style={[{ fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold }, { color: colors.textPrimary }]}>{tr('Does it point to specific policy terms?')}</Text>
               {chips(ANSWERS, edits.clause, (v) => set('clause', v))}
+              {askFirstFraud && (
+                <>
+                  <Text style={[{ fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold }, { color: colors.textPrimary }]}>{tr("Did the insurer's first letter allege fraud too?")}</Text>
+                  {chips(ANSWERS.slice(1), fraudFirst, setFraudFirst)}
+                </>
+              )}
             </>
           )}
           <Button title={busy ? tr('Writing…') : tr('Write the follow-up letter')} onPress={() => void submit()} loading={busy} disabled={busy} />

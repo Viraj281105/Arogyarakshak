@@ -1,4 +1,4 @@
-# Synthetic denial-letter evaluation set (102 letters in eight splits)
+# Synthetic denial-letter evaluation set (114 letters in nine splits)
 
 **These letters are synthetic. They measure nothing about real insurer letters.** Every insurer, person,
 hospital, policy number, claim number and amount is invented (for example "Example General Insurance
@@ -25,7 +25,8 @@ were written by hand before any extractor existed, so no label was tuned to an e
 | `denial_letters_heldout5_synthetic.jsonl` | heldout5 | 12 | 4 | 4 | 4 |
 | `denial_letters_heldout6_synthetic.jsonl` | heldout6 | 12 | 4 | 4 | 4 |
 | `denial_letters_heldout7_synthetic.jsonl` | heldout7 | 12 | 4 | 4 | 4 |
-| Total | | 102 | 37 | 33 | 32 |
+| `denial_letters_heldout8_synthetic.jsonl` | heldout8 | 12 | 4 | 4 | 4 |
+| Total | | 114 | 41 | 37 | 36 |
 
 The table above is the current list; the first two rows are the original 30 letters (ids `en-01`..`en-12`,
 `hi-01`..`hi-09`, `mr-01`..`mr-09`; held-out ids `en-09`..`en-12`, `hi-07`..`hi-09`, `mr-07`..`mr-09`). Each later
@@ -168,3 +169,7 @@ The second held-out set (`heldout2`) was scored once on 2026-12-13 with the read
 ## Seventh held-out set (`heldout7`)
 
 `denial_letters_heldout7_synthetic.jsonl`: 12 letters (`en-34`..`en-37`, `hi-30`..`hi-33`, `mr-30`..`mr-33`), written on 2026-12-17 by a model agent given the format and labelling rules only. Scored once the same day with the reader at `cfccb2c`, which includes the fixes made from reading sets 4 to 6: see `docs/evaluation/denial-letters.md`. It is **spent**.
+
+## Eighth held-out set (`heldout8`)
+
+`denial_letters_heldout8_synthetic.jsonl`: 12 letters (`en-38`..`en-41`, `hi-34`..`hi-37`, `mr-34`..`mr-37`), written on 2026-12-19 by a model agent given the format and labelling rules; it reports also reading the rest of this file, and no other repository file. Scored once the same day with the reader at `d087e43` (after PR 247): see `docs/evaluation/denial-letters.md`. It is **spent**.

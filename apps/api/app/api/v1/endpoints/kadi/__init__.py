@@ -13,7 +13,7 @@ at /api/v1/kadi). The re-exports below keep earlier ``from app.api.v1.endpoints.
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints.kadi import abdm, actions, cases, insights, resolution
+from app.api.v1.endpoints.kadi import abdm, actions, cases, facts, insights, resolution
 from app.api.v1.endpoints.kadi.cases import ALLOWED_UPLOAD_EXTENSIONS  # noqa: F401
 from app.api.v1.endpoints.kadi.schemas import (  # noqa: F401
     CaseCreate,
@@ -49,5 +49,5 @@ from app.services.case_purge import (  # noqa: F401 — re-exported for existing
 )
 
 router = APIRouter()
-for _group in (cases, resolution, insights, abdm, actions):
+for _group in (cases, resolution, insights, abdm, actions, facts):
     router.include_router(_group.router)

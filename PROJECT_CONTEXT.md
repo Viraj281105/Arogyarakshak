@@ -229,7 +229,22 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-20) — Safety fixes A1 to A4 from the strategy audit (branch `fix/safety-a1-a4`, pull request open)
+### Task (2026-12-20) — Shared claim record, B1 (branch `feat/shared-claim-record`, on top of `eval/heldout-8`, not pushed)
+- ADR-041, approved by the maintainer. Table `kadi_case_facts` (migration `0007_case_facts`), service `app/services/claim_facts.py`, rules in `kadi/claim_facts.py`, routes `/api/v1/kadi/cases/{id}/facts`. Consent and owner checked; erased by `purge_case` and the 90-day sweep.
+- BimaNyay and DaaviSetu save what the person confirms or types and fill the forms from it, on web and phone. The web case page lists, corrects and removes facts; the phone lists and removes them on the BimaNyay screen. The rules both apps share are in `packages/api-client/src/claimFacts.ts`.
+- The follow-up letter starts from saved facts on a later visit. If a fact changed on a later day it needs the date of the first appeal.
+- BimaNyay keeps one dispute row per case (it added one per check).
+- Added beyond the approved list: years the policy has been held. Not stored: whether fraud was alleged, and the patient's name.
+- Tried in a browser on a throwaway Postgres, including facts made 20 days old, deletion, and Marathi at phone width. Not run: Playwright and a real phone. Hindi and Marathi text is machine-written and unreviewed.
+- Next: the settlement explainer (B3), which can read these facts.
+
+### Task (2026-12-20) — The person picks the insurer's reason (branch `eval/heldout-8`, committed, not pushed)
+- `kadi.denial_letter.reason_options` offers up to three sentences; `POST /bimanyay/denial-letter/read` returns them as `reason_options`, each with its own type suggestion (additive). With two or more the apps ask and preselect nothing; with one they propose it for a tick.
+- Right reason among the options: 22 of 24 on sets 7 and 8 (set aside, checked once), against 11 of 24 named right before. Synthetic letters only. `stated_reason` and past scores are unchanged.
+- The rules live in `confirmFacts.ts` (`letterRows`, `letterCategory`, `picksAnotherReason`), identical on web and phone. Picking another reason clears a type already agreed; ticking does not.
+- Checked in a browser against a throwaway API (English, and Marathi at phone width). Playwright and a real phone were not run; `tests/e2e/specs/denial-letter.spec.ts` gained one assertion.
+
+### Task (2026-12-20) — Safety fixes A1 to A4 from the strategy audit (branch `fix/safety-a1-a4`, merged as PR 249)
 - Source: `docs/strategy-audit-2026-12-19/` (untracked, in the main checkout). Decision record: ADR-040.
 - **Letters:** `billnyay/agents/letter_gate.py` blocks any detail with no source; the shared extractor moved to `kadi/letter_claims.py`. The gate found 66 of 74 reworded inventions on its first run (`data/evaluation/letter_fabrications_synthetic.jsonl`); the eight misses were fixed, so the set is now a regression test. **No live model output has been scored.**
 - **Law:** rule 13(1)(b) and 14(3)(a), 14(4) were read in the CIO PDF. The 14 days come from IRDAI's policyholder site; the 2024 circular itself was not read. The rest of RT-04 is still open.
@@ -239,6 +254,12 @@ arogyarakshak/
 - **Maintainer still has to:** switch on Zero Data Retention in the Groq console and ask Groq in writing whether patient data needs an agreement; get the Hindi and Marathi consent text reviewed; ask a lawyer about DPDP rule 8(3).
 - **Verified 2026-12-20 in Docker, offline:** Python 4,244 passed, 26 skipped (after merging main with PR 248); web 486, mobile 337; types, web lint, production build, 6 import contracts and `ci_guardrails.py` pass. The web journey (upload, letters, download, claim pack) was walked in a browser against a throwaway Postgres. Playwright was not run.
 - **Known limits:** mobile was not run on a device; the BillNyay and BimaNyay letter engines are still separate; the reviewer workflow and safety board are unchanged.
+
+### Result (2026-12-19) — Eighth held-out letter set (branch `eval/heldout-8`, committed, not pushed)
+- Scored once with the reader at `d087e43` (after PR 247): wrong-value rate 7.4% (6 wrong, 2 spurious of 108), recall 76.7%, precision 89.6%. On the same letters the reader before PR 247 gives 6.5% and 75.6%, so that change gained one policy number and added one wrong amount. The author read the whole data README, not only its format sections (disclosed). The set is spent.
+- **Defect found and fixed (same branch):** "Rs. 6.75 lakh" was read as `6.75` in all three languages. New `kadi/denial_letter/amount_units.py` applies thousand/lakh/crore units or refuses the amount. 51 tests; dev and sets 1 to 7 unchanged, `mr-35` now right (a check, not a new score). Python suite 3,132 passed, 12 skipped. Web, mobile and Playwright not run (no change there); the running `api` image does not have the fix until rebuilt.
+- **First unseen check of the 2026-12-20 safety work on set 8:** 12 of 12 letters recognised as insurer letters; real-looking names all masked ("Mr. Demo Name" was missed because "Name" is treated as a label). It exposed one gap, now fixed: an address under a name with no "To," line.
+- Next: the stated reason (the weakest field), then a ninth set before the next score. Details: `docs/evaluation/denial-letters.md`.
 
 ### Task (2026-12-17) — SchemeSetu asks the two PM-JAY questions; BimaNyay says what it does not cover (branch `fix/scheme-age-and-unknown-denial`, committed, not pushed)
 - SchemeSetu (plan item S1): optional `has_member_aged_70_or_above` and `is_asha_or_anganwadi_family` on the eligibility routes; a yes gives `eligible` for PM-JAY, anything else stays `ambiguous`. Web and phone ask both ("Not sure" is not sent). Not stored in the income profile, so the background re-check does not use them.

@@ -85,3 +85,15 @@ Owner only. See [action-and-resolution](../features/action-and-resolution.md) fo
 | `POST` | `/cases/{case_id}/actions` | `201` action | `409` limit; `422` |
 | `POST` | `/cases/{case_id}/actions/{action_id}/events` | `200` action | `404`; `409` impossible move, date or limit; `422` |
 | `DELETE` | `/cases/{case_id}/actions/{action_id}` | `204` | `404` |
+
+## Claim facts (ADR-041)
+
+What the person confirmed or typed about the claim. Owner only; reading and saving also need the case's consent.
+
+| Method | Route | Success | Failures |
+|---|---|---|---|
+| `GET` | `/cases/{case_id}/facts` | `200` `{facts:[…]}`, each with its `earlier` values | `401`, `403`, `404` |
+| `PUT` | `/cases/{case_id}/facts` | `200` all facts; saves all sent or none, leaves the others | `403`; `409` two saves at once; `422` names the fact, never its value |
+| `DELETE` | `/cases/{case_id}/facts/{key}` | `204`, with its earlier values | `404`, `422` |
+
+A `quote` is accepted only for `stated_reason` and `clause_cited`, and only with `source: "insurer_letter"`.

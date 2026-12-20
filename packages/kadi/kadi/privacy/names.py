@@ -73,6 +73,16 @@ _TO_BLOCK = re.compile(
     rf"^{_SPACE}*(?:to|प्रति){_SPACE}*[,:]?{_SPACE}*\n(?P<block>(?:{_SPACE}*\S[^\n]*(?:\n|$)){{1,7}})",
     re.IGNORECASE | re.MULTILINE,
 )
+# A name alone on its line, with the person's address under it and no "To,".
+_NAME_LINE = re.compile(
+    rf"^{_SPACE}*(?:(?i:{_PLAIN_TITLE}){_CAPITAL_WORD}(?:{_SPACE}{_CAPITAL_WORD}){{0,4}}|{_TITLE_DEV}{_SPACE}+{_WORD_DEV}"
+    rf"(?:{_SPACE}{_WORD_DEV}){{0,3}}){_SPACE}*,?{_SPACE}*$"
+)
+_ADDRESS_LINE = re.compile(
+    r"\b(?:flat|house|plot|apartments?|society|colony|sector|road|rd|lane|street|marg|nagar|chowk|near|opp|dist(?:rict)?|"
+    r"taluka|village|post)\b[^\d]*(?:,|$)|\b[1-9]\d{5}\b(?![,.]?\d)|फ्लैट|फ्लॅट|मार्ग|रोड|रस्ता|गली|नगर|सोसायटी|कॉलनी|चौक|जिला|जिल्हा",
+    re.IGNORECASE,
+)
 _BLOCK_END = re.compile(
     r"^\s*(?:(?:dear|sub|subject|re|ref|date|policy|claim)\b|विषय|दिनांक|प्रिय|महोदय)", re.IGNORECASE)
 
@@ -101,7 +111,8 @@ def find_names(text: str) -> Set[str]:
 
 
 def mask_address_blocks(text: str, mark: str) -> str:
-    """The lines under "To," are the person's name and address, unless they address an office."""
+    """The lines under "To," are the person's name and address, unless they address an office. Under a name alone
+    on its line, only lines that look like an address are masked."""
 
     def mask(m: "re.Match[str]") -> str:
         block = m.group("block")
@@ -114,7 +125,15 @@ def mask_address_blocks(text: str, mark: str) -> str:
             out.append(line if ended or not line.strip() else mark)
         return m.group(0)[: m.start("block") - m.start()] + "\n".join(out)
 
-    return _TO_BLOCK.sub(mask, text)
+    lines = _TO_BLOCK.sub(mask, text).split("\n")
+    for i, line in enumerate(lines):
+        if not _NAME_LINE.match(line):
+            continue
+        for j in range(i + 1, min(i + 6, len(lines))):
+            if not lines[j].strip() or _BLOCK_END.match(lines[j]) or not _ADDRESS_LINE.search(lines[j]):
+                break
+            lines[j] = mark
+    return "\n".join(lines)
 
 
 def mask_names(text: str, mark: str) -> str:

@@ -34,19 +34,19 @@ export interface FollowUpEdits {
 const answer = (value: string): boolean | null => (value === "yes" ? true : value === "no" ? false : null);
 const orNull = (value: string): string | null => (value.trim() ? value.trim() : null);
 
-/** The request body: `earlier` is the facts sent the first time, untouched; `now` is those facts with the edits applied. */
-export function buildFollowUpBody(earlier: AnalyzedFacts, e: FollowUpEdits) {
+/** The request body: `earlier` is what the first appeal used, untouched; `now` is the newest facts with the edits applied. */
+export function buildFollowUpBody(earlier: AnalyzedFacts, e: FollowUpEdits, current: AnalyzedFacts = earlier) {
   const denied = parseFloat(e.denied);
   return {
     earlier,
     now: {
-      ...earlier,
+      ...current,
       denial_category: e.category,
       denial_reason_raw: e.reason,
-      denied_or_deducted_amount: Number.isFinite(denied) ? denied : earlier.denied_or_deducted_amount,
+      denied_or_deducted_amount: Number.isFinite(denied) ? denied : current.denied_or_deducted_amount,
       fraud_alleged: answer(e.fraud),
       policy_clause_cited: answer(e.clause),
-      claim_number: orNull(e.claimNumber) ?? earlier.claim_number,
+      claim_number: orNull(e.claimNumber) ?? current.claim_number,
       insurer_letter_date: orNull(e.letterDate),
     },
     reply_kind: e.replyKind,

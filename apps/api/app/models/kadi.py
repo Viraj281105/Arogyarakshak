@@ -9,11 +9,14 @@ from sqlalchemy import (
     Float,
     Boolean,
     ForeignKey,
+    Index,
     Integer,
     Table,
     JSON,
+    Text,
     UniqueConstraint,
     CheckConstraint,
+    text,
 )
 from sqlalchemy.orm import relationship
 
@@ -247,3 +250,29 @@ class KadiCaseActionEvent(Base):
     evidence_sha256 = Column(String(64), nullable=True)
     provenance = Column(String(20), nullable=False, default="user_recorded")
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class KadiCaseFact(Base):
+    """One value of one confirmed claim fact (ADR-041). A correction adds a row and marks the old one
+    replaced, because a follow-up letter compares the two. Holds a policy number and a diagnosis:
+    never log a value. Erased with its case by app.services.case_purge."""
+
+    __tablename__ = "kadi_case_facts"
+    __table_args__ = (
+        CheckConstraint("source IN ('typed', 'insurer_letter')", name="ck_kadi_case_facts_source"),
+        CheckConstraint("quote IS NULL OR key IN ('stated_reason', 'clause_cited')", name="ck_kadi_case_facts_quote"),
+        # At most one current value for each fact of a case.
+        Index(
+            "uq_kadi_case_facts_current", "case_id", "key", unique=True,
+            sqlite_where=text("replaced_at IS NULL"), postgresql_where=text("replaced_at IS NULL"),
+        ),
+    )
+
+    id = Column(String, primary_key=True)
+    case_id = Column(String, ForeignKey("kadi_cases.id", ondelete="CASCADE"), nullable=False, index=True)
+    key = Column(String(40), nullable=False)
+    value = Column(Text, nullable=False)
+    source = Column(String(20), nullable=False)
+    quote = Column(Text, nullable=True)
+    confirmed_at = Column(DateTime, nullable=False)
+    replaced_at = Column(DateTime, nullable=True)

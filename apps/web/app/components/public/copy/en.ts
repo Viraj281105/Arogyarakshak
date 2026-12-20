@@ -419,6 +419,7 @@ export const PUBLIC_EN: PublicCopy = {
       { what: "The uploaded file", where: "Server memory, during extraction", when: "Discarded when extraction ends" },
       { what: "Document text (first 6,000 characters)", where: "Groq's API, only if the server has a Groq key", when: "Governed by Groq's terms, not this project" },
       { what: "Extracted details, redacted excerpt, file digest", where: "The project's PostgreSQL database", when: "Until you delete the case, or 90 days" },
+      { what: "Claim details you confirm: policy and claim numbers, amounts, the illness, the insurer's reason", where: "The project's PostgreSQL database", when: "Until you remove them or delete the case, or 90 days" },
       { what: "Findings, drafts, generated PDFs", where: "The project's PostgreSQL database", when: "Until you delete the case, or 90 days" },
       { what: "Email address and password hash", where: "The project's PostgreSQL database", when: "Until you delete the account" },
       { what: "Encrypted download password", where: "Your browser only", when: "Never stored" },

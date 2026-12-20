@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Language, translations } from "../../translations";
 import { useApi, caseAuthHeaders } from "../../hooks/useApi";
 import { PreauthReadinessPanel } from "../clinical/PreauthReadinessPanel";
@@ -14,6 +14,8 @@ import {
   passwordProblem,
 } from "../../lib/packageCrypto";
 import { apiFetch } from "../../lib/apiFetch";
+import { loadClaimFacts, saveClaimFacts } from "../../lib/claimFactsApi";
+import { factValue, isFromCase, type ClaimFact, type ClaimFactInput, type FactKey } from "../../shared/api-client";
 import { DocumentScanIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
@@ -88,9 +90,52 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
     }
   };
 
+  // What the person confirmed for this case before (ADR-041); the patient's name is never among it.
+  const [saved, setSaved] = useState<ClaimFact[]>([]);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const lastCase = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!caseId) return;
+    const replace = lastCase.current !== null && lastCase.current !== caseId;
+    lastCase.current = caseId;
+    let cancelled = false;
+    const fill = (facts: ClaimFact[]) => {
+      const put = (set: React.Dispatch<React.SetStateAction<string>>, value: string | undefined) =>
+        set((typed) => (replace || !typed ? value ?? "" : typed));
+      put(setPolicyId, factValue(facts, "policy_number"));
+      put(setHospital, factValue(facts, "hospital_name"));
+      put(setDiagnosis, factValue(facts, "diagnosis"));
+      if (replace) [setPatientName, setTreatment, setEstimatedCost].forEach((set) => set(""));
+      setSaved(facts);
+    };
+    loadClaimFacts(caseId).then(
+      (facts) => !cancelled && fill(facts),
+      () => !cancelled && replace && fill([]),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [caseId]);
+
+  const keepTyped = async () => {
+    if (!caseId) return;
+    const typed: [FactKey, string][] = [["policy_number", policyId], ["hospital_name", hospital], ["diagnosis", diagnosis]];
+    const facts = typed.filter(([, v]) => v.trim()).map(([key, v]): ClaimFactInput => ({ key, value: v.trim(), source: "typed" }));
+    try {
+      const now = await saveClaimFacts(caseId, facts);
+      if (lastCase.current !== caseId) return;
+      setSaved(now);
+      setSaveFailed(false);
+    } catch {
+      if (lastCase.current === caseId) setSaveFailed(true);
+    }
+  };
+
   const handleGenerate = async () => {
     if (!caseId) return;
     if (!patientName.trim() || !policyId.trim()) return;
+    void keepTyped();
     const cost = Number(estimatedCost);
     await api.execute(`/api/v1/daavisetu/cases/${caseId}/claim`, {
       headers: caseAuthHeaders(caseToken),
@@ -180,12 +225,13 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
     label: string,
     value: string,
     set: (v: string) => void,
-    opts: { placeholder?: string; required?: boolean; number?: boolean } = {}
+    opts: { placeholder?: string; required?: boolean; number?: boolean; fact?: FactKey } = {}
   ) => (
     <div className="ds-field">
       <label className="input-label" htmlFor={id}>
         {label}
         <span className={opts.required ? "ds-required" : "ds-optional"}>{opts.required ? tr("required") : tr("optional")}</span>
+        {opts.fact && isFromCase(saved, opts.fact, value) && <span className="ds-optional">{tr("from your case")}</span>}
       </label>
       <input
         id={id}
@@ -250,10 +296,10 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
               <p className="bn-fine">{tr("Name and policy number come from you. Hospital, treatment, diagnosis and cost are taken from your document when left blank; if the document does not say, no form is made and you are told what is missing.")}</p>
               <div className="ds-grid">
                 {field("ds-patient", t.patientName, patientName, setPatientName, { placeholder: t.patientNamePlaceholder, required: true })}
-                {field("ds-policy", t.policyId, policyId, setPolicyId, { placeholder: t.policyIdPlaceholder, required: true })}
-                {field("ds-hospital", t.hospital, hospital, setHospital, { placeholder: t.optionalFromDocument })}
+                {field("ds-policy", t.policyId, policyId, setPolicyId, { placeholder: t.policyIdPlaceholder, required: true, fact: "policy_number" })}
+                {field("ds-hospital", t.hospital, hospital, setHospital, { placeholder: t.optionalFromDocument, fact: "hospital_name" })}
                 {field("ds-treatment", t.treatment, treatment, setTreatment, { placeholder: t.optionalFromDocument })}
-                {field("ds-diagnosis", t.diagnosis, diagnosis, setDiagnosis, { placeholder: t.optionalFromDocument })}
+                {field("ds-diagnosis", t.diagnosis, diagnosis, setDiagnosis, { placeholder: t.optionalFromDocument, fact: "diagnosis" })}
                 {field("ds-cost", tr("Estimated cost (₹)"), estimatedCost, setEstimatedCost, {
                   number: true,
                   placeholder: tr("Leave blank to use the bill total"),
@@ -276,6 +322,9 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
                       : null}
                 </span>
               </div>
+              {saveFailed && (
+                <p className="bn-fine" role="status">{tr("These details could not be saved with your case. You may have to type them again next time.")}</p>
+              )}
               {api.error && (
                 <StatePanel kind="error" onRetry={handleGenerate}>{tr("Could not fill the form: {error}", { error: api.error })}</StatePanel>
               )}

@@ -1,4 +1,5 @@
 import type { components } from '../shared/api-client';
+import type { ClaimFactInput } from '../shared/api-client';
 import { msg } from '../translations/tr';
 import type { DenialLetterRead } from './denialLetter';
 
@@ -86,6 +87,21 @@ export function initialRows(facts: DenialLetterRead["facts"]): RowState[] {
     const fact: LetterFact = facts[spec.field] ?? { state: "not_found", source: "rules" };
     return { spec, fact, value: fact.state === "found" ? (fact.value ?? "") : "", choice: null, confirmed: false };
   });
+}
+
+/**
+ * The rows for a letter. When the letter has several sentences that may be the reason, the person picks one: the
+ * reader's own pick is right only about half the time, so it is not shown as the answer. One sentence is proposed
+ * for a tick like any other fact. A server that sends no options behaves as before.
+ */
+export function letterRows(read: DenialLetterRead): RowState[] {
+  const texts = (read.reason_options ?? []).map((o) => o.text);
+  const reason = read.facts.stated_reason;
+  const source = reason?.source ?? "rules";
+  let fact = reason;
+  if (texts.length > 1) fact = { state: "unclear", value: null, quote: null, candidates: texts, source };
+  else if (texts.length === 1 && reason?.state !== "found") fact = { state: "found", value: texts[0], quote: texts[0], candidates: [], source };
+  return initialRows({ ...read.facts, stated_reason: fact });
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -183,6 +199,8 @@ export type CategoryState =
   /** A suggestion the form cannot take yet: shown as information, not applied. */
   | { kind: "unavailable"; category: string }
   | { kind: "unclear"; candidates: string[] }
+  /** The person has not picked the reason yet, and the type depends on it. */
+  | { kind: "waiting" }
   | { kind: "none"; unsupported: string | null };
 
 export function categoryState(s: DenialLetterRead["category_suggestion"]): CategoryState {
@@ -191,6 +209,22 @@ export function categoryState(s: DenialLetterRead["category_suggestion"]): Categ
   }
   if (s.state === "unclear") return { kind: "unclear", candidates: (s.candidates ?? []).filter((c) => FORM_CATEGORIES.includes(c)) };
   return { kind: "none", unsupported: s.unsupported_kind ?? null };
+}
+
+/** True when `next` picks a different reason: a type agreed for the old one no longer applies. */
+export function picksAnotherReason(rows: readonly RowState[], next: RowState): boolean {
+  return next.spec.field === "stated_reason" && next.choice !== rows.find((r) => r.spec.field === "stated_reason")?.choice;
+}
+
+/** The suggested type for the reason the person picked. A reason they typed themselves gets no suggestion. */
+export function letterCategory(read: DenialLetterRead, rows: readonly RowState[]): CategoryState {
+  const options = read.reason_options ?? [];
+  if (options.length === 0) return categoryState(read.category_suggestion);
+  if (options.length === 1) return categoryState(options[0].category_suggestion);
+  const choice = rows.find((r) => r.spec.field === "stated_reason")?.choice ?? null;
+  if (choice === null) return { kind: "waiting" };
+  const picked = options.find((o) => o.text === choice);
+  return picked ? categoryState(picked.category_suggestion) : { kind: "none", unsupported: null };
 }
 
 /**
@@ -209,6 +243,24 @@ export function collectPatch(rows: readonly RowState[], today: string, category:
   }
   if (category && FORM_CATEGORIES.includes(category)) patch.denialCategory = category;
   return patch;
+}
+
+/**
+ * The same confirmed rows as facts to keep with the case (ADR-041). A value is marked as the letter's only while it is
+ * exactly what the letter says. The letter's own words go along for the reason and the clause only.
+ */
+export function collectFacts(rows: readonly RowState[], today: string, category: string | null): ClaimFactInput[] {
+  const facts: ClaimFactInput[] = [];
+  for (const row of rows) {
+    const value = row.value.trim();
+    if (row.spec.target === null || !value || rowStatus(row, today) !== 'done') continue;
+    const key = row.spec.field;
+    const fromLetter = row.fact.state === 'found' ? value === (row.fact.value ?? '').trim() : row.choice !== null && row.choice !== TYPED;
+    const quote = fromLetter && (key === 'stated_reason' || key === 'clause_cited') ? row.fact.quote : null;
+    facts.push({ key, value, source: fromLetter ? 'insurer_letter' : 'typed', ...(quote ? { quote } : {}) });
+  }
+  if (category && FORM_CATEGORIES.includes(category)) facts.push({ key: 'denial_category', value: category, source: 'typed' });
+  return facts;
 }
 
 /** Plain warnings about the confirmed numbers; they never block. */

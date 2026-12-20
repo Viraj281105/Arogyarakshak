@@ -1,0 +1,127 @@
+"""
+The shared claim record: which facts it may hold and what each must look like (ADR-041).
+
+A fact enters only when the person confirmed it or typed it. Two facts are the insurer's own words
+(the stated reason and the cited clause), so only those may carry a quote. Free text is masked of
+direct identifiers; masking finds most names, not every one. The patient's name is not a fact here.
+"""
+
+import re
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from enum import Enum
+from typing import Optional
+
+from kadi.privacy.redaction import redact_pii
+
+
+class FactKey(str, Enum):
+    INSURER_NAME = "insurer_name"
+    POLICY_NUMBER = "policy_number"
+    CLAIM_NUMBER = "claim_number"
+    LETTER_DATE = "letter_date"
+    CLAIMED_AMOUNT = "claimed_amount"
+    PAID_AMOUNT = "paid_amount"
+    DENIED_AMOUNT = "denied_amount"
+    STATED_REASON = "stated_reason"
+    CLAUSE_CITED = "clause_cited"
+    DENIAL_CATEGORY = "denial_category"
+    DIAGNOSIS = "diagnosis"
+    HOSPITAL_NAME = "hospital_name"
+    SUM_INSURED = "sum_insured"
+    POLICY_AGE_YEARS = "policy_age_years"
+
+
+class FactSource(str, Enum):
+    TYPED = "typed"
+    INSURER_LETTER = "insurer_letter"  # read from the rejection letter and confirmed by the person
+
+
+class DenialCategory(str, Enum):
+    """The rejection types the BimaNyay form offers."""
+
+    PED_NON_DISCLOSURE = "PED_NON_DISCLOSURE"
+    ROOM_RENT_CAPPING = "ROOM_RENT_CAPPING"
+    INVESTIGATION_ONLY = "INVESTIGATION_ONLY"
+    DELAYED_INTIMATION = "DELAYED_INTIMATION"
+    EXCLUSION_CLAUSE = "EXCLUSION_CLAUSE"
+    NOT_MEDICALLY_NECESSARY = "NOT_MEDICALLY_NECESSARY"
+    OTHER = "OTHER"
+
+
+MAX_VALUE_CHARS = 4000
+_MAX_CHARS = {FactKey.POLICY_NUMBER: 60, FactKey.CLAIM_NUMBER: 60, FactKey.STATED_REASON: MAX_VALUE_CHARS}
+_DEFAULT_MAX_CHARS = 300
+_UPPER_LIMIT = {
+    FactKey.CLAIMED_AMOUNT: 1_000_000_000,
+    FactKey.PAID_AMOUNT: 1_000_000_000,
+    FactKey.DENIED_AMOUNT: 1_000_000_000,
+    FactKey.SUM_INSURED: 1_000_000_000,
+    FactKey.POLICY_AGE_YEARS: 100,
+}
+_QUOTED = frozenset({FactKey.STATED_REASON, FactKey.CLAUSE_CITED})
+_MASKED = _QUOTED | {FactKey.DIAGNOSIS}
+_NUMBER = re.compile(r"\d{1,12}(?:\.\d{1,2})?", re.ASCII)
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+
+
+class FactError(ValueError):
+    """The value cannot be stored. The message never repeats the value."""
+
+
+def _number(key: FactKey, text: str) -> str:
+    if not _NUMBER.fullmatch(text):
+        raise FactError("Enter a number of 0 or more, with at most two decimals and no commas.")
+    try:
+        number = Decimal(text)
+    except InvalidOperation:  # pragma: no cover - the pattern above already excludes this
+        raise FactError("Enter a number.") from None
+    if number > _UPPER_LIMIT[key]:
+        raise FactError(f"The number cannot be more than {_UPPER_LIMIT[key]}.")
+    plain = format(number, "f")
+    return plain.rstrip("0").rstrip(".") if "." in plain else plain
+
+
+def _past_date(text: str, today: date) -> str:
+    try:
+        parsed = date.fromisoformat(text) if _ISO_DATE.fullmatch(text) else None
+    except ValueError:
+        parsed = None
+    if parsed is None:
+        raise FactError("Use a real calendar date in the form YYYY-MM-DD.")
+    if parsed > today:
+        raise FactError("The date of the insurer's letter cannot be in the future.")
+    return text
+
+
+def clean_value(key: FactKey, raw: str, today: date) -> str:
+    """The value as it is stored, or FactError. Nothing is shortened: a cut value would be a wrong one."""
+    text = raw.strip()
+    if not text:
+        raise FactError("The value is empty.")
+    if key in _UPPER_LIMIT:
+        return _number(key, text)
+    if key is FactKey.LETTER_DATE:
+        return _past_date(text, today)
+    if key is FactKey.DENIAL_CATEGORY:
+        if text not in DenialCategory.__members__:
+            raise FactError("This is not a known type of rejection.")
+        return text
+    if len(text) > _MAX_CHARS.get(key, _DEFAULT_MAX_CHARS):
+        raise FactError("The text is too long.")
+    return redact_pii(text) if key in _MASKED else text
+
+
+def clean_quote(key: FactKey, source: FactSource, quote: Optional[str], value: str) -> Optional[str]:
+    """The letter's own words for a fact that may carry them. None when they add nothing to the value."""
+    text = (quote or "").strip()
+    if not text:
+        return None
+    if key not in _QUOTED:
+        raise FactError("A quote is kept only for the insurer's reason and the cited clause.")
+    if source is not FactSource.INSURER_LETTER:
+        raise FactError("A quote must come from the insurer's letter.")
+    if len(text) > MAX_VALUE_CHARS:
+        raise FactError("The quote is too long.")
+    masked = redact_pii(text)
+    return None if masked == value else masked

@@ -13,6 +13,8 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **"Rs. 6.75 lakh" in a rejection letter was read as 6.75.** The letter reader now applies thousand, lakh and crore units in
+  English, Hindi and Marathi, and leaves the amount blank when the unit is unclear ("6.75 L", "4-5 lakh"). "10 lakh, 50 thousand" is read as one amount.
 - **AI-drafted BillNyay letters can no longer carry invented details** (ADR-040). Every amount, number, date, law,
   court case, doctor's opinion and concession must come from the document or from verified law; otherwise the draft is
   discarded and a standard letter is used, with a notice. Only verified law reaches the model, and a failed AI call no
@@ -31,6 +33,12 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **Your claim details come back.** What you confirm from a letter or type into BimaNyay or DaaviSetu is saved with your case and
+  fills in the forms next time, on web and phone. You can see, change and remove each one, and it is deleted with the case. The
+  follow-up letter can now be written days later. The consent text names the policy number and the illness (ADR-041).
+- **You can pick the insurer's reason from the letter.** When several sentences could be the reason, the app shows up to
+  three and asks, instead of naming one and often being wrong. The suggested rejection type follows the sentence you pick.
+  Web and phone, in three languages.
 - Download, print and an optional name (kept on the device) for the three BimaNyay letters on the web.
 - A fixed line to call 108 or 112 beside every upload.
 

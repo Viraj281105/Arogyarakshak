@@ -26,6 +26,9 @@ const SafetyEscalationBanner = dynamic(() => import("../clinical/SafetyEscalatio
 const EntityResolutionReview = dynamic(() => import("../EntityResolutionReview").then((m) => m.EntityResolutionReview), {
   loading: () => <LazyPanel minHeight="4rem" />,
 });
+const ClaimDetails = dynamic(() => import("./ClaimDetails").then((m) => m.ClaimDetails), {
+  loading: () => <LazyPanel minHeight="10rem" />,
+});
 const TimelineExplorer = dynamic(() => import("./TimelineExplorer").then((m) => m.TimelineExplorer), {
   loading: () => <LazyPanel minHeight="12rem" />,
 });
@@ -124,6 +127,7 @@ export function CaseOverview({
       <InsightsAndActions key={`ins-${ref.id}-${cs.version}`} c={c} lang={lang} consent={consent} />
       <EntityResolutionReview key={`res-${ref.id}-${cs.version}`} caseId={ref.id} caseToken={token} currentLang={lang} />
       <LazyActionTracker key={`act-${ref.id}`} caseId={ref.id} />
+      {consent && <ClaimDetails key={`claim-${ref.id}`} caseId={ref.id} />}
       {cs.detail && <DocumentsKept c={c} lang={lang} entities={cs.detail.entities} emptyArt={docsEmptyArt} />}
       <TimelineExplorer key={`tl-${ref.id}`} refreshKey={cs.version} />
       <EvidenceGraph key={`graph-${ref.id}-${cs.version}`} />

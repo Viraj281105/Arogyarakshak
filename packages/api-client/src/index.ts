@@ -20,3 +20,4 @@ export type {
   DeleteAccountResponse,
   PasswordProblem,
 } from "./accounts";
+export * from "./claimFacts";

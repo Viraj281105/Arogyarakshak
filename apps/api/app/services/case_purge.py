@@ -25,6 +25,7 @@ from app.models import (
     KadiCaseAction,
     KadiCaseActionEvent,
     KadiCaseDocument,
+    KadiCaseFact,
     KadiDocumentJob,
     KadiEntity,
     KadiModuleInsight,
@@ -63,6 +64,8 @@ async def purge_case(db: AsyncSession, case_id: str) -> None:
     # ADR-031: the user's own action records (events first: they reference the actions).
     await db.execute(delete(KadiCaseActionEvent).where(KadiCaseActionEvent.case_id == case_id))
     await db.execute(delete(KadiCaseAction).where(KadiCaseAction.case_id == case_id))
+    # ADR-041: every version of the confirmed claim facts.
+    await db.execute(delete(KadiCaseFact).where(KadiCaseFact.case_id == case_id))
     await db.execute(delete(KadiDocumentJob).where(KadiDocumentJob.case_id == case_id))
     await db.execute(delete(KadiResolutionDecision).where(KadiResolutionDecision.case_id == case_id))
     await db.execute(delete(KadiModuleInsight).where(KadiModuleInsight.case_id == case_id))

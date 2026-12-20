@@ -49,8 +49,8 @@ export function followUpProblem(e: FollowUpEdits): FollowUpProblem | null {
   return null;
 }
 
-/** The request body: `earlier` is the first analysis untouched; `now` is it with the edits applied. */
-export function buildFollowUpBody(earlier: BimaNyayAnalysisRequest, e: FollowUpEdits) {
+/** The request body: `earlier` is what the first appeal used, untouched; `now` is the newest facts with the edits applied. */
+export function buildFollowUpBody(earlier: BimaNyayAnalysisRequest, e: FollowUpEdits, current: BimaNyayAnalysisRequest = earlier) {
   const same = e.replyKind === 'NO_REPLY';
   const denied = parseFloat(e.denied);
   return {
@@ -58,9 +58,9 @@ export function buildFollowUpBody(earlier: BimaNyayAnalysisRequest, e: FollowUpE
     now: same
       ? earlier
       : {
-          ...earlier,
+          ...current,
           denial_reason_raw: e.reason.trim(),
-          denied_or_deducted_amount: Number.isFinite(denied) ? denied : earlier.denied_or_deducted_amount,
+          denied_or_deducted_amount: Number.isFinite(denied) ? denied : current.denied_or_deducted_amount,
           fraud_alleged: answer(e.fraud),
           policy_clause_cited: answer(e.clause),
         },
