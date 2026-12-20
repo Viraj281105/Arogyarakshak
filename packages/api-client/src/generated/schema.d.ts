@@ -1200,6 +1200,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kadi/cases/{case_id}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Claim Facts
+         * @description The claim facts the person confirmed for this case.
+         */
+        get: operations["list_claim_facts_api_v1_kadi_cases__case_id__facts_get"];
+        /**
+         * Save Claim Facts
+         * @description Saves confirmed facts, all or none. Facts not sent stay as they are; a changed one keeps its old value.
+         */
+        put: operations["save_claim_facts_api_v1_kadi_cases__case_id__facts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kadi/cases/{case_id}/facts/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Claim Fact
+         * @description Removes one fact and every earlier value of it.
+         */
+        delete: operations["remove_claim_fact_api_v1_kadi_cases__case_id__facts__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kadi/cases/{case_id}/graph": {
         parameters: {
             query?: never;
@@ -3097,6 +3141,50 @@ export interface components {
              */
             policy_number: string;
         };
+        /** ClaimFact */
+        ClaimFact: {
+            /** Confirmed At */
+            confirmed_at: string;
+            /**
+             * Earlier
+             * @description Values this one replaced, newest first.
+             */
+            earlier: components["schemas"]["EarlierFactValue"][];
+            key: components["schemas"]["FactKey"];
+            /** Quote */
+            quote: string | null;
+            source: components["schemas"]["FactSource"];
+            /**
+             * Value
+             * @description Names found in the reason, the clause and the diagnosis are masked.
+             */
+            value: string;
+        };
+        /** ClaimFactInput */
+        ClaimFactInput: {
+            key: components["schemas"]["FactKey"];
+            /**
+             * Quote
+             * @description The letter's own words. Accepted only for stated_reason and clause_cited.
+             */
+            quote?: string | null;
+            source: components["schemas"]["FactSource"];
+            /**
+             * Value
+             * @description As confirmed or typed by the person.
+             */
+            value: string;
+        };
+        /** ClaimFactList */
+        ClaimFactList: {
+            /** Facts */
+            facts: components["schemas"]["ClaimFact"][];
+        };
+        /** ClaimFactsUpdate */
+        ClaimFactsUpdate: {
+            /** Facts */
+            facts: components["schemas"]["ClaimFactInput"][];
+        };
         /** ClaimPackage */
         ClaimPackage: {
             /** Claim Id */
@@ -3356,6 +3444,16 @@ export interface components {
              * @description Provisions a stated ground rests on. Empty unless outcome is GROUNDS_FOUND.
              */
             regulatory_violations?: components["schemas"]["RegulatoryViolation"][];
+        };
+        /** EarlierFactValue */
+        EarlierFactValue: {
+            /** Confirmed At */
+            confirmed_at: string;
+            /** Replaced At */
+            replaced_at: string;
+            source: components["schemas"]["FactSource"];
+            /** Value */
+            value: string;
         };
         /** EdgeEvidence */
         EdgeEvidence: {
@@ -3635,6 +3733,16 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * FactKey
+         * @enum {string}
+         */
+        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years";
+        /**
+         * FactSource
+         * @enum {string}
+         */
+        FactSource: "typed" | "insurer_letter";
         /**
          * FactState
          * @enum {string}
@@ -7509,6 +7617,129 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_claim_facts_api_v1_kadi_cases__case_id__facts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimFactList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_claim_facts_api_v1_kadi_cases__case_id__facts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimFactsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimFactList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_claim_fact_api_v1_kadi_cases__case_id__facts__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                key: components["schemas"]["FactKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

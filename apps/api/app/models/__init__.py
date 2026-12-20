@@ -14,6 +14,7 @@ from app.models.kadi import (  # noqa: F401
     KadiModuleInsight,
     KadiCaseAction,
     KadiCaseActionEvent,
+    KadiCaseFact,
     kadi_case_entities,
 )
 from app.models.accounts import (  # noqa: F401

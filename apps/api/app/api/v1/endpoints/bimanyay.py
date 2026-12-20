@@ -13,7 +13,7 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.account_auth import require_principal
 from app.case_auth import authorize_case, require_case_access
@@ -150,6 +150,10 @@ async def analyze_denial(
             bima_bharosa_text=result.level_2_bimabharosa_text if linked_case else None,
             ombudsman_statement=result.level_3_ombudsman_grounds if linked_case else None,
         )
+        if linked_case:
+            # ADR-041: a case has one dispute record, the newest. The claim pack and the clinical
+            # review already read only that one; older rows were extra copies of health details.
+            await db.execute(delete(BimaNyayCase).where(BimaNyayCase.case_id == linked_case.id))
         db.add(case_record)
         await db.commit()
 
