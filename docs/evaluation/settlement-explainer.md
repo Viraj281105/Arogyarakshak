@@ -19,8 +19,10 @@ that the insurer was right or wrong.
 
 The circular and its lists were read in taxguru.in copies, not on IRDAI's own site. The two wordings were read as PDFs from the
 insurers' sites. Neither states one full order for all the cuts; only "co-payment last, on the admissible amount" is stated.
-The circular applies to products filed from 1 October 2020 and to existing ones from renewal after 1 April 2021. Whether a
-wide cut breaks it depends on the policy, so the explainer raises it as a question.
+**Correction, 2026-12-22:** circular 151/06/2020 was replaced on 29 May 2024. It is item 19 in Annexure-6 of circular
+IRDAI/HLT/CIR/PRO/84/5/2024, read on irdai.gov.in. No rule taking its place was found in that circular, its annexure or the 2024
+regulations. The first version of the explainer pointed people to it as if it were in force. It now asks for the policy clause instead.
+A policy may still limit the cut to related charges, as New India's does, because its own wording says so.
 
 **Not covered:** deductibles, ICU limits, limits on single items, network tariffs, "reasonable and customary" reductions, and
 two hospital rooms at different rates.
@@ -83,7 +85,7 @@ prototype stage only. It does not decide B3: the roadmap's test on real settleme
 1. The real test: 30 to 40 consented, redacted settlements, sealed before scoring.
 2. A way to fill in bill categories that the person checks. Kadi does not give these categories today.
 3. The amount paid as a confirmed fact (ADR-041 allows it; no screen saves it yet).
-4. A legal reading of the 2020 circular's scope before the question about it is shown to anyone.
+4. A lawyer's reading of which charges a room limit may reduce, now that the 2020 circular is replaced.
 
 ## Running it
 `PYTHONPATH=apps/api python scripts/evaluate_settlement.py --seed 1`. Do not tune against seed 20261222: it is spent.

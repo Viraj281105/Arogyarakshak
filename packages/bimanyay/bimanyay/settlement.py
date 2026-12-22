@@ -38,7 +38,7 @@ SHOWN_SHARE = 0.95  # the list stops once it holds this share of the weight
 class Category(str, Enum):
     ROOM = "room"
     ICU = "icu"
-    ASSOCIATED = "associated"  # doctors, theatre, anaesthesia, procedures: IRDAI's "associate medical expenses"
+    ASSOCIATED = "associated"  # doctors, theatre, anaesthesia, procedures: "associate medical expenses" in policies
     DIAGNOSTIC = "diagnostic"
     MEDICINE = "medicine"
     IMPLANT = "implant"
@@ -302,8 +302,8 @@ def _questions(fit: _Fit) -> List[str]:
         out.append("What daily room limit did you apply, and which charges did you reduce because of it?")
         if fit.room.method == "everything_but_medicines":
             out.append(
-                "Did you also reduce tests, consumables, implants or ICU charges because of the room? IRDAI's circular of "
-                "11 June 2020 (IRDAI/HLT/REG/CIR/151/06/2020) leaves these out of such a cut. Does it apply to this policy?"
+                "Did you also reduce tests, consumables, implants or ICU charges because of the room? Please give the policy "
+                "clause that allows a cut from each of these."
             )
         if fit.room.method != "room_only":
             out.append("Does this hospital charge different rates for the same service in different rooms? The cut depends on that.")
