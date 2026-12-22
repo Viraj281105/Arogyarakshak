@@ -176,7 +176,11 @@ def test_bimanyay_analyze():
     data = response.json()
     # Whether fraud is alleged was not said, so no ground is claimed yet.
     assert data["outcome"] == "NEEDS_MORE_INFORMATION" and data["regulatory_violations"] == []
-    told = client.post("/api/v1/bimanyay/analyze", json={**payload, "fraud_alleged": False}).json()
+    undated = client.post("/api/v1/bimanyay/analyze", json={**payload, "fraud_alleged": False}).json()
+    assert undated["outcome"] == "NEEDS_MORE_INFORMATION"  # the rule has a start date (ADR-042)
+    told = client.post(
+        "/api/v1/bimanyay/analyze", json={**payload, "fraud_alleged": False, "insurer_letter_date": "2026-11-04"}
+    ).json()
     assert told["outcome"] == "GROUNDS_FOUND" and len(told["regulatory_violations"]) == 1
     assert "reversal_probability_score" not in told and "is_wrongful_denial" not in told
     assert "GRO" in data["level_1_gro_appeal"]

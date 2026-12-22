@@ -65,6 +65,7 @@ def _denial(category: str, age: float, reason: str, diagnosis: str, **facts: Any
         denial_category=category,
         denial_reason_raw=reason,
         diagnosis=diagnosis,
+        insurer_letter_date="2026-11-04",
         **facts,
     )
     return data, audit_claim_denial(data)

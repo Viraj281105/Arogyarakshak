@@ -19,7 +19,7 @@ def run(category, language="en", **facts):
     return analyze_insurance_denial(ClaimDenialInput(
         policy_number="SYN-1", insurer_name="Synthetic Insurer", policy_age_years=3.0, claimed_amount=100000.0,
         denied_or_deducted_amount=60000.0, denial_category=category, denial_reason_raw="Synthetic reason",
-        diagnosis="Fever", **facts), language=language)
+        diagnosis="Fever", insurer_letter_date="2026-11-04", **facts), language=language)
 
 
 # ---- 4.2 NOT_MEDICALLY_NECESSARY -------------------------------------------------------------------------------

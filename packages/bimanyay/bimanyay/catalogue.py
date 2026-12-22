@@ -162,6 +162,42 @@ _INFORMATION: Dict[str, Dict[str, str]] = {
             "करतात का? शब्दांची तुलना डिस्चार्ज सारांशातील निदान आणि प्रक्रियेशी करा; ते कसे लागू होते हे सांगणे विमा कंपनीचे काम आहे."
         ),
     },
+    "letter_date": {
+        "en": "What is the date on the insurer's letter? These rules have start dates, so they cannot say whether you have a ground without it.",
+        "hi": "बीमा कंपनी के पत्र पर कौन-सी तारीख है? ये नियम तय तारीखों से लागू हुए हैं, इसलिए इसके बिना वे नहीं बता सकते कि आपके पास आधार है या नहीं।",
+        "mr": "विमा कंपनीच्या पत्रावर कोणती तारीख आहे? हे नियम ठरावीक तारखांपासून लागू झाले आहेत, त्यामुळे ती नसल्यास तुमच्याकडे कारण आहे की नाही हे ते सांगू शकत नाहीत.",
+    },
+    "older_moratorium": {
+        "en": (
+            "Which moratorium period does your policy state? The letter is from before October 2024. The 60-month rule began on "
+            "1 April 2024, and existing products had until 30 September 2024 to change. IRDAI's earlier guidelines used eight years "
+            "(IRDAI/HLT/REG/CIR/177/09/2019, Chapter VI, clause 3)."
+        ),
+        "hi": (
+            "आपकी पॉलिसी में मोरेटोरियम की कौन-सी अवधि लिखी है? पत्र अक्टूबर 2024 से पहले का है। 60 महीनों का नियम 1 अप्रैल 2024 से शुरू हुआ, "
+            "और पुराने उत्पादों को बदलने के लिए 30 सितंबर 2024 तक का समय था। IRDAI के पहले के दिशानिर्देशों में यह अवधि आठ वर्ष थी "
+            "(IRDAI/HLT/REG/CIR/177/09/2019, अध्याय VI, खंड 3)।"
+        ),
+        "mr": (
+            "तुमच्या पॉलिसीत मोरेटोरियमचा कोणता कालावधी लिहिला आहे? पत्र ऑक्टोबर 2024 पूर्वीचे आहे. 60 महिन्यांचा नियम 1 एप्रिल 2024 पासून सुरू "
+            "झाला, आणि जुन्या उत्पादनांना बदलण्यासाठी 30 सप्टेंबर 2024 पर्यंत वेळ होता. IRDAI च्या आधीच्या मार्गदर्शक तत्त्वांत हा कालावधी आठ वर्षे "
+            "होता (IRDAI/HLT/REG/CIR/177/09/2019, प्रकरण VI, कलम 3)."
+        ),
+    },
+    "moratorium_limits": {
+        "en": (
+            "Check two things about the 60 months. If the sum insured was raised, the increase has its own 60 months from that day. "
+            "And a policy that has not been renewed since September 2024 may still state eight years."
+        ),
+        "hi": (
+            "60 महीनों के बारे में दो बातें जाँचें। यदि बीमा राशि बढ़ाई गई थी, तो बढ़ी हुई राशि के 60 महीने उस दिन से अलग गिने जाते हैं। और जो पॉलिसी "
+            "सितंबर 2024 के बाद नवीनीकृत नहीं हुई, उसमें अब भी आठ वर्ष लिखे हो सकते हैं।"
+        ),
+        "mr": (
+            "60 महिन्यांबाबत दोन गोष्टी तपासा. विमा रक्कम वाढवली असेल, तर वाढीव रकमेचे 60 महिने त्या दिवसापासून वेगळे मोजले जातात. आणि सप्टेंबर 2024 "
+            "नंतर नूतनीकरण न झालेल्या पॉलिसीत अजूनही आठ वर्षे लिहिलेली असू शकतात."
+        ),
+    },
     "policy_terms": {
         "en": "Does the letter point to specific policy terms? Find the exact policy wording it relies on.",
         "hi": "क्या पत्र में पॉलिसी की विशिष्ट शर्तों का उल्लेख है? वह जिन शब्दों पर निर्भर है, उन्हें पॉलिसी में खोजें।",
@@ -189,6 +225,11 @@ _QUESTIONS: Dict[str, Dict[str, str]] = {
         "en": f"Please state in writing the specific policy terms and conditions relied on ({CIRCULAR}, Chapter I, paragraph 17(b)).",
         "hi": f"कृपया जिन विशिष्ट पॉलिसी शर्तों पर निर्णय आधारित है, उन्हें लिखित में बताएँ ({CIRCULAR}, अध्याय I, पैरा 17(b))।",
         "mr": f"निर्णय ज्या विशिष्ट पॉलिसी अटींवर आधारित आहे त्या कृपया लेखी कळवा ({CIRCULAR}, प्रकरण I, परिच्छेद 17(b)).",
+    },
+    "terms_before_2024": {
+        "en": "Please state in writing the specific policy terms and conditions relied on.",
+        "hi": "कृपया जिन विशिष्ट पॉलिसी शर्तों पर निर्णय आधारित है, उन्हें लिखित में बताएँ।",
+        "mr": "निर्णय ज्या विशिष्ट पॉलिसी अटींवर आधारित आहे त्या कृपया लेखी कळवा.",
     },
     "delay_guidance": {
         "en": (

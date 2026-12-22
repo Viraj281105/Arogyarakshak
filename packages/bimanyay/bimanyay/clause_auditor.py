@@ -4,14 +4,17 @@ BimaNyay Clause Auditor.
 Says whether the facts given support a ground to contest a claim decision, using only provisions
 read from the regulator's own publications (ADR-033). Three outcomes: grounds found, more
 information needed, or no ground found by these rules. It never estimates the chance of success.
-The rules have NOT been reviewed by an insurance-law practitioner.
+The rules have NOT been reviewed by an insurance-law practitioner. A rule is used only for a letter it was in
+force for; without the letter's date no ground that depends on it is claimed (ADR-042).
 """
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import List
 
 from bimanyay import catalogue
+from bimanyay.dated_rules import DELAY_2017, MORATORIUM_60_MONTHS, SETTLEMENT_2024, status
 from bimanyay.models import ClaimDenialInput, DenialOutcome, RegulatoryViolation
 
 # The moratorium of paragraph 13: 60 months of continuous coverage.
@@ -38,7 +41,11 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     grounds: List[str] = []
     violations: List[str] = []
     needed: List[str] = []
-    questions = ["committee"]
+    letter_date = date.fromisoformat(input_data.insurer_letter_date) if input_data.insurer_letter_date else None
+    settlement = status(SETTLEMENT_2024, letter_date)
+    # A question is a request, so one about the 2024 circular is left out only when the letter is known to be older.
+    asks_2024 = settlement != "not_yet"
+    questions = ["committee"] if asks_2024 else []
     covered = False  # whether any rule here speaks to this category
 
     if "PED" in category or "PRE_EXISTING" in category or "NON_DISCLOSURE" in category:
@@ -47,11 +54,18 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
             needed.append("coverage_unknown")
         elif input_data.policy_age_years < MORATORIUM_YEARS:
             needed.append("pre_existing")
-        elif input_data.fraud_alleged is False:
-            grounds.append(catalogue.grounds("moratorium", language, policy_age_years=input_data.policy_age_years))
-            violations.append("moratorium")
         else:
-            needed.append("fraud")
+            moratorium = status(MORATORIUM_60_MONTHS, letter_date)
+            if input_data.fraud_alleged is not False:
+                needed.append("fraud")
+            if moratorium == "unknown_date":
+                needed.append("letter_date")
+            elif moratorium != "in_force":
+                needed.append("older_moratorium")
+            elif input_data.fraud_alleged is False:
+                grounds.append(catalogue.grounds("moratorium", language, policy_age_years=input_data.policy_age_years))
+                violations.append("moratorium")
+                needed.append("moratorium_limits")
     elif "INVESTIGATION" in category:
         covered = True
         needed.append("investigation")
@@ -73,14 +87,23 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     elif "DELAY" in category:
         covered = True
         needed.append("delay")
-        questions += ["delay_guidance", "documents"]
+        if status(DELAY_2017, letter_date) != "not_yet":
+            questions.append("delay_guidance")
+        if asks_2024:
+            questions.append("documents")
 
-    # Paragraph 17(b) applies to any repudiation or partial disallowance.
+    # Paragraph 17(b) applies to any repudiation or partial disallowance since the circular.
     if input_data.policy_clause_cited is False:
-        grounds.append(catalogue.grounds("unnamed_terms", language))
-        violations.append("unnamed_terms")
+        if settlement == "in_force":
+            grounds.append(catalogue.grounds("unnamed_terms", language))
+            violations.append("unnamed_terms")
+        elif settlement == "unknown_date":
+            if "letter_date" not in needed:
+                needed.append("letter_date")
+        else:
+            needed.append("policy_terms")
     if input_data.policy_clause_cited is not True:
-        questions.append("terms")
+        questions.append("terms" if asks_2024 else "terms_before_2024")
     if input_data.policy_clause_cited is None and not covered:
         needed.append("policy_terms")
 

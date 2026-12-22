@@ -24,6 +24,7 @@ def test_5_year_moratorium_protection():
         denial_reason_raw="Claim repudiated due to non-disclosure of hypertension at policy inception.",
         diagnosis="Acute Myocardial Infarction",
         fraud_alleged=False,
+        insurer_letter_date="2026-11-04",
     )
     result = analyze_insurance_denial(payload)
     assert result.outcome == "GROUNDS_FOUND"
@@ -210,7 +211,7 @@ def _denial(**overrides):
         policy_number="P-1", insurer_name="Demo Insurer", policy_age_years=6.0,
         claimed_amount=100000.0, denied_or_deducted_amount=50000.0,
         denial_category="PED_NON_DISCLOSURE", denial_reason_raw="Non-disclosure.",
-        diagnosis="Stroke", fraud_alleged=False,
+        diagnosis="Stroke", fraud_alleged=False, insurer_letter_date="2026-11-04",
     )
     fields.update(overrides)
     return ClaimDenialInput(**fields)

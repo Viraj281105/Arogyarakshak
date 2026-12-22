@@ -11,6 +11,7 @@ BASE = dict(
     policy_number="SYN-100", insurer_name="Synthetic Insurer", policy_age_years=6, claimed_amount=100000,
     denied_or_deducted_amount=60000, denial_category="PED_NON_DISCLOSURE", denial_reason_raw="Pre-existing disease not disclosed.",
     diagnosis="synthetic condition", fraud_alleged=False, policy_clause_cited=True, claim_number="CLM-1",
+    insurer_letter_date="2026-11-04",
 )
 
 
@@ -63,7 +64,7 @@ def test_with_no_reply_nothing_is_said_to_have_changed_and_no_deadline_is_called
     assert "I have not received a reply to that letter." in r.letter
     assert "My earlier letter: 2026-11-20" in r.letter
     for word in ("breach", "failed to", "overdue", "violat", "interest", "late"):
-        assert word not in r.letter.lower().replace("relate", ""), word
+        assert word not in r.letter.lower().replace("relate", "").replace("latest", ""), word
 
 
 def test_the_claim_number_is_a_placeholder_when_never_given():

@@ -132,15 +132,21 @@ def test_letter_d_to_three_finished_drafts(session_factory):
     assert analysed.status_code == 200, analysed.text
     result = analysed.json()
     drafts = (result["level_1_gro_appeal"], result["level_2_bimabharosa_text"], result["level_3_ombudsman_grounds"])
-    assert all(drafts) and result["outcome"] == "GROUNDS_FOUND"
+    # The 60-month rule has a start date, so without the letter's date no ground is claimed (ADR-042).
+    assert all(drafts) and result["outcome"] == "NEEDS_MORE_INFORMATION"
+    assert any("date on the insurer's letter" in item for item in result["information_needed"])
     for draft in drafts[:2]:
         assert "DEMO-D-7788" in draft and "DEMO-POL-0042" in draft
     assert "DEMO-D-7788" in drafts[0], "the claim number is in the letter to the insurer"
     assert "Date of the insurer's letter" not in drafts[0], "no date was given, so none is printed"
     assert len(drafts[1]) <= 2000
 
-    # The appeal is a saved record on the real database.
-    assert _count_cases(session_factory) == 1
+    # The person types the date from the envelope or e-mail, and the ground is stated.
+    dated = client.post("/api/v1/bimanyay/analyze?language=en", json={**request, "insurer_letter_date": "2026-11-04"}).json()
+    assert dated["outcome"] == "GROUNDS_FOUND" and "Date of the insurer's letter: 2026-11-04" in dated["level_1_gro_appeal"]
+
+    # Each check is a saved record on the real database.
+    assert _count_cases(session_factory) == 2
 
 
 def test_an_unconfirmed_claim_number_never_reaches_the_drafts(session_factory):
