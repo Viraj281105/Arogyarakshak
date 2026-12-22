@@ -232,11 +232,17 @@ arogyarakshak/
 ### Task (2026-12-22) — Dated rules, B2 (branch `feat/dated-rules`, not pushed)
 - `packages/bimanyay/bimanyay/dated_rules.py` records when each rule BimaNyay relies on was in force, read from IRDAI's own PDFs where possible (ADR-042). The auditor checks them against the insurer's letter date; no date means the app asks.
 - **Demo change:** letter D has no date, so type one (2026) or the moratorium ground does not appear.
-- Circular 151/06/2020 on room-rent deductions was replaced on 29 May 2024. The settlement explainer (pull request 251) cited it as current.
+- Circular 151/06/2020 on room-rent deductions was replaced on 29 May 2024. The settlement explainer cited it as current; corrected in pull request 251 before it was merged.
 - Open: a lawyer's review; whether IRDAI issued a newer health master circular in 2026 (two news articles say so, none was found).
 - Next: BillNyay's and the deadline tracker's sources could use the same dates.
 
-### Task (2026-12-20) — Shared claim record, B1 (branch `feat/shared-claim-record`, on top of `eval/heldout-8`, not pushed)
+### Task (2026-12-22) — Settlement explainer prototype, B3 (merged as PR 251)
+- `packages/bimanyay/bimanyay/settlement.py` lists every combination of common policy rules that gives exactly the amount an insurer paid, with sums to redo by hand and questions for the insurer. **Not wired to a route or a screen, and never run on a real settlement.**
+- Test plan committed before the solver (`docs/evaluation/settlement-explainer.md`); one-time seed run after the solver was committed. With correct bill categories it passes: true combination missing in 0% to 5.8%, median one listed. With 10% of lines in the wrong category it fails: missing in up to 40.5%.
+- Rule sources: IRDAI circulars 151/06/2020 (**replaced on 29 May 2024**) and 176/09/2019 (read as copies), and two insurers' policy wordings, which cut different charges for a room limit.
+- Next: 30 to 40 real, consented settlements decide whether B3 goes on. Until then: categories a person can check, and a question about deductibles.
+
+### Task (2026-12-20) — Shared claim record, B1 (merged as PR 250)
 - ADR-041, approved by the maintainer. Table `kadi_case_facts` (migration `0007_case_facts`), service `app/services/claim_facts.py`, rules in `kadi/claim_facts.py`, routes `/api/v1/kadi/cases/{id}/facts`. Consent and owner checked; erased by `purge_case` and the 90-day sweep.
 - BimaNyay and DaaviSetu save what the person confirms or types and fill the forms from it, on web and phone. The web case page lists, corrects and removes facts; the phone lists and removes them on the BimaNyay screen. The rules both apps share are in `packages/api-client/src/claimFacts.ts`.
 - The follow-up letter starts from saved facts on a later visit. If a fact changed on a later day it needs the date of the first appeal.
@@ -245,7 +251,7 @@ arogyarakshak/
 - Tried in a browser on a throwaway Postgres, including facts made 20 days old, deletion, and Marathi at phone width. Not run: Playwright and a real phone. Hindi and Marathi text is machine-written and unreviewed.
 - Next: the settlement explainer (B3), which can read these facts.
 
-### Task (2026-12-20) — The person picks the insurer's reason (branch `eval/heldout-8`, committed, not pushed)
+### Task (2026-12-20) — The person picks the insurer's reason (merged as PR 250)
 - `kadi.denial_letter.reason_options` offers up to three sentences; `POST /bimanyay/denial-letter/read` returns them as `reason_options`, each with its own type suggestion (additive). With two or more the apps ask and preselect nothing; with one they propose it for a tick.
 - Right reason among the options: 22 of 24 on sets 7 and 8 (set aside, checked once), against 11 of 24 named right before. Synthetic letters only. `stated_reason` and past scores are unchanged.
 - The rules live in `confirmFacts.ts` (`letterRows`, `letterCategory`, `picksAnotherReason`), identical on web and phone. Picking another reason clears a type already agreed; ticking does not.
@@ -262,7 +268,7 @@ arogyarakshak/
 - **Verified 2026-12-20 in Docker, offline:** Python 4,244 passed, 26 skipped (after merging main with PR 248); web 486, mobile 337; types, web lint, production build, 6 import contracts and `ci_guardrails.py` pass. The web journey (upload, letters, download, claim pack) was walked in a browser against a throwaway Postgres. Playwright was not run.
 - **Known limits:** mobile was not run on a device; the BillNyay and BimaNyay letter engines are still separate; the reviewer workflow and safety board are unchanged.
 
-### Result (2026-12-19) — Eighth held-out letter set (branch `eval/heldout-8`, committed, not pushed)
+### Result (2026-12-19) — Eighth held-out letter set (merged as PR 250)
 - Scored once with the reader at `d087e43` (after PR 247): wrong-value rate 7.4% (6 wrong, 2 spurious of 108), recall 76.7%, precision 89.6%. On the same letters the reader before PR 247 gives 6.5% and 75.6%, so that change gained one policy number and added one wrong amount. The author read the whole data README, not only its format sections (disclosed). The set is spent.
 - **Defect found and fixed (same branch):** "Rs. 6.75 lakh" was read as `6.75` in all three languages. New `kadi/denial_letter/amount_units.py` applies thousand/lakh/crore units or refuses the amount. 51 tests; dev and sets 1 to 7 unchanged, `mr-35` now right (a check, not a new score). Python suite 3,132 passed, 12 skipped. Web, mobile and Playwright not run (no change there); the running `api` image does not have the fix until rebuilt.
 - **First unseen check of the 2026-12-20 safety work on set 8:** 12 of 12 letters recognised as insurer letters; real-looking names all masked ("Mr. Demo Name" was missed because "Name" is treated as a label). It exposed one gap, now fixed: an address under a name with no "To," line.
