@@ -171,6 +171,8 @@ def _audit_section(data: ClaimPackInput) -> _Section:
         lines.append(f"- {it['item_name']}: charged {_money(it['charged'])} -- {label}")
         if it.get("cghs_benchmark") is not None:
             lines.append(f"    reference {_money(it['cghs_benchmark'])}" + (f" ({it['benchmark_basis']})" if it.get("benchmark_basis") else ""))
+        if (it.get("count") or {}).get("answer"):
+            lines.append("    count given by the person, not stated on the bill")
         row = it.get("cghs_row")
         if row:
             chosen = " (row chosen by the person)" if it.get("choice") == row["code"] else ""

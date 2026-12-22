@@ -1,5 +1,5 @@
 import type { ClinicalStatement, EvidenceItem, SafetyEscalation } from "../../../lib/clinical";
-import type { CghsRow } from "../../../shared/api-client";
+import type { CghsRow, LineCount } from "../../../shared/api-client";
 import type { Explanation } from "../../../lib/explanation";
 
 // --- Clinical plausibility (ADR-011): bounded, never a necessity determination ---
@@ -56,6 +56,8 @@ export interface AuditResultItem {
   candidates?: CghsRow[];
   /** The saved answer: a CGHS code, "NONE", or null. */
   choice?: string | null;
+  /** Set when the person has to say how many visits or days the line covers, or has said it. */
+  count?: LineCount | null;
 }
 
 export interface AuditResponse {

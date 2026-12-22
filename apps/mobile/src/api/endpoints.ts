@@ -105,6 +105,10 @@ export const api = {
     chooseCghsRow: (caseId: string, lineId: string, code: string | null) =>
       apiClient.put<BillNyayAuditResponse>(billLinePaths.cghsRow(caseId, lineId), { code }),
 
+    // How many visits or days a bill line covers (null removes the answer). Returns the new audit.
+    setLineCount: (caseId: string, lineId: string, count: number | null) =>
+      apiClient.put<BillNyayAuditResponse>(billLinePaths.count(caseId, lineId), { count }),
+
     // Runs the 5-agent appeal-drafting pipeline (#18) — persists a signed PDF server
     // side that .../appeal/pdf later serves byte-for-byte (#66).
     appeal: (caseId: string, language: 'en' | 'hi' | 'mr' = 'en') =>

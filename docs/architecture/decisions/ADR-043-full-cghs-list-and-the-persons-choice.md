@@ -21,7 +21,19 @@ say which row they mean.
 ## Consequences
 - More lines get a rate, and the person can see and check which row was used.
 - A person can pick a wrong row. The claim pack says the person chose it.
-- Rows priced per visit, day or eye still need the bill to state how many. The app does not yet let the person type that number.
+- Rows priced per visit, day or eye still need a number. See the addition below.
 - A letter drafted before a choice stays in the claim pack until it is drafted again. The screens say it is out of date.
 - Only accredited (NABH) hospitals in Tier I cities are covered. Rates still do not cap what a private hospital may charge a private patient.
 - Results: `docs/evaluation/cghs-full-list.md`.
+
+## Addition, 2026-12-22: how many visits, days or eyes
+Many rates are for one visit, day or eye, and many bill lines do not say how many they cover, so those lines were never compared.
+
+1. The app asks only when the rate needs a number **and the bill line states none**. A number printed on the bill always wins.
+2. The answer is saved in the line's `meta` as `line_count`, together with its unit. If the person later picks a row with another unit it is
+   ignored, so visits are never read as days.
+3. Whole numbers only, up to 999, and lower where more is impossible: 2 eyes, 2 arches, 4 quadrants, 32 teeth.
+4. The explanation, the claim pack and the built-in letter say that the number came from the person and is not on the bill.
+
+A person can still give a wrong number, and one that is too low makes a fair charge look high. That is why the hospital's letter says where the
+number came from.

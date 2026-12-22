@@ -3434,6 +3434,22 @@ tbody tr:hover {
 .bn-pick-row:hover { border-color: var(--text-secondary); }
 .bn-pick-row[aria-pressed="true"] { border: 2px solid var(--accent-gold); font-weight: 600; }
 
+.bn-count { font-size: 0.85rem; line-height: 1.5; }
+.bn-count label { font-weight: 600; }
+.bn-count-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0; }
+.bn-count-row input {
+  width: 5.5rem;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--text-secondary);
+  border-radius: var(--radius-md);
+}
+.bn-count-row .btn { min-height: 44px; }
+
 .bn-line-ref {
   font-size: 0.8rem;
   color: var(--text-secondary);

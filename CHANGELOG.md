@@ -33,6 +33,8 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BillNyay asks how many visits, days or eyes a bill line covers** when the CGHS rate needs it and the bill does not say. The number can be
+  changed or removed, and the letter and claim pack say it came from you. Web and phone, in three languages.
 - **BillNyay compares bills with the full CGHS Tier I list**, 1,998 rows instead of 48 names. When a line could mean several rows the app shows
   them and asks; you can pick one, say none fits, or change your answer later. Every result, the letter and the claim pack name the row and its
   code. Web and phone, in three languages (ADR-043). CGHS rates still do not cap private hospitals.

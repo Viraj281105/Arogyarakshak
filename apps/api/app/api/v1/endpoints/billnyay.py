@@ -35,6 +35,7 @@ from app.services.billnyay_audit import (  # noqa: F401 — re-exported for exis
     CGHS_VERSION,
     AuditResponse,
     AuditResultItem,
+    CountNotUsable,
     LineNotFound,
     RowNotOffered,
     _billing_unit_of,
@@ -46,6 +47,7 @@ from app.services.billnyay_audit import (  # noqa: F401 — re-exported for exis
     build_case_audit,
     build_case_icd_audit,
     save_line_choice,
+    save_line_count,
 )
 from app.services.billnyay_llm import GroqClient, GroqClientFallback  # noqa: F401 — re-exported
 from billnyay.agents.icd_audit import ICDProcedureAuditItem
@@ -105,6 +107,33 @@ async def choose_cghs_row(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Choose one of the CGHS rows offered for this line.",
+        )
+
+
+class BillLineCount(BaseModel):
+    """How many visits, days, eyes or other units the line covers, or null to remove the answer."""
+
+    count: Optional[int] = Field(ge=1, le=999, strict=True)
+
+
+@router.put("/cases/{case_id}/lines/{line_id}/count", response_model=AuditResponse)
+async def set_line_count(
+    case_id: str,
+    line_id: str,
+    body: BillLineCount,
+    case: KadiCase = Depends(require_case_access),
+    db: AsyncSession = Depends(get_db),
+):
+    """Saves how many units a bill line covers when the bill does not say, and returns the audit with it applied."""
+    require_case_consent(case)
+    try:
+        return await save_line_count(db, case_id, line_id, body.count)
+    except LineNotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This bill line is not in the case.")
+    except CountNotUsable:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="This line does not need a number, or the number is too large for it.",
         )
 
 

@@ -69,3 +69,35 @@ describe('a bill line that could mean several CGHS rows', () => {
     assert.ok(!show({ candidates: [] }).includes('Choose the CGHS row'));
   });
 });
+
+describe('a bill line whose rate needs a count', () => {
+  const show = (p: Partial<AuditResultItem>, currentLang: 'en' | 'hi' = 'en') =>
+    renderToString(
+      createElement(AuditResults, {
+        currentLang,
+        onCount: async () => {},
+        audit: {
+          case_id: 'c', total_charged: 1500, total_benchmark: 0, benchmarked_charged: 0, potential_savings: 0, deviations_count: 0,
+          benchmarked_count: 0, unmatched_count: 1, unmatched_amount: 1500,
+          audit_items: [line({ item_name: 'Doctor Consultation', charged: 1500, line_id: 'e1', count: { unit: 'visit', most: 999, answer: null }, ...p })],
+        },
+      }),
+    ).replace(/<!-- -->/g, '');
+
+  it('asks in the unit of the rate, with a label tied to the box', () => {
+    const html = show({});
+    const id = html.match(/<label for="([^"]+)">How many visits does this line cover\?/)?.[1];
+    assert.ok(id && html.includes(`<input id="${id}"`), html);
+    assert.ok(html.includes('so it is not compared yet') && html.includes('days or visits: 1.') && !html.includes('Remove the number'));
+  });
+
+  it('shows the saved number as the person\'s own and lets them remove it', () => {
+    const html = show({ count: { unit: 'visit', most: 999, answer: 3 }, benchmarked: true, cghs_benchmark: 1050, status: 'overcharged', is_deviation: true });
+    assert.ok(html.includes('value="3"') && html.includes('You gave this number. It is not stated on the bill.') && html.includes('Remove the number'));
+    assert.ok(!html.includes('days or visits: 1.'));
+  });
+
+  it('asks nothing when the bill states the count or the rate is for one service', () => {
+    assert.ok(!show({ count: null }).includes('does this line cover'));
+  });
+});

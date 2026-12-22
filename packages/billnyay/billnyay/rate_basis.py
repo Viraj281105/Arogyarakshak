@@ -12,13 +12,14 @@ Rules (no rule guesses):
   * recurring rates (per day / visit / session / shift / bottle) need the line to state how
     many — "3 days", "2 visits", "Qty 3" — otherwise the line is NOT benchmarked, with the
     reason, rather than compared as if it were one unit;
+  * a count the person gives (`given_count`) is used only for a recurring rate whose line states none;
   * an explicit count of the wrong kind (e.g. "3 visits" against a per-day rate) is not
     converted.
 """
 
 import re
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 
 PER_SERVICE = "per_service"
 RECURRING_UNITS = {
@@ -36,6 +37,9 @@ RECURRING_UNITS = {
     "per_site": ("site", "sites", r"sites?"),
     "per_fraction": ("fraction", "fractions", r"fractions?"),
 }
+# A count above this cannot be right. Three digits is also the most a bill line is read for.
+_MOST_COUNTED = 999
+_MOST = {"per_eye": 2, "per_arch": 2, "per_quadrant": 4, "per_tooth": 32}
 _GENERIC_COUNT = re.compile(r"(?:\bqty\.?\s*[:=\-]?\s*|\bquantity\s*[:=\-]?\s*|(?<![\w.])[x×]\s*)(\d{1,3})\b")
 
 
@@ -45,6 +49,18 @@ class LineBenchmark:
     quantity: Optional[float]
     basis: str  # human-readable: "₹4,500 per day × 3 days"
     reason: Optional[str] = None  # set when not benchmarked
+    needs_count: bool = False  # the rate is recurring and nobody has said how many
+    count_given: bool = False  # the quantity came from the person, not from the bill line
+
+
+def most_possible(billing_unit: str) -> int:
+    return _MOST.get(billing_unit, _MOST_COUNTED)
+
+
+def count_words(billing_unit: str, count: Optional[int] = None) -> str:
+    """"visit" for one or when no count is passed, "3 visits" with one."""
+    singular, plural, _ = RECURRING_UNITS.get(billing_unit, ("unit", "units", ""))
+    return singular if count is None else f"{count} {singular if count == 1 else plural}"
 
 
 def _rupees(n: float) -> str:
@@ -66,7 +82,11 @@ def line_quantity(item_name: str, billing_unit: str) -> Optional[float]:
     return None
 
 
-def benchmark_line(item_name: str, rate: float, billing_unit: Optional[str]) -> LineBenchmark:
+def _usable_count(value: Any, unit: str) -> Optional[int]:
+    return value if type(value) is int and 1 <= value <= most_possible(unit) else None
+
+
+def benchmark_line(item_name: str, rate: float, billing_unit: Optional[str], given_count: Any = None) -> LineBenchmark:
     """The reference total for this bill line, or a reason it cannot be compared."""
     unit = billing_unit or PER_SERVICE
     qty = line_quantity(item_name, unit)
@@ -79,6 +99,10 @@ def benchmark_line(item_name: str, rate: float, billing_unit: Optional[str]) -> 
         return LineBenchmark(round(rate * n, 2), n, basis)
 
     singular, plural, _ = RECURRING_UNITS.get(unit, ("unit", "units", ""))
+    count_given = False
+    if qty is None:
+        qty = _usable_count(given_count, unit)
+        count_given = qty is not None
     if qty is None:
         return LineBenchmark(
             None,
@@ -86,5 +110,7 @@ def benchmark_line(item_name: str, rate: float, billing_unit: Optional[str]) -> 
             f"{_rupees(rate)} per {singular}",
             f"The reference rate is per {singular}, and this bill line does not say how many {plural} it covers, "
             "so it was not compared.",
+            needs_count=True,
         )
-    return LineBenchmark(round(rate * qty, 2), qty, f"{_rupees(rate)} per {singular} × {qty:g} {singular if qty == 1 else plural}")
+    basis = f"{_rupees(rate)} per {singular} × {qty:g} {singular if qty == 1 else plural}"
+    return LineBenchmark(round(rate * qty, 2), qty, basis, count_given=count_given)
