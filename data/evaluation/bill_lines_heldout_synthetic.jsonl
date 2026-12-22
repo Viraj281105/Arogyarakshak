@@ -1,0 +1,111 @@
+{"_meta": {"name": "bill_lines_heldout_v1", "synthetic": true, "provenance": "110 bill lines written on 2026-12-22 from general knowledge of how Indian hospitals word their bills, before the full CGHS list was read and before the matcher for it existed. No real bill was used. Labels (gold) are added after the list is extracted and before the matcher is run.", "description": "One hospital bill line each. gold.kind: one (exactly one CGHS row fits the words), choice (several rows could be meant), none (no CGHS row)."}}
+{"id": "BL-001", "line": "CBC"}
+{"id": "BL-002", "line": "C.B.C (Complete Blood Count) with ESR"}
+{"id": "BL-003", "line": "Hb%"}
+{"id": "BL-004", "line": "Platelet count"}
+{"id": "BL-005", "line": "PS for MP"}
+{"id": "BL-006", "line": "Dengue NS1 Antigen"}
+{"id": "BL-007", "line": "Dengue Serology IgG IgM"}
+{"id": "BL-008", "line": "Widal Test"}
+{"id": "BL-009", "line": "CRP Quantitative"}
+{"id": "BL-010", "line": "S. Creatinine"}
+{"id": "BL-011", "line": "Serum Electrolytes (Na/K/Cl)"}
+{"id": "BL-012", "line": "LFT"}
+{"id": "BL-013", "line": "Liver Function Test"}
+{"id": "BL-014", "line": "KFT / RFT"}
+{"id": "BL-015", "line": "Lipid Profile"}
+{"id": "BL-016", "line": "RBS"}
+{"id": "BL-017", "line": "Blood Sugar F & PP"}
+{"id": "BL-018", "line": "HbA1c"}
+{"id": "BL-019", "line": "T3 T4 TSH"}
+{"id": "BL-020", "line": "TSH Ultrasensitive"}
+{"id": "BL-021", "line": "Urine R/M"}
+{"id": "BL-022", "line": "Urine Culture & Sensitivity"}
+{"id": "BL-023", "line": "Blood Culture"}
+{"id": "BL-024", "line": "PT INR"}
+{"id": "BL-025", "line": "APTT"}
+{"id": "BL-026", "line": "D-Dimer"}
+{"id": "BL-027", "line": "Troponin I"}
+{"id": "BL-028", "line": "Serum Ferritin"}
+{"id": "BL-029", "line": "Vitamin B12"}
+{"id": "BL-030", "line": "Vitamin D 25-OH"}
+{"id": "BL-031", "line": "HIV 1 & 2"}
+{"id": "BL-032", "line": "HBsAg"}
+{"id": "BL-033", "line": "Anti HCV"}
+{"id": "BL-034", "line": "Blood Grouping & Rh Typing"}
+{"id": "BL-035", "line": "ABG Analysis"}
+{"id": "BL-036", "line": "X-Ray Chest PA View"}
+{"id": "BL-037", "line": "X Ray Knee AP/LAT"}
+{"id": "BL-038", "line": "X-RAY LS SPINE AP & LAT"}
+{"id": "BL-039", "line": "USG Abdomen & Pelvis"}
+{"id": "BL-040", "line": "USG Obstetric"}
+{"id": "BL-041", "line": "USG KUB"}
+{"id": "BL-042", "line": "Doppler Lower Limb Venous"}
+{"id": "BL-043", "line": "2D Echo"}
+{"id": "BL-044", "line": "ECG"}
+{"id": "BL-045", "line": "TMT"}
+{"id": "BL-046", "line": "Holter Monitoring 24 hrs"}
+{"id": "BL-047", "line": "EEG"}
+{"id": "BL-048", "line": "NCV both lower limbs"}
+{"id": "BL-049", "line": "CT Scan Brain Plain"}
+{"id": "BL-050", "line": "CECT Abdomen"}
+{"id": "BL-051", "line": "HRCT Chest"}
+{"id": "BL-052", "line": "CT KUB Plain"}
+{"id": "BL-053", "line": "MRI LS Spine"}
+{"id": "BL-054", "line": "MRI Brain Plain + Contrast"}
+{"id": "BL-055", "line": "MRI Knee"}
+{"id": "BL-056", "line": "PET CT Whole Body"}
+{"id": "BL-057", "line": "Mammography"}
+{"id": "BL-058", "line": "DEXA Scan"}
+{"id": "BL-059", "line": "Upper GI Endoscopy"}
+{"id": "BL-060", "line": "Colonoscopy"}
+{"id": "BL-061", "line": "ERCP"}
+{"id": "BL-062", "line": "Coronary Angiography"}
+{"id": "BL-063", "line": "PTCA Single Stent"}
+{"id": "BL-064", "line": "Pacemaker Implantation"}
+{"id": "BL-065", "line": "Hemodialysis"}
+{"id": "BL-066", "line": "Lap Cholecystectomy"}
+{"id": "BL-067", "line": "Appendicectomy"}
+{"id": "BL-068", "line": "Inguinal Hernia Repair Mesh"}
+{"id": "BL-069", "line": "Lap. Hernia Repair"}
+{"id": "BL-070", "line": "Haemorrhoidectomy"}
+{"id": "BL-071", "line": "LSCS"}
+{"id": "BL-072", "line": "Normal Delivery"}
+{"id": "BL-073", "line": "Hysterectomy"}
+{"id": "BL-074", "line": "TURP"}
+{"id": "BL-075", "line": "URSL with DJ Stenting"}
+{"id": "BL-076", "line": "PCNL"}
+{"id": "BL-077", "line": "ESWL"}
+{"id": "BL-078", "line": "Cataract Surgery Phaco"}
+{"id": "BL-079", "line": "THR Unilateral"}
+{"id": "BL-080", "line": "TKR Right"}
+{"id": "BL-081", "line": "ORIF Tibia"}
+{"id": "BL-082", "line": "Tonsillectomy"}
+{"id": "BL-083", "line": "Septoplasty"}
+{"id": "BL-084", "line": "D & C"}
+{"id": "BL-085", "line": "Blood Transfusion Charges"}
+{"id": "BL-086", "line": "PRBC 1 unit"}
+{"id": "BL-087", "line": "Ventilator Charges"}
+{"id": "BL-088", "line": "Oxygen Charges"}
+{"id": "BL-089", "line": "Nebulisation"}
+{"id": "BL-090", "line": "Dressing Charges"}
+{"id": "BL-091", "line": "Catheterization"}
+{"id": "BL-092", "line": "IV Cannulation"}
+{"id": "BL-093", "line": "Physiotherapy session"}
+{"id": "BL-094", "line": "Dietician Charges"}
+{"id": "BL-095", "line": "Admission Charges"}
+{"id": "BL-096", "line": "MRD Charges"}
+{"id": "BL-097", "line": "Bio Medical Waste Charges"}
+{"id": "BL-098", "line": "Surgeon Fees"}
+{"id": "BL-099", "line": "Anaesthesia Charges"}
+{"id": "BL-100", "line": "OT Charges"}
+{"id": "BL-101", "line": "Room Rent Deluxe"}
+{"id": "BL-102", "line": "Doctor Visit Charges"}
+{"id": "BL-103", "line": "RMO Charges"}
+{"id": "BL-104", "line": "Pharmacy"}
+{"id": "BL-105", "line": "Surgical Consumables"}
+{"id": "BL-106", "line": "Ambulance Charges"}
+{"id": "BL-107", "line": "Attendant Bed"}
+{"id": "BL-108", "line": "Monitor Charges"}
+{"id": "BL-109", "line": "Cross Matching"}
+{"id": "BL-110", "line": "Histopathology Small Biopsy"}
