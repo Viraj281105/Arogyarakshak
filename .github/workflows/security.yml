@@ -45,7 +45,7 @@ jobs:
           python-version: '3.11'
       - run: pip install pip-audit==2.7.3
       - name: Audit apps/api/requirements.txt
-        run: pip-audit -r apps/api/requirements.txt --progress-spinner off --desc on
+        run: pip-audit -r apps/api/requirements.txt --progress-spinner off --desc on --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   package-dependencies:
     name: "API image Python dependencies, all packages (pip-audit)"
@@ -72,7 +72,7 @@ jobs:
         # as torch 2.14.1+cpu ("not found on PyPI") and leaves out pip and setuptools, and both
         # gaps hid findings. --all keeps pip/setuptools; the +cpu label is stripped (the upstream
         # advisories apply to the CPU build); the unpublished arogyarakshak-* packages are dropped.
-        # Nothing is ignored. An exception needs an --ignore-vuln line here and a row with its
+        # One advisory is ignored until Pillow 13.1.0 is released. An exception needs an --ignore-vuln line here and a row with its
         # reason in docs/security/supply-chain.md ("Accepted advisories"); a test keeps them equal.
         run: |
           pip freeze --all --exclude-editable \
@@ -80,7 +80,8 @@ jobs:
             | sed -E 's/\+[A-Za-z0-9.]+$//' > audit-requirements.txt
           grep -E '^(torch|setuptools)==' audit-requirements.txt
           pip-audit --progress-spinner off --desc on \
-            -r audit-requirements.txt --no-deps --disable-pip
+            -r audit-requirements.txt --no-deps --disable-pip \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   web-dependencies:
     name: "Web production dependencies (npm audit)"

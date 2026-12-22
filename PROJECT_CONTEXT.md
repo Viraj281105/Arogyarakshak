@@ -229,6 +229,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-22) — Settlement explainer prototype, B3 (branch `feat/settlement-explainer`, not pushed)
+- `packages/bimanyay/bimanyay/settlement.py` lists every combination of common policy rules that gives exactly the amount an insurer paid, with sums to redo by hand and questions for the insurer. **Not wired to a route or a screen, and never run on a real settlement.**
+- Test plan committed before the solver (`docs/evaluation/settlement-explainer.md`); one-time seed run after the solver was committed. With correct bill categories it passes: true combination missing in 0% to 5.8%, median one listed. With 10% of lines in the wrong category it fails: missing in up to 40.5%.
+- Rule sources: IRDAI circulars 151/06/2020 (**replaced on 29 May 2024**) and 176/09/2019 (read as copies), and two insurers' policy wordings, which cut different charges for a room limit.
+- Next: 30 to 40 real, consented settlements decide whether B3 goes on. Until then: categories a person can check, and a question about deductibles.
+
 ### Task (2026-12-20) — Shared claim record, B1 (branch `feat/shared-claim-record`, on top of `eval/heldout-8`, not pushed)
 - ADR-041, approved by the maintainer. Table `kadi_case_facts` (migration `0007_case_facts`), service `app/services/claim_facts.py`, rules in `kadi/claim_facts.py`, routes `/api/v1/kadi/cases/{id}/facts`. Consent and owner checked; erased by `purge_case` and the 90-day sweep.
 - BimaNyay and DaaviSetu save what the person confirms or types and fill the forms from it, on web and phone. The web case page lists, corrects and removes facts; the phone lists and removes them on the BimaNyay screen. The rules both apps share are in `packages/api-client/src/claimFacts.ts`.

@@ -25,12 +25,13 @@ package registries" boundary, CI-only.
 
 ## Accepted advisories (temporary)
 
-None. An advisory may be accepted only with an `--ignore-vuln` line in the `package-dependencies`
+One. An advisory may be accepted only with an `--ignore-vuln` line in the `package-dependencies`
 job and a row here giving the advisory, the version that fixes it and the reason; a test keeps the
 two identical.
 
 | Advisory | Fixed in | What it is, and why it is accepted for now |
 |---|---|---|
+| `GHSA-rr9w-vmjp-9cg9` | Pillow 13.1.0, not released on 2026-12-22 | A crafted TIFF can crash an app that divides with Pillow's `ImageMath`. Nothing in the built API image uses `ImageMath` outside Pillow itself (searched 2026-12-22), and TIFF is not an accepted upload type. Older Pillow versions have dozens of other advisories. **Remove this row and both `--ignore-vuln` flags when 13.1.0 is out.** The `python-dependencies` job has the same flag, because Pillow comes in through reportlab. |
 
 Nine torch 2.7.1 advisories (among them PYSEC-2026-2286, a `weights_only` unpickler bypass) were
 accepted from 2026-12-10 and cleared on 2026-12-11 by moving `constraints-cpu.txt` to torch

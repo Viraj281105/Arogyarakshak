@@ -1,0 +1,270 @@
+{
+  "seed": 20261222,
+  "data": "invented bills",
+  "cells": [
+    {
+      "lines": 15,
+      "policy_known": false,
+      "wrong_category_rate": 0.0,
+      "bills": 400,
+      "true_combination_missing": 0.058,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 0.927,
+      "true_setting_shown": 0.943,
+      "items_certain_when_items_were_cut": 0.858,
+      "known_rule_but_warned": 0.015,
+      "unknown_rule_explained_without_warning": 0.092,
+      "by_unknown_rule": {
+        "deductible": 0.323,
+        "icu_limit": 0.038,
+        "one_item_reduced": 0.027,
+        "tariff": 0.012,
+        "uneven_percentage": 0.023
+      }
+    },
+    {
+      "lines": 30,
+      "policy_known": false,
+      "wrong_category_rate": 0.0,
+      "bills": 400,
+      "true_combination_missing": 0.045,
+      "missing_without_a_warning": 0.003,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 0.948,
+      "true_setting_shown": 0.955,
+      "items_certain_when_items_were_cut": 0.569,
+      "known_rule_but_warned": 0.122,
+      "unknown_rule_explained_without_warning": 0.083,
+      "by_unknown_rule": {
+        "deductible": 0.293,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.026,
+        "tariff": 0.022,
+        "uneven_percentage": 0.059
+      }
+    },
+    {
+      "lines": 45,
+      "policy_known": false,
+      "wrong_category_rate": 0.0,
+      "bills": 400,
+      "true_combination_missing": 0.045,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1,
+      "median_settings_that_fit": 1,
+      "true_combination_first": 0.938,
+      "true_setting_shown": 0.94,
+      "items_certain_when_items_were_cut": 0.307,
+      "known_rule_but_warned": 0.15,
+      "unknown_rule_explained_without_warning": 0.075,
+      "by_unknown_rule": {
+        "deductible": 0.33,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.0,
+        "tariff": 0.0,
+        "uneven_percentage": 0.011
+      }
+    },
+    {
+      "lines": 15,
+      "policy_known": true,
+      "wrong_category_rate": 0.0,
+      "bills": 400,
+      "true_combination_missing": 0.0,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 1.0,
+      "true_setting_shown": 1.0,
+      "items_certain_when_items_were_cut": 0.927,
+      "known_rule_but_warned": 0.005,
+      "unknown_rule_explained_without_warning": 0.003,
+      "by_unknown_rule": {
+        "deductible": 0.0,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.0,
+        "tariff": 0.0,
+        "uneven_percentage": 0.012
+      }
+    },
+    {
+      "lines": 30,
+      "policy_known": true,
+      "wrong_category_rate": 0.0,
+      "bills": 400,
+      "true_combination_missing": 0.0,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 1.0,
+      "true_setting_shown": 1.0,
+      "items_certain_when_items_were_cut": 0.633,
+      "known_rule_but_warned": 0.037,
+      "unknown_rule_explained_without_warning": 0.003,
+      "by_unknown_rule": {
+        "deductible": 0.0,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.01,
+        "tariff": 0.0,
+        "uneven_percentage": 0.0
+      }
+    },
+    {
+      "lines": 45,
+      "policy_known": true,
+      "wrong_category_rate": 0.0,
+      "bills": 400,
+      "true_combination_missing": 0.005,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 0.995,
+      "true_setting_shown": 0.995,
+      "items_certain_when_items_were_cut": 0.361,
+      "known_rule_but_warned": 0.105,
+      "unknown_rule_explained_without_warning": 0.0,
+      "by_unknown_rule": {
+        "deductible": 0.0,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.0,
+        "tariff": 0.0,
+        "uneven_percentage": 0.0
+      }
+    },
+    {
+      "lines": 15,
+      "policy_known": false,
+      "wrong_category_rate": 0.1,
+      "bills": 400,
+      "true_combination_missing": 0.23,
+      "missing_without_a_warning": 0.007,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 0.748,
+      "true_setting_shown": 0.767,
+      "items_certain_when_items_were_cut": 0.652,
+      "known_rule_but_warned": 0.022,
+      "unknown_rule_explained_without_warning": 0.075,
+      "by_unknown_rule": {
+        "deductible": 0.338,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.056,
+        "tariff": 0.0,
+        "uneven_percentage": 0.0
+      }
+    },
+    {
+      "lines": 30,
+      "policy_known": false,
+      "wrong_category_rate": 0.1,
+      "bills": 400,
+      "true_combination_missing": 0.285,
+      "missing_without_a_warning": 0.01,
+      "median_combinations_listed": 1,
+      "median_settings_that_fit": 1,
+      "true_combination_first": 0.698,
+      "true_setting_shown": 0.682,
+      "items_certain_when_items_were_cut": 0.389,
+      "known_rule_but_warned": 0.255,
+      "unknown_rule_explained_without_warning": 0.087,
+      "by_unknown_rule": {
+        "deductible": 0.319,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.019,
+        "tariff": 0.033,
+        "uneven_percentage": 0.012
+      }
+    },
+    {
+      "lines": 45,
+      "policy_known": false,
+      "wrong_category_rate": 0.1,
+      "bills": 400,
+      "true_combination_missing": 0.333,
+      "missing_without_a_warning": 0.022,
+      "median_combinations_listed": 1.0,
+      "median_settings_that_fit": 1.0,
+      "true_combination_first": 0.605,
+      "true_setting_shown": 0.598,
+      "items_certain_when_items_were_cut": 0.116,
+      "known_rule_but_warned": 0.412,
+      "unknown_rule_explained_without_warning": 0.065,
+      "by_unknown_rule": {
+        "deductible": 0.299,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.009,
+        "tariff": 0.011,
+        "uneven_percentage": 0.011
+      }
+    },
+    {
+      "lines": 15,
+      "policy_known": true,
+      "wrong_category_rate": 0.1,
+      "bills": 400,
+      "true_combination_missing": 0.19,
+      "missing_without_a_warning": 0.003,
+      "median_combinations_listed": 1,
+      "median_settings_that_fit": 1,
+      "true_combination_first": 0.81,
+      "true_setting_shown": 0.81,
+      "items_certain_when_items_were_cut": 0.667,
+      "known_rule_but_warned": 0.005,
+      "unknown_rule_explained_without_warning": 0.0,
+      "by_unknown_rule": {
+        "deductible": 0.0,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.0,
+        "tariff": 0.0,
+        "uneven_percentage": 0.0
+      }
+    },
+    {
+      "lines": 30,
+      "policy_known": true,
+      "wrong_category_rate": 0.1,
+      "bills": 400,
+      "true_combination_missing": 0.268,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1,
+      "median_settings_that_fit": 1,
+      "true_combination_first": 0.733,
+      "true_setting_shown": 0.733,
+      "items_certain_when_items_were_cut": 0.388,
+      "known_rule_but_warned": 0.085,
+      "unknown_rule_explained_without_warning": 0.007,
+      "by_unknown_rule": {
+        "deductible": 0.013,
+        "icu_limit": 0.0,
+        "one_item_reduced": 0.0,
+        "tariff": 0.01,
+        "uneven_percentage": 0.01
+      }
+    },
+    {
+      "lines": 45,
+      "policy_known": true,
+      "wrong_category_rate": 0.1,
+      "bills": 400,
+      "true_combination_missing": 0.405,
+      "missing_without_a_warning": 0.0,
+      "median_combinations_listed": 1,
+      "median_settings_that_fit": 1,
+      "true_combination_first": 0.595,
+      "true_setting_shown": 0.595,
+      "items_certain_when_items_were_cut": 0.106,
+      "known_rule_but_warned": 0.185,
+      "unknown_rule_explained_without_warning": 0.01,
+      "by_unknown_rule": {
+        "deductible": 0.0,
+        "icu_limit": 0.029,
+        "one_item_reduced": 0.01,
+        "tariff": 0.011,
+        "uneven_percentage": 0.012
+      }
+    }
+  ]
+}
