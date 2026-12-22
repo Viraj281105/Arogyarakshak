@@ -5,16 +5,22 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { Card, ExplainToggle } from '../../components';
 import { Icon } from '../../components/ui/Icon';
 import { BillNyayAuditResponse } from '../../api';
-import { linesToChoose } from '../../shared/api-client';
+import { linesToChoose, linesToCount } from '../../shared/api-client';
 import { tr } from '../../translations/tr';
 import { CghsRowPicker, SaveChoice } from './CghsRowPicker';
+import { LineCountForm, SaveCount } from './LineCount';
 
 /** CGHS audit totals, the coverage notice and each line with its explanation trail. An
  *  item with no CGHS counterpart is unverified, never "fair". */
-export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse; onChoose: SaveChoice }> = ({ auditResult, onChoose }) => {
+export const AuditResultsCard: React.FC<{
+  auditResult: BillNyayAuditResponse;
+  onChoose: SaveChoice;
+  onCount: SaveCount;
+}> = ({ auditResult, onChoose, onCount }) => {
   const { colors, spacing, radii } = useTheme();
   const m = useLanguage().t.modules.billnyay;
   const toChoose = linesToChoose(auditResult.audit_items).length;
+  const toCount = linesToCount(auditResult.audit_items).length;
 
   const stats: { label: string; value: string; color: string }[] = [
     { label: m.charged, value: `₹${auditResult.total_charged.toLocaleString('en-IN')}`, color: colors.textPrimary },
@@ -61,12 +67,22 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse; on
         </Text>
       )}
 
+      {toCount > 0 && (
+        <Text style={[font('sans', '600'), styles.note, { color: colors.textPrimary }]}>
+          {tr('Lines that need a number the bill does not state, such as days or visits: {count}. Add it below each one to compare it.', { count: toCount })}
+        </Text>
+      )}
+
       {auditResult.audit_items.map((item, idx) => {
         // An item with no CGHS counterpart is unverified, not fair.
         const benchmarked = item.benchmarked && item.cghs_benchmark !== null;
         const tone = !benchmarked ? 'warning' : item.is_deviation ? 'error' : 'success';
         const accent = tone === 'warning' ? colors.statusWarning : tone === 'error' ? colors.statusDanger : colors.statusSuccess;
-        const detail = benchmarked ? item.benchmark_basis : item.not_benchmarked_reason && tr(item.not_benchmarked_reason);
+        const detail = benchmarked
+          ? item.benchmark_basis
+          : item.count
+            ? tr('The bill does not say how many this line covers, so it is not compared yet.')
+            : item.not_benchmarked_reason && tr(item.not_benchmarked_reason);
         return (
           <View
             key={item.line_id ?? idx}
@@ -91,6 +107,7 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse; on
               </Text>
             ) : null}
             <CghsRowPicker line={item} onChoose={onChoose} />
+            {item.count ? <LineCountForm key={item.count.unit} line={item} onCount={onCount} /> : null}
             <ExplainToggle explanation={item.explanation} />
           </View>
         );

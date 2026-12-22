@@ -3,7 +3,7 @@ is applied only to a count the bill line states."""
 
 import pytest
 
-from billnyay.rate_basis import benchmark_line, line_quantity
+from billnyay.rate_basis import benchmark_line, line_quantity, most_possible
 
 
 def test_room_rent_for_three_days_is_compared_with_three_days_of_the_rate():
@@ -45,3 +45,31 @@ def test_a_zero_count_is_refused():
 def test_strength_and_dates_are_not_counts():
     assert line_quantity("Paracetamol IV 100ml", "per_bottle") is None
     assert line_quantity("Laparoscopic Appendectomy 2024", "per_service") is None
+
+
+# --- a count the person gives, for a line that states none ---------------------
+def test_a_given_count_is_used_only_when_the_line_states_none():
+    b = benchmark_line("Doctor Consultation", 350.0, "per_visit", given_count=3)
+    assert b.benchmark_total == 1050.0 and b.count_given and "3 visits" in b.basis
+    printed = benchmark_line("Doctor Consultation 2 visits", 350.0, "per_visit", given_count=9)
+    assert printed.benchmark_total == 700.0 and not printed.count_given and not printed.needs_count
+
+
+def test_a_line_without_a_count_says_it_needs_one():
+    assert benchmark_line("Doctor Consultation", 350.0, "per_visit").needs_count
+    assert not benchmark_line("MRI Brain", 3500.0, "per_service").needs_count
+    assert not benchmark_line("ICU 0 days", 5400.0, "per_day").needs_count
+
+
+def test_a_given_count_never_multiplies_a_rate_for_one_service():
+    b = benchmark_line("MRI Brain", 3500.0, "per_service", given_count=4)
+    assert b.benchmark_total == 3500.0 and not b.count_given
+
+
+@pytest.mark.parametrize("unit,most", [("per_eye", 2), ("per_arch", 2), ("per_quadrant", 4), ("per_tooth", 32), ("per_day", 999)])
+def test_a_count_that_cannot_be_right_is_not_used(unit, most):
+    assert most_possible(unit) == most
+    assert benchmark_line("Item", 100.0, unit, given_count=most).benchmark_total == 100.0 * most
+    for bad in (0, -1, most + 1, 1.5, "2", True):
+        b = benchmark_line("Item", 100.0, unit, given_count=bad)
+        assert b.benchmark_total is None and b.needs_count, bad

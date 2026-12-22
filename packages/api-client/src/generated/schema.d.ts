@@ -174,6 +174,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billnyay/cases/{case_id}/lines/{line_id}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Line Count
+         * @description Saves how many units a bill line covers when the bill does not say, and returns the audit with it applied.
+         */
+        put: operations["set_line_count_api_v1_billnyay_cases__case_id__lines__line_id__count_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/billnyay/grievance/registration-status": {
         parameters: {
             query?: never;
@@ -2748,6 +2768,7 @@ export interface components {
             charged: number;
             /** Choice */
             choice?: string | null;
+            count?: components["schemas"]["LineCount"] | null;
             /** Deviation Percentage */
             deviation_percentage: number;
             explanation?: components["schemas"]["Explanation"] | null;
@@ -2809,6 +2830,14 @@ export interface components {
             amount: number;
             /** Description */
             description: string;
+        };
+        /**
+         * BillLineCount
+         * @description How many visits, days, eyes or other units the line covers, or null to remove the answer.
+         */
+        BillLineCount: {
+            /** Count */
+            count: number | null;
         };
         /** BoardSeatRequest */
         BoardSeatRequest: {
@@ -4157,6 +4186,18 @@ export interface components {
             /** Value */
             value?: string | null;
         };
+        /**
+         * LineCount
+         * @description How many visits, days or eyes the line covers, when the rate needs it and the bill does not say.
+         */
+        LineCount: {
+            /** Answer */
+            answer?: number | null;
+            /** Most */
+            most: number;
+            /** Unit */
+            unit: string;
+        };
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -5407,6 +5448,51 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CghsRowChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_line_count_api_v1_billnyay_cases__case_id__lines__line_id__count_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillLineCount"];
             };
         };
         responses: {

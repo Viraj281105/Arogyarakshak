@@ -699,6 +699,16 @@
             ],
             "title": "Choice"
           },
+          "count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineCount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "deviation_percentage": {
             "title": "Deviation Percentage",
             "type": "number"
@@ -864,6 +874,29 @@
           "amount"
         ],
         "title": "BillLine",
+        "type": "object"
+      },
+      "BillLineCount": {
+        "description": "How many visits, days, eyes or other units the line covers, or null to remove the answer.",
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "BillLineCount",
         "type": "object"
       },
       "BoardSeatRequest": {
@@ -3968,6 +4001,36 @@
         "title": "LetterFact",
         "type": "object"
       },
+      "LineCount": {
+        "description": "How many visits, days or eyes the line covers, when the rate needs it and the bill does not say.",
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "most": {
+            "title": "Most",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit",
+          "most"
+        ],
+        "title": "LineCount",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -6664,6 +6727,78 @@
           }
         },
         "summary": "Choose Cghs Row",
+        "tags": [
+          "BillNyay (Bill Audit)"
+        ]
+      }
+    },
+    "/api/v1/billnyay/cases/{case_id}/lines/{line_id}/count": {
+      "put": {
+        "description": "Saves how many units a bill line covers when the bill does not say, and returns the audit with it applied.",
+        "operationId": "set_line_count_api_v1_billnyay_cases__case_id__lines__line_id__count_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillLineCount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Set Line Count",
         "tags": [
           "BillNyay (Bill Audit)"
         ]

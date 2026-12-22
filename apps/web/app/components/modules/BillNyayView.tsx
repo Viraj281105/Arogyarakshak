@@ -78,17 +78,16 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
   const plausibilityApi = useApi<PlausibilityResponse>();
   const icdApi = useApi<IcdAuditResponse>();
   const [hasRun, setHasRun] = useState(false);
-  // The audit after the person chose a CGHS row. A new run replaces it.
+  // The audit after the person chose a CGHS row or gave a number. A new run replaces it.
   const [chosenAudit, setChosenAudit] = useState<AuditResponse | null>(null);
   const [letterOutdated, setLetterOutdated] = useState(false);
   const audit = api.data && (chosenAudit ?? api.data);
 
-  const handleChooseRow = async (lineId: string, code: string | null) => {
-    if (!caseId) return;
-    const res = await apiFetch(billLinePaths.cghsRow(caseId, lineId), {
+  const saveLineAnswer = async (path: string, answer: { code: string | null } | { count: number | null }) => {
+    const res = await apiFetch(path, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...caseAuthHeaders(caseToken) },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify(answer),
     });
     if (!res.ok) throw new Error(await apiErrorMessage(res));
     setChosenAudit((await res.json()) as AuditResponse);
@@ -96,6 +95,12 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
       appealApi.reset();
       setLetterOutdated(true);
     }
+  };
+  const handleChooseRow = async (lineId: string, code: string | null) => {
+    if (caseId) await saveLineAnswer(billLinePaths.cghsRow(caseId, lineId), { code });
+  };
+  const handleCount = async (lineId: string, count: number | null) => {
+    if (caseId) await saveLineAnswer(billLinePaths.count(caseId, lineId), { count });
   };
 
   const handleIcdAudit = async () => {
@@ -224,7 +229,7 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
       {api.error && (
         <StatePanel kind="error" onRetry={handleRunAudit}>{tr("Could not run the audit: {error}", { error: api.error })}</StatePanel>
       )}
-      {audit && <AuditResults audit={audit} currentLang={currentLang} onChoose={handleChooseRow} />}
+      {audit && <AuditResults audit={audit} currentLang={currentLang} onChoose={handleChooseRow} onCount={handleCount} />}
       {letterOutdated && (
         <div className="bn-notice is-warning" role="status">
           {tr("Your choice changed the comparison, so the earlier letter is out of date. Draft it again.")}

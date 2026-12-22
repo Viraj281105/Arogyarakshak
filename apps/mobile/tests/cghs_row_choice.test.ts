@@ -21,7 +21,22 @@ describe('mobile: choosing which CGHS row a bill line means', () => {
   });
 
   it('shows the new audit and drops a letter written before the choice', () => {
-    assert.match(screen, /setAuditResult\(await api\.billnyay\.chooseCghsRow\(caseId, lineId, code\)\)/);
+    assert.match(screen, /showNewAudit\(await api\.billnyay\.chooseCghsRow\(caseId, lineId, code\)\)/);
     assert.match(screen, /setAppealResult\(null\);\s+setLetterOutdated\(true\)/);
+  });
+});
+
+describe('mobile: saying how many visits or days a bill line covers', () => {
+  const form = read('screens', 'billnyay', 'LineCount.tsx');
+
+  it('asks below the line, checks the number and lets the person take it back', () => {
+    assert.match(read('screens', 'billnyay', 'AuditResultsCard.tsx'), /<LineCountForm key=\{item\.count\.unit\} line=\{item\} onCount=\{onCount\} \/>/);
+    assert.match(form, /readCount\(value, most\)/);
+    for (const text of ['Enter a whole number from 1 to {most}.', 'Remove the number', 'Could not save the number: {error}']) assert.ok(form.includes(text), text);
+    assert.match(form, /accessibilityLabel=\{question\}/);
+  });
+
+  it('shows the new audit through the same path, so an earlier letter is dropped too', () => {
+    assert.match(read('screens', 'BillNyayScreen.tsx'), /showNewAudit\(await api\.billnyay\.setLineCount\(caseId, lineId, count\)\)/);
   });
 });

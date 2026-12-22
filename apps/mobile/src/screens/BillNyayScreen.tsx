@@ -105,13 +105,18 @@ export const BillNyayScreen: React.FC = () => {
     }
   };
 
-  const handleChooseRow = async (lineId: string, code: string | null) => {
-    if (!caseId) return;
-    setAuditResult(await api.billnyay.chooseCghsRow(caseId, lineId, code));
+  const showNewAudit = (audit: BillNyayAuditResponse) => {
+    setAuditResult(audit);
     if (appealResult) {
       setAppealResult(null);
       setLetterOutdated(true);
     }
+  };
+  const handleChooseRow = async (lineId: string, code: string | null) => {
+    if (caseId) showNewAudit(await api.billnyay.chooseCghsRow(caseId, lineId, code));
+  };
+  const handleCount = async (lineId: string, count: number | null) => {
+    if (caseId) showNewAudit(await api.billnyay.setLineCount(caseId, lineId, count));
   };
 
   const handleOpenScanner = () => {
@@ -238,7 +243,7 @@ export const BillNyayScreen: React.FC = () => {
       </Card>
 
       {/* Audit Results */}
-      {auditResult && <AuditResultsCard auditResult={auditResult} onChoose={handleChooseRow} />}
+      {auditResult && <AuditResultsCard auditResult={auditResult} onChoose={handleChooseRow} onCount={handleCount} />}
       {letterOutdated && (
         <Text accessibilityLiveRegion="polite" style={{ color: colors.statusWarning, fontSize: typography.sizes.sm, marginTop: spacing.sm }}>
           {tr('Your choice changed the comparison, so the earlier letter is out of date. Draft it again.')}

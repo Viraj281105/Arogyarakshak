@@ -24,7 +24,7 @@ from billnyay.agents.icd_audit import ICDProcedureAuditItem, audit_icd_procedure
 from billnyay import full_list
 from billnyay.explain import explain_audit_line
 from billnyay.matching import match_key
-from billnyay.rate_basis import benchmark_line
+from billnyay.rate_basis import benchmark_line, count_words, most_possible
 from kadi.explanation import Explanation
 
 logger = logging.getLogger("arogyarakshak.api.billnyay")
@@ -125,6 +125,8 @@ def _match_cghs_key(norm_name: str, rates_source: Dict[str, Any]) -> Optional[st
 # Saved in the bill line's own metadata, so it is deleted with the case.
 CHOICE_KEY = "cghs_choice"
 NONE_FITS = "NONE"
+# {"count": 3, "unit": "per_visit"}: the unit is kept so that an answer in visits is never read as days.
+COUNT_KEY = "line_count"
 _CHOOSE = "The CGHS list has rows that may fit this line. Choose the one that matches your bill to compare it."
 _NONE_FITS = "You said that none of the suggested CGHS rows fits this line, so it was not compared."
 
@@ -159,7 +161,27 @@ def _row_for_line(name: str, saved_choice: Any, rates_source: Dict[str, Any], us
     return _LineRow(offered=found.candidates, reason=_CHOOSE)
 
 
+def _saved_count(meta: Dict[str, Any], unit: Optional[str]) -> Any:
+    saved = meta.get(COUNT_KEY)
+    return saved.get("count") if isinstance(saved, dict) and unit and saved.get("unit") == unit else None
+
+
+def unit_name(billing_unit: str) -> str:
+    """"visit" for "per_visit"."""
+    return count_words(billing_unit)
+
+
 # --- Result schemas -----------------------------------------------------------
+class LineCount(BaseModel):
+    """How many visits, days or eyes the line covers, when the rate needs it and the bill does not say."""
+
+    unit: str
+    # The most that can be right, e.g. 2 eyes.
+    most: int
+    # The person's saved answer.
+    answer: Optional[int] = None
+
+
 class CghsRow(BaseModel):
     code: str
     name: str
@@ -204,6 +226,8 @@ class AuditResultItem(BaseModel):
     candidates: List[CghsRow] = []
     # The person's saved answer: a CGHS code, "NONE" when no row fits, or null.
     choice: Optional[str] = None
+    # Set only when the person has to say how many, or has said it.
+    count: Optional[LineCount] = None
 
 
 class AuditResponse(BaseModel):
@@ -272,21 +296,28 @@ def audit_billing_lines(
         }
 
         def _explain(status, benchmark_total, dev, basis, reason, _item=item, _row=row,
-                     _meta=item_meta, _charged=charged):
+                     _meta=item_meta, _charged=charged, _fields=line_fields, _unit=entry.get("billing_unit")):
+            count = _fields.get("count")
             return explain_audit_line(
                 item_name=_item.name, charged=_charged, status=status,
                 source_file=_meta.get("source_file"), matched_key=_row.key,
                 matched_entry=_row.entry, how_matched=_row.how, choice=_row.choice, offered=len(_row.offered),
                 rates_version=CGHS_VERSION, benchmark_total=benchmark_total,
                 deviation_percentage=dev, benchmark_basis=basis, not_benchmarked_reason=reason,
+                given_count=count_words(_unit, count.answer) if count and count.answer else None,
             )
 
         matched_rate, is_bundled = _rate_of(row.entry) if row.key is not None else (None, False)
 
         basis_text = None
         if matched_rate is not None and not is_bundled:
-            line = benchmark_line(item.name, matched_rate, entry.get("billing_unit"))
+            unit = entry.get("billing_unit")
+            line = benchmark_line(item.name, matched_rate, unit, _saved_count(item_meta, unit))
             basis_text = line.basis
+            if line.needs_count or line.count_given:
+                line_fields["count"] = LineCount(
+                    unit=unit_name(unit), most=most_possible(unit), answer=int(line.quantity) if line.count_given else None
+                )
             if line.benchmark_total is None:
                 unmatched_count += 1
                 unmatched_amount += charged
@@ -387,8 +418,11 @@ class RowNotOffered(Exception):
     """The code is not one of the rows offered for this line."""
 
 
-async def save_line_choice(db: AsyncSession, case_id: str, line_id: str, code: Optional[str]) -> AuditResponse:
-    """Keeps the person's answer for one bill line (None removes it) and returns the new audit. Callers enforce consent."""
+class CountNotUsable(Exception):
+    """The line needs no count, or the count cannot be right for its unit."""
+
+
+async def _line_for_update(db: AsyncSession, case_id: str, line_id: str) -> KadiEntity:
     line = (
         await db.execute(
             select(KadiEntity).join(KadiCase.entities)
@@ -398,12 +432,35 @@ async def save_line_choice(db: AsyncSession, case_id: str, line_id: str, code: O
     ).scalar_one_or_none()
     if line is None:
         raise LineNotFound()
+    return line
+
+
+async def save_line_choice(db: AsyncSession, case_id: str, line_id: str, code: Optional[str]) -> AuditResponse:
+    """Keeps the person's answer for one bill line (None removes it) and returns the new audit. Callers enforce consent."""
+    line = await _line_for_update(db, case_id, line_id)
     meta = dict(line.meta) if isinstance(line.meta, dict) else {}
     meta.pop(CHOICE_KEY, None)
     if code is not None:
         if _row_for_line(line.name, code, CGHS_RATES, True).choice != code:
             raise RowNotOffered()
         meta[CHOICE_KEY] = code
+    line.meta = meta
+    await db.commit()
+    return await build_case_audit(case_id, db)
+
+
+async def save_line_count(db: AsyncSession, case_id: str, line_id: str, count: Optional[int]) -> AuditResponse:
+    """Keeps how many units one bill line covers (None removes it) and returns the new audit. Callers enforce consent."""
+    line = await _line_for_update(db, case_id, line_id)
+    meta = dict(line.meta) if isinstance(line.meta, dict) else {}
+    meta.pop(COUNT_KEY, None)
+    if count is not None:
+        entry = _row_for_line(line.name, meta.get(CHOICE_KEY), CGHS_RATES, True).entry
+        rate, bundled = _rate_of(entry) if isinstance(entry, dict) else (None, False)
+        unit = entry.get("billing_unit") if isinstance(entry, dict) else None
+        if rate is None or bundled or not benchmark_line(line.name, rate, unit, count).count_given:
+            raise CountNotUsable()
+        meta[COUNT_KEY] = {"count": count, "unit": unit}
     line.meta = meta
     await db.commit()
     return await build_case_audit(case_id, db)

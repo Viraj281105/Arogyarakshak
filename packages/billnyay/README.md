@@ -11,7 +11,7 @@ BillNyay compares itemized hospital bills with the **Central Government Health S
 > **Reference data (updated 2026-11-25, ADR-032).** `billnyay/data/cghs_rates.json` holds selected rows of the
 > CGHS rates effective 13 October 2025 (`data/raw/cghs_rates.pdf`), NABH, Tier I; each row cites its code or page.
 > `billnyay/data/cghs_full_tier1.json` holds all 1,998 Tier I rows (ADR-043) and is used after the selected ones. When several rows
-> could fit, the person chooses; nothing is guessed. Implants are extra to
+> could fit, the person chooses, and the person can say how many visits or days a line covers; nothing is guessed. Implants are extra to
 > procedure rates. CGHS rates are set for CGHS-empanelled hospitals and beneficiaries; they are not a legal cap on
 > other private patients' bills. Results say so.
 

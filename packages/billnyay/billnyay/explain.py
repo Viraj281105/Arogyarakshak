@@ -50,6 +50,7 @@ def explain_audit_line(
     not_benchmarked_reason: Optional[str],
     choice: Optional[str] = None,
     offered: int = 0,
+    given_count: Optional[str] = None,
 ) -> Explanation:
     """`status` is the audit's own status (overcharged / within_benchmark / bundled /
     not_benchmarked); this function reports it, it does not re-decide it."""
@@ -79,6 +80,9 @@ def explain_audit_line(
                 provenance=ProvenanceClass.USER_ENTERED,
             )
         )
+
+    if given_count is not None:
+        evidence.append(EvidenceItem(label="Count you gave", value=given_count, provenance=ProvenanceClass.USER_ENTERED))
 
     if matched_key is not None:
         rate = entry.get("benchmark_rate")

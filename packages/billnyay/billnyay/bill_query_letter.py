@@ -23,6 +23,8 @@ class QueriedLine:
     reference: float
     basis: Optional[str] = None
     row: Optional[str] = None  # "OR089, Total Knee Replacement": lets the hospital look the reference up
+    # The bill does not state how many days or visits it covers; the patient said so.
+    count_from_patient: bool = False
 
 
 def _rupees(value: float) -> str:
@@ -41,6 +43,7 @@ _TEXT = {
         ),
         "heading": "Lines billed above the reference:",
         "line": "- {item}: billed {charged}; CGHS reference {reference}{basis}",
+        "count": "count given by the patient, not stated on the bill",
         "ask": (
             "For each line, please state what the charge covers, the quantity and unit rate used, and "
             "any package or tariff that applies, and reply in writing."
@@ -57,6 +60,7 @@ _TEXT = {
         ),
         "heading": "संदर्भ से अधिक बिल की गई मदें:",
         "line": "- {item}: बिल {charged}; CGHS संदर्भ {reference}{basis}",
+        "count": "संख्या रोगी ने बताई, बिल में नहीं लिखी",
         "ask": (
             "कृपया प्रत्येक मद के लिए बताएँ कि शुल्क में क्या शामिल है, कितनी मात्रा और किस इकाई दर पर, "
             "और कौन-सा पैकेज या टैरिफ लागू है, तथा लिखित उत्तर दें।"
@@ -73,6 +77,7 @@ _TEXT = {
         ),
         "heading": "संदर्भापेक्षा जास्त बिल केलेल्या बाबी:",
         "line": "- {item}: बिल {charged}; CGHS संदर्भ {reference}{basis}",
+        "count": "संख्या रुग्णाने सांगितली, बिलात नमूद नाही",
         "ask": (
             "कृपया प्रत्येक बाबीसाठी शुल्कात काय समाविष्ट आहे, किती प्रमाण आणि कोणत्या एकक दराने, आणि कोणते "
             "पॅकेज किंवा टॅरिफ लागू आहे ते सांगा आणि लेखी उत्तर द्या."
@@ -98,7 +103,11 @@ def render_bill_query_letter(lines: Iterable[QueriedLine], rate_version: Optiona
         t["heading"],
     ]
     for line in lines:
-        basis = "; ".join(part for part in (line.basis, f"CGHS row {line.row}" if line.row else None) if part)
+        basis = "; ".join(
+            part
+            for part in (line.basis, t["count"] if line.count_from_patient else None, f"CGHS row {line.row}" if line.row else None)
+            if part
+        )
         basis = f" ({basis})" if basis else ""
         body.append(
             t["line"].format(

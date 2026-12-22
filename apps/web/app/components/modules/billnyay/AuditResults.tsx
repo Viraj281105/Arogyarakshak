@@ -7,8 +7,9 @@ import { MetricCard } from "../../ui/Badges";
 import { StackedBarChart } from "../../ui/Charts";
 import type { AuditResponse, AuditResultItem } from "./types";
 import { useT } from "../../../i18n/useT";
-import { linesToChoose } from "../../../shared/api-client";
+import { linesToChoose, linesToCount } from "../../../shared/api-client";
 import { CghsRowPicker, type SaveChoice } from "./CghsRowPicker";
+import { LineCountForm, type SaveCount } from "./LineCount";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -32,11 +33,22 @@ export function composeAudit(items: AuditResultItem[]) {
 
 /** CGHS audit totals, where the bill's money falls, and every line with its reference,
  *  status and "Why am I seeing this?" trail. An unmatched line is never shown as fair. */
-export function AuditResults({ audit, currentLang, onChoose }: { audit: AuditResponse; currentLang: Language; onChoose?: SaveChoice }) {
+export function AuditResults({
+  audit,
+  currentLang,
+  onChoose,
+  onCount,
+}: {
+  audit: AuditResponse;
+  currentLang: Language;
+  onChoose?: SaveChoice;
+  onCount?: SaveCount;
+}) {
   const tr = useT();
   const t = translations[currentLang].modules.billnyay;
   const c = composeAudit(audit.audit_items);
   const toChoose = onChoose ? linesToChoose(audit.audit_items).length : 0;
+  const toCount = onCount ? linesToCount(audit.audit_items).length : 0;
   const scale = Math.max(1, ...audit.audit_items.map((r) => Math.max(r.charged, r.cghs_benchmark ?? 0)));
   const pct = (n: number) => `${((n / scale) * 100).toFixed(2)}%`;
   const segments = [
@@ -111,6 +123,12 @@ export function AuditResults({ audit, currentLang, onChoose }: { audit: AuditRes
         </div>
       )}
 
+      {toCount > 0 && (
+        <div className="bn-notice is-guidance" role="note">
+          {tr("Lines that need a number the bill does not state, such as days or visits: {count}. Add it below each one to compare it.", { count: toCount })}
+        </div>
+      )}
+
       {audit.audit_items.length > 0 ? (
         <>
           <div className="bn-lines-head">
@@ -150,7 +168,9 @@ export function AuditResults({ audit, currentLang, onChoose }: { audit: AuditRes
                           )}
                         </>
                       ) : (
-                        row.not_benchmarked_reason ? tr(row.not_benchmarked_reason) : t.notBenchmarked
+                        row.count
+                          ? tr("The bill does not say how many this line covers, so it is not compared yet.")
+                          : row.not_benchmarked_reason ? tr(row.not_benchmarked_reason) : t.notBenchmarked
                       )}
                     </span>
                     <span className={`lp-status lp-status-${status}`}>
@@ -167,6 +187,7 @@ export function AuditResults({ audit, currentLang, onChoose }: { audit: AuditRes
                     <p className="bn-line-ref">{tr("CGHS row {code}: {name}", { code: row.cghs_row.code, name: row.cghs_row.name })}</p>
                   )}
                   {onChoose && <CghsRowPicker line={row} onChoose={onChoose} />}
+                  {onCount && row.count && <LineCountForm key={row.count.unit} line={row} onCount={onCount} />}
                   {row.explanation && <ExplainTrail explanation={row.explanation} lang={currentLang} />}
                 </li>
               );
