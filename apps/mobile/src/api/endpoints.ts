@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { billLinePaths } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
 import {
@@ -99,6 +100,10 @@ export const api = {
   billnyay: {
     audit: (caseId: string) =>
       apiClient.post<BillNyayAuditResponse>(`/api/v1/billnyay/cases/${caseId}/audit`),
+
+    // Which CGHS row a bill line means (null removes the answer). Returns the new audit.
+    chooseCghsRow: (caseId: string, lineId: string, code: string | null) =>
+      apiClient.put<BillNyayAuditResponse>(billLinePaths.cghsRow(caseId, lineId), { code }),
 
     // Runs the 5-agent appeal-drafting pipeline (#18) — persists a signed PDF server
     // side that .../appeal/pdf later serves byte-for-byte (#66).

@@ -22,6 +22,7 @@ class QueriedLine:
     charged: float
     reference: float
     basis: Optional[str] = None
+    row: Optional[str] = None  # "OR089, Total Knee Replacement": lets the hospital look the reference up
 
 
 def _rupees(value: float) -> str:
@@ -97,7 +98,8 @@ def render_bill_query_letter(lines: Iterable[QueriedLine], rate_version: Optiona
         t["heading"],
     ]
     for line in lines:
-        basis = f" ({line.basis})" if line.basis else ""
+        basis = "; ".join(part for part in (line.basis, f"CGHS row {line.row}" if line.row else None) if part)
+        basis = f" ({basis})" if basis else ""
         body.append(
             t["line"].format(
                 item=line.item_name, charged=_rupees(line.charged), reference=_rupees(line.reference), basis=basis

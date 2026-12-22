@@ -7,7 +7,7 @@ extracted, the CGHS reference row it was matched to, and the per-day/visit/servi
 reported as "not recorded", never inferred.
 """
 
-from typing import Any, Mapping, Optional
+from typing import Any, Literal, Mapping, Optional
 
 from kadi.explanation import (
     EvidenceItem,
@@ -26,6 +26,14 @@ def _money(v: Optional[float]) -> Optional[str]:
     return f"₹{v:,.0f}" if float(v).is_integer() else f"₹{v:,.2f}"
 
 
+_HOW = {
+    "exact": "exact name",
+    "contained": "the longest reference name contained in the line",
+    "full_list": "every word that matters in the line fits this one row",
+    "person": "you chose this row",
+}
+
+
 def explain_audit_line(
     *,
     item_name: str,
@@ -34,12 +42,14 @@ def explain_audit_line(
     source_file: Optional[str],
     matched_key: Optional[str],
     matched_entry: Optional[Mapping[str, Any]],
-    exact_match: bool,
+    how_matched: Literal["exact", "contained", "full_list", "person"],
     rates_version: Optional[str],
     benchmark_total: Optional[float],
     deviation_percentage: float,
     benchmark_basis: Optional[str],
     not_benchmarked_reason: Optional[str],
+    choice: Optional[str] = None,
+    offered: int = 0,
 ) -> Explanation:
     """`status` is the audit's own status (overcharged / within_benchmark / bundled /
     not_benchmarked); this function reports it, it does not re-decide it."""
@@ -61,6 +71,15 @@ def explain_audit_line(
     rules = []
     undetermined = []
 
+    if how_matched == "person" and matched_key is not None:
+        evidence.append(
+            EvidenceItem(
+                label="CGHS row you chose",
+                value=f"{matched_key}: {entry.get('name')}",
+                provenance=ProvenanceClass.USER_ENTERED,
+            )
+        )
+
     if matched_key is not None:
         rate = entry.get("benchmark_rate")
         rules.append(
@@ -74,7 +93,7 @@ def explain_audit_line(
                     fact("Rate covers", (entry.get("billing_unit") or "").replace("per_", "per ") or None),
                     fact("Category", entry.get("category")),
                     fact("Bundled into a larger package", "yes" if entry.get("bundled") else "no"),
-                    fact("How the line was matched", "exact name" if exact_match else "the longest reference name contained in the line"),
+                    fact("How the line was matched", _HOW[how_matched]),
                     fact("CGHS procedure code", entry.get("code")),
                     fact("Reference note", entry.get("notes")),
                 ]
@@ -122,7 +141,14 @@ def explain_audit_line(
         )
     else:
         headline = f"“{item_name}” was not compared with a CGHS reference rate."
-        if matched_key is None:
+        if matched_key is None and offered:
+            undetermined.append(
+                Undetermined(
+                    code="YOU_SAID_NONE_FITS" if choice else "NEEDS_YOUR_CHOICE",
+                    reason=not_benchmarked_reason or "The CGHS list has rows that may fit this line.",
+                )
+            )
+        elif matched_key is None:
             undetermined.append(
                 Undetermined(
                     code="NO_REFERENCE_MATCH",

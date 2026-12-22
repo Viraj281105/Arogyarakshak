@@ -24,6 +24,7 @@ ACTIONS = [
     ("POST", "/api/v1/kadi/cases/{c}/upload", {"files": {"file": ("bill.txt", b"Total Amount: 500\n")}}),
     ("POST", "/api/v1/billnyay/cases/{c}/audit", {}),
     ("POST", "/api/v1/billnyay/cases/{c}/appeal", {}),
+    ("PUT", "/api/v1/billnyay/cases/{c}/lines/x/cghs-row", {"json": {"code": None}}),
     ("POST", "/api/v1/daavisetu/cases/{c}/claim", {"json": {
         "patient_name": "Test Patient", "policy_number": "POL-1", "hospital_name": "Test Hospital",
         "diagnosis": "Test", "treatment_plan": "Test", "estimated_cost": 1000.0}}),

@@ -7,6 +7,8 @@ import { MetricCard } from "../../ui/Badges";
 import { StackedBarChart } from "../../ui/Charts";
 import type { AuditResponse, AuditResultItem } from "./types";
 import { useT } from "../../../i18n/useT";
+import { linesToChoose } from "../../../shared/api-client";
+import { CghsRowPicker, type SaveChoice } from "./CghsRowPicker";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -30,10 +32,11 @@ export function composeAudit(items: AuditResultItem[]) {
 
 /** CGHS audit totals, where the bill's money falls, and every line with its reference,
  *  status and "Why am I seeing this?" trail. An unmatched line is never shown as fair. */
-export function AuditResults({ audit, currentLang }: { audit: AuditResponse; currentLang: Language }) {
+export function AuditResults({ audit, currentLang, onChoose }: { audit: AuditResponse; currentLang: Language; onChoose?: SaveChoice }) {
   const tr = useT();
   const t = translations[currentLang].modules.billnyay;
   const c = composeAudit(audit.audit_items);
+  const toChoose = onChoose ? linesToChoose(audit.audit_items).length : 0;
   const scale = Math.max(1, ...audit.audit_items.map((r) => Math.max(r.charged, r.cghs_benchmark ?? 0)));
   const pct = (n: number) => `${((n / scale) * 100).toFixed(2)}%`;
   const segments = [
@@ -68,12 +71,12 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
         />
       </div>
 
-      <p className="bn-fine">{tr("Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that name one exact procedure are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.")}</p>
+      <p className="bn-fine">{tr("Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.")}</p>
 
       {audit.total_charged > 0 && segments.length > 0 && (
         <StackedBarChart
           title={tr("Where the {value} falls", { value: inr(audit.total_charged) })}
-          source={tr("CGHS rates of 13 October 2025, selected rows")}
+          source={tr("CGHS rates of 13 October 2025")}
           units={tr("INR")}
           period={tr("This hospital bill")}
           basis="estimate"
@@ -102,6 +105,12 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
         </div>
       )}
 
+      {toChoose > 0 && (
+        <div className="bn-notice is-guidance" role="note">
+          {tr("{count} line(s) could mean more than one CGHS row. Open each one below and choose, so it can be compared.", { count: toChoose })}
+        </div>
+      )}
+
       {audit.audit_items.length > 0 ? (
         <>
           <div className="bn-lines-head">
@@ -115,7 +124,7 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
               const status = !benchmarked ? "not_benchmarked" : row.status;
               const over = benchmarked && row.status === "overcharged";
               return (
-                <li key={idx} className="bn-line">
+                <li key={row.line_id ?? idx} className="bn-line">
                   <div className="bn-line-head">
                     <strong className="bn-line-name">{row.item_name}</strong>
                     <span className="bn-line-amount code-tabular">{inr(row.charged)}</span>
@@ -141,7 +150,7 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
                           )}
                         </>
                       ) : (
-                        row.not_benchmarked_reason ?? t.notBenchmarked
+                        row.not_benchmarked_reason ? tr(row.not_benchmarked_reason) : t.notBenchmarked
                       )}
                     </span>
                     <span className={`lp-status lp-status-${status}`}>
@@ -154,6 +163,10 @@ export function AuditResults({ audit, currentLang }: { audit: AuditResponse; cur
                             : t.fairBadge}
                     </span>
                   </div>
+                  {row.cghs_row && (
+                    <p className="bn-line-ref">{tr("CGHS row {code}: {name}", { code: row.cghs_row.code, name: row.cghs_row.name })}</p>
+                  )}
+                  {onChoose && <CghsRowPicker line={row} onChoose={onChoose} />}
                   {row.explanation && <ExplainTrail explanation={row.explanation} lang={currentLang} />}
                 </li>
               );

@@ -33,6 +33,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BillNyay compares bills with the full CGHS Tier I list**, 1,998 rows instead of 48 names. When a line could mean several rows the app shows
+  them and asks; you can pick one, say none fits, or change your answer later. Every result, the letter and the claim pack name the row and its
+  code. Web and phone, in three languages (ADR-043). CGHS rates still do not cap private hospitals.
 - **BimaNyay uses each rule only for letters it was in force for.** The 60-month protection needs a letter from October 2024 or later, and the
   rule about naming policy terms one from 29 May 2024. Without the letter's date the app asks for it instead of stating a ground (ADR-042).
 - **Your claim details come back.** What you confirm from a letter or type into BimaNyay or DaaviSetu is saved with your case and

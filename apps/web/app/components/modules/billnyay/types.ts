@@ -1,4 +1,5 @@
 import type { ClinicalStatement, EvidenceItem, SafetyEscalation } from "../../../lib/clinical";
+import type { CghsRow } from "../../../shared/api-client";
 import type { Explanation } from "../../../lib/explanation";
 
 // --- Clinical plausibility (ADR-011): bounded, never a necessity determination ---
@@ -48,6 +49,13 @@ export interface AuditResultItem {
   not_benchmarked_reason?: string | null;
   /** "Why am I seeing this?" trail (ADR-017). */
   explanation?: Explanation | null;
+  line_id?: string | null;
+  /** The CGHS row the line was matched with. */
+  cghs_row?: CghsRow | null;
+  /** Rows the person can choose from; empty when the line needs no choice. */
+  candidates?: CghsRow[];
+  /** The saved answer: a CGHS code, "NONE", or null. */
+  choice?: string | null;
 }
 
 export interface AuditResponse {

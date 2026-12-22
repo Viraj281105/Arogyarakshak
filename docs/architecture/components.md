@@ -34,7 +34,7 @@ Kadi (कड़ी — "link in a chain") is the connective infrastructure that 
 BillNyay compares itemized hospital bills with a small curated set of government rates and drafts a representation letter.
 
 ### Core Responsibilities
-- **CGHS Rate Benchmarking**: Compares line items with selected Central Government Health Scheme (CGHS) rates effective 13 October 2025, NABH, Tier I (`billnyay/data/cghs_rates.json`, ADR-032). Only a name that identifies one official rate is compared; the full list, other tiers and hospital types are not loaded.
+- **CGHS Rate Benchmarking**: Compares line items with Central Government Health Scheme (CGHS) rates effective 13 October 2025, NABH, Tier I (48 hand-picked names in `billnyay/data/cghs_rates.json`, ADR-032, then all 1,998 rows in `cghs_full_tier1.json`, ADR-043). Only a line that fits one row is compared; when several may fit, the person chooses. Other tiers and hospital types are not loaded.
 - **Comparison Basis and Plausibility** (`rate_basis.py`, `plausibility.py`): compares per unit only when the line's units are known, and holds back lines whose figures do not add up.
 - **5-Agent Multi-Agent Chain**:
   1. `DocumentAuditor`: Categorizes and benchmarks bill charges against CGHS codes.

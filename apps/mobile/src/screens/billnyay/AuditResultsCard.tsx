@@ -5,13 +5,16 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { Card, ExplainToggle } from '../../components';
 import { Icon } from '../../components/ui/Icon';
 import { BillNyayAuditResponse } from '../../api';
+import { linesToChoose } from '../../shared/api-client';
 import { tr } from '../../translations/tr';
+import { CghsRowPicker, SaveChoice } from './CghsRowPicker';
 
 /** CGHS audit totals, the coverage notice and each line with its explanation trail. An
  *  item with no CGHS counterpart is unverified, never "fair". */
-export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> = ({ auditResult }) => {
+export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse; onChoose: SaveChoice }> = ({ auditResult, onChoose }) => {
   const { colors, spacing, radii } = useTheme();
   const m = useLanguage().t.modules.billnyay;
+  const toChoose = linesToChoose(auditResult.audit_items).length;
 
   const stats: { label: string; value: string; color: string }[] = [
     { label: m.charged, value: `₹${auditResult.total_charged.toLocaleString('en-IN')}`, color: colors.textPrimary },
@@ -38,7 +41,7 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
       </View>
 
       <Text style={[font('sans', '400'), styles.note, { color: colors.textSecondary }]}>
-        {tr('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that name one exact procedure are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.')}
+        {tr('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.')}
       </Text>
 
       {auditResult.unmatched_count > 0 && (
@@ -52,15 +55,21 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
         </View>
       )}
 
+      {toChoose > 0 && (
+        <Text style={[font('sans', '600'), styles.note, { color: colors.textPrimary }]}>
+          {tr('{count} line(s) could mean more than one CGHS row. Open each one below and choose, so it can be compared.', { count: toChoose })}
+        </Text>
+      )}
+
       {auditResult.audit_items.map((item, idx) => {
         // An item with no CGHS counterpart is unverified, not fair.
         const benchmarked = item.benchmarked && item.cghs_benchmark !== null;
         const tone = !benchmarked ? 'warning' : item.is_deviation ? 'error' : 'success';
         const accent = tone === 'warning' ? colors.statusWarning : tone === 'error' ? colors.statusDanger : colors.statusSuccess;
-        const detail = benchmarked ? item.benchmark_basis : item.not_benchmarked_reason;
+        const detail = benchmarked ? item.benchmark_basis : item.not_benchmarked_reason && tr(item.not_benchmarked_reason);
         return (
           <View
-            key={idx}
+            key={item.line_id ?? idx}
             style={[styles.item, { borderColor: colors.borderSubtle, borderLeftColor: accent, backgroundColor: colors.bgSurfaceElevated, borderRadius: radii.md }]}
           >
             <View style={styles.itemHead}>
@@ -76,6 +85,12 @@ export const AuditResultsCard: React.FC<{ auditResult: BillNyayAuditResponse }> 
                 : ` | ${m.notBenchmarked}`}
             </Text>
             {detail ? <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>{detail}</Text> : null}
+            {item.cghs_row ? (
+              <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>
+                {tr('CGHS row {code}: {name}', { code: item.cghs_row.code, name: item.cghs_row.name })}
+              </Text>
+            ) : null}
+            <CghsRowPicker line={item} onChoose={onChoose} />
             <ExplainToggle explanation={item.explanation} />
           </View>
         );
