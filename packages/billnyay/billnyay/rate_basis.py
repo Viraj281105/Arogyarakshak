@@ -27,6 +27,14 @@ RECURRING_UNITS = {
     "per_session": ("session", "sessions", r"sessions?|sittings?"),
     "per_shift": ("shift", "shifts", r"shifts?"),
     "per_bottle": ("bottle", "bottles", r"bottles?|vials?|bags?|units?|nos?"),
+    "per_hour": ("hour", "hours", r"hours?|hrs?"),
+    "per_unit": ("unit", "units", r"units?|bags?|nos?"),
+    "per_eye": ("eye", "eyes", r"eyes?"),
+    "per_tooth": ("tooth", "teeth", r"tooth|teeth"),
+    "per_quadrant": ("quadrant", "quadrants", r"quadrants?"),
+    "per_arch": ("arch", "arches", r"arch(?:es)?"),
+    "per_site": ("site", "sites", r"sites?"),
+    "per_fraction": ("fraction", "fractions", r"fractions?"),
 }
 _GENERIC_COUNT = re.compile(r"(?:\bqty\.?\s*[:=\-]?\s*|\bquantity\s*[:=\-]?\s*|(?<![\w.])[x×]\s*)(\d{1,3})\b")
 
