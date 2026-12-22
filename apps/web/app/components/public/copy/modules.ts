@@ -2,7 +2,7 @@
 // against the code named in `references[].location` or in the comment above it (2026-11-24).
 // Worked examples are SYNTHETIC: made-up documents run through the real rules by hand; the
 // reference figures they quote are the real rows in the repository's data files.
-import { CGHS_CATEGORY_COUNTS, CGHS_TOTAL_ROWS, CGHS_VERSION, LAW_LIBRARY, NPPA_REFERENCE_FORMULATIONS } from "../../../lib/referenceSnapshot";
+import { CGHS_FULL_LIST_ROWS, CGHS_TOTAL_ROWS, CGHS_VERSION, LAW_LIBRARY, NPPA_REFERENCE_FORMULATIONS } from "../../../lib/referenceSnapshot";
 import { ILLUSTRATIVE_LINES, composeBill, formatINR } from "../../../lib/illustrativeBill";
 import { WORKSPACE_PATH, moduleHref } from "../../../shell/nav";
 import type { PublicModuleId } from "../publicNav";
@@ -105,7 +105,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     meta: {
       title: "BillNyay bill audit",
       description:
-        "BillNyay compares each line of a hospital bill with curated CGHS reference rates, after converting units, and says plainly when a line cannot be compared.",
+        "BillNyay compares each line of a hospital bill with CGHS reference rates, after converting units, and says plainly when a line cannot be compared.",
     },
     headline: "Every bill line, against a public reference.",
     lede:
@@ -116,7 +116,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "A charge can only be called high against something. Without a reference, a patient has nothing to point to when asking a hospital to explain a bill.",
     ],
     does: [
-      `Matches each bill line to the ${CGHS_TOTAL_ROWS} curated CGHS reference rows across ${CGHS_CATEGORY_COUNTS.length} categories, using names and synonyms.`,
+      `Matches each bill line to ${CGHS_TOTAL_ROWS} hand-picked CGHS names, then to the full Tier I list of ${CGHS_FULL_LIST_ROWS.toLocaleString("en-IN")} rows. When several rows could fit, it asks you to choose.`,
       "Establishes the billing unit first. A per-day rate is compared only when the line states how many days; otherwise the line is not compared.",
       "Gives each line one status: above reference, within reference, usually included elsewhere (bundled), or not compared.",
       "On request, drafts an appeal letter in English, Hindi or Marathi, citing provisions that carry their own verification status, and compiles it into a PDF signed so that later changes can be detected.",
@@ -150,15 +150,15 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       conclusion: `${formatINR(bill.aboveReference)} sits above the reference, ${formatINR(bill.bundled)} is worth asking about, and ${formatINR(bill.notCompared)} could not be checked. The tool says so instead of guessing.`,
     },
     limitations: [
-      `The reference set is a curated subset: ${CGHS_TOTAL_ROWS} rows. Most lines on a real bill will be "not compared".`,
+      `Many lines on a real bill, such as room rent, medicines and hospital-specific names, will still be "not compared".`,
       "Rates are those for NABH hospitals in Tier I cities. Other city tiers and hospital types differ and are not modelled.",
-      "Only a line that names one exact procedure is compared. A vague name such as \"MRI\" or \"Consultation\" is not.",
+      "Only a line that matches one exact row, or a row you choose, is compared. The matching words were written by engineers and have not been checked by a clinician.",
       "A CGHS rate is a public reference point, not proof that a private hospital's charge is unlawful.",
       `Of the ${LAW_LIBRARY.total} legal provisions an appeal may cite, ${LAW_LIBRARY.verified} has been checked against a primary source. The others are marked unverified wherever they appear.`,
       "When a Groq key is configured the appeal letter is written by a language model and checked by a reviewing agent. It is a draft: read and edit it before sending.",
     ],
     references: [
-      { name: "CGHS reference rates", detail: `${CGHS_TOTAL_ROWS} rows in ${CGHS_CATEGORY_COUNTS.length} categories, each with a billing unit`, date: `${CGHS_VERSION}; effective 13 October 2025, each row cites its code or page`, location: "packages/billnyay/billnyay/data/cghs_rates.json" },
+      { name: "CGHS reference rates", detail: `Full Tier I list, ${CGHS_FULL_LIST_ROWS.toLocaleString("en-IN")} rows, each with a billing unit`, date: `${CGHS_VERSION}; effective 13 October 2025, each row cites its code or page`, location: "packages/billnyay/billnyay/data/cghs_rates.json" },
       { name: "Law library", detail: `${LAW_LIBRARY.total} provisions with verification status`, date: `${LAW_LIBRARY.verified} verified on 2026-09-13; ${LAW_LIBRARY.total - LAW_LIBRARY.verified} not yet verified`, location: "packages/billnyay/billnyay/data/law_library.json" },
     ],
     cta: { label: "Audit a bill", href: moduleHref("billnyay") },

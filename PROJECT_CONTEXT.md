@@ -229,7 +229,16 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-22) — Dated rules, B2 (branch `feat/dated-rules`, not pushed)
+### Task (2026-12-22) — BillNyay reads the full CGHS list (branch `feat/cghs-full-list`, not pushed)
+- `scripts/import_cghs_rates.py` turns the government PDF into `cghs_full_tier1.json` (1,998 Tier I rows; 40 random rows checked by eye, 0 errors). `billnyay/full_list.py` matches after the 48 hand-picked names (ADR-043, issue 13).
+- A rate is set without asking only when every word that matters fits one row. Otherwise the apps show the rows that may fit; the answer is kept in the line's `meta` (`cghs_choice`) through `PUT /billnyay/cases/{id}/lines/{line_id}/cghs-row`.
+- One-time test, plan committed first: 0 of 110 lines got a wrong rate, 108 handled (`docs/evaluation/cghs-full-list.md`). Same author for lines, labels and matcher; no real bill.
+- Three labels in the older anomaly set were wrong and were corrected against the official list (`docs/evaluation/phase4-harnesses.md`).
+- Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). Not run: Playwright and a real phone. The matching words are not clinically reviewed; Hindi and Marathi are machine-written.
+- The phone app now loads only the local-reminder parts of `expo-notifications` (84 KB smaller, no push-token code), which kept it within the bundle budget. **Try a reminder on a real phone before a release.**
+- Next: let the person type how many visits, days or eyes a line covers, since many chosen rows still cannot be compared without it. Then city tier, ward and accreditation (B2 of the depth plan).
+
+### Task (2026-12-22) — Dated rules, B2 (merged as PR 252)
 - `packages/bimanyay/bimanyay/dated_rules.py` records when each rule BimaNyay relies on was in force, read from IRDAI's own PDFs where possible (ADR-042). The auditor checks them against the insurer's letter date; no date means the app asks.
 - **Demo change:** letter D has no date, so type one (2026) or the moratorium ground does not appear.
 - Circular 151/06/2020 on room-rent deductions was replaced on 29 May 2024. The settlement explainer cited it as current; corrected in pull request 251 before it was merged.

@@ -1,0 +1,111 @@
+{"_meta": {"name": "bill_lines_heldout_v1", "synthetic": true, "provenance": "110 bill lines written on 2026-12-22 from general knowledge of how Indian hospitals word their bills, before the full CGHS list was read and before the matcher for it existed. No real bill was used. Labels (gold) are added after the list is extracted and before the matcher is run. Labels added on 2026-12-22, after the import and before the matcher was written.", "description": "One hospital bill line each. gold.kind: one (exactly one CGHS row fits the words), choice (several rows could be meant), none (no CGHS row)."}}
+{"id": "BL-001", "line": "CBC", "gold": {"kind": "one", "codes": ["LB012"]}}
+{"id": "BL-002", "line": "C.B.C (Complete Blood Count) with ESR", "gold": {"kind": "one", "codes": ["LB012"]}}
+{"id": "BL-003", "line": "Hb%", "gold": {"kind": "one", "codes": ["LB007"]}}
+{"id": "BL-004", "line": "Platelet count", "gold": {"kind": "one", "codes": ["LB013"]}}
+{"id": "BL-005", "line": "PS for MP", "gold": {"kind": "one", "codes": ["LB018"]}}
+{"id": "BL-006", "line": "Dengue NS1 Antigen", "gold": {"kind": "one", "codes": ["LB269"]}}
+{"id": "BL-007", "line": "Dengue Serology IgG IgM", "gold": {"kind": "one", "codes": ["LB270"]}}
+{"id": "BL-008", "line": "Widal Test", "gold": {"kind": "one", "codes": ["LB268"]}}
+{"id": "BL-009", "line": "CRP Quantitative", "gold": {"kind": "one", "codes": ["LB070"]}}
+{"id": "BL-010", "line": "S. Creatinine", "gold": {"kind": "one", "codes": ["LB058"]}}
+{"id": "BL-011", "line": "Serum Electrolytes (Na/K/Cl)", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-012", "line": "LFT", "gold": {"kind": "one", "codes": ["LB124"]}}
+{"id": "BL-013", "line": "Liver Function Test", "gold": {"kind": "one", "codes": ["LB124"]}}
+{"id": "BL-014", "line": "KFT / RFT", "gold": {"kind": "one", "codes": ["LB123"]}}
+{"id": "BL-015", "line": "Lipid Profile", "gold": {"kind": "one", "codes": ["LB125"]}}
+{"id": "BL-016", "line": "RBS", "gold": {"kind": "one", "codes": ["LB055"]}}
+{"id": "BL-017", "line": "Blood Sugar F & PP", "gold": {"kind": "one", "codes": ["LB076"]}}
+{"id": "BL-018", "line": "HbA1c", "gold": {"kind": "one", "codes": ["LB122"]}}
+{"id": "BL-019", "line": "T3 T4 TSH", "gold": {"kind": "one", "codes": ["LB160"]}}
+{"id": "BL-020", "line": "TSH Ultrasensitive", "gold": {"kind": "one", "codes": ["LB161"]}}
+{"id": "BL-021", "line": "Urine R/M", "gold": {"kind": "one", "codes": ["LB001"]}}
+{"id": "BL-022", "line": "Urine Culture & Sensitivity", "gold": {"kind": "choice", "codes": ["LB203", "LB204"]}}
+{"id": "BL-023", "line": "Blood Culture", "gold": {"kind": "choice", "codes": ["LB203", "LB204"]}}
+{"id": "BL-024", "line": "PT INR", "gold": {"kind": "one", "codes": ["LB105"]}}
+{"id": "BL-025", "line": "APTT", "gold": {"kind": "one", "codes": ["LB025"]}}
+{"id": "BL-026", "line": "D-Dimer", "gold": {"kind": "one", "codes": ["LB200"]}}
+{"id": "BL-027", "line": "Troponin I", "gold": {"kind": "one", "codes": ["LB111"]}}
+{"id": "BL-028", "line": "Serum Ferritin", "gold": {"kind": "one", "codes": ["LB126"]}}
+{"id": "BL-029", "line": "Vitamin B12", "gold": {"kind": "one", "codes": ["LB127"]}}
+{"id": "BL-030", "line": "Vitamin D 25-OH", "gold": {"kind": "one", "codes": ["LB154"]}}
+{"id": "BL-031", "line": "HIV 1 & 2", "gold": {"kind": "one", "codes": ["LB044"]}}
+{"id": "BL-032", "line": "HBsAg", "gold": {"kind": "one", "codes": ["LB042"]}}
+{"id": "BL-033", "line": "Anti HCV", "gold": {"kind": "one", "codes": ["LB043"]}}
+{"id": "BL-034", "line": "Blood Grouping & Rh Typing", "gold": {"kind": "one", "codes": ["LB036"]}}
+{"id": "BL-035", "line": "ABG Analysis", "gold": {"kind": "choice", "codes": ["LB119", "LB120"]}}
+{"id": "BL-036", "line": "X-Ray Chest PA View", "gold": {"kind": "one", "codes": ["RI034"]}}
+{"id": "BL-037", "line": "X Ray Knee AP/LAT", "gold": {"kind": "one", "codes": ["RI037"]}}
+{"id": "BL-038", "line": "X-RAY LS SPINE AP & LAT", "gold": {"kind": "one", "codes": ["RI042"]}}
+{"id": "BL-039", "line": "USG Abdomen & Pelvis", "gold": {"kind": "one", "codes": ["RI020"]}}
+{"id": "BL-040", "line": "USG Obstetric", "gold": {"kind": "choice", "codes": ["RI015", "RI016", "RI017", "RI018", "RI019"]}}
+{"id": "BL-041", "line": "USG KUB", "gold": {"kind": "one", "codes": ["RI021"]}}
+{"id": "BL-042", "line": "Doppler Lower Limb Venous", "gold": {"kind": "one", "codes": ["RI030"]}}
+{"id": "BL-043", "line": "2D Echo", "gold": {"kind": "one", "codes": ["RI001"]}}
+{"id": "BL-044", "line": "ECG", "gold": {"kind": "one", "codes": ["CI001"]}}
+{"id": "BL-045", "line": "TMT", "gold": {"kind": "one", "codes": ["CI002"]}}
+{"id": "BL-046", "line": "Holter Monitoring 24 hrs", "gold": {"kind": "one", "codes": ["CI003"]}}
+{"id": "BL-047", "line": "EEG", "gold": {"kind": "one", "codes": ["NI001"]}}
+{"id": "BL-048", "line": "NCV both lower limbs", "gold": {"kind": "one", "codes": ["NI003"]}}
+{"id": "BL-049", "line": "CT Scan Brain Plain", "gold": {"kind": "one", "codes": ["RI062"]}}
+{"id": "BL-050", "line": "CECT Abdomen", "gold": {"kind": "choice", "codes": ["RI067", "RI070", "RI071"]}}
+{"id": "BL-051", "line": "HRCT Chest", "gold": {"kind": "one", "codes": ["RI065"]}}
+{"id": "BL-052", "line": "CT KUB Plain", "gold": {"kind": "one", "codes": ["RI068"]}}
+{"id": "BL-053", "line": "MRI LS Spine", "gold": {"kind": "choice", "codes": ["RI136", "RI137"]}}
+{"id": "BL-054", "line": "MRI Brain Plain + Contrast", "gold": {"kind": "one", "codes": ["RI090"]}}
+{"id": "BL-055", "line": "MRI Knee", "gold": {"kind": "choice", "codes": ["RI106", "RI107", "RI108", "RI109"]}}
+{"id": "BL-056", "line": "PET CT Whole Body", "gold": {"kind": "one", "codes": ["NM017"]}}
+{"id": "BL-057", "line": "Mammography", "gold": {"kind": "one", "codes": ["RI060"]}}
+{"id": "BL-058", "line": "DEXA Scan", "gold": {"kind": "choice", "codes": ["RI145", "RI146", "RI147"]}}
+{"id": "BL-059", "line": "Upper GI Endoscopy", "gold": {"kind": "one", "codes": ["MG001"]}}
+{"id": "BL-060", "line": "Colonoscopy", "gold": {"kind": "one", "codes": ["MG002"]}}
+{"id": "BL-061", "line": "ERCP", "gold": {"kind": "choice", "codes": ["MG025", "MG026", "MG027", "MG028", "MG029", "MG030", "MG031", "MG032", "MG033"]}}
+{"id": "BL-062", "line": "Coronary Angiography", "gold": {"kind": "one", "codes": ["CI016"]}}
+{"id": "BL-063", "line": "PTCA Single Stent", "gold": {"kind": "choice", "codes": ["CP001", "CP002"]}}
+{"id": "BL-064", "line": "Pacemaker Implantation", "gold": {"kind": "choice", "codes": ["CP005", "CP006", "CP007", "CP008"]}}
+{"id": "BL-065", "line": "Hemodialysis", "gold": {"kind": "choice", "codes": ["NU120", "NU122", "NU123"]}}
+{"id": "BL-066", "line": "Lap Cholecystectomy", "gold": {"kind": "one", "codes": ["AG094"]}}
+{"id": "BL-067", "line": "Appendicectomy", "gold": {"kind": "one", "codes": ["AG045"]}}
+{"id": "BL-068", "line": "Inguinal Hernia Repair Mesh", "gold": {"kind": "one", "codes": ["AG025"]}}
+{"id": "BL-069", "line": "Lap. Hernia Repair", "gold": {"kind": "choice", "codes": ["AG096", "AG097", "AG098"]}}
+{"id": "BL-070", "line": "Haemorrhoidectomy", "gold": {"kind": "one", "codes": ["GS018"]}}
+{"id": "BL-071", "line": "LSCS", "gold": {"kind": "one", "codes": ["OG004"]}}
+{"id": "BL-072", "line": "Normal Delivery", "gold": {"kind": "one", "codes": ["OG002"]}}
+{"id": "BL-073", "line": "Hysterectomy", "gold": {"kind": "choice", "codes": ["OG026", "OG027", "OG028", "OG044", "OG046"]}}
+{"id": "BL-074", "line": "TURP", "gold": {"kind": "one", "codes": ["NU059"]}}
+{"id": "BL-075", "line": "URSL with DJ Stenting", "gold": {"kind": "choice", "codes": ["NU145", "NU038", "NU163"]}}
+{"id": "BL-076", "line": "PCNL", "gold": {"kind": "choice", "codes": ["NU128", "NU129"]}}
+{"id": "BL-077", "line": "ESWL", "gold": {"kind": "one", "codes": ["NU155"]}}
+{"id": "BL-078", "line": "Cataract Surgery Phaco", "gold": {"kind": "one", "codes": ["OP100"]}}
+{"id": "BL-079", "line": "THR Unilateral", "gold": {"kind": "one", "codes": ["OR087"]}}
+{"id": "BL-080", "line": "TKR Right", "gold": {"kind": "one", "codes": ["OR089"]}}
+{"id": "BL-081", "line": "ORIF Tibia", "gold": {"kind": "choice", "codes": ["OR040", "OR041"]}}
+{"id": "BL-082", "line": "Tonsillectomy", "gold": {"kind": "one", "codes": ["EP033"]}}
+{"id": "BL-083", "line": "Septoplasty", "gold": {"kind": "one", "codes": ["EP017"]}}
+{"id": "BL-084", "line": "D & C", "gold": {"kind": "one", "codes": ["OG037"]}}
+{"id": "BL-085", "line": "Blood Transfusion Charges", "gold": {"kind": "choice", "codes": ["BC001", "BC002", "BC003", "BC004", "BC005", "BC006"]}}
+{"id": "BL-086", "line": "PRBC 1 unit", "gold": {"kind": "one", "codes": ["BC002"]}}
+{"id": "BL-087", "line": "Ventilator Charges", "gold": {"kind": "choice", "codes": ["CC003", "CC004", "CC005"]}}
+{"id": "BL-088", "line": "Oxygen Charges", "gold": {"kind": "one", "codes": ["CC002"]}}
+{"id": "BL-089", "line": "Nebulisation", "gold": {"kind": "one", "codes": ["CC012"]}}
+{"id": "BL-090", "line": "Dressing Charges", "gold": {"kind": "one", "codes": ["GP001"]}}
+{"id": "BL-091", "line": "Catheterization", "gold": {"kind": "choice", "codes": ["GP009", "CI017"]}}
+{"id": "BL-092", "line": "IV Cannulation", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-093", "line": "Physiotherapy session", "gold": {"kind": "choice", "codes": ["PT001", "PT002", "PT003", "PT004", "PT005", "PT006", "PT007", "PT008", "PT009", "PT010", "PT011", "PT012", "PT013"]}}
+{"id": "BL-094", "line": "Dietician Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-095", "line": "Admission Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-096", "line": "MRD Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-097", "line": "Bio Medical Waste Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-098", "line": "Surgeon Fees", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-099", "line": "Anaesthesia Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-100", "line": "OT Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-101", "line": "Room Rent Deluxe", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-102", "line": "Doctor Visit Charges", "gold": {"kind": "choice", "codes": ["CN001", "CN002", "CN003"]}}
+{"id": "BL-103", "line": "RMO Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-104", "line": "Pharmacy", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-105", "line": "Surgical Consumables", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-106", "line": "Ambulance Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-107", "line": "Attendant Bed", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-108", "line": "Monitor Charges", "gold": {"kind": "none", "codes": []}}
+{"id": "BL-109", "line": "Cross Matching", "gold": {"kind": "one", "codes": ["LB037"]}}
+{"id": "BL-110", "line": "Histopathology Small Biopsy", "gold": {"kind": "choice", "codes": ["LB048", "LB051"]}}

@@ -655,6 +655,14 @@
             "title": "Benchmarked",
             "type": "boolean"
           },
+          "candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CghsRow"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
           "cghs_benchmark": {
             "anyOf": [
               {
@@ -666,9 +674,30 @@
             ],
             "title": "Cghs Benchmark"
           },
+          "cghs_row": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CghsRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "charged": {
             "title": "Charged",
             "type": "number"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
           },
           "deviation_percentage": {
             "title": "Deviation Percentage",
@@ -691,6 +720,17 @@
           "item_name": {
             "title": "Item Name",
             "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
           },
           "not_benchmarked_reason": {
             "anyOf": [
@@ -1434,6 +1474,56 @@
           "state"
         ],
         "title": "CategorySuggestion",
+        "type": "object"
+      },
+      "CghsRow": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "rate",
+          "unit"
+        ],
+        "title": "CghsRow",
+        "type": "object"
+      },
+      "CghsRowChoice": {
+        "description": "A code offered for the line, \"NONE\" when no offered row fits, or null to remove the answer.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "CghsRowChoice",
         "type": "object"
       },
       "ChangePasswordRequest": {
@@ -6502,6 +6592,78 @@
           }
         },
         "summary": "Audit Icd Procedure",
+        "tags": [
+          "BillNyay (Bill Audit)"
+        ]
+      }
+    },
+    "/api/v1/billnyay/cases/{case_id}/lines/{line_id}/cghs-row": {
+      "put": {
+        "description": "Saves which CGHS row a bill line means, and returns the audit with that answer applied.",
+        "operationId": "choose_cghs_row_api_v1_billnyay_cases__case_id__lines__line_id__cghs_row_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CghsRowChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Choose Cghs Row",
         "tags": [
           "BillNyay (Bill Audit)"
         ]

@@ -15,6 +15,8 @@ import { HospitalIllustration, MedicalRecordIllustration } from "../illustration
 import { EvidenceBadge, StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { msg } from "../../i18n/format";
+import { billLinePaths } from "../../shared/api-client";
+import { apiErrorMessage, apiFetch } from "../../lib/apiFetch";
 
 // GET /api/v1/billnyay/cases/{id}/icd-audit -> billnyay.agents.icd_audit.ICDProcedureAuditItem.
 interface IcdAuditResponse {
@@ -76,6 +78,25 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
   const plausibilityApi = useApi<PlausibilityResponse>();
   const icdApi = useApi<IcdAuditResponse>();
   const [hasRun, setHasRun] = useState(false);
+  // The audit after the person chose a CGHS row. A new run replaces it.
+  const [chosenAudit, setChosenAudit] = useState<AuditResponse | null>(null);
+  const [letterOutdated, setLetterOutdated] = useState(false);
+  const audit = api.data && (chosenAudit ?? api.data);
+
+  const handleChooseRow = async (lineId: string, code: string | null) => {
+    if (!caseId) return;
+    const res = await apiFetch(billLinePaths.cghsRow(caseId, lineId), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...caseAuthHeaders(caseToken) },
+      body: JSON.stringify({ code }),
+    });
+    if (!res.ok) throw new Error(await apiErrorMessage(res));
+    setChosenAudit((await res.json()) as AuditResponse);
+    if (appealApi.data) {
+      appealApi.reset();
+      setLetterOutdated(true);
+    }
+  };
 
   const handleIcdAudit = async () => {
     if (!caseId) return;
@@ -96,6 +117,7 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
   const handleRunAudit = async () => {
     if (!caseId) return;
     setHasRun(true);
+    setChosenAudit(null);
     await api.execute(`/api/v1/billnyay/cases/${caseId}/audit`, {
       headers: caseAuthHeaders(caseToken),
     });
@@ -105,6 +127,7 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
   // since it reads the case's document text directly.
   const handleDraftAppeal = async () => {
     if (!caseId) return;
+    setLetterOutdated(false);
     await appealApi.execute(`/api/v1/billnyay/cases/${caseId}/appeal?language=${currentLang}`, {
       headers: caseAuthHeaders(caseToken),
     });
@@ -201,8 +224,13 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
       {api.error && (
         <StatePanel kind="error" onRetry={handleRunAudit}>{tr("Could not run the audit: {error}", { error: api.error })}</StatePanel>
       )}
-      {api.data && <AuditResults audit={api.data} currentLang={currentLang} />}
-      {api.data && <LazyModulePlan module="billnyay" audit={api.data} caseId={caseId} />}
+      {audit && <AuditResults audit={audit} currentLang={currentLang} onChoose={handleChooseRow} />}
+      {letterOutdated && (
+        <div className="bn-notice is-warning" role="status">
+          {tr("Your choice changed the comparison, so the earlier letter is out of date. Draft it again.")}
+        </div>
+      )}
+      {audit && <LazyModulePlan module="billnyay" audit={audit} caseId={caseId} />}
       {caseId && !hasRun && (
         <p className="module-hint">{tr("Run the CGHS audit to see every line of this bill against its reference rate.")}</p>
       )}

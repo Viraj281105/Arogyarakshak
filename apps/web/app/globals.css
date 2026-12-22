@@ -3414,6 +3414,26 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
+.bn-pick { font-size: 0.85rem; line-height: 1.5; }
+.bn-pick summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--text-link, var(--text-primary)); text-decoration: underline; }
+.bn-pick-rows { display: grid; gap: 0.4rem; margin: 0.5rem 0; }
+.bn-pick-row {
+  display: grid;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  text-align: start;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.bn-pick-row small { color: var(--text-secondary); }
+.bn-pick-row:hover { border-color: var(--text-secondary); }
+.bn-pick-row[aria-pressed="true"] { border: 2px solid var(--accent-gold); font-weight: 600; }
+
 .bn-line-ref {
   font-size: 0.8rem;
   color: var(--text-secondary);

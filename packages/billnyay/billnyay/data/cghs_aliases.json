@@ -1,0 +1,1794 @@
+{
+ "clinically_reviewed": false,
+ "status": "ENGINEERING-WRITTEN, NOT CLINICALLY REVIEWED. A clinical or billing person must review it before it is relied on.",
+ "note": "words: one spelling for each hospital word (an empty value drops the word). aliases: what a whole line usually means, as CGHS codes. One code sets the rate; several codes ask the person. Written on 2026-12-22 from common Indian bill wording; no real bill was used.",
+ "words": {
+  "usg": "ultrasound",
+  "sonography": "ultrasound",
+  "ultrasonography": "ultrasound",
+  "xray": "x ray",
+  "radiograph": "x ray",
+  "lap": "laparoscopic",
+  "laparoscopically": "laparoscopic",
+  "sr": "serum",
+  "bld": "blood",
+  "hb": "haemoglobin",
+  "abd": "abdomen",
+  "abdominal": "abdomen",
+  "caesarian": "caesarean",
+  "cesarean": "caesarean",
+  "pediatric": "paediatric",
+  "paed": "paediatric",
+  "anemia": "anaemia",
+  "esophageal": "oesophageal",
+  "fetal": "foetal",
+  "plain": "without contrast",
+  "ncct": "ct without contrast",
+  "cect": "ct with contrast",
+  "echo": "echocardiography",
+  "echocardiogram": "echocardiography",
+  "grouping": "group",
+  "typing": "type",
+  "matching": "match",
+  "appendectomy": "appendicectomy",
+  "appendectomie": "appendicectomy",
+  "nebulisation": "nebulization",
+  "dopper": "doppler",
+  "color": "colour",
+  "mammogram": "mammography",
+  "ls": "lumbar sacral",
+  "lumbo": "lumbar",
+  "tmj": "temporomandibular",
+  "pns": "paranasal sinuse",
+  "ag": "antigen",
+  "ab": "antibody",
+  "quant": "quantitative",
+  "qual": "qualitative",
+  "scan": "",
+  "film": "",
+  "right": "",
+  "left": "",
+  "rt": "",
+  "lt": "",
+  "rt.": ""
+ },
+ "aliases": {
+  "cbc": [
+   "LB012"
+  ],
+  "complete blood count": [
+   "LB012"
+  ],
+  "complete blood count cbc": [
+   "LB012"
+  ],
+  "cbc with esr": [
+   "LB012"
+  ],
+  "cbc esr": [
+   "LB012"
+  ],
+  "complete blood count with esr": [
+   "LB012"
+  ],
+  "cbc complete blood count with esr": [
+   "LB012"
+  ],
+  "haemogram": [
+   "LB012"
+  ],
+  "complete haemogram": [
+   "LB012"
+  ],
+  "hemogram": [
+   "LB012"
+  ],
+  "hb": [
+   "LB007"
+  ],
+  "hgb": [
+   "LB007"
+  ],
+  "tlc": [
+   "LB008"
+  ],
+  "dlc": [
+   "LB009"
+  ],
+  "wbc count": [
+   "LB008"
+  ],
+  "platelet": [
+   "LB013"
+  ],
+  "mp": [
+   "LB018"
+  ],
+  "mp smear": [
+   "LB018"
+  ],
+  "ps for mp": [
+   "LB018"
+  ],
+  "malaria smear": [
+   "LB018"
+  ],
+  "malarial parasite": [
+   "LB018"
+  ],
+  "malaria antigen": [
+   "LB026"
+  ],
+  "rapid malaria": [
+   "LB026"
+  ],
+  "mp card": [
+   "LB026"
+  ],
+  "peripheral smear": [
+   "LB017"
+  ],
+  "lft": [
+   "LB124"
+  ],
+  "liver function": [
+   "LB124"
+  ],
+  "kft": [
+   "LB123"
+  ],
+  "rft": [
+   "LB123"
+  ],
+  "kft rft": [
+   "LB123"
+  ],
+  "renal function": [
+   "LB123"
+  ],
+  "kidney function": [
+   "LB123"
+  ],
+  "lipid profile": [
+   "LB125"
+  ],
+  "rbs": [
+   "LB055"
+  ],
+  "fbs": [
+   "LB055"
+  ],
+  "ppbs": [
+   "LB055"
+  ],
+  "bsl": [
+   "LB055"
+  ],
+  "grbs": [
+   "LB055"
+  ],
+  "blood sugar": [
+   "LB055"
+  ],
+  "blood sugar random": [
+   "LB055"
+  ],
+  "blood sugar fasting": [
+   "LB055"
+  ],
+  "blood sugar pp": [
+   "LB055"
+  ],
+  "random blood sugar": [
+   "LB055"
+  ],
+  "fasting blood sugar": [
+   "LB055"
+  ],
+  "blood glucose": [
+   "LB055"
+  ],
+  "blood sugar f pp": [
+   "LB076"
+  ],
+  "blood sugar fasting pp": [
+   "LB076"
+  ],
+  "bsl f pp": [
+   "LB076"
+  ],
+  "fbs ppbs": [
+   "LB076"
+  ],
+  "hba1c": [
+   "LB122"
+  ],
+  "glycated haemoglobin": [
+   "LB122"
+  ],
+  "glycosylated haemoglobin": [
+   "LB122"
+  ],
+  "tft": [
+   "LB160"
+  ],
+  "thyroid profile": [
+   "LB160"
+  ],
+  "thyroid function": [
+   "LB160"
+  ],
+  "t3 t4 tsh": [
+   "LB160"
+  ],
+  "tsh": [
+   "LB161"
+  ],
+  "tsh ultrasensitive": [
+   "LB161"
+  ],
+  "tsh ultra sensitive": [
+   "LB161"
+  ],
+  "ft3": [
+   "LB266"
+  ],
+  "free t3": [
+   "LB266"
+  ],
+  "ft4": [
+   "LB267"
+  ],
+  "free t4": [
+   "LB267"
+  ],
+  "urine routine": [
+   "LB001"
+  ],
+  "urine routine microscopy": [
+   "LB001"
+  ],
+  "urine r m": [
+   "LB001"
+  ],
+  "urine re": [
+   "LB001"
+  ],
+  "urine examination": [
+   "LB001"
+  ],
+  "urine complete": [
+   "LB001"
+  ],
+  "stool routine": [
+   "LB003"
+  ],
+  "stool r m": [
+   "LB003"
+  ],
+  "stool routine microscopy": [
+   "LB003"
+  ],
+  "culture": [
+   "LB203",
+   "LB204",
+   "LB205",
+   "LB206"
+  ],
+  "urine culture": [
+   "LB203",
+   "LB204"
+  ],
+  "urine culture sensitivity": [
+   "LB203",
+   "LB204"
+  ],
+  "urine c s": [
+   "LB203",
+   "LB204"
+  ],
+  "blood culture": [
+   "LB203",
+   "LB204"
+  ],
+  "blood culture sensitivity": [
+   "LB203",
+   "LB204"
+  ],
+  "blood c s": [
+   "LB203",
+   "LB204"
+  ],
+  "pus culture": [
+   "LB203",
+   "LB204"
+  ],
+  "pus culture sensitivity": [
+   "LB203",
+   "LB204"
+  ],
+  "sputum culture": [
+   "LB203",
+   "LB204",
+   "LB205"
+  ],
+  "culture sensitivity": [
+   "LB203",
+   "LB204",
+   "LB205"
+  ],
+  "pt inr": [
+   "LB105"
+  ],
+  "prothrombin time": [
+   "LB105"
+  ],
+  "pt": [
+   "LB105"
+  ],
+  "inr": [
+   "LB105"
+  ],
+  "aptt": [
+   "LB025"
+  ],
+  "ptt": [
+   "LB025"
+  ],
+  "d dimer": [
+   "LB200"
+  ],
+  "crp": [
+   "LB069",
+   "LB070"
+  ],
+  "c reactive protein": [
+   "LB069",
+   "LB070"
+  ],
+  "crp quantitative": [
+   "LB070"
+  ],
+  "crp qualitative": [
+   "LB069"
+  ],
+  "troponin": [
+   "LB111",
+   "LB112"
+  ],
+  "trop i": [
+   "LB111"
+  ],
+  "trop t": [
+   "LB112"
+  ],
+  "cpk": [
+   "LB103"
+  ],
+  "ck mb": [
+   "LB109",
+   "LB110"
+  ],
+  "cpk mb": [
+   "LB109",
+   "LB110"
+  ],
+  "nt pro bnp": [
+   "LB243"
+  ],
+  "bnp": [
+   "LB243"
+  ],
+  "procalcitonin": [
+   "LB248"
+  ],
+  "pct": [
+   "LB248"
+  ],
+  "creatinine": [
+   "LB058"
+  ],
+  "urea": [
+   "LB057"
+  ],
+  "blood urea": [
+   "LB057"
+  ],
+  "bun": [
+   "LB057"
+  ],
+  "uric acid": [
+   "LB066"
+  ],
+  "bilirubin": [
+   "LB067"
+  ],
+  "sgpt": [
+   "LB086"
+  ],
+  "alt": [
+   "LB086"
+  ],
+  "sgot": [
+   "LB087"
+  ],
+  "ast": [
+   "LB087"
+  ],
+  "alkaline phosphatase": [
+   "LB107"
+  ],
+  "alp": [
+   "LB107"
+  ],
+  "ggt": [
+   "LB139"
+  ],
+  "amylase": [
+   "LB088"
+  ],
+  "lipase": [
+   "LB089"
+  ],
+  "ldh": [
+   "LB106"
+  ],
+  "calcium": [
+   "LB077",
+   "LB078"
+  ],
+  "ionised calcium": [
+   "LB078"
+  ],
+  "ionized calcium": [
+   "LB078"
+  ],
+  "phosphorus": [
+   "LB079"
+  ],
+  "magnesium": [
+   "LB091"
+  ],
+  "sodium": [
+   "LB092"
+  ],
+  "potassium": [
+   "LB093"
+  ],
+  "cholesterol": [
+   "LB074"
+  ],
+  "triglyceride": [
+   "LB100"
+  ],
+  "lactate": [
+   "LB090"
+  ],
+  "ammonia": [
+   "LB096"
+  ],
+  "ferritin": [
+   "LB126"
+  ],
+  "iron": [
+   "LB068"
+  ],
+  "tibc": [
+   "LB075"
+  ],
+  "vitamin b12": [
+   "LB127"
+  ],
+  "vit b12": [
+   "LB127"
+  ],
+  "b12": [
+   "LB127"
+  ],
+  "vitamin d": [
+   "LB154"
+  ],
+  "vit d": [
+   "LB154"
+  ],
+  "vitamin d3": [
+   "LB154"
+  ],
+  "vit d3": [
+   "LB154"
+  ],
+  "vitamin d 25 oh": [
+   "LB154"
+  ],
+  "25 oh vitamin d": [
+   "LB154"
+  ],
+  "25 hydroxy vitamin d": [
+   "LB154"
+  ],
+  "folic acid": [
+   "LB128"
+  ],
+  "folate": [
+   "LB128"
+  ],
+  "hiv": [
+   "LB044"
+  ],
+  "hiv 1 2": [
+   "LB044"
+  ],
+  "hiv i ii": [
+   "LB044"
+  ],
+  "hiv elisa": [
+   "LB044"
+  ],
+  "hbsag": [
+   "LB042"
+  ],
+  "hepatitis b": [
+   "LB042"
+  ],
+  "hcv": [
+   "LB043"
+  ],
+  "anti hcv": [
+   "LB043"
+  ],
+  "hepatitis c": [
+   "LB043"
+  ],
+  "vdrl": [
+   "LB045"
+  ],
+  "tpha": [
+   "LB329"
+  ],
+  "blood group": [
+   "LB036"
+  ],
+  "blood group rh": [
+   "LB036"
+  ],
+  "blood group rh type": [
+   "LB036"
+  ],
+  "blood group rh factor": [
+   "LB036"
+  ],
+  "abo rh": [
+   "LB036"
+  ],
+  "cross match": [
+   "LB037"
+  ],
+  "crossmatch": [
+   "LB037"
+  ],
+  "abg": [
+   "LB119",
+   "LB120"
+  ],
+  "arterial blood gas": [
+   "LB119",
+   "LB120"
+  ],
+  "blood gas": [
+   "LB119",
+   "LB120"
+  ],
+  "dengue ns1": [
+   "LB269"
+  ],
+  "dengue ns1 antigen": [
+   "LB269"
+  ],
+  "dengue serology": [
+   "LB270"
+  ],
+  "dengue igg igm": [
+   "LB270"
+  ],
+  "dengue serology igg igm": [
+   "LB270"
+  ],
+  "dengue antibody": [
+   "LB270"
+  ],
+  "dengue": [
+   "LB269",
+   "LB270"
+  ],
+  "widal": [
+   "LB268"
+  ],
+  "typhidot": [
+   "LB263"
+  ],
+  "biopsy histopathology": [
+   "LB048",
+   "LB051"
+  ],
+  "histopathology": [
+   "LB048",
+   "LB050",
+   "LB051"
+  ],
+  "histopathology small biopsy": [
+   "LB048",
+   "LB051"
+  ],
+  "histopathology large biopsy": [
+   "LB048",
+   "LB051"
+  ],
+  "hpe": [
+   "LB048",
+   "LB050",
+   "LB051"
+  ],
+  "biopsy hpe": [
+   "LB048",
+   "LB051"
+  ],
+  "upt": [
+   "LB121"
+  ],
+  "pregnancy": [
+   "LB121"
+  ],
+  "beta hcg": [
+   "LB145"
+  ],
+  "psa": [
+   "LB142",
+   "LB143"
+  ],
+  "afb culture": [
+   "LB205"
+  ],
+  "genexpert": [
+   "LB185"
+  ],
+  "cbnaat": [
+   "LB185"
+  ],
+  "x ray chest": [
+   "RI034"
+  ],
+  "x ray chest pa": [
+   "RI034"
+  ],
+  "x ray chest pa view": [
+   "RI034"
+  ],
+  "x ray chest ap": [
+   "RI034"
+  ],
+  "cxr": [
+   "RI034"
+  ],
+  "x ray chest lateral": [
+   "RI035"
+  ],
+  "x ray abdomen": [
+   "RI032",
+   "RI033"
+  ],
+  "x ray abdomen erect": [
+   "RI032"
+  ],
+  "x ray kub": [
+   "RI040"
+  ],
+  "x ray pelvis": [
+   "RI038"
+  ],
+  "x ray pns": [
+   "RI043"
+  ],
+  "x ray skull": [
+   "RI041"
+  ],
+  "x ray spine": [
+   "RI042"
+  ],
+  "x ray ls spine": [
+   "RI042"
+  ],
+  "x ray ls spine ap lat": [
+   "RI042"
+  ],
+  "x ray ls spine ap lateral": [
+   "RI042"
+  ],
+  "x ray cervical spine": [
+   "RI042"
+  ],
+  "x ray cervical spine ap lat": [
+   "RI042"
+  ],
+  "x ray dorsal spine": [
+   "RI042"
+  ],
+  "x ray knee": [
+   "RI037"
+  ],
+  "x ray knee ap lat": [
+   "RI037"
+  ],
+  "x ray knee ap lateral": [
+   "RI037"
+  ],
+  "x ray hand": [
+   "RI037"
+  ],
+  "x ray hand ap lat": [
+   "RI037"
+  ],
+  "x ray hand ap lateral": [
+   "RI037"
+  ],
+  "x ray foot": [
+   "RI037"
+  ],
+  "x ray foot ap lat": [
+   "RI037"
+  ],
+  "x ray foot ap lateral": [
+   "RI037"
+  ],
+  "x ray ankle": [
+   "RI037"
+  ],
+  "x ray ankle ap lat": [
+   "RI037"
+  ],
+  "x ray ankle ap lateral": [
+   "RI037"
+  ],
+  "x ray wrist": [
+   "RI037"
+  ],
+  "x ray wrist ap lat": [
+   "RI037"
+  ],
+  "x ray wrist ap lateral": [
+   "RI037"
+  ],
+  "x ray elbow": [
+   "RI037"
+  ],
+  "x ray elbow ap lat": [
+   "RI037"
+  ],
+  "x ray elbow ap lateral": [
+   "RI037"
+  ],
+  "x ray shoulder": [
+   "RI037"
+  ],
+  "x ray shoulder ap lat": [
+   "RI037"
+  ],
+  "x ray shoulder ap lateral": [
+   "RI037"
+  ],
+  "x ray hip": [
+   "RI037"
+  ],
+  "x ray hip ap lat": [
+   "RI037"
+  ],
+  "x ray hip ap lateral": [
+   "RI037"
+  ],
+  "x ray leg": [
+   "RI037"
+  ],
+  "x ray leg ap lat": [
+   "RI037"
+  ],
+  "x ray leg ap lateral": [
+   "RI037"
+  ],
+  "x ray forearm": [
+   "RI037"
+  ],
+  "x ray forearm ap lat": [
+   "RI037"
+  ],
+  "x ray forearm ap lateral": [
+   "RI037"
+  ],
+  "x ray femur": [
+   "RI037"
+  ],
+  "x ray femur ap lat": [
+   "RI037"
+  ],
+  "x ray femur ap lateral": [
+   "RI037"
+  ],
+  "x ray finger": [
+   "RI037"
+  ],
+  "x ray finger ap lat": [
+   "RI037"
+  ],
+  "x ray finger ap lateral": [
+   "RI037"
+  ],
+  "ultrasound abdomen": [
+   "RI020"
+  ],
+  "ultrasound whole abdomen": [
+   "RI020"
+  ],
+  "ultrasound abdomen pelvis": [
+   "RI020"
+  ],
+  "ultrasound whole abdomen pelvis": [
+   "RI020"
+  ],
+  "ultrasound pelvis": [
+   "RI021"
+  ],
+  "ultrasound kub": [
+   "RI021"
+  ],
+  "ultrasound thyroid": [
+   "RI022"
+  ],
+  "ultrasound scrotum": [
+   "RI022"
+  ],
+  "ultrasound neck": [
+   "RI022"
+  ],
+  "ultrasound breast": [
+   "RI025"
+  ],
+  "ultrasound chest": [
+   "RI023"
+  ],
+  "ultrasound obstetric": [
+   "RI016",
+   "RI015",
+   "RI019",
+   "RI017",
+   "RI018"
+  ],
+  "ultrasound pregnancy": [
+   "RI016",
+   "RI015",
+   "RI019",
+   "RI017",
+   "RI018"
+  ],
+  "obs ultrasound": [
+   "RI016",
+   "RI015",
+   "RI019",
+   "RI017",
+   "RI018"
+  ],
+  "nt scan": [
+   "RI016"
+  ],
+  "anomaly scan": [
+   "RI019"
+  ],
+  "growth scan": [
+   "RI015"
+  ],
+  "tvs": [
+   "RI014"
+  ],
+  "2d echo": [
+   "RI001"
+  ],
+  "echo": [
+   "RI001"
+  ],
+  "2d echo doppler": [
+   "RI001"
+  ],
+  "tee": [
+   "RI003",
+   "RI004"
+  ],
+  "carotid doppler": [
+   "RI028"
+  ],
+  "arterial doppler": [
+   "RI029"
+  ],
+  "venous doppler": [
+   "RI030"
+  ],
+  "arterial doppler lower limb": [
+   "RI029"
+  ],
+  "venous doppler lower limb": [
+   "RI030"
+  ],
+  "doppler lower limb": [
+   "RI029",
+   "RI030"
+  ],
+  "doppler": [
+   "RI028",
+   "RI029",
+   "RI030",
+   "RI031"
+  ],
+  "ct brain": [
+   "RI062",
+   "RI063"
+  ],
+  "ct head": [
+   "RI062",
+   "RI063"
+  ],
+  "ct chest": [
+   "RI064",
+   "RI066",
+   "RI065"
+  ],
+  "hrct chest": [
+   "RI065"
+  ],
+  "hrct thorax": [
+   "RI065"
+  ],
+  "hrct": [
+   "RI065"
+  ],
+  "cect chest": [
+   "RI066"
+  ],
+  "cect thorax": [
+   "RI066"
+  ],
+  "ct abdomen": [
+   "RI069",
+   "RI070",
+   "RI068",
+   "RI067",
+   "RI071"
+  ],
+  "cect abdomen": [
+   "RI070",
+   "RI067",
+   "RI071"
+  ],
+  "cect abdomen pelvis": [
+   "RI070",
+   "RI067",
+   "RI071"
+  ],
+  "ct abdomen without contrast": [
+   "RI069",
+   "RI068"
+  ],
+  "ct kub": [
+   "RI068",
+   "RI067"
+  ],
+  "ct kub without contrast": [
+   "RI068"
+  ],
+  "ncct kub": [
+   "RI068"
+  ],
+  "ct pns": [
+   "RI082",
+   "RI083"
+  ],
+  "ct pns without contrast": [
+   "RI082"
+  ],
+  "ct coronary angiography": [
+   "RI009"
+  ],
+  "mri brain": [
+   "RI089",
+   "RI090"
+  ],
+  "mri brain without contrast": [
+   "RI089"
+  ],
+  "mri brain with contrast": [
+   "RI090"
+  ],
+  "mri brain without contrast contrast": [
+   "RI090"
+  ],
+  "mri head": [
+   "RI089",
+   "RI090"
+  ],
+  "mri ls spine": [
+   "RI136",
+   "RI137"
+  ],
+  "mri lumbar spine": [
+   "RI136",
+   "RI137"
+  ],
+  "mri ls spine without contrast": [
+   "RI136"
+  ],
+  "mri cervical spine": [
+   "RI133",
+   "RI132"
+  ],
+  "mri dorsal spine": [
+   "RI134",
+   "RI135"
+  ],
+  "mri whole spine": [
+   "RI132",
+   "RI129"
+  ],
+  "mri knee": [
+   "RI106",
+   "RI107",
+   "RI108",
+   "RI109"
+  ],
+  "mri shoulder": [
+   "RI098",
+   "RI099",
+   "RI100",
+   "RI101"
+  ],
+  "mri hip": [
+   "RI115",
+   "RI114"
+  ],
+  "mri ankle": [
+   "RI110",
+   "RI111",
+   "RI113",
+   "RI112"
+  ],
+  "mri pelvis": [
+   "RI116",
+   "RI117"
+  ],
+  "mri abdomen": [
+   "RI124",
+   "RI125"
+  ],
+  "mrcp": [
+   "RI139"
+  ],
+  "mammography": [
+   "RI060"
+  ],
+  "mammography bilateral": [
+   "RI060"
+  ],
+  "dexa": [
+   "RI145",
+   "RI146",
+   "RI147"
+  ],
+  "bone densitometry": [
+   "RI145",
+   "RI146",
+   "RI147"
+  ],
+  "bmd": [
+   "RI145",
+   "RI146",
+   "RI147"
+  ],
+  "pet ct": [
+   "NM017",
+   "NM018",
+   "NM019",
+   "NM020",
+   "NM021"
+  ],
+  "pet ct whole body": [
+   "NM017"
+  ],
+  "whole body pet ct": [
+   "NM017"
+  ],
+  "fdg pet ct": [
+   "NM017",
+   "NM018"
+  ],
+  "ecg": [
+   "CI001"
+  ],
+  "ekg": [
+   "CI001"
+  ],
+  "electrocardiogram": [
+   "CI001"
+  ],
+  "tmt": [
+   "CI002"
+  ],
+  "treadmill": [
+   "CI002"
+  ],
+  "stress test": [
+   "CI002",
+   "RI005",
+   "RI006"
+  ],
+  "holter": [
+   "CI003"
+  ],
+  "holter monitoring": [
+   "CI003"
+  ],
+  "abpm": [
+   "CI004"
+  ],
+  "eeg": [
+   "NI001"
+  ],
+  "ncv": [
+   "NI003"
+  ],
+  "nerve conduction": [
+   "NI003"
+  ],
+  "ncv both lower limb": [
+   "NI003"
+  ],
+  "ncv both upper limb": [
+   "NI003"
+  ],
+  "ncv all four limb": [
+   "NI003"
+  ],
+  "upper gi endoscopy": [
+   "MG001"
+  ],
+  "ugi endoscopy": [
+   "MG001"
+  ],
+  "ugie": [
+   "MG001"
+  ],
+  "ogd scopy": [
+   "MG001"
+  ],
+  "gastroscopy": [
+   "MG001"
+  ],
+  "endoscopy": [
+   "MG001",
+   "MG002"
+  ],
+  "colonoscopy": [
+   "MG002"
+  ],
+  "sigmoidoscopy": [
+   "MG002"
+  ],
+  "ercp": [
+   "MG025",
+   "MG026",
+   "MG027",
+   "MG029",
+   "MG028",
+   "MG030"
+  ],
+  "bronchoscopy": [
+   "PP002",
+   "PP001"
+  ],
+  "cag": [
+   "CI016"
+  ],
+  "coronary angiogram": [
+   "CI016"
+  ],
+  "coronary angiography": [
+   "CI016"
+  ],
+  "angiography": [
+   "CI016",
+   "GI007"
+  ],
+  "ptca": [
+   "CP001",
+   "CP002"
+  ],
+  "ptca stent": [
+   "CP001",
+   "CP002"
+  ],
+  "ptca single stent": [
+   "CP001",
+   "CP002"
+  ],
+  "ptca with stent": [
+   "CP001",
+   "CP002"
+  ],
+  "coronary angioplasty": [
+   "CP001",
+   "CP002"
+  ],
+  "angioplasty": [
+   "CP001",
+   "CP002",
+   "CP018",
+   "CP019",
+   "CP020"
+  ],
+  "cabg": [
+   "CV013"
+  ],
+  "pacemaker": [
+   "CP006",
+   "CP007",
+   "CP008",
+   "CP005"
+  ],
+  "pacemaker implantation": [
+   "CP006",
+   "CP007",
+   "CP008",
+   "CP005"
+  ],
+  "ppi": [
+   "CP006",
+   "CP007",
+   "CP008"
+  ],
+  "tpi": [
+   "CP005"
+  ],
+  "haemodialysis": [
+   "NU122",
+   "NU123",
+   "NU120"
+  ],
+  "dialysis": [
+   "NU122",
+   "NU123",
+   "NU120",
+   "NU125"
+  ],
+  "lap cholecystectomy": [
+   "AG094"
+  ],
+  "cholecystectomy": [
+   "AG037",
+   "AG094"
+  ],
+  "appendicectomy": [
+   "AG045"
+  ],
+  "open appendicectomy": [
+   "AG045"
+  ],
+  "lap appendicectomy": [
+   "AG095"
+  ],
+  "hernia repair": [
+   "AG025",
+   "AG024",
+   "AG022",
+   "AG023",
+   "AG096",
+   "AG097"
+  ],
+  "hernioplasty": [
+   "AG025",
+   "AG096"
+  ],
+  "inguinal hernia repair": [
+   "AG025",
+   "AG024",
+   "AG096"
+  ],
+  "inguinal hernia repair mesh": [
+   "AG025"
+  ],
+  "inguinal hernioplasty": [
+   "AG025"
+  ],
+  "lap hernia repair": [
+   "AG096",
+   "AG097",
+   "AG098"
+  ],
+  "lap inguinal hernia repair": [
+   "AG096"
+  ],
+  "umbilical hernia repair": [
+   "AG022",
+   "AG098"
+  ],
+  "piles surgery": [
+   "GS018",
+   "GS019"
+  ],
+  "haemorrhoidectomy": [
+   "GS018"
+  ],
+  "stapler haemorrhoidectomy": [
+   "GS019"
+  ],
+  "lscs": [
+   "OG004"
+  ],
+  "c section": [
+   "OG004"
+  ],
+  "caesarean": [
+   "OG004"
+  ],
+  "caesarean section": [
+   "OG004"
+  ],
+  "caesarean delivery": [
+   "OG004"
+  ],
+  "normal delivery": [
+   "OG002"
+  ],
+  "ftnd": [
+   "OG002"
+  ],
+  "vaginal delivery": [
+   "OG002"
+  ],
+  "delivery": [
+   "OG002",
+   "OG004"
+  ],
+  "hysterectomy": [
+   "OG026",
+   "OG028",
+   "OG046",
+   "OG044",
+   "OG027"
+  ],
+  "abdominal hysterectomy": [
+   "OG026"
+  ],
+  "vaginal hysterectomy": [
+   "OG028",
+   "OG027"
+  ],
+  "tlh": [
+   "OG046"
+  ],
+  "lap hysterectomy": [
+   "OG046",
+   "OG044"
+  ],
+  "tah": [
+   "OG026"
+  ],
+  "d c": [
+   "OG037"
+  ],
+  "dilatation curettage": [
+   "OG037"
+  ],
+  "mtp": [
+   "OG080",
+   "OG081"
+  ],
+  "turp": [
+   "NU059"
+  ],
+  "ursl": [
+   "NU145"
+  ],
+  "ursl dj stenting": [
+   "NU145",
+   "NU038",
+   "NU163"
+  ],
+  "ursl with dj stenting": [
+   "NU145",
+   "NU038",
+   "NU163"
+  ],
+  "dj stenting": [
+   "NU038"
+  ],
+  "dj stent removal": [
+   "NU039"
+  ],
+  "pcnl": [
+   "NU128",
+   "NU129"
+  ],
+  "eswl": [
+   "NU155"
+  ],
+  "rirs": [
+   "NU159"
+  ],
+  "cataract surgery": [
+   "OP100",
+   "OP103"
+  ],
+  "cataract": [
+   "OP100",
+   "OP103"
+  ],
+  "phaco": [
+   "OP100"
+  ],
+  "cataract surgery phaco": [
+   "OP100"
+  ],
+  "phacoemulsification": [
+   "OP100"
+  ],
+  "cataract phaco": [
+   "OP100"
+  ],
+  "phaco with iol": [
+   "OP100"
+  ],
+  "thr": [
+   "OR087"
+  ],
+  "total hip replacement": [
+   "OR087"
+  ],
+  "thr unilateral": [
+   "OR087"
+  ],
+  "hip replacement": [
+   "OR087"
+  ],
+  "tkr": [
+   "OR089"
+  ],
+  "total knee replacement": [
+   "OR089"
+  ],
+  "tkr unilateral": [
+   "OR089"
+  ],
+  "knee replacement": [
+   "OR089"
+  ],
+  "orif tibia": [
+   "OR040",
+   "OR041"
+  ],
+  "orif femur": [
+   "OR040",
+   "OR041"
+  ],
+  "orif humerus": [
+   "OR040",
+   "OR041"
+  ],
+  "orif radius": [
+   "OR040",
+   "OR041"
+  ],
+  "orif ulna": [
+   "OR040",
+   "OR041"
+  ],
+  "orif fibula": [
+   "OR040",
+   "OR041"
+  ],
+  "orif forearm": [
+   "OR040",
+   "OR041"
+  ],
+  "orif long bone": [
+   "OR040",
+   "OR041"
+  ],
+  "packed cell": [
+   "BC002"
+  ],
+  "prbc": [
+   "BC002"
+  ],
+  "prc": [
+   "BC002"
+  ],
+  "packed red cell": [
+   "BC002"
+  ],
+  "pcv blood": [
+   "BC002"
+  ],
+  "ffp": [
+   "BC003"
+  ],
+  "fresh frozen plasma": [
+   "BC003"
+  ],
+  "rdp": [
+   "BC004"
+  ],
+  "sdp": [
+   "BC006"
+  ],
+  "cryoprecipitate": [
+   "BC005"
+  ],
+  "whole blood": [
+   "BC001"
+  ],
+  "blood transfusion": [
+   "BC002",
+   "BC001",
+   "BC003",
+   "BC004",
+   "BC006",
+   "BC005"
+  ],
+  "blood component": [
+   "BC002",
+   "BC001",
+   "BC003",
+   "BC004",
+   "BC006",
+   "BC005"
+  ],
+  "ventilator": [
+   "CC003",
+   "CC004",
+   "CC005"
+  ],
+  "bipap": [
+   "CC004"
+  ],
+  "niv": [
+   "CC004"
+  ],
+  "oxygen": [
+   "CC002"
+  ],
+  "o2": [
+   "CC002"
+  ],
+  "nebulization": [
+   "CC012"
+  ],
+  "nebuliser": [
+   "CC012"
+  ],
+  "nebulizer": [
+   "CC012"
+  ],
+  "dressing": [
+   "GP001"
+  ],
+  "wound dressing": [
+   "GP001"
+  ],
+  "catheterization": [
+   "GP009",
+   "CI017"
+  ],
+  "foley catheterization": [
+   "GP009"
+  ],
+  "urinary catheterization": [
+   "GP009"
+  ],
+  "ryles tube": [
+   "CC014"
+  ],
+  "rt insertion": [
+   "CC014"
+  ],
+  "intubation": [
+   "CC010"
+  ],
+  "cpr": [
+   "CC010"
+  ],
+  "phototherapy": [
+   "CC009"
+  ],
+  "incubator": [
+   "CC006"
+  ],
+  "nicu": [
+   "CC007",
+   "CC001"
+  ],
+  "physiotherapy": [
+   "PT003",
+   "PT004",
+   "PT001",
+   "PT002",
+   "PT005",
+   "PT006"
+  ],
+  "physiotherapy session": [
+   "PT003",
+   "PT004",
+   "PT001",
+   "PT002",
+   "PT005",
+   "PT006"
+  ],
+  "chest physiotherapy": [
+   "PT004"
+  ],
+  "consultation": [
+   "CN001",
+   "CN002",
+   "CN003"
+  ],
+  "doctor visit": [
+   "CN002",
+   "CN003"
+  ],
+  "doctor consultation": [
+   "CN001",
+   "CN002",
+   "CN003"
+  ],
+  "consultant visit": [
+   "CN002",
+   "CN003"
+  ],
+  "physician visit": [
+   "CN002",
+   "CN003"
+  ],
+  "platelet concentrate": [
+   "BC004",
+   "BC006"
+  ],
+  "platelet transfusion": [
+   "BC004",
+   "BC006"
+  ],
+  "esr": [
+   "LB010"
+  ],
+  "aec": [
+   "LB015"
+  ],
+  "gtt": [
+   "LB101"
+  ],
+  "ogtt": [
+   "LB101"
+  ],
+  "g6pd": [
+   "LB113"
+  ],
+  "ana": [
+   "LB084"
+  ],
+  "afp": [
+   "LB144"
+  ],
+  "cea": [
+   "LB151"
+  ],
+  "ca 125": [
+   "LB146"
+  ],
+  "ca 19 9": [
+   "LB147"
+  ],
+  "ca 15 3": [
+   "LB148"
+  ],
+  "lh": [
+   "LB162"
+  ],
+  "fsh": [
+   "LB163"
+  ],
+  "prolactin": [
+   "LB164"
+  ],
+  "pth": [
+   "LB166"
+  ],
+  "ige": [
+   "LB242"
+  ],
+  "cpk total": [
+   "LB103"
+  ],
+  "ldl": [
+   "LB135"
+  ],
+  "ra factor": [
+   "LB064"
+  ],
+  "rheumatoid factor": [
+   "LB064"
+  ],
+  "aso titre": [
+   "LB288"
+  ],
+  "aslo": [
+   "LB288"
+  ],
+  "anti ccp": [
+   "LB156"
+  ],
+  "homocysteine": [
+   "LB136"
+  ],
+  "hba1c test": [
+   "LB122"
+  ],
+  "ivp": [
+   "RI051"
+  ],
+  "mcu": [
+   "RI052"
+  ],
+  "rgu": [
+   "RI053"
+  ],
+  "hsg": [
+   "RI054",
+   "RI026"
+  ],
+  "pft": [
+   "PI001"
+  ],
+  "spirometry": [
+   "PI001"
+  ],
+  "emg": [
+   "NI002"
+  ],
+  "fess": [
+   "EP035",
+   "EP036"
+  ],
+  "dcr": [
+   "EP024"
+  ],
+  "mvr": [
+   "CV019"
+  ],
+  "avr": [
+   "CV019"
+  ],
+  "ptmc": [
+   "CP004"
+  ],
+  "bronchoscopy bal": [
+   "PP002"
+  ],
+  "plasma exchange": [
+   "NU117"
+  ],
+  "plasmapheresis": [
+   "NU117"
+  ],
+  "crrt": [
+   "NU121"
+  ],
+  "discectomy": [
+   "OR115",
+   "NS068"
+  ],
+  "vasectomy": [
+   "OG079"
+  ]
+ }
+}

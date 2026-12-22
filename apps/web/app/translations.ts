@@ -205,7 +205,7 @@ export const translations: Record<Language, Translations> = {
     modules: {
       billnyay: {
         title: "BillNyay — Hospital Bill Forensic Audit",
-        desc: "Compares each bill line with CGHS reference rates (a curated subset). A large gap is a reason to ask the hospital for a justification — not proof of wrongdoing.",
+        desc: "Compares each bill line with CGHS reference rates. A large gap is a reason to ask the hospital for a justification — not proof of wrongdoing.",
         chargedTotal: "Total billed",
         cghsBenchmark: "CGHS reference (compared lines)",
         potentialSavings: "Above CGHS reference",
@@ -336,7 +336,7 @@ export const translations: Record<Language, Translations> = {
       billnyay: {
         title: "बिलन्याय — अस्पताल बिल फॉरेन्सिक ऑडिट",
         // NEEDS NATIVE-SPEAKER QA: rewritten to remove "statutory cap" / Supreme Court claims.
-        desc: "हर बिल मद की तुलना CGHS संदर्भ दरों (चुना हुआ अंश) से। बड़ा अंतर अस्पताल से स्पष्टीकरण माँगने का कारण है, गलत काम का प्रमाण नहीं।",
+        desc: "हर बिल मद की तुलना CGHS संदर्भ दरों से। बड़ा अंतर अस्पताल से स्पष्टीकरण माँगने का कारण है, गलत काम का प्रमाण नहीं।",
         chargedTotal: "अस्पताल द्वारा लिया गया कुल शुल्क",
         cghsBenchmark: "CGHS संदर्भ दर (तुलना किए गए मद)",
         potentialSavings: "CGHS संदर्भ से अधिक",
@@ -467,7 +467,7 @@ export const translations: Record<Language, Translations> = {
       billnyay: {
         title: "बिलन्याय — रुग्णालय बिल फॉरेन्सिक ऑडिट",
         // NEEDS NATIVE-SPEAKER QA: rewritten to remove "statutory cap" / Supreme Court claims.
-        desc: "प्रत्येक बिल घटकाची CGHS संदर्भ दरांशी (निवडक भाग) तुलना. मोठा फरक हा रुग्णालयाकडे स्पष्टीकरण मागण्याचे कारण आहे, गैरव्यवहाराचा पुरावा नाही.",
+        desc: "प्रत्येक बिल घटकाची CGHS संदर्भ दरांशी तुलना. मोठा फरक हा रुग्णालयाकडे स्पष्टीकरण मागण्याचे कारण आहे, गैरव्यवहाराचा पुरावा नाही.",
         chargedTotal: "हॉस्पिटलने आकारलेले एकूण शुल्क",
         cghsBenchmark: "CGHS संदर्भ दर (तुलना केलेले घटक)",
         potentialSavings: "CGHS संदर्भापेक्षा जास्त",

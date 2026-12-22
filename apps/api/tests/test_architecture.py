@@ -76,6 +76,7 @@ def test_route_modules_do_not_define_shared_use_cases_used_elsewhere():
 KADI_ENTITY_SELECT_ALLOWED = {
     "services/case_context.py": "the reader itself",
     "clinical/transcription_service.py": "looks up ONE entity by id to attach a human transcription (a write path), not a read of case context",
+    "services/billnyay_audit.py": "save_line_choice locks ONE bill line by id to store the person's answer (a write path)",
 }
 
 

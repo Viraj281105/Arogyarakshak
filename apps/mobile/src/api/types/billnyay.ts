@@ -1,6 +1,7 @@
 /** BillNyay: CGHS audit and the 5-agent appeal (#18/#39/#65/#66/#68). Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
 import type { ClinicalStatement } from './clinical';
+import type { CghsRow } from '../../shared/api-client';
 
 // --- BillNyay ---
 export type BillNyayAuditItemStatus =
@@ -24,6 +25,13 @@ export interface BillNyayAuditItem {
   not_benchmarked_reason?: string | null;
   /** "Why am I seeing this?" trail (ADR-017). */
   explanation?: Explanation | null;
+  line_id?: string | null;
+  /** The CGHS row the line was matched with. */
+  cghs_row?: CghsRow | null;
+  /** Rows the person can choose from; empty when the line needs no choice. */
+  candidates?: CghsRow[];
+  /** The saved answer: a CGHS code, "NONE", or null. */
+  choice?: string | null;
 }
 
 export interface BillNyayAuditResponse {

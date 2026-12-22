@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   CGHS_CATEGORY_COUNTS,
+  CGHS_FULL_LIST_ROWS,
   CGHS_EXAMPLE_RATES,
   CGHS_TOTAL_ROWS,
   CGHS_VERSION,
@@ -29,6 +30,10 @@ describe('Landing-page reference figures match the shipped reference data', () =
       Object.fromEntries(CGHS_CATEGORY_COUNTS.map((c) => [c.category, c.rows])),
       counts,
     );
+  });
+
+  it('the full list has the stated number of rows', () => {
+    assert.strictEqual(readJson('packages', 'billnyay', 'billnyay', 'data', 'cghs_full_tier1.json').rows.length, CGHS_FULL_LIST_ROWS);
   });
 
   it('the illustrative bill uses the real CGHS rows', () => {

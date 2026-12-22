@@ -57,6 +57,7 @@ export const BillNyayScreen: React.FC = () => {
       setError((err as ApiError).detail || (err as ApiError).message);
     }
   };
+  const [letterOutdated, setLetterOutdated] = useState(false);
   const [appealError, setAppealError] = useState<string | null>(null);
 
   // Processing lifecycle: `ready` only once the server reports extraction finished.
@@ -71,6 +72,7 @@ export const BillNyayScreen: React.FC = () => {
       setAuditResult(null);
       setPlausibility(null);
       setAppealResult(null);
+      setLetterOutdated(false);
     }
   }, [route.params?.caseId, route.params?.scanCompleted]);
   useEffect(() => {
@@ -100,6 +102,15 @@ export const BillNyayScreen: React.FC = () => {
       setError(apiErr.message || tr('Failed to run hospital bill audit.'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleChooseRow = async (lineId: string, code: string | null) => {
+    if (!caseId) return;
+    setAuditResult(await api.billnyay.chooseCghsRow(caseId, lineId, code));
+    if (appealResult) {
+      setAppealResult(null);
+      setLetterOutdated(true);
     }
   };
 
@@ -146,6 +157,7 @@ export const BillNyayScreen: React.FC = () => {
   const handleDraftAppeal = async () => {
     if (!caseId) return;
     setAppealLoading(true);
+    setLetterOutdated(false);
     setAppealError(null);
     try {
       const result = await api.billnyay.appeal(caseId, language);
@@ -226,7 +238,12 @@ export const BillNyayScreen: React.FC = () => {
       </Card>
 
       {/* Audit Results */}
-      {auditResult && <AuditResultsCard auditResult={auditResult} />}
+      {auditResult && <AuditResultsCard auditResult={auditResult} onChoose={handleChooseRow} />}
+      {letterOutdated && (
+        <Text accessibilityLiveRegion="polite" style={{ color: colors.statusWarning, fontSize: typography.sizes.sm, marginTop: spacing.sm }}>
+          {tr('Your choice changed the comparison, so the earlier letter is out of date. Draft it again.')}
+        </Text>
+      )}
 
       {/* Appeal Letter (5-agent pipeline, #18) */}
       {appealError && (

@@ -1,7 +1,7 @@
 // English copy for the public site (Wave 3 M3). Source language. Every factual statement was
 // checked against the code or ADR named next to it (2026-11-24); the `source` strings on the
 // security page are those references. No testimonials, user counts, savings or accuracy figures.
-import { CGHS_TOTAL_ROWS, NPPA_REFERENCE_FORMULATIONS } from "../../../lib/referenceSnapshot";
+import { CGHS_FULL_LIST_ROWS, NPPA_REFERENCE_FORMULATIONS } from "../../../lib/referenceSnapshot";
 import { REVIEW_PATH, WORKSPACE_PATH } from "../../../shell/nav";
 import { PUBLIC_ROUTES } from "../publicNav";
 import { MODULES_EN } from "./modules";
@@ -98,7 +98,7 @@ const FAQ_EN: FaqItem[] = [
     topic: "findings",
     question: "Why does a line say \"Not compared\"?",
     answer: [
-      `BillNyay only compares a line when it finds a matching reference row and the line states enough to convert the unit (for example, how many days). The reference set is a curated subset of ${CGHS_TOTAL_ROWS} rows, so many lines will not match. A line that is not compared is neither fair nor unfair as far as the tool can tell.`,
+      `BillNyay only compares a line when it finds a matching reference row and the line states enough to convert the unit (for example, how many days). The reference is the full CGHS Tier I list of ${CGHS_FULL_LIST_ROWS.toLocaleString("en-IN")} rows. When several rows could fit, it asks you to choose. Room rent, medicines and hospital-specific names often have no row. A line that is not compared is neither fair nor unfair as far as the tool can tell.`,
     ],
     keywords: "not benchmarked unmatched billnyay cghs",
   },

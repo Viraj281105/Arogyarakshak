@@ -154,6 +154,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billnyay/cases/{case_id}/lines/{line_id}/cghs-row": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose Cghs Row
+         * @description Saves which CGHS row a bill line means, and returns the audit with that answer applied.
+         */
+        put: operations["choose_cghs_row_api_v1_billnyay_cases__case_id__lines__line_id__cghs_row_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/billnyay/grievance/registration-status": {
         parameters: {
             query?: never;
@@ -2716,10 +2736,18 @@ export interface components {
             benchmark_basis?: string | null;
             /** Benchmarked */
             benchmarked: boolean;
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: components["schemas"]["CghsRow"][];
             /** Cghs Benchmark */
             cghs_benchmark?: number | null;
+            cghs_row?: components["schemas"]["CghsRow"] | null;
             /** Charged */
             charged: number;
+            /** Choice */
+            choice?: string | null;
             /** Deviation Percentage */
             deviation_percentage: number;
             explanation?: components["schemas"]["Explanation"] | null;
@@ -2727,6 +2755,8 @@ export interface components {
             is_deviation: boolean;
             /** Item Name */
             item_name: string;
+            /** Line Id */
+            line_id?: string | null;
             /** Not Benchmarked Reason */
             not_benchmarked_reason?: string | null;
             /**
@@ -3011,6 +3041,25 @@ export interface components {
             state: "suggested" | "unclear" | "none";
             /** Unsupported Kind */
             unsupported_kind?: string | null;
+        };
+        /** CghsRow */
+        CghsRow: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Rate */
+            rate: number;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * CghsRowChoice
+         * @description A code offered for the line, "NONE" when no offered row fits, or null to remove the answer.
+         */
+        CghsRowChoice: {
+            /** Code */
+            code: string | null;
         };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
@@ -5323,6 +5372,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ICDProcedureAuditItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    choose_cghs_row_api_v1_billnyay_cases__case_id__lines__line_id__cghs_row_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CghsRowChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditResponse"];
                 };
             };
             /** @description Validation Error */

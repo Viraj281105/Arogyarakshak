@@ -35,6 +35,10 @@ export const CGHS_CATEGORY_COUNTS: ReadonlyArray<{ category: string; rows: numbe
   { category: "Orthopedics", rows: 1 },
 ];
 
+/** Rows of the full Tier I list (cghs_full_tier1.json). */
+export const CGHS_FULL_LIST_ROWS = 1998;
+
+/** The hand-picked names, which are tried before the full list. */
 export const CGHS_TOTAL_ROWS = CGHS_CATEGORY_COUNTS.reduce((sum, c) => sum + c.rows, 0);
 
 /** The CGHS rows the illustrative bill on the landing page is checked against. */

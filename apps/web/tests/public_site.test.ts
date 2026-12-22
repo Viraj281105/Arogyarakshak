@@ -7,7 +7,7 @@ import { PUBLIC_LANGUAGE_NOTICE, PUBLIC_MODULE_IDS, PUBLIC_ROUTES, allPublicPath
 import { PUBLIC_FOOTER_LINKS } from '../app/components/public/publicRoutes';
 import { filterFaq, normalise } from '../app/components/public/faqFilter';
 import { EVIDENCE_STATES } from '../app/components/ui/evidence';
-import { CGHS_TOTAL_ROWS, NPPA_REFERENCE_FORMULATIONS } from '../app/lib/referenceSnapshot';
+import { CGHS_FULL_LIST_ROWS, NPPA_REFERENCE_FORMULATIONS } from '../app/lib/referenceSnapshot';
 
 // Wave 3 M3 public site: routes are Server Components with their own metadata, copy is honest
 // and stays out of client bundles, styles use tokens only.
@@ -88,7 +88,7 @@ describe('public copy honesty', () => {
   });
 
   test('reference counts come from the snapshot (kept equal to the data files by reference_snapshot.test)', () => {
-    assert.match(all, new RegExp(`${CGHS_TOTAL_ROWS} rows`));
+    assert.match(all, new RegExp(`${CGHS_FULL_LIST_ROWS.toLocaleString('en-IN')} rows`));
     assert.match(all, new RegExp(`${NPPA_REFERENCE_FORMULATIONS} formulations`));
   });
 

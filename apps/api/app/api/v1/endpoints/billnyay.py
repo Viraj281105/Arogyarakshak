@@ -9,7 +9,7 @@ the work lives in ``app.services.billnyay_audit`` (CGHS audit),
 """
 
 import logging
-from typing import Literal
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
@@ -35,6 +35,8 @@ from app.services.billnyay_audit import (  # noqa: F401 — re-exported for exis
     CGHS_VERSION,
     AuditResponse,
     AuditResultItem,
+    LineNotFound,
+    RowNotOffered,
     _billing_unit_of,
     _load_cghs_rates,
     _match_cghs_key,
@@ -43,6 +45,7 @@ from app.services.billnyay_audit import (  # noqa: F401 — re-exported for exis
     audit_billing_lines,
     build_case_audit,
     build_case_icd_audit,
+    save_line_choice,
 )
 from app.services.billnyay_llm import GroqClient, GroqClientFallback  # noqa: F401 — re-exported
 from billnyay.agents.icd_audit import ICDProcedureAuditItem
@@ -76,6 +79,33 @@ async def audit_bill(
     """Audits hospital bill items against CGHS rate schedules."""
     require_case_consent(case)
     return await build_case_audit(case_id, db)
+
+
+class CghsRowChoice(BaseModel):
+    """A code offered for the line, "NONE" when no offered row fits, or null to remove the answer."""
+
+    code: Optional[str] = Field(max_length=16)
+
+
+@router.put("/cases/{case_id}/lines/{line_id}/cghs-row", response_model=AuditResponse)
+async def choose_cghs_row(
+    case_id: str,
+    line_id: str,
+    choice: CghsRowChoice,
+    case: KadiCase = Depends(require_case_access),
+    db: AsyncSession = Depends(get_db),
+):
+    """Saves which CGHS row a bill line means, and returns the audit with that answer applied."""
+    require_case_consent(case)
+    try:
+        return await save_line_choice(db, case_id, line_id, choice.code)
+    except LineNotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This bill line is not in the case.")
+    except RowNotOffered:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Choose one of the CGHS rows offered for this line.",
+        )
 
 
 @router.post("/cases/{case_id}/appeal", response_model=AppealResponse)

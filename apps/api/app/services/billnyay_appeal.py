@@ -194,7 +194,10 @@ async def offline_bill_query_letter(db: AsyncSession, case_id: str, language: st
     rejection appeal, which does not fit a hospital bill with no denial (demo Scenario A)."""
     audit = await billnyay_audit.build_case_audit(case_id, db)
     lines = [
-        QueriedLine(item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis)
+        QueriedLine(
+            item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis,
+            row=f"{i.cghs_row.code}, {i.cghs_row.name}" if i.cghs_row else None,
+        )
         for i in audit.audit_items
         if i.status == "overcharged" and i.cghs_benchmark is not None
     ]

@@ -54,6 +54,12 @@ comparable.
 | Anomaly line / bill F1 (70 lines, 39 bills) | 0.952 / 0.947 | the 2 misses state no count |
 | DawaCheck mapping (52) | 0.942, ceiling selection 1.000 | 3 unlisted brand names missed |
 
+**2026-12-22, full CGHS list (ADR-043).** The audit now also uses all 1,998 rows. Three lines in the anomaly set were labelled as having no CGHS
+rate, which is wrong. "ECG" (CI001, ₹175) and "Ultrasound Pelvis" (RI021, ₹500) are billed above the official rate and are now labelled anomalous.
+For "Laparoscopic Cholecystectomy" (AG094) only the note changed. The auditor's disagreement is what showed the mistake; the labels were then
+checked against the government list. With the old labels the line / bill F1 was 0.909 / 0.900; with the corrected ones it is 0.957 / 0.952. The new
+matcher has its own test: `cghs-full-list.md`.
+
 ## 1. BMA — Benchmark Mapping Accuracy
 Scored on the production matcher (`_match_cghs_key` in the BillNyay endpoint — the same
 longest-substring logic the audit uses) against the 27-entry `cghs_rates.json`. Gold = the

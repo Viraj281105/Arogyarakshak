@@ -9,7 +9,7 @@ ROW = {"name": "OPD Consultation", "benchmark_rate": 350.0, "category": "Consult
 def _line(**kw):
     base = dict(
         item_name="Consultation (1 visit)", charged=500.0, status="overcharged", source_file="bill.pdf",
-        matched_key="consultation", matched_entry=ROW, exact_match=False, rates_version="CGHS-2024-REVISED",
+        matched_key="consultation", matched_entry=ROW, how_matched="contained", rates_version="CGHS-2024-REVISED",
         benchmark_total=350.0, deviation_percentage=42.86, benchmark_basis="₹350 per visit × 1 visit",
         not_benchmarked_reason=None,
     )

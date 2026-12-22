@@ -75,6 +75,7 @@ enforced by every module that reads Kadi context — see §5.
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/billnyay/cases/{case_id}/audit` | Audits billing line items against CGHS rates | `200 OK` |
+| `PUT` | `/api/v1/billnyay/cases/{case_id}/lines/{line_id}/cghs-row` | Saves which CGHS row a bill line means: `{"code": "RI089"}`, `"NONE"` when no offered row fits, or `null` to remove the answer. Returns the new `AuditResponse`. `404` for a line of another case, `422` for a row that was not offered | `200 OK` |
 | `POST` | `/api/v1/billnyay/cases/{case_id}/appeal` | Runs the agent chain and returns an IRDAI appeal letter. `letter_kind` says which letter it is: `insurer_denial_appeal`, or `hospital_bill_query` (offline, built from the bill audit) | `200 OK` |
 | `POST` | `/api/v1/billnyay/cases/{case_id}/grievance` | Drafts a Bima Bharosa complaint package + portal deep link | `200 OK` |
 
@@ -103,7 +104,11 @@ not render it as such.
       "benchmarked": true,
       "status": "overcharged",       // overcharged | within_benchmark | bundled | not_benchmarked
       "benchmark_basis": "₹5,400 per day × 1 day",
-      "not_benchmarked_reason": null
+      "not_benchmarked_reason": null,
+      "line_id": "ENT-1",
+      "cghs_row": {"code": "CC001", "name": "…", "rate": 5400.0, "unit": "per day"},  // null when none
+      "candidates": [],              // rows to choose from (same shape as cghs_row)
+      "choice": null                 // the saved answer: a code, "NONE" or null
     }
   ]
 }

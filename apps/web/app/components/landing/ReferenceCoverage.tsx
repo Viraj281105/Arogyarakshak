@@ -1,6 +1,7 @@
 import React from "react";
 import {
   CGHS_CATEGORY_COUNTS,
+  CGHS_FULL_LIST_ROWS,
   CGHS_TOTAL_ROWS,
   CGHS_VERSION,
   LAW_LIBRARY,
@@ -23,7 +24,7 @@ export async function ReferenceCoverage() {
       <p className="lp-kicker">{tr("What it checks against")}</p>
       <h2 id="lp-coverage-title" className="lp-heading">{tr("A small, honest reference set — counted, not claimed.")}</h2>
       <p className="lp-section-lede">
-        {tr("These are the reference tables in this build. They are deliberately small curated subsets, so a line or medicine outside them is reported as not checked rather than matched to something close.")}
+        {tr("These are the reference tables in this build. The bill check also reads the full CGHS Tier I list of {count} rows and asks you when several could fit. The medicine table is a small curated subset. A line or medicine outside them is reported as not checked.", { count: CGHS_FULL_LIST_ROWS.toLocaleString("en-IN") })}
       </p>
     </header>
 
@@ -32,11 +33,11 @@ export async function ReferenceCoverage() {
         <div className="lp-coverage-figure">
           <span className="lp-big-number code-tabular">{CGHS_TOTAL_ROWS}</span>
           <span className="lp-big-label">
-            {tr("CGHS reference rows")}
+            {tr("hand-picked CGHS names")}
             <small>{tr("{version} · {count} categories", { version: CGHS_VERSION, count: CGHS_CATEGORY_COUNTS.length })}</small>
           </span>
         </div>
-        <ul className="lp-hbars" aria-label={tr("CGHS reference rows per category")}>
+        <ul className="lp-hbars" aria-label={tr("Hand-picked CGHS names per category")}>
           {CGHS_CATEGORY_COUNTS.map((c, i) => (
             <li key={c.category} style={{ "--i": i } as React.CSSProperties}>
               <span className="lp-hbar-label">{c.category}</span>

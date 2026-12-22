@@ -12,7 +12,7 @@ Callers must enforce case access and consent before calling the ``build_*`` func
 import json
 import logging
 import os
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, NamedTuple, Optional
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import KadiCase, KadiEntity
 from app.services.case_context import load_case_entities
 from billnyay.agents.icd_audit import ICDProcedureAuditItem, audit_icd_procedure_consistency
+from billnyay import full_list
 from billnyay.explain import explain_audit_line
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line
@@ -120,7 +121,62 @@ def _match_cghs_key(norm_name: str, rates_source: Dict[str, Any]) -> Optional[st
     return match_key(norm_name, rates_source)
 
 
+# --- Which CGHS row a line is compared with -----------------------------------
+# Saved in the bill line's own metadata, so it is deleted with the case.
+CHOICE_KEY = "cghs_choice"
+NONE_FITS = "NONE"
+_CHOOSE = "The CGHS list has rows that may fit this line. Choose the one that matches your bill to compare it."
+_NONE_FITS = "You said that none of the suggested CGHS rows fits this line, so it was not compared."
+
+
+class _LineRow(NamedTuple):
+    key: Optional[str] = None
+    entry: Any = None
+    how: Literal["exact", "contained", "full_list", "person"] = "contained"
+    offered: tuple = ()
+    choice: Optional[str] = None
+    reason: Optional[str] = None
+
+
+def _row_for_line(name: str, saved_choice: Any, rates_source: Dict[str, Any], use_full_list: bool) -> _LineRow:
+    """The hand-picked names first, then the full list, then the person's own answer to a question the list left open."""
+    norm_name = name.lower().strip()
+    key = _match_cghs_key(norm_name, rates_source)
+    if key is not None:
+        return _LineRow(key, rates_source[key], "exact" if key == norm_name else "contained")
+    if not use_full_list:
+        return _LineRow()
+    found = full_list.find(name)
+    if found.code:
+        return _LineRow(found.code, full_list.entry_for(found.code), "full_list")
+    if not found.candidates:
+        return _LineRow()
+    if saved_choice == NONE_FITS:
+        return _LineRow(offered=found.candidates, choice=NONE_FITS, reason=_NONE_FITS)
+    # Only a row that is offered for this line counts, so an answer cannot outlive a change of the list.
+    if any(row.code == saved_choice for row in found.candidates):
+        return _LineRow(saved_choice, full_list.entry_for(saved_choice), "person", found.candidates, saved_choice)
+    return _LineRow(offered=found.candidates, reason=_CHOOSE)
+
+
 # --- Result schemas -----------------------------------------------------------
+class CghsRow(BaseModel):
+    code: str
+    name: str
+    rate: float
+    # What the rate is for, e.g. "per visit".
+    unit: str
+
+
+def _public_row(entry: Any) -> Optional[CghsRow]:
+    if not isinstance(entry, dict) or not entry.get("code") or entry.get("benchmark_rate") is None:
+        return None
+    return CghsRow(
+        code=entry["code"], name=entry.get("name") or entry["code"], rate=float(entry["benchmark_rate"]),
+        unit=(entry.get("billing_unit") or "per_service").replace("_", " "),
+    )
+
+
 class AuditResultItem(BaseModel):
     item_name: str
     charged: float
@@ -140,6 +196,14 @@ class AuditResultItem(BaseModel):
     # "Why am I seeing this?" trail (ADR-017): the evidence, the CGHS row and the
     # reasons anything was not determined. Additive; built from the values above.
     explanation: Optional[Explanation] = None
+    # Names the line when saving a choice.
+    line_id: Optional[str] = None
+    # The CGHS row the line was matched with, so the person can check it is the right one.
+    cghs_row: Optional[CghsRow] = None
+    # Rows the person can choose from. Empty when the line needs no choice.
+    candidates: List[CghsRow] = []
+    # The person's saved answer: a CGHS code, "NONE" when no row fits, or null.
+    choice: Optional[str] = None
 
 
 class AuditResponse(BaseModel):
@@ -175,6 +239,8 @@ def audit_billing_lines(
 ) -> AuditResponse:
     """Pure CGHS audit of billing lines (objects with ``.name`` and ``.value``).
 
+    A rate table passed in is used alone; otherwise the full CGHS list is used after the hand-picked names.
+
     Split out of ``build_case_audit`` so the evaluation harness exercises exactly the
     production decision logic without a database.
     """
@@ -187,33 +253,39 @@ def audit_billing_lines(
     unmatched_count = 0
     unmatched_amount = 0.0
 
+    use_full_list = rates_source is None
     if rates_source is None:
         rates_source = CGHS_RATES if CGHS_RATES else _load_cghs_rates()
 
     for item in billing_items:
-        norm_name = item.name.lower().strip()
         charged = float(item.value) if item.value else 0.0
         total_charged += charged
-        matched_key = _match_cghs_key(norm_name, rates_source)
-        exact_match = matched_key is not None and matched_key == norm_name
         item_meta = getattr(item, "meta", None)
         item_meta = item_meta if isinstance(item_meta, dict) else {}
+        row = _row_for_line(item.name, item_meta.get(CHOICE_KEY), rates_source, use_full_list)
+        entry = row.entry if isinstance(row.entry, dict) else {}
+        line_fields = {
+            "line_id": getattr(item, "id", None),
+            "cghs_row": _public_row(entry),
+            "candidates": [_public_row(full_list.entry_for(c.code)) for c in row.offered],
+            "choice": row.choice,
+        }
 
-        def _explain(status, benchmark_total, dev, basis, reason, _item=item, _key=matched_key,
-                     _exact=exact_match, _meta=item_meta, _charged=charged):
+        def _explain(status, benchmark_total, dev, basis, reason, _item=item, _row=row,
+                     _meta=item_meta, _charged=charged):
             return explain_audit_line(
                 item_name=_item.name, charged=_charged, status=status,
-                source_file=_meta.get("source_file"), matched_key=_key,
-                matched_entry=rates_source.get(_key) if _key else None, exact_match=_exact,
+                source_file=_meta.get("source_file"), matched_key=_row.key,
+                matched_entry=_row.entry, how_matched=_row.how, choice=_row.choice, offered=len(_row.offered),
                 rates_version=CGHS_VERSION, benchmark_total=benchmark_total,
                 deviation_percentage=dev, benchmark_basis=basis, not_benchmarked_reason=reason,
             )
 
-        matched_rate, is_bundled = _match_cghs_rate(norm_name, rates_source)
+        matched_rate, is_bundled = _rate_of(row.entry) if row.key is not None else (None, False)
 
         basis_text = None
         if matched_rate is not None and not is_bundled:
-            line = benchmark_line(item.name, matched_rate, _billing_unit_of(norm_name, rates_source))
+            line = benchmark_line(item.name, matched_rate, entry.get("billing_unit"))
             basis_text = line.basis
             if line.benchmark_total is None:
                 unmatched_count += 1
@@ -230,12 +302,12 @@ def audit_billing_lines(
                         benchmark_basis=line.basis,
                         not_benchmarked_reason=line.reason,
                         explanation=_explain("not_benchmarked", None, 0.0, line.basis, line.reason),
+                        **line_fields,
                     )
                 )
                 continue
             matched_rate = line.benchmark_total
-            entry = rates_source.get(matched_key) if matched_key else None
-            excluded = entry.get("excludes_note") if isinstance(entry, dict) else None
+            excluded = entry.get("excludes_note")
             if excluded:
                 basis_text = f"{basis_text}. {excluded}" if basis_text else excluded
 
@@ -253,7 +325,9 @@ def audit_billing_lines(
                     is_deviation=False,
                     benchmarked=False,
                     status="not_benchmarked",
-                    explanation=_explain("not_benchmarked", None, 0.0, None, None),
+                    not_benchmarked_reason=row.reason,
+                    explanation=_explain("not_benchmarked", None, 0.0, None, row.reason),
+                    **line_fields,
                 )
             )
             continue
@@ -287,6 +361,7 @@ def audit_billing_lines(
                 status=item_status,
                 benchmark_basis=basis_text,
                 explanation=_explain(item_status, matched_rate, round(dev_perc, 2), basis_text, None),
+                **line_fields,
             )
         )
 
@@ -302,6 +377,36 @@ def audit_billing_lines(
         unmatched_amount=round(unmatched_amount, 2),
         audit_items=audit_items,
     )
+
+
+class LineNotFound(Exception):
+    pass
+
+
+class RowNotOffered(Exception):
+    """The code is not one of the rows offered for this line."""
+
+
+async def save_line_choice(db: AsyncSession, case_id: str, line_id: str, code: Optional[str]) -> AuditResponse:
+    """Keeps the person's answer for one bill line (None removes it) and returns the new audit. Callers enforce consent."""
+    line = (
+        await db.execute(
+            select(KadiEntity).join(KadiCase.entities)
+            .where(KadiCase.id == case_id, KadiEntity.id == line_id, KadiEntity.type == "billing_item")
+            .with_for_update(of=KadiEntity)
+        )
+    ).scalar_one_or_none()
+    if line is None:
+        raise LineNotFound()
+    meta = dict(line.meta) if isinstance(line.meta, dict) else {}
+    meta.pop(CHOICE_KEY, None)
+    if code is not None:
+        if _row_for_line(line.name, code, CGHS_RATES, True).choice != code:
+            raise RowNotOffered()
+        meta[CHOICE_KEY] = code
+    line.meta = meta
+    await db.commit()
+    return await build_case_audit(case_id, db)
 
 
 async def build_case_icd_audit(case_id: str, db: AsyncSession) -> ICDProcedureAuditItem:
