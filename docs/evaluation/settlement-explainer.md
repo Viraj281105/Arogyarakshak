@@ -46,3 +46,44 @@ lines put in the wrong category. 400 bills each. Known-rule cuts and unknown-rul
 **What this cannot show:** how often real insurers use each rule, whether real bills can be put into these categories, or whether
 patients understand the answer. The generator and the solver share one author and the same list of rules, so the results are an
 upper limit. The roadmap's real test needs 30 to 40 consented settlements.
+
+## Result (seed 20261222, run once on 2026-12-22 after commit `f621531`)
+
+Full numbers: `settlement-explainer-result.json`. 4,800 invented cuts from known rules and 4,800 from unknown ones.
+
+| Policy | Bill categories | True combination missing (limit 20%) | Median listed (limit 3) | Unknown rule explained without a warning (limit 10%) | Verdict |
+|---|---|---|---|---|---|
+| Not known | Correct | 4.5% to 5.8% | 1 | 7.5% to 9.2% | Pass |
+| Room limit and co-payment known | Correct | 0% to 0.5% | 1 | 0% to 0.3% | Pass |
+| Not known | 10% of lines wrong | **23.0% to 33.3%** | 1 | 6.5% to 8.7% | **Fail** |
+| Room limit and co-payment known | 10% of lines wrong | **19.0% to 40.5%** | 1 | 0% to 1.0% | **Fail** (15 lines passes) |
+
+Each range covers 15, 30 and 45 bill lines.
+
+**What this says**
+- **The arithmetic points somewhere.** With correct categories, the true combination is almost always listed, and usually alone.
+- **The categories decide everything.** Putting one line in ten in the wrong category is enough to fail. The answer is then missing, but
+  rarely misleading: at most 2.2% of bills had the true answer missing with no warning. The person has to check the categories first.
+- **Two facts from the policy remove nearly all false answers.** The room limit and the co-payment should be asked for first.
+- **The items themselves often stay unknown.** When items were cut and the policy was not known, the exact items were pinned down in 86% of
+  15-line bills and 31% of 45-line bills. The screen must give the total and ask for the list, not name items as the ones cut.
+- **The warning has a cost.** With correct categories, up to 15% of cuts from known rules also got the "could be chance" warning. With 10% of
+  lines in the wrong category it was up to 41%.
+- **Round deductibles are the main false answer.** About 30% of them are explained as something else when the policy is not known, because
+  Rs 10,000 is also five days at Rs 2,000 over a room limit. No threshold fixes this. A question about a deductible would.
+
+**Added after the plan was written:** the columns for a missing answer without a warning, the true setting, and certain items. None is a
+pass limit. The weight of the "unknown rule" was chosen on seed 1.
+
+**Limits.** Invented bills only. The generator and the solver have the same author and nearly the same rules, and the invented insurer often
+cuts items in the ways the solver favours. Prices, how often each rule applies and the 10% error rate are assumptions. This passes the
+prototype stage only. It does not decide B3: the roadmap's test on real settlements does.
+
+## What would be needed before it reaches the app
+1. The real test: 30 to 40 consented, redacted settlements, sealed before scoring.
+2. A way to fill in bill categories that the person checks. Kadi does not give these categories today.
+3. The amount paid as a confirmed fact (ADR-041 allows it; no screen saves it yet).
+4. A legal reading of the 2020 circular's scope before the question about it is shown to anyone.
+
+## Running it
+`PYTHONPATH=apps/api python scripts/evaluate_settlement.py --seed 1`. Do not tune against seed 20261222: it is spent.
