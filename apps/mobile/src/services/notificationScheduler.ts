@@ -51,10 +51,23 @@ export interface NotificationsModule {
 export const REMINDER_CHANNEL = 'deadlines';
 const INDEX_KEY = 'arogya.sla.reminders.v1';
 
-/** Production: the real module, loaded only when needed. */
+/**
+ * Production: the real module, loaded only when needed.
+ *
+ * Only the parts for local reminders. The package's index also loads its push-token code, which this app
+ * never uses and which can contact Expo's servers. These paths are inside the package, so
+ * tests/notification_parts.test.ts checks them against the installed version.
+ */
 export function loadNotifications(): NotificationsModule {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  return require('expo-notifications') as NotificationsModule;
+  return {
+    ...require('expo-notifications/build/NotificationPermissions'),
+    ...require('expo-notifications/build/scheduleNotificationAsync'),
+    ...require('expo-notifications/build/cancelScheduledNotificationAsync'),
+    ...require('expo-notifications/build/setNotificationChannelAsync'),
+    ...require('expo-notifications/build/NotificationsHandler'),
+    ...require('expo-notifications/build/Notifications.types'),
+    ...require('expo-notifications/build/NotificationChannelManager.types'),
+  } as NotificationsModule;
 }
 
 export function createExpoScheduler(n: NotificationsModule): NotificationScheduler {

@@ -177,6 +177,11 @@ pre-paint swap likely. Read the first CI value; do not loosen the 0.1 limit.
 
 ## Mobile bundle: 2,750,000 B
 
+**Trim 2026-12-22 (budget unchanged).** The CGHS row picker took the bundle to 2,760,245 B in CI, 10,245 B over; `main` was at 2,749,057 B.
+The app loaded all of `expo-notifications`, including push-token code it never uses. `services/notificationScheduler.ts` now loads only the parts
+for local reminders: 2,676,222 B (offline `expo export` in Docker, which matched CI to within 2 bytes before the change), 73,778 B under the budget.
+Those paths are inside the package, so check `tests/notification_parts.test.ts` after every upgrade. A reminder has not been tried on a phone since.
+
 **Ruling 2026-12-16 (raised from 2,700,000 B, maintainer's decision).** `main` measured 2,694,546 B, only 5,454 B
 under the old budget. The part-payment deductions panel (roadmap 4.4, already on the web) adds 21,433 B, mostly
 its English, Hindi and Marathi text, for 2,715,979 B (offline `expo export` in Docker). It brings no new

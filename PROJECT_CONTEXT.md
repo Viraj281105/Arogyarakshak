@@ -235,6 +235,7 @@ arogyarakshak/
 - One-time test, plan committed first: 0 of 110 lines got a wrong rate, 108 handled (`docs/evaluation/cghs-full-list.md`). Same author for lines, labels and matcher; no real bill.
 - Three labels in the older anomaly set were wrong and were corrected against the official list (`docs/evaluation/phase4-harnesses.md`).
 - Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). Not run: Playwright and a real phone. The matching words are not clinically reviewed; Hindi and Marathi are machine-written.
+- The phone app now loads only the local-reminder parts of `expo-notifications` (84 KB smaller, no push-token code), which kept it within the bundle budget. **Try a reminder on a real phone before a release.**
 - Next: let the person type how many visits, days or eyes a line covers, since many chosen rows still cannot be compared without it. Then city tier, ward and accreditation (B2 of the depth plan).
 
 ### Task (2026-12-22) — Dated rules, B2 (merged as PR 252)
