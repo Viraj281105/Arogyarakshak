@@ -220,7 +220,9 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
     t = _T[lang]
     a, b = data.earlier, data.now
     before = audit_claim_denial(a, language=language)
-    now = audit_claim_denial(b, language=language)
+    # The newest letter came after the first, so when its date is missing the first one's date still shows which rules had begun.
+    dated = b if b.insurer_letter_date else b.model_copy(update={"insurer_letter_date": a.insurer_letter_date})
+    now = audit_claim_denial(dated, language=language)
     changes = _changes(a, b, t)
     retired = _retired(before, now)
 

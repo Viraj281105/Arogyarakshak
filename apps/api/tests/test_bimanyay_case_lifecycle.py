@@ -256,7 +256,7 @@ def test_follow_up_letter_is_drafted_and_nothing_is_stored():
         "policy_number": "SYN-FU-1", "insurer_name": "Synthetic Insurer", "policy_age_years": 6, "claimed_amount": 100000,
         "denied_or_deducted_amount": 60000, "denial_category": "PED_NON_DISCLOSURE",
         "denial_reason_raw": "Pre-existing disease not disclosed.", "diagnosis": "synthetic condition",
-        "fraud_alleged": False, "policy_clause_cited": True,
+        "fraud_alleged": False, "policy_clause_cited": True, "insurer_letter_date": "2026-11-04",
     }
     before = _with_session(lambda s: s.execute(select(BimaNyayCase.id))).scalars().all()
     res = client.post(

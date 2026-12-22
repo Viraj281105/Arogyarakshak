@@ -16,11 +16,11 @@ FOUND, MORE, NONE = "GROUNDS_FOUND", "NEEDS_MORE_INFORMATION", "NO_GROUNDS_FOUND
 CIRCULAR = "IRDAI/HLT/CIR/PRO/84/5/2024"
 
 
-def run(category, years=6.0, language="en", **facts):
+def run(category, years=6.0, language="en", insurer_letter_date="2026-11-04", **facts):
     return analyze_insurance_denial(ClaimDenialInput(
         policy_number="SYN-1", insurer_name="Synthetic Insurer", policy_age_years=years, claimed_amount=100000.0,
         denied_or_deducted_amount=60000.0, denial_category=category, denial_reason_raw="Synthetic reason", diagnosis="Fever",
-        **facts), language=language)
+        insurer_letter_date=insurer_letter_date, **facts), language=language)
 
 
 def test_moratorium_applies_after_sixty_months_when_no_fraud_is_alleged():

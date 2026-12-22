@@ -393,7 +393,7 @@ export const BimaNyayScreen: React.FC = () => {
           value={replyDate}
           onChangeText={setReplyDate}
           keyboardType="numbers-and-punctuation"
-          accessibilityHint={tr('The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one.')}
+          accessibilityHint={tr('The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one. Some rules also apply only from a certain date, so without it we may not be able to say whether you have a ground.')}
         />
 
         {(

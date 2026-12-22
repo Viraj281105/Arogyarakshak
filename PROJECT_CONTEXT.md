@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-22) — Dated rules, B2 (branch `feat/dated-rules`, not pushed)
+- `packages/bimanyay/bimanyay/dated_rules.py` records when each rule BimaNyay relies on was in force, read from IRDAI's own PDFs where possible (ADR-042). The auditor checks them against the insurer's letter date; no date means the app asks.
+- **Demo change:** letter D has no date, so type one (2026) or the moratorium ground does not appear.
+- Circular 151/06/2020 on room-rent deductions was replaced on 29 May 2024. The settlement explainer (pull request 251) cited it as current.
+- Open: a lawyer's review; whether IRDAI issued a newer health master circular in 2026 (two news articles say so, none was found).
+- Next: BillNyay's and the deadline tracker's sources could use the same dates.
+
 ### Task (2026-12-20) — Shared claim record, B1 (branch `feat/shared-claim-record`, on top of `eval/heldout-8`, not pushed)
 - ADR-041, approved by the maintainer. Table `kadi_case_facts` (migration `0007_case_facts`), service `app/services/claim_facts.py`, rules in `kadi/claim_facts.py`, routes `/api/v1/kadi/cases/{id}/facts`. Consent and owner checked; erased by `purge_case` and the 90-day sweep.
 - BimaNyay and DaaviSetu save what the person confirms or types and fill the forms from it, on web and phone. The web case page lists, corrects and removes facts; the phone lists and removes them on the BimaNyay screen. The rules both apps share are in `packages/api-client/src/claimFacts.ts`.

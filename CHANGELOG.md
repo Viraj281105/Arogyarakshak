@@ -33,6 +33,8 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BimaNyay uses each rule only for letters it was in force for.** The 60-month protection needs a letter from October 2024 or later, and the
+  rule about naming policy terms one from 29 May 2024. Without the letter's date the app asks for it instead of stating a ground (ADR-042).
 - **Your claim details come back.** What you confirm from a letter or type into BimaNyay or DaaviSetu is saved with your case and
   fills in the forms next time, on web and phone. You can see, change and remove each one, and it is deleted with the case. The
   follow-up letter can now be written days later. The consent text names the policy number and the illness (ADR-041).

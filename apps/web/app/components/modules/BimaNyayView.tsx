@@ -416,7 +416,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               aria-describedby="bm-reply-date-hint"
             />
             <p id="bm-reply-date-hint" className="bn-fine">
-              {tr("The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one.")}
+              {tr("The one-year limit for the Insurance Ombudsman counts from this date. If you leave it empty, the deadline shown may be later than your real one. Some rules also apply only from a certain date, so without it we may not be able to say whether you have a ground.")}
             </p>
           </div>
           <div className="ds-field">

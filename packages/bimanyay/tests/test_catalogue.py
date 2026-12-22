@@ -13,7 +13,7 @@ import pytest
 
 from bimanyay import ClaimDenialInput, analyze_insurance_denial, audit_claim_denial, catalogue
 
-BASE = dict(policy_number="SYN-0001", insurer_name="Synthetic Insurer Ltd", claimed_amount=100000.0,
+BASE = dict(insurer_letter_date="2026-11-04", policy_number="SYN-0001", insurer_name="Synthetic Insurer Ltd", claimed_amount=100000.0,
             denied_or_deducted_amount=60000.0, diagnosis="Hypertensive crisis",
             denial_reason_raw="Hypertension not disclosed at proposal stage")
 CASES = {
@@ -24,6 +24,8 @@ CASES = {
     "room_rent": dict(policy_age_years=2.0, denial_category="ROOM_RENT_CAPPING", policy_clause_cited=False),
     "delay": dict(policy_age_years=1.0, denial_category="DELAYED_INTIMATION"),
     "nothing_found": dict(policy_age_years=4.0, denial_category="OTHER", policy_clause_cited=True),
+    "older_letter": dict(policy_age_years=6.0, denial_category="PED_NON_DISCLOSURE", fraud_alleged=False, policy_clause_cited=False, insurer_letter_date="2023-06-01"),
+    "no_letter_date": dict(policy_age_years=6.0, denial_category="PED_NON_DISCLOSURE", fraud_alleged=False, policy_clause_cited=False, insurer_letter_date=None),
     "no_coverage_figure": dict(policy_age_years=0.0, denial_category="ped_non_disclosure"),
 }
 # User-supplied fields are Devanagari so that any Latin word left in a hi/mr letter is
@@ -31,7 +33,7 @@ CASES = {
 DEVANAGARI_USER = dict(insurer_name="सिंथेटिक बीमा लिमिटेड", diagnosis="उच्च रक्तचाप संकट",
                        denial_reason_raw="प्रस्ताव के समय जानकारी छिपाई गई", policy_number="SYN-0001")
 # Latin tokens that may legitimately remain: acronyms and the tokens of cited circular numbers.
-ALLOWED_LATIN = {"irdai", "gro", "icu", "inr", "irda", "hlt", "cir", "pro", "nl", "misc"}
+ALLOWED_LATIN = {"irdai", "gro", "icu", "inr", "irda", "hlt", "cir", "pro", "nl", "misc", "reg", "vi"}  # "vi": Chapter VI
 LATIN = re.compile(r"[A-Za-z][A-Za-z0-9'\-]*")
 TABLES = (catalogue._GROUNDS, catalogue._INFORMATION, catalogue._QUESTIONS)
 
@@ -68,7 +70,7 @@ def test_placeholders_match_across_languages():
 @pytest.mark.parametrize("lang", ["hi", "mr"])
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_hi_mr_letters_contain_no_english_sentences(name, lang):
-    data = ClaimDenialInput(**BASE, **CASES[name]).model_copy(update=DEVANAGARI_USER)
+    data = ClaimDenialInput(**{**BASE, **CASES[name]}).model_copy(update=DEVANAGARI_USER)
     result = analyze_insurance_denial(data, language=lang)
     for doc in (result.level_1_gro_appeal, result.level_2_bimabharosa_text, result.level_3_ombudsman_grounds):
         assert latin_words(doc) == [], (name, lang, latin_words(doc))
@@ -78,7 +80,7 @@ def test_hi_mr_letters_contain_no_english_sentences(name, lang):
 @pytest.mark.parametrize("lang", ["hi", "mr", "fr"])
 def test_the_language_never_changes_the_outcome(lang):
     for name, case in CASES.items():
-        data = ClaimDenialInput(**BASE, **case)
+        data = ClaimDenialInput(**{**BASE, **case})
         en, other = audit_claim_denial(data), audit_claim_denial(data, language=lang)
         assert other.outcome == en.outcome, name
         assert (len(other.violations), len(other.information_needed), len(other.questions_for_insurer)) == (
