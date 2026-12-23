@@ -12,6 +12,9 @@ from .clinical_triggers import ClinicalReviewTrigger
 from .evidence import AppealEvidenceItem
 
 
+WaitingPeriodKind = Literal["INITIAL", "SPECIFIC_DISEASE", "PRE_EXISTING"]
+
+
 class ClaimDenialInput(BaseModel):
     """Input payload representing a denied or partially settled insurance claim."""
     policy_number: str = Field(..., description="Insurance policy number")
@@ -19,7 +22,7 @@ class ClaimDenialInput(BaseModel):
     # Bounds (audit 2026-12-11, RT-01/RT-06): every figure goes into a legal letter, so a value
     # that cannot be true (NaN, negative, more denied than claimed) is refused, never drafted.
     policy_age_years: float = Field(
-        ..., ge=0, le=100, allow_inf_nan=False, description="Continuous renewal tenure in years (0-100)"
+        ..., ge=0, le=100, allow_inf_nan=False, description="Years of continuous coverage (0-100). For a waiting period, count them up to the day of admission."
     )
     claimed_amount: float = Field(
         ..., gt=0, allow_inf_nan=False, description="Total claimed hospital expenses (more than 0)"
@@ -30,7 +33,7 @@ class ClaimDenialInput(BaseModel):
     )
     denial_category: str = Field(
         ...,
-        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'"
+        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS'"
     )
     denial_reason_raw: str = Field(..., description="Exact rejection reason quoted by insurer")
     diagnosis: str = Field(..., description="Primary clinical diagnosis")
@@ -39,6 +42,20 @@ class ClaimDenialInput(BaseModel):
     )
     policy_clause_cited: Optional[bool] = Field(
         None, description="Whether the insurer's letter points to specific policy terms. None means not known."
+    )
+
+    # Asked only for the type of rejection they belong to, and ignored for any other. None means not known (ADR-045).
+    waiting_period_kind: Optional[WaitingPeriodKind] = Field(
+        None, description="WAITING_PERIOD: which one the letter relies on (the first 30 days, a specific disease, a pre-existing disease)."
+    )
+    treatment_after_accident: Optional[bool] = Field(
+        None, description="WAITING_PERIOD: whether the treatment was needed because of an accident."
+    )
+    condition_declared: Optional[bool] = Field(
+        None, description="WAITING_PERIOD: whether the pre-existing disease was on the proposal form."
+    )
+    missing_papers_from_hospital: Optional[bool] = Field(
+        None, description="MISSING_DOCUMENTS: whether the hospital holds the papers the letter calls missing."
     )
 
     # Printed in the drafts exactly as given; never filled from another field (the policy number is not a claim number).

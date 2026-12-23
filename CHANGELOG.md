@@ -13,6 +13,10 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **The follow-up letter could say that nothing had changed when you had added a new detail**, such as more years of coverage. It now says that you
+  are giving details that were not in the earlier letter. On the phone you can now also change the type of rejection in the follow-up.
+- **The follow-up letter gave up a good argument when the insurer only changed its reason.** It now keeps that point as the answer to the earlier
+  reason, and gives it up only when your new facts no longer support it.
 - **"Rs. 6.75 lakh" in a rejection letter was read as 6.75.** The letter reader now applies thousand, lakh and crore units in
   English, Hindi and Marathi, and leaves the amount blank when the unit is unclear ("6.75 L", "4-5 lakh"). "10 lakh, 50 thousand" is read as one amount.
 - **AI-drafted BillNyay letters can no longer carry invented details** (ADR-040). Every amount, number, date, law,
@@ -33,6 +37,10 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BimaNyay has rules for three more types of rejection**: a waiting period, missing documents and items called non-payable. It asks up to two
+  extra questions and says when a waiting period should have ended, when it does not apply after an accident, and when the insurer had to collect
+  the papers from the hospital. For non-payable items it only asks questions, because no list still in force was found. The letter reader suggests
+  these types. Web and phone, in three languages (ADR-045). Not reviewed by a lawyer.
 - **BillNyay uses the CGHS rate for your hospital.** It asks for the city, the type of hospital and the ward ("I don't know" is allowed) and
   uses the government's own rate for them. What you do not say is assumed and marked as assumed, on screen, in the letter and in the claim
   pack. Web and phone, in three languages (ADR-044).

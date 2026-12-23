@@ -1,8 +1,9 @@
 /** BimaNyay: denial analysis and grievance timeline types. Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
+import type { RejectionFields } from '../../shared/api-client';
 
 // --- BimaNyay ---
-export interface BimaNyayAnalysisRequest {
+export interface BimaNyayAnalysisRequest extends Partial<RejectionFields> {
   policy_number: string;
   insurer_name: string;
   policy_age_years: number;

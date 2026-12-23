@@ -106,6 +106,18 @@ def test_hospital_answers_are_one_of_the_known_ones(key, good, bad):
         value(key, bad)
 
 
+@pytest.mark.parametrize("key, good, bad", [
+    ("waiting_period_kind", "SPECIFIC_DISEASE", "24 months"), ("treatment_after_accident", "YES", "yes"),
+    ("condition_declared", "NO", "false"), ("missing_papers_from_hospital", "YES", "maybe"),
+    ("denial_category", "WAITING_PERIOD", "WAITING"), ("denial_category", "MISSING_DOCUMENTS", "DOCUMENTS"),
+    ("denial_category", "NON_PAYABLE_ITEMS", "CONSUMABLES"),
+])
+def test_answers_about_the_rejection_are_one_of_the_known_ones(key, good, bad):
+    assert value(key, good) == good
+    with pytest.raises(FactError):
+        value(key, bad)
+
+
 def test_a_city_is_a_short_name():
     assert value("hospital_city", " Nashik ") == "Nashik"
     with pytest.raises(FactError):

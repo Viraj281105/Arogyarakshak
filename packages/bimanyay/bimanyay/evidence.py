@@ -129,6 +129,41 @@ _ITEMS: Dict[str, Dict[str, str]] = {
         "hi": "बीमा कंपनी के लिखित कारण और वे रिकॉर्ड जिन पर उसके समीक्षक ने भरोसा किया",
         "mr": "विमा कंपनीची लेखी कारणे आणि तिच्या पुनरावलोकनकर्त्याने ज्या नोंदींवर अवलंबून राहिले त्या",
     },
+    "earlier_policies": {
+        "en": "Earlier policies and renewal receipts that show how long you were covered without a break",
+        "hi": "पहले की पॉलिसियाँ और नवीनीकरण की रसीदें, जो दिखाएँ कि आप बिना रुकावट कितने समय से बीमित थे",
+        "mr": "आधीच्या पॉलिसी आणि नूतनीकरणाच्या पावत्या, ज्यावरून खंड न पडता तुमचे संरक्षण किती काळ होते ते दिसते",
+    },
+    "accident_note": {
+        "en": "If it was an accident: the casualty note or police report that records it",
+        "hi": "यदि दुर्घटना थी: उसे दर्ज करने वाला आपातकालीन नोट या पुलिस रिपोर्ट",
+        "mr": "अपघात असल्यास: त्याची नोंद असलेली अपघात विभागाची नोंद किंवा पोलीस अहवाल",
+    },
+    "missing_list": {
+        "en": "The insurer's written list of the papers it says are missing",
+        "hi": "बीमा कंपनी की लिखित सूची, जिसमें वे कागज़ हों जो उसके अनुसार नहीं मिले",
+        "mr": "विमा कंपनीच्या मते न मिळालेल्या कागदपत्रांची तिची लेखी यादी",
+    },
+    "submission_proof": {
+        "en": "Proof of what you sent and when (email, courier receipt, upload message)",
+        "hi": "इसका प्रमाण कि आपने क्या और कब भेजा (ईमेल, कूरियर की रसीद, अपलोड का संदेश)",
+        "mr": "तुम्ही काय आणि कधी पाठवले याचा पुरावा (ईमेल, कुरिअरची पावती, अपलोडचा संदेश)",
+    },
+    "hospital_copies": {
+        "en": "Copies of the missing papers that the hospital holds",
+        "hi": "न मिले उन कागज़ों की प्रतियाँ जो अस्पताल के पास हैं",
+        "mr": "न मिळालेल्या कागदपत्रांपैकी रुग्णालयाकडे असलेल्यांच्या प्रती",
+    },
+    "items_list": {
+        "en": "A list of every item deducted, with its amount and the policy term used",
+        "hi": "काटी गई हर मद की सूची, उसकी राशि और इस्तेमाल की गई पॉलिसी शर्त सहित",
+        "mr": "कापलेल्या प्रत्येक बाबीची यादी, तिची रक्कम आणि वापरलेल्या पॉलिसी अटीसह",
+    },
+    "items_use": {
+        "en": "A note on what the deducted items were used for during the treatment",
+        "hi": "एक टिप्पणी कि काटी गई मदें उपचार के दौरान किस काम आईं",
+        "mr": "कापलेल्या बाबी उपचारादरम्यान कशासाठी वापरल्या याची टिप्पणी",
+    },
 }
 
 _COMMON: List[Tuple[str, str]] = [
@@ -143,6 +178,9 @@ _EXTRA: Dict[str, List[Tuple[str, str]]] = {
     "DELAYED_INTIMATION": [("intimation_proof", "you"), ("delay_reason", "you"), ("admission_record", "hospital")],
     "EXCLUSION_CLAUSE": [("clause_text", "insurer"), ("diagnosis_procedure", "hospital"), ("note_purpose", "treating_doctor")],
     "NOT_MEDICALLY_NECESSARY": [("reports", "hospital"), ("note_need", "treating_doctor"), ("insurer_reasons", "insurer")],
+    "WAITING_PERIOD": [("earlier_policies", "you"), ("proposal", "insurer"), ("accident_note", "hospital")],
+    "MISSING_DOCUMENTS": [("missing_list", "insurer"), ("submission_proof", "you"), ("hospital_copies", "hospital")],
+    "NON_PAYABLE_ITEMS": [("items_list", "insurer"), ("items_use", "hospital")],
 }
 CATEGORIES = tuple(_EXTRA)
 

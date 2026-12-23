@@ -1,9 +1,10 @@
 // The confirmed claim facts of a case (ADR-041). The rules are shared with the web in shared/api-client.
 import { apiClient } from '../api/client';
 import type { ApiError } from '../api';
-import { claimFactPaths, type ClaimFact, type ClaimFactInput, type ClaimFactList, type FactKey } from '../shared/api-client';
+import { claimFactPaths, rejectionQuestionOf, type ClaimFact, type ClaimFactInput, type ClaimFactList, type FactKey } from '../shared/api-client';
 import { msg } from '../translations/tr';
 import { hospitalAnswerText } from './hospitalAnswers';
+import { rejectionAnswerText } from './rejectionWords';
 
 /** A case whose owner did not agree to keep details has none: that is an answer, not a failure. */
 export const loadClaimFacts = (caseId: string): Promise<ClaimFact[]> =>
@@ -42,6 +43,10 @@ export const FACT_LABEL: Record<FactKey, string> = {
   hospital_city: msg('City of the hospital'),
   hospital_accreditation: msg('Type of hospital'),
   ward_type: msg('Ward'),
+  waiting_period_kind: msg('Waiting period the letter means'),
+  treatment_after_accident: msg('Treatment after an accident'),
+  condition_declared: msg('Disease written on the form when the policy was bought'),
+  missing_papers_from_hospital: msg('Missing papers are kept by the hospital'),
 };
 
 const HOSPITAL_ANSWERS: ReadonlySet<FactKey> = new Set<FactKey>(['hospital_city', 'hospital_accreditation', 'ward_type']);
@@ -51,5 +56,6 @@ const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(['claimed_amount', 'paid_
 export function factText(key: FactKey, value: string, categoryLabels: Record<string, string>): string {
   if (key === 'denial_category') return categoryLabels[value] ?? value;
   if (HOSPITAL_ANSWERS.has(key)) return hospitalAnswerText(value);
+  if (rejectionQuestionOf(key)) return rejectionAnswerText(value);
   return AMOUNTS.has(key) ? `₹${Number(value).toLocaleString('en-IN')}` : value;
 }

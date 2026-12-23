@@ -33,7 +33,7 @@ CASES = {
 DEVANAGARI_USER = dict(insurer_name="सिंथेटिक बीमा लिमिटेड", diagnosis="उच्च रक्तचाप संकट",
                        denial_reason_raw="प्रस्ताव के समय जानकारी छिपाई गई", policy_number="SYN-0001")
 # Latin tokens that may legitimately remain: acronyms and the tokens of cited circular numbers.
-ALLOWED_LATIN = {"irdai", "gro", "icu", "inr", "irda", "hlt", "cir", "pro", "nl", "misc", "reg", "vi"}  # "vi": Chapter VI
+ALLOWED_LATIN = {"irdai", "gro", "icu", "inr", "irda", "hlt", "cir", "pro", "nl", "misc", "reg", "vi", "iii", "excl02", "excl03"}  # chapter numbers and exclusion codes
 LATIN = re.compile(r"[A-Za-z][A-Za-z0-9'\-]*")
 TABLES = (catalogue._GROUNDS, catalogue._INFORMATION, catalogue._QUESTIONS)
 

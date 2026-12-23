@@ -57,6 +57,41 @@ def test_a_naming_of_the_policy_term_where_there_was_none_is_a_change_and_ends_t
     assert any("17(b)" in x for x in r.no_longer_relied_on)
 
 
+@pytest.mark.parametrize("language, words", [("en", "were not in my earlier letter"), ("hi", "पिछले पत्र में नहीं"), ("mr", "आधीच्या पत्रात नव्हती")])
+def test_a_new_answer_that_brings_a_ground_is_never_called_no_change(language, words):
+    earlier = {**BASE, "denial_category": "WAITING_PERIOD", "waiting_period_kind": "SPECIFIC_DISEASE", "policy_age_years": 1}
+    r = draft_follow_up(FollowUpInput(earlier=earlier, now={**earlier, "treatment_after_accident": True}, reply_kind="REJECTED_AGAIN"), language)
+    assert r.outcome == "GROUNDS_FOUND"
+    assert len(r.changes) == 1 and words in r.changes[0] and r.changes[0] in r.letter
+    same = draft_follow_up(FollowUpInput(earlier=earlier, now=earlier, reply_kind="REJECTED_AGAIN"), language)
+    assert same.changes == []
+
+
+ACCIDENT = {**BASE, "denial_category": "WAITING_PERIOD", "waiting_period_kind": "SPECIFIC_DISEASE", "policy_age_years": 1, "treatment_after_accident": True}
+NEW_TYPE = {**BASE, "denial_category": "MISSING_DOCUMENTS", "policy_age_years": 1, "missing_papers_from_hospital": True}
+
+
+@pytest.mark.parametrize("language, words", [("en", "answers your earlier reason"), ("hi", "पहले कारण का उत्तर"), ("mr", "आधीच्या कारणाला उत्तर")])
+def test_a_new_reason_does_not_give_up_a_ground_that_still_answers_the_old_one(language, words):
+    r = draft_follow_up(FollowUpInput(earlier=ACCIDENT, now=NEW_TYPE, reply_kind="NEW_REASON"), language)
+    assert r.no_longer_relied_on == []
+    before, _, after = r.letter.partition(words)
+    assert "17(c)" in before and "Excl02" in after and "Excl02" not in before
+
+
+def test_a_new_reason_with_facts_that_end_the_old_ground_still_drops_it():
+    r = draft_follow_up(FollowUpInput(earlier=ACCIDENT, now={**NEW_TYPE, "treatment_after_accident": False}, reply_kind="NEW_REASON"))
+    assert any("Excl02" in x for x in r.no_longer_relied_on) and "answers your earlier reason" not in r.letter
+    r = draft_follow_up(FollowUpInput(earlier=BASE, now={**NEW_TYPE, "policy_age_years": 6, "fraud_alleged": True}, reply_kind="NEW_REASON"))
+    assert any("paragraph 13" in x for x in r.no_longer_relied_on)
+
+
+def test_an_answer_that_belongs_to_the_old_reason_is_not_reported_when_it_goes():
+    earlier = {**BASE, "denial_category": "WAITING_PERIOD", "waiting_period_kind": "INITIAL", "treatment_after_accident": True}
+    r = draft_follow_up(FollowUpInput(earlier=earlier, now={**BASE, "denial_category": "ROOM_RENT_CAPPING"}, reply_kind="NEW_REASON"))
+    assert not any("were not in my earlier letter" in c for c in r.changes)
+
+
 def test_with_no_reply_nothing_is_said_to_have_changed_and_no_deadline_is_called_missed():
     r = draft_follow_up(follow(kind="NO_REPLY", first_appeal_date="2026-11-20"))
     assert r.changes == []

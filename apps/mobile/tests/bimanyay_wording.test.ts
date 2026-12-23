@@ -3,6 +3,8 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { translations } from '../src/translations';
+import { rejectionTypeNames } from '../src/services/rejectionWords';
+import { REJECTION_TYPES } from '../src/shared/api-client';
 
 // A denial result is one of three outcomes. It carries no score and no finding of wrongdoing (ADR-033).
 describe('mobile BimaNyay shows an outcome, what is missing and what to ask', () => {
@@ -74,13 +76,31 @@ describe('mobile BimaNyay accepts a rejection type that is not listed', () => {
   const reader = readFileSync(join(__dirname, '..', ...'src/screens/bimanyay/LetterReader.tsx'.split('/')), 'utf8');
 
   it('offers "Another reason" as OTHER', () => {
-    assert.match(form, /OTHER/);
-    assert.ok(form.includes('Another reason (not listed)'));
+    assert.match(form, /rejectionTypeNames\(m\)/);
+    assert.equal(rejectionTypeNames(translations.en.modules.bimanyay).OTHER, 'Another reason (not listed)');
   });
 
   it('never tells the user to pick the closest type instead', () => {
     assert.doesNotMatch(reader, /closest type/);
     assert.ok(reader.includes('Another reason (not listed)'));
+  });
+});
+
+describe('mobile BimaNyay asks what the rules for a rejection type need', () => {
+  const read = (...p: string[]) => readFileSync(join(__dirname, '..', 'src', 'screens', ...p), 'utf8');
+
+  it('names every type with rules, each differently', () => {
+    const names = rejectionTypeNames(translations.en.modules.bimanyay);
+    assert.deepStrictEqual(Object.keys(names).sort(), [...REJECTION_TYPES, 'OTHER'].sort());
+    assert.equal(new Set(Object.values(names)).size, Object.keys(names).length);
+  });
+
+  it('both forms show the questions, and the answers are sent and kept', () => {
+    const form = read('BimaNyayScreen.tsx');
+    assert.match(form, /<RejectionQuestions [^>]*type=\{denialCategory\}/);
+    assert.match(read('bimanyay', 'FollowUpLetter.tsx'), /<RejectionQuestions [^>]*type=\{edits\.category\}/);
+    assert.match(form, /\.\.\.rejectionFields\(denialCategory, rejection\)/);
+    assert.match(form, /answerChanges\(saved, denialCategory, rejection\)/);
   });
 });
 

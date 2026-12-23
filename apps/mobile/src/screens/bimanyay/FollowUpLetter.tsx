@@ -7,6 +7,8 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { api } from '../../api';
 import type { BimaNyayAnalysisRequest, FollowUpResult } from '../../api/types';
 import { followUpBase, followUpGap, type AppealFacts, type ClaimFact, type FollowUpGap } from '../../shared/api-client';
+import { rejectionTypeNames } from '../../services/rejectionWords';
+import { Choice, RejectionQuestions } from './RejectionQuestions';
 import { buildFollowUpBody, followUpProblem, initialEdits, type FollowUpEdits, type FollowUpProblem, type ReplyKind } from '../../services/followUp';
 
 const KINDS: [ReplyKind, string][] = [
@@ -41,7 +43,7 @@ interface Props {
  */
 export const FollowUpLetter: React.FC<Props> = ({ saved, checkedNow, language }) => {
   const { colors, spacing, typography } = useTheme();
-  useLanguage();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const checked = checkedNow as AppealFacts | null;
   const [edits, setEdits] = useState<FollowUpEdits | null>(() => {
@@ -108,6 +110,9 @@ export const FollowUpLetter: React.FC<Props> = ({ saved, checkedNow, language })
               <TextInput style={input} placeholder={tr("Date of the insurer's reply (YYYY-MM-DD, optional)")} placeholderTextColor={colors.textMuted} value={edits.replyDate} onChangeText={(v) => set('replyDate', v)} keyboardType="numbers-and-punctuation" accessibilityLabel={tr("Date of the insurer's reply (YYYY-MM-DD, optional)")} />
               <TextInput style={input} placeholder={tr('Reason given in the newest letter')} placeholderTextColor={colors.textMuted} value={edits.reason} onChangeText={(v) => set('reason', v)} multiline accessibilityLabel={tr('Reason given in the newest letter')} />
               <TextInput style={input} placeholder={tr('Amount still refused or deducted (₹)')} placeholderTextColor={colors.textMuted} value={edits.denied} onChangeText={(v) => set('denied', v)} keyboardType="numeric" accessibilityLabel={tr('Amount still refused or deducted (₹)')} />
+              <Text style={[{ fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold }, { color: colors.textPrimary }]}>{t.modules.bimanyay.denialCategoryLabel}</Text>
+              <Choice options={Object.entries(rejectionTypeNames(t.modules.bimanyay))} value={edits.category} onPick={(v) => set('category', v)} />
+              <RejectionQuestions type={edits.category} answers={edits.rejection} onChange={(v) => set('rejection', v)} />
               <Text style={[{ fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold }, { color: colors.textPrimary }]}>{tr('Does the newest letter allege fraud?')}</Text>
               {chips(ANSWERS, edits.fraud, (v) => set('fraud', v))}
               <Text style={[{ fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold }, { color: colors.textPrimary }]}>{tr('Does it point to specific policy terms?')}</Text>

@@ -229,12 +229,18 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-23) — CGHS rates for the hospital's city, accreditation and ward (branch `feat/cghs-city-ward-accreditation`, pull request open)
+### Task (2026-12-23) — BimaNyay: waiting periods, missing papers, non-payable items (branch `feat/bimanyay-rejection-types`, pull request open)
+- Three new `denial_category` values with rules in `bimanyay/clause_auditor.py`, wording in `rejection_wording.py` and dates in `dated_rules.py`; decision and sources: ADR-045. Non-payable items have no ground, only questions.
+- The questions each type needs, and which answers are sent and saved, are in `packages/api-client/src/rejectionTypes.ts`. The answers are four new claim facts, so there is no new route or migration. Add a new type there, in `DenialCategory`, in `claim_flow_metrics.CATEGORIES` and in both `rejectionWords.ts` files; `test_rejection_type_routes.py` fails when the server lists differ.
+- The letter reader suggests the new types; its scores on the 20 development letters did not change. Held-out sets were not scored again.
+- Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi), before one last change: answers of another type now stay saved. Not run: Playwright and a real phone. The Android bundle is about 26 KB under its budget. Hindi and Marathi are machine-written. No lawyer has reviewed the rules (`docs/validation/denial-rules-review.md`, rows 15 to 21).
+- Next: the rest of I2 ("reasonable and customary" charges, cashless refused, sub-limit or co-payment).
+
+### Task (2026-12-23) — CGHS rates for the hospital's city, accreditation and ward (merged as PR 255)
 - Web and phone ask three questions; the answers are claim facts (`hospital_city`, `hospital_accreditation`, `ward_type`), so there is no new route or migration. Rules: `billnyay/hospital.py`; data: `cghs_other_cities.json`, written by `scripts/import_cghs_rates.py`; decision: ADR-044.
 - With no answers every rate is unchanged and marked as assumed. A private ward adds 5%; a general ward takes nothing off, because the list does not label the exceptions.
 - Kadi checks the fixed answers; the API checks the city against BillNyay's list, because Kadi must not import a module.
 - Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). Not run: Playwright and a real phone. Hindi and Marathi are machine-written.
-- Next: BimaNyay's new rejection types (waiting periods, non-payable items, missing documents).
 
 ### Task (2026-12-22) — How many visits or days a bill line covers (merged as PR 254)
 - When a rate is per visit, day, eye and so on, and the bill line states no number, web and phone ask for it. `PUT /billnyay/cases/{id}/lines/{line_id}/count` saves it in the line's `meta` (`line_count`, with its unit). A number printed on the bill always wins. Rules: `billnyay/rate_basis.py`; decision: the addition to ADR-043.

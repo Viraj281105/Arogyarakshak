@@ -20,6 +20,8 @@ Rules:
 
 from typing import Dict
 
+from bimanyay import rejection_wording as _types
+
 LANGUAGES = ("en", "hi", "mr")
 
 CIRCULAR = "IRDAI/HLT/CIR/PRO/84/5/2024"
@@ -305,6 +307,11 @@ _VIOLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
         },
     },
 }
+
+_GROUNDS.update(_types.GROUNDS)
+_INFORMATION.update(_types.INFORMATION)
+_QUESTIONS.update(_types.QUESTIONS)
+_VIOLATIONS.update(_types.VIOLATIONS)
 
 GROUND_KEYS = tuple(_GROUNDS)
 INFORMATION_KEYS = tuple(_INFORMATION)

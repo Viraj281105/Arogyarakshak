@@ -15,7 +15,7 @@ written and has not been reviewed by a native speaker.
 """
 
 from datetime import date
-from typing import List, Literal, Optional
+from typing import List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -99,9 +99,11 @@ _T = {
         "fraud_gone": "Your letter no longer alleges fraud.",
         "clause_now": "Your letter now points to specific policy terms.",
         "clause_gone": "Your letter no longer points to specific policy terms.",
+        "details_now": "I am giving details about the claim that were not in my earlier letter, or that I have corrected.",
         "grounds": "GROUNDS FOR REVIEW:",
         "rules": "PROVISIONS RELIED ON:",
         "retired": "I raised the following in my earlier letter. I am not relying on it now, because the facts I now have do not support it:",
+        "earlier_reason": "The following from my earlier letter answers your earlier reason. It still stands if you return to that reason:",
         "no_grounds": "I would like to understand the basis of your decision before taking it further.",
         "ask": "PLEASE PROVIDE:",
         "request": "I request you to reassess the claim and pay the admissible part of INR {denied}.",
@@ -131,9 +133,11 @@ _T = {
         "fraud_gone": "आपका पत्र अब धोखाधड़ी का आरोप नहीं लगाता।",
         "clause_now": "आपका पत्र अब पॉलिसी की विशिष्ट शर्तों का उल्लेख करता है।",
         "clause_gone": "आपका पत्र अब पॉलिसी की विशिष्ट शर्तों का उल्लेख नहीं करता।",
+        "details_now": "मैं दावे के बारे में ऐसी जानकारी दे रहा/रही हूँ जो मेरे पिछले पत्र में नहीं थी, या जिसे मैंने ठीक किया है।",
         "grounds": "समीक्षा के आधार:",
         "rules": "जिन प्रावधानों पर निर्भरता है:",
         "retired": "मैंने अपने पिछले पत्र में निम्न बात उठाई थी। अब मैं उस पर निर्भर नहीं हूँ, क्योंकि मेरे पास अब जो तथ्य हैं वे उसका समर्थन नहीं करते:",
+        "earlier_reason": "मेरे पिछले पत्र की यह बात आपके पहले कारण का उत्तर है। यदि आप फिर उसी कारण पर आते हैं, तो यह बात बनी रहेगी:",
         "no_grounds": "आगे बढ़ने से पहले मैं आपके निर्णय का आधार समझना चाहता/चाहती हूँ।",
         "ask": "कृपया उपलब्ध कराएँ:",
         "request": "कृपया दावे का पुनर्मूल्यांकन कर ₹{denied} का देय भाग चुकाएँ।",
@@ -163,9 +167,11 @@ _T = {
         "fraud_gone": "तुमचे पत्र आता फसवणुकीचा आरोप करत नाही.",
         "clause_now": "तुमचे पत्र आता पॉलिसीच्या विशिष्ट अटींचा उल्लेख करते.",
         "clause_gone": "तुमचे पत्र आता पॉलिसीच्या विशिष्ट अटींचा उल्लेख करत नाही.",
+        "details_now": "मी दाव्याबद्दल अशी माहिती देत आहे जी माझ्या आधीच्या पत्रात नव्हती, किंवा जी मी दुरुस्त केली आहे.",
         "grounds": "पुनर्विचाराची कारणे:",
         "rules": "ज्या तरतुदींचा आधार घेतला आहे:",
         "retired": "मी माझ्या आधीच्या पत्रात पुढील मुद्दा मांडला होता. आता मी त्यावर अवलंबून नाही, कारण आता माझ्याकडे असलेली तथ्ये त्याला आधार देत नाहीत:",
+        "earlier_reason": "माझ्या आधीच्या पत्रातील हा मुद्दा तुमच्या आधीच्या कारणाला उत्तर देतो. तुम्ही पुन्हा त्याच कारणावर आलात, तर हा मुद्दा कायम राहील:",
         "no_grounds": "पुढे जाण्यापूर्वी मला तुमच्या निर्णयाचा आधार समजून घ्यायचा आहे.",
         "ask": "कृपया पुढील माहिती द्यावी:",
         "request": "कृपया दाव्याचे पुनर्मूल्यांकन करून ₹{denied} पैकी देय रक्कम द्यावी.",
@@ -173,6 +179,11 @@ _T = {
         "sign": "आपला नम्र,\n[पॉलिसीधारकाचे नाव]\nपॉलिसी क्र: {policy}",
     },
 }
+
+
+# What the person answers about their own claim. A change here can bring or remove a ground, so the letter never says
+# "nothing has changed" over it.
+_ANSWERS = ("policy_age_years", "waiting_period_kind", "treatment_after_accident", "condition_declared", "missing_papers_from_hospital")
 
 
 def _norm(text: str) -> str:
@@ -202,17 +213,32 @@ def _changes(a: ClaimDenialInput, b: ClaimDenialInput, t: dict) -> List[str]:
         out.append(t["clause_now"])
     elif a.policy_clause_cited is True and b.policy_clause_cited is False:
         out.append(t["clause_gone"])
+    # An answer left out now says nothing: it may only have belonged to the earlier reason.
+    if any(getattr(b, f) is not None and getattr(b, f) != getattr(a, f) for f in _ANSWERS):
+        out.append(t["details_now"])
     return out
 
 
-def _retired(before: Finding, now: Finding) -> List[str]:
-    """Provisions the first audit found that the newest facts no longer support. Compared by clause, not by wording."""
-    still = {v.clause_reference for v in now.violations} if now.outcome == "GROUNDS_FOUND" else set()
-    return [
-        f"{v.clause_reference} ({v.statute_or_circular}): {v.violation_summary}"
-        for v in (before.violations if before.outcome == "GROUNDS_FOUND" else [])
-        if v.clause_reference not in still
-    ]
+def _clauses(finding: Finding) -> set:
+    return {v.clause_reference for v in finding.violations} if finding.outcome == "GROUNDS_FOUND" else set()
+
+
+def _retired(before: Finding, now: Finding, for_old_reason: Finding) -> Tuple[List[str], List[str]]:
+    """What the first letter relied on and the new one does not, compared by clause: (the newest facts end it, it still
+    answers the earlier reason). Only the first may be given up; a new reason alone takes nothing away."""
+    ended: List[str] = []
+    standing: List[str] = []
+    for v in before.violations if before.outcome == "GROUNDS_FOUND" else []:
+        if v.clause_reference not in _clauses(now):
+            line = f"{v.clause_reference} ({v.statute_or_circular}): {v.violation_summary}"
+            (standing if v.clause_reference in _clauses(for_old_reason) else ended).append(line)
+    return ended, standing
+
+
+def _under_old_reason(a: ClaimDenialInput, b: ClaimDenialInput) -> ClaimDenialInput:
+    """The newest facts, judged against the type of rejection the first letter answered."""
+    kept = {f: getattr(a, f) for f in _ANSWERS if getattr(b, f) is None}
+    return b.model_copy(update={"denial_category": a.denial_category, **kept})
 
 
 def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult:
@@ -224,7 +250,7 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
     dated = b if b.insurer_letter_date else b.model_copy(update={"insurer_letter_date": a.insurer_letter_date})
     now = audit_claim_denial(dated, language=language)
     changes = _changes(a, b, t)
-    retired = _retired(before, now)
+    retired, standing = _retired(before, now, audit_claim_denial(_under_old_reason(a, dated), language=language))
 
     when = t["on"].format(date=data.reply_date) if data.reply_date else ""
     refs = []
@@ -252,6 +278,8 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
         parts.append(t["request"].format(**v))
     else:
         parts.append(t["no_grounds"])
+    if standing:
+        parts.append(t["earlier_reason"] + "\n" + "\n".join(f"- {r}" for r in standing))
     if retired:
         parts.append(t["retired"] + "\n" + "\n".join(f"- {r}" for r in retired))
     parts.append(t["ask"] + "\n" + "\n".join(f"- {q}" for q in now.questions_for_insurer))

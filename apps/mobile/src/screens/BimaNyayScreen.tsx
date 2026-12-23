@@ -30,7 +30,12 @@ import { DeductionMatch } from './bimanyay/DeductionMatch';
 import type { FormPatch } from '../services/confirmFacts';
 import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
-import { appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, type ClaimFactInput } from '../shared/api-client';
+import {
+  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, NO_ANSWERS, rejectionFields,
+  type ClaimFactInput, type RejectionAnswers,
+} from '../shared/api-client';
+import { rejectionTypeNames } from '../services/rejectionWords';
+import { Choice, RejectionQuestions } from './bimanyay/RejectionQuestions';
 import { remindersAreOn, turnOffDeadlineReminders, turnOnDeadlineReminders } from '../services/notificationScheduler';
 
 /** IRDAI's official complaint portal. Nothing from the case is sent with the link. */
@@ -77,6 +82,8 @@ export const BimaNyayScreen: React.FC = () => {
   const [diagnosis, setDiagnosis] = useState('');
   const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
   const [clauseCited, setClauseCited] = useState<Answer>('unknown');
+  // The answers only some types of rejection need (ADR-045); those of another type are not sent.
+  const [rejection, setRejection] = useState<RejectionAnswers>(NO_ANSWERS);
   // Date on the insurer's rejection letter (YYYY-MM-DD, optional): the Ombudsman's one year runs from it.
   const [replyDate, setReplyDate] = useState('');
   // The insurer's claim number (not the policy number) and the day the step-1 complaint was or will be sent
@@ -101,6 +108,7 @@ export const BimaNyayScreen: React.FC = () => {
     put(setClaimNumber, form.claimNumber);
     put(setReplyDate, form.replyDate);
     setClauseCited((now) => (replace || now === 'unknown' ? (form.clauseCited ? 'yes' : 'unknown') : now));
+    setRejection((now) => (replace || Object.values(now).every((v) => v === 'unknown') ? answersFromFacts(facts) : now));
     setFilledFromCase(Object.keys(form).length > 0);
     if (replace) {
       setFraudAlleged('unknown');
@@ -171,9 +179,14 @@ export const BimaNyayScreen: React.FC = () => {
       // Optional, printed exactly as given; a blank is not sent (the drafts then show a placeholder).
       claim_number: claimNumber.trim() || undefined,
       insurer_letter_date: replyDate.trim() || undefined,
+      ...rejectionFields(denialCategory, rejection),
     };
 
-    void keep(factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), clearedFacts(saved, { claimNumber, replyDate, clauseCited }));
+    const answers = answerChanges(saved, denialCategory, rejection);
+    void keep(
+      [...factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), ...answers.save],
+      [...clearedFacts(saved, { claimNumber, replyDate, clauseCited }), ...answers.remove],
+    );
 
     try {
       const analysisResult = await api.bimanyay.analyze(
@@ -245,15 +258,7 @@ export const BimaNyayScreen: React.FC = () => {
     if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
   };
 
-  const categoryLabels: Record<string, string> = {
-    PED_NON_DISCLOSURE: m.denialCategoryPedNonDisclosure,
-    ROOM_RENT_CAPPING: m.denialCategoryRoomRentCapping,
-    INVESTIGATION_ONLY: m.denialCategoryInvestigationOnly,
-    DELAYED_INTIMATION: m.denialCategoryDelayedIntimation,
-    EXCLUSION_CLAUSE: tr('Policy exclusion'),
-    NOT_MEDICALLY_NECESSARY: tr('Treatment said not to be medically necessary'),
-    OTHER: tr('Another reason (not listed)'),
-  };
+  const categoryLabels: Record<string, string> = rejectionTypeNames(m);
 
   const handleCopy = async () => {
     if (!result) return;
@@ -333,28 +338,13 @@ export const BimaNyayScreen: React.FC = () => {
         <Text style={[styles.cardTitle, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.xs }]}>
           {m.denialCategoryLabel}
         </Text>
-        <View style={[styles.row, { flexWrap: 'wrap', marginBottom: spacing.sm }]}>
-          {(
-            [
-              ['PED_NON_DISCLOSURE', m.denialCategoryPedNonDisclosure],
-              ['ROOM_RENT_CAPPING', m.denialCategoryRoomRentCapping],
-              ['INVESTIGATION_ONLY', m.denialCategoryInvestigationOnly],
-              ['DELAYED_INTIMATION', m.denialCategoryDelayedIntimation],
-              ['EXCLUSION_CLAUSE', tr('Policy exclusion')],
-              ['NOT_MEDICALLY_NECESSARY', tr('Treatment said not to be medically necessary')],
-              ['OTHER', tr('Another reason (not listed)')],
-            ] as const
-          ).map(([value, label]) => (
-            <Button
-              key={value}
-              title={label}
-              onPress={() => setDenialCategory(value)}
-              variant={denialCategory === value ? 'primary' : 'secondary'}
-              size="sm"
-              style={{ marginRight: spacing.xs, marginBottom: spacing.xs }}
-            />
-          ))}
-        </View>
+        <Choice options={Object.entries(categoryLabels)} value={denialCategory} onPick={setDenialCategory} />
+        {denialCategory === 'WAITING_PERIOD' && (
+          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.sm }}>
+            {tr('For a waiting period, count the years up to the day of admission, and only years renewed without a break.')}
+          </Text>
+        )}
+        <RejectionQuestions type={denialCategory} answers={rejection} onChange={setRejection} />
         <TextInput
           style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
           placeholder={m.denialReason}

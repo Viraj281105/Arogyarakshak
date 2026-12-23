@@ -612,3 +612,8 @@ generated document"), found on the demo letter; it changed the options of one le
 letters is few: 22 of 24 is compatible with a true rate from about 74% to 98%. All letters are synthetic and the Hindi and
 Marathi cues are unreviewed. Whether people pick the right sentence has not been tested. A floor in
 `apps/api/tests/test_evaluation_denial_extraction.py` (104 of 114 in the options) guards against a silent drop.
+
+## Check after the new rejection types (2026-12-23)
+
+The reader learned to name waiting periods and missing papers (ADR-045). On the 20 development letters every figure is the
+same before and after. There is no new held-out score.

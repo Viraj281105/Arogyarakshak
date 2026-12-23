@@ -80,6 +80,30 @@ ROOM_DEDUCTION_2020 = DatedRule(
     read_on=_READ,
     exceptions="No replacement was found in the 2024 circular, its annexure or the 2024 regulations. The policy's own wording decides.",
 )
+WAITING_36_MONTHS = DatedRule(
+    id="waiting_36_months",
+    reference="IRDAI (Insurance Products) Regulations, 2024, Schedule III, clauses 1.7 and 7",
+    in_force_from=date(2024, 4, 1),
+    existing_products_by=date(2024, 9, 30),
+    read_from="Gazette copy, PDF from irdai.gov.in",
+    read_on=_READ,
+    exceptions=(
+        "Clause 7 covers only a pre-existing disease that was declared. Clause 1.7 needs renewal without a break. Not for "
+        "overseas travel policies. A policy not renewed since September 2024 may still state up to 48 months (regulation 9(3))."
+    ),
+)
+WAITING_WORDING_2019 = DatedRule(
+    id="waiting_period_wording_2019",
+    reference="IRDAI/HLT/REG/CIR/177/09/2019, Chapter III, codes Excl01 to Excl03",
+    in_force_from=date(2019, 10, 1),
+    existing_products_by=date(2020, 9, 30),
+    read_from="Guidelines on Standardization of Exclusions, PDF from irdai.gov.in",
+    read_on=_READ,
+    exceptions=(
+        "Not in Annexure-6. Its 48 months were replaced by the 36 months of 2024; the accident and twelve-month points were not. "
+        "Not for personal accident or travel policies. A raised sum insured starts its own waiting period."
+    ),
+)
 GRIEVANCE_2024 = DatedRule(
     id="grievance_two_weeks_2024",
     reference="IRDAI/PP&GR/CIR/MISC/117/9/2024",
@@ -89,7 +113,10 @@ GRIEVANCE_2024 = DatedRule(
     exceptions="Used by the deadline tracker, which only looks forward.",
 )
 
-RULES = (MORATORIUM_60_MONTHS, MORATORIUM_EIGHT_YEARS, SETTLEMENT_2024, DELAY_2017, ROOM_DEDUCTION_2020, GRIEVANCE_2024)
+RULES = (
+    MORATORIUM_60_MONTHS, MORATORIUM_EIGHT_YEARS, SETTLEMENT_2024, DELAY_2017, ROOM_DEDUCTION_2020, WAITING_36_MONTHS,
+    WAITING_WORDING_2019, GRIEVANCE_2024,
+)
 
 
 def status(rule: DatedRule, day: Optional[date]) -> RuleStatus:

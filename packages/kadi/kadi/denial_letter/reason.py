@@ -60,8 +60,19 @@ _REASON_KINDS: Dict[str, List[str]] = {
         r"उपभोग्य", r"गैर-?\s*चिकित्सा",
         r"वैद्यकीय\s*नसलेल",
     ],
+    "missing_documents": [
+        r"\b(?:documents?|papers?)\s+(?:\w+\s+){0,4}?not\s+(?:yet\s+)?(?:been\s+)?(?:submitted|received|provided|furnished|produced|sent)",
+        r"\bnot\s+(?:yet\s+)?(?:been\s+)?(?:submitted|received|provided|furnished|produced|sent)\s+(?:\w+\s+){0,3}?(?:documents?|papers?)\b",
+        r"\bwant\s+of\s+(?:\w+\s+){0,3}?documents?\b", r"\bnon-?\s?(?:submission|receipt|furnishing|production)\b",
+        r"\b(?:missing|incomplete|insufficient|pending|outstanding)\s+(?:\w+\s+){0,2}?(?:documents?|papers?|documentation)\b",
+        r"दस्तावे\S*\s+(?:\S+\s+){0,3}?(?:जमा|प्राप्त|उपलब्ध|प्रस्तुत)\s+नहीं", r"अधूरे\s+दस्तावे", r"दस्तावे\S*\s+अधूरे",
+        r"कागदपत्र\S*\s+(?:\S+\s+){0,3}?(?:सादर|प्राप्त|जमा|उपलब्ध)\s+(?:\S+\s+)?नाही", r"अपूर्ण\s+कागदपत्र", r"कागदपत्र\S*\s+अपूर्ण",
+    ],
 }
 _COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in _REASON_KINDS.items()}
+# Which words of the "exclusion" list name a waiting period, and which only say that something is excluded.
+_WAITING = re.compile(r"waiting\s+period|प्रतीक्षा\s*(?:अवधि|कालावधी)", re.IGNORECASE)
+_ONLY_SAYS_EXCLUDED = re.compile(r"exclu|not\s+cover|अपवर्जन", re.IGNORECASE)
 
 # Sentence ends: . ! ? । followed by space, but not after abbreviations or inside numbers such as 4.1.
 _SENTENCE_END = re.compile(
@@ -163,10 +174,16 @@ def reason_kinds(text: str) -> Dict[str, int]:
     """Kinds of reason wording found in ``text`` and how many times each matched, e.g. {"room_rent": 2}.
 
     The kind names are the lexicon's own (``pre_existing``, ``room_rent``, ``investigation_only``,
-    ``late_intimation``, ``exclusion``, ``not_medically_necessary``, ``non_payable_items``). Mapping a kind
-    to a BimaNyay denial category is the domain package's job (``bimanyay.categorise``).
+    ``late_intimation``, ``exclusion``, ``not_medically_necessary``, ``non_payable_items``, ``missing_documents``)
+    plus ``waiting_period``, which is counted apart from the other exclusions here only: choosing the reason sentence
+    treats both alike. When a waiting period or a deducted item is named, a bare "excluded" adds no second kind.
+    Mapping a kind to a BimaNyay denial category is the domain package's job (``bimanyay.categorise``).
     """
     hits = {kind: sum(len(p.findall(text)) for p in patterns) for kind, patterns in _COMPILED.items()}
+    hits["waiting_period"] = len(_WAITING.findall(text))
+    hits["exclusion"] -= hits["waiting_period"]
+    if (hits["waiting_period"] or hits["non_payable_items"]) and hits["exclusion"] == len(_ONLY_SAYS_EXCLUDED.findall(text)):
+        hits["exclusion"] = 0
     return {kind: n for kind, n in hits.items() if n}
 
 

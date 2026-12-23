@@ -245,7 +245,7 @@ Scripts: [demo/scenarios/](demo/scenarios/). Each is also an automated test.
 ## Limitations, said out loud
 
 - Reference data are **curated subsets** (11 NPPA formulations at the April 2026 ceilings, a 6-code plausibility table). The CGHS list has 1,998 rows (October 2025) with rates for every city tier and hospital type; what the person does not say is assumed. Absence from any of them proves nothing, and many bill lines are still not compared.
-- BimaNyay states a ground in only two situations (the five-year moratorium, or no policy term named) and otherwise says what it still needs to know. **No insurance-law practitioner has reviewed the rules.**
+- BimaNyay states a ground in only a few situations (the five-year moratorium, no policy term named, a waiting period that is over or does not apply, or papers the hospital keeps) and otherwise says what it still needs to know. **No insurance-law practitioner has reviewed the rules.**
 - **Hindi and Marathi** text is machine-written and needs native-speaker review.
 - A **confidently misread** OCR word cannot be detected; only low-confidence readings go to humans.
 - Live processing progress is held in memory, so the API runs as **one process** (ADR-019).

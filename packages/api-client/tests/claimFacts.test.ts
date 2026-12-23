@@ -68,6 +68,17 @@ test("an optional detail the person cleared, or a clause they said is not there,
   assert.deepEqual(clearedFacts([], { claimNumber: "", replyDate: "", clauseCited: "no" }), []);
 });
 
+test("saved answers about the rejection reach the appeal, but only the ones its type asks for", () => {
+  const answers = [fact("waiting_period_kind", "INITIAL"), fact("treatment_after_accident", "YES"), fact("missing_papers_from_hospital", "YES")];
+  const type = (value: string) => [...COMPLETE.filter((f) => f.key !== "denial_category"), fact("denial_category", value), ...answers];
+  const waiting = appealFacts(type("WAITING_PERIOD"))!;
+  assert.equal(waiting.waiting_period_kind, "INITIAL");
+  assert.equal(waiting.treatment_after_accident, true);
+  assert.equal(waiting.missing_papers_from_hospital, null);
+  assert.equal(appealFacts(type("MISSING_DOCUMENTS"))!.missing_papers_from_hospital, true);
+  assert.equal(appealFacts(type("EXCLUSION_CLAUSE"))!.waiting_period_kind, null);
+});
+
 test("a field is marked as from the case only while it still holds the saved value", () => {
   assert.equal(isFromCase(COMPLETE, "policy_number", "P-1"), true);
   assert.equal(isFromCase(COMPLETE, "policy_number", "P-2"), false);

@@ -1,4 +1,5 @@
 import type { BimaNyayAnalysisRequest } from '../api/types';
+import { answersFromFields, rejectionFields, type RejectionAnswers } from '../shared/api-client';
 
 export type { FollowUpResult } from '../api/types';
 
@@ -8,6 +9,9 @@ export type ReplyKind = 'REJECTED_AGAIN' | 'NEW_REASON' | 'PART_PAID' | 'NO_REPL
 /** What the person types about the insurer's newest letter. Strings, as on the form. */
 export interface FollowUpEdits {
   replyKind: ReplyKind;
+  /** The type of rejection, and the answers only some types need. */
+  category: string;
+  rejection: RejectionAnswers;
   reason: string;
   denied: string;
   /** 'yes' | 'no' | 'unknown' */
@@ -26,6 +30,8 @@ const q = (v: boolean | null | undefined) => (v === true ? 'yes' : v === false ?
 export function initialEdits(f: BimaNyayAnalysisRequest): FollowUpEdits {
   return {
     replyKind: 'REJECTED_AGAIN',
+    category: f.denial_category,
+    rejection: answersFromFields(f),
     reason: f.denial_reason_raw,
     denied: String(f.denied_or_deducted_amount),
     fraud: q(f.fraud_alleged),
@@ -59,6 +65,8 @@ export function buildFollowUpBody(earlier: BimaNyayAnalysisRequest, e: FollowUpE
       ? earlier
       : {
           ...current,
+          denial_category: e.category,
+          ...rejectionFields(e.category, e.rejection),
           denial_reason_raw: e.reason.trim(),
           denied_or_deducted_amount: Number.isFinite(denied) ? denied : current.denied_or_deducted_amount,
           fraud_alleged: answer(e.fraud),
