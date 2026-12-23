@@ -6,7 +6,7 @@
 
 ## Capabilities & Architecture
 
-> **Limits.** The rules state a ground in only two situations (ADR-033) and have **not** been reviewed by an
+> **Limits.** The rules state a ground in only a few situations (ADR-033, ADR-045) and have **not** been reviewed by an
 > insurance-law practitioner. Most denials answer "needs more information". The reason text is not read, and no
 > outcome data exists.
 
@@ -14,7 +14,10 @@
   `NO_GROUNDS_FOUND`, with the facts still needed and questions to put to the insurer in writing. `NO_GROUNDS_FOUND` is reached only when no rule covers the category (for example `OTHER`, the forms' "Another reason (not listed)"), so its wording says the rules do not cover this kind of rejection.
   - Ground 1: the 60-month moratorium (paragraph 13), only when fraud is not alleged.
   - Ground 2: the letter points to no specific policy term (paragraph 17(b)).
-  - Pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials state no
+  - Ground 3: a waiting period that should have ended, that does not apply after an accident, or that is the first 30 days after more than a
+    year (ADR-045).
+  - Ground 4: the insurer refused for papers that the hospital keeps (paragraph 17(c)).
+  - Deducted non-payable items, pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials state no
     ground by themselves.
 - **Clinical flag (`bimanyay/clinical_triggers.py`)**: says whether the denial turns on clinical judgment.
 - **3-tier drafts (`bimanyay/drafter.py`)**: Grievance Redressal Officer letter, Bima Bharosa text (under 2,000

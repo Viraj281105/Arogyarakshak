@@ -1,5 +1,7 @@
+import { answersFromFields, rejectionFields, type RejectionAnswers, type RejectionFields } from "../../../shared/api-client";
+
 /** What the first analysis was sent with: the facts the first appeal rests on (task 5.5). */
-export interface AnalyzedFacts {
+export interface AnalyzedFacts extends RejectionFields {
   policy_number: string;
   insurer_name: string;
   policy_age_years: number;
@@ -22,6 +24,8 @@ export interface FollowUpEdits {
   replyDate: string;
   firstAppealDate: string;
   category: string;
+  /** The answers only some types need; the ones the chosen type does not ask are not sent. */
+  rejection: RejectionAnswers;
   reason: string;
   denied: string;
   /** "yes" | "no" | "unknown", as the main form's questions. */
@@ -48,6 +52,7 @@ export function buildFollowUpBody(earlier: AnalyzedFacts, e: FollowUpEdits, curr
       policy_clause_cited: answer(e.clause),
       claim_number: orNull(e.claimNumber) ?? current.claim_number,
       insurer_letter_date: orNull(e.letterDate),
+      ...rejectionFields(e.category, e.rejection),
     },
     reply_kind: e.replyKind,
     first_appeal_date: orNull(e.firstAppealDate),
@@ -63,6 +68,7 @@ export function initialEdits(f: AnalyzedFacts): FollowUpEdits {
     replyDate: "",
     firstAppealDate: "",
     category: f.denial_category,
+    rejection: answersFromFields(f),
     reason: f.denial_reason_raw,
     denied: String(f.denied_or_deducted_amount),
     fraud: q(f.fraud_alleged),

@@ -107,4 +107,7 @@ All three recommendations were approved on 2026-12-20.
 3. **Turn it on by default for a case with consent?** Recommended: yes, with the list visible on the case page. The alternative
    is to ask "save these to my case?" each time, which is safer but easy to miss.
 
+**Addition, 2026-12-23:** four more facts hold the answers about a waiting period or missing papers: `waiting_period_kind`,
+`treatment_after_accident`, `condition_declared` and `missing_papers_from_hospital` (ADR-045).
+
 **Addition, 2026-12-23:** three more facts say which CGHS rates apply: `hospital_city`, `hospital_accreditation` and `ward_type` (ADR-044).

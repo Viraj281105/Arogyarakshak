@@ -53,6 +53,15 @@ describe('follow-up letter request (mobile)', () => {
     assert.equal(body.reply_date, '2026-12-10');
     assert.equal(body.first_appeal_date, null);
   });
+  it('a new reason can change the type of rejection, and only that type\'s answers are sent', () => {
+    const first: BimaNyayAnalysisRequest = { ...FIRST, denial_category: 'WAITING_PERIOD', waiting_period_kind: 'INITIAL', treatment_after_accident: true };
+    const start = initialEdits(first);
+    assert.equal(buildFollowUpBody(first, start).now.treatment_after_accident, true);
+    const now = buildFollowUpBody(first, { ...start, category: 'MISSING_DOCUMENTS', rejection: { ...start.rejection, hospitalPapers: 'yes' } }).now;
+    assert.equal(now.denial_category, 'MISSING_DOCUMENTS');
+    assert.equal(now.missing_papers_from_hospital, true);
+    assert.equal(now.waiting_period_kind, null);
+  });
   it('a no-reply follow-up repeats the first facts and carries no reply date', () => {
     const body = buildFollowUpBody(FIRST, { ...initialEdits(FIRST), replyKind: 'NO_REPLY', reason: 'ignored', replyDate: '2026-12-10', firstAppealDate: '2026-11-01' });
     assert.deepEqual(body.now, FIRST);

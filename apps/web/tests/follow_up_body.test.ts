@@ -6,7 +6,18 @@ const FACTS: AnalyzedFacts = {
   policy_number: "P-1", insurer_name: "Ins", policy_age_years: 6, claimed_amount: 100000, denied_or_deducted_amount: 60000,
   denial_category: "PED_NON_DISCLOSURE", denial_reason_raw: "Not disclosed.", diagnosis: "d", fraud_alleged: false,
   policy_clause_cited: true, claim_number: "CLM-1", insurer_letter_date: "2026-11-04",
+  waiting_period_kind: null, treatment_after_accident: null, condition_declared: null, missing_papers_from_hospital: null,
 };
+
+test("a new reason brings the answers of its own type and leaves the old type's behind", () => {
+  const first: AnalyzedFacts = { ...FACTS, denial_category: "WAITING_PERIOD", waiting_period_kind: "INITIAL", treatment_after_accident: true };
+  const start = initialEdits(first);
+  assert.equal(buildFollowUpBody(first, start).now.treatment_after_accident, true);
+  const now = buildFollowUpBody(first, { ...start, category: "MISSING_DOCUMENTS", rejection: { ...start.rejection, hospitalPapers: "yes" } }).now;
+  assert.equal(now.missing_papers_from_hospital, true);
+  assert.equal(now.waiting_period_kind, null);
+  assert.equal(now.treatment_after_accident, null);
+});
 
 test("untouched edits send the same facts as the first time, so nothing is reported as changed", () => {
   const body = buildFollowUpBody(FACTS, initialEdits(FACTS));

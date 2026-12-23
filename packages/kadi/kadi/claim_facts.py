@@ -33,6 +33,10 @@ class FactKey(str, Enum):
     HOSPITAL_CITY = "hospital_city"
     HOSPITAL_ACCREDITATION = "hospital_accreditation"
     WARD_TYPE = "ward_type"
+    WAITING_PERIOD_KIND = "waiting_period_kind"
+    TREATMENT_AFTER_ACCIDENT = "treatment_after_accident"
+    CONDITION_DECLARED = "condition_declared"
+    MISSING_PAPERS_FROM_HOSPITAL = "missing_papers_from_hospital"
 
 
 class FactSource(str, Enum):
@@ -49,6 +53,9 @@ class DenialCategory(str, Enum):
     DELAYED_INTIMATION = "DELAYED_INTIMATION"
     EXCLUSION_CLAUSE = "EXCLUSION_CLAUSE"
     NOT_MEDICALLY_NECESSARY = "NOT_MEDICALLY_NECESSARY"
+    WAITING_PERIOD = "WAITING_PERIOD"
+    MISSING_DOCUMENTS = "MISSING_DOCUMENTS"
+    NON_PAYABLE_ITEMS = "NON_PAYABLE_ITEMS"
     OTHER = "OTHER"
 
 
@@ -67,6 +74,21 @@ class WardType(str, Enum):
     NO_ADMISSION = "NO_ADMISSION"
 
 
+class WaitingPeriodKind(str, Enum):
+    """The three waiting periods a policy may have, each with its own rules (ADR-045)."""
+
+    INITIAL = "INITIAL"
+    SPECIFIC_DISEASE = "SPECIFIC_DISEASE"
+    PRE_EXISTING = "PRE_EXISTING"
+
+
+class YesNo(str, Enum):
+    """"Not sure" is not a fact, so it is not stored."""
+
+    YES = "YES"
+    NO = "NO"
+
+
 MAX_VALUE_CHARS = 4000
 _MAX_CHARS = {FactKey.POLICY_NUMBER: 60, FactKey.CLAIM_NUMBER: 60, FactKey.HOSPITAL_CITY: 60, FactKey.STATED_REASON: MAX_VALUE_CHARS}
 _DEFAULT_MAX_CHARS = 300
@@ -83,6 +105,10 @@ _CODES = {
     FactKey.DENIAL_CATEGORY: (DenialCategory, "This is not a known type of rejection."),
     FactKey.HOSPITAL_ACCREDITATION: (HospitalAccreditation, "This is not a known type of hospital."),
     FactKey.WARD_TYPE: (WardType, "This is not a known type of ward."),
+    FactKey.WAITING_PERIOD_KIND: (WaitingPeriodKind, "This is not a known type of waiting period."),
+    FactKey.TREATMENT_AFTER_ACCIDENT: (YesNo, "Answer yes or no."),
+    FactKey.CONDITION_DECLARED: (YesNo, "Answer yes or no."),
+    FactKey.MISSING_PAPERS_FROM_HOSPITAL: (YesNo, "Answer yes or no."),
 }
 _NUMBER = re.compile(r"\d{1,12}(?:\.\d{1,2})?", re.ASCII)
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)

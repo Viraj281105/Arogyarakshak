@@ -1,5 +1,5 @@
 import type { components } from "../shared/api-client";
-import type { ClaimFactInput } from "../shared/api-client";
+import { REJECTION_TYPES, type ClaimFactInput } from "../shared/api-client";
 import { msg } from "../i18n/format";
 import type { DenialLetterRead } from "./denialLetter";
 
@@ -188,8 +188,8 @@ export function isReady(rows: readonly RowState[], today: string): boolean {
   return pendingCount(rows, today) === 0;
 }
 
-/** The categories the form's dropdown offers today (an EXCLUSION_CLAUSE path comes with the Thursday rules). */
-export const FORM_CATEGORIES: readonly string[] = ["PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE", "NOT_MEDICALLY_NECESSARY"];
+/** The categories the form offers. One the server adds later is shown as information until the form has it. */
+export const FORM_CATEGORIES: readonly string[] = REJECTION_TYPES;
 
 export type CategoryState =
   | { kind: "suggested"; category: string }

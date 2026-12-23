@@ -11,14 +11,24 @@ force for; without the letter's date no ground that depends on it is claimed (AD
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import List
+from typing import List, Optional, Tuple
 
 from bimanyay import catalogue
-from bimanyay.dated_rules import DELAY_2017, MORATORIUM_60_MONTHS, SETTLEMENT_2024, status
+from bimanyay.dated_rules import (
+    DELAY_2017,
+    MORATORIUM_60_MONTHS,
+    SETTLEMENT_2024,
+    WAITING_36_MONTHS,
+    WAITING_WORDING_2019,
+    DatedRule,
+    status,
+)
 from bimanyay.models import ClaimDenialInput, DenialOutcome, RegulatoryViolation
 
 # The moratorium of paragraph 13: 60 months of continuous coverage.
 MORATORIUM_YEARS = 5.0
+# The longest waiting period for a disease: 36 months.
+LONGEST_WAITING_YEARS = 3.0
 
 
 @dataclass
@@ -28,6 +38,48 @@ class Finding:
     violations: List[RegulatoryViolation] = field(default_factory=list)
     information_needed: List[str] = field(default_factory=list)
     questions_for_insurer: List[str] = field(default_factory=list)
+
+
+def _waiting_period(data: ClaimDenialInput, letter_date: Optional[date]) -> Tuple[List[str], List[str]]:
+    """(grounds, facts to find out) when the letter relies on a waiting period. With a ground, only its limits are asked."""
+    kind, years, accident = data.waiting_period_kind, data.policy_age_years, data.treatment_after_accident
+    if kind is None:
+        return [], ["waiting_kind"]
+    grounds: List[str] = []
+    limits: List[str] = []
+    missing: List[str] = []
+
+    def rest_on(rule: DatedRule, ground: str, limit: str, older: str) -> None:
+        in_force = status(rule, letter_date)
+        if in_force == "in_force":
+            grounds.append(ground)
+            limits.append(limit)
+        else:
+            missing.append("letter_date" if in_force == "unknown_date" else older)
+
+    if kind != "PRE_EXISTING":
+        if accident is None:
+            missing.append("accident")
+        elif accident:
+            ground = "waiting_accident_initial" if kind == "INITIAL" else "waiting_accident_disease"
+            rest_on(WAITING_WORDING_2019, ground, "accident_record", "older_waiting_wording")
+    if kind == "INITIAL":
+        if years > 1:
+            rest_on(WAITING_WORDING_2019, "waiting_initial_over", "waiting_initial_limits", "older_waiting_wording")
+        else:
+            missing.append("waiting_initial")
+    elif kind == "PRE_EXISTING" and data.condition_declared is False:
+        missing.append("condition_not_declared")
+    elif years <= 0:
+        missing.append("coverage_unknown")
+    elif years < LONGEST_WAITING_YEARS:
+        missing.append("waiting_running")
+    elif kind == "PRE_EXISTING" and data.condition_declared is None:
+        missing.append("condition_declared")
+    else:
+        ground = "waiting_cap_declared" if kind == "PRE_EXISTING" else "waiting_cap_disease"
+        rest_on(WAITING_36_MONTHS, ground, "waiting_limits", "older_waiting")
+    return grounds, list(dict.fromkeys(limits if grounds else missing))
 
 
 def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Finding:
@@ -91,6 +143,32 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
             questions.append("delay_guidance")
         if asks_2024:
             questions.append("documents")
+
+    elif category == "WAITING_PERIOD":
+        covered = True
+        found, missing = _waiting_period(input_data, letter_date)
+        grounds.extend(catalogue.grounds(key, language, policy_age_years=input_data.policy_age_years) for key in found)
+        violations.extend(found)
+        needed.extend(missing)
+        questions.append("waiting_terms")
+    elif category == "MISSING_DOCUMENTS":
+        covered = True
+        if input_data.missing_papers_from_hospital and settlement == "in_force":
+            grounds.append(catalogue.grounds("hospital_papers", language))
+            violations.append("hospital_papers")
+            needed.append("papers_limits")
+        else:
+            needed.append("papers_which")
+            if input_data.missing_papers_from_hospital and settlement == "unknown_date":
+                needed.append("letter_date")
+        questions.append("papers_list")
+        if asks_2024:
+            questions.append("documents")
+    elif category == "NON_PAYABLE_ITEMS":
+        # No ground: no list of non-payable items that is still in force was read (ADR-045).
+        covered = True
+        needed.append("non_payable")
+        questions.append("non_payable_list")
 
     # Paragraph 17(b) applies to any repudiation or partial disallowance since the circular.
     if input_data.policy_clause_cited is False:

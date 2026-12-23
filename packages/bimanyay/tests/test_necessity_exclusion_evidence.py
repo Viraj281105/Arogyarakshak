@@ -85,7 +85,7 @@ def test_a_category_no_rule_speaks_to_still_reports_no_ground_without_calling_th
 # ---- 4.5 evidence checklist ------------------------------------------------------------------------------------
 
 SUPPORTED = ["PED_NON_DISCLOSURE", "INVESTIGATION_ONLY", "ROOM_RENT_CAPPING", "DELAYED_INTIMATION",
-             "EXCLUSION_CLAUSE", "NOT_MEDICALLY_NECESSARY"]
+             "EXCLUSION_CLAUSE", "NOT_MEDICALLY_NECESSARY", "WAITING_PERIOD", "MISSING_DOCUMENTS", "NON_PAYABLE_ITEMS"]
 
 
 @pytest.mark.parametrize("category", SUPPORTED)

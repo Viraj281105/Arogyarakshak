@@ -3194,8 +3194,13 @@ export interface components {
              */
             claimed_amount: number;
             /**
+             * Condition Declared
+             * @description WAITING_PERIOD: whether the pre-existing disease was on the proposal form.
+             */
+            condition_declared?: boolean | null;
+            /**
              * Denial Category
-             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'
+             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS'
              */
             denial_category: string;
             /**
@@ -3229,8 +3234,13 @@ export interface components {
              */
             insurer_name: string;
             /**
+             * Missing Papers From Hospital
+             * @description MISSING_DOCUMENTS: whether the hospital holds the papers the letter calls missing.
+             */
+            missing_papers_from_hospital?: boolean | null;
+            /**
              * Policy Age Years
-             * @description Continuous renewal tenure in years (0-100)
+             * @description Years of continuous coverage (0-100). For a waiting period, count them up to the day of admission.
              */
             policy_age_years: number;
             /**
@@ -3243,6 +3253,16 @@ export interface components {
              * @description Insurance policy number
              */
             policy_number: string;
+            /**
+             * Treatment After Accident
+             * @description WAITING_PERIOD: whether the treatment was needed because of an accident.
+             */
+            treatment_after_accident?: boolean | null;
+            /**
+             * Waiting Period Kind
+             * @description WAITING_PERIOD: which one the letter relies on (the first 30 days, a specific disease, a pre-existing disease).
+             */
+            waiting_period_kind?: ("INITIAL" | "SPECIFIC_DISEASE" | "PRE_EXISTING") | null;
         };
         /** ClaimFact */
         ClaimFact: {
@@ -3840,7 +3860,7 @@ export interface components {
          * FactKey
          * @enum {string}
          */
-        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type";
+        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital";
         /**
          * FactSource
          * @enum {string}

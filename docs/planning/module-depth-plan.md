@@ -100,7 +100,7 @@ single CGHS rate", and at most 1% get the wrong rate. **Every screen keeps sayin
 | ID | Work | Size | Done when |
 |---|---|---|---|
 | I1 | Source pack: the current IRDAI health circular, the Ombudsman Rules, the delay guidance. Read the text; check the deadline counts and the 15-day wording. Audit item RT-04 | M | Every provision used has a saved source and clause number |
-| I2 | New categories: waiting period, non-payable items, "reasonable and customary" charges, missing documents, cashless refused, sub-limit or co-payment | L | Each has facts to ask, evidence list, questions for the insurer and a test |
+| I2 | New categories: waiting period, non-payable items, "reasonable and customary" charges, missing documents, cashless refused, sub-limit or co-payment | L | Each has facts to ask, evidence list, questions for the insurer and a test. **Waiting period, non-payable items and missing documents done on 2026-12-23** (ADR-045); the other three are open |
 | I3 | Rules that use what the letter says: the stated reason, dates, amounts and clause, each confirmed by the person | L | No rule fires on an unconfirmed value |
 | I4 | Ask only the missing facts, one question at a time, then re-run | M | "Needs more information" always ends in a next question |
 | I5 | Policy reader: find the cited clause in the person's own policy and show it beside the insurer's claim; say "not found" instead of guessing | L | Quoted text always comes from the uploaded file |

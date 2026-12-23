@@ -1,4 +1,5 @@
 import type { components } from "./generated/schema";
+import { answersFromFacts, rejectionFields, type RejectionFields } from "./rejectionTypes";
 
 /**
  * The shared claim record (ADR-041): what the person confirmed for a case, so it comes back on the next visit. These are
@@ -86,7 +87,7 @@ export function clearedFacts(saved: readonly ClaimFact[], form: Pick<DisputeForm
 }
 
 /** The facts an appeal rests on, as the BimaNyay routes take them. */
-export interface AppealFacts {
+export interface AppealFacts extends RejectionFields {
   policy_number: string;
   insurer_name: string;
   policy_age_years: number;
@@ -118,6 +119,7 @@ export function appealFacts(facts: readonly ClaimFact[]): AppealFacts | null {
     policy_clause_cited: f.clauseCited ? true : null,
     claim_number: f.claimNumber ?? null,
     insurer_letter_date: f.replyDate ?? null,
+    ...rejectionFields(f.denialCategory, answersFromFacts(facts)),
   };
 }
 

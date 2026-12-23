@@ -9,11 +9,11 @@ Honesty rules enforced here:
   * one supported category matched      -> ``suggested``;
   * two or more supported categories    -> ``unclear`` with the candidates, never a guess between them;
   * nothing supported matched           -> ``none``.
-A reason the rules can name but BimaNyay has no category for yet (deducted non-payable items) is reported in ``unsupported_kind`` and is never offered as a category; the person
-picks from the categories the form has.
+A reason the rules can name but BimaNyay has no category for is reported in ``unsupported_kind`` and is never offered as
+a category. There is none today; the field stays because the API returns it.
 """
 
-from typing import Dict, List, Literal, Optional
+from typing import Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
@@ -27,9 +27,12 @@ CATEGORY_FOR_KIND: Dict[str, str] = {
     "late_intimation": "DELAYED_INTIMATION",
     "exclusion": "EXCLUSION_CLAUSE",
     "not_medically_necessary": "NOT_MEDICALLY_NECESSARY",
+    "waiting_period": "WAITING_PERIOD",
+    "missing_documents": "MISSING_DOCUMENTS",
+    "non_payable_items": "NON_PAYABLE_ITEMS",
 }
-# Recognised but not yet a category (a later task adds them, with their own rules and sources).
-UNSUPPORTED_KINDS = ("non_payable_items",)
+# Recognised but not yet a category.
+UNSUPPORTED_KINDS: Tuple[str, ...] = ()
 
 
 class CategorySuggestion(BaseModel):

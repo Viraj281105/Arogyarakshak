@@ -1771,8 +1771,20 @@
             "title": "Claimed Amount",
             "type": "number"
           },
+          "condition_declared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WAITING_PERIOD: whether the pre-existing disease was on the proposal form.",
+            "title": "Condition Declared"
+          },
           "denial_category": {
-            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY'",
+            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS'",
             "title": "Denial Category",
             "type": "string"
           },
@@ -1821,8 +1833,20 @@
             "title": "Insurer Name",
             "type": "string"
           },
+          "missing_papers_from_hospital": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MISSING_DOCUMENTS: whether the hospital holds the papers the letter calls missing.",
+            "title": "Missing Papers From Hospital"
+          },
           "policy_age_years": {
-            "description": "Continuous renewal tenure in years (0-100)",
+            "description": "Years of continuous coverage (0-100). For a waiting period, count them up to the day of admission.",
             "maximum": 100.0,
             "minimum": 0.0,
             "title": "Policy Age Years",
@@ -1844,6 +1868,35 @@
             "description": "Insurance policy number",
             "title": "Policy Number",
             "type": "string"
+          },
+          "treatment_after_accident": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WAITING_PERIOD: whether the treatment was needed because of an accident.",
+            "title": "Treatment After Accident"
+          },
+          "waiting_period_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "INITIAL",
+                  "SPECIFIC_DISEASE",
+                  "PRE_EXISTING"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WAITING_PERIOD: which one the letter relies on (the first 30 days, a specific disease, a pre-existing disease).",
+            "title": "Waiting Period Kind"
           }
         },
         "required": [
@@ -1968,7 +2021,7 @@
             "items": {
               "$ref": "#/components/schemas/ClaimFactInput"
             },
-            "maxItems": 17,
+            "maxItems": 21,
             "minItems": 1,
             "title": "Facts",
             "type": "array"
@@ -3264,7 +3317,11 @@
           "policy_age_years",
           "hospital_city",
           "hospital_accreditation",
-          "ward_type"
+          "ward_type",
+          "waiting_period_kind",
+          "treatment_after_accident",
+          "condition_declared",
+          "missing_papers_from_hospital"
         ],
         "title": "FactKey",
         "type": "string"

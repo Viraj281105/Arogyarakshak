@@ -320,19 +320,14 @@ describe('Mobile Screens Must Not Pre-Fill Fabricated Data', () => {
     assert.ok(/FileSystem\.deleteAsync/.test(finallyBlock), 'cleanup must run in the finally block, not only on success');
   });
 
-  it('BimaNyayScreen lets the user choose all 4 denial categories, not just the hardcoded default', () => {
+  it('BimaNyayScreen lets the user choose every denial category, not just the hardcoded default', () => {
     // Regression: denialCategory state defaulted to 'PED_NON_DISCLOSURE' with no UI control
     // to change it, so a mobile user describing a room-rent, investigation-only, or
     // delayed-intimation denial was silently audited against the wrong statutory rule and
     // handed a legal appeal letter for a dispute they did not have.
     const src = readFileSync(join(screenDir, 'BimaNyayScreen.tsx'), 'utf-8');
-    assert.ok(/onPress=\{\(\) => setDenialCategory\(value\)\}/.test(src), 'denial category buttons must call setDenialCategory dynamically');
-    ['ROOM_RENT_CAPPING', 'INVESTIGATION_ONLY', 'DELAYED_INTIMATION', 'PED_NON_DISCLOSURE'].forEach((value) => {
-      assert.ok(
-        src.includes(`'${value}'`),
-        `BimaNyayScreen must offer denial category '${value}' as a selectable option`
-      );
-    });
+    assert.ok(/<Choice options=\{Object\.entries\(categoryLabels\)\} [^>]*onPick=\{setDenialCategory\}/.test(src), 'denial category buttons must call setDenialCategory dynamically');
+    assert.ok(/categoryLabels[^=]*= rejectionTypeNames\(m\)/.test(src), 'the buttons come from the full list of types');
   });
 });
 

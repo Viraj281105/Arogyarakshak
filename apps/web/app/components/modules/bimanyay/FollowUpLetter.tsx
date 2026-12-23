@@ -8,6 +8,7 @@ import { useApi, caseAuthHeaders } from "../../../hooks/useApi";
 import { StatePanel } from "../../clinical/StatePanel";
 import type { FollowUpResult } from "./types";
 import { factValue, followUpBase, followUpGap, type ClaimFact, type FollowUpGap } from "../../../shared/api-client";
+import { RejectionQuestions, RejectionTypeOptions } from "./RejectionQuestions";
 import { buildFollowUpBody, initialEdits, type AnalyzedFacts, type FollowUpEdits, type ReplyKind } from "./followUp";
 
 const KINDS: { id: ReplyKind; label: string }[] = [
@@ -146,13 +147,7 @@ export function FollowUpLetter({ saved, checkedNow, currentLang, caseToken }: Fo
                   "bm-fu-category",
                   t.denialCategory,
                   <select id="bm-fu-category" className="select-field" value={edits.category} onChange={(e) => set("category", e.target.value)}>
-                    <option value="PED_NON_DISCLOSURE">{t.denialCategoryPedNonDisclosure}</option>
-                    <option value="ROOM_RENT_CAPPING">{t.denialCategoryRoomRentCapping}</option>
-                    <option value="INVESTIGATION_ONLY">{t.denialCategoryInvestigationOnly}</option>
-                    <option value="DELAYED_INTIMATION">{t.denialCategoryDelayedIntimation}</option>
-                    <option value="EXCLUSION_CLAUSE">{tr("Policy exclusion")}</option>
-                    <option value="NOT_MEDICALLY_NECESSARY">{tr("Treatment said not to be medically necessary")}</option>
-                    <option value="OTHER">{tr("Another reason (not listed)")}</option>
+                    <RejectionTypeOptions />
                   </select>,
                 )}
                 {field(
@@ -161,6 +156,7 @@ export function FollowUpLetter({ saved, checkedNow, currentLang, caseToken }: Fo
                   <input id="bm-fu-denied" type="number" min="0" className="input-field" value={edits.denied} onChange={(e) => set("denied", e.target.value)} />,
                 )}
               </div>
+              <RejectionQuestions idPrefix="bm-fu-type" type={edits.category} answers={edits.rejection} onChange={(rejection) => set("rejection", rejection)} />
               <div className="ds-grid">
                 {yesNo("bm-fu-fraud", tr("Does the newest letter allege fraud?"), "fraud")}
                 {yesNo("bm-fu-clause", tr("Does it point to specific policy terms?"), "clause")}

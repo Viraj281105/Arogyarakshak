@@ -5,7 +5,8 @@ import { LOCALE, msg } from "../../i18n/format";
 import { useT } from "../../i18n/useT";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
 import { hospitalAnswerText } from "../../lib/hospitalAnswers";
-import type { ClaimFact, FactKey, HospitalForm } from "../../shared/api-client";
+import { rejectionAnswerText, rejectionOptions, rejectionTypeNames } from "../../lib/rejectionWords";
+import { rejectionQuestionOf, type ClaimFact, type FactKey, type HospitalForm } from "../../shared/api-client";
 import { useLanguage } from "../../shell/ShellProvider";
 import { translations } from "../../translations";
 import { HospitalOptions } from "../modules/billnyay/HospitalDetails";
@@ -30,6 +31,10 @@ const LABEL: Record<FactKey, string> = {
   hospital_city: msg("City of the hospital"),
   hospital_accreditation: msg("Type of hospital"),
   ward_type: msg("Ward"),
+  waiting_period_kind: msg("Waiting period the letter means"),
+  treatment_after_accident: msg("Treatment after an accident"),
+  condition_declared: msg("Disease written on the form when the policy was bought"),
+  missing_papers_from_hospital: msg("Missing papers are kept by the hospital"),
 };
 const HOSPITAL_FIELD: Partial<Record<FactKey, keyof HospitalForm>> = { hospital_city: "city", hospital_accreditation: "accreditation", ward_type: "ward" };
 const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(["claimed_amount", "paid_amount", "denied_amount", "sum_insured"]);
@@ -93,20 +98,14 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
   const [error, setError] = useState<string | null>(null);
 
   const t = translations[lang].modules.bimanyay;
-  const types: Record<string, string> = {
-    PED_NON_DISCLOSURE: t.denialCategoryPedNonDisclosure,
-    ROOM_RENT_CAPPING: t.denialCategoryRoomRentCapping,
-    INVESTIGATION_ONLY: t.denialCategoryInvestigationOnly,
-    DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
-    EXCLUSION_CLAUSE: tr("Policy exclusion"),
-    NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
-    OTHER: tr("Another reason (not listed)"),
-  };
+  const types: Record<string, string> = rejectionTypeNames(t, tr);
+  const question = rejectionQuestionOf(fact.key);
   const hospitalField = HOSPITAL_FIELD[fact.key];
   const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
   const shown = (value: string) => {
     if (fact.key === "denial_category") return types[value] ?? value;
     if (hospitalField) return hospitalAnswerText(value, tr);
+    if (question) return rejectionAnswerText(value, tr);
     if (AMOUNTS.has(fact.key)) return `₹${Number(value).toLocaleString("en-IN")}`;
     // A date on a letter is a calendar day: midday keeps it the same day in every time zone.
     return fact.key === "letter_date" ? day(`${value}T12:00:00`) : value;
@@ -172,6 +171,10 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
             {fact.key === "denial_category" ? (
               <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
                 {Object.entries(types).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </select>
+            ) : question ? (
+              <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
+                {rejectionOptions(question, tr).slice(1).map(([value, name]) => <option key={value} value={value.toUpperCase()}>{name}</option>)}
               </select>
             ) : hospitalField ? (
               <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>

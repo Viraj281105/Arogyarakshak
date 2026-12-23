@@ -26,10 +26,17 @@ re-checked for this sheet.
 | 12 | A denial type no rule covers, with a cited term: "no ground found by these rules", always with "this does not mean the decision is correct". | None | No ground found | |
 | 13 | The 14-day grievance-officer period (IRDAI policyholder site, read 2026-12-20; circular not read), the 15-day Bima Bharosa period and the one-year Ombudsman limit used by the timeline. | See `packages/bimanyay/bimanyay/tracker.py` and the ADR for its sources; **please check these too**. The year limit is counted as 365 days from the insurer's reply, so across a leap day it falls one day before the calendar anniversary (reply 2027-03-01 gives 2028-02-29). Is that the right way to count? | (dates) | |
 | 14 | **Evidence checklist (new, 2026-12-17).** For each type the app lists documents that may help and who can supply them (hospital, insurer, treating doctor, you). Presented as suggestions, not legal requirements; a doctor's note is never written by the app. | None (practical suggestions) | (list) | |
+| 15 | **Waiting period, listed disease or operation (new, 2026-12-23).** After 36 months of continuous coverage the waiting period has ended. Letters from October 2024 only. | Insurance Products Regulations 2024 (20 March 2024), Schedule III, clause 1.7 | Grounds found | |
+| 16 | **Waiting period, pre-existing disease (new).** The same, only when the person says the disease was declared. If it was not declared: no ground, and the app says the letter may be about non-disclosure. | Insurance Products Regulations 2024 (20 March 2024), Schedule III, clause 7 | Grounds found, or more information needed | |
+| 17 | **Waiting period and accident (new).** The waiting period for a listed disease, and the one for the first 30 days, do not apply to a claim after an accident (for the 30 days: if the policy covers accidents). Letters from October 2020 only. | IRDAI/HLT/REG/CIR/177/09/2019, Chapter III, Excl02(a) and Excl03(a) | Grounds found | |
+| 18 | **First 30 days (new).** They do not apply after more than twelve months of continuous coverage. Letters from October 2020 only. | IRDAI/HLT/REG/CIR/177/09/2019, Chapter III, Excl03(b) | Grounds found | |
+| 19 | **Missing documents (new).** When the hospital keeps the missing papers, the insurer had to collect them from the hospital. The app tells the person to send papers only they have. | Master Circular 84/5/2024, Chapter I, paragraph 17(c) | Grounds found | |
+| 20 | **Non-payable items (new).** No ground. The app asks which items were deducted and under which policy term. | Not read (no list still in force was found) | More information needed | |
+| 21 | **All waiting-period rules (new)** use the date of the letter, not the day of admission or the policy version, and the 2019 guidelines are treated as still in force because the 2024 circular does not list them as replaced. Is that right? | See above | (question) | |
 
 ## Questions we cannot answer ourselves
 
-1. Is any of rows 8 to 11 a ground you would state in a real appeal, and on what source?
+1. Is any of rows 8 to 11, or row 20, a ground you would state in a real appeal, and on what source?
 2. Is the evidence list for each type (`packages/bimanyay/bimanyay/evidence.py`) sensible, and is anything misleading or missing?
-3. Does anything in the wording of rows 1 to 12 overstate what the sources say?
+3. Does anything in the wording of rows 1 to 12 or 15 to 20 overstate what the sources say?
 4. Hindi and Marathi wording has not been checked by a native speaker; ignore it for this review.

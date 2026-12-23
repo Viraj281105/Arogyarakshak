@@ -145,17 +145,18 @@ describe('the denial category', () => {
   const sugg = (o: Partial<DenialLetterRead['category_suggestion']>) => ({ state: 'none', candidates: [], category: null, unsupported_kind: null, ...o }) as DenialLetterRead['category_suggestion'];
   it('only a category the form offers can be applied', () => {
     assert.deepEqual(categoryState(sugg({ state: 'suggested', category: 'INVESTIGATION_ONLY' })), { kind: 'suggested', category: 'INVESTIGATION_ONLY' });
-    assert.deepEqual(categoryState(sugg({ state: 'suggested', category: 'NON_PAYABLE_ITEMS' })), { kind: 'unavailable', category: 'NON_PAYABLE_ITEMS' });
-    assert.deepEqual(categoryState(sugg({ state: 'unclear', candidates: ['ROOM_RENT_CAPPING', 'NON_PAYABLE_ITEMS'] })), { kind: 'unclear', candidates: ['ROOM_RENT_CAPPING'] });
+    assert.deepEqual(categoryState(sugg({ state: 'suggested', category: 'CASHLESS_DENIED' })), { kind: 'unavailable', category: 'CASHLESS_DENIED' });
+    assert.deepEqual(categoryState(sugg({ state: 'unclear', candidates: ['ROOM_RENT_CAPPING', 'CASHLESS_DENIED'] })), { kind: 'unclear', candidates: ['ROOM_RENT_CAPPING'] });
     assert.deepEqual(categoryState(sugg({ unsupported_kind: 'not_medically_necessary' })), { kind: 'none', unsupported: 'not_medically_necessary' });
     const rows = initialRows(facts());
-    assert.equal(collectPatch(rows, TODAY, 'NON_PAYABLE_ITEMS').denialCategory, undefined);
+    assert.equal(collectPatch(rows, TODAY, 'CASHLESS_DENIED').denialCategory, undefined);
     // The two types added in task 4.2/4.3 are offered by the form and can be applied.
     assert.equal(collectPatch(rows, TODAY, 'EXCLUSION_CLAUSE').denialCategory, 'EXCLUSION_CLAUSE');
     assert.equal(collectPatch(rows, TODAY, 'NOT_MEDICALLY_NECESSARY').denialCategory, 'NOT_MEDICALLY_NECESSARY');
     assert.equal(collectPatch(rows, TODAY, 'ROOM_RENT_CAPPING').denialCategory, 'ROOM_RENT_CAPPING');
     assert.equal(collectPatch(rows, TODAY, null).denialCategory, undefined);
     assert.ok(FORM_CATEGORIES.includes('PED_NON_DISCLOSURE'));
+    for (const added of ['WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS']) assert.equal(collectPatch(rows, TODAY, added).denialCategory, added);
   });
 });
 

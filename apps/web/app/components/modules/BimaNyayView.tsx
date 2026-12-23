@@ -11,6 +11,7 @@ import { DisputeSummary } from "./bimanyay/DisputeSummary";
 import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
 import { DeductionMatch } from "./bimanyay/DeductionMatch";
 import { LetterUpload } from "./bimanyay/LetterUpload";
+import { RejectionQuestions, RejectionTypeOptions } from "./bimanyay/RejectionQuestions";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import { NextStep } from "./bimanyay/NextStep";
 import { FollowUpLetter } from "./bimanyay/FollowUpLetter";
@@ -22,7 +23,11 @@ import { useT } from "../../i18n/useT";
 import type { DenialLetterRead } from "../../lib/denialLetter";
 import type { FormPatch } from "../../lib/confirmFacts";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
-import { appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, isFromCase, type ClaimFact, type ClaimFactInput, type FactKey } from "../../shared/api-client";
+import {
+  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, isFromCase, NO_ANSWERS, rejectionFields,
+  type ClaimFact, type ClaimFactInput, type FactKey, type RejectionAnswers,
+} from "../../shared/api-client";
+import { rejectionTypeNames } from "../../lib/rejectionWords";
 
 interface BimaNyayViewProps {
   currentLang: Language;
@@ -58,6 +63,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // "unknown" is sent as null: the rules then ask for the fact instead of assuming it.
   const [fraudAlleged, setFraudAlleged] = useState("unknown");
   const [clauseCited, setClauseCited] = useState("unknown");
+  // The answers only some types of rejection need (ADR-045); those of another type are not sent.
+  const [rejection, setRejection] = useState<RejectionAnswers>(NO_ANSWERS);
   // Date on the insurer's rejection letter (optional): the Ombudsman's one year runs from it.
   const [replyDate, setReplyDate] = useState("");
   // The insurer's claim number, which is not the policy number. Optional; never filled in for the person.
@@ -105,6 +112,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       put(setClaimNumber, form.claimNumber);
       put(setReplyDate, form.replyDate);
       put(setClauseCited, form.clauseCited, "unknown");
+      setRejection((now) => (replace || Object.values(now).every((v) => v === "unknown") ? answersFromFacts(facts) : now));
       setSaved(facts);
       setFilledFromCase(Object.keys(form).length > 0);
       setSaveState(null);
@@ -185,9 +193,14 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       policy_clause_cited: answer(clauseCited),
       claim_number: claimNumber.trim() || null,
       insurer_letter_date: replyDate || null,
+      ...rejectionFields(denialCategory, rejection),
     };
     setAnalyzedFacts(facts);
-    void keep(factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), clearedFacts(saved, { claimNumber, replyDate, clauseCited }));
+    const answers = answerChanges(saved, denialCategory, rejection);
+    void keep(
+      [...factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), ...answers.save],
+      [...clearedFacts(saved, { claimNumber, replyDate, clauseCited }), ...answers.remove],
+    );
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
       headers: caseAuthHeaders(caseToken),
       body: facts,
@@ -263,7 +276,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <h2>{t.title}</h2>
           <p>{t.desc}</p>
           <div className="ws-kadi-badges">
-            <StatusBadge tone="neutral">{tr("Rules from the IRDAI Master Circular (2024)")}</StatusBadge>
+            <StatusBadge tone="neutral">{tr("Rules from IRDAI circulars and regulations")}</StatusBadge>
             <StatusBadge tone="neutral">{tr("Drafts only: nothing is sent to your insurer")}</StatusBadge>
           </div>
         </div>
@@ -291,15 +304,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         {letterRead && letterRead.status !== "unreadable" && (
           <ConfirmFacts
             result={letterRead}
-            categoryLabels={{
-              PED_NON_DISCLOSURE: t.denialCategoryPedNonDisclosure,
-              ROOM_RENT_CAPPING: t.denialCategoryRoomRentCapping,
-              INVESTIGATION_ONLY: t.denialCategoryInvestigationOnly,
-              DELAYED_INTIMATION: t.denialCategoryDelayedIntimation,
-              EXCLUSION_CLAUSE: tr("Policy exclusion"),
-              NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
-              OTHER: tr("Another reason (not listed)"),
-            }}
+            categoryLabels={rejectionTypeNames(t, tr)}
             onApply={applyLetterValues}
             onCancel={() => {
               setLetterRead(null);
@@ -361,17 +366,13 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
               </label>
               <select id="bm-category" className="select-field" value={denialCategory} onChange={(e) => setDenialCategory(e.target.value)}>
                 <option value="" disabled>{tr("Choose the type of rejection")}</option>
-                <option value="PED_NON_DISCLOSURE">{t.denialCategoryPedNonDisclosure}</option>
-                <option value="ROOM_RENT_CAPPING">{t.denialCategoryRoomRentCapping}</option>
-                <option value="INVESTIGATION_ONLY">{t.denialCategoryInvestigationOnly}</option>
-                <option value="DELAYED_INTIMATION">{t.denialCategoryDelayedIntimation}</option>
-                <option value="EXCLUSION_CLAUSE">{tr("Policy exclusion")}</option>
-                <option value="NOT_MEDICALLY_NECESSARY">{tr("Treatment said not to be medically necessary")}</option>
-                <option value="OTHER">{tr("Another reason (not listed)")}</option>
+                <RejectionTypeOptions />
               </select>
             </div>
             {text("bm-diagnosis", t.diagnosis, "diagnosis", diagnosis, setDiagnosis)}
           </div>
+          {denialCategory === "WAITING_PERIOD" && <p className="bn-fine">{tr("For a waiting period, count the years up to the day of admission, and only years renewed without a break.")}</p>}
+          <RejectionQuestions idPrefix="bm-type" type={denialCategory} answers={rejection} onChange={setRejection} />
           <div className="ds-grid">
             {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
             {question("bm-terms", tr("Does the letter point to specific policy terms?"), clauseCited, setClauseCited)}
