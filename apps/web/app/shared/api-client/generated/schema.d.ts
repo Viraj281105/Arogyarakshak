@@ -2729,6 +2729,25 @@ export interface components {
             /** Reviewer Id */
             reviewer_id: string;
         };
+        /**
+         * AuditHospital
+         * @description What the person said about the hospital. Null means not said: a Tier I city, an NABH-accredited hospital and a
+         *     semi-private ward are then assumed.
+         */
+        AuditHospital: {
+            /** Accreditation */
+            accreditation?: ("NABH" | "NOT_ACCREDITED" | "SUPER_SPECIALITY") | null;
+            /** City */
+            city?: string | null;
+            /**
+             * Tier
+             * @default I
+             * @enum {string}
+             */
+            tier: "I" | "II" | "III";
+            /** Ward */
+            ward?: ("GENERAL" | "SEMI_PRIVATE" | "PRIVATE" | "NO_ADMISSION") | null;
+        };
         /** AuditResponse */
         AuditResponse: {
             /** Audit Items */
@@ -2741,6 +2760,12 @@ export interface components {
             case_id: string;
             /** Deviations Count */
             deviations_count: number;
+            /**
+             * @default {
+             *       "tier": "I"
+             *     }
+             */
+            hospital: components["schemas"]["AuditHospital"];
             /** Potential Savings */
             potential_savings: number;
             /** Total Benchmark */
@@ -3817,7 +3842,7 @@ export interface components {
          * FactKey
          * @enum {string}
          */
-        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years";
+        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type";
         /**
          * FactSource
          * @enum {string}

@@ -229,11 +229,17 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-22) — How many visits or days a bill line covers (branch `feat/bill-line-counts`, not pushed)
+### Task (2026-12-23) — CGHS rates for the hospital's city, accreditation and ward (branch `feat/cghs-city-ward-accreditation`, pull request open)
+- Web and phone ask three questions; the answers are claim facts (`hospital_city`, `hospital_accreditation`, `ward_type`), so there is no new route or migration. Rules: `billnyay/hospital.py`; data: `cghs_other_cities.json`, written by `scripts/import_cghs_rates.py`; decision: ADR-044.
+- With no answers every rate is unchanged and marked as assumed. A private ward adds 5%; a general ward takes nothing off, because the list does not label the exceptions.
+- Kadi checks the fixed answers; the API checks the city against BillNyay's list, because Kadi must not import a module.
+- Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). Not run: Playwright and a real phone. Hindi and Marathi are machine-written.
+- Next: BimaNyay's new rejection types (waiting periods, non-payable items, missing documents).
+
+### Task (2026-12-22) — How many visits or days a bill line covers (merged as PR 254)
 - When a rate is per visit, day, eye and so on, and the bill line states no number, web and phone ask for it. `PUT /billnyay/cases/{id}/lines/{line_id}/count` saves it in the line's `meta` (`line_count`, with its unit). A number printed on the bill always wins. Rules: `billnyay/rate_basis.py`; decision: the addition to ADR-043.
 - The letter, claim pack and explanation say the number came from the person.
 - Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). Not run: Playwright and a real phone. Hindi and Marathi are machine-written.
-- Next: city tier, ward and accreditation (B2 of the depth plan).
 
 ### Task (2026-12-22) — BillNyay reads the full CGHS list (merged as PR 253)
 - `scripts/import_cghs_rates.py` turns the government PDF into `cghs_full_tier1.json` (1,998 Tier I rows; 40 random rows checked by eye, 0 errors). `billnyay/full_list.py` matches after the 48 hand-picked names (ADR-043, issue 13).

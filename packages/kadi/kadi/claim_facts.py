@@ -30,6 +30,9 @@ class FactKey(str, Enum):
     HOSPITAL_NAME = "hospital_name"
     SUM_INSURED = "sum_insured"
     POLICY_AGE_YEARS = "policy_age_years"
+    HOSPITAL_CITY = "hospital_city"
+    HOSPITAL_ACCREDITATION = "hospital_accreditation"
+    WARD_TYPE = "ward_type"
 
 
 class FactSource(str, Enum):
@@ -49,8 +52,23 @@ class DenialCategory(str, Enum):
     OTHER = "OTHER"
 
 
+class HospitalAccreditation(str, Enum):
+    """The hospital types with their own CGHS rates (ADR-044)."""
+
+    NABH = "NABH"
+    NOT_ACCREDITED = "NOT_ACCREDITED"
+    SUPER_SPECIALITY = "SUPER_SPECIALITY"
+
+
+class WardType(str, Enum):
+    GENERAL = "GENERAL"
+    SEMI_PRIVATE = "SEMI_PRIVATE"
+    PRIVATE = "PRIVATE"
+    NO_ADMISSION = "NO_ADMISSION"
+
+
 MAX_VALUE_CHARS = 4000
-_MAX_CHARS = {FactKey.POLICY_NUMBER: 60, FactKey.CLAIM_NUMBER: 60, FactKey.STATED_REASON: MAX_VALUE_CHARS}
+_MAX_CHARS = {FactKey.POLICY_NUMBER: 60, FactKey.CLAIM_NUMBER: 60, FactKey.HOSPITAL_CITY: 60, FactKey.STATED_REASON: MAX_VALUE_CHARS}
 _DEFAULT_MAX_CHARS = 300
 _UPPER_LIMIT = {
     FactKey.CLAIMED_AMOUNT: 1_000_000_000,
@@ -61,6 +79,11 @@ _UPPER_LIMIT = {
 }
 _QUOTED = frozenset({FactKey.STATED_REASON, FactKey.CLAUSE_CITED})
 _MASKED = _QUOTED | {FactKey.DIAGNOSIS}
+_CODES = {
+    FactKey.DENIAL_CATEGORY: (DenialCategory, "This is not a known type of rejection."),
+    FactKey.HOSPITAL_ACCREDITATION: (HospitalAccreditation, "This is not a known type of hospital."),
+    FactKey.WARD_TYPE: (WardType, "This is not a known type of ward."),
+}
 _NUMBER = re.compile(r"\d{1,12}(?:\.\d{1,2})?", re.ASCII)
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 
@@ -103,9 +126,10 @@ def clean_value(key: FactKey, raw: str, today: date) -> str:
         return _number(key, text)
     if key is FactKey.LETTER_DATE:
         return _past_date(text, today)
-    if key is FactKey.DENIAL_CATEGORY:
-        if text not in DenialCategory.__members__:
-            raise FactError("This is not a known type of rejection.")
+    if key in _CODES:
+        known, problem = _CODES[key]
+        if text not in known.__members__:
+            raise FactError(problem)
         return text
     if len(text) > _MAX_CHARS.get(key, _DEFAULT_MAX_CHARS):
         raise FactError("The text is too long.")

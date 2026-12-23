@@ -230,6 +230,7 @@ The Groq transport uses the standard library only, with a plain client name and 
 |---|---|---|
 | `packages/billnyay/billnyay/data/cghs_rates.json` | 48 CGHS package rows | BillNyay audit |
 | `packages/billnyay/billnyay/data/cghs_full_tier1.json` | The full CGHS Tier I list, 1,998 rows, written by `scripts/import_cghs_rates.py` | BillNyay audit, after the 48 |
+| `packages/billnyay/billnyay/data/cghs_other_cities.json` | The same 1,998 rows with Tier II and Tier III rates, and the cities the document names; same script | BillNyay audit, once the person names the city |
 | `packages/billnyay/billnyay/data/cghs_aliases.json` | Spellings and phrases for the full list; not clinically reviewed | BillNyay matching |
 | `packages/billnyay/billnyay/data/law_library.json` | Legal references for letters | BillNyay, BimaNyay |
 | `packages/billnyay/billnyay/data/matcher_synonyms.json` | Bill-line synonyms | BillNyay matching |

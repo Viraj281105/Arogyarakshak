@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { AuditResults } from '../app/components/modules/billnyay/AuditResults';
+import { HospitalDetails } from '../app/components/modules/billnyay/HospitalDetails';
 import { composeAudit } from '../app/components/modules/billnyay/AuditResults';
 import type { AuditResultItem } from '../app/components/modules/billnyay/types';
 
@@ -99,5 +100,40 @@ describe('a bill line whose rate needs a count', () => {
 
   it('asks nothing when the bill states the count or the rate is for one service', () => {
     assert.ok(!show({ count: null }).includes('does this line cover'));
+  });
+});
+
+describe('whose CGHS rates the bill was compared with', () => {
+  const show = (hospital: object, onHospital: (() => Promise<void>) | undefined = async () => {}, currentLang: 'en' | 'hi' = 'en') =>
+    renderToString(
+      createElement(AuditResults, {
+        currentLang,
+        onHospital,
+        audit: {
+          case_id: 'c', total_charged: 100, total_benchmark: 0, benchmarked_charged: 0, potential_savings: 0, deviations_count: 0,
+          benchmarked_count: 0, unmatched_count: 0, unmatched_amount: 0, audit_items: [line({ charged: 100 })],
+          hospital: { city: null, tier: 'I', accreditation: null, ward: null, ...hospital },
+        },
+      }),
+    ).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
+
+  it('says what is only assumed and asks the three questions, each with a way to say I do not know', () => {
+    const html = show({});
+    for (const text of ['Tier I) are assumed', 'NABH-accredited hospital is assumed', 'semi-private ward is assumed', 'Where is the hospital?', 'Which ward was it?', 'Allahabad (Prayagraj)']) assert.ok(html.includes(text), text);
+    assert.strictEqual(html.match(/I don't know/g)?.length, 3);
+    assert.match(html, /do not cap what a private hospital may charge/);
+  });
+
+  it('names the answers in use and no longer calls them assumed', () => {
+    const html = show({ city: 'Nashik', tier: 'II', accreditation: 'NOT_ACCREDITED', ward: 'PRIVATE' });
+    assert.ok(html.includes('Nashik: rates for Tier II cities') && html.includes('5% is added'));
+    assert.ok(!html.includes('assumed'));
+  });
+
+  it('says why nothing is taken off for a general ward', () => assert.match(show({ ward: 'GENERAL' }), /so nothing was taken off/));
+
+  it('shows whose rates were used without the questions where answers cannot be saved', () => {
+    const html = renderToString(createElement(HospitalDetails, { hospital: { tier: 'I' } }));
+    assert.ok(html.includes('Which CGHS rates were used') && !html.includes('<form'));
   });
 });

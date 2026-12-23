@@ -24,7 +24,7 @@ export async function ReferenceCoverage() {
       <p className="lp-kicker">{tr("What it checks against")}</p>
       <h2 id="lp-coverage-title" className="lp-heading">{tr("A small, honest reference set — counted, not claimed.")}</h2>
       <p className="lp-section-lede">
-        {tr("These are the reference tables in this build. The bill check also reads the full CGHS Tier I list of {count} rows and asks you when several could fit. The medicine table is a small curated subset. A line or medicine outside them is reported as not checked.", { count: CGHS_FULL_LIST_ROWS.toLocaleString("en-IN") })}
+        {tr("These are the reference tables in this build. The bill check also reads the full CGHS list of {count} rows and asks you when several could fit. The medicine table is a small curated subset. A line or medicine outside them is reported as not checked.", { count: CGHS_FULL_LIST_ROWS.toLocaleString("en-IN") })}
       </p>
     </header>
 

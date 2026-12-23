@@ -47,4 +47,4 @@ The matcher was committed first (`bfc29df`). The 110 lines were then scored once
 **Read the 98% with care.** One author wrote the lines, the labels and the matcher. Zero errors in 110 lines still allows a true rate of up to about 3%.
 On 135 other lines found in this repository's older test files, all written before this matcher, the full list set a rate on 8 more lines and asked about 19.
 All 8 rates looked right when read by eye. Common real lines such as "Room Rent" and "Operation Theatre Charges" still get no rate, because CGHS prices them inside packages or by entitlement.
-The import checks all passed: 1,998 rows in each tier list, 0 errors in 40 random rows.
+The import checks all passed: 1,998 rows in each tier list, 0 errors in 40 random rows. Since 2026-12-23 the Tier II and Tier III rates are used too (ADR-044); the matcher did not change, so this test was not run again.

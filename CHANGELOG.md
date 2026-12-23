@@ -33,9 +33,12 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BillNyay uses the CGHS rate for your hospital.** It asks for the city, the type of hospital and the ward ("I don't know" is allowed) and
+  uses the government's own rate for them. What you do not say is assumed and marked as assumed, on screen, in the letter and in the claim
+  pack. Web and phone, in three languages (ADR-044).
 - **BillNyay asks how many visits, days or eyes a bill line covers** when the CGHS rate needs it and the bill does not say. The number can be
   changed or removed, and the letter and claim pack say it came from you. Web and phone, in three languages.
-- **BillNyay compares bills with the full CGHS Tier I list**, 1,998 rows instead of 48 names. When a line could mean several rows the app shows
+- **BillNyay compares bills with the full CGHS list**, 1,998 rows instead of 48 names. When a line could mean several rows the app shows
   them and asks; you can pick one, say none fits, or change your answer later. Every result, the letter and the claim pack name the row and its
   code. Web and phone, in three languages (ADR-043). CGHS rates still do not cap private hospitals.
 - **BimaNyay uses each rule only for letters it was in force for.** The 60-month protection needs a letter from October 2024 or later, and the

@@ -4,9 +4,11 @@ import React, { useEffect, useId, useState } from "react";
 import { LOCALE, msg } from "../../i18n/format";
 import { useT } from "../../i18n/useT";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
-import type { ClaimFact, FactKey } from "../../shared/api-client";
+import { hospitalAnswerText } from "../../lib/hospitalAnswers";
+import type { ClaimFact, FactKey, HospitalForm } from "../../shared/api-client";
 import { useLanguage } from "../../shell/ShellProvider";
 import { translations } from "../../translations";
+import { HospitalOptions } from "../modules/billnyay/HospitalDetails";
 import { ConfirmationDialog } from "../ui/Overlays";
 import { ErrorState, LoadingState } from "../ui/States";
 
@@ -25,7 +27,11 @@ const LABEL: Record<FactKey, string> = {
   hospital_name: msg("Hospital"),
   sum_insured: msg("Sum insured"),
   policy_age_years: msg("Years the policy has been held"),
+  hospital_city: msg("City of the hospital"),
+  hospital_accreditation: msg("Type of hospital"),
+  ward_type: msg("Ward"),
 };
+const HOSPITAL_FIELD: Partial<Record<FactKey, keyof HospitalForm>> = { hospital_city: "city", hospital_accreditation: "accreditation", ward_type: "ward" };
 const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(["claimed_amount", "paid_amount", "denied_amount", "sum_insured"]);
 
 /** The facts the person confirmed for this case (ADR-041): they can see, correct and remove every one. */
@@ -65,7 +71,7 @@ export function ClaimDetails({ caseId }: { caseId: string }) {
       ) : facts === null ? (
         <LoadingState label={tr("Loading your claim details…")} minHeight="4rem" />
       ) : facts.length === 0 ? (
-        <p className="ws-muted">{tr("Nothing saved yet. Details are saved when you confirm them from a letter, check a denial or fill in the pre-authorisation form.")}</p>
+        <p className="ws-muted">{tr("Nothing saved yet. Details are saved when you confirm them from a letter, check a denial, fill in the pre-authorisation form or answer the questions about the hospital.")}</p>
       ) : (
         <ul className="ws-actions">
           {facts.map((fact) => (
@@ -96,9 +102,11 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
     NOT_MEDICALLY_NECESSARY: tr("Treatment said not to be medically necessary"),
     OTHER: tr("Another reason (not listed)"),
   };
+  const hospitalField = HOSPITAL_FIELD[fact.key];
   const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" });
   const shown = (value: string) => {
     if (fact.key === "denial_category") return types[value] ?? value;
+    if (hospitalField) return hospitalAnswerText(value, tr);
     if (AMOUNTS.has(fact.key)) return `₹${Number(value).toLocaleString("en-IN")}`;
     // A date on a letter is a calendar day: midday keeps it the same day in every time zone.
     return fact.key === "letter_date" ? day(`${value}T12:00:00`) : value;
@@ -164,6 +172,10 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
             {fact.key === "denial_category" ? (
               <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
                 {Object.entries(types).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </select>
+            ) : hospitalField ? (
+              <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
+                <HospitalOptions field={hospitalField} />
               </select>
             ) : fact.key === "stated_reason" ? (
               <textarea {...control} className="textarea-field" rows={3} onChange={(e) => setDraft(e.target.value)} />

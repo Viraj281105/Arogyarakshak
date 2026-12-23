@@ -20,9 +20,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import KadiCase, KadiEntity
 from app.services.case_context import load_case_entities
+from app.services.claim_facts import hospital_of
 from billnyay.agents.icd_audit import ICDProcedureAuditItem, audit_icd_procedure_consistency
 from billnyay import full_list
 from billnyay.explain import explain_audit_line
+from billnyay.hospital import Hospital, describe, entry_at, rate_version
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line, count_words, most_possible
 from kadi.explanation import Explanation
@@ -230,6 +232,17 @@ class AuditResultItem(BaseModel):
     count: Optional[LineCount] = None
 
 
+class AuditHospital(BaseModel):
+    """What the person said about the hospital. Null means not said: a Tier I city, an NABH-accredited hospital and a
+    semi-private ward are then assumed."""
+
+    city: Optional[str] = None
+    # The CGHS city tier whose rates were used.
+    tier: Literal["I", "II", "III"] = "I"
+    accreditation: Optional[Literal["NABH", "NOT_ACCREDITED", "SUPER_SPECIALITY"]] = None
+    ward: Optional[Literal["GENERAL", "SEMI_PRIVATE", "PRIVATE", "NO_ADMISSION"]] = None
+
+
 class AuditResponse(BaseModel):
     case_id: str
     total_charged: float
@@ -243,6 +256,8 @@ class AuditResponse(BaseModel):
     unmatched_count: int
     unmatched_amount: float
     audit_items: List[AuditResultItem]
+    # Whose rates were used. Defaulted so that older stored results still load.
+    hospital: AuditHospital = AuditHospital()
 
 
 async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
@@ -255,15 +270,16 @@ async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
         db, case_id, ["billing_item"], module="billnyay", context="line_items"
     )
 
-    return audit_billing_lines(case_id, billing_items)
+    return audit_billing_lines(case_id, billing_items, hospital=await hospital_of(db, case_id))
 
 
 def audit_billing_lines(
-    case_id: str, billing_items: List[Any], rates_source: Optional[Dict[str, Any]] = None
+    case_id: str, billing_items: List[Any], rates_source: Optional[Dict[str, Any]] = None, hospital: Hospital = Hospital()
 ) -> AuditResponse:
     """Pure CGHS audit of billing lines (objects with ``.name`` and ``.value``).
 
     A rate table passed in is used alone; otherwise the full CGHS list is used after the hand-picked names.
+    `hospital` picks the rates for its city, accreditation and ward; unsaid answers are assumed (billnyay.hospital).
 
     Split out of ``build_case_audit`` so the evaluation harness exercises exactly the
     production decision logic without a database.
@@ -287,11 +303,12 @@ def audit_billing_lines(
         item_meta = getattr(item, "meta", None)
         item_meta = item_meta if isinstance(item_meta, dict) else {}
         row = _row_for_line(item.name, item_meta.get(CHOICE_KEY), rates_source, use_full_list)
+        row = row._replace(entry=entry_at(row.entry, hospital))
         entry = row.entry if isinstance(row.entry, dict) else {}
         line_fields = {
             "line_id": getattr(item, "id", None),
             "cghs_row": _public_row(entry),
-            "candidates": [_public_row(full_list.entry_for(c.code)) for c in row.offered],
+            "candidates": [_public_row(entry_at(full_list.entry_for(c.code), hospital)) for c in row.offered],
             "choice": row.choice,
         }
 
@@ -302,9 +319,10 @@ def audit_billing_lines(
                 item_name=_item.name, charged=_charged, status=status,
                 source_file=_meta.get("source_file"), matched_key=_row.key,
                 matched_entry=_row.entry, how_matched=_row.how, choice=_row.choice, offered=len(_row.offered),
-                rates_version=CGHS_VERSION, benchmark_total=benchmark_total,
+                rates_version=rate_version(CGHS_VERSION, hospital), benchmark_total=benchmark_total,
                 deviation_percentage=dev, benchmark_basis=basis, not_benchmarked_reason=reason,
                 given_count=count_words(_unit, count.answer) if count and count.answer else None,
+                hospital_details=describe(hospital) if hospital != Hospital() else None,
             )
 
         matched_rate, is_bundled = _rate_of(row.entry) if row.key is not None else (None, False)
@@ -338,6 +356,8 @@ def audit_billing_lines(
                 )
                 continue
             matched_rate = line.benchmark_total
+            if entry.get("ward_note"):
+                basis_text = f"{basis_text}, {entry['ward_note']}"
             excluded = entry.get("excludes_note")
             if excluded:
                 basis_text = f"{basis_text}. {excluded}" if basis_text else excluded
@@ -407,6 +427,7 @@ def audit_billing_lines(
         unmatched_count=unmatched_count,
         unmatched_amount=round(unmatched_amount, 2),
         audit_items=audit_items,
+        hospital=AuditHospital(city=hospital.city, tier=hospital.tier, accreditation=hospital.accreditation, ward=hospital.ward),
     )
 
 

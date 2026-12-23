@@ -9,6 +9,7 @@ import type { AuditResponse, AuditResultItem } from "./types";
 import { useT } from "../../../i18n/useT";
 import { linesToChoose, linesToCount } from "../../../shared/api-client";
 import { CghsRowPicker, type SaveChoice } from "./CghsRowPicker";
+import { HospitalDetails, type SaveHospital } from "./HospitalDetails";
 import { LineCountForm, type SaveCount } from "./LineCount";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -38,11 +39,13 @@ export function AuditResults({
   currentLang,
   onChoose,
   onCount,
+  onHospital,
 }: {
   audit: AuditResponse;
   currentLang: Language;
   onChoose?: SaveChoice;
   onCount?: SaveCount;
+  onHospital?: SaveHospital;
 }) {
   const tr = useT();
   const t = translations[currentLang].modules.billnyay;
@@ -83,7 +86,9 @@ export function AuditResults({
         />
       </div>
 
-      <p className="bn-fine">{tr("Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.")}</p>
+      <p className="bn-fine">{tr("Compared with CGHS rates effective 13 October 2025. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.")}</p>
+
+      {audit.hospital && <HospitalDetails hospital={audit.hospital} onSave={onHospital} />}
 
       {audit.total_charged > 0 && segments.length > 0 && (
         <StackedBarChart

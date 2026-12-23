@@ -51,6 +51,7 @@ def explain_audit_line(
     choice: Optional[str] = None,
     offered: int = 0,
     given_count: Optional[str] = None,
+    hospital_details: Optional[str] = None,
 ) -> Explanation:
     """`status` is the audit's own status (overcharged / within_benchmark / bundled /
     not_benchmarked); this function reports it, it does not re-decide it."""
@@ -84,6 +85,11 @@ def explain_audit_line(
     if given_count is not None:
         evidence.append(EvidenceItem(label="Count you gave", value=given_count, provenance=ProvenanceClass.USER_ENTERED))
 
+    if hospital_details is not None and matched_key is not None:
+        evidence.append(
+            EvidenceItem(label="Hospital details you gave", value=hospital_details, provenance=ProvenanceClass.USER_ENTERED)
+        )
+
     if matched_key is not None:
         rate = entry.get("benchmark_rate")
         rules.append(
@@ -104,6 +110,7 @@ def explain_audit_line(
                 + [
                     fact(label, value)
                     for label, value in (
+                        ("This rate is for", entry.get("rate_is_for")),
                         ("Not included in this rate", entry.get("excludes_note")),
                         ("Page of the notification file", (entry.get("source") or {}).get("page")),
                     )
@@ -174,8 +181,9 @@ def explain_audit_line(
         Undetermined(
             code="REFERENCE_IS_BENCHMARK",
             reason=(
-                "The CGHS rate is a benchmark, not the rate a private hospital is bound to charge, and the "
-                "system has not checked room category, package inclusions or accreditation tier."
+                "The CGHS rate is a benchmark, not the rate a private hospital is bound to charge. The system has not "
+                "checked what the package included, or the hospital's city, accreditation and ward: those are the ones you gave, "
+                "or assumed when you gave none."
             ),
         )
     )

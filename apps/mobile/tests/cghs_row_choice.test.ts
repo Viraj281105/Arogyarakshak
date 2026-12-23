@@ -40,3 +40,19 @@ describe('mobile: saying how many visits or days a bill line covers', () => {
     assert.match(read('screens', 'BillNyayScreen.tsx'), /showNewAudit\(await api\.billnyay\.setLineCount\(caseId, lineId, count\)\)/);
   });
 });
+
+describe('mobile: saying whose CGHS rates apply', () => {
+  const form = read('screens', 'billnyay', 'HospitalDetails.tsx');
+  const screen = read('screens', 'BillNyayScreen.tsx');
+
+  it('says what is assumed and lets every question be answered with "I don\'t know"', () => {
+    for (const text of ['(Tier I) are assumed', 'NABH-accredited hospital is assumed', 'semi-private ward is assumed', "I don't know"]) assert.ok(form.includes(text), text);
+    for (const list of ['...shown, ...places', '...ACCREDITATIONS', '...WARDS']) assert.ok(form.includes(`[${list}, '']`), list);
+  });
+
+  it('is shown with the audit and saves to the shared claim record', () => {
+    assert.match(read('screens', 'billnyay', 'AuditResultsCard.tsx'), /<HospitalDetails hospital=\{auditResult\.hospital\} onSave=\{onHospital\} \/>/);
+    assert.match(screen, /await saveClaimFacts\(caseId, save\)/);
+    assert.match(screen, /showNewAudit\(await api\.billnyay\.audit\(caseId\)\)/);
+  });
+});

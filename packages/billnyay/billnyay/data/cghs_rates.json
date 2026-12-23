@@ -8,7 +8,7 @@
     "city_tier": "I",
     "accreditation": "NABH",
     "ward": "semi-private",
-    "note": "Page numbers are pages of the PDF file. Only names that identify one official rate are listed. General-ward and private-ward package rates differ by 5 percent and are not modelled."
+    "note": "Page numbers are pages of the PDF file. Only names that identify one official rate are listed. billnyay.hospital picks the rate for another city, accreditation or ward (ADR-044)."
   },
   "billing_unit_note": "billing_unit says what one benchmark_rate covers: per_day, per_visit, per_session, per_shift, per_bottle or per_service. Recurring units need the bill line to state a count (billnyay.rate_basis); otherwise the line is not benchmarked.",
   "rates": {

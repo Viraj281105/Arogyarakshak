@@ -23,7 +23,7 @@ say which row they mean.
 - A person can pick a wrong row. The claim pack says the person chose it.
 - Rows priced per visit, day or eye still need a number. See the addition below.
 - A letter drafted before a choice stays in the claim pack until it is drafted again. The screens say it is out of date.
-- Only accredited (NABH) hospitals in Tier I cities are covered. Rates still do not cap what a private hospital may charge a private patient.
+- Only accredited (NABH) hospitals in Tier I cities were covered at first; ADR-044 adds the others. Rates still do not cap what a private hospital may charge a private patient.
 - Results: `docs/evaluation/cghs-full-list.md`.
 
 ## Addition, 2026-12-22: how many visits, days or eyes

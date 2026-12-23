@@ -32,6 +32,7 @@ from app.models import BillNyayAppeal, KadiCase, KadiEntity
 from app.services import billnyay_audit
 from app.services.billnyay_llm import llm_client, standard_appeal_letter
 from app.services.case_context import load_case_entities
+from app.services.claim_facts import hospital_of
 from billnyay.agents.auditor import StructuredDenial, keep_only_quoted_facts, run_auditor_agent
 from billnyay.agents.clinician import run_clinician_agent
 from billnyay.agents.consensus import (
@@ -45,6 +46,7 @@ from billnyay.agents.feedback_loop import DraftingResult, draft_with_self_correc
 from billnyay.agents.judge import run_judge_agent
 from billnyay.agents.regulatory import run_regulatory_agent
 from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
+from billnyay.hospital import rate_version
 from billnyay.tools.pdf_compiler import compile_appeal_packet_bytes
 from billnyay.tools.pdf_integrity import compute_sha256, sign_document
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
@@ -204,7 +206,8 @@ async def offline_bill_query_letter(db: AsyncSession, case_id: str, language: st
     ]
     if not lines:
         return None
-    return render_bill_query_letter(lines, billnyay_audit.CGHS_VERSION, language)
+    hospital = await hospital_of(db, case_id)
+    return render_bill_query_letter(lines, rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital)
 
 
 async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> AppealResponse:
