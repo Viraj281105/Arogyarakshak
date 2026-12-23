@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from billnyay.hospital import describe, from_answers
+
 NOT_AVAILABLE = "Not available for this case"
 
 # Provenance classes used in the manifest. These describe HOW a section's content came to
@@ -150,7 +152,8 @@ def _audit_section(data: ClaimPackInput) -> _Section:
     lines = [
         "HOSPITAL BILL AUDIT (billed amounts vs CGHS reference rates)",
         "A line 'above reference' is a question to put to the hospital, not proof of overcharging.",
-        "Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities.",
+        "Compared with CGHS rates effective 13 October 2025. Whose rates were used:",
+        f"  {describe(from_answers(a.get('hospital') or {}))}.",
         "Implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals;",
         "for other patients they do not cap what a private hospital may charge.",
         "",

@@ -98,7 +98,7 @@ const FAQ_EN: FaqItem[] = [
     topic: "findings",
     question: "Why does a line say \"Not compared\"?",
     answer: [
-      `BillNyay only compares a line when it finds a matching reference row and the line states enough to convert the unit (for example, how many days). The reference is the full CGHS Tier I list of ${CGHS_FULL_LIST_ROWS.toLocaleString("en-IN")} rows. When several rows could fit, it asks you to choose. Room rent, medicines and hospital-specific names often have no row. A line that is not compared is neither fair nor unfair as far as the tool can tell.`,
+      `BillNyay only compares a line when it finds a matching reference row and the line states enough to convert the unit (for example, how many days). The reference is the full CGHS list of ${CGHS_FULL_LIST_ROWS.toLocaleString("en-IN")} rows. When several rows could fit, it asks you to choose. Room rent, medicines and hospital-specific names often have no row. A line that is not compared is neither fair nor unfair as far as the tool can tell.`,
     ],
     keywords: "not benchmarked unmatched billnyay cghs",
   },

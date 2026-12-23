@@ -42,9 +42,9 @@ describe('mobile BimaNyay portal link', () => {
 });
 
 describe('mobile BillNyay says which reference rates it used', () => {
-  it('the audit card names the date, tier and hospital type, and that private charges are not capped', () => {
+  it('the audit card names the date and whose rates, and that private charges are not capped', () => {
     const card = readFileSync(join(__dirname, '..', 'src', 'screens', 'billnyay', 'AuditResultsCard.tsx'), 'utf8');
-    assert.match(card, /tr\('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities\.[^']*do not cap what a private hospital may charge\.'\)/);
+    assert.match(card, /tr\('Compared with CGHS rates effective 13 October 2025\.[^']*do not cap what a private hospital may charge\.'\)/);
   });
 });
 

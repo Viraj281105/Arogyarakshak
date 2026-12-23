@@ -15,6 +15,8 @@ native speaker.
 from dataclasses import dataclass
 from typing import Iterable, List, Optional
 
+from billnyay.hospital import OTHER_PLACE, OTHER_PLACE_TIER_II, Hospital
+
 
 @dataclass(frozen=True)
 class QueriedLine:
@@ -44,6 +46,16 @@ _TEXT = {
         "heading": "Lines billed above the reference:",
         "line": "- {item}: billed {charged}; CGHS reference {reference}{basis}",
         "count": "count given by the patient, not stated on the bill",
+        "rates": "Rates used: {city}; {accreditation}; {ward}. Please tell me if any of these is wrong.",
+        "city": "Tier {tier} city",
+        "assumed": "assumed",
+        "NABH": "NABH-accredited hospital",
+        "NOT_ACCREDITED": "hospital without NABH accreditation",
+        "SUPER_SPECIALITY": "super-speciality hospital",
+        "GENERAL": "general ward (the semi-private rate is shown, without the 5% reduction)",
+        "SEMI_PRIVATE": "semi-private ward",
+        "PRIVATE": "private ward",
+        "NO_ADMISSION": "no admission to a ward",
         "ask": (
             "For each line, please state what the charge covers, the quantity and unit rate used, and "
             "any package or tariff that applies, and reply in writing."
@@ -61,6 +73,16 @@ _TEXT = {
         "heading": "संदर्भ से अधिक बिल की गई मदें:",
         "line": "- {item}: बिल {charged}; CGHS संदर्भ {reference}{basis}",
         "count": "संख्या रोगी ने बताई, बिल में नहीं लिखी",
+        "rates": "उपयोग की गई दरें: {city}; {accreditation}; {ward}। इनमें से कुछ गलत हो तो कृपया बताएँ।",
+        "city": "टियर {tier} शहर",
+        "assumed": "मान लिया गया",
+        "NABH": "NABH मान्यता प्राप्त अस्पताल",
+        "NOT_ACCREDITED": "NABH मान्यता के बिना अस्पताल",
+        "SUPER_SPECIALITY": "सुपर-स्पेशलिटी अस्पताल",
+        "GENERAL": "जनरल वार्ड (अर्ध-निजी वार्ड की दर दिखाई गई है, 5% की कमी के बिना)",
+        "SEMI_PRIVATE": "अर्ध-निजी वार्ड",
+        "PRIVATE": "निजी वार्ड",
+        "NO_ADMISSION": "वार्ड में भर्ती नहीं",
         "ask": (
             "कृपया प्रत्येक मद के लिए बताएँ कि शुल्क में क्या शामिल है, कितनी मात्रा और किस इकाई दर पर, "
             "और कौन-सा पैकेज या टैरिफ लागू है, तथा लिखित उत्तर दें।"
@@ -78,6 +100,16 @@ _TEXT = {
         "heading": "संदर्भापेक्षा जास्त बिल केलेल्या बाबी:",
         "line": "- {item}: बिल {charged}; CGHS संदर्भ {reference}{basis}",
         "count": "संख्या रुग्णाने सांगितली, बिलात नमूद नाही",
+        "rates": "वापरलेले दर: {city}; {accreditation}; {ward}. यातील काही चुकीचे असल्यास कृपया कळवा.",
+        "city": "टियर {tier} शहर",
+        "assumed": "गृहीत धरले",
+        "NABH": "NABH मान्यताप्राप्त रुग्णालय",
+        "NOT_ACCREDITED": "NABH मान्यता नसलेले रुग्णालय",
+        "SUPER_SPECIALITY": "सुपर-स्पेशालिटी रुग्णालय",
+        "GENERAL": "जनरल वॉर्ड (निम-खाजगी वॉर्डचा दर दाखवला आहे, 5% कपात न करता)",
+        "SEMI_PRIVATE": "निम-खाजगी वॉर्ड",
+        "PRIVATE": "खाजगी वॉर्ड",
+        "NO_ADMISSION": "वॉर्डमध्ये दाखल नाही",
         "ask": (
             "कृपया प्रत्येक बाबीसाठी शुल्कात काय समाविष्ट आहे, किती प्रमाण आणि कोणत्या एकक दराने, आणि कोणते "
             "पॅकेज किंवा टॅरिफ लागू आहे ते सांगा आणि लेखी उत्तर द्या."
@@ -87,7 +119,24 @@ _TEXT = {
 }
 
 
-def render_bill_query_letter(lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en") -> str:
+def _rates_used(t: dict, hospital: Hospital) -> str:
+    """Which rates the lines were compared with, and which of the three details nobody has confirmed."""
+    def said(answer: Optional[str], words: str) -> str:
+        return words if answer else f"{words} ({t['assumed']})"
+
+    city = t["city"].format(tier=hospital.tier)
+    if hospital.city and hospital.city not in (OTHER_PLACE, OTHER_PLACE_TIER_II):
+        city += f" ({hospital.city})"
+    return t["rates"].format(
+        city=said(hospital.city, city),
+        accreditation=said(hospital.accreditation, t[hospital.accreditation or "NABH"]),
+        ward=said(hospital.ward, t[hospital.ward or "SEMI_PRIVATE"]),
+    )
+
+
+def render_bill_query_letter(
+    lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en", hospital: Optional[Hospital] = None
+) -> str:
     """The letter text. `lines` must be the audit's lines above the reference; at least one."""
     lines: List[QueriedLine] = list(lines)
     if not lines:
@@ -99,6 +148,7 @@ def render_bill_query_letter(lines: Iterable[QueriedLine], rate_version: Optiona
         t["to"],
         "",
         t["intro"].format(version=rate_version or "(version not recorded)"),
+        *(["", _rates_used(t, hospital)] if hospital is not None else []),
         "",
         t["heading"],
     ]

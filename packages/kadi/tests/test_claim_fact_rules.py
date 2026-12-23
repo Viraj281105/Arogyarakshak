@@ -95,3 +95,18 @@ def test_a_quote_needs_a_letter_and_is_masked_and_not_stored_twice():
     assert "Ramesh" not in clean_quote(key, FactSource.INSURER_LETTER, "Mr. Ramesh Kulkarni, see clause 4.1", "4.1")
     assert clean_quote(key, FactSource.INSURER_LETTER, "Clause 4.1", "Clause 4.1") is None
     assert clean_quote(key, FactSource.TYPED, None, "4.1") is None
+
+
+@pytest.mark.parametrize("key, good, bad", [
+    ("hospital_accreditation", "NOT_ACCREDITED", "nabh"), ("ward_type", "SEMI_PRIVATE", "Deluxe"),
+])
+def test_hospital_answers_are_one_of_the_known_ones(key, good, bad):
+    assert value(key, good) == good
+    with pytest.raises(FactError):
+        value(key, bad)
+
+
+def test_a_city_is_a_short_name():
+    assert value("hospital_city", " Nashik ") == "Nashik"
+    with pytest.raises(FactError):
+        value("hospital_city", "x" * 61)

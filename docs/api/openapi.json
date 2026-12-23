@@ -577,6 +577,67 @@
         "title": "AssignRequest",
         "type": "object"
       },
+      "AuditHospital": {
+        "description": "What the person said about the hospital. Null means not said: a Tier I city, an NABH-accredited hospital and a\nsemi-private ward are then assumed.",
+        "properties": {
+          "accreditation": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NABH",
+                  "NOT_ACCREDITED",
+                  "SUPER_SPECIALITY"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accreditation"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "tier": {
+            "default": "I",
+            "enum": [
+              "I",
+              "II",
+              "III"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "enum": [
+                  "GENERAL",
+                  "SEMI_PRIVATE",
+                  "PRIVATE",
+                  "NO_ADMISSION"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          }
+        },
+        "title": "AuditHospital",
+        "type": "object"
+      },
       "AuditResponse": {
         "properties": {
           "audit_items": {
@@ -601,6 +662,12 @@
           "deviations_count": {
             "title": "Deviations Count",
             "type": "integer"
+          },
+          "hospital": {
+            "$ref": "#/components/schemas/AuditHospital",
+            "default": {
+              "tier": "I"
+            }
           },
           "potential_savings": {
             "title": "Potential Savings",
@@ -1901,7 +1968,7 @@
             "items": {
               "$ref": "#/components/schemas/ClaimFactInput"
             },
-            "maxItems": 14,
+            "maxItems": 17,
             "minItems": 1,
             "title": "Facts",
             "type": "array"
@@ -3194,7 +3261,10 @@
           "diagnosis",
           "hospital_name",
           "sum_insured",
-          "policy_age_years"
+          "policy_age_years",
+          "hospital_city",
+          "hospital_accreditation",
+          "ward_type"
         ],
         "title": "FactKey",
         "type": "string"

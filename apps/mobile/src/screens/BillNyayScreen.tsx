@@ -19,8 +19,10 @@ import { api, BillNyayAuditResponse, BillNyayAppealResponse, ApiError, Plausibil
 import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
 import { clearActiveCase, resolveCaseId } from '../services/activeCase';
+import { removeClaimFact, saveClaimFacts } from '../services/claimFacts';
 import { AppealCard } from './billnyay/AppealCard';
 import { AuditResultsCard } from './billnyay/AuditResultsCard';
+import type { SaveHospital } from './billnyay/HospitalDetails';
 import { PlausibilityCard } from './billnyay/PlausibilityCard';
 import { tr } from '../translations/tr';
 
@@ -117,6 +119,23 @@ export const BillNyayScreen: React.FC = () => {
   };
   const handleCount = async (lineId: string, count: number | null) => {
     if (caseId) showNewAudit(await api.billnyay.setLineCount(caseId, lineId, count));
+  };
+  // The answers belong to the case, so other modules can read them. The new audit is fetched even if only some were saved.
+  const handleHospital: SaveHospital = async ({ save, remove }) => {
+    if (!caseId) return;
+    let problem: unknown = null;
+    try {
+      for (const key of remove) await removeClaimFact(caseId, key);
+      if (save.length > 0) await saveClaimFacts(caseId, save);
+    } catch (err) {
+      problem = err;
+    }
+    try {
+      showNewAudit(await api.billnyay.audit(caseId));
+    } catch (err) {
+      problem ??= err;
+    }
+    if (problem) throw problem;
   };
 
   const handleOpenScanner = () => {
@@ -243,7 +262,7 @@ export const BillNyayScreen: React.FC = () => {
       </Card>
 
       {/* Audit Results */}
-      {auditResult && <AuditResultsCard auditResult={auditResult} onChoose={handleChooseRow} onCount={handleCount} />}
+      {auditResult && <AuditResultsCard auditResult={auditResult} onChoose={handleChooseRow} onCount={handleCount} onHospital={handleHospital} />}
       {letterOutdated && (
         <Text accessibilityLiveRegion="polite" style={{ color: colors.statusWarning, fontSize: typography.sizes.sm, marginTop: spacing.sm }}>
           {tr('Your choice changed the comparison, so the earlier letter is out of date. Draft it again.')}

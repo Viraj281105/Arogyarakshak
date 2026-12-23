@@ -106,3 +106,5 @@ All three recommendations were approved on 2026-12-20.
    old and new. The alternative is to overwrite it, and then follow-ups work only in one sitting.
 3. **Turn it on by default for a case with consent?** Recommended: yes, with the list visible on the case page. The alternative
    is to ask "save these to my case?" each time, which is safer but easy to miss.
+
+**Addition, 2026-12-23:** three more facts say which CGHS rates apply: `hospital_city`, `hospital_accreditation` and `ward_type` (ADR-044).

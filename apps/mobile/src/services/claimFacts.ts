@@ -3,6 +3,7 @@ import { apiClient } from '../api/client';
 import type { ApiError } from '../api';
 import { claimFactPaths, type ClaimFact, type ClaimFactInput, type ClaimFactList, type FactKey } from '../shared/api-client';
 import { msg } from '../translations/tr';
+import { hospitalAnswerText } from './hospitalAnswers';
 
 /** A case whose owner did not agree to keep details has none: that is an answer, not a failure. */
 export const loadClaimFacts = (caseId: string): Promise<ClaimFact[]> =>
@@ -38,12 +39,17 @@ export const FACT_LABEL: Record<FactKey, string> = {
   hospital_name: msg('Hospital'),
   sum_insured: msg('Sum insured'),
   policy_age_years: msg('Years the policy has been held'),
+  hospital_city: msg('City of the hospital'),
+  hospital_accreditation: msg('Type of hospital'),
+  ward_type: msg('Ward'),
 };
 
+const HOSPITAL_ANSWERS: ReadonlySet<FactKey> = new Set<FactKey>(['hospital_city', 'hospital_accreditation', 'ward_type']);
 const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(['claimed_amount', 'paid_amount', 'denied_amount', 'sum_insured']);
 
 /** How a saved value is shown; the types of denial come in the person's language from the form. */
 export function factText(key: FactKey, value: string, categoryLabels: Record<string, string>): string {
   if (key === 'denial_category') return categoryLabels[value] ?? value;
+  if (HOSPITAL_ANSWERS.has(key)) return hospitalAnswerText(value);
   return AMOUNTS.has(key) ? `₹${Number(value).toLocaleString('en-IN')}` : value;
 }

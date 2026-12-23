@@ -81,7 +81,7 @@ charged twice, and what to ask the hospital.
 | ID | Work | Size | Done when |
 |---|---|---|---|
 | B1 | Load the CGHS rate list from `data/raw/cghs_rates.pdf` (332 pages) by script, with a hand check of a random sample. Issue 13 | L | Every priced service has a row with its code and page; sample errors are zero. **Done for Tier I on 2026-12-22** (ADR-043) |
-| B2 | City tier, ward and accreditation variants; ask the person which applies, "I don't know" allowed | M | The rate shown states its tier, ward and accreditation |
+| B2 | City tier, ward and accreditation variants; ask the person which applies, "I don't know" allowed | M | The rate shown states its tier, ward and accreditation. **Done on 2026-12-23** (ADR-044) |
 | B3 | Matching: abbreviations (CBC, LFT, 2D Echo), Indian hospital wording, Hindi and Marathi item names. Ambiguous lines show the candidates and let the person choose | L | Pass mark below. **Done on 2026-12-22 except Hindi and Marathi item names**; tested on invented lines only |
 | B4 | Arithmetic checks that need no rate: duplicate lines, totals that do not add up, days billed against admission dates, items usually inside a package billed again | M | Each finding shows the lines and the sum |
 | B5 | Package view: match a procedure to its package rate and list what was billed on top, with implants separate | M | Shown only where the CGHS document itself states the inclusion |

@@ -39,9 +39,9 @@ describe('BimaNyay shows an outcome, what is missing and what to ask', () => {
 });
 
 describe('BillNyay says which reference rates it used', () => {
-  it('the audit result names the date, tier and hospital type, and that private charges are not capped', () => {
+  it('the audit result names the date and whose rates, and that private charges are not capped', () => {
     const results = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'billnyay', 'AuditResults.tsx'), 'utf-8');
-    assert.match(results, /<p className="bn-fine">\{tr\("Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities\.[^"]*do not cap what a private hospital may charge\."\)\}<\/p>/);
+    assert.match(results, /<p className="bn-fine">\{tr\("Compared with CGHS rates effective 13 October 2025\.[^"]*do not cap what a private hospital may charge\."\)\}<\/p>/);
   });
 });
 

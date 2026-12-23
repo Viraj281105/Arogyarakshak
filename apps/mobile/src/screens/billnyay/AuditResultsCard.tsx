@@ -8,6 +8,7 @@ import { BillNyayAuditResponse } from '../../api';
 import { linesToChoose, linesToCount } from '../../shared/api-client';
 import { tr } from '../../translations/tr';
 import { CghsRowPicker, SaveChoice } from './CghsRowPicker';
+import { HospitalDetails, SaveHospital } from './HospitalDetails';
 import { LineCountForm, SaveCount } from './LineCount';
 
 /** CGHS audit totals, the coverage notice and each line with its explanation trail. An
@@ -16,7 +17,8 @@ export const AuditResultsCard: React.FC<{
   auditResult: BillNyayAuditResponse;
   onChoose: SaveChoice;
   onCount: SaveCount;
-}> = ({ auditResult, onChoose, onCount }) => {
+  onHospital: SaveHospital;
+}> = ({ auditResult, onChoose, onCount, onHospital }) => {
   const { colors, spacing, radii } = useTheme();
   const m = useLanguage().t.modules.billnyay;
   const toChoose = linesToChoose(auditResult.audit_items).length;
@@ -47,8 +49,10 @@ export const AuditResultsCard: React.FC<{
       </View>
 
       <Text style={[font('sans', '400'), styles.note, { color: colors.textSecondary }]}>
-        {tr('Compared with CGHS rates effective 13 October 2025 for NABH hospitals in Tier I cities. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.')}
+        {tr('Compared with CGHS rates effective 13 October 2025. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.')}
       </Text>
+
+      {auditResult.hospital && <HospitalDetails hospital={auditResult.hospital} onSave={onHospital} />}
 
       {auditResult.unmatched_count > 0 && (
         <View style={[styles.notice, { backgroundColor: colors.evidenceProvisionalBg, borderColor: colors.evidenceProvisionalBorder, borderRadius: radii.md }]}>

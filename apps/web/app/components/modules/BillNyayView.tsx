@@ -16,6 +16,8 @@ import { EvidenceBadge, StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { msg } from "../../i18n/format";
 import { billLinePaths } from "../../shared/api-client";
+import { removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
+import type { SaveHospital } from "./billnyay/HospitalDetails";
 import { apiErrorMessage, apiFetch } from "../../lib/apiFetch";
 
 // GET /api/v1/billnyay/cases/{id}/icd-audit -> billnyay.agents.icd_audit.ICDProcedureAuditItem.
@@ -83,6 +85,13 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
   const [letterOutdated, setLetterOutdated] = useState(false);
   const audit = api.data && (chosenAudit ?? api.data);
 
+  const showNewAudit = (next: AuditResponse) => {
+    setChosenAudit(next);
+    if (appealApi.data) {
+      appealApi.reset();
+      setLetterOutdated(true);
+    }
+  };
   const saveLineAnswer = async (path: string, answer: { code: string | null } | { count: number | null }) => {
     const res = await apiFetch(path, {
       method: "PUT",
@@ -90,17 +99,29 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
       body: JSON.stringify(answer),
     });
     if (!res.ok) throw new Error(await apiErrorMessage(res));
-    setChosenAudit((await res.json()) as AuditResponse);
-    if (appealApi.data) {
-      appealApi.reset();
-      setLetterOutdated(true);
-    }
+    showNewAudit((await res.json()) as AuditResponse);
   };
   const handleChooseRow = async (lineId: string, code: string | null) => {
     if (caseId) await saveLineAnswer(billLinePaths.cghsRow(caseId, lineId), { code });
   };
   const handleCount = async (lineId: string, count: number | null) => {
     if (caseId) await saveLineAnswer(billLinePaths.count(caseId, lineId), { count });
+  };
+
+  // The answers belong to the case, so other modules can read them. The new audit is fetched even if only some were saved.
+  const handleHospital: SaveHospital = async ({ save, remove }) => {
+    if (!caseId) return;
+    let problem: unknown = null;
+    try {
+      for (const key of remove) await removeClaimFact(caseId, key);
+      if (save.length > 0) await saveClaimFacts(caseId, save);
+    } catch (err) {
+      problem = err;
+    }
+    const res = await apiFetch(`/api/v1/billnyay/cases/${caseId}/audit`, { method: "POST", headers: caseAuthHeaders(caseToken) });
+    if (res.ok) showNewAudit((await res.json()) as AuditResponse);
+    else problem ??= new Error(await apiErrorMessage(res));
+    if (problem) throw problem;
   };
 
   const handleIcdAudit = async () => {
@@ -229,7 +250,7 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
       {api.error && (
         <StatePanel kind="error" onRetry={handleRunAudit}>{tr("Could not run the audit: {error}", { error: api.error })}</StatePanel>
       )}
-      {audit && <AuditResults audit={audit} currentLang={currentLang} onChoose={handleChooseRow} onCount={handleCount} />}
+      {audit && <AuditResults audit={audit} currentLang={currentLang} onChoose={handleChooseRow} onCount={handleCount} onHospital={handleHospital} />}
       {letterOutdated && (
         <div className="bn-notice is-warning" role="status">
           {tr("Your choice changed the comparison, so the earlier letter is out of date. Draft it again.")}

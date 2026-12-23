@@ -1,7 +1,7 @@
 """Reads the full CGHS rate list from data/raw/cghs_rates.pdf and checks it (issue 13). Offline.
 
     python scripts/import_cghs_rates.py            checks only
-    python scripts/import_cghs_rates.py --write    also writes packages/billnyay/billnyay/data/cghs_full_tier1.json
+    python scripts/import_cghs_rates.py --write    also writes cghs_full_tier1.json and cghs_other_cities.json in packages/billnyay/billnyay/data
 
 Needs PyMuPDF, which Kadi already installs. The tables are read by their printed grid lines. Reading the PDF as plain text
 puts prices on the wrong rows, so do not switch to text extraction.
@@ -9,17 +9,23 @@ puts prices on the wrong rows, so do not switch to text extraction.
 
 import argparse
 import json
+import os
 import re
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PDF = ROOT / "data" / "raw" / "cghs_rates.pdf"
 DATA = ROOT / "packages" / "billnyay" / "billnyay" / "data"
 OUT = DATA / "cghs_full_tier1.json"
+OTHER_CITIES = DATA / "cghs_other_cities.json"
+DOCUMENT = "CGHS Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI), 3 October 2025, effective 13 October 2025"
+CITY_LISTS = {"I": "List of X (Tier I) Cities", "II": "List of Y(Tier II) Cities"}
 CODE = re.compile(r"[A-Z]{1,4}\s?\d{1,4}[A-Z]?")
 FIELDS = ("code", "name", "non_nabh", "nabh", "super_speciality", "speciality", "page")
+RATE_FIELDS = ("code", "non_nabh", "nabh", "super_speciality", "page")
 
 
 def clean(cell):
@@ -28,28 +34,53 @@ def clean(cell):
     return " ".join(text.replace("\u2013", "-").replace("\u2019", "'").split())
 
 
-def read_rows(pdf_path):
-    """Three lists of rows, one for each city tier, and the table rows that could not be read."""
+def _read_pages(pdf_path, numbers):
+    """(page number, table cells) for every table on these pages, and the city names in the lists of cities."""
     import fitz
 
-    tiers, unread = [], []
+    tables, cities = [], {}
     with fitz.open(pdf_path) as document:
-        for number, page in enumerate(document, 1):
-            for table in page.find_tables().tables:
-                rows = [[clean(c) for c in cells] for cells in table.extract()]
-                is_rate = [len(cells) == 7 and cells[0].isdigit() and bool(CODE.fullmatch(cells[1])) for cells in rows]
-                if not any(is_rate):
-                    continue  # a list of cities, a worked example
-                for cells, rate in zip(rows, is_rate):
-                    if rate:
-                        if cells[0] == "1":
-                            tiers.append([])
-                        tiers[-1].append((int(cells[0]), cells, number))
-                    elif tiers and cells[2] and not any(cells[:2] + cells[3:]):
-                        tiers[-1][-1][1][2] += " " + cells[2]  # a long name that runs on to the next page
-                    elif any(cells) and not cells[0].startswith("Sr") and "NABH" not in " ".join(cells):
-                        unread.append((number, cells))
-    return tiers, unread
+        for number in numbers:
+            page = document[number - 1]
+            found = [table.extract() for table in page.find_tables().tables]
+            tables += [(number, [[clean(c) for c in cells] for cells in table]) for table in found]
+            text = page.get_text()
+            for tier, heading in CITY_LISTS.items():
+                if heading in text:
+                    # A line break inside a cell cuts a name in two ("Vijayawad\na"): no name in these lists has a space.
+                    names = ["".join((c or "").split()).split("(")[0] for cells in found[0] for c in cells]
+                    cities[tier] = sorted(n for n in names if re.fullmatch(r"[A-Za-z-]{3,}", n))
+    return tables, cities
+
+
+def read_rows(pdf_path):
+    """Three lists of rows, one for each city tier, the table rows that could not be read, and the named cities."""
+    import fitz
+
+    with fitz.open(pdf_path) as document:
+        pages = list(range(1, len(document) + 1))
+    parts = min(os.cpu_count() or 1, 12) * 2
+    size = -(-len(pages) // parts)
+    chunks = [pages[i:i + size] for i in range(0, len(pages), size)]
+    with ProcessPoolExecutor(parts // 2) as pool:
+        read = list(pool.map(_read_pages, [pdf_path] * len(chunks), chunks))
+    cities = {tier: names for _, found in read for tier, names in found.items()}
+
+    tiers, unread = [], []
+    for number, rows in (table for tables, _ in read for table in tables):
+        is_rate = [len(cells) == 7 and cells[0].isdigit() and bool(CODE.fullmatch(cells[1])) for cells in rows]
+        if not any(is_rate):
+            continue  # a list of cities, a worked example
+        for cells, rate in zip(rows, is_rate):
+            if rate:
+                if cells[0] == "1":
+                    tiers.append([])
+                tiers[-1].append((int(cells[0]), cells, number))
+            elif tiers and cells[2] and not any(cells[:2] + cells[3:]):
+                tiers[-1][-1][1][2] += " " + cells[2]  # a long name that runs on to the next page
+            elif any(cells) and not cells[0].startswith("Sr") and "NABH" not in " ".join(cells):
+                unread.append((number, cells))
+    return tiers, unread, cities
 
 
 def as_row(entry):
@@ -58,7 +89,7 @@ def as_row(entry):
     return dict(zip(FIELDS, [cells[1].replace(" ", ""), cells[2], *rates, cells[6], page]))
 
 
-def check(tiers, unread):
+def check(tiers, unread, cities):
     """(problems that stop the import, oddities in the document to list)."""
     problems, notes = [], []
     if len(tiers) != 3:
@@ -76,6 +107,10 @@ def check(tiers, unread):
         repeated = [c for c, n in Counter(r["code"] for r in rows).items() if n > 1]
         if repeated:
             notes.append(f"Tier {name}: codes printed on more than one row: {repeated}")
+    if [r["code"] for r in lists[0]] != [r["code"] for r in lists[1]] or [r["code"] for r in lists[0]] != [r["code"] for r in lists[2]]:
+        problems.append("the three lists do not have the same codes in the same order")
+    if sorted(cities) != ["I", "II"] or len(cities["I"]) != 8 or set(cities["I"]) & set(cities["II"]):
+        problems.append(f"the lists of cities were not read: {cities}")
     if problems:
         return problems, notes
     one = lists[0]
@@ -113,13 +148,33 @@ def compare_with_curated(rows):
     return len(seen), wrong
 
 
+def write_other_cities(tiers, cities):
+    head = {
+        "document": DOCUMENT,
+        "file": "data/raw/cghs_rates.pdf",
+        "list": "Annexure I, parts B and C: Tier II and Tier III cities, semi-private ward, and the cities named in parts A and B",
+        "made_by": "scripts/import_cghs_rates.py --write. Do not edit by hand.",
+        "cities": cities,
+        "fields": RATE_FIELDS,
+    }
+    parts = []
+    for name, tier in (("II", tiers[1]), ("III", tiers[2])):
+        rows = [as_row(e) for e in tier]
+        parts.append(f' "{name}": [\n' + ",\n".join(json.dumps([r[f] for f in RATE_FIELDS]) for r in rows) + "\n]")
+    text = json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ",\n" + ",\n".join(parts) + "\n}\n"
+    json.loads(text)
+    OTHER_CITIES.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote the Tier II and Tier III rates to {OTHER_CITIES.relative_to(ROOT)}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    tiers, unread = read_rows(PDF)
-    problems, notes = check(tiers, unread)
+    tiers, unread, cities = read_rows(PDF)
+    problems, notes = check(tiers, unread, cities)
     print("rows in each tier list:", [len(t) for t in tiers])
+    print("cities named:", {tier: len(names) for tier, names in cities.items()})
     rows = [as_row(e) for e in tiers[0]] if tiers else []
     compared, wrong = compare_with_curated(rows)
     print(f"rates already in use, compared by code: {compared}, different: {len(wrong)}")
@@ -131,7 +186,7 @@ def main():
         sys.exit(1)
     if args.write:
         head = {
-            "document": "CGHS Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI), 3 October 2025, effective 13 October 2025",
+            "document": DOCUMENT,
             "file": "data/raw/cghs_rates.pdf",
             "list": "Annexure I, part A: Tier I cities, semi-private ward",
             "made_by": "scripts/import_cghs_rates.py --write. Do not edit by hand.",
@@ -141,6 +196,7 @@ def main():
         OUT.write_text(json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ',\n "rows": [\n' + lines + "\n]}\n", encoding="utf-8", newline="\n")
         json.loads(OUT.read_text(encoding="utf-8"))
         print(f"\nwrote {len(rows)} rows to {OUT.relative_to(ROOT)}")
+        write_other_cities(tiers, cities)
 
 
 if __name__ == "__main__":

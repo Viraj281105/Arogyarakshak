@@ -12,6 +12,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from billnyay.hospital import Hospital, from_answers, is_known_place
 from kadi.claim_facts import FactError, FactKey, FactSource, clean_quote, clean_value
 
 from app.models import KadiCaseFact
@@ -63,6 +64,16 @@ async def list_facts(db: AsyncSession, case_id: str) -> List[Dict[str, Any]]:
     return _view(await _rows(db, case_id))
 
 
+async def hospital_of(db: AsyncSession, case_id: str) -> Hospital:
+    """What the person said about the hospital: it decides which CGHS rates apply."""
+    held = {r.key: r.value for r in await _rows(db, case_id) if r.replaced_at is None}
+    return from_answers({
+        "city": held.get(FactKey.HOSPITAL_CITY.value),
+        "accreditation": held.get(FactKey.HOSPITAL_ACCREDITATION.value),
+        "ward": held.get(FactKey.WARD_TYPE.value),
+    })
+
+
 async def save_facts(db: AsyncSession, case_id: str, facts: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Saves what the person confirmed: all of the facts or none. Facts not sent are left alone. A value
     equal to the stored one changes nothing, so its first source and date stay. Commits."""
@@ -72,6 +83,8 @@ async def save_facts(db: AsyncSession, case_id: str, facts: Sequence[Dict[str, A
         key, source = FactKey(fact["key"]), FactSource(fact["source"])
         try:
             value = clean_value(key, fact["value"], now.date())
+            if key is FactKey.HOSPITAL_CITY and not is_known_place(value):
+                raise FactError("Choose a city from the list, or say it is another place.")
             cleaned.append((key, source, value, clean_quote(key, source, fact.get("quote"), value)))
         except FactError as exc:
             raise InvalidFact(key, str(exc)) from None

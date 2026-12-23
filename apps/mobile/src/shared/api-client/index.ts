@@ -24,3 +24,4 @@ export type {
 } from "./accounts";
 export * from "./claimFacts";
 export * from "./billLines";
+export * from "./hospital";
