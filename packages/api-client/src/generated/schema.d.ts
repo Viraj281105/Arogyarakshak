@@ -3200,7 +3200,7 @@ export interface components {
             condition_declared?: boolean | null;
             /**
              * Denial Category
-             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS'
+             * @description Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS', 'REASONABLE_CHARGES', 'CASHLESS_REFUSED', 'SUB_LIMIT_OR_COPAY'
              */
             denial_category: string;
             /**
@@ -3234,6 +3234,11 @@ export interface components {
              */
             insurer_name: string;
             /**
+             * Limit Is Only Reason
+             * @description SUB_LIMIT_OR_COPAY: whether the letter gives no other reason for the deduction.
+             */
+            limit_is_only_reason?: boolean | null;
+            /**
              * Missing Papers From Hospital
              * @description MISSING_DOCUMENTS: whether the hospital holds the papers the letter calls missing.
              */
@@ -3249,10 +3254,25 @@ export interface components {
              */
             policy_clause_cited?: boolean | null;
             /**
+             * Policy Limit Kind
+             * @description SUB_LIMIT_OR_COPAY: whether the letter relies on a sub-limit (rupees) or a co-payment (percent).
+             */
+            policy_limit_kind?: ("SUB_LIMIT" | "CO_PAYMENT") | null;
+            /**
+             * Policy Limit Value
+             * @description SUB_LIMIT_OR_COPAY: the limit the policy states for this claim, in rupees for a sub-limit and in percent for a co-payment.
+             */
+            policy_limit_value?: number | null;
+            /**
              * Policy Number
              * @description Insurance policy number
              */
             policy_number: string;
+            /**
+             * Repayment Claim Sent
+             * @description CASHLESS_REFUSED: whether a claim for repayment was sent after cashless treatment was refused.
+             */
+            repayment_claim_sent?: boolean | null;
             /**
              * Treatment After Accident
              * @description WAITING_PERIOD: whether the treatment was needed because of an accident.
@@ -3860,7 +3880,7 @@ export interface components {
          * FactKey
          * @enum {string}
          */
-        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital";
+        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital" | "policy_limit_kind" | "policy_limit_value" | "limit_is_only_reason" | "repayment_claim_sent";
         /**
          * FactSource
          * @enum {string}

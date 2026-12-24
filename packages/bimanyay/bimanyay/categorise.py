@@ -30,6 +30,9 @@ CATEGORY_FOR_KIND: Dict[str, str] = {
     "waiting_period": "WAITING_PERIOD",
     "missing_documents": "MISSING_DOCUMENTS",
     "non_payable_items": "NON_PAYABLE_ITEMS",
+    "reasonable_charges": "REASONABLE_CHARGES",
+    "cashless_refused": "CASHLESS_REFUSED",
+    "policy_limit": "SUB_LIMIT_OR_COPAY",
 }
 # Recognised but not yet a category.
 UNSUPPORTED_KINDS: Tuple[str, ...] = ()

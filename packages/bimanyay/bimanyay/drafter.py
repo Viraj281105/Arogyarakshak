@@ -4,11 +4,12 @@ BimaNyay Appeal & Grievance Package Drafter.
 Drafts for the three escalation steps: the insurer's grievance officer (GRO), IRDAI's Bima Bharosa
 portal and the Insurance Ombudsman. A draft states a ground only when the audit found one. Otherwise
 it asks for a review and for the information the insurer owes, and alleges nothing. No draft claims a
-deadline was missed or asks for interest: neither is established from what the user entered.
+deadline was missed or asks for interest: neither is established from what the user entered. A refused cashless
+request has its own words, because it is not a refused claim (ADR-046).
 """
 
 from bimanyay import catalogue
-from bimanyay.clause_auditor import Finding
+from bimanyay.clause_auditor import Finding, category_key
 from bimanyay.models import ClaimDenialInput
 
 _TEXT = {
@@ -93,6 +94,44 @@ _TEXT = {
 }
 
 
+# What replaces the text above when the insurer refused cashless treatment and no claim has been decided. Rule 13(1)(b)
+# is about refused claims, so the statement names only rule 13(1).
+_CASHLESS = {
+    "en": {
+        "subject": "SUBJECT: Request for review of the refusal of cashless treatment under Policy No. {policy}",
+        "opening": "I ask you to review the refusal of cashless treatment for {diagnosis}: INR {denied} of the INR {claimed} asked for was not approved.",
+        "portal": "Request for review of a refusal of cashless treatment by {insurer}. Policy No: {policy}. Amount not approved: INR {denied}. Reason given by the insurer: '{reason_text}'.",
+        "portal_ask": "Please ask the insurer to give its reason in writing and to say how a claim for repayment can be sent.",
+        "statement": "STATEMENT OF FACTS FOR COMPLAINT TO INSURANCE OMBUDSMAN\n(Under Rule 13(1) of Insurance Ombudsman Rules, 2017)",
+        "fields": "1. Complainant Name & Details: [POLICYHOLDER NAME]\n2. Insurer Name: {insurer}\n3. Policy Number: {policy}\n4. Continuous coverage: {years} years\n5. Amount asked for as cashless treatment: INR {claimed}\n6. Amount not approved: INR {denied}\n7. Nature of Disease / Treatment: {diagnosis}\n8. Grounds for Relief:",
+        "relief": "9. Relief Sought:\nA direction to {insurer} to review the refusal of cashless treatment, or to decide a claim for repayment on its merits.",
+    },
+    "hi": {
+        "subject": "विषय: पॉलिसी संख्या {policy} के अंतर्गत कैशलेस उपचार की मनाही की समीक्षा का अनुरोध",
+        "opening": "{diagnosis} के कैशलेस उपचार की मनाही की समीक्षा का अनुरोध है: माँगे गए ₹{claimed} में से ₹{denied} मंज़ूर नहीं किए गए।",
+        "portal": "{insurer} द्वारा कैशलेस उपचार की मनाही की समीक्षा का अनुरोध। पॉलिसी संख्या: {policy}। मंज़ूर न की गई राशि: ₹{denied}। बीमाकर्ता का कारण: '{reason_text}'।",
+        "portal_ask": "कृपया बीमाकर्ता से कहें कि वह कारण लिखित में दे और बताए कि पैसे वापस पाने का दावा कैसे भेजा जा सकता है।",
+        "statement": "बीमा लोकपाल के समक्ष शिकायत हेतु तथ्यों का विवरण\n(बीमा लोकपाल नियम, २०१७ के नियम १३(१) के अंतर्गत)",
+        "fields": "१. शिकायतकर्ता का नाम एवं विवरण: [पॉलिसीधारक का नाम]\n२. बीमाकर्ता कंपनी का नाम: {insurer}\n३. पॉलिसी संख्या: {policy}\n४. निरंतर बीमा अवधि: {years} वर्ष\n५. कैशलेस उपचार के लिए माँगी गई राशि: ₹{claimed}\n६. मंज़ूर न की गई राशि: ₹{denied}\n७. बीमारी / उपचार का विवरण: {diagnosis}\n८. अनुतोष के आधार:",
+        "relief": "९. प्रार्थित अनुतोष:\n{insurer} को कैशलेस उपचार की मनाही की समीक्षा करने, या पैसे वापस पाने के दावे पर गुण-दोष के आधार पर निर्णय देने का निर्देश।",
+    },
+    "mr": {
+        "subject": "विषय: पॉलिसी क्र. {policy} अंतर्गत कॅशलेस उपचार नाकारल्याच्या पुनर्विचाराची विनंती",
+        "opening": "{diagnosis} साठी कॅशलेस उपचार नाकारल्याचा पुनर्विचार करावा: मागितलेल्या ₹{claimed} पैकी ₹{denied} मंजूर केले गेले नाहीत.",
+        "portal": "{insurer} ने कॅशलेस उपचार नाकारल्याच्या पुनर्विचाराची विनंती. पॉलिसी क्र: {policy}. मंजूर न केलेली रक्कम: ₹{denied}. विमा कंपनीचे कारण: '{reason_text}'.",
+        "portal_ask": "कृपया विमा कंपनीला कारण लेखी देण्यास आणि पैसे परत मिळवण्याचा दावा कसा पाठवता येईल ते सांगण्यास सांगावे.",
+        "statement": "विमा लोकपाल यांच्याकडे तक्रारीसाठी वस्तुस्थितीचे विवरण\n(विमा लोकपाल नियम, २०१७ च्या नियम १३(१) अन्वये)",
+        "fields": "१. तक्रारदाराचे नाव व तपशील: [पॉलिसीधारकाचे नाव]\n२. विमा कंपनीचे नाव: {insurer}\n३. पॉलिसी क्रमांक: {policy}\n४. सलग विमा कालावधी: {years} वर्षे\n५. कॅशलेस उपचारासाठी मागितलेली रक्कम: ₹{claimed}\n६. मंजूर न केलेली रक्कम: ₹{denied}\n७. आजार / उपचाराचे स्वरूप: {diagnosis}\n८. दाव्याची कारणे:",
+        "relief": "९. मागितलेले निवारण:\n{insurer} यांना कॅशलेस उपचार नाकारल्याचा पुनर्विचार करण्याचे, किंवा पैसे परत मिळवण्याच्या दाव्यावर गुणवत्तेनुसार निर्णय देण्याचे निर्देश द्यावेत.",
+    },
+}
+
+
+def _text(data: ClaimDenialInput, language: str) -> dict:
+    lang = catalogue.normalise_language(language)
+    return {**_TEXT[lang], **_CASHLESS[lang]} if category_key(data.denial_category) == "CASHLESS_REFUSED" else _TEXT[lang]
+
+
 def _values(data: ClaimDenialInput) -> dict:
     return dict(
         insurer=data.insurer_name, policy=data.policy_number, diagnosis=data.diagnosis,
@@ -116,7 +155,7 @@ def _reference_lines(data: ClaimDenialInput, t: dict, placeholder: bool) -> list
 
 def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """The letter to the insurer's Grievance Redressal Officer."""
-    t = _TEXT[catalogue.normalise_language(language)]
+    t = _text(input_data, language)
     v = _values(input_data)
     parts = [
         t["to"] + "\n" + input_data.insurer_name,
@@ -144,7 +183,7 @@ _PORTAL_LIMIT = 2000  # characters accepted by the Bima Bharosa web form
 
 def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """Short text within the 2,000-character limit of the Bima Bharosa web form."""
-    t = _TEXT[catalogue.normalise_language(language)]
+    t = _text(input_data, language)
     values = _values(input_data)
     tail = []
     if input_data.claim_number:
@@ -169,7 +208,7 @@ def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, la
 
 def draft_ombudsman_statement(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """Statement of facts for the Insurance Ombudsman complaint."""
-    t = _TEXT[catalogue.normalise_language(language)]
+    t = _text(input_data, language)
     v = _values(input_data)
     grounds = finding.grounds if finding.outcome == "GROUNDS_FOUND" else t["own_grounds"]
     ref = "\n".join(_reference_lines(input_data, t, placeholder=True))

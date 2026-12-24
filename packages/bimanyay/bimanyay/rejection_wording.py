@@ -10,6 +10,7 @@ from typing import Dict
 
 Texts = Dict[str, Dict[str, str]]
 
+MASTER_CIRCULAR = "IRDAI/HLT/CIR/PRO/84/5/2024"
 EXCLUSIONS_GUIDELINE = "IRDAI/HLT/REG/CIR/177/09/2019"
 
 GROUNDS: Texts = {
@@ -294,12 +295,14 @@ _REASSESS = {
 }
 
 
-def _violation(clause: Dict[str, str], summary: Dict[str, str], source: Dict[str, str] | None = None) -> Texts:
+def provision(
+    clause: Dict[str, str], summary: Dict[str, str], source: Dict[str, str] | None = None, remedy: Dict[str, str] = _REASSESS,
+) -> Texts:
     """Without ``source`` the provision is in the 2024 circular, which the catalogue names itself."""
     return {
         lang: {
             **({"statute_or_circular": source[lang]} if source else {}),
-            "clause_reference": clause[lang], "violation_summary": summary[lang], "legal_remedy": _REASSESS[lang],
+            "clause_reference": clause[lang], "violation_summary": summary[lang], "legal_remedy": remedy[lang],
         }
         for lang in ("en", "hi", "mr")
     }
@@ -318,24 +321,24 @@ _ACCIDENT_SUMMARY = {
 
 # Same keys as the grounds: each ground rests on exactly one provision.
 VIOLATIONS: Dict[str, Texts] = {
-    "waiting_cap_disease": _violation(
+    "waiting_cap_disease": provision(
         {"en": "Schedule III, clause 1.7 (Specific waiting period)", "hi": "अनुसूची III, खंड 1.7 (विशिष्ट प्रतीक्षा अवधि)",
          "mr": "अनुसूची III, कलम 1.7 (विशिष्ट प्रतीक्षा कालावधी)"}, _CAP_SUMMARY, _REGULATIONS),
-    "waiting_cap_declared": _violation(
+    "waiting_cap_declared": provision(
         {"en": "Schedule III, clause 7 (Pre-existing diseases)", "hi": "अनुसूची III, खंड 7 (पहले से मौजूद रोग)",
          "mr": "अनुसूची III, कलम 7 (पूर्वीपासूनचे आजार)"}, _CAP_SUMMARY, _REGULATIONS),
-    "waiting_accident_disease": _violation(
+    "waiting_accident_disease": provision(
         {"en": "Chapter III, code Excl02, point (a)", "hi": "अध्याय III, कोड Excl02, बिंदु (a)", "mr": "प्रकरण III, कोड Excl02, मुद्दा (a)"},
         _ACCIDENT_SUMMARY, _GUIDELINE_NAME),
-    "waiting_accident_initial": _violation(
+    "waiting_accident_initial": provision(
         {"en": "Chapter III, code Excl03, point (a)", "hi": "अध्याय III, कोड Excl03, बिंदु (a)", "mr": "प्रकरण III, कोड Excl03, मुद्दा (a)"},
         _ACCIDENT_SUMMARY, _GUIDELINE_NAME),
-    "waiting_initial_over": _violation(
+    "waiting_initial_over": provision(
         {"en": "Chapter III, code Excl03, point (b)", "hi": "अध्याय III, कोड Excl03, बिंदु (b)", "mr": "प्रकरण III, कोड Excl03, मुद्दा (b)"},
         {"en": "The waiting period of the first 30 days was applied after more than twelve months of continuous coverage.",
          "hi": "बारह महीनों से अधिक के निरंतर बीमा के बाद पहले 30 दिनों की प्रतीक्षा अवधि लगाई गई।",
          "mr": "बारा महिन्यांपेक्षा जास्त सलग विमा संरक्षणानंतर पहिल्या 30 दिवसांचा प्रतीक्षा कालावधी लावला."}, _GUIDELINE_NAME),
-    "hospital_papers": _violation(
+    "hospital_papers": provision(
         {"en": "Chapter I, paragraph 17(c) (Settlement of Claims)", "hi": "अध्याय I, पैरा 17(c) (दावों का निपटान)",
          "mr": "प्रकरण I, परिच्छेद 17(c) (दाव्यांचा निपटारा)"},
         {"en": "The claim was refused for documents that the insurer should have collected from the hospital.",

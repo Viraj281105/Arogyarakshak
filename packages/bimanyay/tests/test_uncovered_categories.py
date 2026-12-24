@@ -18,7 +18,7 @@ def run(category, language="en"):
     )
 
 
-@pytest.mark.parametrize("category", ["OTHER", "SUB_LIMIT", "REASONABLE_CHARGES", "CASHLESS_DENIED"])
+@pytest.mark.parametrize("category", ["OTHER", "POLICY_LAPSED", "DUPLICATE_CLAIM"])
 def test_an_uncovered_category_says_the_rules_cannot_assess_it(category):
     result = run(category)
     assert result.outcome == "NO_GROUNDS_FOUND"  # the wire value is unchanged
@@ -30,7 +30,7 @@ def test_an_uncovered_category_says_the_rules_cannot_assess_it(category):
 @pytest.mark.parametrize(
     "category",
     ["PED_NON_DISCLOSURE", "INVESTIGATION_ONLY", "ROOM_RENT_CAPPING", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE",
-     "NOT_MEDICALLY_NECESSARY", "WAITING_PERIOD", "MISSING_DOCUMENTS", "NON_PAYABLE_ITEMS"],
+     "NOT_MEDICALLY_NECESSARY", "WAITING_PERIOD", "MISSING_DOCUMENTS", "NON_PAYABLE_ITEMS", "REASONABLE_CHARGES", "CASHLESS_REFUSED", "SUB_LIMIT_OR_COPAY"],
 )
 def test_a_covered_category_never_gets_that_result(category):
     assert run(category).outcome != "NO_GROUNDS_FOUND"

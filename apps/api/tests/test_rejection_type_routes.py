@@ -1,4 +1,4 @@
-"""The new rejection types through the API: analysed, counted by name, and kept with the case (ADR-045)."""
+"""The new rejection types through the API: analysed, counted by name, and kept with the case (ADR-045, ADR-046)."""
 
 import pytest
 from bimanyay.categorise import CATEGORY_FOR_KIND
@@ -24,6 +24,7 @@ def test_every_list_of_rejection_types_has_the_same_types():
 @pytest.mark.parametrize("extra, clause", [
     ({"denial_category": "WAITING_PERIOD", "waiting_period_kind": "SPECIFIC_DISEASE"}, "clause 1.7"),
     ({"denial_category": "MISSING_DOCUMENTS", "missing_papers_from_hospital": True}, "17(c)"),
+    ({"denial_category": "SUB_LIMIT_OR_COPAY", "policy_limit_kind": "CO_PAYMENT", "policy_limit_value": 10, "limit_is_only_reason": True}, "17(b)"),
 ])
 def test_a_ground_reaches_the_letter(extra, clause):
     body = client.post(ANALYZE, json={**BASE, **extra}).json()
@@ -31,8 +32,9 @@ def test_a_ground_reaches_the_letter(extra, clause):
     assert clause in body["regulatory_violations"][0]["clause_reference"] and clause in body["level_1_gro_appeal"]
 
 
-def test_non_payable_items_ask_and_claim_nothing():
-    body = client.post(ANALYZE, json={**BASE, "denial_category": "NON_PAYABLE_ITEMS"}).json()
+@pytest.mark.parametrize("category", ["NON_PAYABLE_ITEMS", "REASONABLE_CHARGES", "CASHLESS_REFUSED"])
+def test_types_without_a_rule_ask_and_claim_nothing(category):
+    body = client.post(ANALYZE, json={**BASE, "denial_category": category}).json()
     assert body["outcome"] == "NEEDS_MORE_INFORMATION" and body["regulatory_violations"] == []
 
 

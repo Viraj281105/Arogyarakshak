@@ -6,7 +6,7 @@
 
 ## Capabilities & Architecture
 
-> **Limits.** The rules state a ground in only a few situations (ADR-033, ADR-045) and have **not** been reviewed by an
+> **Limits.** The rules state a ground in only a few situations (ADR-033, ADR-045, ADR-046) and have **not** been reviewed by an
 > insurance-law practitioner. Most denials answer "needs more information". The reason text is not read, and no
 > outcome data exists.
 
@@ -17,7 +17,9 @@
   - Ground 3: a waiting period that should have ended, that does not apply after an accident, or that is the first 30 days after more than a
     year (ADR-045).
   - Ground 4: the insurer refused for papers that the hospital keeps (paragraph 17(c)).
-  - Deducted non-payable items, pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials state no
+  - Ground 5: the insurer deducted more than the only reason it gave, a sub-limit or co-payment, can explain (paragraph 17(b), ADR-046).
+  - A refused cashless request is not a refused claim, so paragraph 17 is not cited for it (ADR-046).
+  - Charges called too high, deducted non-payable items, pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials state no
     ground by themselves.
 - **Clinical flag (`bimanyay/clinical_triggers.py`)**: says whether the denial turns on clinical judgment.
 - **3-tier drafts (`bimanyay/drafter.py`)**: Grievance Redressal Officer letter, Bima Bharosa text (under 2,000

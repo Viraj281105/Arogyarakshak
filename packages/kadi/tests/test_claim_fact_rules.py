@@ -110,7 +110,10 @@ def test_hospital_answers_are_one_of_the_known_ones(key, good, bad):
     ("waiting_period_kind", "SPECIFIC_DISEASE", "24 months"), ("treatment_after_accident", "YES", "yes"),
     ("condition_declared", "NO", "false"), ("missing_papers_from_hospital", "YES", "maybe"),
     ("denial_category", "WAITING_PERIOD", "WAITING"), ("denial_category", "MISSING_DOCUMENTS", "DOCUMENTS"),
-    ("denial_category", "NON_PAYABLE_ITEMS", "CONSUMABLES"),
+    ("denial_category", "NON_PAYABLE_ITEMS", "CONSUMABLES"), ("denial_category", "REASONABLE_CHARGES", "HIGH"),
+    ("denial_category", "CASHLESS_REFUSED", "CASHLESS"), ("denial_category", "SUB_LIMIT_OR_COPAY", "COPAY"),
+    ("policy_limit_kind", "CO_PAYMENT", "10%"), ("policy_limit_value", "40000", "40,000"), ("policy_limit_value", "12.5", "12.5%"),
+    ("limit_is_only_reason", "YES", "only"), ("repayment_claim_sent", "NO", "not yet"),
 ])
 def test_answers_about_the_rejection_are_one_of_the_known_ones(key, good, bad):
     assert value(key, good) == good

@@ -41,6 +41,10 @@ features; the legal wording still needs a practitioner's review.
   extra questions and says when a waiting period should have ended, when it does not apply after an accident, and when the insurer had to collect
   the papers from the hospital. For non-payable items it only asks questions, because no list still in force was found. The letter reader suggests
   these types. Web and phone, in three languages (ADR-045). Not reviewed by a lawyer.
+- **BimaNyay covers a refused cashless request, charges called too high, and a sub-limit or co-payment.** For a limit it works out the largest
+  deduction that limit can explain, and says so when the insurer took more without giving another reason. For a refused cashless request the
+  letters no longer call it a refused claim, and the app asks about a claim for repayment. For high charges it only asks questions, and warns
+  against sending the CGHS comparison. Web and phone, in three languages (ADR-046). Not reviewed by a lawyer.
 - **BillNyay uses the CGHS rate for your hospital.** It asks for the city, the type of hospital and the ward ("I don't know" is allowed) and
   uses the government's own rate for them. What you do not say is assumed and marked as assumed, on screen, in the letter and in the claim
   pack. Web and phone, in three languages (ADR-044).

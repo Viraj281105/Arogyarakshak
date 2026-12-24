@@ -37,6 +37,18 @@ def test_each_supported_reason_in_three_languages():
             "non-submission of the indoor case papers", "we have not received the documents we asked for",
             "आवश्यक दस्तावेज़ जमा नहीं किए गए", "ज़रूरी दस्तावेज प्राप्त नहीं हुए", "आवश्यक कागदपत्रे सादर केली नाहीत", "कागदपत्रे प्राप्त झाली नाहीत",
         ],
+        "REASONABLE_CHARGES": [
+            "the charges exceed reasonable and customary charges", "reduced to the customary and reasonable rate for this city",
+            "surgeon fees are above the prevailing charges in the area", "शुल्क उचित और प्रचलित शुल्क से अधिक है", "शुल्क वाजवी व प्रचलित दरापेक्षा जास्त आहे",
+        ],
+        "CASHLESS_REFUSED": [
+            "your request for cashless treatment has been denied", "we are unable to approve the cashless facility", "cashless hospitalisation is not approved",
+            "pre-authorisation request is rejected", "denial of cashless facility", "कैशलेस सुविधा का अनुरोध अस्वीकार किया गया", "कॅशलेस सुविधेची विनंती नाकारली आहे",
+        ],
+        "SUB_LIMIT_OR_COPAY": [
+            "a co-payment of 20% has been applied", "20 percent copay was deducted", "the amount above the sub-limit for cataract", "beyond the sublimit in the policy",
+            "20% सह-भुगतान काटा गया", "उप-सीमा से अधिक राशि", "20% सह-पेमेंट कापले", "उप-मर्यादेपेक्षा जास्त रक्कम",
+        ],
     }
     for category, texts in cases.items():
         for text in texts:
@@ -63,6 +75,26 @@ def test_a_pre_existing_disease_waiting_period_could_be_either_type():
     assert got.state == "unclear" and set(got.candidates) == {"PED_NON_DISCLOSURE", "WAITING_PERIOD"}
 
 
+def test_a_room_rent_sub_limit_is_a_room_limit():
+    for text in ("The room rent sub-limit of 1% applies.", "Charges above the sub-limit for room rent were cut."):
+        assert suggest_category(text).category == "ROOM_RENT_CAPPING", text
+    got = suggest_category("The room rent limit applies, and a co-payment of 10% was taken.")
+    assert got.state == "unclear" and set(got.candidates) == {"ROOM_RENT_CAPPING", "SUB_LIMIT_OR_COPAY"}
+
+
+def test_a_cashless_refusal_with_its_own_reason_offers_both():
+    got = suggest_category("The cashless request is denied because the waiting period is not over.")
+    assert got.state == "unclear" and set(got.candidates) == {"CASHLESS_REFUSED", "WAITING_PERIOD"}
+
+
+def test_ordinary_talk_of_cashless_or_charges_is_not_a_reason():
+    for text in (
+        "Your cashless request was approved.", "For cashless treatment, show this card at a network hospital.", "The hospital charges were paid in full.",
+        "We take reasonable care with your data.", "कैशलेस सुविधा उपलब्ध है।",
+    ):
+        assert suggest_category(text).state == "none", text
+
+
 def test_ordinary_talk_of_documents_is_not_a_reason():
     for text in (
         "This decision is based on the documents available with us.", "You may write to us with any supporting documents.",
@@ -87,7 +119,8 @@ def test_every_reason_the_reader_can_name_now_has_a_category():
 def test_only_categories_the_api_accepts_are_ever_suggested():
     assert set(CATEGORY_FOR_KIND.values()) == {
         "PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE",
-        "NOT_MEDICALLY_NECESSARY", "WAITING_PERIOD", "MISSING_DOCUMENTS", "NON_PAYABLE_ITEMS",
+        "NOT_MEDICALLY_NECESSARY", "WAITING_PERIOD", "MISSING_DOCUMENTS", "NON_PAYABLE_ITEMS", "REASONABLE_CHARGES",
+        "CASHLESS_REFUSED", "SUB_LIMIT_OR_COPAY",
     }
 
 

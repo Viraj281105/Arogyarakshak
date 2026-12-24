@@ -20,11 +20,11 @@ Rules:
 
 from typing import Dict
 
-from bimanyay import rejection_wording as _types
+from bimanyay import charges_and_limits_wording, rejection_wording
 
 LANGUAGES = ("en", "hi", "mr")
 
-CIRCULAR = "IRDAI/HLT/CIR/PRO/84/5/2024"
+CIRCULAR = rejection_wording.MASTER_CIRCULAR
 DELAY_CIRCULAR = "IRDA/NL/CIR/MISC/149/06/2017"
 
 # The summary shown for an outcome, or the ground itself when one applies.
@@ -308,10 +308,11 @@ _VIOLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
     },
 }
 
-_GROUNDS.update(_types.GROUNDS)
-_INFORMATION.update(_types.INFORMATION)
-_QUESTIONS.update(_types.QUESTIONS)
-_VIOLATIONS.update(_types.VIOLATIONS)
+for _words in (rejection_wording, charges_and_limits_wording):
+    _GROUNDS.update(_words.GROUNDS)
+    _INFORMATION.update(_words.INFORMATION)
+    _QUESTIONS.update(_words.QUESTIONS)
+    _VIOLATIONS.update(_words.VIOLATIONS)
 
 GROUND_KEYS = tuple(_GROUNDS)
 INFORMATION_KEYS = tuple(_INFORMATION)
@@ -329,8 +330,9 @@ def grounds(key: str, language: str, **params: object) -> str:
     return _GROUNDS[key][normalise_language(language)].format(**params)
 
 
-def information(key: str, language: str) -> str:
-    return _INFORMATION[key][normalise_language(language)]
+def information(key: str, language: str, **params: object) -> str:
+    text = _INFORMATION[key][normalise_language(language)]
+    return text.format(**params) if params else text
 
 
 def question(key: str, language: str) -> str:

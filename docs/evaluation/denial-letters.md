@@ -617,3 +617,8 @@ Marathi cues are unreviewed. Whether people pick the right sentence has not been
 
 The reader learned to name waiting periods and missing papers (ADR-045). On the 20 development letters every figure is the
 same before and after. There is no new held-out score.
+
+## Check after the last three rejection types (2026-12-24)
+
+The reader learned to name high charges, a refused cashless request and a policy limit (ADR-046). On the 20 development
+letters every figure is the same before and after. There is no new held-out score.

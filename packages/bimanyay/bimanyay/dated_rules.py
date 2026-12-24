@@ -56,11 +56,11 @@ MORATORIUM_EIGHT_YEARS = DatedRule(
 )
 SETTLEMENT_2024 = DatedRule(
     id="settlement_of_claims_2024",
-    reference="IRDAI/HLT/CIR/PRO/84/5/2024, Chapter I, paragraphs 17 and 19",
+    reference="IRDAI/HLT/CIR/PRO/84/5/2024, Chapter I, paragraphs 15, 17 and 19",
     in_force_from=date(2024, 5, 29),
     read_from="Master Circular on Health Insurance Business, PDF from irdai.gov.in",
     read_on=_READ,
-    exceptions="In force at once. Whether an earlier rule asked the same was not read.",
+    exceptions="In force at once. Insurers had until 31 July 2024 to set up the one-hour cashless decision. Whether an earlier rule asked the same was not read.",
 )
 DELAY_2017 = DatedRule(
     id="delayed_intimation_2017",

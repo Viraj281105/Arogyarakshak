@@ -1784,7 +1784,7 @@
             "title": "Condition Declared"
           },
           "denial_category": {
-            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS'",
+            "description": "Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS', 'REASONABLE_CHARGES', 'CASHLESS_REFUSED', 'SUB_LIMIT_OR_COPAY'",
             "title": "Denial Category",
             "type": "string"
           },
@@ -1833,6 +1833,18 @@
             "title": "Insurer Name",
             "type": "string"
           },
+          "limit_is_only_reason": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SUB_LIMIT_OR_COPAY: whether the letter gives no other reason for the deduction.",
+            "title": "Limit Is Only Reason"
+          },
           "missing_papers_from_hospital": {
             "anyOf": [
               {
@@ -1864,10 +1876,51 @@
             "description": "Whether the insurer's letter points to specific policy terms. None means not known.",
             "title": "Policy Clause Cited"
           },
+          "policy_limit_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "SUB_LIMIT",
+                  "CO_PAYMENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SUB_LIMIT_OR_COPAY: whether the letter relies on a sub-limit (rupees) or a co-payment (percent).",
+            "title": "Policy Limit Kind"
+          },
+          "policy_limit_value": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SUB_LIMIT_OR_COPAY: the limit the policy states for this claim, in rupees for a sub-limit and in percent for a co-payment.",
+            "title": "Policy Limit Value"
+          },
           "policy_number": {
             "description": "Insurance policy number",
             "title": "Policy Number",
             "type": "string"
+          },
+          "repayment_claim_sent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CASHLESS_REFUSED: whether a claim for repayment was sent after cashless treatment was refused.",
+            "title": "Repayment Claim Sent"
           },
           "treatment_after_accident": {
             "anyOf": [
@@ -2021,7 +2074,7 @@
             "items": {
               "$ref": "#/components/schemas/ClaimFactInput"
             },
-            "maxItems": 21,
+            "maxItems": 25,
             "minItems": 1,
             "title": "Facts",
             "type": "array"
@@ -3321,7 +3374,11 @@
           "waiting_period_kind",
           "treatment_after_accident",
           "condition_declared",
-          "missing_papers_from_hospital"
+          "missing_papers_from_hospital",
+          "policy_limit_kind",
+          "policy_limit_value",
+          "limit_is_only_reason",
+          "repayment_claim_sent"
         ],
         "title": "FactKey",
         "type": "string"

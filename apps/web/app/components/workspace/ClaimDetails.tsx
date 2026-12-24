@@ -35,6 +35,10 @@ const LABEL: Record<FactKey, string> = {
   treatment_after_accident: msg("Treatment after an accident"),
   condition_declared: msg("Disease written on the form when the policy was bought"),
   missing_papers_from_hospital: msg("Missing papers are kept by the hospital"),
+  policy_limit_kind: msg("Kind of limit in the policy"),
+  policy_limit_value: msg("Limit in the policy (rupees for a sub-limit, percent for a co-payment)"),
+  limit_is_only_reason: msg("The limit is the only reason for the deduction"),
+  repayment_claim_sent: msg("Claim for repayment sent"),
 };
 const HOSPITAL_FIELD: Partial<Record<FactKey, keyof HospitalForm>> = { hospital_city: "city", hospital_accreditation: "accreditation", ward_type: "ward" };
 const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(["claimed_amount", "paid_amount", "denied_amount", "sum_insured"]);
@@ -172,7 +176,7 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
               <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
                 {Object.entries(types).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
               </select>
-            ) : question ? (
+            ) : question && question !== "limitValue" ? (
               <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
                 {rejectionOptions(question, tr).slice(1).map(([value, name]) => <option key={value} value={value.toUpperCase()}>{name}</option>)}
               </select>
@@ -187,7 +191,7 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
                 {...control}
                 className="input-field"
                 type={fact.key === "letter_date" ? "date" : "text"}
-                inputMode={AMOUNTS.has(fact.key) || fact.key === "policy_age_years" ? "decimal" : undefined}
+                inputMode={AMOUNTS.has(fact.key) || fact.key === "policy_age_years" || question ? "decimal" : undefined}
                 onChange={(e) => setDraft(e.target.value)}
               />
             )}

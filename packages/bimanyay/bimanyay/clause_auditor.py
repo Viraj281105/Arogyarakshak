@@ -11,7 +11,7 @@ force for; without the letter's date no ground that depends on it is claimed (AD
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from bimanyay import catalogue
 from bimanyay.dated_rules import (
@@ -82,14 +82,53 @@ def _waiting_period(data: ClaimDenialInput, letter_date: Optional[date]) -> Tupl
     return grounds, list(dict.fromkeys(limits if grounds else missing))
 
 
+def category_key(category: str) -> str:
+    """"pre-existing disease" and "PRE_EXISTING" are the same category (audit 2026-12-11, RT-02)."""
+    return re.sub(r"[\s\-]+", "_", category.strip().upper())
+
+
+def _largest_deduction(data: ClaimDenialInput) -> Optional[float]:
+    """The most this limit alone can take off the claim, or None when the limit is not known. The insurer applies it to
+    what it accepts, which is never more than what was claimed, so the true figure can only be lower."""
+    kind, value = data.policy_limit_kind, data.policy_limit_value
+    if kind is None or not value or (kind == "CO_PAYMENT" and value > 100):
+        return None
+    if kind == "CO_PAYMENT":
+        return data.claimed_amount * value / 100
+    return max(0.0, data.claimed_amount - value)
+
+
+def _policy_limit(data: ClaimDenialInput, settlement: str) -> Tuple[Optional[str], List[str], Dict[str, str]]:
+    """(ground, facts to find out, figures for both) when the letter relies on a sub-limit or co-payment."""
+    most = _largest_deduction(data)
+    if most is None:
+        return None, ["limit_terms"], {}
+    beyond = data.denied_or_deducted_amount - most
+    if beyond < 1:  # less than a rupee is rounding
+        return None, ["limit_fits"], {}
+    money = {"claimed": data.claimed_amount, "denied": data.denied_or_deducted_amount, "most": most, "beyond": beyond}
+    figures = {name: f"{value:,.2f}" for name, value in money.items()}
+    is_copay = data.policy_limit_kind == "CO_PAYMENT"
+    figures["limit"] = f"{data.policy_limit_value:g}" if is_copay else f"{data.policy_limit_value:,.2f}"
+    if data.limit_is_only_reason and settlement == "in_force":
+        return "beyond_co_payment" if is_copay else "beyond_sub_limit", ["limit_checks"], figures
+    needed = ["limit_beyond"]
+    if data.limit_is_only_reason is None:
+        needed.append("limit_only")
+    elif not data.limit_is_only_reason:
+        needed.append("limit_other_reasons")
+    elif settlement == "unknown_date":
+        needed.append("letter_date")
+    return None, needed, figures
+
+
 def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Finding:
     """Evaluates a claim repudiation or deduction.
 
     ``language`` ("en", "hi", "mr"; anything else is English) only selects wording; the outcome
     never depends on it. Hindi/Marathi wording is NEEDS NATIVE-SPEAKER QA.
     """
-    # "pre-existing disease" and "PRE_EXISTING" are the same category (audit 2026-12-11, RT-02).
-    category = re.sub(r"[\s\-]+", "_", input_data.denial_category.strip().upper())
+    category = category_key(input_data.denial_category)
     grounds: List[str] = []
     violations: List[str] = []
     needed: List[str] = []
@@ -99,6 +138,8 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     asks_2024 = settlement != "not_yet"
     questions = ["committee"] if asks_2024 else []
     covered = False  # whether any rule here speaks to this category
+    is_claim = category != "CASHLESS_REFUSED"  # paragraph 17 is about claims; a cashless request is not one yet (ADR-046)
+    figures: Dict[str, str] = {}
 
     if "PED" in category or "PRE_EXISTING" in category or "NON_DISCLOSURE" in category:
         covered = True
@@ -169,9 +210,26 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
         covered = True
         needed.append("non_payable")
         questions.append("non_payable_list")
+    elif category == "REASONABLE_CHARGES":
+        # No ground: IRDAI's definition was in a circular replaced in 2024, and no newer one was found (ADR-046).
+        covered = True
+        needed += ["charges_compared", "charges_agreed"]
+        questions.append("charges_basis")
+    elif category == "SUB_LIMIT_OR_COPAY":
+        covered = True
+        ground, missing, figures = _policy_limit(input_data, settlement)
+        if ground:
+            grounds.append(catalogue.grounds(ground, language, **figures))
+            violations.append(ground)
+        needed += missing
+        questions.append("limit_working")
+    elif not is_claim:
+        covered = True
+        needed += ["repay_answer" if input_data.repayment_claim_sent else "repay_claim", "cashless_network"]
+        questions = ["cashless_reason", "cashless_repay"] + (["cashless_times"] if asks_2024 else [])
 
     # Paragraph 17(b) applies to any repudiation or partial disallowance since the circular.
-    if input_data.policy_clause_cited is False:
+    if is_claim and input_data.policy_clause_cited is False:
         if settlement == "in_force":
             grounds.append(catalogue.grounds("unnamed_terms", language))
             violations.append("unnamed_terms")
@@ -180,7 +238,7 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
                 needed.append("letter_date")
         else:
             needed.append("policy_terms")
-    if input_data.policy_clause_cited is not True:
+    if is_claim and input_data.policy_clause_cited is not True:
         questions.append("terms" if asks_2024 else "terms_before_2024")
     if input_data.policy_clause_cited is None and not covered:
         needed.append("policy_terms")
@@ -199,6 +257,6 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
         outcome=outcome,
         grounds=summary,
         violations=[RegulatoryViolation(**catalogue.violation(key, language)) for key in violations],
-        information_needed=[catalogue.information(key, language) for key in needed],
+        information_needed=[catalogue.information(key, language, **figures) for key in needed],
         questions_for_insurer=[catalogue.question(key, language) for key in questions],
     )
