@@ -1,9 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../../components';
 import { useLanguage } from '../../hooks/useLanguage';
-import { REJECTION_QUESTION, rejectionOptions } from '../../services/rejectionWords';
-import { questionsFor, type RejectionAnswers } from '../../shared/api-client';
+import { LIMIT_EXAMPLE, LIMIT_PROBLEM, REJECTION_QUESTION, rejectionOptions } from '../../services/rejectionWords';
+import { changeAnswer, limitIsUnusable, questionsFor, type RejectionAnswers } from '../../shared/api-client';
 import { useTheme } from '../../theme';
 import { tr } from '../../translations/tr';
 
@@ -38,7 +38,7 @@ interface Props {
   onChange: (answers: RejectionAnswers) => void;
 }
 
-/** The questions the rules for this type of rejection need (ADR-045). "Not sure" is always an answer. */
+/** The questions the rules for this type of rejection need (ADR-045, ADR-046). "Not sure" is always an answer; the limit can be left empty. */
 export const RejectionQuestions: React.FC<Props> = ({ type, answers, onChange }) => {
   const { colors, spacing, typography } = useTheme();
   useLanguage();
@@ -49,11 +49,29 @@ export const RejectionQuestions: React.FC<Props> = ({ type, answers, onChange })
         <View key={question}>
           <Text style={[small, { color: colors.textPrimary }]}>{tr(REJECTION_QUESTION[question].ask)}</Text>
           <Text style={small}>{tr(REJECTION_QUESTION[question].hint)}</Text>
-          <Choice options={rejectionOptions(question)} value={answers[question]} onPick={(value) => onChange({ ...answers, [question]: value })} />
+          {question === 'limitValue' ? (
+            <TextInput
+              style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle, marginBottom: spacing.sm }]}
+              accessibilityLabel={tr(REJECTION_QUESTION[question].ask)}
+              placeholder={tr(LIMIT_EXAMPLE)}
+              placeholderTextColor={colors.textMuted}
+              keyboardType="decimal-pad"
+              value={answers.limitValue === 'unknown' ? '' : answers.limitValue}
+              onChangeText={(value) => onChange(changeAnswer(answers, question, value))}
+            />
+          ) : (
+            <Choice options={rejectionOptions(question)} value={answers[question]} onPick={(value) => onChange(changeAnswer(answers, question, value))} />
+          )}
+          {question === 'limitValue' && limitIsUnusable(answers) && (
+            <Text style={[small, { color: colors.statusDanger }]} accessibilityRole="alert">{tr(LIMIT_PROBLEM)}</Text>
+          )}
         </View>
       ))}
     </>
   );
 };
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', flexWrap: 'wrap' } });
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
+  input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 44 },
+});

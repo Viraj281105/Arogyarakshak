@@ -110,4 +110,7 @@ All three recommendations were approved on 2026-12-20.
 **Addition, 2026-12-23:** four more facts hold the answers about a waiting period or missing papers: `waiting_period_kind`,
 `treatment_after_accident`, `condition_declared` and `missing_papers_from_hospital` (ADR-045).
 
+**Addition, 2026-12-24:** four more facts hold the answers about a policy limit or a refused cashless request: `policy_limit_kind`,
+`policy_limit_value`, `limit_is_only_reason` and `repayment_claim_sent` (ADR-046).
+
 **Addition, 2026-12-23:** three more facts say which CGHS rates apply: `hospital_city`, `hospital_accreditation` and `ward_type` (ADR-044).

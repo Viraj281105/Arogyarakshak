@@ -13,6 +13,7 @@ from .evidence import AppealEvidenceItem
 
 
 WaitingPeriodKind = Literal["INITIAL", "SPECIFIC_DISEASE", "PRE_EXISTING"]
+PolicyLimitKind = Literal["SUB_LIMIT", "CO_PAYMENT"]
 
 
 class ClaimDenialInput(BaseModel):
@@ -33,7 +34,7 @@ class ClaimDenialInput(BaseModel):
     )
     denial_category: str = Field(
         ...,
-        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS'"
+        description="Category: 'PED_NON_DISCLOSURE', 'INVESTIGATION_ONLY', 'ROOM_RENT_CAPPING', 'EXCLUSION_CLAUSE', 'DELAYED_INTIMATION', 'NOT_MEDICALLY_NECESSARY', 'WAITING_PERIOD', 'MISSING_DOCUMENTS', 'NON_PAYABLE_ITEMS', 'REASONABLE_CHARGES', 'CASHLESS_REFUSED', 'SUB_LIMIT_OR_COPAY'"
     )
     denial_reason_raw: str = Field(..., description="Exact rejection reason quoted by insurer")
     diagnosis: str = Field(..., description="Primary clinical diagnosis")
@@ -44,7 +45,7 @@ class ClaimDenialInput(BaseModel):
         None, description="Whether the insurer's letter points to specific policy terms. None means not known."
     )
 
-    # Asked only for the type of rejection they belong to, and ignored for any other. None means not known (ADR-045).
+    # Asked only for the type of rejection they belong to, and ignored for any other. None means not known (ADR-045, ADR-046).
     waiting_period_kind: Optional[WaitingPeriodKind] = Field(
         None, description="WAITING_PERIOD: which one the letter relies on (the first 30 days, a specific disease, a pre-existing disease)."
     )
@@ -56,6 +57,19 @@ class ClaimDenialInput(BaseModel):
     )
     missing_papers_from_hospital: Optional[bool] = Field(
         None, description="MISSING_DOCUMENTS: whether the hospital holds the papers the letter calls missing."
+    )
+    policy_limit_kind: Optional[PolicyLimitKind] = Field(
+        None, description="SUB_LIMIT_OR_COPAY: whether the letter relies on a sub-limit (rupees) or a co-payment (percent)."
+    )
+    policy_limit_value: Optional[float] = Field(
+        None, ge=0, allow_inf_nan=False,
+        description="SUB_LIMIT_OR_COPAY: the limit the policy states for this claim, in rupees for a sub-limit and in percent for a co-payment.",
+    )
+    limit_is_only_reason: Optional[bool] = Field(
+        None, description="SUB_LIMIT_OR_COPAY: whether the letter gives no other reason for the deduction."
+    )
+    repayment_claim_sent: Optional[bool] = Field(
+        None, description="CASHLESS_REFUSED: whether a claim for repayment was sent after cashless treatment was refused."
     )
 
     # Printed in the drafts exactly as given; never filled from another field (the policy number is not a claim number).

@@ -7,6 +7,7 @@ const FACTS: AnalyzedFacts = {
   denial_category: "PED_NON_DISCLOSURE", denial_reason_raw: "Not disclosed.", diagnosis: "d", fraud_alleged: false,
   policy_clause_cited: true, claim_number: "CLM-1", insurer_letter_date: "2026-11-04",
   waiting_period_kind: null, treatment_after_accident: null, condition_declared: null, missing_papers_from_hospital: null,
+  policy_limit_kind: null, policy_limit_value: null, limit_is_only_reason: null, repayment_claim_sent: null,
 };
 
 test("a new reason brings the answers of its own type and leaves the old type's behind", () => {

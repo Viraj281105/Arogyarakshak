@@ -183,7 +183,8 @@ _T = {
 
 # What the person answers about their own claim. A change here can bring or remove a ground, so the letter never says
 # "nothing has changed" over it.
-_ANSWERS = ("policy_age_years", "waiting_period_kind", "treatment_after_accident", "condition_declared", "missing_papers_from_hospital")
+_ANSWERS = ("policy_age_years", "waiting_period_kind", "treatment_after_accident", "condition_declared", "missing_papers_from_hospital",
+            "policy_limit_kind", "policy_limit_value", "limit_is_only_reason", "repayment_claim_sent")
 
 
 def _norm(text: str) -> str:
@@ -219,19 +220,20 @@ def _changes(a: ClaimDenialInput, b: ClaimDenialInput, t: dict) -> List[str]:
     return out
 
 
-def _clauses(finding: Finding) -> set:
-    return {v.clause_reference for v in finding.violations} if finding.outcome == "GROUNDS_FOUND" else set()
+def _relied_on(finding: Finding) -> set:
+    """Two grounds can rest on the same paragraph, so each is known by its clause and what it says happened."""
+    return {(v.clause_reference, v.violation_summary) for v in finding.violations} if finding.outcome == "GROUNDS_FOUND" else set()
 
 
 def _retired(before: Finding, now: Finding, for_old_reason: Finding) -> Tuple[List[str], List[str]]:
-    """What the first letter relied on and the new one does not, compared by clause: (the newest facts end it, it still
+    """What the first letter relied on and the new one does not, compared by ground: (the newest facts end it, it still
     answers the earlier reason). Only the first may be given up; a new reason alone takes nothing away."""
     ended: List[str] = []
     standing: List[str] = []
     for v in before.violations if before.outcome == "GROUNDS_FOUND" else []:
-        if v.clause_reference not in _clauses(now):
+        if (v.clause_reference, v.violation_summary) not in _relied_on(now):
             line = f"{v.clause_reference} ({v.statute_or_circular}): {v.violation_summary}"
-            (standing if v.clause_reference in _clauses(for_old_reason) else ended).append(line)
+            (standing if (v.clause_reference, v.violation_summary) in _relied_on(for_old_reason) else ended).append(line)
     return ended, standing
 
 

@@ -33,10 +33,13 @@ re-checked for this sheet.
 | 19 | **Missing documents (new).** When the hospital keeps the missing papers, the insurer had to collect them from the hospital. The app tells the person to send papers only they have. | Master Circular 84/5/2024, Chapter I, paragraph 17(c) | Grounds found | |
 | 20 | **Non-payable items (new).** No ground. The app asks which items were deducted and under which policy term. | Not read (no list still in force was found) | More information needed | |
 | 21 | **All waiting-period rules (new)** use the date of the letter, not the day of admission or the policy version, and the 2019 guidelines are treated as still in force because the 2024 circular does not list them as replaced. Is that right? | See above | (question) | |
+| 22 | **Sub-limit or co-payment (new, 2026-12-24).** The app works out the largest deduction the limit can explain. If more was deducted and the letter gives no other reason, no policy term was given for the rest. Letters from 29 May 2024 only. | Master Circular 84/5/2024, Chapter I, paragraph 17(b) | Grounds found | |
+| 23 | **Charges called too high (new).** No ground. The app asks which charges were cut and what they were compared with, and tells the person not to send CGHS rates with this letter. | Not found (the old definition was in a circular replaced in 2024) | More information needed | |
+| 24 | **Cashless treatment refused (new).** Not treated as a refused claim: paragraph 17 and rule 13(1)(b) are not cited, and the Ombudsman statement names only rule 13(1). The app asks about a claim for repayment. Is that right? | Master Circular 84/5/2024, Chapter I, paragraph 15(b), for the one-hour decision | More information needed | |
 
 ## Questions we cannot answer ourselves
 
-1. Is any of rows 8 to 11, or row 20, a ground you would state in a real appeal, and on what source?
+1. Is any of rows 8 to 11, 20, 23 or 24 a ground you would state in a real appeal, and on what source?
 2. Is the evidence list for each type (`packages/bimanyay/bimanyay/evidence.py`) sensible, and is anything misleading or missing?
-3. Does anything in the wording of rows 1 to 12 or 15 to 20 overstate what the sources say?
+3. Does anything in the wording of rows 1 to 12, 15 to 20 or 22 to 24 overstate what the sources say?
 4. Hindi and Marathi wording has not been checked by a native speaker; ignore it for this review.

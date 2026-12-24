@@ -37,6 +37,10 @@ class FactKey(str, Enum):
     TREATMENT_AFTER_ACCIDENT = "treatment_after_accident"
     CONDITION_DECLARED = "condition_declared"
     MISSING_PAPERS_FROM_HOSPITAL = "missing_papers_from_hospital"
+    POLICY_LIMIT_KIND = "policy_limit_kind"
+    POLICY_LIMIT_VALUE = "policy_limit_value"
+    LIMIT_IS_ONLY_REASON = "limit_is_only_reason"
+    REPAYMENT_CLAIM_SENT = "repayment_claim_sent"
 
 
 class FactSource(str, Enum):
@@ -56,6 +60,9 @@ class DenialCategory(str, Enum):
     WAITING_PERIOD = "WAITING_PERIOD"
     MISSING_DOCUMENTS = "MISSING_DOCUMENTS"
     NON_PAYABLE_ITEMS = "NON_PAYABLE_ITEMS"
+    REASONABLE_CHARGES = "REASONABLE_CHARGES"
+    CASHLESS_REFUSED = "CASHLESS_REFUSED"
+    SUB_LIMIT_OR_COPAY = "SUB_LIMIT_OR_COPAY"
     OTHER = "OTHER"
 
 
@@ -82,6 +89,13 @@ class WaitingPeriodKind(str, Enum):
     PRE_EXISTING = "PRE_EXISTING"
 
 
+class PolicyLimitKind(str, Enum):
+    """A sub-limit is an amount in rupees, a co-payment a percentage (ADR-046)."""
+
+    SUB_LIMIT = "SUB_LIMIT"
+    CO_PAYMENT = "CO_PAYMENT"
+
+
 class YesNo(str, Enum):
     """"Not sure" is not a fact, so it is not stored."""
 
@@ -98,6 +112,7 @@ _UPPER_LIMIT = {
     FactKey.DENIED_AMOUNT: 1_000_000_000,
     FactKey.SUM_INSURED: 1_000_000_000,
     FactKey.POLICY_AGE_YEARS: 100,
+    FactKey.POLICY_LIMIT_VALUE: 1_000_000_000,
 }
 _QUOTED = frozenset({FactKey.STATED_REASON, FactKey.CLAUSE_CITED})
 _MASKED = _QUOTED | {FactKey.DIAGNOSIS}
@@ -109,6 +124,9 @@ _CODES = {
     FactKey.TREATMENT_AFTER_ACCIDENT: (YesNo, "Answer yes or no."),
     FactKey.CONDITION_DECLARED: (YesNo, "Answer yes or no."),
     FactKey.MISSING_PAPERS_FROM_HOSPITAL: (YesNo, "Answer yes or no."),
+    FactKey.POLICY_LIMIT_KIND: (PolicyLimitKind, "This is not a known type of policy limit."),
+    FactKey.LIMIT_IS_ONLY_REASON: (YesNo, "Answer yes or no."),
+    FactKey.REPAYMENT_CLAIM_SENT: (YesNo, "Answer yes or no."),
 }
 _NUMBER = re.compile(r"\d{1,12}(?:\.\d{1,2})?", re.ASCII)
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)

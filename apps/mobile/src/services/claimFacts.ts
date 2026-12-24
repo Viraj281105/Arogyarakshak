@@ -47,6 +47,10 @@ export const FACT_LABEL: Record<FactKey, string> = {
   treatment_after_accident: msg('Treatment after an accident'),
   condition_declared: msg('Disease written on the form when the policy was bought'),
   missing_papers_from_hospital: msg('Missing papers are kept by the hospital'),
+  policy_limit_kind: msg('Kind of limit in the policy'),
+  policy_limit_value: msg('Limit in the policy (rupees for a sub-limit, percent for a co-payment)'),
+  limit_is_only_reason: msg('The limit is the only reason for the deduction'),
+  repayment_claim_sent: msg('Claim for repayment sent'),
 };
 
 const HOSPITAL_ANSWERS: ReadonlySet<FactKey> = new Set<FactKey>(['hospital_city', 'hospital_accreditation', 'ward_type']);

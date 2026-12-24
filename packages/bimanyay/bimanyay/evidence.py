@@ -164,6 +164,36 @@ _ITEMS: Dict[str, Dict[str, str]] = {
         "hi": "एक टिप्पणी कि काटी गई मदें उपचार के दौरान किस काम आईं",
         "mr": "कापलेल्या बाबी उपचारादरम्यान कशासाठी वापरल्या याची टिप्पणी",
     },
+    "charges_basis": {
+        "en": "The insurer's list of the charges it reduced and what it compared them with",
+        "hi": "बीमा कंपनी की सूची कि उसने कौन-से शुल्क घटाए और उनकी तुलना किससे की",
+        "mr": "विमा कंपनीने कमी केलेल्या शुल्कांची यादी आणि त्यांची तुलना कशाशी केली",
+    },
+    "price_list": {
+        "en": "The hospital's printed tariff for the services billed",
+        "hi": "बिल की सेवाओं के लिए अस्पताल की छपी दर-सूची",
+        "mr": "बिलातील सेवांसाठी रुग्णालयाची छापील दरपत्रिका",
+    },
+    "cashless_refusal": {
+        "en": "The message or letter that refused cashless treatment, with its date and time",
+        "hi": "कैशलेस उपचार मना करने वाला संदेश या पत्र, तारीख और समय सहित",
+        "mr": "कॅशलेस उपचार नाकारणारा संदेश किंवा पत्र, तारीख आणि वेळेसह",
+    },
+    "cashless_request": {
+        "en": "A copy of the cashless request the hospital sent, and any questions the insurer asked",
+        "hi": "अस्पताल द्वारा भेजे गए कैशलेस अनुरोध की प्रति, और बीमा कंपनी ने जो सवाल पूछे",
+        "mr": "रुग्णालयाने पाठवलेल्या कॅशलेस विनंतीची प्रत, आणि विमा कंपनीने विचारलेले प्रश्न",
+    },
+    "originals": {
+        "en": "Every original bill, receipt, prescription and report, for a claim for repayment",
+        "hi": "पैसे वापस पाने के दावे के लिए हर मूल बिल, रसीद, पर्चा और रिपोर्ट",
+        "mr": "पैसे परत मिळवण्याच्या दाव्यासाठी प्रत्येक मूळ बिल, पावती, प्रिस्क्रिप्शन आणि अहवाल",
+    },
+    "limit_page": {
+        "en": "The page of the policy or its Customer Information Sheet that states the sub-limit or co-payment",
+        "hi": "पॉलिसी या उसके ग्राहक सूचना पत्रक का वह पन्ना जिसमें उप-सीमा या सह-भुगतान लिखा है",
+        "mr": "पॉलिसीचे किंवा तिच्या ग्राहक माहिती पत्रकाचे ते पान ज्यावर उप-मर्यादा किंवा सह-पेमेंट लिहिले आहे",
+    },
 }
 
 _COMMON: List[Tuple[str, str]] = [
@@ -181,6 +211,9 @@ _EXTRA: Dict[str, List[Tuple[str, str]]] = {
     "WAITING_PERIOD": [("earlier_policies", "you"), ("proposal", "insurer"), ("accident_note", "hospital")],
     "MISSING_DOCUMENTS": [("missing_list", "insurer"), ("submission_proof", "you"), ("hospital_copies", "hospital")],
     "NON_PAYABLE_ITEMS": [("items_list", "insurer"), ("items_use", "hospital")],
+    "REASONABLE_CHARGES": [("charges_basis", "insurer"), ("price_list", "hospital")],
+    "CASHLESS_REFUSED": [("cashless_refusal", "insurer"), ("cashless_request", "hospital"), ("originals", "you")],
+    "SUB_LIMIT_OR_COPAY": [("limit_page", "you"), ("deduction_calc", "insurer")],
 }
 CATEGORIES = tuple(_EXTRA)
 

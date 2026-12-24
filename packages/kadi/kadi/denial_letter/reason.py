@@ -60,6 +60,16 @@ _REASON_KINDS: Dict[str, List[str]] = {
         r"उपभोग्य", r"गैर-?\s*चिकित्सा",
         r"वैद्यकीय\s*नसलेल",
     ],
+    "reasonable_charges": [
+        r"reasonable\s*(?:and|&|,)\s*customary", r"customary\s*(?:and|&|,)\s*reasonable", r"\bcustomary\s+(?:charges|rates?)",
+        r"\b(?:above|exceed\w*|more\s+than|higher\s+than|beyond)\s+(?:the\s+)?prevailing\s+(?:charges|rates?)",
+        r"(?:उचित|वाजिब)\s+(?:और|एवं|तथा|व)\s+(?:प्रचलित|प्रथागत|पारंपरिक)", r"प्रचलित\s+(?:शुल्क|दर)",
+        r"वाजवी\s+(?:आणि|व)\s+(?:प्रचलित|रूढ|नेहमी)",
+    ],
+    "policy_limit": [
+        r"\bsub-?\s?limits?\b", r"\bco-?\s?pay(?:ments?)?\b", r"सह-?\s?भुगतान", r"उप-?\s?सीमा", r"को-?\s?पे(?:मेंट)?(?![ऀ-ॿ])",
+        r"सह-?\s?पेमेंट", r"उप-?\s?मर्याद",
+    ],
     "missing_documents": [
         r"\b(?:documents?|papers?)\s+(?:\w+\s+){0,4}?not\s+(?:yet\s+)?(?:been\s+)?(?:submitted|received|provided|furnished|produced|sent)",
         r"\bnot\s+(?:yet\s+)?(?:been\s+)?(?:submitted|received|provided|furnished|produced|sent)\s+(?:\w+\s+){0,3}?(?:documents?|papers?)\b",
@@ -72,6 +82,18 @@ _REASON_KINDS: Dict[str, List[str]] = {
 _COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in _REASON_KINDS.items()}
 # Which words of the "exclusion" list name a waiting period, and which only say that something is excluded.
 _WAITING = re.compile(r"waiting\s+period|प्रतीक्षा\s*(?:अवधि|कालावधी)", re.IGNORECASE)
+# A refused cashless request. Counted by reason_kinds() only: "your cashless request is denied" says what was decided, not
+# why, so it is never quoted as the stated reason.
+_CASHLESS_REFUSED = re.compile(
+    r"\b(?:cashless|pre-?\s?auth\w*)\b(?:\s+[\w-]+){0,6}?\s+(?:denied|declined|rejected|refused|not\s+(?:been\s+)?(?:approved|authori[sz]ed|granted|allowed|possible)|cannot\s+be)"
+    r"|\b(?:den(?:y|ial|ied)|declin\w+|reject\w*|refus\w+|unable\s+to\s+(?:approve|authori[sz]e|grant|allow|offer|provide)|cannot\s+(?:approve|authori[sz]e|grant|allow|offer|provide))"
+    r"(?:\s+(?!because|since|due)[\w-]+){0,4}?\s+(?:cashless|pre-?\s?auth\w*)\b"
+    r"|कैशलेस(?:\s+[^\s।.]+){0,5}?\s+(?:अस्वीक\S*|नामंज़?ूर|मना|मंज़?ूर\s+नहीं|स्वीक\S+\s+नहीं)"
+    r"|कॅशलेस(?:\s+[^\s।.]+){0,5}?\s+(?:नाकार\S*|नामंजूर|मंजूर\s+(?:\S+\s+)?नाही)",
+    re.IGNORECASE,
+)
+# "Room rent sub-limit" names the room limit, which has its own kind.
+_ROOM_SUB_LIMIT = re.compile(r"\broom\s+(?:rent\s+)?sub-?\s?limit|\bsub-?\s?limit\s+(?:for|on|of)\s+(?:the\s+)?room", re.IGNORECASE)
 _ONLY_SAYS_EXCLUDED = re.compile(r"exclu|not\s+cover|अपवर्जन", re.IGNORECASE)
 
 # Sentence ends: . ! ? । followed by space, but not after abbreviations or inside numbers such as 4.1.
@@ -174,15 +196,18 @@ def reason_kinds(text: str) -> Dict[str, int]:
     """Kinds of reason wording found in ``text`` and how many times each matched, e.g. {"room_rent": 2}.
 
     The kind names are the lexicon's own (``pre_existing``, ``room_rent``, ``investigation_only``,
-    ``late_intimation``, ``exclusion``, ``not_medically_necessary``, ``non_payable_items``, ``missing_documents``)
-    plus ``waiting_period``, which is counted apart from the other exclusions here only: choosing the reason sentence
-    treats both alike. When a waiting period or a deducted item is named, a bare "excluded" adds no second kind.
+    ``late_intimation``, ``exclusion``, ``not_medically_necessary``, ``non_payable_items``, ``missing_documents``,
+    ``reasonable_charges``, ``policy_limit``) plus two counted here only: ``waiting_period``, apart from the other
+    exclusions (choosing the reason sentence treats both alike), and ``cashless_refused``. When a waiting period, a
+    deducted item, high charges or a limit is named, a bare "excluded" or "not covered" adds no second kind.
     Mapping a kind to a BimaNyay denial category is the domain package's job (``bimanyay.categorise``).
     """
     hits = {kind: sum(len(p.findall(text)) for p in patterns) for kind, patterns in _COMPILED.items()}
     hits["waiting_period"] = len(_WAITING.findall(text))
     hits["exclusion"] -= hits["waiting_period"]
-    if (hits["waiting_period"] or hits["non_payable_items"]) and hits["exclusion"] == len(_ONLY_SAYS_EXCLUDED.findall(text)):
+    hits["cashless_refused"] = len(_CASHLESS_REFUSED.findall(text))
+    hits["policy_limit"] -= len(_ROOM_SUB_LIMIT.findall(text))
+    if any(hits[k] for k in ("waiting_period", "non_payable_items", "reasonable_charges", "policy_limit")) and hits["exclusion"] == len(_ONLY_SAYS_EXCLUDED.findall(text)):
         hits["exclusion"] = 0
     return {kind: n for kind, n in hits.items() if n}
 

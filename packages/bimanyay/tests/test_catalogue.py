@@ -33,7 +33,8 @@ CASES = {
 DEVANAGARI_USER = dict(insurer_name="सिंथेटिक बीमा लिमिटेड", diagnosis="उच्च रक्तचाप संकट",
                        denial_reason_raw="प्रस्ताव के समय जानकारी छिपाई गई", policy_number="SYN-0001")
 # Latin tokens that may legitimately remain: acronyms and the tokens of cited circular numbers.
-ALLOWED_LATIN = {"irdai", "gro", "icu", "inr", "irda", "hlt", "cir", "pro", "nl", "misc", "reg", "vi", "iii", "excl02", "excl03"}  # chapter numbers and exclusion codes
+ALLOWED_LATIN = {"irdai", "gro", "icu", "inr", "irda", "hlt", "cir", "pro", "nl", "misc", "reg", "vi", "iii", "excl02", "excl03", "cghs",
+                 "customer", "information", "sheet"}  # chapter numbers, exclusion codes, and the title a policy paper carries
 LATIN = re.compile(r"[A-Za-z][A-Za-z0-9'\-]*")
 TABLES = (catalogue._GROUNDS, catalogue._INFORMATION, catalogue._QUESTIONS)
 
@@ -57,7 +58,7 @@ def test_every_entry_exists_in_every_language_and_hi_mr_are_translations():
         assert set(texts) == set(catalogue.LANGUAGES), key
         for lang in ("hi", "mr"):
             assert texts[lang] != texts["en"] and re.search("[ऀ-ॿ]", texts[lang]), (key, lang)
-            assert latin_words(texts[lang].replace("{policy_age_years}", "")) == [], (key, lang, latin_words(texts[lang]))
+            assert latin_words(re.sub(r"\{\w+\}", "", texts[lang])) == [], (key, lang, latin_words(texts[lang]))
         assert texts["hi"] != texts["mr"], key
 
 
