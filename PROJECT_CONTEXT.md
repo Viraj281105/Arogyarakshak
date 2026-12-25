@@ -229,10 +229,15 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-25) — Kadi and BillNyay: bill lines by kind of charge (branch `feat/kadi-bill-line-categories`, pull request open)
+### Task (2026-12-25) — Android size check measures what a release build contains (branch `ci/mobile-size-check-release-flags`, pull request open)
+- The check exports with `--source-maps` and refuses an export without one; the old way counted 486,467 B of debug data that React Native's release flags leave out. Limit lowered from 2,750,000 B to **2,300,000 B** (maintainer's ruling); 2,260,384 B measured, 39,616 B left. Evidence: `docs/development/performance-budgets.md`.
+- No APK was built, so it rests on the Gradle plugin's default flags. **When an Android release build is set up, keep `hermesFlags` at its default** or change the check too.
+- Next: Hindi and Marathi bill item names (rest of B3).
+
+### Task (2026-12-25) — Kadi and BillNyay: bill lines by kind of charge (merged as PR 259)
 - Each bill line gets a kind (room, doctor, treatment, tests, medicines, supplies, implants, fees, unsorted): the matched CGHS row's speciality first (`billnyay/line_kinds.py`), else the line's words (`kadi/line_categories.py`). New audit fields `by_kind` and `audit_items[].kind`, both defaulted; worked out at audit time, nothing stored. Web, phone, claim pack. Decision and measurements: ADR-048. No new route or migration.
 - A section total ("Lab Total 1500") is left out of the charges when it equals the lines above it (`names_a_section_total` in `kadi/line_items.py`); one that does not fit is kept. Bills added earlier keep theirs until they are added again.
-- **Android bundle: 2,746,851 B of 2,750,000 B, 3,149 B left.** No unused text was found to remove. The size check builds without a source map, so it counts about 480 KB of debug data that React Native's release build leaves out (2,260,384 B with `--source-maps`). Whether to change the check is the maintainer's decision; see `docs/development/performance-budgets.md`.
+- Android bundle: 2,746,851 B by the size check of that day, 2,260,384 B by the current one (see the entry above).
 - Hindi and Marathi are machine-written. No real bill tried.
 - Next: Hindi and Marathi item names (rest of B3), then the package view (B5).
 
