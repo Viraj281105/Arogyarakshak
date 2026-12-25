@@ -1,5 +1,5 @@
 import type { ClinicalStatement, EvidenceItem, SafetyEscalation } from "../../../lib/clinical";
-import type { AuditHospital, BillChecks, CghsRow, LineCount } from "../../../shared/api-client";
+import type { AuditHospital, BillChecks, CghsRow, KindTotal, LineCount, LineKind } from "../../../shared/api-client";
 import type { Explanation } from "../../../lib/explanation";
 
 // --- Clinical plausibility (ADR-011): bounded, never a necessity determination ---
@@ -58,6 +58,8 @@ export interface AuditResultItem {
   choice?: string | null;
   /** Set when the person has to say how many visits or days the line covers, or has said it. */
   count?: LineCount | null;
+  /** The kind of charge (ADR-048). */
+  kind?: LineKind;
 }
 
 export interface AuditResponse {
@@ -75,6 +77,8 @@ export interface AuditResponse {
   hospital?: AuditHospital;
   /** Questions that need no rate (ADR-047). */
   bill_checks?: BillChecks;
+  /** What each kind of charge adds up to, largest first (ADR-048). */
+  by_kind?: KindTotal[];
 }
 
 // --- Appeal Response Types (matching backend AppealResponse schema, #18/#66) ---

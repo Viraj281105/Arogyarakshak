@@ -662,6 +662,14 @@
               "not_checked": []
             }
           },
+          "by_kind": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/KindTotal"
+            },
+            "title": "By Kind",
+            "type": "array"
+          },
           "case_id": {
             "title": "Case Id",
             "type": "string"
@@ -803,6 +811,22 @@
           },
           "item_name": {
             "title": "Item Name",
+            "type": "string"
+          },
+          "kind": {
+            "default": "unsorted",
+            "enum": [
+              "room",
+              "doctor",
+              "treatment",
+              "tests",
+              "medicines",
+              "supplies",
+              "implants",
+              "fees",
+              "unsorted"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "line_id": {
@@ -4213,6 +4237,40 @@
           "medical_need"
         ],
         "title": "IntakeEligibilityRequest",
+        "type": "object"
+      },
+      "KindTotal": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "room",
+              "doctor",
+              "treatment",
+              "tests",
+              "medicines",
+              "supplies",
+              "implants",
+              "fees",
+              "unsorted"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "lines",
+          "amount"
+        ],
+        "title": "KindTotal",
         "type": "object"
       },
       "LatencySummary": {

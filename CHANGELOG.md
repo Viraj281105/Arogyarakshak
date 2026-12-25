@@ -37,6 +37,10 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BillNyay shows where the money went**: each bill line gets a kind (room, doctor visits, treatment, tests, medicines, supplies, implants, fees) and
+  the audit adds up each kind. A line that cannot be told is "not sorted". Web, phone and claim pack, in three languages (ADR-048).
+- **A section total is no longer counted as one more charge** when it equals the lines above it ("Lab Total 1500"). Bills added earlier keep it until
+  they are added again (ADR-048).
 - **BillNyay asks about problems that need no rate list**: the same line twice, lines that do not add up to the total, more days than the stay, and
   care billed next to a package. Each is worded as a question, with the lines and the sum, and the app says when it could not check something. The
   questions are also in the claim pack and in the letter to the hospital that is written without AI. Web and phone, in three languages (ADR-047).

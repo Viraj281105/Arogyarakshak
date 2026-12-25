@@ -2248,6 +2248,18 @@ const mr: Record<string, string> = {
   "The limit is the only reason for the deduction": "कपातीचे एकमेव कारण हीच मर्यादा आहे",
   "Claim for repayment sent": "पैसे परत मिळवण्याचा दावा पाठवला",
   "Missing papers are kept by the hospital": "न मिळालेली कागदपत्रे रुग्णालयाकडे आहेत",
+  "Where the money went": "पैसे कुठे गेले",
+  "Sorted by the words on each line, so a line can be in the wrong group. No amount is changed.": "प्रत्येक बाबीतील शब्दांवरून गट केले आहेत, त्यामुळे एखादी बाब चुकीच्या गटात असू शकते. कोणतीही रक्कम बदललेली नाही.",
+  "Lines: {count}": "बाबी: {count}",
+  "Room, nursing and food": "खोली, नर्सिंग आणि जेवण",
+  "Doctor visits": "डॉक्टरांच्या भेटी",
+  "Operations and treatment": "शस्त्रक्रिया आणि उपचार",
+  "Tests and scans": "तपासण्या आणि स्कॅन",
+  "Medicines": "औषधे",
+  "Supplies and equipment": "साहित्य आणि उपकरणे",
+  "Implants": "इम्प्लांट",
+  "Registration, records and ambulance": "नोंदणी, नोंदी आणि रुग्णवाहिका",
+  "Not sorted": "गट ठरला नाही",
 };
 
 export default mr;

@@ -5,6 +5,9 @@ import type { components } from "./generated/schema";
 /** What the person can settle about a bill line: which CGHS row it means, and how many visits or days it covers. Shared by web and mobile. */
 
 export type CghsRow = components["schemas"]["CghsRow"];
+/** What one kind of charge adds up to on a bill (ADR-048). */
+export type KindTotal = components["schemas"]["KindTotal"];
+export type LineKind = KindTotal["kind"];
 export type LineCount = components["schemas"]["LineCount"];
 
 /** The saved answer when no offered row fits. */

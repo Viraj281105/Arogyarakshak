@@ -2761,6 +2761,11 @@ export interface components {
              *     }
              */
             bill_checks: components["schemas"]["BillChecks"];
+            /**
+             * By Kind
+             * @default []
+             */
+            by_kind: components["schemas"]["KindTotal"][];
             /** Case Id */
             case_id: string;
             /** Deviations Count */
@@ -2808,6 +2813,12 @@ export interface components {
             is_deviation: boolean;
             /** Item Name */
             item_name: string;
+            /**
+             * Kind
+             * @default unsorted
+             * @enum {string}
+             */
+            kind: "room" | "doctor" | "treatment" | "tests" | "medicines" | "supplies" | "implants" | "fees" | "unsorted";
             /** Line Id */
             line_id?: string | null;
             /** Not Benchmarked Reason */
@@ -4252,6 +4263,18 @@ export interface components {
              * @example Heart bypass
              */
             medical_need: string;
+        };
+        /** KindTotal */
+        KindTotal: {
+            /** Amount */
+            amount: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "room" | "doctor" | "treatment" | "tests" | "medicines" | "supplies" | "implants" | "fees" | "unsorted";
+            /** Lines */
+            lines: number;
         };
         /** LatencySummary */
         LatencySummary: {

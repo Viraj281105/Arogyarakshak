@@ -12,6 +12,7 @@ import { BillQuestions } from "./BillQuestions";
 import { CghsRowPicker, type SaveChoice } from "./CghsRowPicker";
 import { HospitalDetails, type SaveHospital } from "./HospitalDetails";
 import { LineCountForm, type SaveCount } from "./LineCount";
+import { KIND_LABELS, MoneyByKind } from "./MoneyByKind";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -137,6 +138,7 @@ export function AuditResults({
 
       {audit.audit_items.length > 0 ? (
         <>
+          <MoneyByKind groups={audit.by_kind} />
           <BillQuestions checks={audit.bill_checks} />
           <div className="bn-lines-head">
             <h4>{t.overchargesTitle}</h4>
@@ -190,6 +192,7 @@ export function AuditResults({
                             : t.fairBadge}
                     </span>
                   </div>
+                  {row.kind && row.kind !== "unsorted" && <p className="bn-line-ref">{tr(KIND_LABELS[row.kind])}</p>}
                   {row.cghs_row && (
                     <p className="bn-line-ref">{tr("CGHS row {code}: {name}", { code: row.cghs_row.code, name: row.cghs_row.name })}</p>
                   )}

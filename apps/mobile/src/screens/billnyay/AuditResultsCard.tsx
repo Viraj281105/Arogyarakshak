@@ -11,6 +11,7 @@ import { BillQuestions } from './BillQuestions';
 import { CghsRowPicker, SaveChoice } from './CghsRowPicker';
 import { HospitalDetails, SaveHospital } from './HospitalDetails';
 import { LineCountForm, SaveCount } from './LineCount';
+import { KIND_LABELS, MoneyByKind } from './MoneyByKind';
 
 /** CGHS audit totals, the coverage notice and each line with its explanation trail. An
  *  item with no CGHS counterpart is unverified, never "fair". */
@@ -78,6 +79,7 @@ export const AuditResultsCard: React.FC<{
         </Text>
       )}
 
+      <MoneyByKind groups={auditResult.by_kind} />
       {auditResult.audit_items.length > 0 && <BillQuestions checks={auditResult.bill_checks} />}
 
       {auditResult.audit_items.map((item, idx) => {
@@ -107,6 +109,9 @@ export const AuditResultsCard: React.FC<{
                   }`
                 : ` | ${m.notBenchmarked}`}
             </Text>
+            {item.kind && item.kind !== 'unsorted' ? (
+              <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>{tr(KIND_LABELS[item.kind])}</Text>
+            ) : null}
             {detail ? <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>{detail}</Text> : null}
             {item.cghs_row ? (
               <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>

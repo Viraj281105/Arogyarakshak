@@ -125,6 +125,12 @@ def test_the_claim_pack_lists_the_questions():
     assert "QUESTIONS TO ASK THE HOSPITAL" in text and "not proof" in text and "Zzyzx Scan" in text
 
 
+def test_the_claim_pack_says_where_the_money_went():
+    pack = client.get(f"{K}/cases/{_case('Room Rent 2 days 3000' + chr(10) + 'CBC 500' + chr(10) + 'Total 3500')}/claim-pack")
+    text = zipfile.ZipFile(io.BytesIO(pack.content)).read("03_bill_audit.txt").decode()
+    assert "WHERE THE MONEY WENT" in text and "Room, nursing and food" in text and "Tests and scans" in text
+
+
 def test_the_claim_pack_says_what_was_not_checked():
     pack = client.get(f"{K}/cases/{_case('Bill No: 1' + chr(10) + 'Zzyzx Scan 500' + chr(10) + 'Private Cabin 6 days 6000')}/claim-pack")
     text = zipfile.ZipFile(io.BytesIO(pack.content)).read("03_bill_audit.txt").decode()
