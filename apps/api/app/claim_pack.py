@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from billnyay.bill_checks import BillFinding
+from billnyay.bill_query_letter import finding_question
 from billnyay.hospital import describe, from_answers
 
 NOT_AVAILABLE = "Not available for this case"
@@ -141,6 +143,34 @@ def _timeline_section(data: ClaimPackInput) -> _Section:
     )
 
 
+_NOT_CHECKED = {
+    ("total", "not_read"): "the bill was added before this check existed; add it again to check it",
+    ("total", "partly_read"): "only part of the bill could be read",
+    ("total", "no_total"): "no total was found on the bill",
+    ("total", "unclear"): "the bill's lines and total could not be compared with certainty",
+    ("days", "not_read"): "the bill was added before this check existed; add it again to check it",
+    ("days", "no_dates"): "the admission and discharge dates could not be read",
+}
+
+
+def _bill_check_lines(checks: Dict[str, Any]) -> List[str]:
+    """The questions that need no rate list (ADR-047), and which of them could not be asked."""
+    findings, not_checked = checks.get("findings") or [], checks.get("not_checked") or []
+    if not findings and not not_checked:
+        return []
+    out = ["", "QUESTIONS TO ASK THE HOSPITAL (no prices compared)"]
+    if findings:
+        out.append("Each is a question, not proof of a mistake. Compare it with the paper bill first: a line may have been missed.")
+    for f in findings:
+        out.append(finding_question(BillFinding(**f)))
+        if f.get("document"):
+            out.append(f"    from: {f['document']}")
+    for n in not_checked:
+        document = f" for {n['document']}" if n.get("document") else ""
+        out.append(f"- {n['check'].capitalize()} not checked{document}: {_NOT_CHECKED.get((n['check'], n['reason']), 'not known')}.")
+    return out
+
+
 def _audit_section(data: ClaimPackInput) -> _Section:
     a = data.audit
     if not a:
@@ -182,6 +212,7 @@ def _audit_section(data: ClaimPackInput) -> _Section:
             lines.append(f"    CGHS row {row['code']}: {row['name']}{chosen}")
         if it.get("not_benchmarked_reason"):
             lines.append(f"    why not checked: {it['not_benchmarked_reason']}")
+    lines += _bill_check_lines(a.get("bill_checks") or {})
     return _Section(
         "bill_audit", "03_bill_audit.txt", "Hospital bill audit", True, [OCR_EXTRACTED, RULE_COMPUTED],
         f"{a.get('benchmarked_count', 0)} line(s) compared, {a.get('deviations_count', 0)} above reference, "

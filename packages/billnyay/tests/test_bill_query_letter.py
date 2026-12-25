@@ -1,5 +1,7 @@
 import pytest
 
+from billnyay.agents.judge import run_judge_agent
+from billnyay.bill_checks import BillFinding, FindingLine
 from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
 
 
@@ -32,3 +34,41 @@ def test_unknown_language_falls_back_to_english():
 def test_refuses_an_empty_list():
     with pytest.raises(ValueError):
         render_bill_query_letter([], "V1")
+
+
+# --- questions that need no rate ----------------------------------------------
+def _line(name, charged):
+    return FindingLine(item_name=name, charged=charged)
+
+
+FINDINGS = [
+    BillFinding(kind="repeated_line", lines=[_line("CBC", 500), _line("CBC", 500)], lines_total=1000),
+    BillFinding(kind="total_differs", lines_total=82000, stated_total=85000, difference=3000),
+    BillFinding(
+        kind="more_days_than_stay", lines=[_line("Room Rent 5 days", 22500)], lines_total=22500, days_billed=5, days_possible=4,
+        admission="2026-09-03", discharge="2026-09-06",
+    ),
+    BillFinding(kind="beside_package", lines=[_line("OT Charges", 9000)], lines_total=9000, package=_line("Appendectomy Package", 65000)),
+]
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+@pytest.mark.parametrize("lines", [[], [QueriedLine("MRI Brain", 12000, 2750)]])
+def test_the_letter_asks_each_question_with_its_lines_and_sum(language, lines):
+    letter = render_bill_query_letter(lines, "V1", language, findings=FINDINGS)
+    for figure in ("CBC", "₹500", "₹82,000", "₹85,000", "₹3,000", "Room Rent 5 days", "03/09/2026", "06/09/2026", "OT Charges", "Appendectomy Package"):
+        assert figure in letter
+    assert "{" not in letter and "None" not in letter
+    assert ("V1" in letter) == bool(lines), "the rate list is named only when a line was compared with it"
+
+
+def test_without_a_line_above_the_reference_the_letter_does_not_speak_of_one():
+    letter = render_bill_query_letter([], "V1", findings=FINDINGS[:1])
+    assert "above CGHS" not in letter and "not proof" in letter
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+@pytest.mark.parametrize("finding", FINDINGS)
+def test_a_letter_with_one_question_is_a_complete_bill_query(language, finding):
+    card = run_judge_agent(render_bill_query_letter([], None, language, findings=[finding]), letter_kind="hospital_bill_query")
+    assert card.issues == []

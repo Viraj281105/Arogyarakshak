@@ -165,7 +165,7 @@ def _to_int(token: str) -> Optional[int]:
     return int(repaired) if repaired is not None else None
 
 
-def _date_at(text: str, pos: int) -> Optional[Tuple[str, int]]:
+def date_at(text: str, pos: int) -> Optional[Tuple[str, int]]:
     """A date starting exactly at ``pos``: (ISO string, end offset)."""
     for kind, pattern in _DATE_PATTERNS:
         m = pattern.match(text, pos)
@@ -198,7 +198,7 @@ def letter_date(text: str, original: str) -> LetterFact:
             continue
         sep = re.match(r"[ \t]*[:：\-–.]*[ \t]*", text[m.end():])
         pos = m.end() + (sep.end() if sep else 0)
-        hit = _date_at(text, pos)
+        hit = date_at(text, pos)
         if hit:
             found.append((hit[0], _quote(original, m.start(), hit[1])))
     if found:
@@ -212,10 +212,10 @@ def letter_date(text: str, original: str) -> LetterFact:
             if seen_lines > 12:
                 break
             lead = len(line) - len(line.lstrip())
-            hit = _date_at(text, offset + lead)
+            hit = date_at(text, offset + lead)
             place = _PLACE.match(stripped) if hit is None else None
             if place:
-                hit = _date_at(text, offset + lead + place.end())
+                hit = date_at(text, offset + lead + place.end())
             if hit and offset + lead + len(stripped) <= hit[1] + 1:
                 found.append((hit[0], _quote(original, offset + lead, hit[1])))
         offset += len(line) + 1

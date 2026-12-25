@@ -288,7 +288,9 @@ async def _run_pipeline(
             label = f"Document {(earlier or 0) + 1}" + (f" ({extension_label})" if extension_label else "")
             # The amounts in an insurer's letter describe the claim; they are not charges on a bill.
             from_insurer = is_insurer_letter(text)
-            mentions, total_cost = build_mentions(line_items, extracted, text, label, insurer_letter=from_insurer)
+            mentions, total_cost = build_mentions(
+                line_items, extracted, text, label, insurer_letter=from_insurer, complete=not parsed.get("partial")
+            )
 
             with stage_timer("entity_resolution"):
                 summary = await resolve_and_attach(session, case, mentions, source="upload")

@@ -37,6 +37,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BillNyay asks about problems that need no rate list**: the same line twice, lines that do not add up to the total, more days than the stay, and
+  care billed next to a package. Each is worded as a question, with the lines and the sum, and the app says when it could not check something. The
+  questions are also in the claim pack and in the letter to the hospital that is written without AI. Web and phone, in three languages (ADR-047).
 - **BimaNyay has rules for three more types of rejection**: a waiting period, missing documents and items called non-payable. It asks up to two
   extra questions and says when a waiting period should have ended, when it does not apply after an accident, and when the insurer had to collect
   the papers from the hospital. For non-payable items it only asks questions, because no list still in force was found. The letter reader suggests

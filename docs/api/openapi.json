@@ -655,6 +655,13 @@
             "title": "Benchmarked Count",
             "type": "integer"
           },
+          "bill_checks": {
+            "$ref": "#/components/schemas/BillChecks",
+            "default": {
+              "findings": [],
+              "not_checked": []
+            }
+          },
           "case_id": {
             "title": "Case Id",
             "type": "string"
@@ -919,6 +926,147 @@
           "mrp"
         ],
         "title": "BenchRequest",
+        "type": "object"
+      },
+      "BillChecks": {
+        "properties": {
+          "findings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BillFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "not_checked": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/NotChecked"
+            },
+            "title": "Not Checked",
+            "type": "array"
+          }
+        },
+        "title": "BillChecks",
+        "type": "object"
+      },
+      "BillFinding": {
+        "properties": {
+          "admission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admission"
+          },
+          "days_billed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Billed"
+          },
+          "days_possible": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Possible"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "discharge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharge"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "kind": {
+            "enum": [
+              "repeated_line",
+              "total_differs",
+              "more_days_than_stay",
+              "beside_package"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FindingLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lines_total": {
+            "title": "Lines Total",
+            "type": "number"
+          },
+          "package": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FindingLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stated_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stated Total"
+          }
+        },
+        "required": [
+          "kind",
+          "lines_total"
+        ],
+        "title": "BillFinding",
         "type": "object"
       },
       "BillLine": {
@@ -3400,6 +3548,35 @@
         "title": "FactState",
         "type": "string"
       },
+      "FindingLine": {
+        "properties": {
+          "charged": {
+            "title": "Charged",
+            "type": "number"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          }
+        },
+        "required": [
+          "item_name",
+          "charged"
+        ],
+        "title": "FindingLine",
+        "type": "object"
+      },
       "FlagRequest": {
         "properties": {
           "entity_id": {
@@ -4482,6 +4659,46 @@
           "generic_substitute_store_info"
         ],
         "title": "MedicineBenchmark",
+        "type": "object"
+      },
+      "NotChecked": {
+        "properties": {
+          "check": {
+            "enum": [
+              "total",
+              "days"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "reason": {
+            "enum": [
+              "not_read",
+              "partly_read",
+              "no_total",
+              "unclear",
+              "no_dates"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "reason"
+        ],
+        "title": "NotChecked",
         "type": "object"
       },
       "OutcomeEstimate": {

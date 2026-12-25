@@ -229,12 +229,19 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-24) — BimaNyay: high charges, cashless refused, sub-limit or co-payment (branch `feat/bimanyay-remaining-rejection-types`, pull request open)
+### Task (2026-12-25) — BillNyay: bill checks that need no rate (branch `feat/billnyay-bill-arithmetic`, pull request open)
+- B4: repeated lines, a total that does not add up, more days than the stay, care billed beside a package. Rules in `billnyay/bill_checks.py`; the totals and dates are read at upload by `kadi/bill_facts.py` and kept in the `meta` of the document's first bill line (`bill`); each line keeps its place (`line_number`). Decision: ADR-047. No new route or migration.
+- `bill_checks` is a new field of the audit result. The offline letter to the hospital and the claim pack carry the questions; an AI-drafted letter does not.
+- Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). No false question on 45 synthetic bills; no real bill tried. Not run: Playwright and a real phone. Hindi and Marathi are machine-written.
+- **The Android bundle is about 7 KB under its budget.** Free space there before the next phone feature.
+- Known, older: a section total ("Pharmacy Total 5000") is read as a charge and counts in the amount billed.
+- Next: Kadi bill-line categories (room, medicines, tests), then Hindi and Marathi item names (rest of B3).
+
+### Task (2026-12-24) — BimaNyay: high charges, cashless refused, sub-limit or co-payment (merged as PR 257)
 - The last three types of I2. Rules in `bimanyay/clause_auditor.py`, wording in `charges_and_limits_wording.py`, letters for a refused cashless request in `drafter.py` (`_CASHLESS`); decision and sources: ADR-046. Only the limit type has its own ground.
 - Four new claim facts, no new route or migration. `policy_limit_value` is the first answer that is a number; `changeAnswer` and `limitIsUnusable` in `rejectionTypes.ts` hold its rules for both apps.
 - The letter reader's scores on the 20 development letters did not change. Held-out sets were not scored again.
 - Not run: Playwright and a real phone. The Android bundle is about 16 KB under its budget, so the next phone feature may need space freed first. Hindi and Marathi are machine-written. No lawyer has reviewed the rules (`docs/validation/denial-rules-review.md`, rows 15 to 24).
-- Next: B4, bill checks that need no rate (duplicate lines, totals that do not add up, days against admission dates).
 
 ### Task (2026-12-23) — BimaNyay: waiting periods, missing papers, non-payable items (merged as PR 256)
 - Three new `denial_category` values with rules in `bimanyay/clause_auditor.py`, wording in `rejection_wording.py` and dates in `dated_rules.py`; decision and sources: ADR-045. Non-payable items have no ground, only questions.

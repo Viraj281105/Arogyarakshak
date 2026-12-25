@@ -7,6 +7,7 @@ import { Icon } from '../../components/ui/Icon';
 import { BillNyayAuditResponse } from '../../api';
 import { linesToChoose, linesToCount } from '../../shared/api-client';
 import { tr } from '../../translations/tr';
+import { BillQuestions } from './BillQuestions';
 import { CghsRowPicker, SaveChoice } from './CghsRowPicker';
 import { HospitalDetails, SaveHospital } from './HospitalDetails';
 import { LineCountForm, SaveCount } from './LineCount';
@@ -76,6 +77,8 @@ export const AuditResultsCard: React.FC<{
           {tr('Lines that need a number the bill does not state, such as days or visits: {count}. Add it below each one to compare it.', { count: toCount })}
         </Text>
       )}
+
+      {auditResult.audit_items.length > 0 && <BillQuestions checks={auditResult.bill_checks} />}
 
       {auditResult.audit_items.map((item, idx) => {
         // An item with no CGHS counterpart is unverified, not fair.

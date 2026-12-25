@@ -11,7 +11,8 @@ import re
 from typing import Any, Dict, List, Tuple
 
 from dawacheck.price_basis import annotate_medicine_price_facts
-from kadi.line_items import ground_medicine_source_lines
+from kadi.bill_facts import read_bill_facts
+from kadi.line_items import MAX_LINE_ITEMS, ground_medicine_source_lines
 from kadi.redaction import redact_pii
 
 from app.kadi_resolution import MentionInput
@@ -22,28 +23,33 @@ _AMOUNT_LABEL = re.compile(r"amount|claimed|denied|disallow|approved|payable|sum
 
 def build_mentions(
     line_items: List[Dict[str, Any]], extracted: Any, text: str, document_label: str, *,
-    insurer_letter: bool = False,
+    insurer_letter: bool = False, complete: bool = True,
 ) -> Tuple[List[MentionInput], float]:
     """(mentions, total of the OCR bill lines). ``extracted`` is a kadi ExtractedEntities;
     its medicines are annotated in place with grounded quantity/price facts.
 
     ``document_label`` names the document for the person ("Document 2 (.pdf)"), never its file name. An
-    ``insurer_letter`` gives no bill lines, and its amount lines are not procedures."""
+    ``insurer_letter`` gives no bill lines, and its amount lines are not procedures.
+    ``complete`` is False when only part of the document could be read."""
     mentions: List[MentionInput] = []
     total_cost = 0.0
 
     # 1. Billing line items from OCR. Never merged by entity resolution: two
     # identical bill lines are separate charges (possible double billing).
-    for item in [] if insurer_letter else line_items:
+    for number, item in enumerate([] if insurer_letter else line_items, start=1):
         mentions.append(
             MentionInput(
                 entity_type="billing_item",
                 name=item["item"],
                 value=str(item["charged"]),
-                meta={"charged": item["charged"], "source_file": document_label},
+                meta={"charged": item["charged"], "source_file": document_label, "line_number": number},
             )
         )
         total_cost += item["charged"]
+    if mentions:
+        # Read now because the document is not kept: BillNyay checks the lines against these later (ADR-047). Kept on the
+        # first line, so the audit needs no second query.
+        mentions[0].meta["bill"] = read_bill_facts(text, complete=complete and len(line_items) < MAX_LINE_ITEMS)
 
     # 2. Structured clinical entities from extraction agent
     extraction_meta = {"source_file": document_label, "source": "kadi_extraction"}

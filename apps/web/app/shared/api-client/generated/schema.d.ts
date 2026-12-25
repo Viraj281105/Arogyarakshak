@@ -2756,6 +2756,13 @@ export interface components {
             benchmarked_charged: number;
             /** Benchmarked Count */
             benchmarked_count: number;
+            /**
+             * @default {
+             *       "findings": [],
+             *       "not_checked": []
+             *     }
+             */
+            bill_checks: components["schemas"]["BillChecks"];
             /** Case Id */
             case_id: string;
             /** Deviations Count */
@@ -2850,6 +2857,49 @@ export interface components {
              * @description Units in one strip/pack (PER_STRIP / PER_PACK).
              */
             units_per_pack?: number | null;
+        };
+        /** BillChecks */
+        BillChecks: {
+            /**
+             * Findings
+             * @default []
+             */
+            findings: components["schemas"]["BillFinding"][];
+            /**
+             * Not Checked
+             * @default []
+             */
+            not_checked: components["schemas"]["NotChecked"][];
+        };
+        /** BillFinding */
+        BillFinding: {
+            /** Admission */
+            admission?: string | null;
+            /** Days Billed */
+            days_billed?: number | null;
+            /** Days Possible */
+            days_possible?: number | null;
+            /** Difference */
+            difference?: number | null;
+            /** Discharge */
+            discharge?: string | null;
+            /** Document */
+            document?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "repeated_line" | "total_differs" | "more_days_than_stay" | "beside_package";
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["FindingLine"][];
+            /** Lines Total */
+            lines_total: number;
+            package?: components["schemas"]["FindingLine"] | null;
+            /** Stated Total */
+            stated_total?: number | null;
         };
         /** BillLine */
         BillLine: {
@@ -3893,6 +3943,15 @@ export interface components {
          * @enum {string}
          */
         FactState: "found" | "not_found" | "unclear";
+        /** FindingLine */
+        FindingLine: {
+            /** Charged */
+            charged: number;
+            /** Item Name */
+            item_name: string;
+            /** Line Id */
+            line_id?: string | null;
+        };
         /** FlagRequest */
         FlagRequest: {
             /** Entity Id */
@@ -4403,6 +4462,21 @@ export interface components {
              * @default unit
              */
             unit_label: string;
+        };
+        /** NotChecked */
+        NotChecked: {
+            /**
+             * Check
+             * @enum {string}
+             */
+            check: "total" | "days";
+            /** Document */
+            document?: string | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "not_read" | "partly_read" | "no_total" | "unclear" | "no_dates";
         };
         /** OutcomeEstimate */
         OutcomeEstimate: {

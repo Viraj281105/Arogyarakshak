@@ -23,6 +23,7 @@ from app.services.case_context import load_case_entities
 from app.services.claim_facts import hospital_of
 from billnyay.agents.icd_audit import ICDProcedureAuditItem, audit_icd_procedure_consistency
 from billnyay import full_list
+from billnyay.bill_checks import BillChecks, BillLine, check_bill
 from billnyay.explain import explain_audit_line
 from billnyay.hospital import Hospital, describe, entry_at, rate_version
 from billnyay.matching import match_key
@@ -258,6 +259,8 @@ class AuditResponse(BaseModel):
     audit_items: List[AuditResultItem]
     # Whose rates were used. Defaulted so that older stored results still load.
     hospital: AuditHospital = AuditHospital()
+    # Questions that need no rate: repeated lines, the total, the days, a package (ADR-047). Defaulted like `hospital`.
+    bill_checks: BillChecks = BillChecks()
 
 
 async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
@@ -270,7 +273,28 @@ async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
         db, case_id, ["billing_item"], module="billnyay", context="line_items"
     )
 
-    return audit_billing_lines(case_id, billing_items, hospital=await hospital_of(db, case_id))
+    audit = audit_billing_lines(case_id, billing_items, hospital=await hospital_of(db, case_id))
+    audit.bill_checks = check_bill([_bill_line(i) for i in billing_items], _bill_facts(billing_items))
+    return audit
+
+
+def _meta_of(entity: Any) -> Dict[str, Any]:
+    return entity.meta if isinstance(entity.meta, dict) else {}
+
+
+def _bill_line(item: Any) -> BillLine:
+    meta = _meta_of(item)
+    number = meta.get("line_number")
+    return BillLine(
+        line_id=item.id, item_name=item.name, charged=float(item.value) if item.value else 0.0, document=meta.get("source_file"),
+        number=number if isinstance(number, int) else 0,
+    )
+
+
+def _bill_facts(items: List[Any]) -> Dict[Optional[str], Any]:
+    """What was read about each bill's total and stay when it was uploaded, by the document's label. The first line of
+    each document carries it (app.services.ingestion_mentions)."""
+    return {_meta_of(i).get("source_file"): _meta_of(i)["bill"] for i in items if "bill" in _meta_of(i)}
 
 
 def audit_billing_lines(

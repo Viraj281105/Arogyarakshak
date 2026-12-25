@@ -26,3 +26,4 @@ export * from "./claimFacts";
 export * from "./billLines";
 export * from "./hospital";
 export * from "./rejectionTypes";
+export * from "./billChecks";

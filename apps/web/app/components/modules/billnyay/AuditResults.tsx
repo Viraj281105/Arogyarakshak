@@ -8,6 +8,7 @@ import { StackedBarChart } from "../../ui/Charts";
 import type { AuditResponse, AuditResultItem } from "./types";
 import { useT } from "../../../i18n/useT";
 import { linesToChoose, linesToCount } from "../../../shared/api-client";
+import { BillQuestions } from "./BillQuestions";
 import { CghsRowPicker, type SaveChoice } from "./CghsRowPicker";
 import { HospitalDetails, type SaveHospital } from "./HospitalDetails";
 import { LineCountForm, type SaveCount } from "./LineCount";
@@ -136,6 +137,7 @@ export function AuditResults({
 
       {audit.audit_items.length > 0 ? (
         <>
+          <BillQuestions checks={audit.bill_checks} />
           <div className="bn-lines-head">
             <h4>{t.overchargesTitle}</h4>
             <span className="timeline-count">{tr("{deviations_count} flagged", { deviations_count: audit.deviations_count })}</span>

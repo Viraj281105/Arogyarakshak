@@ -1,5 +1,5 @@
 import type { ClinicalStatement, EvidenceItem, SafetyEscalation } from "../../../lib/clinical";
-import type { AuditHospital, CghsRow, LineCount } from "../../../shared/api-client";
+import type { AuditHospital, BillChecks, CghsRow, LineCount } from "../../../shared/api-client";
 import type { Explanation } from "../../../lib/explanation";
 
 // --- Clinical plausibility (ADR-011): bounded, never a necessity determination ---
@@ -73,6 +73,8 @@ export interface AuditResponse {
   audit_items: AuditResultItem[];
   /** Whose rates were used; a null answer was assumed. */
   hospital?: AuditHospital;
+  /** Questions that need no rate (ADR-047). */
+  bill_checks?: BillChecks;
 }
 
 // --- Appeal Response Types (matching backend AppealResponse schema, #18/#66) ---
