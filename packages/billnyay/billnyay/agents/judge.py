@@ -338,8 +338,9 @@ def _score_bill_query(letter: str) -> "tuple[int, int, List[Issue]]":
     denial code, clinical justification or statutory section, so the denial-appeal checks do not
     apply. Returns (itemised score, structural score, issues)."""
     issues: List[Issue] = []
-    # Each itemised line has two amounts: the billed one and the CGHS reference.
-    itemised = len(_RUPEE_AMOUNT.findall(letter)) >= 2
+    # A line compared with CGHS has two amounts: the billed one and the reference. A question that needs no rate has one.
+    names_cghs = "CGHS" in letter
+    itemised = len(_RUPEE_AMOUNT.findall(letter)) >= (2 if names_cghs else 1)
     if not itemised:
         issues.append(
             Issue(
@@ -355,6 +356,8 @@ def _score_bill_query(letter: str) -> "tuple[int, int, List[Issue]]":
         (_QUERY_REQUEST, "a request for a written explanation", "STRUCT-REQ"),
         (_QUERY_CAVEAT, "the statement that CGHS rates are a reference, not a cap", "STRUCT-CAVEAT"),
     ):
+        if marker is _QUERY_CAVEAT and not names_cghs:
+            continue
         if not marker.search(letter):
             structural -= 25
             issues.append(

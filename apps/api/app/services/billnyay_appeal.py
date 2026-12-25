@@ -50,6 +50,7 @@ from billnyay.hospital import rate_version
 from billnyay.tools.pdf_compiler import compile_appeal_packet_bytes
 from billnyay.tools.pdf_integrity import compute_sha256, sign_document
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
+from kadi.document_kind import is_insurer_letter
 
 logger = logging.getLogger("arogyarakshak.api.billnyay")
 
@@ -122,6 +123,8 @@ class DenialExtraction:
     # True only when a live LLM call produced the facts — a canned fallback response also
     # parses into a valid StructuredDenial, so "denial is not None" alone proves nothing.
     facts_extracted: bool
+    # One of the case's documents is a letter from the insurer, whether or not its facts could be read.
+    has_insurer_letter: bool
     client: Any
 
 
@@ -139,9 +142,10 @@ def unspecified_denial() -> StructuredDenial:
     )
 
 
-async def case_document_text(db: AsyncSession, case_id: str) -> str:
+async def case_document_texts(db: AsyncSession, case_id: str) -> List[str]:
+    """The stored excerpt of each document."""
     entities = await load_case_entities(db, case_id, ["document_text"], module="billnyay", context="entities")
-    return "\n".join(e.value for e in entities if e.value)
+    return [e.value for e in entities if e.value]
 
 
 async def extract_denial(db: AsyncSession, case_id: str, *, empty_text_default: Optional[str]) -> DenialExtraction:
@@ -155,16 +159,19 @@ async def extract_denial(db: AsyncSession, case_id: str, *, empty_text_default: 
     cannot stall /health or any other request.
     """
     client = llm_client()
-    text = await case_document_text(db, case_id) or empty_text_default
+    texts = await case_document_texts(db, case_id)
+    from_insurer = any(is_insurer_letter(t) for t in texts)
+    text = "\n".join(texts) or empty_text_default
     denial = await run_in_threadpool(run_auditor_agent, client=client, denial_text=text) if text else None
     # A canned fallback response is never a reading of the document, and a live one counts only where it
     # quotes the document: every other field reads "not specified".
     if denial is None or client.used_fallback:
-        return DenialExtraction(denial=unspecified_denial(), facts_extracted=False, client=client)
+        return DenialExtraction(denial=unspecified_denial(), facts_extracted=False, has_insurer_letter=from_insurer, client=client)
     denial = keep_only_quoted_facts(denial, text, UNSPECIFIED_FIELD)
     read = (denial.denial_code, denial.insurer_reason_snippet, denial.policy_clause_text, denial.procedure_denied)
     return DenialExtraction(
-        denial=denial, facts_extracted=any(value != UNSPECIFIED_FIELD for value in read), client=client)
+        denial=denial, facts_extracted=any(value != UNSPECIFIED_FIELD for value in read), has_insurer_letter=from_insurer,
+        client=client)
 
 
 async def clinical_annex_for(db: AsyncSession, case_id: str):
@@ -190,9 +197,12 @@ async def load_appeal(db: AsyncSession, case_id: str) -> Optional[BillNyayAppeal
     return result.scalar_one_or_none()
 
 
-async def offline_bill_query_letter(db: AsyncSession, case_id: str, language: str) -> Optional[str]:
+async def offline_bill_query_letter(
+    db: AsyncSession, case_id: str, language: str, *, has_insurer_letter: bool = False
+) -> Optional[str]:
     """Offline only: a letter built from this case's CGHS audit when it has lines above the
-    reference, else None. Without a language model the generic letter is an insurer claim-
+    reference or questions that need no rate, else None. When the case has a letter from the insurer, such a
+    question alone does not replace the appeal. Without a language model the generic letter is an insurer claim-
     rejection appeal, which does not fit a hospital bill with no denial (demo Scenario A)."""
     audit = await billnyay_audit.build_case_audit(case_id, db)
     lines = [
@@ -204,10 +214,11 @@ async def offline_bill_query_letter(db: AsyncSession, case_id: str, language: st
         for i in audit.audit_items
         if i.status == "overcharged" and i.cghs_benchmark is not None
     ]
-    if not lines:
+    findings = audit.bill_checks.findings
+    if not lines and (has_insurer_letter or not findings):
         return None
     hospital = await hospital_of(db, case_id)
-    return render_bill_query_letter(lines, rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital)
+    return render_bill_query_letter(lines, rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital, findings)
 
 
 async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> AppealResponse:
@@ -230,7 +241,11 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         vote_from_clinician(clinical_evidence),
         vote_from_regulatory(regulatory_evidence),
     ])
-    bill_letter = await offline_bill_query_letter(db, case_id, language) if client.used_fallback else None
+    bill_letter = (
+        await offline_bill_query_letter(db, case_id, language, has_insurer_letter=extraction.has_insurer_letter)
+        if client.used_fallback
+        else None
+    )
     if bill_letter is not None:
         # Offline bill dispute: a deterministic letter from the audit, still scored by the Judge.
         drafting = DraftingResult(

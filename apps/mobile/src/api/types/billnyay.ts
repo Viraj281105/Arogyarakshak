@@ -1,7 +1,7 @@
 /** BillNyay: CGHS audit and the 5-agent appeal (#18/#39/#65/#66/#68). Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
 import type { ClinicalStatement } from './clinical';
-import type { AuditHospital, CghsRow, LineCount } from '../../shared/api-client';
+import type { AuditHospital, BillChecks, CghsRow, LineCount } from '../../shared/api-client';
 
 // --- BillNyay ---
 export type BillNyayAuditItemStatus =
@@ -49,6 +49,8 @@ export interface BillNyayAuditResponse {
   audit_items: BillNyayAuditItem[];
   /** Whose rates were used; a null answer was assumed. */
   hospital?: AuditHospital;
+  /** Questions that need no rate (ADR-047). */
+  bill_checks?: BillChecks;
 }
 
 // --- BillNyay appeal (5-agent pipeline, #18/#39/#65/#66/#68) ---

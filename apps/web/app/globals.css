@@ -3366,6 +3366,25 @@ tbody tr:hover {
   color: var(--text-primary);
 }
 
+.bn-questions h4 {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+}
+
+.bn-questions ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-questions li { overflow-wrap: anywhere; }
+
+.bn-questions li > p:first-child { color: var(--text-primary); }
+
+.bn-questions li ul { gap: 0.15rem; margin: 0.4rem 0; }
+
 .bn-lines-head {
   display: flex;
   justify-content: space-between;

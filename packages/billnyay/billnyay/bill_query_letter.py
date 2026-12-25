@@ -13,8 +13,10 @@ native speaker.
 """
 
 from dataclasses import dataclass
-from typing import Iterable, List, Optional
+from datetime import date
+from typing import Iterable, List, Optional, Sequence
 
+from billnyay.bill_checks import BillFinding, FindingLine
 from billnyay.hospital import OTHER_PLACE, OTHER_PLACE_TIER_II, Hospital
 
 
@@ -60,6 +62,30 @@ _TEXT = {
             "For each line, please state what the charge covers, the quantity and unit rate used, and "
             "any package or tariff that applies, and reply in writing."
         ),
+        "q_subject": (
+            "SUBJECT: Request for an explanation of the hospital bill"
+        ),
+        "q_intro": (
+            "I request a written explanation of the points listed below. They are questions, not proof that any charge is wrong."
+        ),
+        "q_heading": (
+            "Questions about the bill:"
+        ),
+        "repeated_line": (
+            "- {item} is on the bill {count} times at {each} each, {total} in all. Please confirm that each one was done, and on which date."
+        ),
+        "total_differs": (
+            "- By my reading, the lines add up to {total}, but the bill states {stated}. Please explain the difference of {difference}."
+        ),
+        "more_days_than_stay": (
+            "- {items}: {billed} days are billed, but the stay from {admission} to {discharge} covers at most {possible}. Please say which days these are."
+        ),
+        "beside_package": (
+            "- {package} is billed as a package, and these are billed separately: {items}. The CGHS rate list, a public reference and not a cap on a private hospital's charges, counts such items as part of a package. Please say what your package includes."
+        ),
+        "q_ask": (
+            "Please reply in writing."
+        ),
         "close": "Yours faithfully,\nThe patient or their representative",
     },
     "hi": {
@@ -86,6 +112,30 @@ _TEXT = {
         "ask": (
             "कृपया प्रत्येक मद के लिए बताएँ कि शुल्क में क्या शामिल है, कितनी मात्रा और किस इकाई दर पर, "
             "और कौन-सा पैकेज या टैरिफ लागू है, तथा लिखित उत्तर दें।"
+        ),
+        "q_subject": (
+            "विषय: अस्पताल के बिल के स्पष्टीकरण का अनुरोध"
+        ),
+        "q_intro": (
+            "मैं नीचे दी गई बातों का लिखित स्पष्टीकरण चाहता/चाहती हूँ। ये प्रश्न हैं, किसी शुल्क के गलत होने का प्रमाण नहीं।"
+        ),
+        "q_heading": (
+            "बिल के बारे में प्रश्न:"
+        ),
+        "repeated_line": (
+            "- {item} बिल में {count} बार है, हर बार {each}, कुल {total}। कृपया पुष्टि करें कि यह हर बार किया गया और किस तारीख को।"
+        ),
+        "total_differs": (
+            "- मेरे हिसाब से मदों का जोड़ {total} है, पर बिल में {stated} लिखा है। कृपया {difference} के अंतर का कारण बताएँ।"
+        ),
+        "more_days_than_stay": (
+            "- {items}: {billed} दिनों का बिल है, पर {admission} से {discharge} तक भर्ती में अधिकतम {possible} दिन होते हैं। कृपया बताएँ कि ये कौन-से दिन हैं।"
+        ),
+        "beside_package": (
+            "- {package} का बिल पैकेज के रूप में है, और ये मदें अलग से बिल की गई हैं: {items}। CGHS दर सूची ऐसी मदों को पैकेज का हिस्सा मानती है। वह एक सार्वजनिक संदर्भ है, निजी अस्पताल के शुल्कों की सीमा नहीं। कृपया बताएँ कि आपके पैकेज में क्या शामिल है।"
+        ),
+        "q_ask": (
+            "कृपया लिखित उत्तर दें।"
         ),
         "close": "भवदीय,\nरोगी या उनके प्रतिनिधि",
     },
@@ -114,6 +164,30 @@ _TEXT = {
             "कृपया प्रत्येक बाबीसाठी शुल्कात काय समाविष्ट आहे, किती प्रमाण आणि कोणत्या एकक दराने, आणि कोणते "
             "पॅकेज किंवा टॅरिफ लागू आहे ते सांगा आणि लेखी उत्तर द्या."
         ),
+        "q_subject": (
+            "विषय: रुग्णालयाच्या बिलाचे स्पष्टीकरण देण्याची विनंती"
+        ),
+        "q_intro": (
+            "खालील मुद्द्यांचे लेखी स्पष्टीकरण मिळावे अशी विनंती आहे. हे प्रश्न आहेत, कोणतेही शुल्क चुकीचे असल्याचा पुरावा नाही."
+        ),
+        "q_heading": (
+            "बिलाबद्दल प्रश्न:"
+        ),
+        "repeated_line": (
+            "- {item} बिलात {count} वेळा आहे, प्रत्येक वेळी {each}, एकूण {total}. हे प्रत्येक वेळी केले का आणि कोणत्या तारखेला, ते कृपया कळवा."
+        ),
+        "total_differs": (
+            "- माझ्या वाचनानुसार बाबींची बेरीज {total} आहे, पण बिलात {stated} लिहिले आहे. कृपया {difference} च्या फरकाचे कारण सांगा."
+        ),
+        "more_days_than_stay": (
+            "- {items}: {billed} दिवसांचे बिल आहे, पण {admission} ते {discharge} या मुक्कामात जास्तीत जास्त {possible} दिवस होतात. हे कोणते दिवस आहेत ते कृपया सांगा."
+        ),
+        "beside_package": (
+            "- {package} चे बिल पॅकेज म्हणून आहे, आणि या बाबी वेगळ्या बिल केल्या आहेत: {items}. CGHS दर सूची अशा बाबी पॅकेजचा भाग मानते. ती सार्वजनिक संदर्भ आहे, खाजगी रुग्णालयाच्या शुल्कांची मर्यादा नाही. तुमच्या पॅकेजमध्ये काय समाविष्ट आहे ते कृपया सांगा."
+        ),
+        "q_ask": (
+            "कृपया लेखी उत्तर द्या."
+        ),
         "close": "आपला/आपली विश्वासू,\nरुग्ण किंवा त्यांचे प्रतिनिधी",
     },
 }
@@ -134,14 +208,45 @@ def _rates_used(t: dict, hospital: Hospital) -> str:
     )
 
 
+def _exact(value: float) -> str:
+    return f"₹{value:,.0f}" if float(value).is_integer() else f"₹{value:,.2f}"
+
+
+def finding_question(finding: BillFinding, language: str = "en") -> str:
+    """One finding of `billnyay.bill_checks` as the question a letter asks, with its lines and figures."""
+    def named(line: FindingLine) -> str:
+        return f"{line.item_name} ({_exact(line.charged)})"
+
+    def day(iso: Optional[str]) -> str:
+        return date.fromisoformat(iso).strftime("%d/%m/%Y") if iso else ""
+
+    first = finding.lines[0] if finding.lines else None
+    return _TEXT.get(language, _TEXT["en"])[finding.kind].format(
+        item=first.item_name if first else "", count=len(finding.lines), each=_exact(first.charged if first else 0),
+        items="; ".join(named(line) for line in finding.lines), total=_exact(finding.lines_total),
+        stated=_exact(finding.stated_total or 0), difference=_exact(finding.difference or 0),
+        billed=finding.days_billed, possible=finding.days_possible, admission=day(finding.admission), discharge=day(finding.discharge),
+        package=named(finding.package) if finding.package else "",
+    )
+
+
+def _questions_only(t: dict, questions: List[str]) -> str:
+    return "\n".join([t["q_subject"], "", t["to"], "", t["q_intro"], "", t["q_heading"], *questions, "", t["q_ask"], "", t["close"], ""])
+
+
 def render_bill_query_letter(
-    lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en", hospital: Optional[Hospital] = None
+    lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en", hospital: Optional[Hospital] = None,
+    findings: Sequence[BillFinding] = (),
 ) -> str:
-    """The letter text. `lines` must be the audit's lines above the reference; at least one."""
+    """The letter text. `lines` are the audit's lines above the reference and `findings` the questions that need no rate;
+    at least one of the two. The rate list is named only when a line was compared with it."""
     lines: List[QueriedLine] = list(lines)
-    if not lines:
-        raise ValueError("A bill-query letter needs at least one line above the reference.")
+    if not lines and not findings:
+        raise ValueError("A bill-query letter needs at least one line above the reference or one question.")
     t = _TEXT.get(language, _TEXT["en"])
+    questions = [finding_question(finding, language) for finding in findings]
+    if not lines:
+        return _questions_only(t, questions)
     body = [
         t["subject"],
         "",
@@ -164,5 +269,7 @@ def render_bill_query_letter(
                 item=line.item_name, charged=_rupees(line.charged), reference=_rupees(line.reference), basis=basis
             )
         )
+    if questions:
+        body += ["", t["q_heading"], *questions]
     body += ["", t["ask"], "", t["close"], ""]
     return "\n".join(body)
