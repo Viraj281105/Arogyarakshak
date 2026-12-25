@@ -229,13 +229,18 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-25) — BillNyay: bill checks that need no rate (branch `feat/billnyay-bill-arithmetic`, pull request open)
+### Task (2026-12-25) — Kadi and BillNyay: bill lines by kind of charge (branch `feat/kadi-bill-line-categories`, pull request open)
+- Each bill line gets a kind (room, doctor, treatment, tests, medicines, supplies, implants, fees, unsorted): the matched CGHS row's speciality first (`billnyay/line_kinds.py`), else the line's words (`kadi/line_categories.py`). New audit fields `by_kind` and `audit_items[].kind`, both defaulted; worked out at audit time, nothing stored. Web, phone, claim pack. Decision and measurements: ADR-048. No new route or migration.
+- A section total ("Lab Total 1500") is left out of the charges when it equals the lines above it (`names_a_section_total` in `kadi/line_items.py`); one that does not fit is kept. Bills added earlier keep theirs until they are added again.
+- **Android bundle: 2,746,851 B of 2,750,000 B, 3,149 B left.** No unused text was found to remove. The size check builds without a source map, so it counts about 480 KB of debug data that React Native's release build leaves out (2,260,384 B with `--source-maps`). Whether to change the check is the maintainer's decision; see `docs/development/performance-budgets.md`.
+- Hindi and Marathi are machine-written. No real bill tried.
+- Next: Hindi and Marathi item names (rest of B3), then the package view (B5).
+
+### Task (2026-12-25) — BillNyay: bill checks that need no rate (merged as PR 258)
 - B4: repeated lines, a total that does not add up, more days than the stay, care billed beside a package. Rules in `billnyay/bill_checks.py`; the totals and dates are read at upload by `kadi/bill_facts.py` and kept in the `meta` of the document's first bill line (`bill`); each line keeps its place (`line_number`). Decision: ADR-047. No new route or migration.
 - `bill_checks` is a new field of the audit result. The offline letter to the hospital and the claim pack carry the questions; an AI-drafted letter does not.
 - Tried in a browser on a throwaway Postgres (desktop, phone width, Hindi). No false question on 45 synthetic bills; no real bill tried. Not run: Playwright and a real phone. Hindi and Marathi are machine-written.
 - **The Android bundle is about 7 KB under its budget.** Free space there before the next phone feature.
-- Known, older: a section total ("Pharmacy Total 5000") is read as a charge and counts in the amount billed.
-- Next: Kadi bill-line categories (room, medicines, tests), then Hindi and Marathi item names (rest of B3).
 
 ### Task (2026-12-24) — BimaNyay: high charges, cashless refused, sub-limit or co-payment (merged as PR 257)
 - The last three types of I2. Rules in `bimanyay/clause_auditor.py`, wording in `charges_and_limits_wording.py`, letters for a refused cashless request in `drafter.py` (`_CASHLESS`); decision and sources: ADR-046. Only the limit type has its own ground.

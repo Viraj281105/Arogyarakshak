@@ -16,7 +16,7 @@ from typing import Any, Dict, Iterable, List, Literal, Mapping, Optional, Tuple
 from pydantic import BaseModel
 
 from billnyay.rate_basis import line_quantity
-from kadi.line_items import looks_like_medicine
+from kadi.line_items import looks_like_medicine, names_a_section_total
 
 
 @dataclass(frozen=True)
@@ -178,6 +178,8 @@ def _total(lines: List[BillLine], facts: Optional[Mapping[str, Any]]) -> Tuple[O
         return None, "unclear"
     if any(_explained(total - added, adjustments) for total in totals):
         return None, None
+    if any(names_a_section_total(line.item_name) for line in lines):
+        return None, "unclear"  # it may sum up lines that are also here
     stated = max(totals)
     if added > stated and _may_be_listed_twice(added - stated, lines):
         return None, "unclear"

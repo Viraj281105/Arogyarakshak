@@ -202,3 +202,9 @@ def test_damaged_stored_facts_are_ignored(damaged):
 def test_five_hundred_lines_are_checked_quickly():
     lines = _lines(*((f"Test {i}", 100 + i % 7) for i in range(500)))
     assert _find(lines, _facts([1], [3, 5, 7, 11, 13, 17])).findings is not None
+
+
+def test_a_section_total_that_was_kept_makes_the_total_unclear():
+    lines = _lines(("CBC", 500), ("LFT", 1000), ("Lab Total", 1600), ("X Ray", 700))
+    checks = _find(lines, _facts([2300]))
+    assert checks.findings == [] and checks.not_checked[0].reason == "unclear"

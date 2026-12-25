@@ -297,6 +297,44 @@ def is_summary_line(name: str) -> bool:
     return lowered.startswith(_SUMMARY_PREFIXES)
 
 
+# "Lab Total", "Total Pharmacy Charges", "Carried forward". Every other word must name a part of a bill, so a test or an
+# operation with "total" in its name ("Bilirubin Total", "Total Knee Replacement") is not one.
+_SECTION_TOTAL_RE = re.compile(r"\b(?:sub ?)?total\b|\b(?:carried|brought) (?:forward|over)\b")
+_SECTION_WORDS = {
+    "room", "rooms", "ward", "bed", "icu", "nursing", "doctor", "doctors", "consultation", "consultations", "visit", "visits", "pharmacy", "medicine",
+    "medicines", "drug", "drugs", "lab", "laboratory", "pathology", "radiology", "imaging", "investigation", "investigations", "diagnostic",
+    "diagnostics", "test", "tests", "surgery", "surgical", "operation", "theatre", "ot", "procedure", "procedures", "consumable", "consumables",
+    "disposables", "supplies", "implants", "equipment", "miscellaneous", "misc", "other", "others", "page", "section",
+}
+_FILLER_WORDS = {"charge", "charges", "amount", "amt", "bill", "cost", "fee", "fees", "of", "for", "the", "and", "from", "to", "previous", "next", "rs", "inr"}
+
+
+def names_a_section_total(name: str) -> bool:
+    """True when the description is the total of one part of a bill ("Lab Total"), going by its words alone."""
+    words = " ".join(re.findall(r"[a-z0-9]+", name[:200].lower()))
+    match = _SECTION_TOTAL_RE.search(words)
+    if not match:
+        return False
+    rest = set(_SECTION_TOTAL_RE.sub(" ", words).split())
+    if not rest <= _SECTION_WORDS | _FILLER_WORDS:
+        return False
+    return bool(rest & _SECTION_WORDS) or "total" not in match.group()
+
+
+def _adds_up_lines_above(item: Dict[str, Any], above: List[Dict[str, Any]]) -> bool:
+    """True when the amount is the sum of the lines right above it. Another section's total ends the run."""
+    running = 0.0
+    for line in reversed(above):
+        if names_a_section_total(line["item"]):
+            return False
+        running += line["charged"]
+        if abs(running - item["charged"]) <= 1:
+            return True
+        if running > item["charged"]:
+            return False
+    return False
+
+
 def is_noise_name(name: str) -> bool:
     """True when the description is too short or too degraded to be a real item."""
     cleaned = name.strip()
@@ -462,11 +500,16 @@ def _iter_items(text: str):
 
 def parse_line_items(text: str, max_items: int = MAX_LINE_ITEMS) -> List[Dict[str, Any]]:
     """Extracts every billable line item from a block of document text, up to
-    `max_items` (SEC-09) — a pathological document cannot make this grow without bound."""
+    `max_items` (SEC-09) — a pathological document cannot make this grow without bound.
+
+    A section's total ("Lab Total") is left out when it equals the lines above it. Otherwise it is kept: the lines it sums
+    up may not be on the bill, or may not have been read."""
     items: List[Dict[str, Any]] = []
-    for item, _ in _iter_items(text):
-        if len(items) >= max_items:
+    for count, (item, _) in enumerate(_iter_items(text)):
+        if count >= max_items:
             break
+        if names_a_section_total(item["item"]) and _adds_up_lines_above(item, items):
+            continue
         items.append(item)
     return items
 

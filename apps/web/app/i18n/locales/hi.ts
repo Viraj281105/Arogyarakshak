@@ -2248,6 +2248,18 @@ const hi: Record<string, string> = {
   "The limit is the only reason for the deduction": "कटौती का एकमात्र कारण यही सीमा है",
   "Claim for repayment sent": "पैसे वापस पाने का दावा भेजा गया",
   "Missing papers are kept by the hospital": "नहीं मिले काग़ज़ अस्पताल के पास हैं",
+  "Where the money went": "पैसा कहाँ गया",
+  "Sorted by the words on each line, so a line can be in the wrong group. No amount is changed.": "हर मद के शब्दों के आधार पर बाँटा गया है, इसलिए कोई मद गलत समूह में हो सकती है। कोई राशि बदली नहीं गई है।",
+  "Lines: {count}": "मदें: {count}",
+  "Room, nursing and food": "कमरा, नर्सिंग और भोजन",
+  "Doctor visits": "डॉक्टर की विज़िट",
+  "Operations and treatment": "ऑपरेशन और इलाज",
+  "Tests and scans": "जाँच और स्कैन",
+  "Medicines": "दवाइयाँ",
+  "Supplies and equipment": "सामान और उपकरण",
+  "Implants": "इम्प्लांट",
+  "Registration, records and ambulance": "पंजीकरण, रिकॉर्ड और एम्बुलेंस",
+  "Not sorted": "बाँटा नहीं गया",
 };
 
 export default hi;

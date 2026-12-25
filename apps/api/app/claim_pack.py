@@ -171,6 +171,22 @@ def _bill_check_lines(checks: Dict[str, Any]) -> List[str]:
     return out
 
 
+_KINDS = {
+    "room": "Room, nursing and food", "doctor": "Doctor visits", "treatment": "Operations and treatment", "tests": "Tests and scans",
+    "medicines": "Medicines", "supplies": "Supplies and equipment", "implants": "Implants", "fees": "Registration, records and ambulance",
+    "unsorted": "Not sorted",
+}
+
+
+def _by_kind_lines(groups: List[Dict[str, Any]]) -> List[str]:
+    """Where the money went (ADR-048)."""
+    if not groups:
+        return []
+    return ["WHERE THE MONEY WENT (sorted by the words on each line; no amount is changed)"] + [
+        f"  {_KINDS[g['kind']]}: {_money(g['amount'])} ({g['lines']} line(s))" for g in groups
+    ] + [""]
+
+
 def _audit_section(data: ClaimPackInput) -> _Section:
     a = data.audit
     if not a:
@@ -194,6 +210,7 @@ def _audit_section(data: ClaimPackInput) -> _Section:
         f"({_money(a.get('unmatched_amount'))})",
         "",
     ]
+    lines += _by_kind_lines(a.get("by_kind") or [])
     for it in a.get("audit_items", []):
         label = {
             "overcharged": "ABOVE REFERENCE",

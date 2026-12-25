@@ -177,6 +177,11 @@ pre-paint swap likely. Read the first CI value; do not loosen the 0.1 limit.
 
 ## Mobile bundle: 2,750,000 B
 
+**Finding 2026-12-25 (open, budget unchanged).** The same source gives 2,746,851 B with the CI command and 2,260,384 B with `--source-maps`. Without
+that flag, Hermes keeps debug data inside the bundle. React Native's Android release build passes `-output-source-map` by default
+(`ReactExtension.kt`, `hermesFlags`), so an installed app would not carry those 486,467 B. No release build of this app was measured to confirm it.
+Measuring with `--source-maps` would need a new, lower budget, or the check would stop guarding growth. The maintainer decides.
+
 **Trim 2026-12-22 (budget unchanged).** The CGHS row picker took the bundle to 2,760,245 B in CI, 10,245 B over; `main` was at 2,749,057 B.
 The app loaded all of `expo-notifications`, including push-token code it never uses. `services/notificationScheduler.ts` now loads only the parts
 for local reminders: 2,676,222 B (offline `expo export` in Docker, which matched CI to within 2 bytes before the change), 73,778 B under the budget.

@@ -26,6 +26,7 @@ from billnyay import full_list
 from billnyay.bill_checks import BillChecks, BillLine, check_bill
 from billnyay.explain import explain_audit_line
 from billnyay.hospital import Hospital, describe, entry_at, rate_version
+from billnyay.line_kinds import KindTotal, LineKind, kind_of_line, money_by_kind
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line, count_words, most_possible
 from kadi.explanation import Explanation
@@ -231,6 +232,8 @@ class AuditResultItem(BaseModel):
     choice: Optional[str] = None
     # Set only when the person has to say how many, or has said it.
     count: Optional[LineCount] = None
+    # The kind of charge, e.g. "tests" (billnyay.line_kinds). Defaulted so that older stored results still load.
+    kind: LineKind = "unsorted"
 
 
 class AuditHospital(BaseModel):
@@ -261,6 +264,8 @@ class AuditResponse(BaseModel):
     hospital: AuditHospital = AuditHospital()
     # Questions that need no rate: repeated lines, the total, the days, a package (ADR-047). Defaulted like `hospital`.
     bill_checks: BillChecks = BillChecks()
+    # What each kind of charge adds up to, largest first (ADR-048). Defaulted like `hospital`.
+    by_kind: List[KindTotal] = []
 
 
 async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
@@ -334,6 +339,7 @@ def audit_billing_lines(
             "cghs_row": _public_row(entry),
             "candidates": [_public_row(entry_at(full_list.entry_for(c.code), hospital)) for c in row.offered],
             "choice": row.choice,
+            "kind": kind_of_line(item.name, entry.get("category")),
         }
 
         def _explain(status, benchmark_total, dev, basis, reason, _item=item, _row=row,
@@ -451,6 +457,7 @@ def audit_billing_lines(
         unmatched_count=unmatched_count,
         unmatched_amount=round(unmatched_amount, 2),
         audit_items=audit_items,
+        by_kind=money_by_kind((i.kind, i.charged) for i in audit_items),
         hospital=AuditHospital(city=hospital.city, tier=hospital.tier, accreditation=hospital.accreditation, ward=hospital.ward),
     )
 

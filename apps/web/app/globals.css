@@ -3366,6 +3366,32 @@ tbody tr:hover {
   color: var(--text-primary);
 }
 
+.bn-kinds h4 {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+}
+
+.bn-kinds ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-kinds li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+}
+
+.bn-kinds-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  min-width: 2px;
+  background: var(--text-secondary);
+}
+
 .bn-questions h4 {
   font-family: var(--font-headline);
   font-size: 1.05rem;
