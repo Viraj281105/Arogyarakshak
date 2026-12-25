@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 // Android Hermes bundle size budget. Needs an `expo export --platform android` output dir,
 // so it lives in scripts/build-checks/ (not run by the generic checks runner). Run:
-//   cd apps/mobile && npx expo export --platform android --output-dir <dir>
+//   cd apps/mobile && npx expo export --platform android --source-maps --output-dir <dir>
 //   npm run check:mobile-budget -- <dir>
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-// WS5-shell measured 2,394,806 B; budget = that + about 8%, rounded (ruling 2026-11-18; was
-// 2,900,000). Raising it needs a concrete screen, a fresh measurement and a documented ruling
-// (see docs/development/performance-budgets.md, mobile section).
-// Raised to 2,700,000 on 2026-12-14: the rejected-claim features (expo-notifications, the action tracker, the
-// letter reader screens and their Hindi/Marathi text) measured 2,661,401 B in CI. See performance-budgets.md.
-// Raised to 2,750,000 on 2026-12-16 for the part-payment deductions panel (docs/development/performance-budgets.md).
-export const MOBILE_BUNDLE_BUDGET_BYTES = 2_750_000;
+// The export must use --source-maps. Without it Hermes keeps debug data in the bundle (about 486 KB here), which the
+// Android release build leaves out: React Native's Gradle plugin compiles with "-O -output-source-map".
+// Budget: 2,260,384 B measured 2026-12-25, plus about 40 KB (maintainer's ruling). It replaced 2,750,000 B, which counted
+// the debug data; numbers from before that date cannot be compared with this one. Raising it needs a concrete screen, a
+// fresh measurement and a documented ruling (docs/development/performance-budgets.md, mobile section).
+export const MOBILE_BUNDLE_BUDGET_BYTES = 2_300_000;
 
 const fmt = (n) => n.toLocaleString("en-US");
 
@@ -23,17 +22,21 @@ export function evaluateMobileBudget(bytes, budget = MOBILE_BUNDLE_BUDGET_BYTES)
   return `Android Hermes bundle is ${fmt(bytes)} B, over the ${fmt(budget)} B budget by ${fmt(bytes - budget)} B.`;
 }
 
-/** Locates the single .hbc under <exportDir>/_expo/static/js/android. */
+/** Locates the single .hbc under <exportDir>/_expo/static/js/android, and refuses one exported without a source map. */
 export function findHermesBundle(exportDir) {
   const dir = join(resolve(exportDir), "_expo", "static", "js", "android");
   const found = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".hbc")) : [];
   if (found.length === 0) {
-    throw new Error(`No .hbc bundle found in ${dir}. Run "npx expo export --platform android --output-dir <dir>" first.`);
+    throw new Error(`No .hbc bundle found in ${dir}. Run "npx expo export --platform android --source-maps --output-dir <dir>" first.`);
   }
   if (found.length > 1) {
     throw new Error(`Expected exactly one .hbc in ${dir}, found ${found.length}: ${found.join(", ")}`);
   }
-  return join(dir, found[0]);
+  const file = join(dir, found[0]);
+  if (!existsSync(`${file}.map`)) {
+    throw new Error(`${file} has no source map, so it still holds debug data that a release build leaves out. Export with --source-maps.`);
+  }
+  return file;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

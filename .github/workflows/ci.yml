@@ -281,7 +281,8 @@ jobs:
 
       - name: Export Android Bundle (Hermes)
         working-directory: apps/mobile
-        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/mobile-export"
+        # With a source map, as in the release build; without one the bundle also holds debug data.
+        run: npx expo export --platform android --source-maps --output-dir "$RUNNER_TEMP/mobile-export"
 
       - name: Enforce Mobile Bundle Size Budget
         run: node scripts/build-checks/mobile-bundle-budget.mjs "$RUNNER_TEMP/mobile-export"

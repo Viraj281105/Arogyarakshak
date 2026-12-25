@@ -8,7 +8,7 @@ are in [`performance-baseline.md`](performance-baseline.md).
 | Web (`apps/web`) | Initial JS per route, gzip, excluding `noModule` polyfills (Wave 3 B1) | **170 KB**, with a ratchet for known violations (below) | `scripts/build-checks/web-bundle-budget.mjs`, `web-ci` job |
 | Web `/` (mobile profile, 4x CPU, slow 4G) | Largest Contentful Paint | **2000 ms** (error; the spec target). Warning at 1500 ms | Lighthouse CI, `apps/web/lighthouserc.json` |
 | Web `/` | Cumulative Layout Shift | **0.1** (error) | Lighthouse CI |
-| Mobile (`apps/mobile`) | Android Hermes `.hbc` bundle | **2,750,000 B** (was 2,700,000 until 2026-12-16, 2,600,000 until 2026-12-14) | `scripts/build-checks/mobile-bundle-budget.mjs`, `mobile-ci` job |
+| Mobile (`apps/mobile`) | Android Hermes `.hbc` bundle | **2,300,000 B**, exported with `--source-maps` (old measure: 2,750,000 until 2026-12-25, 2,700,000 until 2026-12-16, 2,600,000 until 2026-12-14) | `scripts/build-checks/mobile-bundle-budget.mjs`, `mobile-ci` job |
 
 ## Web initial JS: 170 KB budget and the KNOWN_VIOLATIONS ratchet
 
@@ -175,12 +175,23 @@ Not verified: the GitHub `ubuntu-latest` runner. There `local(Arial)` / `local(T
 (Liberation fonts may or may not be aliased), so the adjusted fallback may not apply; the preload still makes a
 pre-paint swap likely. Read the first CI value; do not loosen the 0.1 limit.
 
-## Mobile bundle: 2,750,000 B
+## Mobile bundle: 2,300,000 B
 
-**Finding 2026-12-25 (open, budget unchanged).** The same source gives 2,746,851 B with the CI command and 2,260,384 B with `--source-maps`. Without
-that flag, Hermes keeps debug data inside the bundle. React Native's Android release build passes `-output-source-map` by default
-(`ReactExtension.kt`, `hermesFlags`), so an installed app would not carry those 486,467 B. No release build of this app was measured to confirm it.
-Measuring with `--source-maps` would need a new, lower budget, or the check would stop guarding growth. The maintainer decides.
+**Ruling 2026-12-25 (what is measured changed; limit lowered from 2,750,000 B, maintainer's decision).** The check used to export without a
+source map. Hermes then keeps debug data inside the bundle, which a release build leaves out: React Native's Gradle plugin compiles with
+`-O -output-source-map` (`ReactExtension.kt`, `hermesFlags`). The check now exports with `--source-maps` and refuses an export without one.
+Nothing in the app changed, only what is counted.
+
+| Same source, 2026-12-25 | Size |
+|---|---|
+| Old check (`expo export`) | 2,746,851 B |
+| New check (`expo export --source-maps`) | 2,260,384 B |
+| `expo export:embed`, then `hermesc` with the Gradle plugin's flags | 2,260,384 B |
+| The same without `-output-source-map` | 2,746,806 B |
+
+The last two rows have the same number of functions (9,696) and strings (13,787), so no code or text is missing from the smaller file. No APK was built
+(there is no Android SDK on the build machine), so this rests on the plugin's defaults. The new limit of 2,300,000 B leaves 39,616 B, about 1.8%. Under
+the old measure 3,149 B were left. **The sizes below use the old measure; do not compare them with the new limit.**
 
 **Trim 2026-12-22 (budget unchanged).** The CGHS row picker took the bundle to 2,760,245 B in CI, 10,245 B over; `main` was at 2,749,057 B.
 The app loaded all of `expo-notifications`, including push-token code it never uses. `services/notificationScheduler.ts` now loads only the parts
@@ -258,7 +269,7 @@ npm run check:web-budget
 npx lhci autorun --config=apps/web/lighthouserc.json     # output in .lighthouseci/ (gitignored)
 
 # Mobile bundle budget
-cd apps/mobile && npx expo export --platform android --output-dir /tmp/mobile-export && cd ../..
+cd apps/mobile && npx expo export --platform android --source-maps --output-dir /tmp/mobile-export && cd ../..
 npm run check:mobile-budget -- /tmp/mobile-export
 
 # Pure budget logic + everything else under root tooling

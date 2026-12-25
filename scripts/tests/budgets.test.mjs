@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -76,8 +76,8 @@ test("mobile bundle over budget fails with the size delta in the message", () =>
 
 test("mobile bundle at or under budget passes", () => {
   assert.equal(evaluateMobileBudget(MOBILE_BUNDLE_BUDGET_BYTES), null);
-  assert.equal(evaluateMobileBudget(2_394_806), null); // WS5-shell measurement
-  assert.equal(MOBILE_BUNDLE_BUDGET_BYTES, 2_750_000);
+  assert.equal(evaluateMobileBudget(2_260_384), null); // measured 2026-12-25, release build flags
+  assert.equal(MOBILE_BUNDLE_BUDGET_BYTES, 2_300_000);
 });
 
 test("findHermesBundle returns the single .hbc and throws on none or many", () => {
@@ -86,7 +86,23 @@ test("findHermesBundle returns the single .hbc and throws on none or many", () =
   mkdirSync(js, { recursive: true });
   assert.throws(() => findHermesBundle(out), /no \.hbc/i);
   writeFileSync(join(js, "AppEntry-a.hbc"), "x");
+  writeFileSync(join(js, "AppEntry-a.hbc.map"), "{}");
   assert.equal(findHermesBundle(out), join(js, "AppEntry-a.hbc"));
   writeFileSync(join(js, "AppEntry-b.hbc"), "y");
   assert.throws(() => findHermesBundle(out), /expected exactly one/i);
+});
+
+test("an export without a source map is refused, because its bundle still holds debug data", () => {
+  const out = mkdtempSync(join(tmpdir(), "export-"));
+  const js = join(out, "_expo", "static", "js", "android");
+  mkdirSync(js, { recursive: true });
+  writeFileSync(join(js, "AppEntry-a.hbc"), "x");
+  assert.throws(() => findHermesBundle(out), /--source-maps/);
+});
+
+test("CI exports the Android bundle with source maps", () => {
+  const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const exports = ci.split("\n").filter((line) => /run:.*expo export --platform android/.test(line));
+  assert.equal(exports.length, 1);
+  assert.match(exports[0], /--source-maps/);
 });
