@@ -229,6 +229,16 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — Kadi: scanned PDFs, two columns and phone photos (B6, branch `feat/kadi-bill-reading`, pull request open)
+- Scanned PDF pages are read by OCR, two lists side by side are read one after the other, and a photo is cut to the page, evenly lit, turned and levelled before it is read. Decision: ADR-051. Builds on the package view (PR 262, merged). No route, migration, dependency or language model; pictures stay in memory.
+- **A wrong amount is worse than a missing one.** What can be read in two ways is left out, and `has_unread_amounts` marks the bill as partly read. Every page that is not read has a reason in `skipped_reasons`.
+- New: `kadi/ocr/page_image.py` (the picture), `kadi/ocr/figures.py` (figures from OCR only), `kadi/ocr/pdf_pictures.py` (what a PDF page would cost, before anything is decoded: keep new PDF calls behind it). Changed: `ocr_parser.py`, `layout.py`, `line_items.py`, `billnyay_audit.py`. `OCR_MAX_PAGES` is 6 (3 before); the skip reason `no_text_layer` is gone.
+- **Look up a bill line with `without_leading_date(name)`, but store and show the full name.** The date tells a repeated line from the same test on two days. Before, many dated lines got no CGHS rate.
+- Measured with `scripts/evaluate_bill_reading.py` on invented bills (`docs/evaluation/bill-reading.md`). 48 unseen bills, one run: 731 of 1,008 lines (73%), 317 before; wrong amounts 5, 28 before. Digital PDFs 94%, scans and photos 63%; bills used for building 96%. 11 to 20 seconds for one page. **The unseen bills are used up**: invent new ones before the next change to the reader is measured.
+- **Next to fix in the reader: item codes in front of names** ("SR1040 Serum Urea"). They stay in the name and mostly stop the CGHS lookup (10 of 12 common items got a rate without a code, 2 with one).
+- Limits: a leading "1," that the engine misses is lost (the total check then asks), no handwriting, no batch and expiry columns, sideways Hindi and Marathi photos are not turned reliably. Bills added earlier must be added again. The photo figures for rejection letters (`docs/evaluation/denial-letters.md`) were not measured again. No real bill tried.
+- Next: item codes with new unseen bills, then the result screen (B7).
+
 ### Task (2026-12-26) — BillNyay: an operation and what was billed beside it (branch `feat/billnyay-package-view`, pull request open)
 - When a line is matched to an operation, the audit adds `packages`: the lines the CGHS document counts in the price, those billed on top, and one comparison of the sum. No line or total changes. Decision: ADR-050. No route or migration.
 - **Each group must cite the document** (Annexures II and IV, pages 315 to 327 of `data/raw/cghs_rates.pdf`). What it does not name stays "not named". Which rows are operations, how long a package lasts and the word lists are our own rules and need a check by someone who knows hospital billing.
@@ -1046,6 +1056,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 13. Important Decisions (ADR Summary)
 
+- **ADR-051 (reading harder bills, 2026-12-26):** scanned PDF pages, two-column bills and photos are read; a picture is prepared in memory first; an OCR figure is only corrected when its digits already fit; a date in front of a name is ignored for the rate and kept in the name.
 - **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
 - **ADR-038 (denial letter facts, proposed 2026-12-13):** each fact read from a rejection letter is `found` (value + quote), `not_found` or `unclear` (2+ candidates); the person confirms before use; nothing is stored. Schema in `packages/kadi/kadi/denial_letter/models.py`.
 - **ADR-039 (synthetic corpus and stress database, accepted 2026-12-15):** invented users and documents in MongoDB, accounts and cases copied to the separate Postgres database `arogya_stress`, served by a second API container with raised limits; test fixtures only, never real documents. `scripts/synthetic_corpus/README.md`.
@@ -1166,6 +1177,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 | **Agile Planning & Sprints** | [`docs/planning/weekly-sprint-playbook.md`](docs/planning/weekly-sprint-playbook.md) |
 | **Academic & Research Portfolio** | [`docs/academic/README.md`](docs/academic/README.md) |
 | **Phase-4 Evaluation Harnesses (synthetic)** | [`docs/evaluation/phase4-harnesses.md`](docs/evaluation/phase4-harnesses.md) |
+| **Bill reading, lines read per kind of file (synthetic)** | [`docs/evaluation/bill-reading.md`](docs/evaluation/bill-reading.md) |
 | **Task Backlog** | [`docs/ArogyaRakshak_Task_Backlog.md`](docs/ArogyaRakshak_Task_Backlog.md) |
 | **Engineering foundation report (2026-10)** | [`docs/architecture/engineering-foundation-2026-10.md`](docs/architecture/engineering-foundation-2026-10.md) |
 | **Module boundaries / where code goes** | [`docs/architecture/module-boundaries.md`](docs/architecture/module-boundaries.md) |

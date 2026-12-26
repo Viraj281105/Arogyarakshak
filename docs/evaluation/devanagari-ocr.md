@@ -15,7 +15,7 @@ and no-reader tests (below); no claim is made beyond what those tests assert.
 | Reader | `_get_easyocr_reader` | Cached per language **set** (`hi,mr,en` and `en,hi,mr` share one reader); built with `download_enabled=False` and `model_storage_directory=$EASYOCR_MODULE_PATH/model`. Missing weights raise `OCRModelsUnavailableError` ("OCR models not installed"); failures are not cached. |
 | PDF route | `ocr_parser._parse_pdf` | Per page: clean / English / blank pages keep the text path; a `corrupted` page is rasterised in memory and OCR'd **only if** `OCR_LANGUAGES` contains `hi` or `mr`; otherwise it is skipped and reported. The corrupted text is never used. |
 | Partial results | result keys `pages_total`, `pages_read`, `pages_skipped`, `skipped_reasons`, `partial`, `partial_reason`, `warnings` | A document with unread pages is never presented as complete (see below). `ocr_segments` of OCR'd PDF pages carry a 1-based `page`. |
-| Bounds | env, see `docs/configuration/environment-variables.md` | one OCR job per process (`BoundedSemaphore(1)`, bounded queue wait, then "busy"); `OCR_MAX_PAGES` default 3 (ceiling 10); `OCR_DOCUMENT_BUDGET_SECONDS` 120 checked between pages; `OCR_PDF_MAX_PIXELS` 10 MP and 8000 px per side checked before and after rendering; pages referencing an embedded image above 40 MP are refused; zero-area pages refused; the gate examines at most 300 pages. |
+| Bounds | env, see `docs/configuration/environment-variables.md` | one OCR job per process (`BoundedSemaphore(1)`, bounded queue wait, then "busy"); `OCR_MAX_PAGES` default 3 at the time, 6 since ADR-051 (ceiling 10); `OCR_DOCUMENT_BUDGET_SECONDS` 120 checked between pages; `OCR_PDF_MAX_PIXELS` 10 MP and 8000 px per side checked before and after rendering; pages referencing an embedded image above 40 MP are refused; zero-area pages refused; the gate examines at most 300 pages. |
 | Model fetch | `scripts/fetch_ocr_models.py` | Operator-run, needs `--download`; never called by the app (not run in this work). |
 | Baseline script | `scripts/devanagari_ocr_baseline.py` | `["en"]` vs `["hi","mr","en"]`, JSON outside git (symlink and `..` paths into the repo are refused). |
 
@@ -24,7 +24,7 @@ Logs and warnings carry page counts and exception type names only.
 
 ### Skip reasons (`skipped_reasons` keys)
 `corrupted_text_layer_needs_devanagari_ocr`, `page_cap`, `time_budget`, `ocr_busy`, `ocr_unavailable`,
-`ocr_failed`, `ocr_empty`, `unsafe_page_image`, `no_text_layer` (image-only page in a text PDF),
+`ocr_failed`, `ocr_empty`, `unsafe_page_image`, `no_text_layer` (image-only page in a text PDF; gone since ADR-051, which reads such pages),
 `not_examined` (beyond the 300-page gate limit). `extraction_ok` stays True when at least one page was
 read; `partial` and a user-presentable `partial_reason` are always set when anything was skipped.
 
@@ -111,7 +111,7 @@ itself was not changed in a way that affects these figures.)
   build `Reader(["en"])` exactly as before. With the Devanagari setting on, English output is identical (tested).
 * A reader build failure (missing weights) never fails the whole PDF: clean pages are kept and the report says
   "OCR models not installed".
-* A blank PDF still returns the exact "may be a scan" error.
+* A blank PDF still returned the exact "may be a scan" error. Since ADR-051 scans are read, and the error says that the PDF has no text and no picture of a page.
 
 ## Not done (next steps)
 1. Reference transcriptions (workstream B) and WER/CER per category with the existing `evaluate_ocr`.
@@ -120,7 +120,7 @@ itself was not changed in a way that affects these figures.)
 4. Image build/CI model packaging (see the handoff), wiring `partial`/`warnings` into case ingestion.
 
 ## Photographed letters: the second pass (2026-12-15)
-Image uploads (not PDF pages) can be read twice: `OCR_LANGUAGES` (default `en`) first, then `OCR_FALLBACK_LANGUAGES`
+Image uploads (and, since ADR-051, scanned PDF pages) can be read twice: `OCR_LANGUAGES` (default `en`) first, then `OCR_FALLBACK_LANGUAGES`
 (for example `hi,mr,en`) when the first reading's mean confidence is below `OCR_FALLBACK_CONFIDENCE` (0.4); the
 higher-confidence reading is kept. Missing weights or a failed second pass keep the first reading. The image must be
 built with `OCR_BAKE_LANGUAGES=en,hi,mr` (the fetch script gets the English weights separately, because EasyOCR builds a single Devanagari model for `en,hi,mr`). Image reads take longer when the second pass runs: about 9 to 12 s for a generated Hindi or Marathi letter against 3.5 s for an English one. Measured on generated letters in `docs/evaluation/denial-letters.md`

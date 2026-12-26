@@ -31,6 +31,7 @@ from billnyay.line_kinds import KindTotal, LineKind, kind_of_line, money_by_kind
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line, count_words, most_possible
 from kadi.bill_words import read_in_english
+from kadi.line_items import without_leading_date
 from kadi.explanation import Explanation
 
 logger = logging.getLogger("arogyarakshak.api.billnyay")
@@ -150,7 +151,7 @@ class _LineRow(NamedTuple):
 def _row_for_line(name: str, saved_choice: Any, rates_source: Dict[str, Any], use_full_list: bool) -> _LineRow:
     """The hand-picked names first, then the full list, then the person's own answer to a question the list left open.
     A line in Hindi or Marathi is looked up by its English reading, and only when every word of it was understood."""
-    reading = read_in_english(name)
+    reading = read_in_english(without_leading_date(name))
     if not reading.complete:
         return _LineRow(reason=_WORDS_NOT_KNOWN)
     name = reading.text
@@ -360,7 +361,7 @@ def audit_billing_lines(
         row = _row_for_line(item.name, item_meta.get(CHOICE_KEY), rates_source, use_full_list)
         row = row._replace(entry=entry_at(row.entry, hospital))
         entry = row.entry if isinstance(row.entry, dict) else {}
-        reading = read_in_english(item.name)
+        reading = read_in_english(without_leading_date(item.name))
         read_as = reading.text if reading.translated and reading.complete else None
         line_fields = {
             "read_as": read_as,
@@ -539,7 +540,7 @@ async def save_line_count(db: AsyncSession, case_id: str, line_id: str, count: O
         entry = _row_for_line(line.name, meta.get(CHOICE_KEY), CGHS_RATES, True).entry
         rate, bundled = _rate_of(entry) if isinstance(entry, dict) else (None, False)
         unit = entry.get("billing_unit") if isinstance(entry, dict) else None
-        if rate is None or bundled or not benchmark_line(read_in_english(line.name).text, rate, unit, count).count_given:
+        if rate is None or bundled or not benchmark_line(read_in_english(without_leading_date(line.name)).text, rate, unit, count).count_given:
             raise CountNotUsable()
         meta[COUNT_KEY] = {"count": count, "unit": unit}
     line.meta = meta

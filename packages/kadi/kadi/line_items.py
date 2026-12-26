@@ -11,7 +11,8 @@ two different names and two different amounts. Everything that interprets a
 """
 
 import re
-from typing import Any, Dict, List, Optional
+from itertools import accumulate
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from kadi.bill_words import EnglishReading, has_devanagari, read_in_english
 
@@ -39,10 +40,11 @@ _LINE_ITEM_RE = re.compile(
 # The same line followed by a payment-status remark: "Consultation: 500 (paid)", "Rs 250/-",
 # "350 only". Only an enumerated set of payment words is tolerated, and only when the amount is
 # explicitly marked as a price (colon, dash or currency): "Pan 40 (Strip of 15)" and
-# "Dolo 650 paid" keep being rejected rather than read as a charge of 40 / 650.
+# "Dolo 650 paid" keep being rejected rather than read as a charge of 40 / 650. "4,500/-" is marked by its own ending.
 _TRAILER = (
-    r"(?:\s*(?:\((?:paid|unpaid|due|pending|cash|card|upi|only)\)|/-|-/|only\b|paid\b))+"
+    r"(?P<trailer>(?:\s*(?:\((?:paid|unpaid|due|pending|cash|card|upi|only)\)|/[-=]|-/|only\b|paid\b))+)"
 )
+_PRICE_ENDING_RE = re.compile(r"/[-=]|-/")
 _LINE_ITEM_TRAILING_RE = re.compile(
     rf"^\s*(?P<name>\S.*?){_SEP}\s*(?P<cur>{_CURRENCY})?\s*{_AMOUNT}{_TRAILER}\s*$",
     re.IGNORECASE,
@@ -109,6 +111,8 @@ _SUMMARY_PREFIXES = (
     "claimed amount",
     "claim amount",
 )
+
+_TOTAL_WORD_RE = re.compile(r"\b(?:total|subtotal|payable|amount due)\b", re.IGNORECASE)
 
 # A diagnosis line often ends in a grade ("Chronic kidney disease, stage 5"), not a price.
 _DIAGNOSIS_LINE_RE = re.compile(r"^\s*(?:(?:final|provisional|primary|secondary)\s+)?diagnosis\b", re.IGNORECASE)
@@ -322,12 +326,63 @@ def normalise_amount(raw: str) -> float:
     return float(raw.replace(",", "").strip())
 
 
+def _is_too_long(raw_amount: str) -> bool:
+    return len(raw_amount.replace(",", "").split(".")[0]) >= _MAX_AMOUNT_DIGITS
+
+
+# 1500, 1,500, 1,63,000, 163,000 and 1,234,567. "36,84" and "3300,001" are figures that were not read well.
+_WELL_GROUPED_RE = re.compile(r"\d+|\d{1,2}(?:,\d{2})*,\d{3}|\d{1,3}(?:,\d{3})+")
+_ONLY_NOUGHTS_RE = re.compile(r"[0०]{2,}")
+# "300 . 05" and "200, 001": the end of an amount that was read in two pieces. "0300" by itself is a price.
+_SPLIT_AMOUNT_RE = re.compile(r"\d ?(?:\. [0०]\d+|, [0०]\d\d)$")
+
+
+def _is_not_a_price(name: str, raw_amount: str) -> bool:
+    """True when no bill prints such an amount, in any text. A wrong price is worse than a line reported as not read."""
+    whole = raw_amount.split(".")[0].rstrip(",")
+    return bool(not _WELL_GROUPED_RE.fullmatch(whole) or _ONLY_NOUGHTS_RE.fullmatch(whole) or _SPLIT_AMOUNT_RE.search(f"{name[-3:]} {whole}"))
+
+
+# "Less Advance", "Bill Amount (Rs)". Not "Advance life support" or "Pharmacy Bill Amount".
+_PAYMENT_OR_BILL_RE = re.compile(
+    r"less\W{1,3}(?:advance|deposit|discount|concession|rebate|refund|amount paid|paid|payment|tds|co-?pay(?:ment)?|round(?:ed|ing)? off)\b.*|"
+    r"(?:(?:total|final|gross|net|hospital) )?bill (?:amount|amt|value)\W{0,3}(?:(?:rs|inr)\W{0,3})?|"
+    r"less\W{1,3}deductions?|gross (?:amount|amt)|(?:tpa |insurance )?approved (?:amount|amt)|total claimed|"
+    r"balance payable(?: by (?:the )?(?:patient|insurer|tpa|company))?|"
+    r"(?:advance|deposit) (?:amount|paid|received|refund(?:ed)?|adjusted)(?: amount)?|refund (?:amount|amt|due)|"
+    r"grand t\w{2,3}[l1i]"  # "Grand Tocal", as OCR reads it
+)
+# The prefixes above also stand in front of operations: "Subtotal thyroidectomy".
+_SUBTOTAL_OPERATION_RE = re.compile(r"sub[\s-]?total \w{0,30}(?:ectomy|ectomies)\b")
+_TOTAL_LINE_WORDS = {
+    "total", "subtotal", "sub", "grand", "gross", "net", "final", "bill", "amount", "amt", "charges", "value", "sum", "due", "payable", "balance", "of", "the",
+    "in", "and", "rs", "inr", "qty", "quantity", "items", "discount", "concession", "advance", "deposit", "paid", "received", "refund", "less", "round", "rounded",
+    "off", "tax", "gst", "cgst", "sgst", "igst", *"abcdefgh",
+}
+
+
+def _totals_and_figures(name: str) -> int:
+    """How many totals a description names when it has nothing but the words of totals, and figures ("Total 6,550.00 Total", what
+    is left of two totals that were joined on one line). 0 for any other description."""
+    tokens = re.findall(r"[^\W_]+", name.lower()) if len(name) <= 200 else []
+    words = [t for t in tokens if not t.isdigit()]
+    if len(words) == len(tokens) or _LETTERED_TOTAL_RE.fullmatch(name):
+        return 0
+    totals = sum(w in ("total", "subtotal") for w in words)
+    if not totals and not {"payable", "balance", "due"} & set(words):
+        return 0
+    allowed = _TOTAL_LINE_WORDS | _SECTION_WORDS | _FILLER_WORDS if totals > 1 else _TOTAL_LINE_WORDS
+    return max(1, totals) if set(words) <= allowed else 0
+
+
 def is_summary_line(name: str) -> bool:
     """True when the description is a total/tax/metadata row rather than a charge."""
-    lowered = name.lower().strip().rstrip(":-–—").strip()
+    lowered = without_leading_date(name).lower().strip().rstrip(":-–—").strip()
     if lowered in SUMMARY_TERMS:
         return True
-    return lowered.startswith(_SUMMARY_PREFIXES)
+    if _SUBTOTAL_OPERATION_RE.match(lowered):
+        return False
+    return lowered.startswith(_SUMMARY_PREFIXES) or bool(_PAYMENT_OR_BILL_RE.fullmatch(lowered)) or _totals_and_figures(lowered) > 0
 
 
 # "Lab Total", "Total Pharmacy Charges", "Carried forward". Every other word must name a part of a bill, so a test or an
@@ -339,14 +394,20 @@ _SECTION_WORDS = {
     "diagnostics", "test", "tests", "surgery", "surgical", "operation", "theatre", "ot", "procedure", "procedures", "consumable", "consumables",
     "disposables", "supplies", "implants", "equipment", "miscellaneous", "misc", "other", "others", "page", "section",
 }
+# The total of a lettered part or column: "Total (A)", "Total (A+B)". Not "Total IV" or "Total T3".
+_LETTERED_TOTAL_RE = re.compile(
+    r"\W{0,3}(?:total\W{0,3}(?:[a-h]|(?<=[(\[])(?:[a-h]|i{1,3}|iv|v|\d)(?: ?[+&,] ?(?:[a-h]|i{1,3}|iv|v|\d)){0,8})|[(\[](?:[a-h]|i{1,3}|iv|v|\d)[)\]] total)\W{0,3}", re.IGNORECASE
+)
 _FILLER_WORDS = {"charge", "charges", "amount", "amt", "bill", "cost", "fee", "fees", "of", "for", "the", "and", "from", "to", "previous", "next", "rs", "inr"}
 
 
 def names_a_section_total(name: str) -> bool:
     """True when the description is the total of one part of a bill ("Lab Total"), going by its words alone."""
-    reading = read_in_english(name[:200])
+    reading = read_in_english(without_leading_date(name)[:200])
     if not reading.complete:
         return False
+    if _names_a_running_total(name) or _LETTERED_TOTAL_RE.fullmatch(reading.text):
+        return True
     words = " ".join(re.findall(r"[a-z0-9]+", reading.text.lower()))
     match = _SECTION_TOTAL_RE.search(words)
     if not match:
@@ -357,8 +418,167 @@ def names_a_section_total(name: str) -> bool:
     return bool(rest & _SECTION_WORDS) or "total" not in match.group()
 
 
+# A running total printed at the foot of a page and again at the head of the next one, once _plain_label has taken out the
+# marks. "B/F Catheter" is not one, and "B/O" is "baby of".
+_PAGE_WORDS = r"(?: (?:from|to|on|in))?(?: the)?(?: (?:previous|prev|last|earlier|next))? (?:pages?|sheet)(?: no)?(?: \d{1,3})?"
+_RUNNING_TOTAL_RE = re.compile(
+    r"(?:(?:(?:sub |grand |net |page )?total |amount |amt |balance |bal )?(?:(?:carr(?:y|ied)|brought) ?(?:forward(?:ed)?|fo?r?wd|over|down)|[bc]/f|c/o)"
+    r"|(?:(?:sub )?total|amount|amt|balance|bal) [bc]/[do])"
+    rf"(?: total| amount| amt| balance)?(?:{_PAGE_WORDS})?"
+    r"|(?:cumulative|running|progressive) (?:total|amount|balance)"
+)
+# The same words can also be the dues of an earlier bill ("Balance B/F") or "care of" ("C/O").
+_OR_SOMETHING_ELSE_RE = re.compile(r"(?:balance|bal) (?:b/|brought)|c/o$")
+
+
+def _plain_label(name: str) -> str:
+    """"Total (Carried-forward)" and "Total C.F." as "total carried forward" and "total c/f"."""
+    if len(name) > 200:
+        return ""  # no label is that long
+    text = without_leading_date(read_in_english(name).text).lower()
+    text = re.sub(r"\(qty \d{1,3}\)$", "", text)
+    text = re.sub(r"\b([bc]) ?[/.] ?(?:(f)(?:o?r?wd|orward)?|([do]))\b", lambda m: f"{m[1]}/{m[2] or m[3]}", text)
+    return " ".join(re.sub(r"[^a-z0-9/]+", " ", text).split())
+
+
+def _names_a_running_total(name: str) -> bool:
+    return bool(_RUNNING_TOTAL_RE.fullmatch(_plain_label(name)))
+
+
+def _may_be_something_else(name: str) -> bool:
+    return bool(_OR_SOMETHING_ELSE_RE.match(_plain_label(name)))
+
+
+# Words of a charge. A line that has one before a page, bill or date mark is about the charge, not about the document.
+_CHARGE_WORD_RE = re.compile(
+    r"\b(?:charges?|fees?|rent|cost|consultations?|visits?|nursing(?! home)|pharmacy|medicines|drugs?|inj(?:ections?)?|tab(?:lets?)?|dressings?|procedures?|"
+    r"(?:photo ?)?cop(?:y|ies|ying)|photostat|xerox|records?|charts?|case papers?|prints?|printing|films?|scan\w{0,4}|lamination|certificates?|mrd)\b",
+    re.IGNORECASE,
+)
+_LETTER_RE = re.compile(r"[^\W\d_]")
+
+# "Page 2 of 3", with the slips OCR makes in it. The rules below read the end of a line only, so its length does not matter.
+_TAIL = 100
+_PAGE = r"(?<!per )(?<!/)(?:\bpa[gq][eo]|\bpg|पेज)(?![a-z])[\s.:\-–(]{0,4}(?:(?:no|number)(?![a-z])[\s.:\-–(]{0,4})?"
+_PAGE_OF_RE = re.compile(rf"{_PAGE}[\dil|!]{{0,4}}\s{{0,2}}(?:[o0]f|o[il1]|0[il])\s{{0,2}}\d{{1,4}}[\s.)]{{0,3}}$", re.IGNORECASE)
+_PAGE_SLASH_RE = re.compile(rf"{_PAGE}(?P<number>\d{{1,4}})\s{{0,2}}[/|]\s{{0,2}}(?P<last>\d{{1,4}})[\s.)]{{0,3}}$", re.IGNORECASE)
+# "of" read as a nought: "Page 10 1", "Page 1 0 1", "Page 1 01 3". "Xerox page 10 50" looks the same, so more is asked of these.
+_PAGE_NOUGHT_RE = re.compile(rf"{_PAGE}(?P<number>[\dlt|!]{{0,3}}?)(?:\s?0\s{{1,2}}|\s01\s{{1,2}})(?P<last>\d{{1,2}})[\s.)]{{0,3}}$", re.IGNORECASE)
+_PAGE_ALONE_RE = re.compile(rf"{_PAGE}\d{{1,3}}[\s.)]{{0,3}}$", re.IGNORECASE)
+_HOSPITAL_RE = re.compile(r"\b(?:hospital|clinic|nursing home|medical cent(?:re|er)|not real)\b", re.IGNORECASE)
+
+
+def _is_page_number(text: str) -> bool:
+    text = without_leading_date(text.strip())
+    tail = text[-_TAIL:]
+    if _PAGE_OF_RE.search(tail):
+        return True
+    match = _PAGE_SLASH_RE.search(tail) or _PAGE_NOUGHT_RE.search(tail) or _PAGE_ALONE_RE.search(tail)
+    if not match:
+        return False
+    before = text[: len(text) - len(tail) + match.start()]
+    about_a_charge = bool(_CHARGE_WORD_RE.search(before))
+    document = not before.strip(" -–|*") or (bool(_HOSPITAL_RE.search(before)) and not about_a_charge)
+    if match.re is _PAGE_ALONE_RE:
+        return document
+    last, number = int(match["last"]), match["number"]
+    in_order = not number.isdigit() or int(number) <= last
+    if match.re is _PAGE_SLASH_RE:
+        return document or not about_a_charge or (in_order and last < 20)
+    return last < 20 if document else in_order and last < 10 and not about_a_charge
+
+
+# "Discharge 09/09 2026": a date whose last slash was not read. The word must stand right before it: the price in
+# "Room Rent 03/09 2000" and "Vicryl 2-0 2050" looks the same.
+_SPLIT_DATE_RE = re.compile(
+    r"\b(?:(?:(?:bill|invoice|receipt|report|print|printed|admission|discharge|operation|surgery)\s{1,2})?date|dated|admission|admitted|dis?char[gq]e|dis?char[gq]ed|"
+    r"do[ads]|d\.o\.[ads])\b(?:\s{0,2}(?:date|dt|on)\b)?[\s.:\-]{0,4}(?:0?[1-9]|[12]\d|3[01])[./\-](?:0?[1-9]|1[0-2])\s{1,2}20[1-3]\d$",
+    re.IGNORECASE,
+)
+_HEADER_LABEL_RE = re.compile(r":|\d[./\-]\d{1,2}[./\-]\d{2}|\b(?:uhid|mrn|no|name|patient|age|sex|hospital|do[abds]|consultant|doctor|dr|room|ward|bed)\b", re.IGNORECASE)
+
+
+def _is_a_split_date(text: str) -> bool:
+    text = text.strip()
+    tail = text[-_TAIL:]
+    match = _SPLIT_DATE_RE.search(tail)
+    if not match:
+        return False
+    before = text[: len(text) - len(tail) + match.start()]
+    return not _LETTER_RE.search(before) or (bool(_HEADER_LABEL_RE.search(before)) and not _CHARGE_WORD_RE.search(before))
+
+
+# "Printed on 06/09/2026 10:30", "Time 10:30", "10:00". Not "Room 12:50".
+_CLOCK_RE = re.compile(
+    r"(?:(?:[./\-]|\s)\d{2,4}|\b(?:time|at)\b)(?:[\s:,\-]{1,4}|T)(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$|(?<!\d)(?:[01]?\d|2[0-3]):(?:[0-5]\d:)?00$", re.IGNORECASE
+)
+
+
+# "Bill No: SYN2026 0417": the end of a number that was read in two pieces. Without such a label "0300" is a price.
+_IDENTIFIER_RE = re.compile(
+    r"\b(?:(?:bill|invoice|inv|receipt|ipd?|opd?|reg(?:istration|n|d)?|admission|adm|case|patient|policy|claim|card|file|ref(?:erence)?|batch|licen[cs]e|lic|dl|mrd?)"
+    r"\.?\s{0,2}(?:no|number|id)|uhid|mrn|crn|cin|gstin|hsn|sac|code)\b[\s.:#\-]{0,4}"
+    r"(?:(?P<letters>[a-z]{1,6})[ /\-])?(?:(?=[\w/\-]{0,20}\d)[\w/\-]{1,24}\s{1,2}){0,3}0\d{1,12}$|^(?:room|ward|bed|cabin)(?:\s{1,2}no\b)?[\s.:\-]{1,3}0\d{1,2}$",
+    re.IGNORECASE,
+)
+
+
+# "Phone 020 2612 3456": the last group of a phone number is no price. "Phone charges 300" has a word in between.
+_PHONE_RE = re.compile(
+    r"^\W{0,3}(?:(?:tele)?phone(?:/(?:fax|mobile))?|tel|ph|mobile|mob|cell|fax|contact|helpline|toll free|whatsapp|फोन|फ़ोन|मोबाइल|मोबाईल|दूरध्वनी|संपर्क)"
+    r"[\s.:]{0,3}(?:(?:nos?|numbers?|नंबर|नं|क्रमांक|क्र)[\s.:]{0,3})?(?!(?:\d{4}[/.\-])?\d{1,2}[/.\-]\d{1,2}[/.\-\s])[+(]?\d[\d\s()+\-]{6,40}$",
+    re.IGNORECASE,
+)
+
+
+def _is_a_phone_number(line: str) -> bool:
+    if not _PHONE_RE.match(line) or not 8 <= sum(map(str.isdigit, line)) <= 13:
+        return False
+    figures = [int(figure) for figure in re.findall(r"\d+", line)]
+    return len(figures) != 3 or figures[0] * figures[1] != figures[2]  # quantity, rate and amount
+
+
+def _ends_in_an_identifier(text: str) -> bool:
+    text = text.strip()
+    tail = text[-_TAIL:]
+    if not re.search(r"\s0\d{1,12}$", tail):
+        return False
+    match = _IDENTIFIER_RE.search(tail)
+    if not match or (match["letters"] or "").lower() in SHORT_CLINICAL_TERMS | {"rs", "inr"}:
+        return False
+    return not _CHARGE_WORD_RE.search(text[: len(text) - len(tail) + match.start()])
+
+
+# The names of the months are written out: "5 Decadron 20 mg" is not a day in December.
+_MONTH = (
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+)
+_DATE = (
+    r"(?:\d{1,2}[./\-]\d{1,2}[./\-]\d{4}|(?:0?[1-9]|[12]\d|3[01])[./\-](?:0?[1-9]|1[0-2])[./\-]\d{2}|\d{4}-\d{2}-\d{2}|"
+    rf"\d{{1,2}}[ ./\-]{_MONTH}[ .,/\-]{{1,2}}(?:\d{{4}}|\d{{2}}))(?!\d)"
+)
+# Every part is bounded, because this runs on every line of every audit. A number behind the date is a serial only with its
+# mark ("1. ECG"): "2 D Echo", "24 Hour Holter" and "5 Fluorouracil" keep theirs.
+_LEADING_DATE_RE = re.compile(
+    rf"\s{{0,6}}(?:\d{{1,3}}[.)]?\s{{1,6}})?{_DATE}(?:\s{{0,3}}(?:-|–|to)\s{{0,3}}{_DATE})?"
+    r"(?:\s{1,6}\d{1,2}:\d{2}(?::\d{2})?(?:\s{0,3}[ap]\.?m\b\.?)?)?[\s:,\-]{1,6}(?:\d{1,3}[.)]\s{1,6})?(?=.{0,60}[^\W\d_])",
+    re.IGNORECASE,
+)
+
+
+def without_leading_date(name: str) -> str:
+    """The description without the serial number and date a table prints in front of it. The date stays in the name that
+    is stored, because it tells two days of the same charge apart; this is for looking the charge up."""
+    match = _LEADING_DATE_RE.match(name)
+    return name[match.end() :] if match else name
+
+
 def _adds_up_lines_above(item: Dict[str, Any], above: List[Dict[str, Any]]) -> bool:
-    """True when the amount is the sum of the lines right above it. Another section's total ends the run."""
+    """True when the amount is the sum of the lines right above it. Another section's total ends the run. The totals of
+    lettered parts may all stand at the end, so the first of them is the sum of the first lines."""
+    if _LETTERED_TOTAL_RE.fullmatch(without_leading_date(item["item"])[:200]):
+        if any(abs(so_far - item["charged"]) <= 1 for so_far in accumulate(line["charged"] for line in above)):
+            return True
     running = 0.0
     for line in reversed(above):
         if names_a_section_total(line["item"]):
@@ -369,6 +589,26 @@ def _adds_up_lines_above(item: Dict[str, Any], above: List[Dict[str, Any]]) -> b
         if running > item["charged"]:
             return False
     return False
+
+
+def _repeats_lines_above(item: Dict[str, Any], above: List[Dict[str, Any]], page_start: int, carried: List[float]) -> bool:
+    """True when a running total is the sum of lines that were read, or an amount carried forward before.
+
+    ``carried``: the running totals seen before; ``page_start``: where the lines since the last one begin."""
+    amount = item["charged"]
+    charges = [line["charged"] for line in above]
+    if any(abs(amount - known) <= 1 for known in [*carried, *([sum(charges), sum(charges[page_start:])] if charges else [])]):
+        return True
+    if _may_be_something_else(item["item"]):
+        return False
+    return any(abs(amount - known) <= 1 for known in accumulate(charges)) or _adds_up_lines_above(item, above)
+
+
+def _nearly_repeats_lines_above(item: Dict[str, Any], above: List[Dict[str, Any]]) -> bool:
+    """For a running total that does not fit exactly, because a line above it was not read well or because pages were not
+    given. The smaller error counts: when the lines above make up at least half of it, counting it as well would add more
+    than leaving it out can lose. Far below their sum it is something else, such as old dues."""
+    return not _may_be_something_else(item["item"]) and item["charged"] / 2 <= sum(line["charged"] for line in above) <= item["charged"] * 2
 
 
 def is_noise_name(name: str) -> bool:
@@ -414,7 +654,7 @@ _TRAILING_ROUTE_RE = re.compile(r"\b[a-z][a-z\-]{3,}\s+(?:iv|im|sc)\s*$", re.IGN
 
 def looks_like_medicine(name: str) -> bool:
     """True when a description carries a dosage form, route or strength marker."""
-    cleaned = read_in_english(name).text.strip()
+    cleaned = read_in_english(without_leading_date(name)).text.strip()
     lowered = f" {cleaned.lower()} "
 
     # Explicit strength with a unit is unambiguous.
@@ -454,11 +694,13 @@ def _charge(name: str, raw_amount: str, marked: bool = False) -> Optional[Dict[s
     if not name:
         return None
     reading = read_in_english(name)
-    if is_noise_name(name) if reading.has_latin else not _is_devanagari_charge(reading, marked):
+    # "B/F" is short, but it may be all there is of the pages that were not given.
+    noise = is_noise_name(name) and (_may_be_something_else(name) or not _names_a_running_total(name))
+    if noise if reading.has_latin else not _is_devanagari_charge(reading, marked):
         return None
-    if is_summary_line(reading.text) or is_identity_line(reading.text) or _HEADER_FIELD_RE.search(reading.text):
+    if is_summary_line(reading.text) or is_identity_line(reading.text) or _HEADER_FIELD_RE.search(without_leading_date(reading.text)):
         return None
-    if len(raw_amount.replace(",", "").split(".")[0]) >= _MAX_AMOUNT_DIGITS:
+    if _is_too_long(raw_amount) or _is_not_a_price(name, raw_amount):
         return None
     try:
         charged = normalise_amount(raw_amount)
@@ -505,8 +747,11 @@ def _squeeze(line: str) -> str:
 
 
 def _is_address(name: str, raw_amount: str) -> bool:
+    # The length first: Python refuses to turn thousands of digits into a number.
+    if len(raw_amount) != 6 or not raw_amount.isdigit() or not _PIN_RE.match(str(int(raw_amount))):
+        return False
     reading = read_in_english(name)
-    return bool(_PIN_RE.match(str(int(raw_amount)) if raw_amount.isdigit() else raw_amount)) and (
+    return (
         bool(_ADDRESS_WORD_RE.search(reading.text)) or (reading.names_a_place and not reading.names_a_charge)
     )
 
@@ -524,19 +769,74 @@ def line_in_english(line: str) -> EnglishReading:
     return read_in_english(_squeeze(line))
 
 
+class _AmountLine(NamedTuple):
+    name: str
+    raw_amount: str
+    marked: bool  # the amount is written as a price
+
+
+def _amount_line(line: str) -> Optional[_AmountLine]:
+    """A squeezed line taken apart, or None when it does not end in an amount: a page number, a date, a PIN code."""
+    english = read_in_english(line).text
+    if _DIAGNOSIS_LINE_RE.match(english) or _is_a_phone_number(line):
+        return None
+    if _ends_in_a_pin_code(line) or _is_page_number(english) or _is_a_split_date(english) or _ends_in_an_identifier(english) or _CLOCK_RE.search(english[-_TAIL:].strip()):
+        return None
+    match = _LINE_ITEM_RE.match(line)
+    price_ending = False
+    if not match:
+        match = _LINE_ITEM_TRAILING_RE.match(line)
+        price_ending = bool(match and _PRICE_ENDING_RE.search(match.group("trailer")))
+        if match and not (match.group("cur") or match.group("sep").strip() or price_ending):
+            match = None  # trailing text needs an explicit price marker (colon, dash, currency, "/-")
+    if not match:
+        return None
+    name = match.group("name").strip().rstrip(":").strip().rstrip("-–—").strip()
+    raw_amount = match.group("amount")
+    marked = bool(match.group("cur")) or price_ending
+    if not marked and _is_address(name, raw_amount) and not _table_row(line):
+        return None
+    return _AmountLine(name, raw_amount, marked or "," in raw_amount or "." in raw_amount)
+
+
+def _has_an_impossible_amount(found: _AmountLine) -> bool:
+    """True for a charge or a total whose amount was not read well."""
+    if _is_too_long(found.raw_amount) or not _is_not_a_price(found.name, found.raw_amount):
+        return False
+    return bool(_TOTAL_WORD_RE.search(read_in_english(found.name).text) or _charge(found.name, "1", found.marked))
+
+
+# What tidy_row (kadi/ocr/figures.py) puts behind an amount that can be read in two ways.
+_HELD_BACK_RE = re.compile(r"\d \?\s*$")
+
+
 def has_unread_amounts(text: str) -> bool:
-    """True when a Hindi or Marathi line ends in an amount but its words could not be understood, so a charge may be missing."""
+    """True when a line ends in an amount that no bill prints or that was held back as unclear, or when the words in front of an amount are Hindi or Marathi and
+    could not be understood. A charge may be missing then. Also when the only total on the bill is two totals on one line,
+    or when a running total was left out without proof."""
+    if _read_items(text)[1]:
+        return True
+    has_a_total: Optional[bool] = None
     for source_line in (text or "").splitlines():
+        if _HELD_BACK_RE.search(source_line[-_TAIL:]):
+            return True
+        line = _squeeze(source_line)
+        found = _amount_line(line)
+        if found and _has_an_impossible_amount(found):
+            return True
+        if found and _totals_and_figures(read_in_english(found.name).text) > 1 and has_a_total is None:
+            has_a_total = extract_total_amount(text) > 0
+            if not has_a_total:
+                return True
         if not has_devanagari(source_line):
             continue
-        line = _squeeze(source_line)
         match = _LINE_ITEM_RE.match(line)
         if not match or parse_line_item(line):
             continue
         reading = read_in_english(match.group("name"))
         if reading.has_latin or reading.complete or reading.names_a_person or _is_address(match.group("name"), match.group("amount")):
             continue
-        if len(match.group("amount").replace(",", "").split(".")[0]) < _MAX_AMOUNT_DIGITS:
+        if not _is_too_long(match.group("amount")):
             return True
     return False
 
@@ -544,26 +844,8 @@ def has_unread_amounts(text: str) -> bool:
 def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
     """Parses one line into ``{"item", "charged"}``, or None if it is not a charge."""
     line = _squeeze(line)
-    if _DIAGNOSIS_LINE_RE.match(read_in_english(line).text):
-        return None
-    if _ends_in_a_pin_code(line):
-        return None
-    row = _table_row(line)
-    if row:
-        return row
-    match = _LINE_ITEM_RE.match(line)
-    if not match:
-        match = _LINE_ITEM_TRAILING_RE.match(line)
-        if match and not (match.group("cur") or match.group("sep").strip()):
-            match = None  # trailing text needs an explicit price marker (colon, dash, currency)
-    if not match:
-        return None
-
-    name = match.group("name").strip().rstrip(":").strip().rstrip("-–—").strip()
-    raw_amount = match.group("amount")
-    if not match.group("cur") and _is_address(name, raw_amount):
-        return None
-    return _charge(name, raw_amount, marked=bool(match.group("cur")) or "," in raw_amount or "." in raw_amount)
+    found = _amount_line(line)
+    return found and (_table_row(line) or _charge(*found))
 
 
 def _iter_items(text: str):
@@ -597,15 +879,50 @@ def parse_line_items(text: str, max_items: int = MAX_LINE_ITEMS) -> List[Dict[st
     `max_items` (SEC-09) — a pathological document cannot make this grow without bound.
 
     A section's total ("Lab Total") is left out when it equals the lines above it. Otherwise it is kept: the lines it sums
-    up may not be on the bill, or may not have been read."""
+    up may not be on the bill, or may not have been read. So does a running total ("Brought forward"), with more room for
+    lines that were misread."""
+    return _read_items(text, max_items)[0]
+
+
+def _read_items(text: str, max_items: int = MAX_LINE_ITEMS) -> Tuple[List[Dict[str, Any]], bool]:
+    """``(items, doubt)``. ``doubt``: a running total was left out although it does not fit the lines above it exactly."""
     items: List[Dict[str, Any]] = []
+    carried: List[float] = []
+    page_start = 0
+    guessed: List[Tuple[int, Dict[str, Any], float]] = []
+    exact: List[float] = []
     for count, (item, _) in enumerate(_iter_items(text)):
         if count >= max_items:
             break
+        if _names_a_running_total(item["item"]):
+            repeats = _repeats_lines_above(item, items, page_start, carried)
+            if not repeats and _nearly_repeats_lines_above(item, items):
+                repeats = True
+                guessed.append((len(items), item, item["charged"] - sum(line["charged"] for line in items)))
+            elif repeats:
+                exact.append(item["charged"])
+            if repeats or not _may_be_something_else(item["item"]):
+                carried.append(item["charged"])
+            if not repeats:
+                items.append(item)
+            page_start = len(items)
+            continue
         if names_a_section_total(item["item"]) and _adds_up_lines_above(item, items):
             continue
         items.append(item)
-    return items
+    # The bill's own total can show that it did stand for pages that were not given.
+    if not guessed and not exact:
+        return items, False
+    total = extract_total_amount(text)
+    missing = total - sum(line["charged"] for line in items)
+    for place, item, _ in guessed:
+        if abs(missing - item["charged"]) <= 1:
+            items.insert(place, item)
+            return items, False
+    # As much is missing at the end as there: a tax or a discount explains it. The check of the total deals with that.
+    unexplained = any(not total or min(abs(missing), abs(missing - gap)) > 1 for _, _, gap in guessed)
+    # An exact repeat may still stand for a page that was not given, or a tax has the same amount by chance.
+    return items, unexplained or any(abs(missing - amount) <= 1 for amount in exact)
 
 
 _NAME_TOKEN_RE = re.compile(r"[a-z][a-z\-]{2,}")
@@ -644,6 +961,9 @@ def ground_medicine_source_lines(text: str, medicines: List[Dict[str, Any]]) -> 
             med["source_line"] = hits[0]
 
 
+_LONGEST_TOTAL_LINE = 300  # the pattern below goes back and forth over a line
+
+
 def extract_total_amount(text: str) -> float:
     """Returns the document's stated grand total, or 0.0 when none is present.
 
@@ -653,13 +973,13 @@ def extract_total_amount(text: str) -> float:
     best = 0.0
     pattern = re.compile(
         rf"^\s*(?P<label>[^:\d]*\b(?:total|net|amount\s+payable|balance\s+due)\b[^:\d]*)"
-        rf"[\s:]\s*{_CURRENCY}?\s*(?P<amount>\d[\d,]*(?:\.\d{{1,2}})?)\s*$",
+        rf"[\s:]\s*{_CURRENCY}?\s*(?P<amount>\d[\d,]*(?:\.\d{{1,2}})?)\s*(?:/[-=]|-/)?\s*$",
         re.IGNORECASE,
     )
     for source_line in (text or "").splitlines():
-        line = line_in_english(source_line).text if has_devanagari(source_line) else source_line
-        match = pattern.match(line)
-        if not match:
+        line = line_in_english(source_line).text if has_devanagari(source_line) else _squeeze(source_line)
+        match = pattern.match(line) if len(line) <= _LONGEST_TOTAL_LINE else None
+        if not match or _is_too_long(match.group("amount")) or _is_not_a_price("", match.group("amount")):
             continue
         label = match.group("label").lower()
         if any(skip in label for skip in ("tax", "gst", "discount", "advance")):
