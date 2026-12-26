@@ -42,8 +42,8 @@ The five user-facing modules and the shared layer:
 
 | Package | Role | Extra third-party dependencies |
 |---|---|---|
-| `kadi` | Shared layer: OCR, extraction, redaction, line items, entity resolution, retrieval, clinical review, LLM client | easyocr, opencv-python-headless, PyMuPDF, numpy<2, Pillow; optional sentence-transformers |
-| `billnyay` | Hospital bill audit against CGHS rates, appeal and grievance drafting | none beyond pydantic (uses `reportlab` at runtime through the API image) |
+| `kadi` | Shared layer: OCR, extraction, redaction, line items, entity resolution, retrieval, clinical review, LLM client | easyocr, opencv-python-headless, PyMuPDF, numpy<2, Pillow, reportlab and uharfbuzz (PDF text, ADR-057); optional sentence-transformers |
+| `billnyay` | Hospital bill audit against CGHS rates, appeal and grievance drafting | reportlab |
 | `daavisetu` | Pre-authorization form filling, readiness checks, claim package | reportlab, pypdf |
 | `bimanyay` | Insurance denial audit, IRDAI-style appeals, grievance deadline tracking | none beyond pydantic |
 | `schemesetu` | PM-JAY / MJPJAY eligibility, rule-based with a reasoning trace | none beyond pydantic |
@@ -148,7 +148,8 @@ The Compose image is `pgvector/pgvector:pg16`, but **no vector search exists in 
 
 | Package | Declared | Dev venv | Used for |
 |---|---|---|---|
-| reportlab | `>=4.0.0` | 5.0.1 | Appeal, grievance, pre-authorization and claim-package PDFs |
+| reportlab | `>=4.4.0` | 5.0.1 | Appeal, grievance, pre-authorization and claim-package PDFs |
+| uharfbuzz | `==0.57.0` | 0.57.0 | Shapes Devanagari in those PDFs (ADR-057) |
 | pypdf | `>=4.0.0` (daavisetu) | 6.20.1 | Reading and filling PDF forms |
 | PyMuPDF | `>=1.23.0` (kadi); CI pins 1.24.1 | 1.28.2 | PDF text layer, page rendering for OCR |
 | Pillow | `>=10.0.0` | 12.3.0 | Image dimension check before decoding |
@@ -568,7 +569,7 @@ These are measured differences, not guesses.
 | Item | Detail | Why it matters |
 |---|---|---|
 | PyMuPDF | `>=1.23.0` in Kadi; CI test job pins 1.24.1; dev venv 1.28.2 | PDF text extraction can differ by version |
-| Python lock | No lock file; `reportlab>=4.0.0` and the `>=` ranges in packages are open | A rebuild can pick up new releases |
+| Python lock | No lock file; `reportlab>=4.4.0` and the `>=` ranges in packages are open | A rebuild can pick up new releases |
 | numpy | `<2.0.0` | Blocks NumPy 2 until EasyOCR and OpenCV are checked |
 | Ruff in CI | Only rules `E9,F63,F7,F82` (syntax and undefined names) | Style problems are not gated |
 | Node | 24.19.0 local, 20 in Docker and CI | See section 10 |
