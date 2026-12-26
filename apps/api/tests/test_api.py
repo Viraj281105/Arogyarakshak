@@ -673,7 +673,8 @@ def test_billnyay_grievance_reflects_this_case_not_a_fixed_template():
     assert isinstance(data["denial_facts_extracted"], bool)
     # What the insurer refused is not read here, and the bill total (900) is not it (audit 2026-12-19, D9).
     assert data["bima_bharosa_fields"]["Disputed Amount"] == "Not specified in the supplied documents"
-    assert "900" not in data["complaint_text"]
+    # Without the case number, which is random and may contain "900".
+    assert "900" not in data["complaint_text"].replace(case_id, "")
 
 
 # ---------------------------------------------------------------------------

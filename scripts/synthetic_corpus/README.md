@@ -81,7 +81,8 @@ with a shadow, page not flat, sideways). Every page says that it is not real.
 python scripts/evaluate_bill_reading.py --bills 4
 ```
 
-The `dev` bills are for improving the reader. The `heldout` bills are for one final measurement: do not look at them or tune on them.
+The `dev` and `heldout` bills are for improving the reader. The `heldout` and `unseen_2` bills were each used for one measurement, so both are spent: write a new
+set before the next change is measured, and let someone write it who has not seen the reader.
 Method, results and limits: `docs/evaluation/bill-reading.md`.
 
 ## Reading the numbers
