@@ -55,6 +55,8 @@ class ClaimPackInput:
     grievances: List[Dict[str, Any]] = field(default_factory=list)
     audit: Optional[Dict[str, Any]] = None
     appeal_letter: Optional[str] = None
+    # The questions about the bill (ADR-054), written from the audit without a language model.
+    hospital_letter: Optional[str] = None
     # The latest BimaNyay drafts: insurer letter, Bima Bharosa text, Ombudsman statement.
     dispute_letters: Optional[Dict[str, str]] = None
     medicines: List[Dict[str, Any]] = field(default_factory=list)
@@ -300,6 +302,23 @@ def _appeal_section(data: ClaimPackInput) -> _Section:
     return _Section("appeal_draft", "04_appeal_draft.txt", "Appeal draft", True, [AI_DRAFTED], "1 appeal draft.", body)
 
 
+def _hospital_letter_section(data: ClaimPackInput) -> _Section:
+    key, filename, title = "hospital_letter", "07_letter_to_hospital.txt", "Letter to the hospital"
+    if not data.hospital_letter:
+        return _Section(
+            key, filename, title, False, [], f"{NOT_AVAILABLE}: no letter to the hospital has been written for this case.",
+            _na("Run the bill audit in BillNyay, tick what to ask, and write the letter there."),
+        )
+    body = (
+        "LETTER TO THE HOSPITAL (written earlier in BillNyay from the bill, without AI; not changed by this pack)\n"
+        "It asks questions about the bill. Check each point against the bill and sign it yourself before sending it.\n"
+        "If the bill or an answer about it changed since, write the letter again in BillNyay.\n\n"
+        + data.hospital_letter
+        + "\n"
+    )
+    return _Section(key, filename, title, True, [OCR_EXTRACTED, USER_ENTERED, RULE_COMPUTED], "1 letter.", body)
+
+
 def _dispute_section(data: ClaimPackInput) -> _Section:
     key, filename, title = "insurer_dispute", "06_insurer_dispute_letters.txt", "Letters to the insurer and Ombudsman"
     if not data.dispute_letters:
@@ -380,6 +399,7 @@ def _sections(data: ClaimPackInput) -> List[_Section]:
         _checklist_section(data),
         _timeline_section(data),
         _audit_section(data),
+        _hospital_letter_section(data),
         _appeal_section(data),
         _dispute_section(data),
         _medicine_section(data),
@@ -410,7 +430,7 @@ def _readme(data: ClaimPackInput, sections: List[_Section]) -> str:
         "  1. Start with 01_documentation_checklist.txt: it lists the papers that look present, those that",
         "     look missing, and the points only a doctor can confirm.",
         "  2. Then 02_deadline_timeline.txt for dates the insurer must respond by.",
-        "  3. The bill audit, appeal draft and medicine price check are questions to raise, not verdicts.",
+        "  3. The bill audit, the letters and the medicine price check are questions to raise, not verdicts.",
         "",
         "WHAT THIS PACK DOES NOT DO",
         f"  {PACK_DISCLAIMER}",

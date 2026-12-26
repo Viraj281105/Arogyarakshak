@@ -8,6 +8,7 @@ import { EvidenceBadge } from "../ui/Badges";
 import { EmptyState, ErrorState, LoadingState } from "../ui/States";
 import { CaseApiError, casePath, downloadCaseFile, getCaseJson } from "../../lib/caseApi";
 import type { CaseRef } from "../../lib/caseStore";
+import { letterPath, type LetterKind } from "../../shared/api-client";
 import { WORKSPACE_PATH, moduleHref } from "../../shell/nav";
 import { useLanguage } from "../../shell/ShellProvider";
 import { TransitionLink } from "../../shell/TransitionLink";
@@ -31,12 +32,14 @@ interface AppealVerify {
   note: string;
 }
 
+const LETTERS: readonly LetterKind[] = ["hospital_bill_query", "insurer_denial_appeal"];
+
 type Availability<T = undefined> = { state: "loading" } | { state: "available"; data?: T } | { state: "absent" } | { state: "no-consent" } | { state: "error"; message: string };
 
 /**
  * Report viewer (`/app/case/reports`): the files that exist for THIS case, each fetched as bytes
  * with the case token header or the session cookie (never a credential in a link). Availability
- * comes from the API: the appeal from GET .../appeal/verify (409 = not drafted), the pre-auth
+ * comes from the API: each letter from GET .../appeal/verify (409 = not written), the pre-auth
  * form from the case timeline's "claim" step (the claim row exists), the Claim Pack whenever the
  * case consented to cross-module use.
  */
@@ -66,22 +69,23 @@ export function ReportsViewer({ heroArt }: { heroArt?: React.ReactNode } = {}) {
 
 function Reports({ c, caseRef, consent, heroArt }: { c: WsCopy; caseRef: CaseRef; consent: boolean; heroArt?: React.ReactNode }) {
   const tr = useT();
-  const [appealState, setAppeal] = useState<Availability<AppealVerify>>({ state: "loading" });
+  const [letterStates, setLetters] = useState<Partial<Record<LetterKind, Availability<AppealVerify>>>>({});
   const [claimState, setClaim] = useState<Availability>({ state: "loading" });
   // Without cross-module consent the API refuses these routes (403), so they are not asked.
-  const appeal: Availability<AppealVerify> = consent ? appealState : { state: "no-consent" };
+  const letter = (kind: LetterKind): Availability<AppealVerify> => (consent ? letterStates[kind] ?? { state: "loading" } : { state: "no-consent" });
   const claim: Availability = consent ? claimState : { state: "no-consent" };
 
   useEffect(() => {
     if (!consent) return;
     let cancelled = false;
-    getCaseJson<AppealVerify>(caseRef, `/api/v1/billnyay/cases/${encodeURIComponent(caseRef.id)}/appeal/verify`)
-      .then((d) => !cancelled && setAppeal({ state: "available", data: d }))
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        if (err instanceof CaseApiError && err.status === 409) setAppeal({ state: "absent" });
-        else setAppeal({ state: "error", message: err instanceof Error ? err.message : String(err) });
-      });
+    for (const kind of LETTERS) {
+      const found = (a: Availability<AppealVerify>) => !cancelled && setLetters((prev) => ({ ...prev, [kind]: a }));
+      getCaseJson<AppealVerify>(caseRef, letterPath(caseRef.id, "verify", kind))
+        .then((data) => found({ state: "available", data }))
+        .catch((err: unknown) =>
+          found(err instanceof CaseApiError && err.status === 409 ? { state: "absent" } : { state: "error", message: err instanceof Error ? err.message : String(err) }),
+        );
+    }
     getCaseJson<TimelineResponse>(caseRef, `${casePath(caseRef.id)}/timeline`)
       .then((t) => !cancelled && setClaim(t.events.some((e) => e.kind === "claim") ? { state: "available" } : { state: "absent" }))
       .catch((err: unknown) => !cancelled && setClaim({ state: "error", message: err instanceof Error ? err.message : String(err) }));
@@ -106,18 +110,25 @@ function Reports({ c, caseRef, consent, heroArt }: { c: WsCopy; caseRef: CaseRef
         )}
       </header>
 
-      <ReportCard
-        c={c}
-        title={c.reports.appealTitle}
-        description={c.reports.appealBody}
-        availability={appeal}
-        absentText={c.reports.appealAbsent}
-        absentLink={{ href: moduleHref("billnyay"), label: c.reports.openBillNyay }}
-        downloads={[{ label: c.reports.downloadPdf, path: `/api/v1/billnyay/cases/${id}/appeal/pdf`, filename: `appeal_${caseRef.id}.pdf` }]}
-        caseRef={caseRef}
-      >
-        {appeal.state === "available" && appeal.data && <AppealVerification c={c} v={appeal.data} />}
-      </ReportCard>
+      {LETTERS.map((kind) => {
+        const toHospital = kind === "hospital_bill_query";
+        const found = letter(kind);
+        return (
+          <ReportCard
+            key={kind}
+            c={c}
+            title={toHospital ? c.reports.hospitalTitle : c.reports.appealTitle}
+            description={toHospital ? c.reports.hospitalBody : c.reports.appealBody}
+            availability={found}
+            absentText={toHospital ? c.reports.hospitalAbsent : c.reports.appealAbsent}
+            absentLink={{ href: moduleHref("billnyay"), label: toHospital ? c.reports.hospitalOpen : c.reports.openBillNyay }}
+            downloads={[{ label: c.reports.downloadPdf, path: letterPath(caseRef.id, "pdf", kind), filename: `${toHospital ? "hospital_letter" : "appeal"}_${caseRef.id}.pdf` }]}
+            caseRef={caseRef}
+          >
+            {found.state === "available" && found.data && <AppealVerification c={c} v={found.data} />}
+          </ReportCard>
+        );
+      })}
 
       <ReportCard
         c={c}

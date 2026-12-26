@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useReducer, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -24,10 +24,8 @@ import { AppealCard } from './billnyay/AppealCard';
 import { AuditResultsCard } from './billnyay/AuditResultsCard';
 import type { SaveHospital } from './billnyay/HospitalDetails';
 import { PlausibilityCard } from './billnyay/PlausibilityCard';
-import { tickedIds, Ticks } from '../shared/api-client';
+import { lettersReducer, NO_LETTERS, tickedIds, Ticks } from '../shared/api-client';
 import { tr } from '../translations/tr';
-
-const TO_HOSPITAL = 'hospital_bill_query';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type BillNyayRouteProp = RouteProp<BottomTabParamList, 'BillNyay'>;
@@ -50,7 +48,7 @@ export const BillNyayScreen: React.FC = () => {
   const caseId = resolvedCaseId && resolvedCaseId !== deletedCaseId ? resolvedCaseId : null;
 
   const [appealLoading, setAppealLoading] = useState(false);
-  const [appealResult, setAppealResult] = useState<BillNyayAppealResponse | null>(null);
+  const [letters, changeLetters] = useReducer(lettersReducer<BillNyayAppealResponse>, NO_LETTERS);
   const [plausibility, setPlausibility] = useState<PlausibilityResponse | null>(null);
 
   // ADR-011: bounded plausibility check (machine-derived, never a necessity verdict).
@@ -62,19 +60,9 @@ export const BillNyayScreen: React.FC = () => {
       setError((err as ApiError).detail || (err as ApiError).message);
     }
   };
-  const [letterOutdated, setLetterOutdated] = useState<'audit' | 'points' | null>(null);
   const [ticks, setTicks] = useState<Ticks>({});
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const letterTop = useRef(0);
-  // Which letter is shown, and how often the audit changed. A letter to the hospital holds only for the audit it was
-  // written from, and an answer about a line can be saved while it is being written.
-  const letterState = useRef<{ kind: string | null; audits: number }>({ kind: null, audits: 0 });
-  const dropLetter = (why: 'audit' | 'points') => {
-    if (letterState.current.kind === null) return;
-    letterState.current.kind = null;
-    setAppealResult(null);
-    setLetterOutdated(why);
-  };
   const [appealError, setAppealError] = useState<string | null>(null);
 
   // Processing lifecycle: `ready` only once the server reports extraction finished.
@@ -88,9 +76,7 @@ export const BillNyayScreen: React.FC = () => {
       setPendingAuditFor(route.params.caseId);
       setAuditResult(null);
       setPlausibility(null);
-      setAppealResult(null);
-      letterState.current.kind = null;
-      setLetterOutdated(null);
+      changeLetters({ type: 'reset' });
       setTicks({});
     }
   }, [route.params?.caseId, route.params?.scanCompleted]);
@@ -105,8 +91,7 @@ export const BillNyayScreen: React.FC = () => {
   const handleRunAudit = async (targetCaseId?: string) => {
     setLoading(true);
     setError(null);
-    letterState.current.audits++;
-    if (letterState.current.kind === TO_HOSPITAL) dropLetter('audit');
+    changeLetters({ type: 'audit' });
     try {
       let activeId: string | null = targetCaseId || caseId;
       if (!activeId) {
@@ -128,12 +113,11 @@ export const BillNyayScreen: React.FC = () => {
 
   const showNewAudit = (audit: BillNyayAuditResponse) => {
     setAuditResult(audit);
-    letterState.current.audits++;
-    dropLetter('audit');
+    changeLetters({ type: 'audit' });
   };
   const handleTick = (id: string, ticked: boolean) => {
     setTicks((prev) => ({ ...prev, [id]: ticked }));
-    if (letterState.current.kind === TO_HOSPITAL) dropLetter('points');
+    changeLetters({ type: 'points' });
   };
   const handleChooseRow = async (lineId: string, code: string | null) => {
     if (caseId) showNewAudit(await api.billnyay.chooseCghsRow(caseId, lineId, code));
@@ -184,8 +168,7 @@ export const BillNyayScreen: React.FC = () => {
               clearActiveCase(caseId);
               setAuditResult(null);
               setError(null);
-              letterState.current.kind = null;
-              setAppealResult(null);
+              changeLetters({ type: 'reset' });
               setAppealError(null);
             } catch (err) {
               const apiErr = err as ApiError;
@@ -203,14 +186,12 @@ export const BillNyayScreen: React.FC = () => {
   const handleDraftAppeal = async (include?: string[]) => {
     if (!caseId) return;
     setAppealLoading(true);
-    setLetterOutdated(null);
+    changeLetters({ type: 'write', hospital: !!include });
     setAppealError(null);
     try {
-      const { audits } = letterState.current;
-      const written = await api.billnyay.appeal(caseId, language, include);
-      letterState.current.kind = written.letter_kind ?? 'insurer_denial_appeal';
-      setAppealResult(written);
-      if (written.letter_kind === TO_HOSPITAL && audits !== letterState.current.audits) dropLetter('audit');
+      const { audits } = letters;
+      const letter = await api.billnyay.appeal(caseId, language, include);
+      changeLetters({ type: 'written', letter, audits });
     } catch (err) {
       const apiErr = err as ApiError;
       setAppealError(apiErr.message || tr('Failed to draft the appeal letter.'));
@@ -296,11 +277,11 @@ export const BillNyayScreen: React.FC = () => {
       {/* Audit Results */}
       {auditResult && <AuditResultsCard auditResult={auditResult} onChoose={handleChooseRow} onCount={handleCount} onHospital={handleHospital} letter={{ ticks, onTick: handleTick, onWrite: handleWriteLetter, writing: appealLoading }} />}
       <View onLayout={(e) => { letterTop.current = e.nativeEvent.layout.y; }} />
-      {letterOutdated && (
+      {letters.outdated && (
         <Text accessibilityLiveRegion="polite" style={{ color: colors.statusWarning, fontSize: typography.sizes.sm, marginTop: spacing.sm }}>
-          {letterOutdated === 'points'
-            ? tr('You changed the points, so the earlier letter is out of date. Write it again.')
-            : tr('Your choice changed the comparison, so the earlier letter is out of date. Draft it again.')}
+          {letters.outdated === 'points'
+            ? tr('You changed the points, so the letter to the hospital is out of date. Write it again.')
+            : tr('There is a new audit, so the letter to the hospital is out of date. Write it again.')}
         </Text>
       )}
 
@@ -311,7 +292,8 @@ export const BillNyayScreen: React.FC = () => {
         </Text>
       )}
 
-      {appealResult && caseId && <AppealCard appealResult={appealResult} caseId={caseId} onError={setAppealError} />}
+      {letters.hospital && caseId && <AppealCard appealResult={letters.hospital} caseId={caseId} onError={setAppealError} />}
+      {letters.appeal && caseId && <AppealCard appealResult={letters.appeal} caseId={caseId} onError={setAppealError} />}
 
       {caseId && <PlausibilityCard plausibility={plausibility} ready={proc.ready} onCheck={handleCheckPlausibility} />}
       {/* Only after extraction: an early check would read a half-built case as "no escalation". */}

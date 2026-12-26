@@ -17,7 +17,7 @@ const daaviSetuViewSrc = readFileSync(
 
 describe('BillNyay web view drafts and downloads the appeal letter (#18/#66)', () => {
   it('handleDraftAppeal calls the real 5-agent appeal endpoint with the case access token', () => {
-    const fnMatch = billNyayViewSrc.match(/const handleDraftAppeal = async \(\) => \{[\s\S]*?\n  \};/);
+    const fnMatch = billNyayViewSrc.match(/const writeLetter = async \(include\?: string\[\]\) => \{[\s\S]*?\n  \};/);
     assert.ok(fnMatch, 'handleDraftAppeal not found');
     assert.ok(
       /\/api\/v1\/billnyay\/cases\/\$\{caseId\}\/appeal\?language=/.test(fnMatch![0]),
@@ -48,7 +48,7 @@ describe('BillNyay web view drafts and downloads the appeal letter (#18/#66)', (
     const fnMatch = billNyayViewSrc.match(/const handleDownloadAppealPdf = async \(\) => \{[\s\S]*?\n  \};/);
     assert.ok(fnMatch, 'handleDownloadAppealPdf not found');
     assert.ok(
-      /\/api\/v1\/billnyay\/cases\/\$\{caseId\}\/appeal\/pdf/.test(fnMatch![0]),
+      /letterPath\(caseId, "pdf", kind\)/.test(fnMatch![0]),
       'must fetch the real appeal/pdf route'
     );
     assert.ok(/caseAuthHeaders\(caseToken\)/.test(fnMatch![0]), 'must attach the case access token');

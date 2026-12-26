@@ -229,14 +229,22 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — BillNyay: two letters for a case (branch `feat/billnyay-two-letters`, on top of `feat/billnyay-result-screen`)
+- `billnyay_appeals` keeps one row for each case and `kind`: the appeal to the insurer and the letter to the hospital. Before, one replaced the other. Decision: ADR-055. **Migration `0008_two_billnyay_letters`**, tried on SQLite and PostgreSQL with stored letters.
+- `GET .../appeal/pdf` and `.../appeal/verify` take `letter_kind`; without it they serve the letter written last, for phone apps already installed. Read stored letters with `load_letters`, never with a query that expects one row.
+- Claim pack: `07_letter_to_hospital.txt`, not marked as AI. Timeline event `hospital_letter`. Reports page: one card for each letter.
+- Which letter is shown, and when it is out of date, is decided in `packages/api-client/src/billLetters.ts` for both apps.
+- An out-of-date letter to the hospital leaves the screen but stays stored until it is written again.
+- Android bundle 2,287,972 B of 2,300,000 B. Tried in the browser, not on a phone. The new Hindi and Marathi strings need a native speaker.
+- Next: the letter pipeline with a real model key (B8).
+
 ### Task (2026-12-26) — BillNyay: the result screen (B7, branch `feat/billnyay-result-screen`, pull request open)
 - The result starts with "Worth asking the hospital": biggest amount first, one plain question and a tick box for each point. Lines follow in three groups. The letter holds only the ticked points and uses no language model. Decision: ADR-054. No migration or dependency.
 - **The list is built once, on the server** (`billnyay/question_list.py`, `questions` in the audit response). The apps only show it; the wording is in both `AskList.tsx` files, the shared logic in `packages/api-client/src/billQuestions.ts`. Do not add a point in one app only.
 - `POST /billnyay/cases/{id}/appeal` takes an optional `{"include": [ids]}`. An id that is gone gives 409. Without the body the route works as before.
-- **A letter must not outlive its audit:** use `dropLetter` and `letterState` in `BillNyayView.tsx` and `BillNyayScreen.tsx` when something new can change the audit.
+- **A letter must not outlive its audit:** send `{ type: "audit" }` to the shared `lettersReducer` when something new can change the audit.
 - Never add up the amounts in the list: one line can be in two points.
 - Tried in the browser with an invented bill (desktop, 375 px, dark, Hindi, Marathi, PDF). Not tried on a phone or with a new user. The new Hindi and Marathi strings need a native speaker.
-- Open: a case keeps one BillNyay letter, so the letter to the hospital replaces a stored insurer appeal, also in the claim pack.
 - Android bundle: 2,287,168 B of 2,300,000 B, about 13 KB left. The next phone screen needs a larger budget or something removed.
 - Next: the letter pipeline with a real model key (B8).
 

@@ -2006,7 +2006,7 @@ def test_appeal_response_includes_consensus_and_signing_fields():
     assert isinstance(data["revision_history"], list)
 
     assert len(data["document_sha256"]) == 64  # hex-encoded SHA-256
-    assert data["pdf_download_url"] == f"/api/v1/billnyay/cases/{case_id}/appeal/pdf"
+    assert data["pdf_download_url"] == f"/api/v1/billnyay/cases/{case_id}/appeal/pdf?letter_kind={data['letter_kind']}"
 
 
 def test_appeal_pdf_download_matches_hashed_document():

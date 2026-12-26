@@ -116,9 +116,17 @@ describe('the points in the letter', () => {
 describe('the letter and the audit it was written from', () => {
   const view = viewSource('BillNyayView');
   it('drops a letter to the hospital when a tick changes, the audit runs again, or an answer lands while it is written', () => {
-    assert.match(view, /handleTick = [\s\S]{0,200}kind === TO_HOSPITAL\) dropLetter\("points"\)/);
-    assert.match(view, /handleRunAudit = [\s\S]{0,260}kind === TO_HOSPITAL\) dropLetter\("audit"\)/);
-    assert.match(view, /letter_kind === TO_HOSPITAL && audits !== letterState\.current\.audits\) dropLetter\("audit"\)/);
+    assert.match(view, /handleTick = [\s\S]{0,200}changeLetters\(\{ type: "points" \}\)/);
+    assert.match(view, /handleRunAudit = [\s\S]{0,260}changeLetters\(\{ type: "audit" \}\)/);
+    assert.match(view, /showNewAudit = [\s\S]{0,120}changeLetters\(\{ type: "audit" \}\)/);
+    assert.match(view, /const \{ audits \} = letters;[\s\S]{0,400}\{ type: "written", letter, audits \}/);
+  });
+
+  it('shows the letter to the hospital and the appeal side by side, each with its own PDF', () => {
+    const card = viewSource('BillNyayView');
+    assert.match(view, /appealData=\{letters\.hospital\}[\s\S]{0,200}appealData=\{letters\.appeal\}/);
+    assert.match(card, /letterPath\(caseId, "pdf", kind\)/);
+    assert.match(card, /aria-labelledby=\{titleId\}/);
   });
 });
 

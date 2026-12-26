@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useReducer, useRef, useState } from "react";
 import { Language, translations } from "../../translations";
 import { useApi, caseAuthHeaders } from "../../hooks/useApi";
 import { clinicalPaths } from "../../lib/clinical";
@@ -15,7 +15,7 @@ import { HospitalIllustration, MedicalRecordIllustration } from "../illustration
 import { EvidenceBadge, StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { msg } from "../../i18n/format";
-import { billLinePaths, tickedIds, type Ticks } from "../../shared/api-client";
+import { billLinePaths, lettersReducer, NO_LETTERS, tickedIds, type Ticks } from "../../shared/api-client";
 import { removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
 import type { SaveHospital } from "./billnyay/HospitalDetails";
 import { apiErrorMessage, apiFetch } from "../../lib/apiFetch";
@@ -64,8 +64,6 @@ const ICD_STATUS: Record<string, { label: string; body: string; evidence: "rule-
   },
 };
 
-const TO_HOSPITAL = "hospital_bill_query";
-
 interface BillNyayViewProps {
   currentLang: Language;
   caseId?: string;
@@ -84,30 +82,16 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
   const [hasRun, setHasRun] = useState(false);
   // The audit after the person chose a CGHS row or gave a number. A new run replaces it.
   const [chosenAudit, setChosenAudit] = useState<AuditResponse | null>(null);
-  const [letterOutdated, setLetterOutdated] = useState<"audit" | "points" | null>(null);
+  const [letters, changeLetters] = useReducer(lettersReducer<AppealResponse>, NO_LETTERS);
   const [ticks, setTicks] = useState<Ticks>({});
   // The last letter asked for, so that a retry writes the same one.
   const [wantsPoints, setWantsPoints] = useState(false);
   const letterRef = useRef<HTMLDivElement>(null);
-  // Which letter is shown, and how often the audit changed. A letter to the hospital holds only for the audit it was
-  // written from, and an answer about a line can be saved while it is being written.
-  const letterState = useRef<{ kind: string | null; audits: number }>({ kind: null, audits: 0 });
   const audit = api.data && (chosenAudit ?? api.data);
 
-  const dropLetter = (why: "audit" | "points") => {
-    if (letterState.current.kind === null) return;
-    letterState.current.kind = null;
-    appealApi.reset();
-    setLetterOutdated(why);
-  };
-  const keepLetter = (written: AppealResponse | null, audits: number) => {
-    letterState.current.kind = written ? written.letter_kind ?? "insurer_denial_appeal" : null;
-    if (written?.letter_kind === TO_HOSPITAL && audits !== letterState.current.audits) dropLetter("audit");
-  };
   const showNewAudit = (next: AuditResponse) => {
     setChosenAudit(next);
-    letterState.current.audits++;
-    dropLetter("audit");
+    changeLetters({ type: "audit" });
   };
   const saveLineAnswer = async (path: string, answer: { code: string | null } | { count: number | null }) => {
     const res = await apiFetch(path, {
@@ -161,43 +145,35 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
     if (!caseId) return;
     setHasRun(true);
     setChosenAudit(null);
-    letterState.current.audits++;
-    if (letterState.current.kind === TO_HOSPITAL) dropLetter("audit");
-    else if (appealApi.error && wantsPoints) appealApi.reset();
+    changeLetters({ type: "audit" });
+    if (appealApi.error && wantsPoints) appealApi.reset();
     await api.execute(`/api/v1/billnyay/cases/${caseId}/audit`, {
       headers: caseAuthHeaders(caseToken),
     });
   };
 
-  // Runs the 5-agent appeal pipeline (#18) — does not require a prior audit call,
-  // since it reads the case's document text directly.
-  const handleDraftAppeal = async () => {
+  // Without `include`, the 5-agent appeal pipeline (#18), which reads the documents and needs no audit; with it, the letter
+  // to the hospital with only those points (ADR-054).
+  const writeLetter = async (include?: string[]) => {
     if (!caseId) return;
-    setLetterOutdated(null);
-    setWantsPoints(false);
-    const { audits } = letterState.current;
-    const written = await appealApi.execute(`/api/v1/billnyay/cases/${caseId}/appeal?language=${currentLang}`, {
+    changeLetters({ type: "write", hospital: !!include });
+    setWantsPoints(!!include);
+    const { audits } = letters;
+    const letter = await appealApi.execute(`/api/v1/billnyay/cases/${caseId}/appeal?language=${currentLang}`, {
       headers: caseAuthHeaders(caseToken),
+      body: include && { include },
     });
-    keepLetter(written, audits);
+    if (letter) changeLetters({ type: "written", letter, audits });
   };
-
-  // The letter to the hospital with the ticked points only (ADR-054).
+  const handleDraftAppeal = () => writeLetter();
   const handleWriteLetter = async () => {
-    if (!caseId || !audit) return;
-    setLetterOutdated(null);
-    setWantsPoints(true);
-    const { audits } = letterState.current;
-    const written = await appealApi.execute(`/api/v1/billnyay/cases/${caseId}/appeal?language=${currentLang}`, {
-      headers: caseAuthHeaders(caseToken),
-      body: { include: tickedIds(audit.questions, ticks) },
-    });
-    keepLetter(written, audits);
+    if (!audit) return;
+    await writeLetter(tickedIds(audit.questions, ticks));
     letterRef.current?.focus();
   };
   const handleTick = (id: string, ticked: boolean) => {
     setTicks((prev) => ({ ...prev, [id]: ticked }));
-    if (letterState.current.kind === TO_HOSPITAL) dropLetter("points");
+    changeLetters({ type: "points" });
   };
 
   return (
@@ -292,15 +268,15 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
         <StatePanel kind="error" onRetry={handleRunAudit}>{tr("Could not run the audit: {error}", { error: api.error })}</StatePanel>
       )}
       {audit && <AuditResults audit={audit} currentLang={currentLang} onChoose={handleChooseRow} onCount={handleCount} onHospital={handleHospital} letter={{ ticks, onTick: handleTick, onWrite: handleWriteLetter, writing: appealApi.loading }} />}
-      {letterOutdated && (
+      {letters.outdated && (
         <div className="bn-notice is-warning" role="status">
-          {letterOutdated === "points"
-            ? tr("You changed the points, so the earlier letter is out of date. Write it again.")
-            : tr("Your choice changed the comparison, so the earlier letter is out of date. Draft it again.")}
+          {letters.outdated === "points"
+            ? tr("You changed the points, so the letter to the hospital is out of date. Write it again.")
+            : tr("There is a new audit, so the letter to the hospital is out of date. Write it again.")}
         </div>
       )}
-      {/* The letter: an appeal (5-agent pipeline, #18/#66) or the questions for the hospital (ADR-054) */}
-      {(appealApi.loading || appealApi.error || appealApi.data) && (
+      {/* The questions for the hospital (ADR-054) and the appeal (5-agent pipeline, #18/#66), side by side (ADR-055) */}
+      {(appealApi.loading || appealApi.error || letters.hospital || letters.appeal) && (
         <div ref={letterRef} tabIndex={-1} className="bn-letter-spot">
           {appealApi.loading && <StatePanel kind="loading">{wantsPoints ? tr("Writing the letter and signing the PDF…") : tr("Drafting the appeal letter and signing the PDF…")}</StatePanel>}
           {appealApi.error && (
@@ -308,7 +284,8 @@ export const BillNyayView: React.FC<BillNyayViewProps> = ({ currentLang, caseId,
               {wantsPoints ? tr("Could not write the letter: {error}", { error: appealApi.error }) : tr("Could not draft the appeal: {error}", { error: appealApi.error })}
             </StatePanel>
           )}
-          {appealApi.data && caseId && <AppealLetterCard appealData={appealApi.data} caseId={caseId} caseToken={caseToken} />}
+          {letters.hospital && caseId && <AppealLetterCard appealData={letters.hospital} caseId={caseId} caseToken={caseToken} />}
+          {letters.appeal && caseId && <AppealLetterCard appealData={letters.appeal} caseId={caseId} caseToken={caseToken} />}
         </div>
       )}
 

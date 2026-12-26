@@ -367,7 +367,7 @@ is reported separately from past events. Labels never contain clinical text.
 | Malicious transcription | length bound, control-char strip, one reading per reader (DB unique), stored as literal text |
 | Prompt injection via documents/statements | evidence delivered as data with a warning; statements never enter an LLM prompt; Barrister rule forbids implying clinician opinions |
 | Unsafe PDF generation | annex XML-escaped before any markup, same as the letter |
-| Stale opinion in a signed PDF | finalize / withdraw / supersede / cancel re-renders the stored appeal PDF annex and re-signs it (`app.clinical.events` listener); an older download fails `.../appeal/verify` |
+| Stale opinion in a signed PDF | finalize / withdraw / supersede / cancel re-renders the annex of the stored letters' PDFs and re-signs them (`app.clinical.events` listener); an older download fails `.../appeal/verify` |
 | Insurer-facing self-harm | the "no clinician statement" notice is patient-facing only (`clinical_statement_notice`); the PDF carries an annex only when a statement exists |
 | Impersonation via the directory | only independently verified (or demo, in demo mode) reviewers are listed; others are assigned by the ID they share |
 | Sensitive audit logging | `audit.sanitize_details` keeps only short scalars; tests assert no statement text, evidence value or name appears |

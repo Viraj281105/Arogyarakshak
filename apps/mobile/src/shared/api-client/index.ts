@@ -28,4 +28,5 @@ export * from "./hospital";
 export * from "./rejectionTypes";
 export * from "./billChecks";
 export * from "./packages";
+export * from "./billLetters";
 export * from "./billQuestions";

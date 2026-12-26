@@ -114,10 +114,11 @@ async def download_claim_pack(
     )
     audit = (await build_case_audit(case_id, db)).model_dump() if has_billing else None
 
-    # 4. Appeal draft only if one was already generated and stored.
-    appeal_letter = (
-        await db.execute(select(BillNyayAppeal.appeal_letter).where(BillNyayAppeal.case_id == case_id))
-    ).scalar_one_or_none()
+    # 4. BillNyay's letters, only those already written and stored.
+    letters = {
+        kind: letter for kind, letter in
+        await db.execute(select(BillNyayAppeal.kind, BillNyayAppeal.appeal_letter).where(BillNyayAppeal.case_id == case_id))
+    }
 
     # The latest dispute drafts (BimaNyay), as they were shown.
     dispute = (
@@ -159,7 +160,8 @@ async def download_claim_pack(
             readiness_summary=readiness_summary,
             grievances=grievances,
             audit=audit,
-            appeal_letter=appeal_letter,
+            appeal_letter=letters.get("insurer_denial_appeal"),
+            hospital_letter=letters.get("hospital_bill_query"),
             dispute_letters=dispute_letters,
             medicines=medicines,
             preauth_pdf=preauth_pdf,

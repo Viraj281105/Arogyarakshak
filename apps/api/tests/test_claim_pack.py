@@ -104,7 +104,7 @@ def test_manifest_matches_zip_contents_exactly():
     assert any("original uploaded documents" in x for x in m["not_included"])
 
 
-def test_existing_appeal_and_claim_form_are_included_when_present():
+def test_existing_letter_and_claim_form_are_included_when_present():
     case_id = make_case()
     appeal = client.post(f"/api/v1/billnyay/cases/{case_id}/appeal")
     assert appeal.status_code == 200, appeal.text
@@ -116,7 +116,9 @@ def test_existing_appeal_and_claim_form_are_included_when_present():
     assert claim.status_code == 200, claim.text
     z = _zip(client.get(PACK.format(case_id)))
     files = _files(_manifest(z))
-    assert files["appeal_draft"]["included"] is True and "AI_DRAFTED" in files["appeal_draft"]["provenance"]
+    # Without a language model this bill gets the letter to the hospital, which is no appeal (ADR-055).
+    assert appeal.json()["letter_kind"] == "hospital_bill_query"
+    assert files["hospital_letter"]["included"] is True and files["appeal_draft"]["included"] is False
     assert z.read("preauth_form.pdf")[:4] == b"%PDF"
 
 

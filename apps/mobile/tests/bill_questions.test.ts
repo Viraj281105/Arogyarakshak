@@ -37,15 +37,15 @@ describe('mobile: what is worth asking the hospital', () => {
   it('writes the letter with the ticked points only, and drops it when a tick changes', () => {
     assert.match(screen, /tickedIds\(auditResult\??\.questions, ticks\)/);
     assert.match(screen, /api\.billnyay\.appeal\(caseId, language, include\)/);
-    assert.match(screen, /handleTick = [\s\S]{0,200}dropLetter\('points'\)/);
+    assert.match(screen, /handleTick = [\s\S]{0,200}changeLetters\(\{ type: 'points' \}\)/);
   });
 });
 
 describe('mobile: the letter to the hospital', () => {
   it('never outlives the audit it was written from', () => {
     const screen = read('screens', 'BillNyayScreen.tsx');
-    assert.match(screen, /handleRunAudit = [\s\S]{0,260}audits\+\+;\s+if \(letterState\.current\.kind === TO_HOSPITAL\) dropLetter\('audit'\)/);
-    assert.match(screen, /audits !== letterState\.current\.audits\) dropLetter\('audit'\)/);
+    assert.match(screen, /handleRunAudit = [\s\S]{0,260}changeLetters\(\{ type: 'audit' \}\)/);
+    assert.match(screen, /const \{ audits \} = letters;[\s\S]{0,200}\{ type: 'written', letter, audits \}/);
   });
 
   it('names the line in the tick box, so that two boxes never sound the same', () => {
@@ -55,7 +55,7 @@ describe('mobile: the letter to the hospital', () => {
   const card = read('screens', 'billnyay', 'AppealCard.tsx');
 
   it('is not called a letter that says nothing about the bill, or a clinical one', () => {
-    assert.match(card, /letter_kind === 'hospital_bill_query'/);
+    assert.match(card, /kind === 'hospital_bill_query'/);
     assert.ok(card.includes('Letter to the hospital'));
   });
 });

@@ -113,7 +113,7 @@ The API runs as **exactly one process** (ADR-019). Progress streaming and the ra
 | asyncpg | 0.30.0 | Async PostgreSQL driver used by the API |
 | psycopg2-binary | 2.9.10 | Synchronous driver used **only** by Alembic (ADR-020) |
 | aiosqlite | 0.20.0 | SQLite driver for tests and local demo mode |
-| alembic | 1.14.0 | Schema migrations; seven revisions: `0001_baseline` to `0007_case_facts` |
+| alembic | 1.14.0 | Schema migrations; eight revisions: `0001_baseline` to `0008_two_billnyay_letters` |
 
 The schema has **33 tables** (counted from the SQLAlchemy metadata: Kadi 24, BimaNyay 3, DaaviSetu 3, BillNyay 1, DawaCheck 1, SchemeSetu 1), every one prefixed by its owner (AGENTS.md naming rule):
 

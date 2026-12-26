@@ -47,7 +47,7 @@ describe('BillNyay appeal pipeline is wired to the mobile client (#18/#39/#65/#6
   });
 
   it('BillNyayScreen calls api.billnyay.appeal and stores the result', () => {
-    assert.ok(/written = await api\.billnyay\.appeal\(caseId, language, include\);[\s\S]{0,160}setAppealResult\(written\)/.test(billNyayScreenSrc));
+    assert.ok(/letter = await api\.billnyay\.appeal\(caseId, language, include\);\s+changeLetters\(\{ type: 'written', letter/.test(billNyayScreenSrc));
   });
 
   it('the draft-appeal button is only offered once a case exists', () => {
@@ -74,7 +74,7 @@ describe('BillNyay appeal PDF download is authenticated (SEC-08)', () => {
   it('handleDownloadAppealPdf fetches the real appeal/pdf route through the authenticated helper', () => {
     const fnMatch = billNyayScreenSrc.match(/const handleDownloadAppealPdf[\s\S]*?\n  };/);
     assert.ok(fnMatch, 'handleDownloadAppealPdf not found');
-    assert.ok(/downloadCaseFile\([\s\S]*?appeal\/pdf/.test(fnMatch![0]));
+    assert.ok(/downloadCaseFile\(letterPath\(caseId, 'pdf', kind\)/.test(fnMatch![0]));
     assert.ok(!/token/i.test(fnMatch![0]), 'no credential is handled in the screen');
   });
 

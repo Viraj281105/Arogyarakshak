@@ -5,6 +5,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { Badge, Button, Card, CardTitle, Notice, StatementView } from '../../components';
 import { BillNyayAppealResponse } from '../../api';
 import { downloadCaseFile } from '../../api/download';
+import { letterPath } from '../../shared/api-client';
 import { tr } from '../../translations/tr';
 
 /** The drafted appeal letter (5-agent pipeline, #18), its honesty notices, the attributed
@@ -17,13 +18,14 @@ export const AppealCard: React.FC<{
   const { colors, spacing, typography } = useTheme();
   const m = useLanguage().t.modules.billnyay;
   // Written from the bill without AI: no appeal, no clinical reasoning.
-  const toHospital = appealResult.letter_kind === 'hospital_bill_query';
+  const kind = appealResult.letter_kind ?? 'insurer_denial_appeal';
+  const toHospital = kind === 'hospital_bill_query';
 
   // Downloads the exact signed PDF the appeal drafted (#66) — served from stored
   // bytes, never regenerated, so it always matches what was hashed and signed.
   const handleDownloadAppealPdf = async () => {
     try {
-      await downloadCaseFile(`/api/v1/billnyay/cases/${encodeURIComponent(caseId)}/appeal/pdf`, 'appeal.pdf');
+      await downloadCaseFile(letterPath(caseId, 'pdf', kind), toHospital ? 'hospital_letter.pdf' : 'appeal.pdf');
     } catch (e) {
       onError(e instanceof Error ? e.message : tr('The PDF could not be downloaded.'));
     }
@@ -88,8 +90,8 @@ export const AppealCard: React.FC<{
       </Text>
 
       <View style={{ gap: spacing.xs }}>
-        <Button title={m.downloadAppealPdf} onPress={handleDownloadAppealPdf} variant="outline" />
-        <Button title={m.shareAppealBtn} onPress={handleShareAppeal} variant="outline" />
+        <Button title={toHospital ? tr('Download the letter as a PDF') : m.downloadAppealPdf} onPress={handleDownloadAppealPdf} variant="outline" />
+        <Button title={toHospital ? tr('Share the letter') : m.shareAppealBtn} onPress={handleShareAppeal} variant="outline" />
       </View>
     </Card>
   );
