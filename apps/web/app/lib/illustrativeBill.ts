@@ -6,6 +6,7 @@
  * total → overcharged; otherwise within benchmark.
  */
 
+import { msg } from "../i18n/format";
 import { CGHS_EXAMPLE_RATES, CghsRate } from "./referenceSnapshot";
 
 export type LineStatus = "overcharged" | "within_benchmark" | "bundled" | "not_benchmarked";
@@ -31,11 +32,11 @@ interface RawLine {
 }
 
 const RAW: RawLine[] = [
-  { id: "ward", label: "General ward bed", quantity: "3 days × ₹2,400", count: 3, billed: 7200, rate: CGHS_EXAMPLE_RATES.ward },
-  { id: "nursing", label: "Nursing charges", quantity: "3 days × ₹600", count: 3, billed: 1800, rate: CGHS_EXAMPLE_RATES.nursing },
-  { id: "cbc", label: "Complete blood count", quantity: "1 test", count: 1, billed: 600, rate: CGHS_EXAMPLE_RATES.bloodTest },
-  { id: "xray", label: "Chest X-ray", quantity: "1 film", count: 1, billed: 220, rate: CGHS_EXAMPLE_RATES.xray },
-  { id: "kit", label: "Admission kit", quantity: "1 kit", count: 1, billed: 1200, rate: null },
+  { id: "ward", label: msg("General ward bed"), quantity: "3 days × ₹2,400", count: 3, billed: 7200, rate: CGHS_EXAMPLE_RATES.ward },
+  { id: "nursing", label: msg("Nursing charges"), quantity: "3 days × ₹600", count: 3, billed: 1800, rate: CGHS_EXAMPLE_RATES.nursing },
+  { id: "cbc", label: msg("Complete blood count"), quantity: "1 test", count: 1, billed: 600, rate: CGHS_EXAMPLE_RATES.bloodTest },
+  { id: "xray", label: msg("Chest X-ray"), quantity: "1 film", count: 1, billed: 220, rate: CGHS_EXAMPLE_RATES.xray },
+  { id: "kit", label: msg("Admission kit"), quantity: "1 kit", count: 1, billed: 1200, rate: null },
 ];
 
 function statusOf(line: RawLine, reference: number | null): LineStatus {

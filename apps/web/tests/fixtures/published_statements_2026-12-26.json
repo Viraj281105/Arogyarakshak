@@ -1,0 +1,533 @@
+{
+ "securityLimits": [
+  {
+   "title": "Text goes to Groq when AI reading is on",
+   "body": "Extraction and some appeal drafting send document text to Groq, which stores data in the United States. Names and numbers are masked first, but masking can miss some. Without your consent, or with AI reading off, everything runs locally with less capable rules."
+  },
+  {
+   "title": "Email only where configured",
+   "body": "Verification and password reset need the server to be set up with a mail account; by default it is not, so no email is sent. Verification is not required to sign in, so an address can be registered by someone who does not own it."
+  },
+  {
+   "title": "Redaction is not anonymisation",
+   "body": "Pattern-based removal of direct identifiers. A diagnosis and a hospital name together can still point to a person."
+  },
+  {
+   "title": "Limits reset on restart",
+   "body": "Rate limits and the sign-in throttle live in the server's memory, so a restart forgets them."
+  },
+  {
+   "title": "Backups and logs",
+   "body": "Deletion removes the live database rows. Backups or snapshots a deployment keeps are outside the application's control."
+  },
+  {
+   "title": "Encryption covers some downloads",
+   "body": "Only DaaviSetu downloads, only on the web. It does not protect against a weak password or a compromised device."
+  },
+  {
+   "title": "Prompt-injection checks are heuristics",
+   "body": "Reworded or translated attacks can get past them; Hindi and Marathi patterns are not yet reviewed by a native speaker."
+  },
+  {
+   "title": "An academic prototype",
+   "body": "No compliance certification is claimed. The mobile app is not published in any app store, and has been checked only in a web preview."
+  }
+ ],
+ "controls": [
+  {
+   "title": "Your original file is never stored",
+   "body": "Uploads are processed in memory and dropped after extraction. A CI guardrail also fails if an upload storage folder (such as uploads/ or storage/documents/) appears in the repository.",
+   "source": "ADR-003 · scripts/ci_guardrails.py"
+  },
+  {
+   "title": "Direct identifiers are removed before storage",
+   "body": "Names, phone numbers, email addresses, Aadhaar, PAN and ABHA numbers and addresses are masked in the kept excerpt and in text sent to the AI service. It works by patterns and can miss some.",
+   "source": "packages/kadi/kadi/privacy/redaction.py"
+  },
+  {
+   "title": "Consent gates shared case context",
+   "body": "Checks that read case context verify the consent stored on the case. A request cannot grant itself consent.",
+   "source": "apps/api/app/consent.py"
+  },
+  {
+   "title": "Every case needs your account",
+   "body": "The API refuses signed-out requests by default, and only the account that owns a case can open it.",
+   "source": "ADR-029 · apps/api/app/auth_gate.py · apps/api/app/case_auth.py"
+  },
+  {
+   "title": "Passwords are hashed with scrypt",
+   "body": "Per-user random salt, N = 2^15, r = 8, p = 3; parameters are stored with the hash so they can be raised. 12 to 128 characters, no composition rules.",
+   "source": "ADR-026 · apps/api/app/services/passwords.py"
+  },
+  {
+   "title": "Sessions are hashed and short-lived",
+   "body": "256-bit random session tokens; only their SHA-256 hash is stored. Seven-day maximum, two hours idle. No IP address or user agent is stored with a session.",
+   "source": "ADR-026 · apps/api/app/services/accounts.py"
+  },
+  {
+   "title": "The web session cookie is out of script's reach",
+   "body": "httpOnly, Secure, SameSite=Strict and __Host- prefixed. State-changing requests made with the cookie must also come from a trusted origin.",
+   "source": "ADR-026 · apps/api/app/account_auth.py"
+  },
+  {
+   "title": "Password guessing is slowed per account and network",
+   "body": "After five wrong passwords from one network for one account, each attempt waits longer (1 s, 2 s, 4 s … up to 15 minutes), without locking out the real owner elsewhere. Sign-in requests are also limited to 10 a minute per network address.",
+   "source": "apps/api/app/services/login_throttle.py · apps/api/app/rate_limit.py"
+  },
+  {
+   "title": "Responses do not reveal who has an account",
+   "body": "Registration, sign-in failures and reset requests give the same answer whether or not the email exists.",
+   "source": "ADR-026 §7"
+  },
+  {
+   "title": "Cases expire after 90 days",
+   "body": "A sweep every six hours erases expired cases and everything derived from them. You can delete earlier.",
+   "source": "ADR-010 · apps/api/app/case_retention.py"
+  },
+  {
+   "title": "Deleting an account erases its cases",
+   "body": "Every owned case, every session, every account token and the account row go in one transaction.",
+   "source": "ADR-026 §9"
+  },
+  {
+   "title": "Downloads can be encrypted in your browser",
+   "body": "DaaviSetu PDFs and ZIPs: PBKDF2-HMAC-SHA256 with 600,000 iterations, then AES-256-GCM. The password never leaves your device.",
+   "source": "ADR-014 · apps/web/app/lib/packageCrypto.ts"
+  },
+  {
+   "title": "Appeal PDFs are signed",
+   "body": "Each BillNyay appeal PDF carries a SHA-256 digest signed with an HMAC, and a verify check detects later changes.",
+   "source": "apps/api/app/services/billnyay_appeal.py"
+  },
+  {
+   "title": "Document text is treated as untrusted",
+   "body": "Hidden and reordering characters are removed and injection phrasing is flagged before text reaches a language model; hits are disclosed.",
+   "source": "packages/kadi/kadi/injection.py"
+  },
+  {
+   "title": "No third-party tracking in the web app",
+   "body": "No analytics or advertising scripts; fonts are served from the same site. One functional cookie keeps your language; theme and simple-language choices stay in this browser's local storage.",
+   "source": "apps/web/app (no analytics imports) · app/fonts.ts · app/i18n/format.ts"
+  },
+  {
+   "title": "On-device read-aloud only",
+   "body": "Read-aloud uses only voices that run on your device; cloud voices are never used, and there is no speech recognition.",
+   "source": "ADR-016 · apps/web/app/lib/speech.ts"
+  },
+  {
+   "title": "Server telemetry stays on the server",
+   "body": "Metrics and traces are self-hosted, with labels that never carry health data, and tracing is off by default.",
+   "source": "ADR-023"
+  }
+ ],
+ "dataFlow": [
+  {
+   "what": "The uploaded file",
+   "where": "Server memory, during extraction",
+   "when": "Discarded when extraction ends"
+  },
+  {
+   "what": "Document text (first 6,000 characters)",
+   "where": "Groq's API, only if the server has a Groq key",
+   "when": "Governed by Groq's terms, not this project"
+  },
+  {
+   "what": "Extracted details, redacted excerpt, file digest",
+   "where": "The project's PostgreSQL database",
+   "when": "Until you delete the case, or 90 days"
+  },
+  {
+   "what": "Claim details you confirm: policy and claim numbers, amounts, the illness, the insurer's reason",
+   "where": "The project's PostgreSQL database",
+   "when": "Until you remove them or delete the case, or 90 days"
+  },
+  {
+   "what": "Findings, drafts, generated PDFs",
+   "where": "The project's PostgreSQL database",
+   "when": "Until you delete the case, or 90 days"
+  },
+  {
+   "what": "Email address and password hash",
+   "where": "The project's PostgreSQL database",
+   "when": "Until you delete the account"
+  },
+  {
+   "what": "Encrypted download password",
+   "where": "Your browser only",
+   "when": "Never stored"
+  },
+  {
+   "what": "Theme and simple-language choice",
+   "where": "Your browser's local storage",
+   "when": "Until you clear it"
+  },
+  {
+   "what": "Language choice",
+   "where": "A functional cookie in your browser",
+   "when": "One year, or until you clear it"
+  }
+ ],
+ "questions": [
+  {
+   "id": "what",
+   "question": "What does ArogyaRakshak do?",
+   "answer": [
+    "It reads a hospital bill, discharge summary, insurer letter or prescription and checks it against public references: CGHS reference rates for bill lines, NPPA ceiling prices for medicines, IRDAI rules and timelines for claim denials, and the published criteria of PM-JAY and MJPJAY.",
+    "Every finding shows its basis, or says that the item could not be checked. It also prepares drafts (appeal letters, grievance letters, a pre-authorisation form) for you to review and send yourself."
+   ]
+  },
+  {
+   "id": "account",
+   "question": "Do I need an account?",
+   "answer": [
+    "Yes. Reading these pages needs no account. Uploading a document, running a check and keeping a case do, so that only you can open your cases.",
+    "A case started before sign-in was required can be moved into your account with \"Move into my account\" on the case desk, from the browser tab that still holds its key."
+   ]
+  },
+  {
+   "id": "upload-types",
+   "question": "What can I upload?",
+   "answer": [
+    "PDF, JPG, PNG, WEBP, BMP, TXT or CSV files up to 10 MB. Very large images (over 8,000 pixels on a side or 40 megapixels) are refused. Nothing is uploaded until you tick the consent box."
+   ]
+  },
+  {
+   "id": "stored",
+   "question": "Is my document stored?",
+   "answer": [
+    "No. The file is read in memory and discarded. What is kept is the structured details extracted from it, an excerpt with direct identifiers removed, and a SHA-256 digest of the file.",
+    "Because the original is not kept, nothing can show it to you again later, and the claim package does not include it: attach your own copy when you submit."
+   ]
+  },
+  {
+   "id": "how-long",
+   "question": "How long are my case details kept?",
+   "answer": [
+    "A case expires 90 days after it was created and is then erased by a sweep that runs every six hours, together with your notes about it. You can delete a case sooner yourself."
+   ]
+  },
+  {
+   "id": "delete-case",
+   "question": "How do I delete a case?",
+   "answer": [
+    "In the workspace, with the case open, choose \"Delete this case\" and confirm. This erases the case and everything derived from it, including generated letters, PDFs and your progress notes. It cannot be undone.",
+    "Only the account that owns a case can delete it."
+   ]
+  },
+  {
+   "id": "delete-account",
+   "question": "How do I delete my account?",
+   "answer": [
+    "In the workspace, open Settings and choose \"Delete my account\". It needs your current password and erases every case the account owns, every session and the account itself, in one step."
+   ]
+  },
+  {
+   "id": "forgot-password",
+   "question": "I forgot my password. Can I reset it?",
+   "answer": [
+    "Only if the server you are using is set up to send email. The sign-in pages tell you whether it is.",
+    "Where it is not, a reset link cannot reach you and the account cannot be recovered; its cases still expire after 90 days."
+   ]
+  },
+  {
+   "id": "data-sent",
+   "question": "Is my data sent anywhere?",
+   "answer": [
+    "If you consent and the server has AI reading switched on, the first 6,000 characters of a document's text are sent to Groq, a company that stores data in the United States, so a language model can extract the details; some appeal letters are drafted the same way. Names and numbers are masked first, but masking can miss some. Otherwise rules and fixed letters run on the server itself.",
+    "The web app loads no third-party analytics or tracking scripts, and its fonts are served from the same site. Read-aloud uses only voices installed on your device."
+   ]
+  },
+  {
+   "id": "not-compared",
+   "question": "Why does a line say \"Not compared\"?",
+   "answer": [
+    "BillNyay only compares a line when it finds a matching reference row and the line states enough to convert the unit (for example, how many days). The reference is the full CGHS list of 1,998 rows. When several rows could fit, it asks you to choose. Room rent, medicines and hospital-specific names often have no row. A line that is not compared is neither fair nor unfair as far as the tool can tell."
+   ]
+  },
+  {
+   "id": "evidence",
+   "question": "What do the evidence labels mean?",
+   "answer": [
+    "Every statement carries one of eight labels: Verified, Provisional, Not evaluated, Insufficient evidence, AI-generated, Rule engine, You provided, External source. They say how a statement was produced and how far it was checked. A label is always written out, never shown by colour alone."
+   ]
+  },
+  {
+   "id": "proof",
+   "question": "Is a BillNyay finding proof that I was overcharged?",
+   "answer": [
+    "No. It shows that a charge is above a public CGHS reference rate, with the row it used. That is a reason to ask the hospital for an explanation, not a legal finding. It is not legal or medical advice."
+   ]
+  },
+  {
+   "id": "submit",
+   "question": "Does DaaviSetu submit my claim?",
+   "answer": [
+    "No. DaaviSetu prepares the form and a package and stops at \"package ready\". There is no connection to any insurer or TPA. You or the hospital desk submit it."
+   ]
+  },
+  {
+   "id": "approval",
+   "question": "Can it tell me whether my claim will be approved?",
+   "answer": [
+    "No. Readiness means the paperwork looks complete, not that a claim will be approved, and nothing here predicts approval. The dispute-outcome estimate gives no number unless a real outcome dataset is installed, and none ships with this build."
+   ]
+  },
+  {
+   "id": "pmjay",
+   "question": "Why does SchemeSetu say PM-JAY is \"ambiguous\"?",
+   "answer": [
+    "PM-JAY eligibility rests on SECC-2011 or state database listing, being an ASHA or Anganwadi family, or being 70 or older. SchemeSetu asks about the last two, and a yes to either means eligible. It cannot check the beneficiary list, so otherwise it cannot decide and says so. It tells you how to verify at an empanelled hospital's Ayushman desk."
+   ]
+  },
+  {
+   "id": "medicine-missing",
+   "question": "Why doesn't DawaCheck know my medicine?",
+   "answer": [
+    "Its reference list is a curated subset of 11 NPPA Schedule-I formulations. A medicine missing from it may still be price-controlled. DawaCheck also refuses to compare when it cannot tell what the amount bought (a tablet, a strip, a pack)."
+   ]
+  },
+  {
+   "id": "languages",
+   "question": "Which languages are supported?",
+   "answer": [
+    "The website and the workspace are available in English, Hindi and Marathi. The Hindi and Marathi text is machine translated and still awaits review by a native speaker, so check anything important against the English.",
+    "Text that comes from the server, such as reasons, rules and letters generated from your documents, may stay in English. Documents are read in English by default; Hindi and Marathi reading is a server setting."
+   ]
+  },
+  {
+   "id": "after-result",
+   "question": "What happens after I get a result?",
+   "answer": [
+    "Each check explains your situation, what it found, what remains uncertain and the next steps worth taking. Where it can, it prepares a draft or a checklist for you to correct and use.",
+    "On the case you can record what you sent, what came back and how it ended. These are your own notes: ArogyaRakshak sends nothing to a hospital or insurer, cannot make them reply, and does not verify what you record."
+   ]
+  },
+  {
+   "id": "advice",
+   "question": "Is this legal or medical advice?",
+   "answer": [
+    "No. ArogyaRakshak is an academic project that explains documents against public references. For a decision about treatment, a claim or a dispute, talk to a doctor, your insurer's grievance officer or a qualified adviser."
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "id": "kadi",
+   "ready": [
+    "A clear photo or PDF of the document",
+    "Consent to share the case across checks, if you want the checks to run on it"
+   ],
+   "where": "Workspace → add a document"
+  },
+  {
+   "id": "billnyay",
+   "ready": [
+    "An itemised bill (line by line, not just the total)",
+    "Quantities on recurring lines, such as days of stay"
+   ],
+   "where": "Workspace → BillNyay"
+  },
+  {
+   "id": "daavisetu",
+   "ready": [
+    "The doctor's estimate and reports",
+    "Policy number, insurer and sum insured",
+    "Optionally your insurer's fillable PDF form"
+   ],
+   "where": "Workspace → DaaviSetu"
+  },
+  {
+   "id": "bimanyay",
+   "ready": [
+    "The denial letter and its date",
+    "How many years the policy has been renewed without a break"
+   ],
+   "where": "Workspace → BimaNyay"
+  },
+  {
+   "id": "schemesetu",
+   "ready": [
+    "Your state of residence",
+    "Annual family income, if you want it recorded"
+   ],
+   "where": "Workspace → SchemeSetu"
+  },
+  {
+   "id": "dawacheck",
+   "ready": [
+    "The medicine name as printed",
+    "The amount and what it bought: one tablet, a strip of how many, or a pack"
+   ],
+   "where": "Workspace → DawaCheck"
+  }
+ ],
+ "deletion": [
+  {
+   "title": "Delete a case",
+   "body": "Open the case in the workspace and choose \"Delete this case\", then confirm. The case and everything derived from it are erased at once."
+  },
+  {
+   "title": "Delete an account",
+   "body": "Deleting an account requires your current password and erases every case it owns, all sessions and the account itself."
+  },
+  {
+   "title": "Do nothing",
+   "body": "Every case is erased automatically 90 days after it was created."
+  }
+ ],
+ "languages": [
+  {
+   "title": "Interface",
+   "body": "The website and workspace are available in English, Hindi and Marathi. The Hindi and Marathi text is machine translated and awaits native-speaker review."
+  },
+  {
+   "title": "Reading documents",
+   "body": "English text recognition by default. Devanagari (Hindi, Marathi) reading is available when the server turns it on."
+  },
+  {
+   "title": "Letters and drafts",
+   "body": "Appeal and grievance drafts can be written in English, Hindi or Marathi. The Hindi and Marathi wording is not yet reviewed."
+  },
+  {
+   "title": "Listening",
+   "body": "Read-aloud uses only voices installed on your device. If there is none for a language, there is no Listen button rather than a cloud voice."
+  }
+ ],
+ "isNot": [
+  "Not legal or medical advice, and not a substitute for a doctor, an insurer's grievance officer or a lawyer.",
+  "Not a government service, and not endorsed by CGHS, NPPA, IRDAI, the National Health Authority or any insurer.",
+  "Not connected to any hospital, insurer or TPA system. It submits nothing.",
+  "Not a production medical service: an academic prototype, released as open source under the GNU AGPL-3.0 licence."
+ ],
+ "moduleLimits": {
+  "kadi": [
+   "Text recognition is English by default. Devanagari reading must be switched on by the deployment, and handwriting is read poorly.",
+   "Redaction removes direct identifiers by pattern. It is not anonymisation: a diagnosis plus a hospital name can still point to a person.",
+   "When a language model is used, the first 6,000 characters of the document text go to Groq in the United States, with names and numbers masked where found. Without it, extraction is rule-based and finds less.",
+   "Prompt-injection checks are heuristics. Reworded or translated attacks can get through; that is why extracted totals are cross-checked independently.",
+   "Cross-lingual semantic matching (IndicSBERT) is optional and off by default. There is no vector index and no live ABDM gateway pull."
+  ],
+  "billnyay": [
+   "Many lines on a real bill, such as room rent, medicines and hospital-specific names, will still be \"not compared\".",
+   "Rates depend on the city, the hospital's accreditation and the ward. BillNyay asks for all three. Until you answer, it assumes a Tier I city, an NABH hospital and a semi-private ward, and says so.",
+   "Only a line that matches one exact row, or a row you choose, is compared. The matching words were written by engineers and have not been checked by a clinician.",
+   "A CGHS rate is a public reference point, not proof that a private hospital's charge is unlawful.",
+   "Of the 5 legal provisions an appeal may cite, 1 has been checked against a primary source. The others are marked unverified wherever they appear.",
+   "When a Groq key is configured the appeal letter is written by a language model and checked by a reviewing agent. It is a draft: read and edit it before sending."
+  ],
+  "daavisetu": [
+   "Nothing is sent to an insurer or TPA. There is no insurer integration.",
+   "No real insurer's proprietary template ships with the project; the filler works on a fillable PDF you supply.",
+   "The package never contains your original documents, because they are not kept. The manifest tells you to attach them yourself.",
+   "Readiness is completeness, not approval. Nothing here predicts or improves the chance of approval.",
+   "Password protection covers DaaviSetu downloads only, on the web only. A forgotten password cannot be recovered."
+  ],
+  "bimanyay": [
+   "Only two situations produce a ground today. Pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials are answered with what to find out.",
+   "The rules have not been reviewed by an insurance lawyer.",
+   "No provision on room-rent proportionate deduction has been verified against a primary source, so none is cited.",
+   "Deadlines are calendar days. Holidays and working-day rules are not applied.",
+   "The Hindi and Marathi wording of grounds and drafts has not been reviewed by a native speaker.",
+   "Nothing is filed for you. The drafts are starting points to check and edit."
+  ],
+  "schemesetu": [
+   "Every result is provisional. It is not an official eligibility decision.",
+   "Only two schemes are covered: PM-JAY and MJPJAY.",
+   "PM-JAY needs verification unless someone is 70 or above or in an ASHA or Anganwadi family, because the beneficiary list is not checked.",
+   "The MJPJAY order itself (GR of 28 July 2023) could not be retrieved; the citations are Government of Maharashtra portals that restate it.",
+   "There is no empanelled-hospital directory."
+  ],
+  "dawacheck": [
+   "The reference list has 11 formulations. A medicine missing from it is not necessarily uncontrolled.",
+   "Ceilings are those effective 1 April 2026 and exclude GST. NPPA revises them every April.",
+   "Generic alternatives come from notes in the same curated data, not from a live Jan Aushadhi catalogue.",
+   "Shorthand expansion covers a small fixed set of abbreviations; anything else is left as written."
+  ]
+ },
+ "moduleReferences": {
+  "kadi": [
+   {
+    "name": "Redaction rules",
+    "detail": "Labelled fields and free-standing patterns for names, phone, email, Aadhaar, PAN, ABHA, address",
+    "date": "Not a dataset; current with the code",
+    "location": "packages/kadi/kadi/privacy/redaction.py"
+   },
+   {
+    "name": "Text recognition languages",
+    "detail": "OCR_LANGUAGES setting, default English only; Hindi and Marathi supported",
+    "date": "Not a dataset",
+    "location": "packages/kadi/kadi/ocr/ocr_parser.py"
+   }
+  ],
+  "billnyay": [
+   {
+    "name": "CGHS reference rates",
+    "detail": "Full list for all three city tiers, 1,998 rows, each with a billing unit",
+    "date": "CGHS-2025-10-13-NABH-TIER1; effective 13 October 2025, each row cites its code or page",
+    "location": "packages/billnyay/billnyay/data/cghs_rates.json"
+   },
+   {
+    "name": "Law library",
+    "detail": "5 provisions with verification status",
+    "date": "1 verified on 2026-09-13; 4 not yet verified",
+    "location": "packages/billnyay/billnyay/data/law_library.json"
+   }
+  ],
+  "daavisetu": [
+   {
+    "name": "Pre-authorisation form layout",
+    "detail": "A short sheet designed by this project. The insurer's own form is longer and is usually filled in by the hospital.",
+    "date": "The generator records no form version date",
+    "location": "packages/daavisetu/daavisetu/generator.py"
+   },
+   {
+    "name": "Readiness playbooks",
+    "detail": "Checklists of commonly requested documentation, versioned and activated by an institution",
+    "date": "Versioned per playbook",
+    "location": "packages/daavisetu/daavisetu/readiness.py"
+   }
+  ],
+  "bimanyay": [
+   {
+    "name": "IRDAI Master Circular",
+    "detail": "IRDAI/HLT/CIR/PRO/84/5/2024: moratorium and claim-handling rules",
+    "date": "Issued 29 May 2024; paragraphs 13 and 17 read 2026-11-25",
+    "location": "packages/bimanyay/bimanyay/clause_auditor.py"
+   },
+   {
+    "name": "Insurance Ombudsman Rules, 2017",
+    "detail": "Rule 14(3)(b): one-year limitation",
+    "date": "Verified 2026-09-13 against the consolidated text",
+    "location": "packages/bimanyay/bimanyay/tracker.py"
+   }
+  ],
+  "schemesetu": [
+   {
+    "name": "PM-JAY criteria",
+    "detail": "PIB releases 2116209 and 2053883",
+    "date": "Released 28 Mar 2025 and 11 Sep 2024; retrieved 2026-09-13",
+    "location": "packages/schemesetu/schemesetu/thresholds.py"
+   },
+   {
+    "name": "MJPJAY criteria",
+    "detail": "Government of Maharashtra portals restating the GR of 28 July 2023",
+    "date": "Retrieved 2026-09-13",
+    "location": "packages/schemesetu/schemesetu/thresholds.py"
+   }
+  ],
+  "dawacheck": [
+   {
+    "name": "NPPA ceiling prices (curated subset)",
+    "detail": "11 formulations with per-unit ceiling prices and brand aliases",
+    "date": "S.O. 1575(E), effective 1 April 2026; read on 25 November 2026",
+    "location": "packages/dawacheck/dawacheck/reference_data.py"
+   },
+   {
+    "name": "Price basis rules",
+    "detail": "Per unit, strip, pack and line-total conversion; refuses to guess",
+    "date": "Not a dataset (ADR-012)",
+    "location": "packages/dawacheck/dawacheck/price_basis.py"
+   }
+  ]
+ }
+}

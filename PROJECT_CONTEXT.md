@@ -229,6 +229,32 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — Web: My cases, cases first (branch `feat/one-page-home`, pull request 264)
+- Step 3 of 3 of the one-page site (ADR-052). `/app` shows the account's cases as cards with a ring for the days left, then "which paper do you have?" with the upload box. The tool grid is gone. No API change.
+- Code: `apps/web/app/components/workspace/` (`CaseDesk`, `OwnedCases`, `DaysRing`, `caseDays.ts`; `OlderCases` loads only when needed). The pictures are shared with Home through `landing/PaperPictures.tsx` and `landing/pictures.css`, which must load before `home.css`. `PictureTabs` has an `aside` for what belongs to the open tab.
+- `/app` must not import `caseCopy`: that alone puts it over the 170 KB budget. Put its strings in `deskCopy.ts`.
+- **Do not add a progress track** (read, checked, letter) before the case list returns it.
+- Checked: web 575/575, root 141/141, lint, build, budget (`/app` 167.6 KB), axe on all five papers in both themes, widths 320 to 1280 in three languages, no case, one real case, nine invented cases with two ending soon, a failed list, a real upload. Not checked: a real phone, a screen reader, Playwright and Lighthouse.
+- Three Playwright specs looked for the old consent text ("I consent"); they now look for "I agree" but were not run.
+- Next: a native speaker for Hindi and Marathi, and the five-person check in the design document.
+
+### Task (2026-12-26) — Web: one Help and privacy page (branch `feat/one-page-home`, pull request 264)
+- Step 2 of 3 of the one-page site (ADR-052). `/help` replaces Platform, How it works, Security and About; the header has two links; the reviewer link is in the footer.
+- Code: `apps/web/app/components/public/help/` (`HelpAsk`, `HelpPrivacy`, `HelpSources`, `HelpAbout`, `Row`, `help.css`) and `public/figures/` (`DataMap`, `ReferenceCoverage`). `OpenLinkedRow` is the only new client component: it opens the closed row that an address points into.
+- **Limits must not get lost:** `tests/help_page.test.ts` compares the page with `tests/fixtures/published_statements_2026-12-26.json`. When a published fact changes, change both in one commit.
+- Redirects are in `next.config.ts` (`ROUTE_REDIRECTS`), temporary until the July 2027 release.
+- Checked: web 557/557, root 141/141, lint, build, budget (`/help` 149.0 KB of 170), axe with every row open in both themes, widths 320 to 1280 in three languages. Length with rows closed: about 6.5 desktop and 10 phone screens. Not checked: a real phone, a screen reader, Playwright (its specs are updated) and Lighthouse.
+- Hindi and Marathi are machine-written. Step 3 is the entry above.
+
+### Task (2026-12-26) — Web: the home page in pictures (branch `feat/one-page-home`)
+- Step 1 of 3 of the one-page site (ADR-052, design in `docs/superpowers/specs/2026-12-26-one-page-visual-site-design.md`). Home: 1,404 words to 276, 10.8 to 4.0 desktop screens, 17.1 to 6.6 on a phone.
+- Footer (`SiteFooter.tsx`, `FOOTER_ITEMS` in `shell/nav.ts`): each public page linked once, no columns; 702 to 207 px at 1440 wide. `PUBLIC_FOOTER_LINKS`, `PUBLIC_ROUTE_LABELS` and the unused footer `disclaimer` text are removed.
+- Code: `apps/web/app/components/landing/` (`HomeStory`, `HomePapers`, `HomeQuestions`, `scenes/`, `papers/`, `home.css`); `PictureTabs` is the only new client component. The old landing sections, `useScrollMotion` and their styles are removed.
+- `tests/home_page.test.ts` holds the word limits and the honest statements. Change the copy there and in `hi.ts`/`mr.ts` together.
+- Checked: web 546/546, root 141/141, lint, build, budget (`/` 153.9 KB of 170), axe on all nine pictures in both themes, widths 320 to 1280 in three languages. Not checked: a real phone, a screen reader, the Playwright and Lighthouse suites, whether people understand it better.
+- The README recording `docs/assets/readme/landing.webp` shows the new page (1280 wide, English, light theme, 20 seconds). Step 2 is the entry above.
+
+### Task (2026-12-26) — Kadi: scanned PDFs, two columns and phone photos (B6, merged as PR 263)
 ### Task (2026-12-26) — Kadi: item codes beside the names (branch `feat/kadi-item-codes`, pull request open)
 - "SR1040 Serum Urea" is read as "Serum Urea", and a tax code behind the name goes too. The table decides (`kadi/item_codes.py`): a heading with a code column, or three lines that begin with one. Decision: ADR-053. No route, migration, dependency or language model.
 - **Never take a code out before a line is read.** `find_item_codes` only finds it, `without_code` takes it off the finished name. The first version cut first and lost charges with short names ("LB1040 RBS 100").
@@ -1064,6 +1090,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 13. Important Decisions (ADR Summary)
 
+- **ADR-052 (one visual public site):** Home shows, Help explains; word limits and honest statements are tested; no autoplay; the old addresses redirect; published limits are compared word for word by a test.
 - **ADR-053 (item codes on bills, 2026-12-26):** the table, not the name, decides what is a code; the line is read with it and the code is taken off afterwards; the heading decides the order of quantity and rate.
 - **ADR-051 (reading harder bills, 2026-12-26):** scanned PDF pages, two-column bills and photos are read; a picture is prepared in memory first; an OCR figure is only corrected when its digits already fit; a date in front of a name is ignored for the rate and kept in the name.
 - **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.

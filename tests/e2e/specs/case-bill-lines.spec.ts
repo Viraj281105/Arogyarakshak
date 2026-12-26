@@ -35,7 +35,7 @@ test.afterAll(async () => { await page.context().close(); });
 test('an uploaded itemised bill fills the textarea line for line, and matching works on it', async () => {
   await page.goto('/app');
   await page.locator('input[type=file]').first().setInputFiles(doc('stroke_bill.pdf'));
-  await page.getByRole('checkbox', { name: /I consent/ }).check();
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
   await page.getByRole('button', { name: 'Read this document' }).click();
   await page.waitForURL(/\/app\/case/, { timeout: 90_000 });
   await expect(page.getByText('PDF processed in memory; the file itself was not kept.')).toHaveCount(1, { timeout: 90_000 });

@@ -9,7 +9,7 @@ const doc = (name: string) => resolve('fixtures/generated', name);
 async function uploadAndAudit(page: Page, file: string) {
   await page.goto('/app');
   await page.locator('input[type=file]').first().setInputFiles(doc(file));
-  await page.getByRole('checkbox', { name: /I consent/ }).check();
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
   await page.getByRole('button', { name: 'Read this document' }).click();
   await page.waitForURL(/\/app\/case/, { timeout: 90_000 });
   await page.getByRole('link', { name: 'BillNyay (Bill Audit)' }).first().click();

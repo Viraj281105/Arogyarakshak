@@ -65,8 +65,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
     <section className="intake-card" aria-labelledby="intake-title">
       <div className="intake-head">
         <div>
-          <p className="lp-kicker">{tr("Start a check")}</p>
-          <h2 id="intake-title">{t.upload.title}</h2>
+          <h3 id="intake-title">{t.upload.title}</h3>
           <p>{t.upload.subtitle}</p>
         </div>
         <span className="privacy-pill">
@@ -130,7 +129,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               t.upload.dragDrop
             )}
           </p>
-          <p className="dropzone-hint">{tr("Hospital bills, discharge summaries, insurer letters or prescriptions")}</p>
 
           <ul className="lp-chips dropzone-facts" aria-label={tr("Accepted files")}>
             <li>{tr("PDF · JPG · PNG · TXT · CSV")}</li>
