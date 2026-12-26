@@ -68,7 +68,7 @@ There is no new route, migration, dependency or language model. Pictures stay in
 - Two lists without a heading over each, or with different item words over them, are still joined.
 - Paise in a column of their own: "250 50" is read as 50.
 - A quantity and an amount in narrow columns without a rate are left out, with the mark "partly read".
-- **An item code in front of a name ("SR1040 Serum Urea") is kept as part of it and mostly stops the CGHS lookup.** This is the next thing to fix.
+- **An item code in front of a name ("SR1040 Serum Urea") is kept as part of it and mostly stops the CGHS lookup.** Fixed by ADR-053.
 - A running total is counted as a charge when too many lines above it were misread (1 of 4 unseen scanned PDFs).
 - No handwriting, and no pharmacy layouts with batch and expiry columns.
 - A sideways photo of a Hindi or Marathi bill is not turned reliably, because the English reader judges the turn.

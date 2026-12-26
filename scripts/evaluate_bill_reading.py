@@ -110,7 +110,7 @@ def summarise(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--split", choices=["dev", "heldout"], default="dev")
+    parser.add_argument("--split", choices=["dev", "heldout", "unseen_2"], default="dev")
     parser.add_argument("--bills", type=int, default=3, help="bills for each kind of file")
     parser.add_argument("--only", help="only kinds that contain this text")
     parser.add_argument("--jobs", type=int, default=5)

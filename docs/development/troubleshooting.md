@@ -345,6 +345,13 @@ policy numbers are not redacted (no redaction label covers them).
 - **Fix**: take the photo again in good light, upright, with the whole page on a darker surface. To look into it, make an invented bill of the same
   kind with `scripts/synthetic_corpus/bill_formats.py` and run `scripts/evaluate_bill_reading.py --only photo --show`. Never use a real patient's bill.
 
+### A code stays in the name, or a name lost its first word (ADR-053)
+
+- **Cause**: only the table tells a code from a name. A code stays when no heading names a code column and fewer than three lines begin with one, or when the heading of
+  a photo could not be read. A first word goes when it stands in the code column and looks like the other codes.
+- **Fix**: make an invented bill of the same shape, add it to `packages/kadi/tests/test_item_codes.py`, and change `kadi/item_codes.py`. Do not add patterns for
+  single names.
+
 ## Sign-up or sign-in says "Could not reach the ArogyaRakshak server" (2026-12-04)
 
 Check the page's address. Opened at `http://127.0.0.1:47100` with the API at `http://localhost:47101`, the

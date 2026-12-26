@@ -1,7 +1,8 @@
 """Invented hospital bills in the formats people upload, with the lines that are really on them.
 
 Used by scripts/evaluate_bill_reading.py. Every page says that it is not real. `dev` bills are for improving the reader;
-`heldout` bills use other names, other table layouts and other fonts, and are for one final measurement.
+`heldout` bills use other names, other table layouts and other fonts. They were measured once for ADR-051 and are practice bills since then.
+`unseen_2` bills (unseen_bills_2.py) were invented by someone who did not see the reader, for one measurement of the change for item codes.
 """
 
 import io
@@ -13,6 +14,8 @@ from typing import Callable, Dict, List, Tuple
 import fitz as pymupdf  # the name that older versions have too
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+from synthetic_corpus import unseen_bills_2
 
 NOTICE = "SYNTHETIC TEST DOCUMENT - NOT REAL"
 A4 = pymupdf.paper_rect("a4")
@@ -76,6 +79,15 @@ LAYOUTS: Dict[str, List[Tuple[str, float, bool]]] = {
 _LAYOUTS = {"dev": ["serial", "simple", "dated"], "heldout": ["coded", "serial_dated", "simple"]}
 _FONTS = {"dev": ["helv", "cour"], "heldout": ["tiro", "helv"]}
 
+_NAMES["unseen_2"] = unseen_bills_2.NAMES
+_PLACES["unseen_2"] = unseen_bills_2.PLACES
+_FONTS["unseen_2"] = unseen_bills_2.FONTS
+_LAYOUTS["unseen_2"] = [k for k in unseen_bills_2.LAYOUTS if k not in unseen_bills_2.NARROW]
+_BIG.update(unseen_bills_2.BIG)
+LAYOUTS.update(unseen_bills_2.LAYOUTS)
+# The layouts that fit twice beside each other on a page.
+_NARROW = {"dev": ["simple"], "heldout": ["simple"], "unseen_2": unseen_bills_2.NARROW}
+
 
 def make_bill(rng: random.Random, split: str, count: int, layout: str = "") -> Bill:
     pool = [(s, n) for s, names in _NAMES[split] for n in names]
@@ -99,6 +111,8 @@ def _money(value: int, decimals: bool) -> str:
 def _cells(bill: Bill, index: int) -> List[str]:
     _, name, qty, rate = bill.lines[index]
     amount, each, serial, day = _money(qty * rate, bill.decimals), _money(rate, bill.decimals), str(index + 1), f"{3 + index % 5:02d}/09/2026"
+    if bill.layout in unseen_bills_2.LAYOUTS:
+        return unseen_bills_2.cells(bill.layout, index, name, str(qty), each, amount)
     return {
         "serial": [serial, name, str(qty), each, amount], "simple": [name, amount], "dated": [day, name, str(qty), each, amount],
         "coded": [f"SR{1040 + index * 7}", name, each, str(qty), amount], "serial_dated": [serial, day, name, str(qty), each, amount],
@@ -130,7 +144,8 @@ def _draw(bill: Bill, pages: int = 1, columns: int = 1) -> "pymupdf.Document":
     per_page = math.ceil(len(bill.lines) / pages)
     size, step = (7.5, 15) if columns == 2 else (9.5, 17)
     headings = [h for h, _, _ in LAYOUTS[bill.layout]]
-    amount_only = lambda label, value: [label if i == (0 if len(headings) == 2 else 1) else "" for i in range(len(headings) - 1)] + [value]
+    label_column = unseen_bills_2.NAME_COLUMN.get(bill.layout, 0 if len(headings) == 2 else 1)
+    amount_only = lambda label, value: [label if i == label_column else "" for i in range(len(headings) - 1)] + [value]
     running = 0
     for number in range(pages):
         page = doc.new_page(width=A4.width, height=A4.height)
@@ -257,6 +272,6 @@ def make(kind: str, split: str, seed: int) -> Tuple[bytes, str, Bill]:
     """(file, file name, the bill that is printed on it). The same arguments always give the same bill."""
     count, layout, maker = FORMATS[kind]
     rng = random.Random(f"{kind}/{split}/{seed}")
-    bill = make_bill(rng, split, count, layout)
+    bill = make_bill(rng, split, count, rng.choice(_NARROW[split]) if layout and len(_NARROW[split]) > 1 else layout and _NARROW[split][0])
     data, name = maker(rng, bill)
     return data, name, bill
