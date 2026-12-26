@@ -252,7 +252,7 @@ arogyarakshak/
 - Code: `apps/web/app/components/landing/` (`HomeStory`, `HomePapers`, `HomeQuestions`, `scenes/`, `papers/`, `home.css`); `PictureTabs` is the only new client component. The old landing sections, `useScrollMotion` and their styles are removed.
 - `tests/home_page.test.ts` holds the word limits and the honest statements. Change the copy there and in `hi.ts`/`mr.ts` together.
 - Checked: web 546/546, root 141/141, lint, build, budget (`/` 153.9 KB of 170), axe on all nine pictures in both themes, widths 320 to 1280 in three languages. Not checked: a real phone, a screen reader, the Playwright and Lighthouse suites, whether people understand it better.
-- Open: the README recording `docs/assets/readme/landing.webp` shows the old page. Step 2 is the entry above.
+- The README recording `docs/assets/readme/landing.webp` shows the new page (1280 wide, English, light theme, 20 seconds). Step 2 is the entry above.
 
 ### Task (2026-12-26) — Kadi: scanned PDFs, two columns and phone photos (B6, merged as PR 263)
 - Scanned PDF pages are read by OCR, two lists side by side are read one after the other, and a photo is cut to the page, evenly lit, turned and levelled before it is read. Decision: ADR-051. Builds on the package view (PR 262, merged). No route, migration, dependency or language model; pictures stay in memory.

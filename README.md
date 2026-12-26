@@ -42,7 +42,9 @@ Arithmetic on the lines you enter: which of them add up to what the insurer did 
 
 ### The front page
 
-<img src="docs/assets/readme/landing.webp" alt="Recording: scrolling the landing page" width="100%">
+<img src="docs/assets/readme/landing.webp" alt="Recording: the home page follows one rejection letter through four pictures (upload, read, check, act), then shows the pictures for a rejection letter, a hospital bill, a medicine receipt and no insurance, and ends at the last questions" width="100%">
+
+One invented letter in four steps, then a picture for each paper you might have. The details are on one Help and privacy page.
 
 ### On a narrow screen, and in Marathi
 
