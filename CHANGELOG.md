@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Most AI drafts were refused because they ended with "[Your Name]". The closing is now written by code.
 - **Hindi and Marathi PDFs showed black squares instead of text**, and "₹" was a square in every language (ADR-057). BillNyay letters and DaaviSetu's information sheet now use a bundled font, and their text can be copied and read aloud. The page number no
   longer overlaps the footer note.
+- The diagnosis check called "Appendicectomy", "Lap Chole", "LSCS" and "PTCA" a possible inconsistency. It now reads them as the operations they are.
 - AI letters in Hindi and Marathi could state an IRDAI rule backwards ("must not be clear"). The rule is now quoted in English.
 - Correct Hindi and Marathi drafts were never approved, because the judge looked for English headings only.
 
