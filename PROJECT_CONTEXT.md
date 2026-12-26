@@ -231,6 +231,7 @@ arogyarakshak/
 
 ### Task (2026-12-26) — Web: the home page in pictures (branch `feat/one-page-home`)
 - Step 1 of 3 of the one-page site (ADR-052, design in `docs/superpowers/specs/2026-12-26-one-page-visual-site-design.md`). Home: 1,404 words to 276, 10.8 to 4.0 desktop screens, 17.1 to 6.6 on a phone.
+- Footer (`SiteFooter.tsx`, `FOOTER_ITEMS` in `shell/nav.ts`): each public page linked once, no columns; 702 to 207 px at 1440 wide. `PUBLIC_FOOTER_LINKS`, `PUBLIC_ROUTE_LABELS` and the unused footer `disclaimer` text are removed.
 - Code: `apps/web/app/components/landing/` (`HomeStory`, `HomePapers`, `HomeQuestions`, `scenes/`, `papers/`, `home.css`); `PictureTabs` is the only new client component. The old landing sections, `useScrollMotion` and their styles are removed.
 - `tests/home_page.test.ts` holds the word limits and the honest statements. Change the copy there and in `hi.ts`/`mr.ts` together.
 - Checked: web 546/546, root 141/141, lint, build, budget (`/` 153.9 KB of 170), axe on all nine pictures in both themes, widths 320 to 1280 in three languages. Not checked: a real phone, a screen reader, the Playwright and Lighthouse suites, whether people understand it better.

@@ -4,7 +4,7 @@
 import type { Language } from "../../shared/i18n/types";
 import { PUBLIC_ROUTES } from "./publicRoutes";
 
-export { PUBLIC_ROUTES, PUBLIC_ROUTE_LABELS, type PublicRouteKey } from "./publicRoutes";
+export { PUBLIC_ROUTES, type PublicRouteKey } from "./publicRoutes";
 
 /** Kadi first (the shared document layer), then the five checks in MODULE_ORDER. */
 export const PUBLIC_MODULE_IDS = ["kadi", "billnyay", "daavisetu", "bimanyay", "schemesetu", "dawacheck"] as const;

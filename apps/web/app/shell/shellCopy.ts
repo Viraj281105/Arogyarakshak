@@ -54,7 +54,6 @@ export interface ShellCopy {
   theme: { toDark: string; toLight: string };
   tabs: Record<ModuleTab, string>;
   footer: {
-    disclaimer: string;
     statutoryNote: string;
     cghsRef: string;
     irdaiRef: string;
@@ -127,7 +126,6 @@ export const shellCopy: Record<Language, ShellCopy> = {
       dawacheck: "DawaCheck (Medicine Ceiling)",
     },
     footer: {
-      disclaimer: "ArogyaRakshak provides statutory auditing intelligence based on public regulatory frameworks (CGHS, NPPA, IRDAI).",
       statutoryNote:
         "Reference prices come from curated subsets of public data (CGHS, NPPA). A case's extracted details are kept until you delete the case or it expires (90 days by default); your original file is never kept.",
       cghsRef: "CGHS rates of 13 October 2025",
@@ -191,7 +189,6 @@ export const shellCopy: Record<Language, ShellCopy> = {
       dawacheck: "दवाचेक (दवा मूल्य सीमा)",
     },
     footer: {
-      disclaimer: "आरोग्यरक्षक सार्वजनिक विनियामक नियमों (CGHS, NPPA, IRDAI) के आधार पर सूचनात्मक विश्लेषण प्रदान करता है।",
       // NEEDS NATIVE-SPEAKER QA (the previous copy wrongly said nothing is kept after the session).
       statutoryNote:
         "संदर्भ मूल्य सार्वजनिक डेटा (CGHS, NPPA) के चुने हुए अंशों से लिए गए हैं। केस की निकाली गई जानकारी तब तक रखी जाती है जब तक आप केस हटा नहीं देते या वह समाप्त नहीं हो जाता (डिफ़ॉल्ट 90 दिन); आपकी मूल फ़ाइल कभी नहीं रखी जाती।",
@@ -257,7 +254,6 @@ export const shellCopy: Record<Language, ShellCopy> = {
       dawacheck: "दवाचेक (औषध कमाल किंमत)",
     },
     footer: {
-      disclaimer: "आरोग्यरक्षक सार्वजनिक विनियामक नियमांवर (CGHS, NPPA, IRDAI) आधारित माहितीपर विश्लेषण प्रदान करते.",
       // NEEDS NATIVE-SPEAKER QA (the previous copy wrongly said no personal data is kept after use).
       statutoryNote:
         "संदर्भ किमती सार्वजनिक डेटाच्या (CGHS, NPPA) निवडक भागांतून घेतल्या आहेत. केसमधून काढलेली माहिती तुम्ही केस हटवेपर्यंत किंवा ती कालबाह्य होईपर्यंत (डीफॉल्ट 90 दिवस) ठेवली जाते; तुमची मूळ फाइल कधीही ठेवली जात नाही.",

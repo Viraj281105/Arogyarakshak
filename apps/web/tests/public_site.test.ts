@@ -4,7 +4,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { localisedPublicCopy, publicCopy } from '../app/components/public/publicCopy';
 import { PUBLIC_LANGUAGE_NOTICE, PUBLIC_MODULE_IDS, PUBLIC_ROUTES, allPublicPaths } from '../app/components/public/publicNav';
-import { PUBLIC_FOOTER_LINKS } from '../app/components/public/publicRoutes';
+import { FOOTER_ITEMS } from '../app/shell/nav';
+import { shellCopy } from '../app/shell/shellCopy';
 import { filterFaq, normalise } from '../app/components/public/faqFilter';
 import { EVIDENCE_STATES } from '../app/components/ui/evidence';
 import { CGHS_FULL_LIST_ROWS, NPPA_REFERENCE_FORMULATIONS } from '../app/lib/referenceSnapshot';
@@ -54,12 +55,21 @@ describe('public routes', () => {
     for (const m of metas) assert.ok(m.description.length >= 50 && m.description.length <= 200, m.title);
   });
 
-  test('the footer links every public route (labels from the small nav module, not the page copy)', () => {
+  test('the footer links every public page exactly once', () => {
     const footer = read('shell', 'SiteFooter.tsx');
-    assert.match(footer, /PUBLIC_FOOTER_LINKS/);
-    assert.ok(!/publicCopy|copy\/en|publicNav/.test(footer), 'footer must import only the tiny route module');
-    assert.deepEqual(PUBLIC_FOOTER_LINKS.map(([href]) => href), Object.values(PUBLIC_ROUTES));
-    for (const [, label] of PUBLIC_FOOTER_LINKS) assert.ok(label.length > 0);
+    assert.deepEqual(FOOTER_ITEMS.map((i) => i.href).sort(), Object.values(PUBLIC_ROUTES).sort());
+    assert.equal(footer.match(/\.map\(/g)?.length, 1, 'one list of links');
+    assert.match(footer, /FOOTER_ITEMS\.map\(/);
+    assert.ok(!/publicCopy|copy\/en|publicNav/.test(footer), 'footer must not import the page copy');
+    for (const lang of ['en', 'hi', 'mr'] as const) for (const i of FOOTER_ITEMS) assert.ok(shellCopy[lang].nav[i.key], `${lang}: ${i.key}`);
+  });
+
+  test('the footer stays a short strip: links in a row, no stretched columns, and it keeps the statements that matter', () => {
+    const css = read('shell', 'shell.css');
+    const footer = read('shell', 'SiteFooter.tsx');
+    assert.match(css, /\.site-footer-links\s*\{[^}]*flex-wrap:\s*wrap/);
+    assert.ok(!/site-footer-grid/.test(css + footer), 'the three stretched columns are gone');
+    for (const k of ['statutoryNote', 'cghsRef', 'irdaiRef', 'nppaRef', 'notAdvice', 'zeroRetention', 'academic', 'copyright']) assert.match(footer, new RegExp(`f\\.${k}\\b`), k);
   });
 });
 
@@ -77,7 +87,7 @@ describe('public copy honesty', () => {
     }
     assert.match(read('components', 'public', 'publicCopy.ts'), /UNREVIEWED/);
     assert.match(read('components', 'public', 'publicNav.ts'), /NEEDS NATIVE-SPEAKER QA/);
-    assert.match(read('components', 'public', 'publicRoutes.ts'), /UNREVIEWED/);
+    assert.match(read('shell', 'shellCopy.ts'), /NEEDS NATIVE-SPEAKER QA/, 'the footer and header labels carry the same marker');
     assert.ok(PUBLIC_LANGUAGE_NOTICE.hi && PUBLIC_LANGUAGE_NOTICE.mr);
   });
 

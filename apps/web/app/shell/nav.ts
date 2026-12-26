@@ -88,6 +88,15 @@ export const NAV_ITEMS = [
   { key: "workspace", href: WORKSPACE_PATH },
 ] as const;
 
+/** Footer links: each public page once. */
+export const FOOTER_ITEMS = [
+  { key: "platform", href: PUBLIC_PATHS.platform },
+  { key: "howItWorks", href: PUBLIC_PATHS.howItWorks },
+  { key: "security", href: PUBLIC_PATHS.security },
+  { key: "help", href: PUBLIC_PATHS.help },
+  { key: "about", href: PUBLIC_PATHS.about },
+] as const;
+
 /** Secondary links (drawer and command palette). */
 export const SECONDARY_ITEMS = [
   { key: "about", href: PUBLIC_PATHS.about },

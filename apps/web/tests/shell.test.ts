@@ -160,7 +160,7 @@ describe('shell copy', () => {
       assert.equal(translations[lang].tagline, shellCopy[lang].tagline);
       assert.equal(translations[lang].byodBadge, shellCopy[lang].byodBadge);
       assert.deepEqual(translations[lang].tabs, shellCopy[lang].tabs);
-      for (const k of ['disclaimer', 'statutoryNote', 'cghsRef', 'irdaiRef', 'nppaRef'] as const) {
+      for (const k of ['statutoryNote', 'cghsRef', 'irdaiRef', 'nppaRef'] as const) {
         assert.equal(translations[lang].footer[k], shellCopy[lang].footer[k]);
       }
     }
@@ -268,7 +268,7 @@ describe('shell layout stability and touch targets (WS4 review)', () => {
 
   test('language buttons and footer links are at least 44 px tall', () => {
     assert.match(rule('.site-lang-btn'), /min-height:\s*var\(--min-touch-target\)/);
-    assert.match(rule('.site-footer-list a'), /min-height:\s*var\(--min-touch-target\)/);
+    assert.match(rule('.site-footer-links a'), /min-height:\s*var\(--min-touch-target\)/);
   });
 });
 

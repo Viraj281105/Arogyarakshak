@@ -22,8 +22,8 @@ rejection letter had to read a lot before finding where to start. The measuremen
 ## Order of work
 | Step | What | State |
 |---|---|---|
-| 1 | Home | Built |
-| 2 | Help and privacy in one page, a two-link header, no repeated footer links, redirects from the old addresses | Not started |
+| 1 | Home, and a short footer with no repeated links | Built |
+| 2 | Help and privacy in one page, a two-link header, redirects from the old addresses | Not started |
 | 3 | My cases: cases first, the paper picker, a 90-day ring | Not started |
 
 Until step 2, Platform, How it works, Security, About and Help stay as they are and "Limits and sources" links to the Platform pages.
