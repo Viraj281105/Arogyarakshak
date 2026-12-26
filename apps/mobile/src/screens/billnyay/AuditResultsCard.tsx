@@ -113,6 +113,11 @@ export const AuditResultsCard: React.FC<{
               <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>{tr(KIND_LABELS[item.kind])}</Text>
             ) : null}
             {detail ? <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>{detail}</Text> : null}
+            {item.read_as ? (
+              <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>
+                {tr('We read this line as “{text}” in English. If that is wrong, do not rely on what we say about this line.', { text: item.read_as })}
+              </Text>
+            ) : null}
             {item.cghs_row ? (
               <Text style={[font('sans', '400'), styles.itemLine, { color: colors.textMuted }]}>
                 {tr('CGHS row {code}: {name}', { code: item.cghs_row.code, name: item.cghs_row.name })}

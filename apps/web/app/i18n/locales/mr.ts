@@ -2134,6 +2134,8 @@ const mr: Record<string, string> = {
   "Remove my answer": "माझे उत्तर काढा",
   "Saving your choice…": "तुमची निवड जतन होत आहे…",
   "Could not save your choice: {error}": "तुमची निवड जतन करता आली नाही: {error}",
+  "We read this line as “{text}” in English. If that is wrong, do not rely on what we say about this line.": "आम्ही ही ओळ इंग्रजीत “{text}” अशी वाचली आहे. हे चुकीचे असेल, तर या ओळीबद्दल आम्ही जे सांगतो त्यावर अवलंबून राहू नका.",
+  "Some Hindi or Marathi words on this line are not in our list, so it was not compared.": "या ओळीतील काही हिंदी किंवा मराठी शब्द आमच्या यादीत नाहीत, म्हणून तिची तुलना केलेली नाही.",
   "CGHS row {code}: {name}": "CGHS नोंद {code}: {name}",
   "{count} line(s) could mean more than one CGHS row. Open each one below and choose, so it can be compared.": "ज्या ओळींचा अर्थ एकापेक्षा जास्त CGHS नोंदी असू शकतो: {count}. तुलनेसाठी खाली प्रत्येक ओळ उघडून निवडा.",
   "Your choice changed the comparison, so the earlier letter is out of date. Draft it again.": "तुमच्या निवडीमुळे तुलना बदलली आहे, म्हणून आधीचे पत्र जुने झाले आहे. ते पुन्हा तयार करा.",

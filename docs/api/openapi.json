@@ -851,6 +851,17 @@
             ],
             "title": "Not Benchmarked Reason"
           },
+          "read_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read As"
+          },
           "status": {
             "enum": [
               "overcharged",

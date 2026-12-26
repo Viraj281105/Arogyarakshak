@@ -13,6 +13,8 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **Two X-rays on one line could be called an overcharge for one.** "Chest X-Ray PA view 2 nos" was compared with the rate for a single X-ray. Counts
+  such as "2 nos", "2 films" and "2 units" now multiply the rate.
 - **The follow-up letter could say that nothing had changed when you had added a new detail**, such as more years of coverage. It now says that you
   are giving details that were not in the earlier letter. On the phone you can now also change the type of rejection in the follow-up.
 - **The follow-up letter gave up a good argument when the insurer only changed its reason.** It now keeps that point as the answer to the earlier
@@ -37,6 +39,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **Bills written in Hindi or Marathi are read** (ADR-049). Their lines were dropped before. They now get the same comparison, kinds and questions as
+  English lines, and the app shows how it read each one. A line with a word it does not know is not compared. The word list has not been checked by a
+  native speaker. Bills added earlier must be added again.
 - **BillNyay shows where the money went**: each bill line gets a kind (room, doctor visits, treatment, tests, medicines, supplies, implants, fees) and
   the audit adds up each kind. A line that cannot be told is "not sorted". Web, phone and claim pack, in three languages (ADR-048).
 - **A section total is no longer counted as one more charge** when it equals the lines above it ("Lab Total 1500"). Bills added earlier keep it until

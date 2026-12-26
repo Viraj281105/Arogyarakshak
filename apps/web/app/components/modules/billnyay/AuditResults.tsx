@@ -193,6 +193,7 @@ export function AuditResults({
                     </span>
                   </div>
                   {row.kind && row.kind !== "unsorted" && <p className="bn-line-ref">{tr(KIND_LABELS[row.kind])}</p>}
+                  {row.read_as && <p className="bn-line-ref">{tr("We read this line as “{text}” in English. If that is wrong, do not rely on what we say about this line.", { text: row.read_as })}</p>}
                   {row.cghs_row && (
                     <p className="bn-line-ref">{tr("CGHS row {code}: {name}", { code: row.cghs_row.code, name: row.cghs_row.name })}</p>
                   )}

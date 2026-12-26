@@ -10,6 +10,7 @@ import type { AuditResultItem } from "./types";
 export const CHOICE_REASONS = [
   msg("The CGHS list has rows that may fit this line. Choose the one that matches your bill to compare it."),
   msg("You said that none of the suggested CGHS rows fits this line, so it was not compared."),
+  msg("Some Hindi or Marathi words on this line are not in our list, so it was not compared."),
 ];
 
 export type SaveChoice = (lineId: string, code: string | null) => Promise<void>;

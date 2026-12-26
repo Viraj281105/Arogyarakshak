@@ -11,6 +11,7 @@ import re
 from enum import Enum
 from typing import Optional
 
+from kadi.bill_words import read_in_english
 from kadi.line_items import looks_like_medicine
 
 _MAX_NAME_CHARS = 200
@@ -81,7 +82,7 @@ def _first(rules: list, name: str) -> Optional[LineCategory]:
 
 def categorise_line(name: Optional[str]) -> LineCategory:
     """The kind of charge ``name`` describes, or ``UNSORTED``."""
-    raw = _COVERS.sub("", " ".join((name or "")[: _MAX_NAME_CHARS * 2].split())[:_MAX_NAME_CHARS])
+    raw = _COVERS.sub("", read_in_english(" ".join((name or "")[: _MAX_NAME_CHARS * 2].split())[:_MAX_NAME_CHARS]).text)
     words = " ".join(re.findall(r"[a-z0-9]+", raw.lower()))
     if not re.search(r"[a-z]", words):
         return LineCategory.UNSORTED

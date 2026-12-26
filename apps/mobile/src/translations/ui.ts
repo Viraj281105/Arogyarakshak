@@ -549,6 +549,8 @@ export const UI: Record<string, readonly [string, string]> = {
   "Remove my answer": ["मेरा उत्तर हटाएँ", "माझे उत्तर काढा"],
   "Saving your choice…": ["आपकी पसंद सहेजी जा रही है…", "तुमची निवड जतन होत आहे…"],
   "Could not save your choice: {error}": ["आपकी पसंद सहेजी नहीं जा सकी: {error}", "तुमची निवड जतन करता आली नाही: {error}"],
+  "We read this line as “{text}” in English. If that is wrong, do not rely on what we say about this line.": ["हमने इस पंक्ति को अंग्रेज़ी में “{text}” पढ़ा है। अगर यह गलत है, तो इस पंक्ति के बारे में हमारी बात पर भरोसा न करें।", "आम्ही ही ओळ इंग्रजीत “{text}” अशी वाचली आहे. हे चुकीचे असेल, तर या ओळीबद्दल आम्ही जे सांगतो त्यावर अवलंबून राहू नका."],
+  "Some Hindi or Marathi words on this line are not in our list, so it was not compared.": ["इस पंक्ति के कुछ हिंदी या मराठी शब्द हमारी सूची में नहीं हैं, इसलिए इसकी तुलना नहीं की गई।", "या ओळीतील काही हिंदी किंवा मराठी शब्द आमच्या यादीत नाहीत, म्हणून तिची तुलना केलेली नाही."],
   "CGHS row {code}: {name}": ["CGHS पंक्ति {code}: {name}", "CGHS नोंद {code}: {name}"],
   "{count} line(s) could mean more than one CGHS row. Open each one below and choose, so it can be compared.": ["जिन मदों का अर्थ एक से अधिक CGHS पंक्ति हो सकता है: {count}। तुलना के लिए नीचे हर एक को खोलकर चुनें।", "ज्या ओळींचा अर्थ एकापेक्षा जास्त CGHS नोंदी असू शकतो: {count}. तुलनेसाठी खाली प्रत्येक ओळ उघडून निवडा."],
   "Your choice changed the comparison, so the earlier letter is out of date. Draft it again.": ["आपकी पसंद से तुलना बदल गई है, इसलिए पहले वाला पत्र पुराना हो गया है। उसे फिर से तैयार करें।", "तुमच्या निवडीमुळे तुलना बदलली आहे, म्हणून आधीचे पत्र जुने झाले आहे. ते पुन्हा तयार करा."],

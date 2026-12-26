@@ -13,8 +13,14 @@ two different names and two different amounts. Everything that interprets a
 import re
 from typing import Any, Dict, List, Optional
 
+from kadi.bill_words import EnglishReading, has_devanagari, read_in_english
+
 # Currency prefixes seen on Indian hospital bills.
-_CURRENCY = r"(?:₹|rs\.?|inr)"
+_CURRENCY = r"(?:₹|rs\.?|inr|(?:रुपये|रुपए|रु|रू)[.॰]?)"
+# "2500 रुपये मात्र": the currency after the amount.
+_CURRENCY_AFTER_RE = re.compile(
+    r"(?:₹\s*)?(?P<amount>(?<![\d.,])\d[\d,]*(?:\.\d{1,2})?)\s*(?:रुपये|रुपए|रु|रू)[.॰]?(?:\s*(?:मात्र|फक्त|केवल|केवळ))?\s*$"
+)
 
 # A billing line is "<description><separator><optional currency><amount>" with the amount
 # anchored to END OF LINE. Anchoring is what makes "Dolo 650: 33" resolve to
@@ -123,7 +129,7 @@ _HEADER_FIELD_RE = re.compile(
 # columns multiply out; otherwise the numbers stay part of the description.
 _NUMBER = r"\d[\d,]*(?:\.\d{1,2})?"
 # A serial is followed by a word. Single-letter openings are listed, so "2 D Echo" keeps its number.
-_SERIAL = r"(?:\d{1,3}[.)]?\s+(?=[A-Za-z]{2}|X[\s-]?ray|C[\s-](?:arm|section)))?"
+_SERIAL = r"(?:\d{1,3}[.)]?\s+(?=[A-Za-z]{2}|X[\s-]?ray|C[\s-](?:arm|section)|(?!डी[\s-])[ऄ-ह]))?"
 _TABLE_ROW_RE = re.compile(
     rf"^\s*{_SERIAL}(?P<name>\S.*?)\s+(?P<qty>\d{{1,3}})\s+{_CURRENCY}?\s*(?P<rate>{_NUMBER})"
     rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
@@ -311,7 +317,10 @@ _FILLER_WORDS = {"charge", "charges", "amount", "amt", "bill", "cost", "fee", "f
 
 def names_a_section_total(name: str) -> bool:
     """True when the description is the total of one part of a bill ("Lab Total"), going by its words alone."""
-    words = " ".join(re.findall(r"[a-z0-9]+", name[:200].lower()))
+    reading = read_in_english(name[:200])
+    if not reading.complete:
+        return False
+    words = " ".join(re.findall(r"[a-z0-9]+", reading.text.lower()))
     match = _SECTION_TOTAL_RE.search(words)
     if not match:
         return False
@@ -378,7 +387,7 @@ _TRAILING_ROUTE_RE = re.compile(r"\b[a-z][a-z\-]{3,}\s+(?:iv|im|sc)\s*$", re.IGN
 
 def looks_like_medicine(name: str) -> bool:
     """True when a description carries a dosage form, route or strength marker."""
-    cleaned = name.strip()
+    cleaned = read_in_english(name).text.strip()
     lowered = f" {cleaned.lower()} "
 
     # Explicit strength with a unit is unambiguous.
@@ -400,11 +409,27 @@ def looks_like_medicine(name: str) -> bool:
     return False
 
 
-def _charge(name: str, raw_amount: str) -> Optional[Dict[str, Any]]:
-    """``{"item", "charged"}`` when the description and amount can be a charge."""
-    if not name or is_noise_name(name) or is_summary_line(name) or is_identity_line(name):
+# After these a brand name follows, which no list can hold.
+_MEDICINE_FORMS = ("injection", "tablet", "capsule", "syrup")
+
+
+def _is_devanagari_charge(reading: EnglishReading, marked: bool) -> bool:
+    """Whether a description without any Latin letters is a charge. Its words must say so, or it must be written as a price."""
+    if reading.is_adjustment or (reading.names_a_person and not reading.complete):
+        return False
+    if reading.names_a_charge:
+        return marked or reading.known >= reading.unknown or reading.text.startswith(_MEDICINE_FORMS)
+    return marked and not (reading.is_label or reading.names_a_person or reading.complete)
+
+
+def _charge(name: str, raw_amount: str, marked: bool = False) -> Optional[Dict[str, Any]]:
+    """``{"item", "charged"}`` when the description and amount can be a charge. ``marked``: the amount is written as a price."""
+    if not name:
         return None
-    if _HEADER_FIELD_RE.search(name):
+    reading = read_in_english(name)
+    if is_noise_name(name) if reading.has_latin else not _is_devanagari_charge(reading, marked):
+        return None
+    if is_summary_line(reading.text) or is_identity_line(reading.text) or _HEADER_FIELD_RE.search(reading.text):
         return None
     if len(raw_amount.replace(",", "").split(".")[0]) >= _MAX_AMOUNT_DIGITS:
         return None
@@ -424,7 +449,7 @@ def _table_row(line: str, headed: bool = False) -> Optional[Dict[str, Any]]:
     rate, amount = normalise_amount(match.group("rate")), normalise_amount(match.group("amount"))
     if qty < 1 or abs(qty * rate - amount) > 1:
         return None
-    item = _charge(match.group("name").strip(), match.group("amount"))
+    item = _charge(match.group("name").strip(), match.group("amount"), marked=True)
     if item:
         item["item"] += f" (Qty {qty})"  # the document's own column, read by the price rules
     return item
@@ -439,21 +464,52 @@ def _rate_row(line: str) -> Optional[Dict[str, Any]]:
     qty = round(amount / rate) if rate > 0 else 0
     if not 1 <= qty <= 999 or abs(qty * rate - amount) > 1:
         return None
-    item = _charge(match.group("name").strip(), match.group("amount"))
+    item = _charge(match.group("name").strip(), match.group("amount"), marked=True)
     if item:
         item["item"] += f" (Qty {qty})"
     return item
 
 
 def _squeeze(line: str) -> str:
-    """Long runs of spaces become two (still a column break), so patterns cannot backtrack over them."""
-    return re.sub(r"\s{3,}", "  ", line)
+    """Long runs of spaces become two (still a column break), so patterns cannot backtrack over them. A Hindi or Marathi
+    currency word behind the amount becomes a sign in front of it."""
+    line = re.sub(r"\s{3,}", "  ", line)
+    return _CURRENCY_AFTER_RE.sub(r"₹\g<amount>", line) if has_devanagari(line) else line
+
+
+def _is_address(name: str, raw_amount: str) -> bool:
+    reading = read_in_english(name)
+    return bool(_PIN_RE.match(str(int(raw_amount)) if raw_amount.isdigit() else raw_amount)) and (
+        bool(_ADDRESS_WORD_RE.search(reading.text)) or (reading.names_a_place and not reading.names_a_charge)
+    )
+
+
+def line_in_english(line: str) -> EnglishReading:
+    """A whole line, amount included, with its Hindi and Marathi words in English."""
+    return read_in_english(_squeeze(line))
+
+
+def has_unread_amounts(text: str) -> bool:
+    """True when a Hindi or Marathi line ends in an amount but its words could not be understood, so a charge may be missing."""
+    for source_line in (text or "").splitlines():
+        if not has_devanagari(source_line):
+            continue
+        line = _squeeze(source_line)
+        match = _LINE_ITEM_RE.match(line)
+        if not match or parse_line_item(line):
+            continue
+        reading = read_in_english(match.group("name"))
+        if reading.has_latin or reading.complete or reading.names_a_person or _is_address(match.group("name"), match.group("amount")):
+            continue
+        if len(match.group("amount").replace(",", "").split(".")[0]) < _MAX_AMOUNT_DIGITS:
+            return True
+    return False
 
 
 def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
     """Parses one line into ``{"item", "charged"}``, or None if it is not a charge."""
     line = _squeeze(line)
-    if _DIAGNOSIS_LINE_RE.match(line):
+    if _DIAGNOSIS_LINE_RE.match(read_in_english(line).text):
         return None
     row = _table_row(line)
     if row:
@@ -468,9 +524,9 @@ def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
 
     name = match.group("name").strip().rstrip(":").strip().rstrip("-–—").strip()
     raw_amount = match.group("amount")
-    if not match.group("cur") and _PIN_RE.match(raw_amount) and _ADDRESS_WORD_RE.search(name):
+    if not match.group("cur") and _is_address(name, raw_amount):
         return None
-    return _charge(name, raw_amount)
+    return _charge(name, raw_amount, marked=bool(match.group("cur")) or "," in raw_amount or "." in raw_amount)
 
 
 def _iter_items(text: str):
@@ -478,10 +534,11 @@ def _iter_items(text: str):
     quantity_column = rate_column = False
     for source_line in (text or "").splitlines():
         line = _squeeze(source_line)
-        has_rate = bool(_RATE_AMOUNT_HEADING_RE.search(line))
+        heading = read_in_english(line).text
+        has_rate = bool(_RATE_AMOUNT_HEADING_RE.search(heading))
         # A heading names columns and carries no figures.
-        if (has_rate or _QTY_HEADING_RE.search(line)) and not any(c.isdigit() for c in line):
-            quantity_column, rate_column = not _RATE_HEADING_RE.search(line), has_rate
+        if (has_rate or _QTY_HEADING_RE.search(heading)) and not any(c.isdigit() for c in line):
+            quantity_column, rate_column = not _RATE_HEADING_RE.search(heading), has_rate
             continue
         item = parse_line_item(line)
         if item is None:
@@ -562,7 +619,8 @@ def extract_total_amount(text: str) -> float:
         rf"[\s:]\s*{_CURRENCY}?\s*(?P<amount>\d[\d,]*(?:\.\d{{1,2}})?)\s*$",
         re.IGNORECASE,
     )
-    for line in (text or "").splitlines():
+    for source_line in (text or "").splitlines():
+        line = line_in_english(source_line).text if has_devanagari(source_line) else source_line
         match = pattern.match(line)
         if not match:
             continue

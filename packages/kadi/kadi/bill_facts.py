@@ -9,8 +9,9 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
-from kadi.denial_letter.fields import date_at
-from kadi.line_items import normalise_amount
+from kadi.denial_letter.fields import date_at, normalise_digits
+from kadi.bill_words import has_devanagari
+from kadi.line_items import has_unread_amounts, line_in_english, normalise_amount
 
 _LAST_AMOUNT = re.compile(
     r"(?P<amount>(?<![\d.,])\d[\d,]*(?:\.\d{1,2})?)\s*(?:\((?:paid|unpaid|due|pending|cash|card|upi|only)\)|/-|only|paid)?\s*$",
@@ -45,6 +46,10 @@ def _amounts(text: str) -> tuple[List[float], List[float]]:
     for line in text.splitlines():
         if len(line) > _MAX_LINE_CHARS:
             continue
+        understood = True
+        if has_devanagari(line):
+            reading = line_in_english(line)
+            line, understood = reading.text, reading.complete
         match = _LAST_AMOUNT.search(line)
         if not match:
             continue
@@ -52,7 +57,7 @@ def _amounts(text: str) -> tuple[List[float], List[float]]:
         found = set(words)
         if found & _ADJUSTMENT and len(words) <= 6:
             kept = adjustments
-        elif found and found <= _TOTAL_LABEL and any(sign <= found for sign in _TOTAL_SIGNS):
+        elif understood and found and found <= _TOTAL_LABEL and any(sign <= found for sign in _TOTAL_SIGNS):
             kept = totals
         else:
             continue
@@ -84,7 +89,7 @@ def _labelled_date(text: str, label: "re.Pattern[str]", other: "re.Pattern[str]"
 
 def read_bill_facts(text: str, *, complete: bool) -> Dict[str, Any]:
     """``complete`` is False when only part of the document could be read, so its lines cannot be expected to add up."""
-    text = text or ""
+    text = normalise_digits(text or "")
     totals, adjustments = _amounts(text)
     admission = _labelled_date(text, _ADMISSION, _DISCHARGE)
     discharge = _labelled_date(text, _DISCHARGE, _ADMISSION)
@@ -94,5 +99,5 @@ def read_bill_facts(text: str, *, complete: bool) -> Dict[str, Any]:
         "adjustments": adjustments,
         "admission": admission.isoformat() if known else None,
         "discharge": discharge.isoformat() if known else None,
-        "complete": bool(complete),
+        "complete": bool(complete) and not has_unread_amounts(text),
     }

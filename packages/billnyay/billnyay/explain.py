@@ -52,6 +52,7 @@ def explain_audit_line(
     offered: int = 0,
     given_count: Optional[str] = None,
     hospital_details: Optional[str] = None,
+    read_as: Optional[str] = None,
 ) -> Explanation:
     """`status` is the audit's own status (overcharged / within_benchmark / bundled /
     not_benchmarked); this function reports it, it does not re-decide it."""
@@ -70,6 +71,10 @@ def explain_audit_line(
             document=source_file,
         ),
     ]
+    if read_as:
+        evidence.append(
+            EvidenceItem(label="Read in English as", value=read_as, provenance=ProvenanceClass.RULE_COMPUTED, document=source_file)
+        )
     rules = []
     undetermined = []
 

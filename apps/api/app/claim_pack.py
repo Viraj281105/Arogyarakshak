@@ -219,6 +219,8 @@ def _audit_section(data: ClaimPackInput) -> _Section:
             "not_benchmarked": "NOT CHECKED",
         }.get(it["status"], it["status"])
         lines.append(f"- {it['item_name']}: charged {_money(it['charged'])} -- {label}")
+        if it.get("read_as"):
+            lines.append(f"    read in English as: {it['read_as']}")
         if it.get("cghs_benchmark") is not None:
             lines.append(f"    reference {_money(it['cghs_benchmark'])}" + (f" ({it['benchmark_basis']})" if it.get("benchmark_basis") else ""))
         if (it.get("count") or {}).get("answer"):

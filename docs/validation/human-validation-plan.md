@@ -34,6 +34,16 @@ Also give reviewers `docs/evaluation/terminology-audit.md`: it lists 18 concepts
 with more than one word within one language and asks them to pick one. Their choices go into
 `data/terminology/glossary.json`, then the dictionaries are corrected and the sheet regenerated.
 
+The words used to read Hindi and Marathi bills (ADR-049) have their own sheet, about 200 rows. A wrong one can put a bill line beside the wrong rate, so
+ask for these first:
+
+```powershell
+$env:PYTHONPATH='packages/kadi'; python scripts/export_bill_words_review.py
+```
+
+It writes `docs/validation/bill-words-review-sheet.csv` (not committed). Ask whether each wording means the English beside it on a hospital bill, whether it can
+mean something else, and which common wordings are missing.
+
 Ask each reviewer to check meaning, tone toward a worried patient, and whether a hospital or
 insurer clerk would understand the term. Two reviewers per language, working separately; keep the
 rows where they disagree for a third opinion.
