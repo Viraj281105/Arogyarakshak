@@ -237,7 +237,7 @@ arogyarakshak/
 - **PDFs** (ADR-057): use `kadi.pdf_text.Text` and `FONT`, never `Paragraph` or Helvetica. New dependency `uharfbuzz`; the font is in `kadi/fonts`.
 - `scripts/evaluate_latency.py` turns email off. Before, registering its test account tried to send an email when `.env` had Gmail switched on.
 - Open: weak legal arguments need a lawyer; the Hindi and Marathi letters need a native speaker; no real document tried; a free Groq key gives about 20 to 30 letters a day.
-- Next: a clinician reviews the medical wording (B9).
+- Next: a clinician reviews the medical wording (B9). The pack is ready in `docs/validation/clinician-review/`; a reviewer has to be found. Its README lists what to do with the answers.
 
 ### Task (2026-12-26) — Release v1.2.0 (branch `release/1.2.0`)
 - All version files, both app lockfiles and `CHANGELOG.md` are at 1.2.0. It holds everything merged up to PR 267. No code changed.
