@@ -77,7 +77,7 @@ describe('help and privacy page', () => {
 
   test('a link to one check\'s limits lands inside its closed row, so the row can open', () => {
     assert.equal(limitsHref('billnyay'), '/help#limits-billnyay');
-    assert.match(read('components', 'landing', 'HomePapers.tsx'), /limitsHref\(x\.id\)/);
+    assert.match(read('components', 'landing', 'PaperPictures.tsx'), /limitsHref\(item\.id\)/);
     assert.match(read(...HELP_DIR, 'HelpSources.tsx'), /id=\{`limits-\$\{id\}`\}/);
     assert.match(page, /<OpenLinkedRow/);
   });

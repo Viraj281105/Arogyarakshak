@@ -422,7 +422,7 @@ p {
   margin-bottom: 1.5rem;
 }
 
-.intake-head h2 {
+.intake-head h3 {
   font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -491,10 +491,6 @@ p {
   overflow-wrap: anywhere;
 }
 
-.dropzone-hint {
-  font-size: 0.875rem;
-  margin-top: 0.35rem;
-}
 
 .dropzone-facts {
   justify-content: center;

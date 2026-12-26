@@ -229,13 +229,22 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — Web: My cases, cases first (branch `feat/one-page-home`, pull request 264)
+- Step 3 of 3 of the one-page site (ADR-052). `/app` shows the account's cases as cards with a ring for the days left, then "which paper do you have?" with the upload box. The tool grid is gone. No API change.
+- Code: `apps/web/app/components/workspace/` (`CaseDesk`, `OwnedCases`, `DaysRing`, `caseDays.ts`; `OlderCases` loads only when needed). The pictures are shared with Home through `landing/PaperPictures.tsx` and `landing/pictures.css`, which must load before `home.css`. `PictureTabs` has an `aside` for what belongs to the open tab.
+- `/app` must not import `caseCopy`: that alone puts it over the 170 KB budget. Put its strings in `deskCopy.ts`.
+- **Do not add a progress track** (read, checked, letter) before the case list returns it.
+- Checked: web 575/575, root 141/141, lint, build, budget (`/app` 167.6 KB), axe on all five papers in both themes, widths 320 to 1280 in three languages, no case, one real case, nine invented cases with two ending soon, a failed list, a real upload. Not checked: a real phone, a screen reader, Playwright and Lighthouse.
+- Three Playwright specs looked for the old consent text ("I consent"); they now look for "I agree" but were not run.
+- Next: a native speaker for Hindi and Marathi, and the five-person check in the design document.
+
 ### Task (2026-12-26) — Web: one Help and privacy page (branch `feat/one-page-home`, pull request 264)
 - Step 2 of 3 of the one-page site (ADR-052). `/help` replaces Platform, How it works, Security and About; the header has two links; the reviewer link is in the footer.
 - Code: `apps/web/app/components/public/help/` (`HelpAsk`, `HelpPrivacy`, `HelpSources`, `HelpAbout`, `Row`, `help.css`) and `public/figures/` (`DataMap`, `ReferenceCoverage`). `OpenLinkedRow` is the only new client component: it opens the closed row that an address points into.
 - **Limits must not get lost:** `tests/help_page.test.ts` compares the page with `tests/fixtures/published_statements_2026-12-26.json`. When a published fact changes, change both in one commit.
 - Redirects are in `next.config.ts` (`ROUTE_REDIRECTS`), temporary until the July 2027 release.
 - Checked: web 557/557, root 141/141, lint, build, budget (`/help` 149.0 KB of 170), axe with every row open in both themes, widths 320 to 1280 in three languages. Length with rows closed: about 6.5 desktop and 10 phone screens. Not checked: a real phone, a screen reader, Playwright (its specs are updated) and Lighthouse.
-- Hindi and Marathi are machine-written. Next: step 3 (My cases).
+- Hindi and Marathi are machine-written. Step 3 is the entry above.
 
 ### Task (2026-12-26) — Web: the home page in pictures (branch `feat/one-page-home`)
 - Step 1 of 3 of the one-page site (ADR-052, design in `docs/superpowers/specs/2026-12-26-one-page-visual-site-design.md`). Home: 1,404 words to 276, 10.8 to 4.0 desktop screens, 17.1 to 6.6 on a phone.

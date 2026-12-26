@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./components/landing/pictures.css";
 import "./components/landing/home.css";
 import { HomePapers } from "./components/landing/HomePapers";
 import { HomeQuestions } from "./components/landing/HomeQuestions";

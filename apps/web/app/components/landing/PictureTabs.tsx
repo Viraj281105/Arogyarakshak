@@ -17,6 +17,7 @@ export function PictureTabs({
   label,
   className,
   next,
+  aside,
 }: {
   prefix: string;
   ids: readonly string[];
@@ -26,6 +27,8 @@ export function PictureTabs({
   className: string;
   /** Label of a "next" button, shown on every panel but the last. */
   next?: string;
+  /** What goes with the open tab but is not part of its picture (My cases: the upload box). */
+  aside?: (id: string) => React.ReactNode;
 }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -80,6 +83,7 @@ export function PictureTabs({
           </button>
         ))}
       </div>
+      {aside && <div className="hp-aside">{aside(ids[active])}</div>}
       {ids.map((id, i) => (
         <div key={id} role="tabpanel" id={`${prefix}-panel-${id}`} aria-labelledby={`${prefix}-${id}`} hidden={active !== i} tabIndex={0} className="hp-panel" data-module={id}>
           {panels[i]}

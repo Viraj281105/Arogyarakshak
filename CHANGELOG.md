@@ -18,6 +18,8 @@ features; the legal wording still needs a practitioner's review.
 - **Platform, How it works, Security, About and Help are now one page, Help and privacy** (ADR-052). It starts with a search box, shows where your data goes
   as a picture, and keeps every limit, control and source that was published before. The menu has two links, My cases and Help and privacy. Old addresses
   still work and lead to the right part.
+- **My cases shows your cases first** (ADR-052), each as a card with a ring for the days left before it is erased. A new case starts from the same five papers as
+  the home page, with the upload box beside the picture. Cases that end within 14 days are marked and always listed. The grid of tools is gone.
 - **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
 
 ### Fixed

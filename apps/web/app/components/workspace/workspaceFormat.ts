@@ -9,7 +9,7 @@ export function fillCopy(template: string, values: Record<string, string | numbe
 }
 
 /** Server timestamps are UTC, sometimes without a zone suffix. */
-function parseServerDate(value: string): Date | null {
+export function parseServerDate(value: string): Date | null {
   const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d;

@@ -1,6 +1,6 @@
 # ADR-052: The public site becomes one visual home page and one help page
 
-- **Status:** Accepted (2026-12-26). The maintainer approved the design and asked for its first two steps. ADR-051 belongs to another branch.
+- **Status:** Accepted (2026-12-26). The maintainer approved the design and asked for each of its three steps. ADR-051 belongs to another branch.
 
 ## Context
 Seven public pages repeated the same facts. The home page alone was 1,404 words and 10.8 desktop screens (17.1 on a phone), so a person with a
@@ -24,7 +24,7 @@ rejection letter had to read a lot before finding where to start. The measuremen
 |---|---|---|
 | 1 | Home, and a short footer with no repeated links | Built |
 | 2 | Help and privacy in one page, a two-link header, redirects from the old addresses | Built |
-| 3 | My cases: cases first, the paper picker, a 90-day ring | Not started |
+| 3 | My cases: cases first, the paper picker, a ring for the days left | Built |
 
 ## Help and privacy (step 2)
 - `/help` has four parts: questions, your data, limits and sources, about. Platform, How it works, Security and About are deleted.
@@ -36,6 +36,16 @@ rejection letter had to read a lot before finding where to start. The measuremen
   text. The home page now tells that story, or the questions and controls already say it.
 - **Old addresses redirect to the part that replaced them, temporarily (307)**, because browsers remember a permanent redirect. Make them permanent after the
   July 2027 release.
+
+## My cases (step 3)
+- **Cases come first**, one card each: the days left as a ring, the billed total, the two dates and one button. Below them, "which paper do you have?" with the same
+  five pictures as Home and one upload box beside them. The grid of tools is gone.
+- **The ring uses the case's own start and expiry dates**, not a fixed 90 days. Without both dates there is no ring. The number and the words carry the meaning.
+- **Six cases are listed, plus every case that ends within 14 days.** A case about to be erased is never folded away.
+- **No progress is shown** (read, checked, letter sent). The case list does not return it, and it must not be guessed.
+- **The chosen paper does not start a check by itself.** After the upload the case overview opens, as before, because the person confirms the read details there.
+  Rejection, medicine and scheme checks also offer the way that needs no file.
+- The page waits for the case list before it draws, so nothing moves under the pointer. If the list fails, the error and the upload box both show.
 
 ## Consequences
 - The reference counts and the language notes moved from Home to Help, so nothing published was lost.

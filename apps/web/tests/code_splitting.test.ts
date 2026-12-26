@@ -42,6 +42,7 @@ describe('workspace routes code splitting (Wave 3 M4)', () => {
 
   test('demo controls load only in demo mode; the desk ships no module view', () => {
     assertLazy(desk, 'DemoControls', '../demo/DemoControls');
+    assertLazy(desk, 'OlderCases', './OlderCases');
     assert.match(desk, /demoStatus\?\.demo_mode && <DemoControls/);
     assert.ok(!/modules\//.test(desk), 'the case desk must not import a module view');
   });

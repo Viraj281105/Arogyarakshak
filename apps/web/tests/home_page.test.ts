@@ -91,7 +91,7 @@ describe('home page honesty and length', () => {
   });
 
   test('every worked picture is labelled as a made-up example', () => {
-    for (const f of ['LandingHero.tsx', 'HomeStory.tsx', 'HomePapers.tsx']) {
+    for (const f of ['LandingHero.tsx', 'HomeStory.tsx', 'PaperPictures.tsx']) {
       assert.match(read('components', 'landing', f), /common\.synthetic/, f);
     }
   });
@@ -149,15 +149,15 @@ describe('picture tabs', () => {
   });
 });
 
-describe('home.css', () => {
-  const css = () => read('components', 'landing', 'home.css').replace(/\/\*[\s\S]*?\*\//g, '');
+describe('pictures.css and home.css', () => {
+  const css = () => ['home.css', 'pictures.css'].map((f) => read('components', 'landing', f)).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 
   test('uses design tokens only: no hex, rgb() or hsl() colours', () => {
     assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css()), 'hex colour');
     assert.ok(!/\b(rgba?|hsla?)\(/.test(css()), 'rgb/hsl colour');
   });
 
-  test('every var() is defined in tokens.css, public.css or home.css', () => {
+  test('every var() is defined in tokens.css, public.css or these sheets', () => {
     const declared = (s: string) => [...s.matchAll(/(^|[;{\s])(--[\w-]+)\s*:/g)].map((m) => m[2]);
     const defined = new Set([...declared(read('generated', 'tokens.css')), ...declared(read('components', 'public', 'public.css')), ...declared(css()), '--i', '--at', '--to']);
     const used = [...new Set([...css().matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))];

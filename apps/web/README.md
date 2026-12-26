@@ -43,7 +43,7 @@ npm run dev
 
 Open [http://localhost:47100](http://localhost:47100). Public pages: `/` and `/help` (help, privacy,
 limits and about; the old `/platform`, `/how-it-works`, `/security` and `/about` redirect). Account pages: `/login`, `/register`, `/verify`, `/forgot-password`,
-`/reset-password`. The workspace under `/app` requires sign-in: `/app` (case desk), `/app/case`,
+`/reset-password`. The workspace under `/app` requires sign-in: `/app` (My cases: the account's cases, then the five papers with the upload box), `/app/case`,
 `/app/case/<module>`, `/app/case/reports`, `/app/settings`. `/review` is the clinical reviewer
 workspace (`/clinical-review` redirects there). Development-only galleries (`next dev`):
 `/motion-lab`, `/primitives`.
