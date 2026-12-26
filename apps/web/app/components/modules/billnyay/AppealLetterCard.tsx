@@ -8,6 +8,7 @@ import { TONE_CLASS } from "../../../lib/labels";
 import { StatePanel } from "../../clinical/StatePanel";
 import type { AppealResponse } from "./types";
 import { apiFetch } from "../../../lib/apiFetch";
+import { letterPath } from "../../../shared/api-client";
 import { useT } from "../../../i18n/useT";
 
 /** The drafted appeal letter (5-agent pipeline, #18/#66), the attributed human clinical
@@ -17,7 +18,9 @@ export function AppealLetterCard({ appealData, caseId, caseToken }: { appealData
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   // Written from the bill without AI: no appeal, no clinical reasoning.
-  const toHospital = appealData.letter_kind === "hospital_bill_query";
+  const kind = appealData.letter_kind ?? "insurer_denial_appeal";
+  const toHospital = kind === "hospital_bill_query";
+  const titleId = `bn-letter-${kind}`;
 
   const handleCopy = async () => {
     try {
@@ -36,7 +39,7 @@ ${appealData.clinical_annex}`);
   const handleDownloadAppealPdf = async () => {
     setDownloadError(null);
     try {
-      const res = await apiFetch(`/api/v1/billnyay/cases/${caseId}/appeal/pdf`, {
+      const res = await apiFetch(letterPath(caseId, "pdf", kind), {
         headers: caseAuthHeaders(caseToken),
       });
       if (!res.ok) {
@@ -50,9 +53,9 @@ ${appealData.clinical_annex}`);
   };
 
   return (
-    <section className="case-panel bn-card bn-appeal" aria-labelledby="bn-appeal-title">
+    <section className="case-panel bn-card bn-appeal" aria-labelledby={titleId}>
       <div className="case-panel-head">
-        <h3 id="bn-appeal-title">{toHospital ? tr("Letter to the hospital") : tr("Appeal letter draft")}</h3>
+        <h3 id={titleId}>{toHospital ? tr("Letter to the hospital") : tr("Appeal letter draft")}</h3>
         <span className="bn-badges">
           {!toHospital && <ProvenanceBadge provenance="AI_DERIVED" />}
           {/* "Judge" is an automated scoring agent — never shown as a human or legal approval. */}

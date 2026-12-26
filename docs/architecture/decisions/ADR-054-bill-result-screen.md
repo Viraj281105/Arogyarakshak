@@ -25,8 +25,7 @@ dependency.
 
 ## Consequences
 - The letter without a model now holds the same points as the list with nothing changed.
-- **A case still keeps one BillNyay letter.** Writing the letter to the hospital replaces a stored appeal against the insurer, and the claim pack then holds the
-  letter to the hospital. This was already so for the letter without a model. Keeping both needs a migration and is open.
+- A case kept one BillNyay letter, so this letter replaced a stored appeal against the insurer. ADR-055 keeps both.
 - The amounts in the list must not be added up: one line can be in two points, for example as part of a package and as a repeated line. The app shows no such sum.
 - Points already chosen are kept on the device's screen only. They are not stored, so leaving the page resets them.
 

@@ -23,6 +23,9 @@ features; the legal wording still needs a practitioner's review.
 - **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
 
 ### Fixed
+- **Writing the letter to the hospital replaced a saved appeal to the insurer**, and the claim pack then called it an AI-written appeal. A case now keeps both letters, each
+  with its own PDF, its own file in the claim pack (`07_letter_to_hospital.txt`) and its own place in the timeline and reports. Needs migration
+  `0008_two_billnyay_letters` (ADR-055).
 - **A letter to the hospital could stay on screen after the audit had changed.** It is now removed when you run the audit again, answer a question about a line or
   change a tick (ADR-054).
 - **Bills with a code beside each item mostly got no CGHS rate.** "SR1040 Serum Urea" is now read as "Serum Urea", and a tax code (HSN, SAC) behind the name is

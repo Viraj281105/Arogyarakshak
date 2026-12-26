@@ -12,7 +12,10 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
+from billnyay.bill_checks import FindingLine
+from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
 from sqlalchemy import create_engine, inspect, pool, text
+from sqlalchemy.exc import IntegrityError
 
 import app.models  # noqa: F401 — registers every table
 from app.database import Base
@@ -121,6 +124,58 @@ def test_create_all_database_is_stamped_and_upgraded_without_data_loss(tmp_path)
         assert "kadi_document_jobs" in inspect(conn).get_table_names()
     engine.dispose()
     assert _diff_against_models(url) == []
+
+
+def _run(url: str, step, revision: str) -> None:
+    engine = create_engine(sync_database_url(url), poolclass=pool.NullPool)
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        step(cfg, revision)
+    engine.dispose()
+
+
+@pytest.mark.parametrize("which", ["sqlite", "postgres"])
+def test_stored_letters_get_their_kind_and_a_case_can_then_keep_two(tmp_path, which):
+    urls = _urls(tmp_path)
+    if which == "postgres" and len(urls) < 2:
+        pytest.skip("MIGRATION_TEST_DATABASE_URL not set")
+    url = urls[-1] if which == "postgres" else urls[0]
+    stored = {
+        "en": render_bill_query_letter([QueriedLine("MRI", 12000, 2750)], "V1", "en"),
+        "hi": render_bill_query_letter([QueriedLine("MRI", 12000, 2750)], "V1", "hi"),
+        "mr": render_bill_query_letter([], "V1", "mr", unexplained=[FindingLine(item_name="MRI", charged=500)]),
+        "appeal": "To the Grievance Officer. I also wrote to the hospital: SUBJECT: Request for an explanation of the hospital bill",
+    }
+    add = text("INSERT INTO billnyay_appeals (id, case_id, appeal_letter, pdf_bytes, sha256_hash, hmac_signature, created_at, updated_at) "
+               "VALUES (:id, :case, :letter, :pdf, 'h', 's', :now, :now)")
+    engine = create_engine(sync_database_url(url), poolclass=pool.NullPool)
+    try:
+        _run(url, command.upgrade, "0007_case_facts")
+        with engine.begin() as conn:
+            for name, letter in stored.items():
+                conn.execute(text("INSERT INTO kadi_cases (id, status, consent_opt_in, total_charged, created_at) "
+                                  "VALUES (:id, 'active', :yes, 0, :now)"), {"id": name, "yes": True, "now": datetime.utcnow()})
+                conn.execute(add, {"id": f"A-{name}", "case": name, "letter": letter, "pdf": b"%PDF", "now": datetime(2026, 12, 1)})
+        _run(url, command.upgrade, "head")
+        with engine.begin() as conn:
+            kinds = dict(conn.execute(text("SELECT case_id, kind FROM billnyay_appeals")).all())
+            assert kinds == {"en": "hospital_bill_query", "hi": "hospital_bill_query", "mr": "hospital_bill_query",
+                             "appeal": "insurer_denial_appeal"}
+            conn.execute(text("INSERT INTO billnyay_appeals (id, case_id, kind, appeal_letter, pdf_bytes, sha256_hash, hmac_signature, created_at, updated_at) "
+                              "VALUES ('A-second', 'en', 'insurer_denial_appeal', 'newer', :pdf, 'h', 's', :now, :now)"),
+                         {"pdf": b"%PDF", "now": datetime(2026, 12, 2)})
+        with pytest.raises(IntegrityError):
+            with engine.begin() as conn:
+                conn.execute(text("UPDATE billnyay_appeals SET kind = 'hospital_bill_query' WHERE id = 'A-second'"))
+        # The old schema has room for one letter: the one written last stays, as the old app would have left it.
+        _run(url, command.downgrade, "0007_case_facts")
+        with engine.connect() as conn:
+            left = conn.execute(text("SELECT id FROM billnyay_appeals ORDER BY id")).scalars().all()
+        assert left == ["A-appeal", "A-hi", "A-mr", "A-second"]
+    finally:
+        engine.dispose()
+        _downgrade_to_base(url)
 
 
 def test_upgrade_is_idempotent(tmp_path):

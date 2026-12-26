@@ -38,6 +38,7 @@ class TimelineInput:
     module_insights: Sequence[Mapping[str, Any]] = ()  # {"at", "module_check", "status", "summary"}
     safety_matches: Sequence[Mapping[str, Any]] = ()  # {"at", "rule_title"}
     appeal_at: Optional[datetime] = None
+    hospital_letter_at: Optional[datetime] = None
     claim_package_at: Optional[datetime] = None
     live_status: Optional[Mapping[str, Any]] = None  # last in-memory processing event
 
@@ -198,6 +199,8 @@ def build_case_timeline(data: TimelineInput) -> Dict[str, Any]:
 
     if data.appeal_at:
         events.append(TimelineEvent(data.appeal_at, "appeal", "Appeal letter prepared", "Machine-drafted; any doctor-authored statement is attached verbatim, never rewritten.", PATIENT))
+    if data.hospital_letter_at:
+        events.append(TimelineEvent(data.hospital_letter_at, "hospital_letter", "Letter to the hospital written", "Questions about the bill, written without AI.", PATIENT))
     if data.claim_package_at:
         events.append(TimelineEvent(data.claim_package_at, "claim", "Pre-authorization package prepared", None, PATIENT))
 

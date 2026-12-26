@@ -17,6 +17,7 @@ Callers (routes) enforce case access and consent first.
 import logging
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from fastapi.concurrency import run_in_threadpool
@@ -61,6 +62,9 @@ logger = logging.getLogger("arogyarakshak.api.billnyay")
 UNSPECIFIED_FIELD = "Not specified in the supplied documents"
 
 
+LetterKind = Literal["insurer_denial_appeal", "hospital_bill_query"]
+
+
 class AppealResponse(BaseModel):
     case_id: str
     appeal_letter: str
@@ -73,7 +77,7 @@ class AppealResponse(BaseModel):
     # Which letter this is (audit 2026-12-11, CHIEF-04): an appeal against an insurer's
     # denial, or (offline, from the bill audit) a request to the hospital to explain charges.
     # Clients show the "fill in the denial details" notice only for the first.
-    letter_kind: Literal["insurer_denial_appeal", "hospital_bill_query"] = "insurer_denial_appeal"
+    letter_kind: LetterKind = "insurer_denial_appeal"
     # True only when the letter shown is the AI's own draft. False for the standard letter: no key, a
     # failed call, or a draft that was discarded. Callers must be able to tell the two apart.
     llm_backed: bool
@@ -199,9 +203,12 @@ async def render_signed_pdf(letter: str, case_id: str, annex: str) -> Tuple[byte
     return pdf_bytes, compute_sha256(pdf_bytes), sign_document(pdf_bytes, settings.document_signing_secret)
 
 
-async def load_appeal(db: AsyncSession, case_id: str) -> Optional[BillNyayAppeal]:
-    result = await db.execute(select(BillNyayAppeal).where(BillNyayAppeal.case_id == case_id))
-    return result.scalar_one_or_none()
+async def load_letters(db: AsyncSession, case_id: str) -> Dict[LetterKind, BillNyayAppeal]:
+    """The stored letters of the case by kind, the one written last first."""
+    rows = await db.execute(
+        select(BillNyayAppeal).where(BillNyayAppeal.case_id == case_id).order_by(BillNyayAppeal.created_at.desc())
+    )
+    return {letter.kind: letter for letter in rows.scalars()}
 
 
 async def _bill_letter(
@@ -258,18 +265,19 @@ async def draft_picked_bill_letter(db: AsyncSession, case_id: str, language: str
 
 
 async def _save_letter(
-    db: AsyncSession, case_id: str, language: str, letter: str, scorecard: JudgeScorecard, **details: Any
+    db: AsyncSession, case_id: str, language: str, letter: str, scorecard: JudgeScorecard, *, letter_kind: LetterKind, **details: Any
 ) -> AppealResponse:
-    """Stores the letter as the case's signed PDF, in place of an earlier one, and returns it."""
+    """Stores the letter as a signed PDF, in place of an earlier one of the same kind, and returns it."""
     # ADR-011: finalized human statements, rendered verbatim by deterministic code. The
     # LLM-drafted letter never contains them.
     statements, annex = await clinical_annex_for(db, case_id)
     pdf_bytes, sha256, signature = await render_signed_pdf(letter, case_id, annex)
 
-    record = await load_appeal(db, case_id)
+    record = (await load_letters(db, case_id)).get(letter_kind)
     if record is None:
-        record = BillNyayAppeal(id=f"APPEAL-{uuid.uuid4().hex[:10]}", case_id=case_id)
+        record = BillNyayAppeal(id=f"APPEAL-{uuid.uuid4().hex[:10]}", case_id=case_id, kind=letter_kind)
         db.add(record)
+    record.created_at = datetime.utcnow()
     record.appeal_letter = letter
     record.pdf_bytes = pdf_bytes
     record.sha256_hash = sha256
@@ -282,7 +290,8 @@ async def _save_letter(
         scorecard=scorecard.model_dump(),
         status=scorecard.status,
         document_sha256=sha256,
-        pdf_download_url=f"/api/v1/billnyay/cases/{case_id}/appeal/pdf",
+        pdf_download_url=f"/api/v1/billnyay/cases/{case_id}/appeal/pdf?letter_kind={letter_kind}",
+        letter_kind=letter_kind,
         language=language,
         human_clinical_statement_attached=bool(statements),
         clinical_statements=[statement_view(s) for s in statements],
@@ -374,19 +383,20 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
 @on_statements_changed
 async def refresh_appeal_annex(db: AsyncSession, case_id: str, source_module: str) -> None:
     """ADR-011: when a BillNyay statement is finalized, superseded, withdrawn or its review
-    cancelled, re-render the stored appeal PDF with the current annex and re-sign it.
+    cancelled, re-render the stored letters' PDFs with the current annex and re-sign them.
     The letter text is unchanged (no LLM call). A copy downloaded earlier will now fail
     GET .../appeal/verify, which is the intended signal that it is out of date."""
     if source_module != "billnyay":
         return
-    record = await load_appeal(db, case_id)
-    if record is None:
+    letters = await load_letters(db, case_id)
+    if not letters:
         return
     _, annex = await clinical_annex_for(db, case_id)
-    record.pdf_bytes, record.sha256_hash, record.hmac_signature = await render_signed_pdf(
-        record.appeal_letter, case_id, annex
-    )
-    logger.info("[BillNyay] Re-rendered appeal PDF annex for case %s after a statement change.", case_id)
+    for record in letters.values():
+        record.pdf_bytes, record.sha256_hash, record.hmac_signature = await render_signed_pdf(
+            record.appeal_letter, case_id, annex
+        )
+    logger.info("[BillNyay] Re-rendered %d letter PDF annex(es) for case %s after a statement change.", len(letters), case_id)
 
 
 async def draft_case_grievance(db: AsyncSession, case: KadiCase) -> GrievanceResponse:

@@ -50,7 +50,10 @@ async def case_timeline(db: AsyncSession, case_id: str, live_status: Optional[Di
     if scans:
         rows = await db.execute(select(KadiSafetyRule.id, KadiSafetyRule.title).where(KadiSafetyRule.id.in_({s.rule_id for s in scans})))
         rule_titles = {rid: title for rid, title in rows.all()}
-    appeal = (await db.execute(select(BillNyayAppeal.created_at).where(BillNyayAppeal.case_id == case_id))).scalar_one_or_none()
+    letters = {
+        kind: at for kind, at in
+        await db.execute(select(BillNyayAppeal.kind, BillNyayAppeal.created_at).where(BillNyayAppeal.case_id == case_id))
+    }
     claim = (await db.execute(select(DaaviSetuClaim.created_at).where(DaaviSetuClaim.case_id == case_id))).scalar_one_or_none()
 
     counts = Counter(e.type for e in entities)
@@ -89,7 +92,8 @@ async def case_timeline(db: AsyncSession, case_id: str, live_status: Optional[Di
                 if (i.updated_at or i.created_at)
             ],
             safety_matches=[{"at": s.created_at, "rule_title": rule_titles.get(s.rule_id)} for s in scans if s.created_at],
-            appeal_at=appeal,
+            appeal_at=letters.get("insurer_denial_appeal"),
+            hospital_letter_at=letters.get("hospital_bill_query"),
             claim_package_at=claim,
             live_status=live_status,
         )

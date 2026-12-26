@@ -11,7 +11,7 @@ records — `kadi_cases` and everything derived from it — with language like "
 **temporary** case UUID" and "an **ephemeral** case UUID." That language implies
 time-limited existence. It was never true: before this ADR, a `KadiCase` row, its
 extracted `KadiEntity` rows, its redacted `document_text` excerpt, and any generated
-PDFs (`billnyay_appeals.pdf_bytes`, the compiled appeal letter; `daavisetu_claims`, the
+PDFs (`billnyay_appeals.pdf_bytes`, the compiled letters; `daavisetu_claims`, the
 signable pre-authorization form with the patient's real name and policy number)
 persisted in the database **indefinitely**, with:
 - no time-based expiry or purge job of any kind,
