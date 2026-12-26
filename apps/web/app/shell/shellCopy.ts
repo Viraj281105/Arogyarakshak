@@ -24,18 +24,12 @@ export interface ShellCopy {
     check: string;
     modules: string;
     reviewer: string;
-    platform: string;
-    howItWorks: string;
-    security: string;
     help: string;
-    about: string;
     workspace: string;
     caseOverview: string;
     reports: string;
     settings: string;
   };
-  /** Label of the Kadi platform page in the command palette. */
-  platformKadi: string;
   /** Header account control and its menu (Wave 3 M4). */
   account: {
     signIn: string;
@@ -92,17 +86,12 @@ export const shellCopy: Record<Language, ShellCopy> = {
       check: "Check a document",
       modules: "The five checks",
       reviewer: "Reviewer workspace",
-      platform: "Platform",
-      howItWorks: "How it works",
-      security: "Security",
-      help: "Help",
-      about: "About",
+      help: "Help and privacy",
       workspace: "My cases",
       caseOverview: "Open case",
       reports: "Case reports",
       settings: "Settings",
     },
-    platformKadi: "Kadi (documents)",
     account: {
       signIn: "Sign in",
       register: "Create an account",
@@ -155,17 +144,12 @@ export const shellCopy: Record<Language, ShellCopy> = {
       modules: "पाँच जाँचें",
       reviewer: "समीक्षक कार्यक्षेत्र",
       // UNREVIEWED: NEEDS NATIVE-SPEAKER QA (Wave 3 M4) — from here to the end of `account`.
-      platform: "प्लेटफ़ॉर्म",
-      howItWorks: "यह कैसे काम करता है",
-      security: "सुरक्षा",
-      help: "सहायता",
-      about: "परिचय",
+      help: "सहायता और गोपनीयता",
       workspace: "मेरे केस",
       caseOverview: "खुला केस",
       reports: "केस रिपोर्ट",
       settings: "सेटिंग्स",
     },
-    platformKadi: "कडी (दस्तावेज़)",
     account: {
       signIn: "साइन इन करें",
       register: "खाता बनाएँ",
@@ -220,17 +204,12 @@ export const shellCopy: Record<Language, ShellCopy> = {
       modules: "पाच तपासण्या",
       reviewer: "परीक्षक कार्यक्षेत्र",
       // UNREVIEWED: NEEDS NATIVE-SPEAKER QA (Wave 3 M4) — from here to the end of `account`.
-      platform: "प्लॅटफॉर्म",
-      howItWorks: "हे कसे चालते",
-      security: "सुरक्षा",
-      help: "मदत",
-      about: "माहिती",
+      help: "मदत आणि गोपनीयता",
       workspace: "माझे केस",
       caseOverview: "उघडलेली केस",
       reports: "केस अहवाल",
       settings: "सेटिंग्ज",
     },
-    platformKadi: "कडी (दस्तऐवज)",
     account: {
       signIn: "साइन इन करा",
       register: "खाते तयार करा",

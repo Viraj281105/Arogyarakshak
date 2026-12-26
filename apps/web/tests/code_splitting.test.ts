@@ -67,7 +67,7 @@ describe('workspace routes code splitting (Wave 3 M4)', () => {
 
 describe('static landing sections are Server Components (no client JS)', () => {
   test('hero, story, papers and questions have no "use client" and are rendered by the server page', () => {
-    for (const f of ['LandingHero.tsx', 'HomeStory.tsx', 'HomePapers.tsx', 'HomeQuestions.tsx', 'parts.tsx', 'ReferenceCoverage.tsx']) {
+    for (const f of ['LandingHero.tsx', 'HomeStory.tsx', 'HomePapers.tsx', 'HomeQuestions.tsx', 'parts.tsx', '../public/figures/ReferenceCoverage.tsx', '../public/figures/DataMap.tsx']) {
       assert.ok(!/^\s*["']use client["']/.test(read('components', 'landing', f)), `${f} must stay a Server Component`);
     }
     const serverPage = read('page.tsx');

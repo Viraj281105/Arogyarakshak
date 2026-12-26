@@ -41,22 +41,9 @@ export const AUTH_PATHS = {
   verify: "/verify",
 } as const;
 
-/**
- * Public pages built by the Wave 3 M3 stream. ONE place for their paths: if M3's final routes
- * differ, change them here and the header, drawer, footer and command palette follow.
- */
-// Single source of truth for the public routes is M3's publicRoutes.ts (the footer already loads it
-// on every route, so importing it here costs nothing extra).
+/** The public pages (one place for their paths: publicRoutes.ts). */
 import { PUBLIC_ROUTES } from "../components/public/publicRoutes";
 export const PUBLIC_PATHS = PUBLIC_ROUTES;
-
-/** The six platform pages (Kadi is the shared document layer, not a sixth check). */
-export const PLATFORM_PAGES = ["kadi", "billnyay", "daavisetu", "bimanyay", "schemesetu", "dawacheck"] as const;
-export type PlatformPage = (typeof PLATFORM_PAGES)[number];
-
-export function platformHref(id: PlatformPage): string {
-  return `${PUBLIC_PATHS.platform}/${id}`;
-}
 
 /** `#module-<id>`: the old workspace hash; the case desk still forwards it to the module page. */
 export function moduleHash(id: ModuleTab): string {
@@ -79,33 +66,21 @@ export function moduleFromHash(hash: string): ModuleTab | null {
   return isModuleTab(id) ? id : null;
 }
 
-/** Primary navigation (labels live in shellCopy.nav). */
+/** Primary navigation (labels live in shellCopy.nav). The logo is the link home. */
 export const NAV_ITEMS = [
-  { key: "platform", href: PUBLIC_PATHS.platform },
-  { key: "howItWorks", href: PUBLIC_PATHS.howItWorks },
-  { key: "security", href: PUBLIC_PATHS.security },
-  { key: "help", href: PUBLIC_PATHS.help },
   { key: "workspace", href: WORKSPACE_PATH },
-] as const;
-
-/** Footer links: each public page once. */
-export const FOOTER_ITEMS = [
-  { key: "platform", href: PUBLIC_PATHS.platform },
-  { key: "howItWorks", href: PUBLIC_PATHS.howItWorks },
-  { key: "security", href: PUBLIC_PATHS.security },
   { key: "help", href: PUBLIC_PATHS.help },
-  { key: "about", href: PUBLIC_PATHS.about },
 ] as const;
 
-/** Secondary links (drawer and command palette). */
-export const SECONDARY_ITEMS = [
-  { key: "about", href: PUBLIC_PATHS.about },
+/** Footer links: the public page, and the separate workspace of the clinical reviewers. */
+export const FOOTER_ITEMS = [
+  { key: "help", href: PUBLIC_PATHS.help },
   { key: "reviewer", href: REVIEW_PATH },
 ] as const;
 
 /**
- * Whether a nav href is the current page: the same path or a page below it (`/platform/kadi`
- * under Platform, `/app/case` under the workspace). Hash links are sections, never "the current
+ * Whether a nav href is the current page: the same path or a page below it (`/app/case`
+ * under My cases). Hash links are sections, never "the current
  * page"; `/` matches only itself.
  */
 export function isActiveHref(href: string, pathname: string): boolean {

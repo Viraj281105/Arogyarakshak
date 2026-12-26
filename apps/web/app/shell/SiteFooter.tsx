@@ -8,8 +8,8 @@ import { TransitionLink } from "./TransitionLink";
 import { useT } from "../i18n/useT";
 
 /**
- * Site footer: a short strip on every page. One row of links to the public pages (Home and My cases
- * are in the header), one note on data and prices with its sources, and the legal line.
+ * Site footer: a short strip on every page. One row of links (Home and My cases are in the
+ * header), one note on data and prices with its sources, and the legal line.
  */
 export function SiteFooter() {
   const tr = useT();

@@ -1,6 +1,5 @@
-// Public-site routes (Wave 3 M3) and their short link labels. Pure data, no JSX, small on purpose:
-// the client footer imports it, so it must not pull the page copy (copy/en.ts) into the JS bundle.
-// M4 adds these routes to the header nav and the command palette from this one list.
+// Public-site ids and addresses. Pure data, no JSX, small on purpose: client code imports it, so it
+// must not pull the page copy (copy/en.ts) into the JS bundle.
 import type { Language } from "../../shared/i18n/types";
 import { PUBLIC_ROUTES } from "./publicRoutes";
 
@@ -10,21 +9,9 @@ export { PUBLIC_ROUTES, type PublicRouteKey } from "./publicRoutes";
 export const PUBLIC_MODULE_IDS = ["kadi", "billnyay", "daavisetu", "bimanyay", "schemesetu", "dawacheck"] as const;
 export type PublicModuleId = (typeof PUBLIC_MODULE_IDS)[number];
 
-/** `/platform/<id>`: one statically generated page per capability. */
-export function platformModuleHref(id: PublicModuleId): string {
-  return `${PUBLIC_ROUTES.platform}/${id}`;
-}
-
-/** Every public route this stream adds, in footer order (the exact list handed to M4). */
-export function allPublicPaths(): string[] {
-  return [
-    PUBLIC_ROUTES.platform,
-    ...PUBLIC_MODULE_IDS.map(platformModuleHref),
-    PUBLIC_ROUTES.howItWorks,
-    PUBLIC_ROUTES.security,
-    PUBLIC_ROUTES.about,
-    PUBLIC_ROUTES.help,
-  ];
+/** The closed row of one capability on /help: its limits, sources and worked example. */
+export function limitsHref(id: PublicModuleId): string {
+  return `${PUBLIC_ROUTES.help}#limits-${id}`;
 }
 
 /**

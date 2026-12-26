@@ -229,13 +229,21 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — Web: one Help and privacy page (branch `feat/one-page-home`, pull request 264)
+- Step 2 of 3 of the one-page site (ADR-052). `/help` replaces Platform, How it works, Security and About; the header has two links; the reviewer link is in the footer.
+- Code: `apps/web/app/components/public/help/` (`HelpAsk`, `HelpPrivacy`, `HelpSources`, `HelpAbout`, `Row`, `help.css`) and `public/figures/` (`DataMap`, `ReferenceCoverage`). `OpenLinkedRow` is the only new client component: it opens the closed row that an address points into.
+- **Limits must not get lost:** `tests/help_page.test.ts` compares the page with `tests/fixtures/published_statements_2026-12-26.json`. When a published fact changes, change both in one commit.
+- Redirects are in `next.config.ts` (`ROUTE_REDIRECTS`), temporary until the July 2027 release.
+- Checked: web 557/557, root 141/141, lint, build, budget (`/help` 149.0 KB of 170), axe with every row open in both themes, widths 320 to 1280 in three languages. Length with rows closed: about 6.5 desktop and 10 phone screens. Not checked: a real phone, a screen reader, Playwright (its specs are updated) and Lighthouse.
+- Hindi and Marathi are machine-written. Next: step 3 (My cases).
+
 ### Task (2026-12-26) — Web: the home page in pictures (branch `feat/one-page-home`)
 - Step 1 of 3 of the one-page site (ADR-052, design in `docs/superpowers/specs/2026-12-26-one-page-visual-site-design.md`). Home: 1,404 words to 276, 10.8 to 4.0 desktop screens, 17.1 to 6.6 on a phone.
 - Footer (`SiteFooter.tsx`, `FOOTER_ITEMS` in `shell/nav.ts`): each public page linked once, no columns; 702 to 207 px at 1440 wide. `PUBLIC_FOOTER_LINKS`, `PUBLIC_ROUTE_LABELS` and the unused footer `disclaimer` text are removed.
 - Code: `apps/web/app/components/landing/` (`HomeStory`, `HomePapers`, `HomeQuestions`, `scenes/`, `papers/`, `home.css`); `PictureTabs` is the only new client component. The old landing sections, `useScrollMotion` and their styles are removed.
 - `tests/home_page.test.ts` holds the word limits and the honest statements. Change the copy there and in `hi.ts`/`mr.ts` together.
 - Checked: web 546/546, root 141/141, lint, build, budget (`/` 153.9 KB of 170), axe on all nine pictures in both themes, widths 320 to 1280 in three languages. Not checked: a real phone, a screen reader, the Playwright and Lighthouse suites, whether people understand it better.
-- Open: the README recording `docs/assets/readme/landing.webp` shows the old page. Next: step 2 (Help and privacy, two-link header, redirects), then step 3 (My cases).
+- Open: the README recording `docs/assets/readme/landing.webp` shows the old page. Step 2 is the entry above.
 
 ### Task (2026-12-26) — BillNyay: an operation and what was billed beside it (branch `feat/billnyay-package-view`, pull request open)
 - When a line is matched to an operation, the audit adds `packages`: the lines the CGHS document counts in the price, those billed on top, and one comparison of the sum. No line or total changes. Decision: ADR-050. No route or migration.

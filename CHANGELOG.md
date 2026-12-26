@@ -15,6 +15,9 @@ features; the legal wording still needs a practitioner's review.
 ### Changed
 - **The home page tells its story in pictures** (ADR-052). It is now four screens instead of eleven on a desktop, and under 300 words instead of 1,404: one
   rejection letter followed through four steps, then five papers to choose from. The reference counts and the language notes moved to Help.
+- **Platform, How it works, Security, About and Help are now one page, Help and privacy** (ADR-052). It starts with a search box, shows where your data goes
+  as a picture, and keeps every limit, control and source that was published before. The menu has two links, My cases and Help and privacy. Old addresses
+  still work and lead to the right part.
 - **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
 
 ### Fixed

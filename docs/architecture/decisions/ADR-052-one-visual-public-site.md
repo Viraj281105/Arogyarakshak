@@ -1,6 +1,6 @@
 # ADR-052: The public site becomes one visual home page and one help page
 
-- **Status:** Accepted (2026-12-26). The maintainer approved the design and asked for its first step, the home page. ADR-051 belongs to another branch.
+- **Status:** Accepted (2026-12-26). The maintainer approved the design and asked for its first two steps. ADR-051 belongs to another branch.
 
 ## Context
 Seven public pages repeated the same facts. The home page alone was 1,404 words and 10.8 desktop screens (17.1 on a phone), so a person with a
@@ -23,12 +23,21 @@ rejection letter had to read a lot before finding where to start. The measuremen
 | Step | What | State |
 |---|---|---|
 | 1 | Home, and a short footer with no repeated links | Built |
-| 2 | Help and privacy in one page, a two-link header, redirects from the old addresses | Not started |
+| 2 | Help and privacy in one page, a two-link header, redirects from the old addresses | Built |
 | 3 | My cases: cases first, the paper picker, a 90-day ring | Not started |
 
-Until step 2, Platform, How it works, Security, About and Help stay as they are and "Limits and sources" links to the Platform pages.
+## Help and privacy (step 2)
+- `/help` has four parts: questions, your data, limits and sources, about. Platform, How it works, Security and About are deleted.
+- **What is folded and what is not.** The eight limits of the app are always in view. The full data table, the 17 controls, the "have ready" lists, each check's
+  limits and sources, the evidence labels and the principles sit in closed rows. A link into a row (`/help#limits-billnyay`) opens it.
+- **Nothing published may be lost.** `tests/fixtures/published_statements_2026-12-26.json` holds every limit, control, question, source and data destination as
+  published before the merge. `tests/help_page.test.ts` compares the page with it word for word. When a fact changes, change the fixture in the same commit.
+- **What was dropped on purpose:** the problem, step, input and output texts of the module pages, the six-step page, the account table and the shared-context
+  text. The home page now tells that story, or the questions and controls already say it.
+- **Old addresses redirect to the part that replaced them, temporarily (307)**, because browsers remember a permanent redirect. Make them permanent after the
+  July 2027 release.
 
 ## Consequences
 - The reference counts and the language notes moved from Home to Help, so nothing published was lost.
-- The Hindi and Marathi lines are machine translations that no native speaker has checked. The Hindi page has 363 words.
+- The Hindi and Marathi lines are machine translations that no native speaker has checked. The Hindi home page has 363 words.
 - We do not know yet that people understand the pictures better than the text. That needs a test with people.

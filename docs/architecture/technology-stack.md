@@ -259,7 +259,7 @@ Evaluation data is synthetic, and some sets were relabelled by an AI assistant, 
 | tsx (test runner) | `^4.19.3` | 4.23.13 |
 
 - **Rendering:** Next.js App Router; dev server `next dev -p 47100`; `tsconfig` strict with `moduleResolution: bundler`, target ES2017. **No Tailwind**: styling is plain CSS with design tokens from `packages/design-tokens`.
-- **Routes:** `/`, `/about`, `/how-it-works`, `/security`, `/help`, `/platform` and `/platform/[module]`, `/login`, `/register`, `/verify`, `/forgot-password`, `/reset-password`, `/app` with `/app/case`, `/app/case/[module]`, `/app/case/reports`, `/app/settings`, and `/review` (clinical review). `/clinical-review` redirects permanently (308) to `/review`.
+- **Routes:** `/`, `/help`, `/login`, `/register`, `/verify`, `/forgot-password`, `/reset-password`, `/app` with `/app/case`, `/app/case/[module]`, `/app/case/reports`, `/app/settings`, and `/review` (clinical review). `/clinical-review` redirects permanently (308) to `/review`; the merged pages (`/platform`, `/how-it-works`, `/security`, `/about`) redirect temporarily (307) to `/` and `/help` (ADR-052).
 - **Rules enforced by ESLint:** animation libraries (`motion`, `framer-motion`, `lenis`, `gsap`) may only be imported inside `app/motion`.
 - **Performance:** Lighthouse CI (`@lhci/cli` 0.17.0) with a mobile profile, LCP error above 2000 ms and warn above 1500 ms, CLS error above 0.1; a bundle-size budget script runs in CI.
 - **Languages:** English first; Hindi and Marathi strings are flagged for native-speaker review.

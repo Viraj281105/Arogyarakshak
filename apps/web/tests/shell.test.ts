@@ -57,8 +57,7 @@ describe('navigation model', () => {
     assert.equal(isActiveHref('/app#intake-dropzone', '/app'), false);
     assert.equal(isActiveHref('/#intake-dropzone', '/'), false);
     assert.equal(isActiveHref('/', '/'), true);
-    // Sections: a page below a nav item marks it current (Platform for /platform/kadi).
-    assert.equal(isActiveHref('/platform', '/platform/kadi'), true);
+    // Sections: a page below a nav item marks it current (My cases for /app/case).
     assert.equal(isActiveHref('/app', '/app/case'), true);
     assert.equal(isActiveHref('/app', '/application'), false);
     assert.equal(isActiveHref('/', '/app'), false);
@@ -306,10 +305,10 @@ describe('Wave 3 route structure', () => {
     // Wave 3 M4: each check has its own page under the open case; the old hash is forwarded by the desk.
     assert.equal(nav.moduleHref('dawacheck'), '/app/case/dawacheck');
     assert.equal(nav.moduleFromHash('#module-dawacheck'), 'dawacheck');
-    assert.deepEqual(nav.NAV_ITEMS.map((i) => i.href), ['/platform', '/how-it-works', '/security', '/help', '/app']);
-    assert.deepEqual(nav.SECONDARY_ITEMS.map((i) => i.href), ['/about', '/review']);
+    assert.deepEqual(nav.NAV_ITEMS.map((i) => i.href), ['/app', '/help']);
     const { ROUTE_REDIRECTS } = await import('../next.config');
-    assert.deepEqual(ROUTE_REDIRECTS.map((r) => [r.source, r.destination, r.permanent]), [
+    // The pages merged into the home page and /help are checked in help_page.test.ts.
+    assert.deepEqual(ROUTE_REDIRECTS.filter((r) => r.permanent).map((r) => [r.source, r.destination, r.permanent]), [
       ['/clinical-review', '/review', true],
       ['/clinical-review/:path*', '/review/:path*', true],
     ]);

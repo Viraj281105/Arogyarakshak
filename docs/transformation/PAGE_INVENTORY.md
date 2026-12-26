@@ -3,6 +3,9 @@
 **Status:** Approved Planning Blueprint  
 **Coverage:** 15 Public & Auth Routes + 16 Authenticated/Workspace & Clinical Routes (31 Total Surfaces)
 
+> **Changed on 2026-12-26 (ADR-052).** P02 to P06 and P08 no longer exist as pages: Home (`/`) and Help and privacy (`/help`) replace them, and the header has two links,
+> My cases and Help and privacy. The rest of this file is the older plan.
+
 ---
 
 ## 1. Global Navigation Map

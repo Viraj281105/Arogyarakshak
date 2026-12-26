@@ -1,6 +1,6 @@
 # One visual home page: design and plan
 
-**Date:** 2026-12-26. **Status:** approved. Step 1 (Home) is built, see ADR-052; steps 2 and 3 are not started.
+**Date:** 2026-12-26. **Status:** approved. Steps 1 (Home) and 2 (Help and privacy) are built, see ADR-052; step 3 (My cases) is not started.
 **Scope:** `apps/web` public pages, header, footer and the case desk. No change to checks, rules or letters.
 
 ## 1. The request

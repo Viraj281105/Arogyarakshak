@@ -118,7 +118,7 @@ describe('home page honesty and length', () => {
   });
 
   test('what left the home page is still published: reference counts and languages are on the help page', () => {
-    const help = read('help', 'page.tsx');
+    const help = read('components', 'public', 'help', 'HelpSources.tsx');
     assert.match(help, /<ReferenceCoverage \/>/);
     assert.match(help, /h\.languages\.items/);
     assert.equal(en.help.languages.items.length, 4);

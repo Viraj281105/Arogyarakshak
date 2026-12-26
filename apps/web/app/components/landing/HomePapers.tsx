@@ -1,7 +1,7 @@
 import { requestLanguage } from "../../i18n/server";
 import { moduleHref } from "../../shell/nav";
 import { localisedPublicCopy } from "../public/publicCopy";
-import { platformModuleHref } from "../public/publicNav";
+import { limitsHref } from "../public/publicNav";
 import { ArrowIcon, ModuleMark, Section } from "../public/PublicParts";
 import { PictureTabs } from "./PictureTabs";
 import { SyntheticPill } from "./parts";
@@ -51,7 +51,7 @@ export async function HomePapers() {
                     <span className="sr-only">: {x.paper}</span>
                     <ArrowIcon />
                   </a>
-                  <a className="pub-link" href={platformModuleHref(x.id)}>
+                  <a className="pub-link" href={limitsHref(x.id)}>
                     {p.sources}
                     <span className="sr-only">: {c.modules[x.id].name}</span>
                   </a>

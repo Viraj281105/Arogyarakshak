@@ -1,0 +1,263 @@
+/*
+ * Help and privacy (/help): jump bar, data map, closed rows and note lists. Tokens only; the shared
+ * pieces (.pub-*) are in ../public.css. Motion only under prefers-reduced-motion: no-preference.
+ */
+
+.hlp-hero { padding: clamp(1.5rem, 4vw, 3rem) 0 0; }
+.hlp-hero .pub-title { font-size: clamp(1.9rem, 4.2vw, 3.2rem); }
+
+.hlp-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hlp-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  padding: 0 1.1rem;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hlp-jump a:hover { border-color: var(--border-focus); }
+.hlp-jump a:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+
+/* The questions start right under the title. */
+#ask .pub-section { padding-top: clamp(1.75rem, 3vw, 2.5rem); }
+#ask .pub-section-head { margin-bottom: 1rem; }
+#ask .pub-section-head .pub-h2 { margin-top: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+
+.hlp-sub { margin: 0.35rem 0 1rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* The questions sit in two columns where there is room, so the list stays short. */
+@media (min-width: 900px) {
+  #ask .pub-faq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 2.5rem;
+  }
+}
+
+#ask .pub-faq details > summary { padding-block: 0.7rem; font-size: 1rem; }
+
+/* ---------- What to have ready ---------- */
+
+.hlp-ready {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hlp-ready > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.4rem;
+  border: 1px solid var(--pub-rule);
+  border-top: 3px solid var(--pub-accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-size: 0.95rem;
+}
+
+.hlp-ready-head { display: flex; align-items: center; gap: 0.75rem; }
+.hlp-ready-head h3 { margin: 0; font-size: 1rem; line-height: 1.3; color: var(--text-primary); }
+.hlp-ready-head small { display: block; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); }
+
+/* ---------- Data map ---------- */
+
+.hlp-map { margin: 0; }
+
+.hlp-map ol {
+  display: grid;
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hlp-map li { position: relative; min-width: 0; }
+
+.hlp-stop,
+.hlp-side {
+  padding: 1.1rem;
+  border: 1px solid var(--pub-rule);
+  border-radius: var(--pub-radius);
+  background: var(--bg-surface);
+}
+
+/* The icon beside the title on a phone, above it where the stops stand side by side. */
+.hlp-stop > strong { display: inline-block; margin-left: 0.6rem; vertical-align: middle; }
+
+.hlp-stop svg {
+  display: inline-block;
+  vertical-align: middle;
+  fill: none;
+  stroke: var(--pub-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hlp-map strong { color: var(--text-primary); }
+.hlp-map p { margin: 0.3rem 0 0; line-height: 1.5; color: var(--text-secondary); }
+
+.hlp-map .hlp-when {
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--pub-rule);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hlp-stop[data-step="erased"] { border: 1px dashed var(--border-medium); background: transparent; }
+
+/* The side road to Groq: dashed, hanging off "Server memory". */
+.hlp-side {
+  border-style: dashed;
+  border-color: var(--evidence-provisional-border);
+  background: var(--evidence-provisional-bg);
+}
+
+.hlp-side::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: 2.25rem;
+  border-left: 2px dashed var(--evidence-provisional-border);
+}
+
+/* Arrows between the stops: down on a phone (past the side road), across on a wide screen. */
+.hlp-stop:not([data-step="memory"], [data-step="erased"])::after,
+.hlp-side::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.35rem);
+  bottom: -1.35rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid var(--text-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (min-width: 900px) {
+  .hlp-map ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hlp-stop { grid-row: 1; }
+  .hlp-stop svg { display: block; margin-bottom: 0.6rem; }
+  .hlp-stop > strong { display: block; margin-left: 0; }
+  .hlp-side { grid-row: 2; grid-column: 2 / -1; }
+  /* Under the middle of "Server memory", the first of the three columns it spans. */
+  .hlp-side::before { left: calc((100% - 4.5rem) / 6); }
+  .hlp-side::after { content: none; }
+  .hlp-stop:not([data-step="erased"])::after {
+    content: "";
+    position: absolute;
+    left: auto;
+    right: -1.35rem;
+    bottom: auto;
+    top: 5rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: solid var(--text-muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+}
+
+/* ---------- Notes: a title and a sentence, two or three to a row ---------- */
+
+.hlp-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hlp-notes-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+
+.hlp-notes li { min-width: 0; padding-top: 0.75rem; border-top: 1px solid var(--pub-rule); }
+.hlp-limits li { border-top: 2px solid var(--evidence-provisional-border); }
+.hlp-notes h4,
+.hlp-notes h5 { margin: 0; font-size: 1rem; line-height: 1.35; color: var(--text-primary); }
+.hlp-notes p { margin: 0.3rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--text-secondary); }
+
+.hlp-notes .hlp-source {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Closed rows ---------- */
+
+.hlp-rows { margin-top: 1.5rem; border-top: 1px solid var(--pub-rule); }
+
+.hlp-row { border-bottom: 1px solid var(--pub-rule); }
+
+.hlp-row > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.5rem;
+  padding: 0.7rem 0.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.hlp-row > summary::-webkit-details-marker { display: none; }
+.hlp-row > summary:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.hlp-row > summary:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.hlp-row > summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: auto;
+  border: 1px solid var(--border-medium);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.hlp-row[open] > summary::after { content: "−"; }
+
+.hlp-row-title { min-width: 0; }
+.hlp-row-title strong { display: block; font-size: 1.05rem; color: var(--text-primary); }
+.hlp-row-title small { display: block; margin-top: 0.15rem; font-size: 0.88rem; line-height: 1.45; color: var(--text-muted); }
+
+/* A link into a row lands with the row's title still in view. */
+.hlp-row-body { padding: 0.5rem 0.25rem 2rem; scroll-margin-top: 6rem; }
+.hlp-row-body > h4 { margin: 1.75rem 0 0.75rem; font-size: 1rem; color: var(--text-primary); }
+.hlp-row-body > p { max-width: 68ch; margin: 0; line-height: 1.6; color: var(--text-secondary); }
+
+.hlp-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.5rem 3rem;
+  align-items: start;
+}
+
+.hlp-split h3,
+.hlp-split h4 { margin: 0 0 0.75rem; }
+.hlp-split h4 { font-size: 1rem; color: var(--text-primary); }

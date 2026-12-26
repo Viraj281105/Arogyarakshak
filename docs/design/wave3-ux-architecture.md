@@ -5,6 +5,8 @@
 and the ADRs. Where the brief and a project ground rule disagree, this document says so and does not resolve it
 silently.
 
+> **Changed on 2026-12-26 (ADR-052).** `/platform`, `/platform/<id>`, `/how-it-works`, `/security` and `/about` are merged into `/` and `/help`.
+
 ## 1. What the product actually is today (repository audit)
 
 | Area | Fact (checked in code) | Consequence for the brief |

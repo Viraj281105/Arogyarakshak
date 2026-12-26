@@ -181,13 +181,8 @@ export const PUBLIC_EN: PublicCopy = {
   common: {
     synthetic: "Synthetic example",
     syntheticNote: "Made-up document, real reference data and rules. Not a real patient's case.",
-    openWorkspace: "Open the workspace",
-    checkDocument: "Check a document",
-    explorePlatform: "Explore the platform",
-    learnMore: "Learn more",
     checksAgainst: "Checks against",
     sourcePrefix: "Source",
-    breadcrumbHome: "Home",
   },
   landing: {
     meta: {
@@ -286,145 +281,9 @@ export const PUBLIC_EN: PublicCopy = {
     faq: { kicker: "Questions", heading: "Before you upload anything.", ids: ["stored", "data-sent", "not-compared", "submit"], link: { label: "All questions and guides", href: PUBLIC_ROUTES.help } },
     finalCta: { heading: "Start with one document.", body: "A bill, a denial letter or a prescription. Create an account to begin; you can delete a case, or the account, whenever you like." },
   },
-  platform: {
-    meta: {
-      title: "Platform",
-      description:
-        "How ArogyaRakshak fits together: Kadi's shared document layer, five checks, consent-gated case context, one evidence vocabulary, and access only through your own account.",
-    },
-    kicker: "Platform",
-    headline: "One case. Six capabilities. One way of showing evidence.",
-    lede:
-      "ArogyaRakshak is built around a case: the documents you bring and what was found in them. A shared layer reads them once; five checks each answer one question about them; every answer says what it rests on.",
-    ecosystem: {
-      kicker: "The ecosystem",
-      heading: "A shared layer and five focused checks.",
-      lede: "Each check has one job and its own reference data. None of them re-reads your documents.",
-      hubLabel: "Kadi",
-      hubBody: "Reads documents, keeps redacted structured details, links entities, and tells each check what it can do.",
-    },
-    kadi: {
-      kicker: "Kadi, the shared layer",
-      heading: "What every check stands on.",
-      lede: "Kadi (कड़ी, \"link\") is infrastructure, not a sixth check. Anything to do with reading documents or holding case context lives here, once.",
-      items: [
-        { title: "Extraction", body: "Hospital, diagnosis, procedures, bill lines, medicines and totals, from text or recognised scans." },
-        { title: "Redaction", body: "Names and numbers are masked before the excerpt is stored or sent to the AI service. Masking can miss some." },
-        { title: "Entity resolution", body: "Mentions of the same medicine or procedure linked across documents and scripts, or put to you when uncertain." },
-        { title: "Case timeline and graph", body: "What happened in the case, in order, and how its entities relate, each link with its evidence." },
-        { title: "Readiness", body: "For each check: ready, not ready (and what is missing), or blocked because you did not consent to sharing." },
-        { title: "Explanation trail", body: "One structured \"Why am I seeing this?\" record behind every finding: inputs, rule, trust, and what could not be determined." },
-      ],
-      link: { label: "Kadi in detail", href: "/platform/kadi" },
-    },
-    context: {
-      kicker: "Shared case context",
-      heading: "Checks share a case only if you said yes.",
-      lede: [
-        "When you create a case you choose whether its details may be shared across checks. That choice is stored on the case and read by the server on every check that uses case context. A request cannot switch it on by itself.",
-        "Kadi then reports, for each check, whether the case holds what it needs:",
-      ],
-      states: [
-        { state: "READY", meaning: "The case has the context this check needs." },
-        { state: "NOT_READY", meaning: "Something is missing, and it is named (for example, no bill lines, or no income profile)." },
-        { state: "BLOCKED_NO_CONSENT", meaning: "The case was created without consent to share context across checks." },
-      ],
-      statesCaption: "Readiness states reported by Kadi for each check",
-      notes: [
-        "Only read-only analyses may run on their own. The DaaviSetu pre-authorisation never runs automatically: it needs policy details only you can give.",
-        "Tools that take everything from what you type (a medicine price check, a scheme check, a dispute timeline) need no case and no consent.",
-      ],
-    },
-    evidence: {
-      kicker: "Evidence vocabulary",
-      heading: "Eight labels, used everywhere.",
-      lede: "The same badge means the same thing in every check, on the web and on mobile. Unknown or uncheckable statuses are never promoted to Verified.",
-      provenanceHeading: "Behind each finding: where its inputs came from",
-      provenance: [
-        { title: "Text recognition", body: "Read from a scan or photo, with a confidence score." },
-        { title: "Language-model normalised", body: "Structured by a language model from the document text." },
-        { title: "Human reviewed", body: "Confirmed by a named clinical reviewer." },
-        { title: "You entered", body: "Typed or confirmed by you." },
-        { title: "Reference data", body: "A row from a curated public dataset." },
-        { title: "Rule computed", body: "Calculated by a deterministic rule." },
-        { title: "Not recorded", body: "The system did not record it, and says so instead of filling a gap." },
-      ],
-    },
-    access: {
-      kicker: "Your account",
-      heading: "Sign in. Your cases stay yours.",
-      lede: "An account is needed for every case and check. Your original files are never kept, and cases expire after 90 days.",
-      columns: ["", "With your account"],
-      rows: [
-        { aspect: "How you get in", account: "Email and password (12 to 128 characters)" },
-        { aspect: "What the server keeps about you", account: "Your email address and a scrypt password hash" },
-        { aspect: "Who can open a case", account: "Only the account that owns it, signed in" },
-        { aspect: "Several devices", account: "Yes: your case list follows the account" },
-        { aspect: "Case lifetime", account: "90 days, or until you delete it" },
-        { aspect: "Deleting", account: "Delete a case, or the whole account with your password" },
-        { aspect: "Lost password", account: "Reset by email only where the server is set up to send it" },
-      ],
-      caption: "How account access works",
-      note: "Signing in on the web uses an httpOnly cookie that page scripts cannot read; the mobile app keeps its session in the device's secure storage.",
-    },
-    review: {
-      heading: "People where software should not decide",
-      body: "Clinical facts are never marked as confirmed by software. They wait for a named clinical reviewer, who works in a separate workspace with its own sign-in.",
-      link: { label: "Reviewer workspace", href: REVIEW_PATH },
-    },
-    modulesHeading: "The six capabilities",
-  },
-  howItWorks: {
-    meta: {
-      title: "How it works",
-      description:
-        "From upload to action in six steps: what ArogyaRakshak does with your document at each step, what it keeps, and how the checks share one case.",
-    },
-    kicker: "How it works",
-    headline: "From a document to a decision that stays yours.",
-    lede: "Six steps, in the order they happen. At each one: what the system does, what it keeps, and how sure it is.",
-    keptLabel: "Kept",
-    evidenceLabel: "Labelled as",
-    stages: [
-      { verb: "Upload", title: "You bring a document", body: "A bill, discharge summary, insurer letter or prescription, up to 10 MB. You tick consent first, and choose whether checks may share the case.", kept: "A case record and your consent choice", evidence: ["user-provided"] },
-      { verb: "Extract", title: "Kadi reads it", body: "Text is read or recognised; hospital, diagnosis, procedures, bill lines and medicines are extracted. Hidden characters and injection phrasing are flagged.", kept: "Structured details, a redacted excerpt, the file's SHA-256 digest. Not the file.", evidence: ["ai-generated", "rule-engine"] },
-      { verb: "Analyse", title: "The checks run", body: "Bill lines against CGHS rows, medicines against NPPA ceilings, denials against IRDAI rules, scheme criteria against what you told it. Units and price bases are settled first.", kept: "Each check's result, linked to the case", evidence: ["rule-engine", "external"] },
-      { verb: "Verify", title: "Claims are checked against sources", body: "Cited sentences in scheme explanations are checked against their source; an appeal draft is reviewed by a checking agent. Clinical facts wait for a human reviewer. Anything that cannot be checked is labelled so.", kept: "Verification status with each statement", evidence: ["verified", "provisional", "unevaluated", "insufficient-evidence"] },
-      { verb: "Understand", title: "You read the basis", body: "Each finding opens its explanation trail: the bill line, the reference row, the rule, what could not be determined. A simple-language view and on-device read-aloud are there if you want them.", kept: "Nothing new", evidence: ["rule-engine"] },
-      { verb: "Act", title: "You act, and keep track", body: "Edit and download drafts, prepare a pre-authorisation package, note deadlines. You send things yourself; nothing is sent to a hospital or insurer by the system. Then record what came back and see the next step.", kept: "Drafts, generated PDFs and your progress notes, until the case is deleted or expires", evidence: ["ai-generated", "user-provided"] },
-    ],
-    sharing: {
-      kicker: "One case, many checks",
-      heading: "How the checks share a case.",
-      lede: "A case is the unit everything hangs on. The checks never pass your documents around, because there are no documents to pass: they read the same extracted details.",
-      steps: [
-        { title: "One extraction", body: "Kadi extracts once. BillNyay reads bill lines, DawaCheck reads medicines, DaaviSetu reads the hospital and diagnosis, SchemeSetu reads the diagnosis and your saved income profile." },
-        { title: "One consent switch", body: "If the case was created without consent to share, every check that reads case context reports BLOCKED_NO_CONSENT." },
-        { title: "One timeline", body: "Documents added, check results, clinical reviews, appeals and claims appear on one case timeline, and the case graph shows how entities connect." },
-        { title: "One deletion", body: "Deleting the case erases what every check derived from it, in one cascade." },
-      ],
-    },
-    control: {
-      kicker: "What stays in your hands",
-      heading: "Software prepares. You decide.",
-      items: [
-        { title: "Drafts stay drafts", body: "Letters written by a language model are labelled AI-generated and are editable." },
-        { title: "No submissions", body: "Nothing is filed with an insurer, TPA, hospital or regulator for you." },
-        { title: "No predictions", body: "No approval odds, no savings promises. Estimates are labelled as estimates." },
-        { title: "Delete any time", body: "A case, or a whole account, is erased on request." },
-      ],
-    },
-  },
   security: {
-    meta: {
-      title: "Security and privacy",
-      description:
-        "The security and privacy controls ArogyaRakshak actually implements, where each one lives in the code, and the limitations that remain.",
-    },
-    kicker: "Security and privacy",
-    headline: "What the code does with your data. And what it does not do yet.",
-    lede: "Only controls that exist in this build are listed, each with the place it can be checked. The limitations follow, stated as plainly.",
-    controlsHeading: "Controls in this build",
+    controlsHeading: "For technical reviewers: each control, and where to check it",
+    lede: "Only controls that exist in this build are listed, each with the place it can be checked.",
     controls: [
       { title: "Your original file is never stored", body: "Uploads are processed in memory and dropped after extraction. A CI guardrail also fails if an upload storage folder (such as uploads/ or storage/documents/) appears in the repository.", source: "ADR-003 · scripts/ci_guardrails.py" },
       { title: "Direct identifiers are removed before storage", body: "Names, phone numbers, email addresses, Aadhaar, PAN and ABHA numbers and addresses are masked in the kept excerpt and in text sent to the AI service. It works by patterns and can miss some.", source: "packages/kadi/kadi/privacy/redaction.py" },
@@ -472,12 +331,7 @@ export const PUBLIC_EN: PublicCopy = {
     ],
   },
   about: {
-    meta: {
-      title: "About",
-      description: "Why ArogyaRakshak exists, the principles it is built on, and what it is not.",
-    },
     kicker: "About",
-    headline: "A guardian of health costs and rights, built to show its work.",
     lede: "ArogyaRakshak (आरोग्यरक्षक, \"guardian of health\") is a final-year academic project. It helps patients and families in India understand hospital bills, insurance decisions, medicine prices and scheme eligibility using public references.",
     mission: {
       heading: "Why it exists",
@@ -495,7 +349,6 @@ export const PUBLIC_EN: PublicCopy = {
       { title: "People decide clinical facts", body: "Software never confirms a clinical fact. Named reviewers do, in a separate workspace." },
       { title: "Honest coverage", body: "The reference data is small and curated, and the product says so, with counts taken from the data files." },
     ],
-    names: { heading: "The names", lede: "Each capability has a Hindi or Marathi name that says what it is for." },
     isNot: {
       heading: "What it is not",
       items: [
@@ -514,15 +367,26 @@ export const PUBLIC_EN: PublicCopy = {
         { title: "Language model", body: "Groq, model set by configuration (default openai/gpt-oss-120b), with rule-based fallbacks when no key is set." },
       ],
     },
+    review: {
+      heading: "People where software should not decide",
+      body: "Clinical facts are never marked as confirmed by software. They wait for a named clinical reviewer, who works in a separate workspace with its own sign-in.",
+      link: { label: "Reviewer workspace", href: REVIEW_PATH },
+    },
   },
   help: {
     meta: {
-      title: "Help and FAQ",
-      description: "Answers to common questions, a guide to each capability, and how to delete a case or an account.",
+      title: "Help and privacy",
+      description: "Answers to common questions, what happens to your data and how to delete it, and the limits and sources behind each check.",
     },
-    kicker: "Help",
-    headline: "Answers, guides, and how to leave nothing behind.",
-    lede: "Search the questions below, read a short guide for each capability, or find out how to delete your data.",
+    kicker: "Help and privacy",
+    headline: "Ask a question. See where your data goes.",
+    jumpLabel: "On this page",
+    jump: [
+      { id: "ask", label: "Questions" },
+      { id: "privacy", label: "Your data" },
+      { id: "sources", label: "Limits and sources" },
+      { id: "about", label: "About" },
+    ],
     search: {
       label: "Search help",
       filterLabel: "Filter by topic",
@@ -533,10 +397,8 @@ export const PUBLIC_EN: PublicCopy = {
       topics: { basics: "Basics", privacy: "Privacy", accounts: "Accounts", findings: "Findings", modules: "Checks" },
     },
     faqHeading: "Frequently asked questions",
-    guidesHeading: "Guides to each capability",
-    guidesLede: "What to have ready, and where to go.",
-    guideReady: "Have ready",
-    guideWhere: "Where",
+    guidesHeading: "What to have ready",
+    guidesNote: "A short list for each of the five checks, and for adding a document",
     guides: [
       { id: "kadi", ready: ["A clear photo or PDF of the document", "Consent to share the case across checks, if you want the checks to run on it"], where: "Workspace → add a document" },
       { id: "billnyay", ready: ["An itemised bill (line by line, not just the total)", "Quantities on recurring lines, such as days of stay"], where: "Workspace → BillNyay" },
@@ -545,10 +407,20 @@ export const PUBLIC_EN: PublicCopy = {
       { id: "schemesetu", ready: ["Your state of residence", "Annual family income, if you want it recorded"], where: "Workspace → SchemeSetu" },
       { id: "dawacheck", ready: ["The medicine name as printed", "The amount and what it bought: one tablet, a strip of how many, or a pack"], where: "Workspace → DawaCheck" },
     ],
+    privacy: { heading: "Your file is read, then discarded.", lede: "What is kept, where, and for how long." },
+    map: {
+      label: "The path your data takes",
+      steps: [
+        { id: "device", title: "Your device", body: "You tick consent, then add the file.", when: "Nothing is sent before this tick" },
+        { id: "memory", title: "Server memory", body: "The file is read here.", when: "Discarded when extraction ends" },
+        { id: "database", title: "Database", body: "The facts and a masked excerpt. Not the file.", when: "Until you delete the case, or 90 days" },
+        { id: "erased", title: "Erased", body: "The case and everything made from it.", when: "When you delete it, or soon after day 90" },
+      ],
+      side: { title: "Groq, United States", body: "The first 6,000 characters, masked where found, only with your consent and only if AI reading is on.", when: "Governed by Groq's terms, not this project" },
+    },
+    checksHeading: "The limits of each check",
     languages: {
-      kicker: "Languages",
-      heading: "English, हिंदी, मराठी, with the gaps stated.",
-      lede: "What works in which language today, including what is still waiting for a native speaker.",
+      heading: "What works in which language",
       items: [
         { title: "Interface", body: "The website and workspace are available in English, Hindi and Marathi. The Hindi and Marathi text is machine translated and awaits native-speaker review." },
         { title: "Reading documents", body: "English text recognition by default. Devanagari (Hindi, Marathi) reading is available when the server turns it on." },
@@ -566,20 +438,28 @@ export const PUBLIC_EN: PublicCopy = {
     },
   },
   faq: FAQ_EN,
+  evidence: {
+    heading: "The same labels, used everywhere.",
+    lede: "The same badge means the same thing in every check, on the web and on mobile. Unknown or uncheckable statuses are never promoted to Verified.",
+    provenanceHeading: "Behind each finding: where its inputs came from",
+    provenance: [
+      { title: "Text recognition", body: "Read from a scan or photo, with a confidence score." },
+      { title: "Language-model normalised", body: "Structured by a language model from the document text." },
+      { title: "Human reviewed", body: "Confirmed by a named clinical reviewer." },
+      { title: "You entered", body: "Typed or confirmed by you." },
+      { title: "Reference data", body: "A row from a curated public dataset." },
+      { title: "Rule computed", body: "Calculated by a deterministic rule." },
+      { title: "Not recorded", body: "The system did not record it, and says so instead of filling a gap." },
+    ],
+  },
   modules: MODULES_EN,
   moduleSections: {
-    problem: "The problem",
     does: "What it does",
-    how: "How it works",
-    inputs: "You give it",
-    outputs: "You get back",
     evidence: "Evidence labels its results can carry",
     example: "Worked example",
     limitations: "Limitations",
     references: "Reference data",
     referenceDate: "Date",
     referenceLocation: "In the repository",
-    others: "The other capabilities",
-    breadcrumbPlatform: "Platform",
   },
 };

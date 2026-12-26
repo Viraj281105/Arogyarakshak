@@ -7,8 +7,8 @@ import {
   LAW_LIBRARY,
   NPPA_REFERENCE_FORMULATIONS,
   SCHEMES,
-} from "../../lib/referenceSnapshot";
-import { serverT } from "../../i18n/server";
+} from "../../../lib/referenceSnapshot";
+import { serverT } from "../../../i18n/server";
 
 const MAX_ROWS = Math.max(...CGHS_CATEGORY_COUNTS.map((c) => c.rows));
 
