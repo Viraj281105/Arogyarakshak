@@ -68,6 +68,22 @@ timeline, four follow-up letters and outcome estimate, deduction matching (one m
 audit, ICD audit and appeal, pre-authorisation readiness, claim and PDF, scheme eligibility, medicine benchmark and
 instruction translation, the claim pack, case delete, and the health endpoints.
 
+## Bills in many formats (`bill_formats.py`)
+
+Separate from the corpus above: it needs no database, and `build` does not use it. `make(kind, split, seed)` returns one invented hospital
+bill as a file, with the lines that are really on it. The same arguments always give the same bill. There are twelve kinds: digital PDFs
+(one page, several pages, two columns), scans (plain, small print, two columns, stamped, a scanned PDF of several pages) and photos (plain, dim
+with a shadow, page not flat, sideways). Every page says that it is not real.
+
+`scripts/evaluate_bill_reading.py` uses them to count how many lines Kadi reads (ADR-051):
+
+```
+python scripts/evaluate_bill_reading.py --bills 4
+```
+
+The `dev` bills are for improving the reader. The `heldout` bills are for one final measurement: do not look at them or tune on them.
+Method, results and limits: `docs/evaluation/bill-reading.md`.
+
 ## Reading the numbers
 
 - They come from one laptop, one API process (ADR-019 allows exactly one) and one run. They are a measurement of that

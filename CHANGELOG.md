@@ -21,6 +21,11 @@ features; the legal wording still needs a practitioner's review.
 - **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
 
 ### Fixed
+- **Many bill lines with a date in front got no CGHS rate.** "ECG" was compared and "06/09/2026 ECG" was not. The date is now left out when the rate is
+  looked up, and stays in the name you see (ADR-051).
+- **Totals carried from page to page, and page numbers, could count as charges.** "Carried forward 1500" and "Page 2 of 3" are now left out. On a badly
+  read scan a carried total can still be counted. Bills added
+  earlier must be added again (ADR-051).
 - **The PIN code of the hospital was counted as a charge.** "City Hospital, Pune 411001" added ₹4,11,001 to the bill, because only addresses with a word
   such as "road" or "nagar" were recognised. City and state names, and "hospital" or "clinic", are now recognised too. Bills added earlier must be added again.
 - **Two X-rays on one line could be called an overcharge for one.** "Chest X-Ray PA view 2 nos" was compared with the rate for a single X-ray. Counts
@@ -49,6 +54,10 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **Scanned PDFs, bills with two lists side by side, and poor phone photos are read** (ADR-051). A scanned PDF gave no lines before; now up to 6 of its pages
+  are read (`OCR_MAX_PAGES`, 3 before) and the app says how many were not. A photo is cut to the page, evenly lit, turned the right way up and levelled first,
+  in memory only. On 48 unseen invented bills, 73% of the lines are read (31% before) and wrong amounts fell from 28 to 5: 94% on
+  digital PDFs, 63% on scans and photos. An item code in front of a name is still kept as part of it. No real bill has been tried. Handwriting is not read. Bills added earlier must be added again.
 - **BillNyay puts an operation next to what was billed with it** (ADR-050). The CGHS rate for an operation is one price for the whole stay, so the app now
   adds the theatre, anaesthesia, room, medicines and other lines that price counts in, and compares the sum. Implants, tests and personal items are
   listed apart. The letter asks the hospital what its price includes. Web, phone and claim pack, in three languages.

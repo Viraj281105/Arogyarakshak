@@ -326,9 +326,24 @@ row back on one line, with two spaces between columns (the redaction labels depe
 for an invented document of the same shape (never a real patient's) and add it to
 `packages/kadi/tests/test_table_layout.py`.
 
-Known limits: two columns of prose side by side are joined across the columns; a quantity the OCR missed is
+Known limits: two columns of prose side by side are joined across the columns (two lists of charges are not, ADR-051); a quantity the OCR missed is
 filled in only when amount ÷ rate is a whole number under a "Rate … Amount" heading; UHID, bill, claim and
 policy numbers are not redacted (no redaction label covers them).
+
+### Only some pages of a scanned PDF are read (ADR-051)
+
+- **Cause**: at most `OCR_MAX_PAGES` pages (6) are read by OCR, within `OCR_DOCUMENT_BUDGET_SECONDS` (120). `skipped_reasons` in the result of
+  `parse_document` says why a page was not read: `page_cap` or `time_budget` for these two limits, `not_examined` when looking at the pages alone took
+  too long, `unsafe_page_image` when a page would need too much memory or drawing, `page_unreadable` when a page is damaged, and
+  `picture_behind_text` when a page has text on top of a picture that was not read.
+- **Fix**: upload the PDF in parts, or raise the limit in the environment of the API (at most 10 pages). `docker-compose.yml` does not pass these two
+  settings on from `.env`, so add them to the `api` service in a Compose override file.
+
+### A photo of a bill gives few lines or wrong amounts (ADR-051)
+
+- **Cause**: the page could not be told from the table it lies on, the light is poor, or a sideways page was not turned.
+- **Fix**: take the photo again in good light, upright, with the whole page on a darker surface. To look into it, make an invented bill of the same
+  kind with `scripts/synthetic_corpus/bill_formats.py` and run `scripts/evaluate_bill_reading.py --only photo --show`. Never use a real patient's bill.
 
 ## Sign-up or sign-in says "Could not reach the ArogyaRakshak server" (2026-12-04)
 

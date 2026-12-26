@@ -15,6 +15,7 @@ Kadi (कड़ी — "link in a chain") is the connective infrastructure that 
   - Diagnoses & procedure codes (ICD-10 mapping).
   - Medications (brand, active ingredient, dosage, quantity).
   - Billing line items (room rent, ICU, procedures, consultations, consumables).
+- **Page Reading** (`kadi/ocr/`, `kadi/layout.py`, ADR-051): reads the text of a digital PDF, and scanned PDF pages, scans and photos by OCR. A picture is first cut to the page, evenly lit, turned and levelled in memory (`ocr/page_image.py`), and its figures are put back into their printed form (`ocr/figures.py`). A PDF is examined before it is drawn, so that a small file cannot use up the memory (`ocr/pdf_pictures.py`). Two lists of charges side by side are read one after the other. Measured on invented bills only (`docs/evaluation/bill-reading.md`).
 - **Entity Resolution** (`kadi/resolution/`, ADR-006):
   - Catches spelling and qualifier variations via edit distance and fuzzy token overlap, with deterministic conflict guards for strength, dosage form, laterality, variant letters and opposite prefixes (#28).
   - Matches names across Latin and Devanagari scripts with rule-based romanization and Indic phonetic keys (#89). **IndicXlit** (AI4Bharat) is *not used*: its fairseq dependency has no Python 3.11 wheels (#29, open).
@@ -39,6 +40,7 @@ BillNyay compares itemized hospital bills with a small curated set of government
 - **Package View**: Puts an operation next to the lines the CGHS document counts in its price, and compares the sum with the package rate (`billnyay/package_view.py`, ADR-050).
 - **Kinds of Charge**: Sorts bill lines into room, doctor visits, treatment, tests, medicines, supplies, implants and fees, and adds up each (`billnyay/line_kinds.py`, `kadi/line_categories.py`, ADR-048).
 - **Hindi and Marathi Bills**: Reads each line in English bill wording and applies the same rules; a line with an unknown word is not compared (`kadi/bill_words.py`, ADR-049).
+- **Dated Lines**: Leaves out a date or serial number in front of a name when it looks up the rate; the stored name keeps it (`without_leading_date` in `kadi/line_items.py`, ADR-051).
 - **Comparison Basis and Plausibility** (`rate_basis.py`, `plausibility.py`): compares per unit only when the line's units are known, and holds back lines whose figures do not add up.
 - **5-Agent Multi-Agent Chain**:
   1. `DocumentAuditor`: Categorizes and benchmarks bill charges against CGHS codes.
@@ -117,7 +119,7 @@ DawaCheck empowers patients to reduce recurring pharmaceutical expenses.
 
 ### `apps/mobile` (React Native / Expo Client)
 - Expo client for patients, with sign-in, the five checks and a camera capture screen with framing guides.
-- No edge detection or perspective correction, and no notifications: the reminder planner (`services/slaReminders.ts`) is not connected to a notification service.
+- No edge detection or perspective correction on the phone (the server straightens a photo after upload, ADR-051), and no notifications: the reminder planner (`services/slaReminders.ts`) is not connected to a notification service.
 - Not published to an app store; device testing is outstanding.
 
 ---
