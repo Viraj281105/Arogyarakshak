@@ -48,7 +48,7 @@ One invented letter in four steps, then a picture for each paper you might have.
 
 ### On a narrow screen, and in Marathi
 
-<img src="docs/assets/readme/phone-width.webp" alt="Four screens of the web app at phone width, the last one in Marathi" width="100%">
+<img src="docs/assets/readme/phone-width.webp" alt="Four screens of the web app at phone width: the home page, My cases with one invented case and 90 days left, the claim denial check, and the same check in Marathi" width="100%">
 
 The web app at phone width (not the native app). Hindi and Marathi text is machine-written and unreviewed.
 
