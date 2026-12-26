@@ -127,4 +127,4 @@ can put files back into the wheel that the configuration now excludes.
   ordering (scan and sign before tagging), opt-in publishing, SHA pins, no expressions in
   shell code.
 
-None of this has run on GitHub yet: the first tag is the first real run.
+The workflow has run on GitHub since `v1.0.0-rc.1` (2026-12-10).
