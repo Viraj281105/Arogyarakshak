@@ -36,6 +36,7 @@ BillNyay compares itemized hospital bills with a small curated set of government
 ### Core Responsibilities
 - **CGHS Rate Benchmarking**: Compares line items with Central Government Health Scheme (CGHS) rates effective 13 October 2025, NABH, Tier I (48 hand-picked names in `billnyay/data/cghs_rates.json`, ADR-032, then all 1,998 rows in `cghs_full_tier1.json`, ADR-043). Only a line that fits one row is compared; when several may fit, the person chooses. The rate follows the hospital's city, accreditation and ward when the person gives them (`billnyay/hospital.py`, ADR-044).
 - **Bill Checks Without a Rate**: Asks about repeated lines, a total that does not add up, more days than the stay, and care billed beside a package (`billnyay/bill_checks.py`, ADR-047).
+- **Package View**: Puts an operation next to the lines the CGHS document counts in its price, and compares the sum with the package rate (`billnyay/package_view.py`, ADR-050).
 - **Kinds of Charge**: Sorts bill lines into room, doctor visits, treatment, tests, medicines, supplies, implants and fees, and adds up each (`billnyay/line_kinds.py`, `kadi/line_categories.py`, ADR-048).
 - **Hindi and Marathi Bills**: Reads each line in English bill wording and applies the same rules; a line with an unknown word is not compared (`kadi/bill_words.py`, ADR-049).
 - **Comparison Basis and Plausibility** (`rate_basis.py`, `plausibility.py`): compares per unit only when the line's units are known, and holds back lines whose figures do not add up.

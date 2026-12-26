@@ -229,7 +229,14 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-25) — Kadi and BillNyay: bills in Hindi and Marathi (branch `feat/kadi-hindi-marathi-bill-lines`, pull request open)
+### Task (2026-12-26) — BillNyay: an operation and what was billed beside it (branch `feat/billnyay-package-view`, pull request open)
+- When a line is matched to an operation, the audit adds `packages`: the lines the CGHS document counts in the price, those billed on top, and one comparison of the sum. No line or total changes. Decision: ADR-050. No route or migration.
+- **Each group must cite the document** (Annexures II and IV, pages 315 to 327 of `data/raw/cghs_rates.pdf`). What it does not name stays "not named". Which rows are operations, how long a package lasts and the word lists are our own rules and need a check by someone who knows hospital billing.
+- The view fits only a stay for that operation. The app cannot know this and says so.
+- Also fixed: a hospital's PIN code after a city name was read as a charge (`_PLACE_AND_PIN_RE` in `kadi/line_items.py`). A town that is not in that list still needs an address word or "hospital" beside the PIN code.
+- Android bundle 2,272,896 B of 2,300,000 B: about 27 KB left. Tried in the browser with an invented hernia bill, not on a phone. Next: bill reading, B6 (several pages, two columns, phone photos).
+
+### Task (2026-12-25) — Kadi and BillNyay: bills in Hindi and Marathi (merged as PR 261)
 - Lines written only in Hindi or Marathi were dropped at upload. `kadi/bill_words.py` now reads them in English bill wording, and the English rules do the rest. The stored name stays as printed. Decision: ADR-049. No route or migration; one new field, `audit_items[].read_as`.
 - A rate is used only when every word is understood. An amount that could not be placed marks the bill "partly read" (`has_unread_amounts` in `kadi/line_items.py`).
 - **New bill rules must read `read_in_english(name).text`, never the raw name.** `bill_checks.py` does it once, in `_worded`.

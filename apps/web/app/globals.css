@@ -3411,6 +3411,8 @@ tbody tr:hover {
 
 .bn-questions li ul { gap: 0.15rem; margin: 0.4rem 0; }
 
+.bn-questions .code-tabular { white-space: nowrap; }
+
 .bn-lines-head {
   display: flex;
   justify-content: space-between;

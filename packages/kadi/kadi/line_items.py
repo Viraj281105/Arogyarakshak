@@ -118,6 +118,33 @@ _ADDRESS_WORD_RE = re.compile(
     r"\b(?:plot|road|marg|nagar|street|lane|sector|floor|chowk|colony|peth|society|opposite|near)\b", re.IGNORECASE
 )
 _PIN_RE = re.compile(r"^[1-9]\d{5}$")
+# "City Hospital, Pune - 411 001": the name of a hospital, a large city or a state, then six digits written as a PIN code. A price has
+# a comma, a currency or a charge before it.
+_PLACES = (
+    "agra|ahmedabad|ahmednagar|ajmer|akola|aligarh|allahabad|amravati|amritsar|asansol|aurangabad|bangalore|bareilly|belagavi|belgaum|bengaluru|"
+    "bhavnagar|bhilai|bhiwandi|bhopal|bhubaneswar|bikaner|bokaro|bombay|calicut|chandigarh|chennai|cochin|coimbatore|cuttack|dehradun|delhi|dhanbad|"
+    "dharwad|dhule|durgapur|erode|ernakulam|faridabad|firozabad|gandhinagar|ghaziabad|gorakhpur|gulbarga|guntur|gurgaon|gurugram|guwahati|gwalior|"
+    "howrah|hubli|hubballi|hyderabad|indore|jabalpur|jaipur|jalandhar|jalgaon|jammu|jamnagar|jamshedpur|jhansi|jodhpur|kalyan|kannur|kanpur|karad|"
+    "kochi|kolhapur|kolkata|kollam|kota|kottayam|kozhikode|latur|lucknow|ludhiana|madurai|malappuram|malegaon|mangalore|mangaluru|meerut|moradabad|"
+    "mumbai|mysore|mysuru|nagpur|nanded|nashik|nasik|navi mumbai|nellore|noida|panaji|patna|pimpri|chinchwad|pondicherry|prayagraj|puducherry|pune|"
+    "raipur|rajkot|ranchi|ratnagiri|rourkela|saharanpur|salem|sambhajinagar|sangli|satara|secunderabad|shimla|siliguri|solapur|srinagar|surat|thane|"
+    "thiruvananthapuram|thrissur|tiruchirappalli|tirupati|tiruppur|trichy|trivandrum|udaipur|ujjain|vadodara|varanasi|vasai|vijayawada|virar|"
+    "visakhapatnam|warangal|"
+    "andhra pradesh|assam|bihar|chhattisgarh|goa|gujarat|haryana|himachal pradesh|jharkhand|karnataka|kerala|madhya pradesh|maharashtra|manipur|"
+    "meghalaya|odisha|punjab|rajasthan|sikkim|tamil ?nadu|telangana|tripura|uttar pradesh|uttarakhand|west bengal|india"
+)
+_PLACE_AND_PIN_RE = re.compile(
+    rf"\b(?:{_PLACES}|hospital|clinic|nursing home|medical cent(?:re|er)|pin ?code)(?: ?\([a-z]{{1,6}}\))?[ :.,\-–]{{1,4}}[1-9]\d{{2}}[ \-]?\d{{3}}[ .]{{0,2}}$|"
+    r"\b(?:dist|district|taluka|tehsil)\b[^\d]{1,40}[1-9]\d{2} ?\d{3}$|"
+    r"(?:^|, ?)pin[ :.\-–]{1,3}[1-9]\d{5}$",  # not "Schanz Pin 125500"
+    re.IGNORECASE,
+)
+# A line that names a service is a charge, whatever place it mentions ("Ambulance to Mumbai 150500").
+_SERVICE_RE = re.compile(
+    r"\b(?:ambulance|transport\w*|transfer|travel|visits?|consult\w*|doctor|surgeon|surgery|operation|room|ward|bed|stay|icu|tests?|lab|scans?|"
+    r"charges?|fees?|cost|package|treatment|medicines?|pharmacy|nursing care|procedure|bill|total|amount|deposit|advance|paid)\b",
+    re.IGNORECASE,
+)
 
 # Header fields of a bill or letter, whose number or date is not a price.
 _HEADER_FIELD_RE = re.compile(
@@ -484,6 +511,14 @@ def _is_address(name: str, raw_amount: str) -> bool:
     )
 
 
+def _ends_in_a_pin_code(line: str) -> bool:
+    if not _PLACE_AND_PIN_RE.search(line) or _SERVICE_RE.search(line):
+        return False
+    first, last = re.search(r"(\d{3})[ \-]?(\d{3})[ .]*$", line).groups()
+    # A round figure is taken as a price ("City Hospital 250000"), and so are a rate and its multiple ("Oxygen Pune 200 400").
+    return last != "000" and (int(last) % int(first) != 0 or f"{first}{last}" in line)
+
+
 def line_in_english(line: str) -> EnglishReading:
     """A whole line, amount included, with its Hindi and Marathi words in English."""
     return read_in_english(_squeeze(line))
@@ -510,6 +545,8 @@ def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
     """Parses one line into ``{"item", "charged"}``, or None if it is not a charge."""
     line = _squeeze(line)
     if _DIAGNOSIS_LINE_RE.match(read_in_english(line).text):
+        return None
+    if _ends_in_a_pin_code(line):
         return None
     row = _table_row(line)
     if row:

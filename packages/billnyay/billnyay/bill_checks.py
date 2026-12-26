@@ -204,6 +204,12 @@ def _day(value: Any) -> Optional[date]:
         return None
 
 
+def stay_of(facts: Optional[Mapping[str, Any]]) -> Optional[Tuple[date, date]]:
+    """The first and the last day of the stay, when both were read and fit together."""
+    first, last = _day((facts or {}).get("admission")), _day((facts or {}).get("discharge"))
+    return None if first is None or last is None or last < first else (first, last)
+
+
 def _days(lines: List[BillLine], facts: Optional[Mapping[str, Any]]) -> Tuple[List[BillFinding], Optional[str]]:
     rooms: List[Tuple[BillLine, int]] = []
     others: List[Tuple[BillLine, int]] = []
@@ -217,9 +223,10 @@ def _days(lines: List[BillLine], facts: Optional[Mapping[str, Any]]) -> Tuple[Li
             others.append((line, int(count)))
     if not rooms and not others:
         return [], None
-    first, last = _day((facts or {}).get("admission")), _day((facts or {}).get("discharge"))
-    if first is None or last is None or last < first:
+    dates = stay_of(facts)
+    if dates is None:
         return [], "not_read" if facts is None else "no_dates"
+    first, last = dates
     # The first and the last day may both be billed.
     stay = (last - first).days + 1
     findings = []

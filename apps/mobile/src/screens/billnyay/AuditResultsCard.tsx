@@ -7,6 +7,7 @@ import { Icon } from '../../components/ui/Icon';
 import { BillNyayAuditResponse } from '../../api';
 import { linesToChoose, linesToCount } from '../../shared/api-client';
 import { tr } from '../../translations/tr';
+import { OperationPackage } from './OperationPackage';
 import { BillQuestions } from './BillQuestions';
 import { CghsRowPicker, SaveChoice } from './CghsRowPicker';
 import { HospitalDetails, SaveHospital } from './HospitalDetails';
@@ -80,6 +81,7 @@ export const AuditResultsCard: React.FC<{
       )}
 
       <MoneyByKind groups={auditResult.by_kind} />
+      <OperationPackage views={auditResult.packages} />
       {auditResult.audit_items.length > 0 && <BillQuestions checks={auditResult.bill_checks} />}
 
       {auditResult.audit_items.map((item, idx) => {

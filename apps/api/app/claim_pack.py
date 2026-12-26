@@ -171,6 +171,49 @@ def _bill_check_lines(checks: Dict[str, Any]) -> List[str]:
     return out
 
 
+_PLACES = {
+    "included": "Counted in the CGHS package price",
+    "may_be_included": "May be counted in it (tests count when they are routine or for this operation)",
+    "separate": "Billed on top of a package, also under CGHS",
+    "not_covered": "Personal items the CGHS list does not pay for",
+    "not_stated": "Not named in the CGHS document",
+}
+_NO_COMPARISON = {
+    "longer_stay": "the stay was longer than the package covers, so later days may be billed on top",
+    "count_missing": "the operation line does not say how many eyes, sides or sessions it covers",
+    "lines_unclear": "the bill may list some charges twice",
+}
+
+
+def _package_lines(views: List[Dict[str, Any]]) -> List[str]:
+    """An operation and what was billed beside it (ADR-050)."""
+    if not views:
+        return []
+    out = [
+        "", "THE OPERATION AND WHAT WAS BILLED WITH IT",
+        "The CGHS rate for an operation is one price for the whole stay. This fits only if the stay was for this operation.",
+        "It does not bind a private hospital, which may have its own package: ask what its price for the operation includes.",
+    ]
+    for v in views:
+        for o in v["operations"]:
+            rate = _money(o["reference"]) if o.get("reference") is not None else "not compared"
+            out.append(f"- {o['item_name']}: charged {_money(o['charged'])}; CGHS row {o['code']}, {o['name']}: {rate}")
+        if v.get("no_comparison"):
+            out.append(f"    not compared: {_NO_COMPARISON[v['no_comparison']]}.")
+        else:
+            more = f", {_money(v['difference'])} less than was billed" if v.get("difference") else ", so the bill is not above it"
+            out.append(f"    The operation and the lines its CGHS price includes: {_money(v['billed'])}. CGHS package rate: {_money(v['reference'])}{more}.")
+            out.append(f"    The package rate covers a stay of up to {v['days_covered']} days.")
+            if len(v["operations"]) > 1:
+                out.append("    For several operations, the highest rate and 75% of each other one were used. CGHS may pay less.")
+        for g in v["groups"]:
+            out.append(f"    {_PLACES[g['place']]}: {_money(g['amount'])}")
+            out += [f"      {x['item_name']}: {_money(x['charged'])}" + (f" -- {x['clause']}" if x.get("clause") else "") for x in g["lines"]]
+        if v.get("document"):
+            out.append(f"    from: {v['document']}")
+    return out
+
+
 _KINDS = {
     "room": "Room, nursing and food", "doctor": "Doctor visits", "treatment": "Operations and treatment", "tests": "Tests and scans",
     "medicines": "Medicines", "supplies": "Supplies and equipment", "implants": "Implants", "fees": "Registration, records and ambulance",
@@ -231,6 +274,7 @@ def _audit_section(data: ClaimPackInput) -> _Section:
             lines.append(f"    CGHS row {row['code']}: {row['name']}{chosen}")
         if it.get("not_benchmarked_reason"):
             lines.append(f"    why not checked: {it['not_benchmarked_reason']}")
+    lines += _package_lines(a.get("packages") or [])
     lines += _bill_check_lines(a.get("bill_checks") or {})
     return _Section(
         "bill_audit", "03_bill_audit.txt", "Hospital bill audit", True, [OCR_EXTRACTED, RULE_COMPUTED],

@@ -72,3 +72,33 @@ def test_without_a_line_above_the_reference_the_letter_does_not_speak_of_one():
 def test_a_letter_with_one_question_is_a_complete_bill_query(language, finding):
     card = run_judge_agent(render_bill_query_letter([], None, language, findings=[finding]), letter_kind="hospital_bill_query")
     assert card.issues == []
+
+
+# --- an operation above its package rate (ADR-050) ------------------------------
+def _package(lines):
+    from billnyay.package_view import PackageGroup, PackageLine, PackageOperation, PackageView
+
+    return PackageView(
+        operations=[PackageOperation(item_name="Appendicectomy", charged=40000, code="AG045", name="Appendicectomy", reference=35000)],
+        groups=[PackageGroup(place="included", amount=1, lines=[PackageLine(item_name=n, charged=c) for n, c in lines])],
+        billed=63000, reference=35000, difference=28000, days_covered=7,
+    )
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+def test_the_letter_names_the_largest_lines_and_counts_the_rest(language):
+    text = render_bill_query_letter([], None, language, packages=[_package([(f"Item {n}", 100 + n) for n in range(30)])])
+    asked = next(line for line in text.splitlines() if "Appendicectomy" in line)
+    assert "Item 29 (₹129)" in asked and "Item 22 " in asked and "Item 21 " not in asked and "22" in asked.split("Item 22")[1]
+    assert "₹63,000" in asked and "₹35,000" in asked and "AG045" in asked and "{" not in text
+
+
+def test_only_an_operation_above_its_rate_is_worth_asking_about():
+    from billnyay.package_view import worth_asking
+
+    view = _package([("OT Charges", 15000)])
+    within = view.model_copy(update={"difference": 0.0})
+    not_compared = view.model_copy(update={"difference": None})
+    assert worth_asking([view, within, not_compared]) == [view]
+    own = BillFinding(kind="beside_package", lines=[], lines_total=1)
+    assert worth_asking([view], [own]) == []

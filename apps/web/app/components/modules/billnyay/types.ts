@@ -1,5 +1,5 @@
 import type { ClinicalStatement, EvidenceItem, SafetyEscalation } from "../../../lib/clinical";
-import type { AuditHospital, BillChecks, CghsRow, KindTotal, LineCount, LineKind } from "../../../shared/api-client";
+import type { AuditHospital, BillChecks, CghsRow, KindTotal, PackageView, LineCount, LineKind } from "../../../shared/api-client";
 import type { Explanation } from "../../../lib/explanation";
 
 // --- Clinical plausibility (ADR-011): bounded, never a necessity determination ---
@@ -81,6 +81,8 @@ export interface AuditResponse {
   bill_checks?: BillChecks;
   /** What each kind of charge adds up to, largest first (ADR-048). */
   by_kind?: KindTotal[];
+  /** An operation and what was billed beside it (ADR-050). */
+  packages?: PackageView[];
 }
 
 // --- Appeal Response Types (matching backend AppealResponse schema, #18/#66) ---

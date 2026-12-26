@@ -2778,6 +2778,11 @@ export interface components {
              *     }
              */
             hospital: components["schemas"]["AuditHospital"];
+            /**
+             * Packages
+             * @default []
+             */
+            packages: components["schemas"]["PackageView"][];
             /** Potential Savings */
             potential_savings: number;
             /** Total Benchmark */
@@ -4580,6 +4585,65 @@ export interface components {
             total_charged: number;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /** PackageGroup */
+        PackageGroup: {
+            /** Amount */
+            amount: number;
+            /** Lines */
+            lines: components["schemas"]["PackageLine"][];
+            /**
+             * Place
+             * @enum {string}
+             */
+            place: "included" | "may_be_included" | "separate" | "not_covered" | "not_stated";
+        };
+        /** PackageLine */
+        PackageLine: {
+            /** Charged */
+            charged: number;
+            /** Clause */
+            clause?: string | null;
+            /** Item Name */
+            item_name: string;
+            /** Line Id */
+            line_id?: string | null;
+        };
+        /** PackageOperation */
+        PackageOperation: {
+            /** Charged */
+            charged: number;
+            /** Code */
+            code: string;
+            /** Item Name */
+            item_name: string;
+            /** Line Id */
+            line_id?: string | null;
+            /** Name */
+            name: string;
+            /** Reference */
+            reference?: number | null;
+        };
+        /** PackageView */
+        PackageView: {
+            /** Billed */
+            billed: number;
+            /** Days Covered */
+            days_covered: number;
+            /** Days Stayed */
+            days_stayed?: number | null;
+            /** Difference */
+            difference?: number | null;
+            /** Document */
+            document?: string | null;
+            /** Groups */
+            groups: components["schemas"]["PackageGroup"][];
+            /** No Comparison */
+            no_comparison?: ("longer_stay" | "count_missing" | "lines_unclear") | null;
+            /** Operations */
+            operations: components["schemas"]["PackageOperation"][];
+            /** Reference */
+            reference?: number | null;
         };
         /** PlaybookWrite */
         PlaybookWrite: {
