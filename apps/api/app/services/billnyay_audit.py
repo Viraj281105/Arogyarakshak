@@ -28,6 +28,7 @@ from billnyay.explain import explain_audit_line
 from billnyay.hospital import Hospital, describe, entry_at, rate_version
 from billnyay.package_view import PackageView, PricedLine, view_packages
 from billnyay.line_kinds import KindTotal, LineKind, kind_of_line, money_by_kind
+from billnyay.question_list import AuditedLine, BillQuestion, list_questions
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line, count_words, most_possible
 from kadi.bill_words import read_in_english
@@ -281,6 +282,8 @@ class AuditResponse(BaseModel):
     # An operation, the lines the CGHS document counts in its package, and what they come to together (ADR-050). It
     # changes no line and no sum above. Defaulted like `hospital`.
     packages: List[PackageView] = []
+    # The points the person can put in the letter to the hospital, biggest first (ADR-054). Defaulted like `hospital`.
+    questions: List[BillQuestion] = []
 
 
 async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
@@ -299,6 +302,10 @@ async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
     audit.packages = view_packages(
         [_priced_line(row, item) for row, item in zip(audit.audit_items, billing_items)], facts,
         audit.bill_checks.findings, audit.bill_checks.not_checked,
+    )
+    audit.questions = list_questions(
+        [AuditedLine(i.line_id, i.item_name, i.charged, i.cghs_benchmark, i.status) for i in audit.audit_items],
+        audit.bill_checks.findings, audit.packages,
     )
     return audit
 

@@ -23,6 +23,8 @@ features; the legal wording still needs a practitioner's review.
 - **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
 
 ### Fixed
+- **A letter to the hospital could stay on screen after the audit had changed.** It is now removed when you run the audit again, answer a question about a line or
+  change a tick (ADR-054).
 - **Bills with a code beside each item mostly got no CGHS rate.** "SR1040 Serum Urea" is now read as "Serum Urea", and a tax code (HSN, SAC) behind the name is
   left out too. Names that only look like a code stay, such as "CA125" or "Dolo 650". Bills added earlier must be added again (ADR-053).
 - **On bills that print the rate before the quantity, the two were swapped**, so an overcharge could look fair. The heading of the table now decides, and when it does
@@ -62,6 +64,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **The bill result starts with what to ask the hospital** (ADR-054). The biggest amount comes first, each point has one plain question and a tick box, and the letter
+  asks only about the points you tick. You can also tick a line that has no CGHS rate and ask what it covers. No AI is used for this letter. All lines are shown in
+  three groups: above the CGHS rate, compared and not above it, and not compared. Web and phone, in three languages; the Hindi and Marathi need a native speaker's check.
 - **Scanned PDFs, bills with two lists side by side, and poor phone photos are read** (ADR-051). A scanned PDF gave no lines before; now up to 6 of its pages
   are read (`OCR_MAX_PAGES`, 3 before) and the app says how many were not. A photo is cut to the page, evenly lit, turned the right way up and levelled first,
   in memory only. On 48 unseen invented bills, 73% of the lines are read (31% before) and wrong amounts fell from 28 to 5: 94% on

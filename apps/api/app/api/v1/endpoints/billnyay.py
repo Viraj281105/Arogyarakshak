@@ -9,10 +9,10 @@ the work lives in ``app.services.billnyay_audit`` (CGHS audit),
 """
 
 import logging
-from typing import Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.contract import file_response
@@ -137,14 +137,22 @@ async def set_line_count(
         )
 
 
+class LetterPoints(BaseModel):
+    """The ids of the audit's `questions` to ask the hospital about, or null for the usual letter."""
+
+    include: Optional[List[Annotated[str, StringConstraints(max_length=300)]]] = Field(default=None, min_length=1, max_length=500)
+
+
 @router.post("/cases/{case_id}/appeal", response_model=AppealResponse)
 async def draft_appeal(
     case_id: str,
+    points: Optional[LetterPoints] = None,
     language: str = Query("en", description="Appeal letter language: en, hi, or mr (#39)."),
     case: KadiCase = Depends(require_case_access),
     db: AsyncSession = Depends(get_db),
 ):
-    """Runs the 5-agent pipeline to generate an IRDAI-compliant appeal letter."""
+    """Runs the 5-agent pipeline to generate an IRDAI-compliant appeal letter. With `include`, writes the letter to the
+    hospital with only those points of the bill audit instead; no language model is used for it."""
     if language not in ("en", "hi", "mr"):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -152,7 +160,14 @@ async def draft_appeal(
         )
     require_case_consent(case)
     try:
+        if points and points.include:
+            return await appeal_service.draft_picked_bill_letter(db, case_id, language, points.include)
         return await appeal_service.draft_case_appeal(db, case_id, language)
+    except appeal_service.PointsChanged:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The bill has changed since you picked these points. Run the audit again, then write the letter.",
+        )
     except appeal_service.AppealDraftingFailed:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,

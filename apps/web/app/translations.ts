@@ -45,7 +45,6 @@ export interface Translations {
       chargedTotal: string;
       cghsBenchmark: string;
       potentialSavings: string;
-      overchargesTitle: string;
       itemCol: string;
       chargedCol: string;
       cghsCol: string;
@@ -208,7 +207,6 @@ export const translations: Record<Language, Translations> = {
         chargedTotal: "Total billed",
         cghsBenchmark: "CGHS reference (compared lines)",
         potentialSavings: "Above CGHS reference",
-        overchargesTitle: "Flagged Hospital Line Items",
         itemCol: "Line Item",
         chargedCol: "Hospital Charged",
         cghsCol: "CGHS reference",
@@ -339,7 +337,6 @@ export const translations: Record<Language, Translations> = {
         chargedTotal: "अस्पताल द्वारा लिया गया कुल शुल्क",
         cghsBenchmark: "CGHS संदर्भ दर (तुलना किए गए मद)",
         potentialSavings: "CGHS संदर्भ से अधिक",
-        overchargesTitle: "चिह्नित अधिक शुल्क वाले मद",
         itemCol: "मद का नाम",
         chargedCol: "अस्पताल शुल्क",
         cghsCol: "मानक दर",
@@ -470,7 +467,6 @@ export const translations: Record<Language, Translations> = {
         chargedTotal: "हॉस्पिटलने आकारलेले एकूण शुल्क",
         cghsBenchmark: "CGHS संदर्भ दर (तुलना केलेले घटक)",
         potentialSavings: "CGHS संदर्भापेक्षा जास्त",
-        overchargesTitle: "जास्त दर आकारलेले घटक",
         itemCol: "घटकाचे नाव",
         chargedCol: "हॉस्पिटल शुल्क",
         cghsCol: "शासकीय दर",

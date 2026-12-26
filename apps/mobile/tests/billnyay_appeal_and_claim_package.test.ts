@@ -47,8 +47,7 @@ describe('BillNyay appeal pipeline is wired to the mobile client (#18/#39/#65/#6
   });
 
   it('BillNyayScreen calls api.billnyay.appeal and stores the result', () => {
-    assert.ok(/api\.billnyay\.appeal\(caseId, language\)/.test(billNyayScreenSrc));
-    assert.ok(/setAppealResult\(result\)/.test(billNyayScreenSrc));
+    assert.ok(/written = await api\.billnyay\.appeal\(caseId, language, include\);[\s\S]{0,160}setAppealResult\(written\)/.test(billNyayScreenSrc));
   });
 
   it('the draft-appeal button is only offered once a case exists', () => {

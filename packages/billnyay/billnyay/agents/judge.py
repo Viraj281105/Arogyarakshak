@@ -329,6 +329,7 @@ def _score_hallucination_risk(letter: str, denial_details: Any) -> "tuple[int, L
 
 _RUPEE_AMOUNT = re.compile(r"₹\s?\d[\d,]*")
 _QUERY_REQUEST = re.compile(r"explanation|स्पष्टीकरण|लेखी|written", re.IGNORECASE)
+_BILLED_SEPARATELY = re.compile(r"billed separately|अलग से बिल|वेगळे बिल", re.IGNORECASE)
 _QUERY_CAVEAT = re.compile(r"not a cap|सीमा नहीं|मर्यादा नाही", re.IGNORECASE)
 _DENIAL_CLAIM = re.compile(r"\bDEN-[A-Z0-9]+\b|\brejected claim\b|\bclaim (?:was|has been) (?:rejected|repudiated|denied)\b|\brepudiat", re.IGNORECASE)
 
@@ -338,9 +339,10 @@ def _score_bill_query(letter: str) -> "tuple[int, int, List[Issue]]":
     denial code, clinical justification or statutory section, so the denial-appeal checks do not
     apply. Returns (itemised score, structural score, issues)."""
     issues: List[Issue] = []
-    # A line compared with CGHS has two amounts: the billed one and the reference. A question that needs no rate has one.
+    # A line compared with CGHS has two amounts: the billed one and the reference. A question that needs no rate has one,
+    # and so has a line CGHS counts in another charge.
     names_cghs = "CGHS" in letter
-    itemised = len(_RUPEE_AMOUNT.findall(letter)) >= (2 if names_cghs else 1)
+    itemised = len(_RUPEE_AMOUNT.findall(letter)) >= (2 if names_cghs and not _BILLED_SEPARATELY.search(letter) else 1)
     if not itemised:
         issues.append(
             Issue(

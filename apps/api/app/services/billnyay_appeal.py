@@ -43,11 +43,12 @@ from billnyay.agents.consensus import (
     vote_from_regulatory,
 )
 from billnyay.agents.feedback_loop import DraftingResult, draft_with_self_correction
-from billnyay.agents.judge import run_judge_agent
+from billnyay.agents.judge import JudgeScorecard, run_judge_agent
 from billnyay.agents.regulatory import run_regulatory_agent
-from billnyay.package_view import worth_asking
+from billnyay.bill_checks import FindingLine
 from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
 from billnyay.hospital import rate_version
+from billnyay.question_list import BillQuestion
 from billnyay.tools.pdf_compiler import compile_appeal_packet_bytes
 from billnyay.tools.pdf_integrity import compute_sha256, sign_document
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
@@ -79,7 +80,8 @@ class AppealResponse(BaseModel):
     # True when an AI draft was discarded because it stated a detail that is in none of its sources.
     ai_draft_blocked: bool = False
     # #65 — cooperative pre-drafting vote across Auditor/Clinician/Regulatory, surfaced
-    # alongside (not instead of) the Judge's own scoring of the finished letter.
+    # alongside (not instead of) the Judge's own scoring of the finished letter. Empty for a
+    # letter with picked points: no agent votes on it.
     consensus: Dict[str, Any]
     # #68 — how many times the Barrister re-drafted after a needs_revision verdict.
     revision_count: int = 0
@@ -116,6 +118,10 @@ class GrievanceResponse(BaseModel):
 
 class AppealDraftingFailed(Exception):
     """The Barrister Agent returned no letter."""
+
+
+class PointsChanged(Exception):
+    """A picked point is not in the audit of the bill as it is now."""
 
 
 @dataclass
@@ -198,29 +204,92 @@ async def load_appeal(db: AsyncSession, case_id: str) -> Optional[BillNyayAppeal
     return result.scalar_one_or_none()
 
 
+async def _bill_letter(
+    db: AsyncSession, case_id: str, language: str, audit: billnyay_audit.AuditResponse, asked: List[BillQuestion]
+) -> str:
+    """The letter to the hospital with exactly these points of the audit, in the order of the bill."""
+    def about(kind: str, items: list) -> list:
+        return [items[place] for place in sorted(q.index for q in asked if q.about == kind)]
+
+    items = about("line", audit.audit_items)
+    hospital = await hospital_of(db, case_id)
+    return render_bill_query_letter(
+        [
+            QueriedLine(
+                item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis,
+                row=f"{i.cghs_row.code}, {i.cghs_row.name}" if i.cghs_row else None,
+                count_from_patient=bool(i.count and i.count.answer),
+            )
+            for i in items if i.status == "overcharged"
+        ],
+        rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital,
+        findings=about("finding", audit.bill_checks.findings), packages=about("package", audit.packages),
+        separate=[FindingLine(item_name=i.item_name, charged=i.charged) for i in items if i.status == "bundled"],
+        unexplained=[FindingLine(item_name=i.item_name, charged=i.charged) for i in items if i.status == "not_benchmarked"],
+    )
+
+
 async def offline_bill_query_letter(
     db: AsyncSession, case_id: str, language: str, *, has_insurer_letter: bool = False
 ) -> Optional[str]:
-    """Offline only: a letter built from this case's CGHS audit when it has lines above the
-    reference or questions that need no rate, else None. When the case has a letter from the insurer, such a
-    question alone does not replace the appeal. Without a language model the generic letter is an insurer claim-
-    rejection appeal, which does not fit a hospital bill with no denial (demo Scenario A)."""
+    """Offline only: a letter with every suggested point of this case's audit, or None when there is none. When the case
+    has a letter from the insurer, only a line above the reference replaces the appeal. Without a language model the
+    generic letter is an insurer claim-rejection appeal, which does not fit a hospital bill with no denial (demo Scenario A)."""
     audit = await billnyay_audit.build_case_audit(case_id, db)
-    lines = [
-        QueriedLine(
-            item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis,
-            row=f"{i.cghs_row.code}, {i.cghs_row.name}" if i.cghs_row else None,
-            count_from_patient=bool(i.count and i.count.answer),
-        )
-        for i in audit.audit_items
-        if i.status == "overcharged" and i.cghs_benchmark is not None
-    ]
-    findings = audit.bill_checks.findings
-    packages = worth_asking(audit.packages, findings)
-    if not lines and (has_insurer_letter or not (findings or packages)):
+    asked = [q for q in audit.questions if q.suggested]
+    above = any(i.status == "overcharged" for i in audit.audit_items)
+    if not asked or (has_insurer_letter and not above):
         return None
-    hospital = await hospital_of(db, case_id)
-    return render_bill_query_letter(lines, rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital, findings, packages)
+    return await _bill_letter(db, case_id, language, audit, asked)
+
+
+async def draft_picked_bill_letter(db: AsyncSession, case_id: str, language: str, include: List[str]) -> AppealResponse:
+    """The letter to the hospital with only the points the person picked (ADR-054). No language model is used."""
+    audit = await billnyay_audit.build_case_audit(case_id, db)
+    picked = set(include)
+    asked = [q for q in audit.questions if q.id in picked]
+    if len(asked) != len(picked):
+        raise PointsChanged()
+    letter = await _bill_letter(db, case_id, language, audit, asked)
+    return await _save_letter(
+        db, case_id, language, letter, run_judge_agent(appeal_letter=letter, letter_kind="hospital_bill_query"),
+        letter_kind="hospital_bill_query", llm_backed=False, denial_facts_extracted=False, consensus={},
+    )
+
+
+async def _save_letter(
+    db: AsyncSession, case_id: str, language: str, letter: str, scorecard: JudgeScorecard, **details: Any
+) -> AppealResponse:
+    """Stores the letter as the case's signed PDF, in place of an earlier one, and returns it."""
+    # ADR-011: finalized human statements, rendered verbatim by deterministic code. The
+    # LLM-drafted letter never contains them.
+    statements, annex = await clinical_annex_for(db, case_id)
+    pdf_bytes, sha256, signature = await render_signed_pdf(letter, case_id, annex)
+
+    record = await load_appeal(db, case_id)
+    if record is None:
+        record = BillNyayAppeal(id=f"APPEAL-{uuid.uuid4().hex[:10]}", case_id=case_id)
+        db.add(record)
+    record.appeal_letter = letter
+    record.pdf_bytes = pdf_bytes
+    record.sha256_hash = sha256
+    record.hmac_signature = signature
+    await db.commit()
+
+    return AppealResponse(
+        case_id=case_id,
+        appeal_letter=letter,
+        scorecard=scorecard.model_dump(),
+        status=scorecard.status,
+        document_sha256=sha256,
+        pdf_download_url=f"/api/v1/billnyay/cases/{case_id}/appeal/pdf",
+        language=language,
+        human_clinical_statement_attached=bool(statements),
+        clinical_statements=[statement_view(s) for s in statements],
+        clinical_annex=annex,
+        clinical_statement_notice="" if statements else NO_HUMAN_STATEMENT_NOTICE,
+        **details,
+    )
 
 
 async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> AppealResponse:
@@ -290,27 +359,8 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
             regulatory_evidence=regulatory_evidence,
         )
 
-    # ADR-011: finalized human statements, rendered verbatim by deterministic code. The
-    # LLM-drafted letter never contains them.
-    statements, annex = await clinical_annex_for(db, case_id)
-    pdf_bytes, sha256, signature = await render_signed_pdf(drafting.appeal_letter, case_id, annex)
-
-    record = await load_appeal(db, case_id)
-    if record is None:
-        record = BillNyayAppeal(id=f"APPEAL-{uuid.uuid4().hex[:10]}", case_id=case_id)
-        db.add(record)
-    record.appeal_letter = drafting.appeal_letter
-    record.pdf_bytes = pdf_bytes
-    record.sha256_hash = sha256
-    record.hmac_signature = signature
-    await db.commit()
-
-    scorecard = drafting.scorecard
-    return AppealResponse(
-        case_id=case_id,
-        appeal_letter=drafting.appeal_letter,
-        scorecard=scorecard.model_dump(),
-        status=scorecard.status,
+    return await _save_letter(
+        db, case_id, language, drafting.appeal_letter, drafting.scorecard,
         llm_backed=ai_draft and not ai_draft_blocked,
         ai_draft_blocked=ai_draft_blocked,
         denial_facts_extracted=extraction.facts_extracted,
@@ -318,13 +368,6 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         consensus=consensus.model_dump(mode="json"),
         revision_count=drafting.revision_count,
         revision_history=[r.model_dump() for r in drafting.revision_history],
-        document_sha256=sha256,
-        pdf_download_url=f"/api/v1/billnyay/cases/{case_id}/appeal/pdf",
-        language=language,
-        human_clinical_statement_attached=bool(statements),
-        clinical_statements=[statement_view(s) for s in statements],
-        clinical_annex=annex,
-        clinical_statement_notice="" if statements else NO_HUMAN_STATEMENT_NOTICE,
     )
 
 

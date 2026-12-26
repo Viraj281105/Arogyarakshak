@@ -41,7 +41,7 @@ _TEXT = {
         "subject": "SUBJECT: Request for an itemised explanation of hospital charges above CGHS reference rates",
         "to": "To the Billing Department / Patient Grievance Cell,",
         "intro": (
-            "I request a written explanation of the charges listed below. Each was compared with the "
+            "I request a written explanation of the charges listed below. Each one under “Lines billed above the reference” was compared with the "
             "Central Government Health Scheme (CGHS) rate list {version}. CGHS rates are a public "
             "reference, not a cap on a private hospital's charges: the comparison is the reason for "
             "this request, not proof that any charge is wrong."
@@ -88,6 +88,12 @@ _TEXT = {
             "- {operations}, with {items}: {billed} in all. The CGHS rate list has one price for the operation and counts these items in it: {reference} ({rows}). "
             "It is a public reference, not a cap on a private hospital's charges. Please say what your price for the operation includes."
         ),
+        "separate": (
+            "- {item}: {charged} is billed separately. The CGHS rate list, a public reference and not a cap on a private hospital's charges, counts it in another charge. Please say why it is separate."
+        ),
+        "unexplained": (
+            "- {item}: {charged} is billed. Please say what this covers, how many were given, and the price of each."
+        ),
         "more": "and {count} more",
         "q_ask": (
             "Please reply in writing."
@@ -98,7 +104,7 @@ _TEXT = {
         "subject": "विषय: CGHS संदर्भ दरों से अधिक अस्पताल शुल्कों का मदवार स्पष्टीकरण देने का अनुरोध",
         "to": "बिलिंग विभाग / रोगी शिकायत प्रकोष्ठ के नाम,",
         "intro": (
-            "मैं नीचे दिए गए शुल्कों का लिखित स्पष्टीकरण चाहता/चाहती हूँ। प्रत्येक की तुलना केंद्रीय सरकार "
+            "मैं नीचे दिए गए शुल्कों का लिखित स्पष्टीकरण चाहता/चाहती हूँ। “संदर्भ से अधिक बिल की गई मदें” के नीचे की प्रत्येक मद की तुलना केंद्रीय सरकार "
             "स्वास्थ्य योजना (CGHS) की दर सूची {version} से की गई है। CGHS दरें एक सार्वजनिक संदर्भ हैं, "
             "निजी अस्पताल के शुल्कों की सीमा नहीं: यह तुलना इस अनुरोध का कारण है, किसी शुल्क के गलत होने का प्रमाण नहीं।"
         ),
@@ -144,6 +150,12 @@ _TEXT = {
             "- {operations}, साथ में {items}: कुल {billed}। CGHS दर सूची में ऑपरेशन की एक ही दर है और ये मदें उसी में गिनी जाती हैं: {reference} ({rows})। "
             "यह एक सार्वजनिक संदर्भ है, निजी अस्पताल के शुल्कों की सीमा नहीं। कृपया बताएँ कि आपके ऑपरेशन के शुल्क में क्या-क्या शामिल है।"
         ),
+        "separate": (
+            "- {item}: {charged} का अलग से बिल है। CGHS दर सूची, जो एक सार्वजनिक संदर्भ है, निजी अस्पताल के शुल्कों की सीमा नहीं, इसे किसी दूसरे शुल्क में गिनती है। कृपया बताएँ कि यह अलग क्यों है।"
+        ),
+        "unexplained": (
+            "- {item}: {charged} का बिल है। कृपया बताएँ कि इसमें क्या शामिल है, कितनी संख्या में दिया गया, और हर एक की कीमत क्या है।"
+        ),
         "more": "और {count} अन्य",
         "q_ask": (
             "कृपया लिखित उत्तर दें।"
@@ -154,7 +166,7 @@ _TEXT = {
         "subject": "विषय: CGHS संदर्भ दरांपेक्षा जास्त रुग्णालय शुल्कांचे बाबनिहाय स्पष्टीकरण देण्याची विनंती",
         "to": "बिलिंग विभाग / रुग्ण तक्रार कक्ष यांना,",
         "intro": (
-            "खालील शुल्कांचे लेखी स्पष्टीकरण मिळावे अशी विनंती आहे. प्रत्येकाची तुलना केंद्र सरकार आरोग्य "
+            "खालील शुल्कांचे लेखी स्पष्टीकरण मिळावे अशी विनंती आहे. “संदर्भापेक्षा जास्त बिल केलेल्या बाबी” या यादीतील प्रत्येक बाबीची तुलना केंद्र सरकार आरोग्य "
             "योजनेच्या (CGHS) दर सूची {version} शी केली आहे. CGHS दर हा सार्वजनिक संदर्भ आहे, खाजगी "
             "रुग्णालयाच्या शुल्कांची मर्यादा नाही: ही तुलना या विनंतीचे कारण आहे, कोणतेही शुल्क चुकीचे असल्याचा पुरावा नाही."
         ),
@@ -199,6 +211,12 @@ _TEXT = {
         "package": (
             "- {operations}, सोबत {items}: एकूण {billed}. CGHS दर सूचीत शस्त्रक्रियेचा एकच दर आहे आणि या बाबी त्यातच धरल्या जातात: {reference} ({rows}). "
             "हा सार्वजनिक संदर्भ आहे, खाजगी रुग्णालयाच्या शुल्कांची मर्यादा नाही. तुमच्या शस्त्रक्रियेच्या शुल्कात काय काय समाविष्ट आहे ते कृपया सांगा."
+        ),
+        "separate": (
+            "- {item}: {charged} चे वेगळे बिल आहे. CGHS दर सूची, जी सार्वजनिक संदर्भ आहे, खाजगी रुग्णालयाच्या शुल्कांची मर्यादा नाही, हे दुसऱ्या शुल्कात मोजते. हे वेगळे का आहे ते कृपया सांगा."
+        ),
+        "unexplained": (
+            "- {item}: {charged} चे बिल आहे. यात काय समाविष्ट आहे, किती दिले, आणि प्रत्येकाची किंमत किती ते कृपया सांगा."
         ),
         "more": "आणि आणखी {count}",
         "q_ask": (
@@ -273,19 +291,25 @@ def _questions_only(t: dict, questions: List[str], rates: Sequence[str]) -> str:
 def render_bill_query_letter(
     lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en", hospital: Optional[Hospital] = None,
     findings: Sequence[BillFinding] = (), packages: Sequence[PackageView] = (),
+    separate: Sequence[FindingLine] = (), unexplained: Sequence[FindingLine] = (),
 ) -> str:
-    """The letter text. `lines` are the audit's lines above the reference and `findings` the questions that need no rate,
-    and `packages` operations billed above their package rate: at least one of the three. The rate list is named only when
-    something was compared with it."""
+    """The letter text. `lines` are the audit's lines above the reference, `findings` the questions that need no rate,
+    `packages` operations billed above their package rate, `separate` lines CGHS counts in another charge, and `unexplained`
+    lines the person wants explained: at least one of the five. The rate list is named only when something was compared
+    with it."""
     lines: List[QueriedLine] = list(lines)
-    if not lines and not findings and not packages:
+    if not (lines or findings or packages or separate or unexplained):
         raise ValueError("A bill-query letter needs at least one line above the reference or one question.")
     t = _TEXT.get(language, _TEXT["en"])
     questions = [finding_question(finding, language) for finding in findings] + [package_question(p, language) for p in packages]
+    questions += [
+        t[kind].format(item=line.item_name, charged=_exact(line.charged))
+        for kind, group in (("separate", separate), ("unexplained", unexplained)) for line in group
+    ]
     if not lines:
         return _questions_only(t, questions, [_rates_used(t, hospital), ""] if packages and hospital is not None else [])
     body = [
-        t["subject"],
+        t["q_subject"] if questions else t["subject"],
         "",
         t["to"],
         "",
