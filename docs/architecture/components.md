@@ -41,6 +41,7 @@ BillNyay compares itemized hospital bills with a small curated set of government
 - **Kinds of Charge**: Sorts bill lines into room, doctor visits, treatment, tests, medicines, supplies, implants and fees, and adds up each (`billnyay/line_kinds.py`, `kadi/line_categories.py`, ADR-048).
 - **Hindi and Marathi Bills**: Reads each line in English bill wording and applies the same rules; a line with an unknown word is not compared (`kadi/bill_words.py`, ADR-049).
 - **Dated Lines**: Leaves out a date or serial number in front of a name when it looks up the rate; the stored name keeps it (`without_leading_date` in `kadi/line_items.py`, ADR-051).
+- **Item Codes**: Takes the code a hospital prints beside a name out of it, when the table shows that it is one (`kadi/item_codes.py`, ADR-053).
 - **Comparison Basis and Plausibility** (`rate_basis.py`, `plausibility.py`): compares per unit only when the line's units are known, and holds back lines whose figures do not add up.
 - **5-Agent Multi-Agent Chain**:
   1. `DocumentAuditor`: Categorizes and benchmarks bill charges against CGHS codes.

@@ -1,9 +1,10 @@
 # Bill reading (B6): how many lines of a bill are read
 
-**Status: measured once on unseen invented bills (2026-12-26): 731 of 1,008 lines read (73%), 317 before. No real bill has been tried.**
+**Status: the reader of ADR-053 was measured once on new unseen invented bills (2026-12-26): 771 of 1,008 lines read (76%), 584 before (58%). No real bill has
+been tried.**
 
 A line that is not read is missing from every later check. This page counts the lines Kadi reads, for each kind of file a person
-may upload. What was built: ADR-051.
+may upload. What was built: ADR-051 (scans, two columns, photos) and ADR-053 (item codes).
 
 ## How it is measured
 
@@ -28,11 +29,56 @@ number in front of the name is ignored. Each line that was read can stand for on
 | photo, page not flat | 16 | The page is curved |
 | photo, sideways | 16 | Turned a quarter to the left or right |
 
-**Two sets of bills.** The `dev` bills are for improving the reader. The `heldout` bills have other hospitals, other item names and some other
+**Three sets of bills.** The `dev` bills are for improving the reader. The `heldout` bills were unseen until the run for ADR-051 and are practice bills since then. The
+`unseen_2` bills were unseen until the run for ADR-053. The `heldout` bills have other hospitals, other item names and some other
 table layouts and fonts, and are for one final measurement. They are not different in every way: both sets use the simple two-column table (item and amount) and the Helvetica font, all
 bills with two lists side by side use that table, and the scans and photos are spoiled by the same code.
 
-## Result on unseen bills (2026-12-26, one run)
+## Second set of unseen bills: item codes (ADR-053, 2026-12-26, one run)
+
+`unseen_2` has other hospitals, 56 other item names and 8 other table layouts: codes in front of the name, tax codes behind it, the rate before the quantity, a
+discount column, a date behind the name. A model agent wrote it, told not to open the reader, its tests or its documents. The agents that changed and reviewed
+the reader did not open it before the run. The reader was frozen before the run and not changed because of it. "Before" is the reader of ADR-051 on the
+same bills.
+
+| Kind of file | Before | Now | Wrong amounts, before and now |
+|---|---|---|---|
+| pdf | 31 of 56 (55%) | 55 of 56 (98%) | 0, 0 |
+| pdf, several pages | 52 of 144 (36%) | 106 of 144 (74%) | 0, 0 |
+| pdf, two columns | 101 of 104 (97%) | 104 of 104 (100%) | 0, 0 |
+| scan | 39 of 56 (70%) | 47 of 56 (84%) | 0, 0 |
+| scan, small print | 10 of 104 (10%) | 27 of 104 (26%) | 1, 1 |
+| scan, two columns | 83 of 96 (86%) | 84 of 96 (88%) | 0, 0 |
+| scan, stamped | 57 of 72 (79%) | 67 of 72 (93%) | 0, 0 |
+| scanned pdf, several pages | 78 of 120 (65%) | 97 of 120 (81%) | 0, 0 |
+| photo | 36 of 64 (56%) | 46 of 64 (72%) | 0, 0 |
+| photo, dim with a shadow | 15 of 64 (23%) | 24 of 64 (38%) | 1, 4 |
+| photo, page not flat | 42 of 64 (66%) | 52 of 64 (81%) | 0, 0 |
+| photo, sideways | 40 of 64 (62%) | 62 of 64 (97%) | 0, 0 |
+| **All** | **584 of 1008 (58%)** | **771 of 1008 (76%)** | **2, 5** |
+
+All results: `docs/evaluation/bill-reading-codes-result.json`. The 76% cannot be compared with the 73% below: these are other bills.
+
+- **The names got better, not the amounts.** 901 of 1,008 amounts were right before and now (digital PDFs 304 of 304, pictures 597 of 704).
+- **Wrong amounts did not really rise.** The three new ones were misread before too. With the code in the name they matched no line, so they
+  counted as "not on the bill".
+- **Quantities**, on the 704 lines whose amount occurs once on its bill: 442 right and 4 wrong, against 383 right and 37 wrong before. The rest had no quantity.
+  This was counted after the run, from the same saved OCR results.
+- **What still goes wrong**: on digital PDFs, 39 names. 26 have a discount column and 12 a date behind the name. One is "ABG Analysis 999316", in a row that
+  lost a cell. In pictures it is mostly small print (26%) and dim photos (38%).
+
+| Table layout | Lines | Before | Now |
+|---|---|---|---|
+| Code in front, rate before quantity | 250 | 129 | 225 |
+| Code with letters in front | 164 | 100 | 151 |
+| Date and code in front | 122 | 62 | 82 |
+| Code in front, no quantity | 102 | 86 | 90 |
+| Tax code behind the name | 92 | 52 | 68 |
+| Quantity and amount only | 98 | 98 | 98 |
+| Discount column | 92 | 32 | 32 |
+| Date behind the name | 88 | 25 | 25 |
+
+## First set of unseen bills: scans, two columns and photos (ADR-051, 2026-12-26, one run)
 
 Four bills of each kind, chosen before the run. The reader was finished before it and was not changed because of it. "Before" is the reader as it was before
 ADR-051, run afterwards on the same bills with the same scoring.
@@ -62,7 +108,7 @@ All results: `docs/evaluation/bill-reading-result.json`.
 | Digital PDFs | 285 of 304 (94%) | 304 of 304 (100%) |
 | Scans and photos | 446 of 704 (63%) | 597 of 704 (85%) |
 
-- **An item code in front of the name is kept as part of it**: "SR1040 Serum Urea". No bill used for building had a column of codes. On digital PDFs this is
+- **An item code in front of the name was kept as part of it** (changed by ADR-053): "SR1040 Serum Urea". No bill used for building had a column of codes. On digital PDFs this is
   the only cause. The code also stops the CGHS lookup: of 12 common items, 10 got a rate without a code and 2 with one.
 - In pictures, a serial number, a date or letters read wrongly in the name have the same effect.
 - **Small print and dim photos lose the most**: 40 of 104 and 26 of 64 amounts were not read or were wrong.
@@ -118,7 +164,7 @@ Seconds for one page with 4 processor cores and no other reading job running, av
   check then asked why the lines and the stated total differ.
 - **Some characters are mixed up**: "HIV I & II" is read as "HIV | & Il".
 - **Not covered:** handwriting, and pharmacy bills with batch and expiry columns.
-- **Not covered: a column of item codes.** This is the next thing to fix. It needs a new set of unseen bills, since this one has been used.
+- **Not covered: a discount column, and a date behind the name.** They stay in the name and stop the CGHS lookup.
 - A rupee sign printed right against a figure can be read as a digit, and a quantity and amount in narrow columns without a rate are left out and reported.
 - An agent that helped to build the reader had seen the item names used in the unseen bills. No rule was made for them, but the run was not fully blind.
 - Bills added to the app before this change must be added again.
@@ -142,5 +188,6 @@ are not on the bill, totals that are right, lines missing without a warning, and
 
 The columns "Before" used the reader of commit 7035957 with today's script. The commands above do not reproduce them.
 
-**The unseen bills have been used** (`--split heldout --bills 4 --out docs/evaluation/bill-reading-result.json`). Running it again shows whether something
+**Both sets of unseen bills have been used** (`--split heldout --bills 4 --out docs/evaluation/bill-reading-result.json`, and `--split unseen_2` for
+`bill-reading-codes-result.json`). Running them again shows whether something
 broke, but it no longer says how the reader does on bills it was not built for. After the next change, invent new ones.

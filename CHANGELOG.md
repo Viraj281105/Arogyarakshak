@@ -23,6 +23,12 @@ features; the legal wording still needs a practitioner's review.
 - **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
 
 ### Fixed
+- **Bills with a code beside each item mostly got no CGHS rate.** "SR1040 Serum Urea" is now read as "Serum Urea", and a tax code (HSN, SAC) behind the name is
+  left out too. Names that only look like a code stay, such as "CA125" or "Dolo 650". Bills added earlier must be added again (ADR-053).
+- **On bills that print the rate before the quantity, the two were swapped**, so an overcharge could look fair. The heading of the table now decides, and when it does
+  not tell, the app asks (ADR-053).
+- **"RBS 100" and "HIV 400" were left out of a bill without a word**, because short names counted as noise. Twelve common tests with three letters are now read on
+  bills (ADR-053).
 - **Many bill lines with a date in front got no CGHS rate.** "ECG" was compared and "06/09/2026 ECG" was not. The date is now left out when the rate is
   looked up, and stays in the name you see (ADR-051).
 - **Totals carried from page to page, and page numbers, could count as charges.** "Carried forward 1500" and "Page 2 of 3" are now left out. On a badly

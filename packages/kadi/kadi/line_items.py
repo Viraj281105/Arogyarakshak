@@ -15,6 +15,7 @@ from itertools import accumulate
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from kadi.bill_words import EnglishReading, has_devanagari, read_in_english
+from kadi.item_codes import find_item_codes, is_column_heading, without_code
 
 # Currency prefixes seen on Indian hospital bills.
 _CURRENCY = r"(?:₹|rs\.?|inr|(?:रुपये|रुपए|रु|रू)[.॰]?)"
@@ -166,6 +167,19 @@ _TABLE_ROW_RE = re.compile(
     rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
     re.IGNORECASE,
 )
+_LAST_HEADING = r"\b(?:amount|amt|total|value)\b"
+# The same with the rate before the quantity, used only under a heading in that order: "480 3 1,440" fits both ways.
+_RATE_FIRST_ROW_RE = re.compile(
+    rf"^\s*{_SERIAL}(?P<name>\S.*?)\s+{_CURRENCY}?\s*(?P<rate>{_NUMBER})\s+(?P<qty>\d{{1,3}})"
+    rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
+    re.IGNORECASE,
+)
+# Also as OCR misreads it: "Oty", "aly", "Qu". A column "Unit" may hold "Pair", so it counts only when there is no other.
+_QTY_WORD_RE = re.compile(r"\b(?:quantity|[qoag][tli]?y|q[tu]\w?)\b", re.IGNORECASE)
+_UNITS_WORD_RE = re.compile(
+    r"(?<!per )(?<!/)(?<!/ )\b(?:units|unit(?!\s+(?:rate|price|mrp))|nos|pcs|pieces|days|hrs|hours|no(?=\.?\s+(?:unit\s+)?(?:rate|price|mrp)))\b", re.IGNORECASE)
+# The amount is not a multiple of these: 4,500 after a discount of 500 is not nine pieces.
+_DEDUCTION_HEADING_RE = re.compile(r"\b(?:disc(?:ount)?|less|tax|[cis]?gst|vat|cess)\b", re.IGNORECASE)
 # The same without a rate column, used only under a "Qty ... Amount" heading.
 _QTY_ROW_RE = re.compile(
     rf"^\s*{_SERIAL}(?P<name>\S.*?)\s+(?P<qty>\d{{1,3}})\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
@@ -175,7 +189,8 @@ _QTY_HEADING_RE = re.compile(r"\b(?:qty|quantity)\b.*\bamount\b", re.IGNORECASE)
 _RATE_HEADING_RE = re.compile(r"\b(?:rate|price|mrp)\b", re.IGNORECASE)
 # OCR often misses a lone digit in the quantity column (and misreads its heading), leaving
 # "<serial?>  <description>  <rate>  <amount>". Columns are two or more spaces apart.
-_RATE_AMOUNT_HEADING_RE = re.compile(r"\b(?:rate|price|mrp)\b.*\bamount\b", re.IGNORECASE)
+# "ROOM RATE AND NURSING CHARGES" is a section title, so "Charges" counts only as a column of its own at the end.
+_RATE_AMOUNT_HEADING_RE = re.compile(rf"\b(?:rate|price|mrp)\b(?:.*{_LAST_HEADING}|.*\s{{2,}}(?:[a-z]+ )?charges?\W*$)", re.IGNORECASE)
 _RATE_ROW_RE = re.compile(
     rf"^\s*(?:\d{{1,3}}[.)]?\s{{2,}})?(?P<name>\S.*?)\s{{2,}}{_CURRENCY}?\s*(?P<rate>{_NUMBER})"
     rf"\s+{_CURRENCY}?\s*(?P<amount>{_NUMBER})\s*$",
@@ -680,6 +695,14 @@ def looks_like_medicine(name: str) -> bool:
 _MEDICINE_FORMS = ("injection", "tablet", "capsule", "syrup")
 
 
+_THREE_LETTERS_RE = re.compile(r"[A-Za-z]{3}")
+# Common tests of three letters. In a discharge summary "RBS 140" is a result, so they count only below a heading of a bill.
+_SHORT_TESTS = {"rbs", "fbs", "hiv", "psa", "cpk", "ptt", "afp", "cea", "fsh", "bun", "nst", "tvs"}
+_BILL_HEADING_RE = re.compile(
+    r"\b(?:description|particular|item|service|name|product|medicine|drug|investigation|test|treatment|procedure)s?\b.*"
+    r"\b(?:amount|amt|total|charges?|rate|price|mrp)\b\W*(?:rs|inr)?\W*$", re.IGNORECASE)
+
+
 def _is_devanagari_charge(reading: EnglishReading, marked: bool) -> bool:
     """Whether a description without any Latin letters is a charge. Its words must say so, or it must be written as a price."""
     if reading.is_adjustment or (reading.names_a_person and not reading.complete):
@@ -689,13 +712,14 @@ def _is_devanagari_charge(reading: EnglishReading, marked: bool) -> bool:
     return marked and not (reading.is_label or reading.names_a_person or reading.complete)
 
 
-def _charge(name: str, raw_amount: str, marked: bool = False) -> Optional[Dict[str, Any]]:
-    """``{"item", "charged"}`` when the description and amount can be a charge. ``marked``: the amount is written as a price."""
+def _charge(name: str, raw_amount: str, marked: bool = False, in_table: bool = False) -> Optional[Dict[str, Any]]:
+    """``{"item", "charged"}`` when the description and amount can be a charge. ``marked``: the amount is written as a price.
+    ``in_table``: the columns around it prove that it is a name, so "RBS" is not too short."""
     if not name:
         return None
     reading = read_in_english(name)
     # "B/F" is short, but it may be all there is of the pages that were not given.
-    noise = is_noise_name(name) and (_may_be_something_else(name) or not _names_a_running_total(name))
+    noise = is_noise_name(name) and not (in_table and _THREE_LETTERS_RE.search(name)) and (_may_be_something_else(name) or not _names_a_running_total(name))
     if noise if reading.has_latin else not _is_devanagari_charge(reading, marked):
         return None
     if is_summary_line(reading.text) or is_identity_line(reading.text) or _HEADER_FIELD_RE.search(without_leading_date(reading.text)):
@@ -709,16 +733,39 @@ def _charge(name: str, raw_amount: str, marked: bool = False) -> Optional[Dict[s
     return {"item": " ".join(name.split()), "charged": charged}
 
 
-def _table_row(line: str, headed: bool = False) -> Optional[Dict[str, Any]]:
+_WORD_AFTER_RE = re.compile(r"\b(?!rs\b|inr\b)[a-z]", re.IGNORECASE)
+
+
+def _columns_order(heading: str) -> Optional[bool]:
+    """Whether the rate stands before the quantity under this heading. None when the heading does not tell. With two prices
+    ("MRP  Qty  Rate") the last one counts, because it makes the amount. A "Total Price" at the end is the amount."""
+    rates = list(_RATE_HEADING_RE.finditer(heading))
+    if len(rates) > 1 and not _WORD_AFTER_RE.search(heading, rates[-1].end()):
+        rates.pop()
+    quantities = list(_QTY_WORD_RE.finditer(heading)) or list(_UNITS_WORD_RE.finditer(heading))
+    return rates[-1].start() < quantities[-1].start() if rates and quantities else None
+
+
+def _headed_row(line: str, rate_first: Optional[bool]) -> Optional[Dict[str, Any]]:
+    if rate_first is not None:
+        return _table_row(line, headed=True, rate_first=rate_first)
+    one, other = _table_row(line, headed=True), _table_row(line, headed=True, rate_first=True)
+    if one and other and one["item"] != other["item"]:
+        # Either figure can be the quantity. Without one the app asks how many; with a wrong one it compares the wrong sum.
+        return {**one, "item": one["item"].rsplit(" (Qty ", 1)[0]}
+    return one or other
+
+
+def _table_row(line: str, headed: bool = False, rate_first: bool = False) -> Optional[Dict[str, Any]]:
     """``headed``: a column heading is open. Without one, the quantity must sit behind a column gap."""
-    match = _TABLE_ROW_RE.match(line)
+    match = (_RATE_FIRST_ROW_RE if rate_first else _TABLE_ROW_RE).match(line)
     if not match or not (headed or match.start("qty") - match.end("name") >= 2):
         return None
     qty = int(match.group("qty"))
     rate, amount = normalise_amount(match.group("rate")), normalise_amount(match.group("amount"))
     if qty < 1 or abs(qty * rate - amount) > 1:
         return None
-    item = _charge(match.group("name").strip(), match.group("amount"), marked=True)
+    item = _charge(match.group("name").strip(), match.group("amount"), marked=True, in_table=headed)
     if item:
         item["item"] += f" (Qty {qty})"  # the document's own column, read by the price rules
     return item
@@ -733,7 +780,7 @@ def _rate_row(line: str) -> Optional[Dict[str, Any]]:
     qty = round(amount / rate) if rate > 0 else 0
     if not 1 <= qty <= 999 or abs(qty * rate - amount) > 1:
         return None
-    item = _charge(match.group("name").strip(), match.group("amount"), marked=True)
+    item = _charge(match.group("name").strip(), match.group("amount"), marked=True, in_table=True)
     if item:
         item["item"] += f" (Qty {qty})"
     return item
@@ -848,18 +895,41 @@ def parse_line_item(line: str) -> Optional[Dict[str, Any]]:
     return found and (_table_row(line) or _charge(*found))
 
 
+def _short_test(line: str) -> Optional[Dict[str, Any]]:
+    found = _amount_line(line)
+    name = re.sub(r"^\d{1,3}[.)]? ", "", " ".join(found.name.split())) if found else ""
+    return _charge(name, found.raw_amount, found.marked, in_table=True) if found and name.lower() in _SHORT_TESTS else None
+
+
+def _read_without_code(line: str, source_line: str) -> Optional[Dict[str, Any]]:
+    """The charge on a line whose tax code was taken out. A short name such as "RBS" must not cost the charge."""
+    item = parse_line_item(line)
+    if item is None and parse_line_item(source_line):
+        found = _amount_line(line)
+        item = found and _charge(*found, in_table=True)
+        return item or parse_line_item(source_line)
+    return item
+
+
 def _iter_items(text: str):
     """Yields ``(item, source line)``, remembering which columns the last heading opened."""
-    quantity_column = rate_column = False
-    for source_line in (text or "").splitlines():
-        line = _squeeze(source_line)
-        heading = read_in_english(line).text
-        has_rate = bool(_RATE_AMOUNT_HEADING_RE.search(heading))
+    quantity_column = rate_column = deduction = on_a_bill = False
+    rate_first: Optional[bool] = None
+    source_lines = (text or "").splitlines()
+    for source_line, (bare_line, code) in zip(source_lines, find_item_codes(source_lines)):
+        line = _squeeze(bare_line)
         # A heading names columns and carries no figures.
-        if (has_rate or _QTY_HEADING_RE.search(heading)) and not any(c.isdigit() for c in line):
-            quantity_column, rate_column = not _RATE_HEADING_RE.search(heading), has_rate
-            continue
-        item = parse_line_item(line)
+        if is_column_heading(line):
+            heading = read_in_english(line).text
+            on_a_bill = on_a_bill or bool(_BILL_HEADING_RE.search(heading))
+            has_rate = bool(_RATE_AMOUNT_HEADING_RE.search(heading))
+            if has_rate or _QTY_HEADING_RE.search(heading):
+                quantity_column, rate_column = not _RATE_HEADING_RE.search(heading), has_rate
+                rate_first, deduction = _columns_order(heading), bool(_DEDUCTION_HEADING_RE.search(heading))
+                continue
+        item = parse_line_item(line) if bare_line == source_line else _read_without_code(line, source_line)
+        if item is None and on_a_bill:
+            item = _short_test(line)
         if item is None:
             continue
         if quantity_column:
@@ -870,8 +940,8 @@ def _iter_items(text: str):
                     named["item"] += f" (Qty {int(match.group('qty'))})"
                     item = named
         if rate_column:
-            item = _table_row(line, headed=True) or _rate_row(line) or item
-        yield item, source_line
+            item = _headed_row(line, rate_first) or (None if deduction else _rate_row(line)) or item
+        yield {**item, "item": without_code(item["item"], code)}, source_line
 
 
 def parse_line_items(text: str, max_items: int = MAX_LINE_ITEMS) -> List[Dict[str, Any]]:

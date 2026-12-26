@@ -255,14 +255,23 @@ arogyarakshak/
 - The README recording `docs/assets/readme/landing.webp` shows the new page (1280 wide, English, light theme, 20 seconds). Step 2 is the entry above.
 
 ### Task (2026-12-26) — Kadi: scanned PDFs, two columns and phone photos (B6, merged as PR 263)
+### Task (2026-12-26) — Kadi: item codes beside the names (branch `feat/kadi-item-codes`, pull request open)
+- "SR1040 Serum Urea" is read as "Serum Urea", and a tax code behind the name goes too. The table decides (`kadi/item_codes.py`): a heading with a code column, or three lines that begin with one. Decision: ADR-053. No route, migration, dependency or language model.
+- **Never take a code out before a line is read.** `find_item_codes` only finds it, `without_code` takes it off the finished name. The first version cut first and lost charges with short names ("LB1040 RBS 100").
+- Also fixed: rate and quantity were swapped below "Rate  Qty  Amount"; "RBS", "HIV" and ten other short tests were dropped (they count only below the heading of a bill); a printed note could pass for a heading.
+- Of 12 common items with a code, 10 get a CGHS rate, as without a code (2 before).
+- Measured once on 48 new unseen bills: 771 of 1,008 lines (76%), 584 before (58%); wrong quantities 4, 37 before; right amounts unchanged (901). **`unseen_2` and `heldout` are spent.** Have the next set written by someone who has not seen the reader.
+- Open: a discount column, a date behind the name, "Net Payable" as the last heading, a tax code on a photo without a readable heading. Bills added earlier must be added again. No real bill tried.
+- `test_billnyay_grievance_reflects_this_case_not_a_fixed_template` failed by chance when the random case number held "900"; fixed.
+- Next: the result screen (B7).
+
+### Task (2026-12-26) — Kadi: scanned PDFs, two columns and phone photos (B6, PR 263, merged)
 - Scanned PDF pages are read by OCR, two lists side by side are read one after the other, and a photo is cut to the page, evenly lit, turned and levelled before it is read. Decision: ADR-051. Builds on the package view (PR 262, merged). No route, migration, dependency or language model; pictures stay in memory.
 - **A wrong amount is worse than a missing one.** What can be read in two ways is left out, and `has_unread_amounts` marks the bill as partly read. Every page that is not read has a reason in `skipped_reasons`.
 - New: `kadi/ocr/page_image.py` (the picture), `kadi/ocr/figures.py` (figures from OCR only), `kadi/ocr/pdf_pictures.py` (what a PDF page would cost, before anything is decoded: keep new PDF calls behind it). Changed: `ocr_parser.py`, `layout.py`, `line_items.py`, `billnyay_audit.py`. `OCR_MAX_PAGES` is 6 (3 before); the skip reason `no_text_layer` is gone.
 - **Look up a bill line with `without_leading_date(name)`, but store and show the full name.** The date tells a repeated line from the same test on two days. Before, many dated lines got no CGHS rate.
 - Measured with `scripts/evaluate_bill_reading.py` on invented bills (`docs/evaluation/bill-reading.md`). 48 unseen bills, one run: 731 of 1,008 lines (73%), 317 before; wrong amounts 5, 28 before. Digital PDFs 94%, scans and photos 63%; bills used for building 96%. 11 to 19 seconds for one page. **The unseen bills are used up**: invent new ones before the next change to the reader is measured.
-- **Next to fix in the reader: item codes in front of names** ("SR1040 Serum Urea"). They stay in the name and mostly stop the CGHS lookup (10 of 12 common items got a rate without a code, 2 with one).
 - Limits: a leading "1," that the engine misses is lost (the total check then asks), no handwriting, no batch and expiry columns, sideways Hindi and Marathi photos are not turned reliably. Bills added earlier must be added again. The photo figures for rejection letters (`docs/evaluation/denial-letters.md`) were not measured again. No real bill tried.
-- Next: item codes with new unseen bills, then the result screen (B7).
 
 ### Task (2026-12-26) — BillNyay: an operation and what was billed beside it (branch `feat/billnyay-package-view`, pull request open)
 - When a line is matched to an operation, the audit adds `packages`: the lines the CGHS document counts in the price, those billed on top, and one comparison of the sum. No line or total changes. Decision: ADR-050. No route or migration.
@@ -1082,6 +1091,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 ## 13. Important Decisions (ADR Summary)
 
 - **ADR-052 (one visual public site):** Home shows, Help explains; word limits and honest statements are tested; no autoplay; the old addresses redirect; published limits are compared word for word by a test.
+- **ADR-053 (item codes on bills, 2026-12-26):** the table, not the name, decides what is a code; the line is read with it and the code is taken off afterwards; the heading decides the order of quantity and rate.
 - **ADR-051 (reading harder bills, 2026-12-26):** scanned PDF pages, two-column bills and photos are read; a picture is prepared in memory first; an OCR figure is only corrected when its digits already fit; a date in front of a name is ignored for the rate and kept in the name.
 - **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
 - **ADR-038 (denial letter facts, proposed 2026-12-13):** each fact read from a rejection letter is `found` (value + quote), `not_found` or `unclear` (2+ candidates); the person confirms before use; nothing is stored. Schema in `packages/kadi/kadi/denial_letter/models.py`.
