@@ -8,12 +8,17 @@ extracting text, line items, amounts, and raw evidence chunks.
 import logging
 import math
 import os
+import re
 import threading
 import time
+import unicodedata
 from typing import Any, Dict, List, Optional, Tuple
 
 from kadi.layout import pdf_page_text, rows_from_boxes
-from kadi.line_items import parse_line_items
+from kadi.line_items import extract_total_amount, parse_line_items
+from kadi.ocr.figures import tidy_figures, tidy_row
+from kadi.ocr.pdf_pictures import is_jpx, pixels, stored_pictures
+from kadi.ocr.page_image import MIN_SIDE_PX, clear_print, level_page, may_lie_on_its_side, page_alone
 from kadi.pdf_text_quality import assess_text_layer
 
 logger = logging.getLogger("Kadi.OCRParser")
@@ -43,15 +48,37 @@ DEVANAGARI_OCR_LANGUAGES = frozenset({"hi", "mr"})
 OCR_FALLBACK_LANGUAGES_ENV = "OCR_FALLBACK_LANGUAGES"
 OCR_FALLBACK_CONFIDENCE_ENV = "OCR_FALLBACK_CONFIDENCE"
 DEFAULT_FALLBACK_CONFIDENCE = 0.40
+# Letters in words for each piece of print (see _words_read). Pages the right way up gave 3 to 7, also in Hindi and Marathi,
+# and pages on their side or upside down 0 to 2. A page read with confidence is held to less, since it may be mostly figures.
+_FEW_WORDS = 2.5
+_FEW_WORDS_WHEN_CLEAR = 1.5
+_CLEAR = 0.55
+_CLEARLY_BETTER = 1.5
+_LEAST_PIECES = 5  # fewer pieces of print do not tell which way up a page is
+# The most readings of one picture, whole or in part. Before: as it is and turned both ways (3 parts). Then the whole page and
+# the same in the other languages (2). Then upside down (2 parts), the whole page that way up, and in the other languages (2).
+MOST_PASSES_PER_PICTURE = 9
 
 # Bounds on the work one PDF can cause (all env-configurable except the hard ceilings).
 PDF_OCR_DPI = 200
 DEFAULT_PDF_MAX_PIXELS = 10_000_000  # OCR_PDF_MAX_PIXELS: rasterised page budget
 MAX_EMBEDDED_IMAGE_PIXELS = MAX_IMAGE_PIXELS  # a page referencing a larger image is not rendered
-DEFAULT_OCR_MAX_PAGES = 3  # OCR_MAX_PAGES: pages OCR'd per document
+DEFAULT_OCR_MAX_PAGES = 6  # OCR_MAX_PAGES: pages OCR'd per document
 MAX_OCR_PAGES_PER_DOCUMENT = 10  # hard ceiling for OCR_MAX_PAGES
 DEFAULT_DOCUMENT_BUDGET_SECONDS = 120.0  # OCR_DOCUMENT_BUDGET_SECONDS, checked between pages
 DEFAULT_QUEUE_TIMEOUT_SECONDS = 30.0  # OCR_QUEUE_TIMEOUT_SECONDS: wait for the single OCR slot
+MAX_PAGE_PICTURE_PIXELS = 100_000_000  # all pictures of one page together
+# A PDF page is a picture when pictures cover more than this share of it and little is typed on it, not counting the
+# print in its head and foot. Letters drawn as shapes have hundreds of strokes, a frame around a blank page has four.
+_PICTURE_SHARE = 0.5
+_SMALL_PICTURE_SHARE = 0.2  # on a page with next to no typed text, such as a photographed receipt
+_MOST_WORDS_ON_A_PICTURE = 15
+_HEAD_AND_FOOT = 0.15
+_LEAST_STROKES = 50
+_MOST_SHAPES = 1000
+_MOST_DRAWING_BYTES = 10_000  # compressed
+_QUICK_TO_DECODE = 1_000_000  # pixels
+_MORE_THAN_A_DOT = 100  # pixels; smaller pictures of one colour are used for lines and spaces
 MAX_GATE_PAGES = 300  # pages examined by the text-layer gate; more are reported, not read
 
 OCR_UNAVAILABLE_MESSAGE = (
@@ -70,7 +97,8 @@ SKIP_REASON_TEXT = {
     "ocr_busy": "OCR busy, try again shortly",
     "time_budget": "OCR time budget exhausted",
     "unsafe_page_image": "page image too large to render safely",
-    "no_text_layer": "no text layer (image-only page)",
+    "page_unreadable": "page or a picture on it damaged",
+    "picture_behind_text": "only the typed text was used, not the picture behind it",
     "not_examined": "beyond the page examination limit",
 }
 
@@ -104,7 +132,7 @@ def _env_number(name: str, default: float, minimum: float, maximum: Optional[flo
 
 
 def ocr_page_cap() -> int:
-    """Pages OCR'd per document: OCR_MAX_PAGES (default 3), between 1 and the hard ceiling."""
+    """Pages OCR'd per document: OCR_MAX_PAGES (default 6), between 1 and the hard ceiling."""
     return int(
         _env_number("OCR_MAX_PAGES", DEFAULT_OCR_MAX_PAGES, 1, MAX_OCR_PAGES_PER_DOCUMENT)
     )
@@ -160,7 +188,7 @@ def _mean_confidence(results) -> Optional[float]:
     return sum(values) / len(values) if values else None
 
 
-def _reread(img, results):
+def _reread(img, results, deadline: float = math.inf):
     """``(results, state)``: the reading to keep and whether a second pass was involved. ``state`` is None when the
     first reading was good enough, ``"ran"`` when the second pass ran, ``"off"`` when the first reading was garbage
     but no fallback is set, and ``"unavailable"`` when its weights or the run failed. Read the image again with OCR_FALLBACK_LANGUAGES when the first reading is garbage, and keep the
@@ -169,13 +197,13 @@ def _reread(img, results):
     image made English letters worse (measured 0.79 to 0.55), which is why this is a second pass and not
     the default language set. Missing weights or a failed second pass keep the first reading."""
     first = _mean_confidence(results)
-    if first is not None and first >= _fallback_confidence():
+    if first is not None and first >= _fallback_confidence() or _monotonic() >= deadline:
         return results, None
     fallback = get_ocr_fallback_languages()
     if not fallback or set(fallback) == set(get_ocr_languages()):
         return results, "off"
     try:
-        second = _get_easyocr_reader(fallback).readtext(img)
+        second = _get_easyocr_reader(fallback).readtext(_print_for(fallback, img))
     except OCRModelsUnavailableError:
         return results, "unavailable"
     except Exception as e:
@@ -188,6 +216,104 @@ def _reread(img, results):
 def _reread_if_garbage(img, results):
     """The reading to keep; see :func:`_reread`."""
     return _reread(img, results)[0]
+
+
+def _turned(img, quarter_turns: int):
+    import numpy as np
+
+    return np.ascontiguousarray(np.rot90(img, quarter_turns))
+
+
+def _words_read(results) -> float:
+    """How much was read, as letters in words of three letters or more, each weighed by the engine's confidence.
+
+    The mean confidence does not tell which way up a page is: upside down it is read as a few very certain 8s and 0s."""
+
+    def letters(word: str) -> int:
+        count = sum(unicodedata.category(c)[0] in "LM" for c in word)
+        return count if count >= 3 else 0
+
+    return sum(float(res[2]) * sum(letters(word) for word in res[1].split()) for res in results if len(res) >= 3)
+
+
+def _best_turn(reader, img, turns: Tuple[int, ...], deadline: float = math.inf) -> int:
+    """The number of quarter turns after which ``img`` reads clearly best, going by a part of the page."""
+
+    def read(turned):
+        height = turned.shape[0]
+        return reader.readtext(turned[height // 8 : height // 8 + max(height // 4, 200), :])
+
+    upright = read(img)
+    if len(upright) >= _LEAST_PIECES and _words_read(upright) >= _FEW_WORDS * len(upright) and (_mean_confidence(upright) or 0) >= _CLEAR:
+        return 0  # print that reads well settles it
+    best, most = 0, _CLEARLY_BETTER * _words_read(upright)
+    for turn in turns:
+        if _monotonic() >= deadline:
+            break
+        words = _words_read(read(_turned(img, turn)))
+        if words > most:
+            best, most = turn, words
+    return best
+
+
+def _prepared(reader, img, deadline: float):
+    """``(page, turns)``: the page cut out, evenly lit, turned upright and levelled (kadi/ocr/page_image.py), and the ways of
+    turning it that were not tried. Whatever goes wrong here, the picture is read as it came."""
+    try:
+        page, turns = page_alone(img), (1, 2, 3)
+        if may_lie_on_its_side(page):
+            page, turns = _turned(page, _best_turn(reader, page, (1, 3), deadline)), (2,)
+        return level_page(page), turns
+    except Exception as e:
+        logger.warning("A picture could not be prepared for OCR: %s", type(e).__name__)
+        return img, (1, 2, 3)
+
+
+def _print_for(languages: Tuple[str, ...], page):
+    """The page as the reader of these languages needs it. Smoothing joins the fine strokes of Hindi and Marathi letters."""
+    try:
+        return clear_print(page, smooth=not DEVANAGARI_OCR_LANGUAGES.intersection(languages))
+    except Exception as e:
+        logger.warning("The print of a picture could not be made clearer: %s", type(e).__name__)
+        return page
+
+
+def _read_page(reader, page, deadline: float):
+    """``(results, second_pass)`` of an upright page."""
+    results = reader.readtext(_print_for(get_ocr_languages(), page))
+    return _reread(page, results, deadline)
+
+
+def _may_be_the_wrong_way_up(page, results) -> bool:
+    if not results or min(page.shape[:2]) < MIN_SIDE_PX:
+        return False
+    few = _FEW_WORDS if (_mean_confidence(results) or 0) < _CLEAR else _FEW_WORDS_WHEN_CLEAR
+    return _words_read(results) < few * len(results)
+
+
+def _second_look(reader, page, turns: Tuple[int, ...], first, deadline: float):
+    """The reading to keep, ``first`` or that of the page turned."""
+    turn = _best_turn(reader, page, turns, deadline)
+    if not turn or _monotonic() >= deadline:
+        return first
+    again = _read_page(reader, level_page(_turned(page, turn)), deadline)
+    return again if _words_read(again[0]) > _words_read(first[0]) else first
+
+
+def _read_picture(img, deadline: float = math.inf):
+    """``(results, second_pass)`` for a photo or a scan of a page, see :func:`_reread` for ``second_pass``.
+
+    The engine is used at most MOST_PASSES_PER_PICTURE times. After ``deadline`` no further reading is started."""
+    reader = _get_easyocr_reader(get_ocr_languages())
+    page, turns = _prepared(reader, img, deadline)
+    first = _read_page(reader, page, deadline)
+    if not _may_be_the_wrong_way_up(page, first[0]) or _monotonic() >= deadline:
+        return first
+    try:
+        return _second_look(reader, page, turns, first, deadline)
+    except Exception as e:
+        logger.warning("A picture could not be read a second time: %s", type(e).__name__)
+        return first
 
 
 # EasyOCR's Reader() loads its recognition/detection model weights from disk on construction
@@ -386,12 +512,11 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
         import cv2
         import numpy as np
 
-        reader = _get_easyocr_reader(get_ocr_languages())
         nparr = np.frombuffer(file_bytes, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
             return _result("", filename, False, "The image could not be decoded.")
-        results, second_pass = _reread(img, reader.readtext(img))
+        results, second_pass = _read_picture(img, _monotonic() + _document_budget_seconds())
         text = _rows(results)
         segments = _segments(results)
     except UnsupportedOCRLanguageError as e:
@@ -411,7 +536,7 @@ def _parse_image(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, 
 
 def _rows(results) -> str:
     """OCR readings as the page's visual rows, so a table row stays one line."""
-    return "\n".join(rows_from_boxes((res[0], res[1]) for res in results))
+    return "\n".join(tidy_row(row) for row in rows_from_boxes((res[0], tidy_figures(res[1])) for res in results))
 
 
 def _segments(results, page: Optional[int] = None) -> List[Dict[str, Any]]:
@@ -430,6 +555,17 @@ def _segments(results, page: Optional[int] = None) -> List[Dict[str, Any]]:
     return out
 
 
+def _pictures_too_large(page) -> bool:
+    """Whether the pictures of a page are too large to decode, going by the sizes that the file gives."""
+    doc = page.parent
+    sizes = {xref: pixels(doc, xref) for xref in stored_pictures(page) or ()}
+    if max(sizes.values(), default=0) > MAX_EMBEDDED_IMAGE_PIXELS or sum(n for x, n in sizes.items() if is_jpx(doc, x)) > MAX_PAGE_PICTURE_PIXELS:
+        return True
+    # Only now, since this call decodes JPEG 2000. Files may list the pictures of all pages on every page, so what is shown counts.
+    shown = [i["width"] * i["height"] for i in page.get_image_info()]
+    return max(shown, default=0) > MAX_EMBEDDED_IMAGE_PIXELS or sum(shown) > MAX_PAGE_PICTURE_PIXELS
+
+
 def _rasterise_page(page) -> Tuple[Any, Optional[str]]:
     """Renders one PDF page to a BGR numpy array in memory (nothing is written to disk).
 
@@ -446,9 +582,8 @@ def _rasterise_page(page) -> Tuple[Any, Optional[str]]:
     width_pt, height_pt = float(page.rect.width), float(page.rect.height)
     if not (math.isfinite(width_pt) and math.isfinite(height_pt) and width_pt > 0 and height_pt > 0):
         return unsafe
-    for image in page.get_images(full=True):
-        if int(image[2]) * int(image[3]) > MAX_EMBEDDED_IMAGE_PIXELS:
-            return unsafe
+    if _pictures_too_large(page):
+        return unsafe
 
     budget = _pdf_max_pixels()
     scale = PDF_OCR_DPI / 72.0
@@ -477,62 +612,178 @@ def _partial_reason(reasons: Dict[str, int], total: int) -> str:
     return f"{skipped} of {total} page(s) were not read: {details}."
 
 
-def _ocr_corrupted_pages(
+def _covered_by_pictures(page, stored: set, share: float = _PICTURE_SHARE) -> Optional[bool]:
+    """Whether pictures, such as the strips of a scan, cover most of the page; None when the page lists pictures and shows
+    none, because they are not used or are damaged. Nothing large is decoded to find out."""
+    try:
+        listed = page.get_images(full=True)
+        packed = 0.0
+        for xref in stored:
+            if is_jpx(page.parent, xref):
+                packed += pixels(page.parent, xref)
+                if packed > _QUICK_TO_DECODE:
+                    return True  # its place on the page cannot be had without decoding it
+        boxes = [i["bbox"] for i in page.get_image_info()]
+        if not boxes:
+            return None if listed else False
+        whole = page.cropbox
+    except Exception as e:  # a damaged picture: the page is tried with OCR, or reported
+        logger.warning("The pictures of a PDF page could not be examined: %s", type(e).__name__)
+        return True
+    areas = [
+        max(0.0, min(x1, whole.width) - max(x0, 0.0)) * max(0.0, min(y1, whole.height) - max(y0, 0.0)) for x0, y0, x1, y1 in boxes
+    ]
+    return sum(areas) > share * whole.width * whole.height
+
+
+def _is_drawn(page) -> bool:
+    """Whether a page without text has so many strokes that they may be letters turned into shapes."""
+    if sum(len(page.parent.xref_stream_raw(xref) or b"") for xref in page.get_contents()) > _MOST_DRAWING_BYTES:
+        return True  # more than a blank page has, and too much to list
+    if page.get_xobjects():
+        return True  # a form can hold millions of strokes in a few bytes, and listing them takes gigabytes
+    shapes = len(page.get_bboxlog())
+    return shapes > _MOST_SHAPES or shapes > 0 and sum(len(d["items"]) for d in page.get_cdrawings()) >= _LEAST_STROKES
+
+
+def _typed_in_the_body(page) -> List[Any]:
+    """The typed words of a page with their corners, without its head and foot, where a phone number could pass for a charge."""
+    height = page.cropbox.height
+    return [
+        (((x0, y0), (x1, y0), (x1, y1), (x0, y1)), word)
+        for x0, y0, x1, y1, word, *_ in page.get_text("words")
+        if _HEAD_AND_FOOT * height < (y0 + y1) / 2 < (1 - _HEAD_AND_FOOT) * height
+    ]
+
+
+def _look_at(page) -> Tuple[str, Optional[str]]:
+    """``(kind, text)`` of a PDF page. The kind is "typed", "corrupted", "picture" (to be read by OCR; the text stays when
+    that fails) or "covered" (typed text over a picture that is not read)."""
+    stored = stored_pictures(page)
+    if stored is None:
+        return "unsafe_page_image", None
+    text = page.get_text()
+    if assess_text_layer(text).verdict == "corrupted":
+        return "corrupted", None
+    if not text.strip():
+        picture = stored or page.get_image_info() or _is_drawn(page)
+        return ("picture", None) if picture else ("typed", "")
+    typed = pdf_page_text(page, text)
+    covered = _covered_by_pictures(page, stored)
+    if covered is False and parse_line_items(typed):
+        return "typed", typed
+    body = _typed_in_the_body(page)
+    few = len(body) <= _MOST_WORDS_ON_A_PICTURE
+    if covered is False and not few:
+        return "typed", typed
+    # Typed charges are exact, so OCR never replaces them. A few of them may be a stamp on a scan, unless they add up.
+    rows = "\n".join(rows_from_boxes(body))
+    charges = parse_line_items(rows)
+    if charges:
+        total = extract_total_amount(rows)
+        whole = total > 0 and abs(sum(charge["charged"] for charge in charges) - total) <= 1
+        return ("covered" if few and covered and not whole else "typed"), typed
+    if covered is False:
+        return ("picture" if _covered_by_pictures(page, stored, _SMALL_PICTURE_SHARE) or _is_drawn(page) else "typed"), typed
+    if few:
+        return "picture", typed
+    return "covered" if covered else "typed", typed
+
+
+def _has_a_damaged_picture(page, typed: Optional[str], read: str) -> bool:
+    """A damaged picture is missing from the rendered page, and OCR of what is left would pass for the whole page."""
+    import fitz
+    import numpy as np
+
+    little = bool(typed) and sum(map(str.isalnum, read)) <= 1.2 * sum(map(str.isalnum, typed or ""))
+    room = MAX_PAGE_PICTURE_PIXELS
+    try:
+        drawn = set(re.findall(rb"/([^\s/<>\[\]()%]+)\s+Do\b", page.read_contents()))
+        listed = page.get_images(full=True)
+        # A scanner may list the pictures of all pages on every page, so those that this page draws come first.
+        for xref in dict.fromkeys(i[0] for i in sorted(listed, key=lambda i: not (i[9] or i[7].encode() in drawn))):
+            room -= pixels(page.parent, xref)
+            if room < 0:
+                break  # the page lists far more pictures than it can show
+            picture = fitz.Pixmap(page.parent, xref)
+            # The PDF library gives an empty sheet for some damaged pictures. A plain background is one too, so this counts
+            # only when OCR found no more than the typed text.
+            if little and min(picture.width, picture.height) >= _MORE_THAN_A_DOT:
+                dots = np.frombuffer(picture.samples_mv, dtype=np.uint8).reshape(-1, picture.n)
+                if (dots == dots[0]).all():
+                    return True
+    except Exception:
+        return True
+    return False
+
+
+def _ocr_pages(
     doc,
     corrupted: List[int],
+    pictures: List[int],
     languages: Tuple[str, ...],
     page_texts: List[Optional[str]],
     segments: List[Dict[str, Any]],
     reasons: Dict[str, int],
 ) -> int:
-    """OCR the pages whose text layer is corrupted. Returns the number of pages read.
+    """OCR the pages whose text layer is corrupted and the pages that are pictures. Returns the number of pages read.
 
-    Every page that is not read is counted in ``reasons``; the corrupted text is never used.
+    Every page that is not read is counted in ``reasons``; corrupted text is never used.
     """
-    if not DEVANAGARI_OCR_LANGUAGES.intersection(languages):
+
+    def unread(reason: str, count: int = 1) -> None:
+        reasons[reason] = reasons.get(reason, 0) + count
+
+    if corrupted and not DEVANAGARI_OCR_LANGUAGES.intersection(languages):
         # The English-only model would replace untrusted text with English-only noise
         # reported as success, so these pages are skipped and reported instead.
-        reasons["corrupted_text_layer_needs_devanagari_ocr"] = len(corrupted)
+        unread("corrupted_text_layer_needs_devanagari_ocr", len(corrupted))
+        corrupted = []
+    pages = sorted([*corrupted, *pictures])
+    if not pages:
         return 0
     if not _ocr_slot.acquire(timeout=_queue_timeout_seconds()):
-        reasons["ocr_busy"] = len(corrupted)
+        unread("ocr_busy", len(pages))
         return 0
     read = 0
     try:
         try:
             reader = _get_easyocr_reader(languages)
         except OCRModelsUnavailableError:
-            reasons["ocr_unavailable"] = len(corrupted)
+            unread("ocr_unavailable", len(pages))
             return 0
         cap = ocr_page_cap()
         deadline = _monotonic() + _document_budget_seconds()
         attempted = 0
-        for index in corrupted:
+        for index in pages:
             if attempted >= cap:
-                reasons["page_cap"] = reasons.get("page_cap", 0) + 1
+                unread("page_cap")
                 continue
             if _monotonic() >= deadline:
-                reasons["time_budget"] = reasons.get("time_budget", 0) + 1
+                unread("time_budget")
                 continue
             try:
                 array, reason = _rasterise_page(doc[index])
                 if array is None:
-                    reasons[reason] = reasons.get(reason, 0) + 1
+                    unread(reason)
                     continue
                 attempted += 1
-                results = reader.readtext(array)
+                results = _read_picture(array, deadline)[0] if index in pictures else reader.readtext(array)
             except Exception as e:  # one bad page must not lose the others
                 attempted += 1
-                reasons["ocr_failed"] = reasons.get("ocr_failed", 0) + 1
-                logger.warning("OCR of a corrupted PDF page failed: %s", type(e).__name__)
+                unread("ocr_failed")
+                logger.warning("OCR of a PDF page failed: %s", type(e).__name__)
                 continue
             text = _rows(results)
             if not text.strip():
-                reasons["ocr_empty"] = reasons.get("ocr_empty", 0) + 1
+                unread("ocr_empty")
                 continue
+            if _has_a_damaged_picture(doc[index], page_texts[index], text):
+                unread("page_unreadable")
+            else:
+                read += 1
             page_texts[index] = text
             segments.extend(_segments(results, page=index + 1))
-            read += 1
     finally:
         _ocr_slot.release()
     return read
@@ -556,22 +807,29 @@ def _parse_pdf(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, An
             examined = min(total, MAX_GATE_PAGES)
             page_texts: List[Optional[str]] = [None] * examined
             corrupted: List[int] = []
+            pictures: List[int] = []
             read = 0
+            examine_until = _monotonic() + _document_budget_seconds() / 4
             for index in range(examined):
-                page = doc[index]
-                text = page.get_text()
-                if assess_text_layer(text).verdict == "corrupted":
+                if _monotonic() >= examine_until:
+                    reasons["not_examined"] = examined - index
+                    break
+                try:
+                    kind, page_texts[index] = _look_at(doc[index])
+                except Exception as e:  # one damaged page must not lose the others
+                    logger.warning("A PDF page could not be examined: %s", type(e).__name__)
+                    kind = "page_unreadable"
+                if kind == "typed":
+                    read += 1
+                elif kind == "corrupted":
                     corrupted.append(index)
-                elif text.strip():
-                    page_texts[index] = pdf_page_text(page, text)
-                    read += 1
-                elif page.get_images():
-                    reasons["no_text_layer"] = reasons.get("no_text_layer", 0) + 1
+                elif kind == "picture":
+                    pictures.append(index)
                 else:
-                    page_texts[index] = ""  # a genuinely blank page
-                    read += 1
+                    reason = "picture_behind_text" if kind == "covered" else kind
+                    reasons[reason] = reasons.get(reason, 0) + 1
             if total > examined:
-                reasons["not_examined"] = total - examined
+                reasons["not_examined"] = reasons.get("not_examined", 0) + total - examined
 
             warnings: List[str] = []
             if corrupted:
@@ -582,7 +840,7 @@ def _parse_pdf(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, An
                     f"PDF text layer judged unreliable on {len(corrupted)} of {total} page(s); "
                     "the embedded text of those pages was not used."
                 )
-                read += _ocr_corrupted_pages(doc, corrupted, languages, page_texts, segments, reasons)
+            read += _ocr_pages(doc, corrupted, pictures, languages, page_texts, segments, reasons)
         text = "".join((t or "") + "\n" for t in page_texts)
     except UnsupportedOCRLanguageError as e:
         logger.error("OCR is misconfigured: %s", e)
@@ -604,11 +862,8 @@ def _parse_pdf(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, An
     if not text.strip():
         if "ocr_unavailable" in reasons:
             error = OCR_UNAVAILABLE_MESSAGE
-        elif set(reasons) <= {"no_text_layer"}:
-            error = (
-                "The PDF contained no extractable text. It may be a scan — try uploading it "
-                "as an image instead."
-            )
+        elif not reasons:
+            error = "The PDF has no text and no picture of a page in it."
         else:
             error = f"No text could be extracted. {reason_text}"
         info["pages_read"] = 0

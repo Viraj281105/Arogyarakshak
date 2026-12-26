@@ -31,8 +31,7 @@ ENGLISH_LINES = [
 ]
 CLEAN_ENGLISH_PAGE = "\n".join(ENGLISH_LINES)
 BLANK_ERROR = (
-    "The PDF contained no extractable text. It may be a scan — try uploading it "
-    "as an image instead."
+    "The PDF has no text and no picture of a page in it."
 )
 
 
@@ -317,18 +316,18 @@ def test_default_english_setting_with_only_corrupted_pages_fails_with_the_reason
 
 
 def test_page_cap_default_and_ceiling_are_pinned():
-    assert ocr_module.DEFAULT_OCR_MAX_PAGES == 3
+    assert ocr_module.DEFAULT_OCR_MAX_PAGES == 6
     assert ocr_module.MAX_OCR_PAGES_PER_DOCUMENT == 10
     assert ocr_module.MAX_GATE_PAGES == 300
 
 
 def test_pages_over_the_cap_are_reported_not_dropped_silently(devanagari):
-    result = parse_document(_legacy_pdf(*([LEGACY_PAGE] * 5)), "long.pdf")
+    result = parse_document(_legacy_pdf(*([LEGACY_PAGE] * 8)), "long.pdf")
     reader = ocr_module._get_easyocr_reader()
-    assert len(reader.reads) == 3
-    assert (result["pages_total"], result["pages_read"], result["pages_skipped"]) == (5, 3, 2)
+    assert len(reader.reads) == 6
+    assert (result["pages_total"], result["pages_read"], result["pages_skipped"]) == (8, 6, 2)
     assert result["skipped_reasons"] == {"page_cap": 2}
-    assert result["partial"] is True and "2 of 5" in result["partial_reason"]
+    assert result["partial"] is True and "2 of 8" in result["partial_reason"]
     assert "jftLVªh" not in result["full_text_content"]
 
 
@@ -338,7 +337,7 @@ def test_page_cap_env_is_clamped_to_the_hard_ceiling(devanagari, monkeypatch):
     monkeypatch.setenv("OCR_MAX_PAGES", "0")
     assert ocr_module.ocr_page_cap() == 1
     monkeypatch.setenv("OCR_MAX_PAGES", "junk")
-    assert ocr_module.ocr_page_cap() == 3
+    assert ocr_module.ocr_page_cap() == 6
 
 
 def test_a_page_whose_ocr_crashes_is_skipped_and_reported(devanagari, monkeypatch, caplog):
@@ -368,7 +367,7 @@ def test_a_page_where_ocr_finds_nothing_is_skipped_and_reported(devanagari, monk
     assert result["partial"] is True and result["pages_read"] == 1
 
 
-def test_image_only_page_in_a_text_pdf_is_reported_as_unread(fake_reader):
+def test_image_only_page_in_a_text_pdf_is_read_from_its_picture(fake_reader):
     doc = fitz.open()
     page = doc.new_page()
     page.insert_text((40, 60), ENGLISH_LINES[0])
@@ -378,8 +377,8 @@ def test_image_only_page_in_a_text_pdf_is_reported_as_unread(fake_reader):
     doc.close()
     result = parse_document(pdf, "mixed_scan.pdf")
     assert result["extraction_ok"] is True
-    assert result["skipped_reasons"] == {"no_text_layer": 1}
-    assert result["partial"] is True and result["pages_read"] == 1
+    assert result["skipped_reasons"] == {} and result["partial"] is False
+    assert result["pages_read"] == 2 and "OCR READING" in result["full_text_content"]
 
 
 def test_blank_page_without_images_is_not_partial(fake_reader):

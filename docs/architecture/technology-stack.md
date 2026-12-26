@@ -585,7 +585,7 @@ These are measured differences, not guesses.
 1. **Unmasked text to Groq.** With a Groq key, `packages/kadi/kadi/extraction.py` sends the first 6,000 characters of a document to Groq without masking personal data first.
 2. **Canned denial facts.** BillNyay's offline or failed-appeal path uses fixed denial facts (a room-limit denial, code `DEN-999`).
 3. **SchemeSetu state names.** "Mumbai" is not accepted where "Maharashtra" is.
-4. **Scanned PDF pages** are not OCR'd; only embedded images and text layers are used, within the page cap.
+4. **Scanned PDF pages** are read by OCR since ADR-051, at most 6 for each document by default (`OCR_MAX_PAGES`). Measured on invented bills only.
 5. **Web footer** says "CGHS OM 2024"; the BimaNyay 3-day and 15-day IRDAI timeline text is unverified.
 6. **Base paper** (ETCC 2025, DOI 10.1109/ETCC65847.2025.11108371) is not confirmed on IEEE Xplore.
 7. **Evaluation** uses synthetic data only; no clinical or real-patient validation exists.

@@ -23,6 +23,19 @@ class _MockDocBase:
         return False
 
 
+class _MockPageBase:
+    """A typed page without pictures."""
+
+    def get_xobjects(self):
+        return []
+
+    def get_images(self, full=False):
+        return []
+
+    def get_image_info(self):
+        return []
+
+
 def test_parse_document_unreadable_pdf_reports_failure():
     """An unreadable PDF must be reported as a failure, not silently substituted.
 
@@ -62,7 +75,7 @@ def test_parse_document_line_items_regex(monkeypatch):
         "Total Bill: 3950.00\n"
     )
 
-    class MockPage:
+    class MockPage(_MockPageBase):
         def get_text(self, option=None):
             return mock_text
 
@@ -95,7 +108,7 @@ def test_parse_document_rupee_formatting_and_exclusions(monkeypatch):
         "Tax: ₹250\n"
     )
 
-    class MockPage:
+    class MockPage(_MockPageBase):
         def get_text(self, option=None):
             return mock_text
 
@@ -125,7 +138,7 @@ def test_parse_document_noise_filtering(monkeypatch):
         "ICU Day Tariff: 8500\n"  # Valid item
     )
 
-    class MockPage:
+    class MockPage(_MockPageBase):
         def get_text(self, option=None):
             return mock_text
 
@@ -142,11 +155,11 @@ def test_parse_document_noise_filtering(monkeypatch):
 
 
 def test_parse_document_multipage_pdf(monkeypatch):
-    class MockPage1:
+    class MockPage1(_MockPageBase):
         def get_text(self, option=None):
             return "Room Rent Deluxe: 6500.00\n"
 
-    class MockPage2:
+    class MockPage2(_MockPageBase):
         def get_text(self, option=None):
             return "Nursing Charges: 1200.00\n"
 

@@ -47,3 +47,25 @@ def test_section_totals_that_are_left_out_still_count_towards_the_line_limit():
     text = "CBC 1500\n" + "Lab Total 1500\n" * 20 + "X Ray 700\n"
     assert _items(text)[-1] == ("X Ray", 700)
     assert [i["item"] for i in parse_line_items(text, max_items=10)] == ["CBC"]
+
+
+@pytest.mark.parametrize("label", ["Total (A)", "Total A", "Total (I)", "Total [B]", "(A) Total", "Total (A+B)", "Total: (A)", "06/09/2026 Total (A)"])
+def test_the_total_of_a_lettered_part_is_left_out_when_it_equals_the_lines_above(label):
+    assert _items(f"CBC 5,550\nLFT 1000\n{label} 6,550\nX Ray 700") == [("CBC", 5550), ("LFT", 1000), ("X Ray", 700)]
+    assert names_a_section_total(label)
+
+
+def test_the_totals_of_two_columns_are_left_out():
+    after_each = "CBC 5,550\nLFT 1000\nTotal (A) 6,550\nX Ray 700\nECG 300\nTotal (B) 1,000\nTotal (A+B) 7,550"
+    both_at_the_end = "CBC 5,550\nLFT 1000\nX Ray 700\nECG 300\nTotal (A) 6,550\nTotal (B) 1,000\nTotal (A+B) 7,550"
+    for text in (after_each, both_at_the_end):
+        assert _items(text) == [("CBC", 5550), ("LFT", 1000), ("X Ray", 700), ("ECG", 300)]
+
+
+def test_the_total_of_a_lettered_part_that_was_not_read_is_kept():
+    assert _items("CBC 500\nTotal (B) 6,550") == [("CBC", 500), ("Total (B)", 6550)]
+
+
+@pytest.mark.parametrize("name", ["Total T3", "Total IgE", "Total IV", "Total PSA", "Total K", "Vitamin A Total", "Hepatitis A Total"])
+def test_a_test_with_a_letter_in_its_name_is_not_a_part_of_the_bill(name):
+    assert not names_a_section_total(name)
