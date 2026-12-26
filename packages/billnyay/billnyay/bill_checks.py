@@ -9,13 +9,14 @@ says why it could not be made.
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any, Dict, Iterable, List, Literal, Mapping, Optional, Tuple
 
 from pydantic import BaseModel
 
 from billnyay.rate_basis import line_quantity
+from kadi.bill_words import read_in_english
 from kadi.line_items import looks_like_medicine, names_a_section_total
 
 
@@ -26,6 +27,13 @@ class BillLine:
     charged: float
     document: Optional[str] = None
     number: int = 0  # its place on the bill
+    wording: str = ""  # the name in English, which the patterns below read
+    understood: bool = True  # False when a Hindi or Marathi word is unknown: it may be the one that explains the charge
+
+
+def _worded(line: BillLine) -> BillLine:
+    reading = read_in_english(line.item_name)
+    return replace(line, wording=reading.text, understood=reading.complete)
 
 
 class FindingLine(BaseModel):
@@ -116,8 +124,8 @@ def _repeated(lines: List[BillLine]) -> List[BillFinding]:
             groups[(" ".join(line.item_name.lower().split()), line.charged)].append(line)
     return [
         BillFinding(kind="repeated_line", document=same[0].document, lines=[_public(x) for x in same], lines_total=_sum(same))
-        for (name, _), same in groups.items()
-        if len(same) > 1 and (_DATE_IN_NAME.search(name) or not (_NORMALLY_REPEATS.search(name) or looks_like_medicine(name)))
+        for same in groups.values()
+        if len(same) > 1 and (_DATE_IN_NAME.search(same[0].wording) or not (_NORMALLY_REPEATS.search(same[0].wording) or looks_like_medicine(same[0].wording)))
     ]
 
 
@@ -200,12 +208,12 @@ def _days(lines: List[BillLine], facts: Optional[Mapping[str, Any]]) -> Tuple[Li
     rooms: List[Tuple[BillLine, int]] = []
     others: List[Tuple[BillLine, int]] = []
     for line in lines:
-        count = line_quantity(line.item_name, "per_day")
+        count = line_quantity(line.wording, "per_day")
         if not count:
             continue
-        if _ROOM.search(line.item_name) and not _NOT_A_ROOM.search(line.item_name):
+        if _ROOM.search(line.wording) and not _NOT_A_ROOM.search(line.wording):
             rooms.append((line, int(count)))
-        elif _DAILY_CARE.search(line.item_name) and _SAYS_DAYS.search(line.item_name):
+        elif _DAILY_CARE.search(line.wording) and _SAYS_DAYS.search(line.wording):
             others.append((line, int(count)))
     if not rooms and not others:
         return [], None
@@ -229,12 +237,12 @@ def _days(lines: List[BillLine], facts: Optional[Mapping[str, Any]]) -> Tuple[Li
 
 
 def _beside_package(lines: List[BillLine]) -> Optional[BillFinding]:
-    packages = [x for x in lines if _PACKAGE.search(x.item_name)]
-    if not packages or any(_NOT_A_PACKAGE.search(x.item_name) for x in packages):
+    packages = [x for x in lines if _PACKAGE.search(x.wording)]
+    if not packages or any(_NOT_A_PACKAGE.search(x.wording) for x in packages):
         return None
     beside = [
         x for x in lines
-        if x not in packages and x.charged > 0 and _IN_A_PACKAGE.search(x.item_name) and not _NOT_IN_A_PACKAGE.search(x.item_name)
+        if x not in packages and x.charged > 0 and _IN_A_PACKAGE.search(x.wording) and not _NOT_IN_A_PACKAGE.search(x.wording)
     ]
     if not beside:
         return None
@@ -248,15 +256,16 @@ def check_bill(lines: Iterable[BillLine], facts_by_document: Mapping[Optional[st
     """``facts_by_document`` holds what `kadi.bill_facts` read from each document, by the document's label."""
     documents: Dict[Optional[str], List[BillLine]] = defaultdict(list)
     for line in lines:
-        documents[line.document].append(line)
+        documents[line.document].append(_worded(line))
     checks = BillChecks()
     for document in sorted(documents, key=lambda d: d or ""):
         own = sorted(documents[document], key=lambda x: x.number)
         facts = facts_by_document.get(document)
         facts = facts if isinstance(facts, dict) else None
         total, total_reason = _total(own, facts)
-        days, days_reason = _days(own, facts)
-        checks.findings += [f for f in (total, *_repeated(own), *days, _beside_package(own)) if f]
+        understood = [x for x in own if x.understood]
+        days, days_reason = _days(understood, facts)
+        checks.findings += [f for f in (total, *_repeated(understood), *days, _beside_package(understood)) if f]
         for check, reason in (("total", total_reason), ("days", days_reason)):
             if reason:
                 checks.not_checked.append(NotChecked(check=check, reason=reason, document=document))

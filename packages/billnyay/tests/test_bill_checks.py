@@ -208,3 +208,24 @@ def test_a_section_total_that_was_kept_makes_the_total_unclear():
     lines = _lines(("CBC", 500), ("LFT", 1000), ("Lab Total", 1600), ("X Ray", 700))
     checks = _find(lines, _facts([2300]))
     assert checks.findings == [] and checks.not_checked[0].reason == "unclear"
+
+
+def _hindi(*lines, facts=None):
+    own = [BillLine(line_id=str(n), item_name=name, charged=charged, document="D", number=n) for n, (name, charged) in enumerate(lines, 1)]
+    return check_bill(own, {"D": facts or {"totals": [], "adjustments": [], "admission": "2026-09-03", "discharge": "2026-09-06", "complete": True}})
+
+
+def test_hindi_and_marathi_lines_get_the_same_questions():
+    found = _hindi(("कमरा किराया 6 दिन", 9000.0), ("छाती का एक्स-रे", 350.0), ("छाती का एक्स-रे", 350.0), ("सर्जरी पैकेज", 40000.0)).findings
+    assert [f.kind for f in found] == ["repeated_line", "more_days_than_stay", "beside_package"]
+    assert found[1].days_billed == 6
+    assert [f.kind for f in _hindi(("खोली भाडे ६ दिवस", 9000.0)).findings] == ["more_days_than_stay"]
+
+
+@pytest.mark.parametrize("name", ["नर्सिंग शुल्क", "दवाइयाँ", "सलाइन", "इंजेक्शन", "डॉक्टर भेट", "झकमक जाँच"])
+def test_a_repeat_that_is_normal_or_not_understood_is_not_asked_about(name):
+    assert _hindi((name, 300.0), (name, 300.0)).findings == []
+
+
+def test_a_room_line_that_is_not_fully_understood_is_not_counted():
+    assert _hindi(("झकमक कमरा 9 दिन", 9000.0)).findings == []

@@ -8,7 +8,7 @@ surgical package). A bill line is usually a TOTAL. Comparing "Room Rent (Private
 
 Rules (no rule guesses):
   * per-service rates (a scan, a test, a surgical package) compare a line as one service,
-    unless the line states a count ("x 2", "Qty 2"), which multiplies the reference;
+    unless the line states a count ("x 2", "Qty 2", "2 nos", "2 films"), which multiplies the reference;
   * recurring rates (per day / visit / session / shift / bottle) need the line to state how
     many — "3 days", "2 visits", "Qty 3" — otherwise the line is NOT benchmarked, with the
     reason, rather than compared as if it were one unit;
@@ -41,6 +41,12 @@ RECURRING_UNITS = {
 _MOST_COUNTED = 999
 _MOST = {"per_eye": 2, "per_arch": 2, "per_quadrant": 4, "per_tooth": 32}
 _GENERIC_COUNT = re.compile(r"(?:\bqty\.?\s*[:=\-]?\s*|\bquantity\s*[:=\-]?\s*|(?<![\w.])[x×]\s*)(\d{1,3})\b")
+
+
+# For a rate per service, any count of pieces or times. Hours are left out: "Holter 24 hours" is one test.
+_PIECES_COUNT = re.compile(
+    r"(?<![\w.])(\d{1,3})\s*(?:nos?|units?|films?|days?|visits?|sessions?|sittings?|bottles?)\b|\bnos\.?\s*[:=\-]?\s*(\d{1,3})\b"
+)
 
 
 @dataclass(frozen=True)
@@ -79,7 +85,8 @@ def line_quantity(item_name: str, billing_unit: str) -> Optional[float]:
     m = _GENERIC_COUNT.search(text)
     if m:
         return float(m.group(1))
-    return None
+    m = _PIECES_COUNT.search(text) if billing_unit == PER_SERVICE else None
+    return float(m.group(1) or m.group(2)) if m else None
 
 
 def _usable_count(value: Any, unit: str) -> Optional[int]:

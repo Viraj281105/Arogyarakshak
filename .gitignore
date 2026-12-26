@@ -307,6 +307,7 @@ docs/academic/exam/demo-backup/*.webm
 
 # Generated for reviewers by scripts/export-translation-review.mjs
 docs/validation/translation-review-sheet.csv
+docs/validation/bill-words-review-sheet.csv
 
 # Archify diagram HTML (rebuild with the finalize command in docs/architecture/archify/README.md)
 docs/architecture/archify/*.html

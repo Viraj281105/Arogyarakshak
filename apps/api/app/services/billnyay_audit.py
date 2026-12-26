@@ -29,6 +29,7 @@ from billnyay.hospital import Hospital, describe, entry_at, rate_version
 from billnyay.line_kinds import KindTotal, LineKind, kind_of_line, money_by_kind
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line, count_words, most_possible
+from kadi.bill_words import read_in_english
 from kadi.explanation import Explanation
 
 logger = logging.getLogger("arogyarakshak.api.billnyay")
@@ -132,6 +133,7 @@ NONE_FITS = "NONE"
 # {"count": 3, "unit": "per_visit"}: the unit is kept so that an answer in visits is never read as days.
 COUNT_KEY = "line_count"
 _CHOOSE = "The CGHS list has rows that may fit this line. Choose the one that matches your bill to compare it."
+_WORDS_NOT_KNOWN = "Some Hindi or Marathi words on this line are not in our list, so it was not compared."
 _NONE_FITS = "You said that none of the suggested CGHS rows fits this line, so it was not compared."
 
 
@@ -145,7 +147,12 @@ class _LineRow(NamedTuple):
 
 
 def _row_for_line(name: str, saved_choice: Any, rates_source: Dict[str, Any], use_full_list: bool) -> _LineRow:
-    """The hand-picked names first, then the full list, then the person's own answer to a question the list left open."""
+    """The hand-picked names first, then the full list, then the person's own answer to a question the list left open.
+    A line in Hindi or Marathi is looked up by its English reading, and only when every word of it was understood."""
+    reading = read_in_english(name)
+    if not reading.complete:
+        return _LineRow(reason=_WORDS_NOT_KNOWN)
+    name = reading.text
     norm_name = name.lower().strip()
     key = _match_cghs_key(norm_name, rates_source)
     if key is not None:
@@ -224,6 +231,9 @@ class AuditResultItem(BaseModel):
     explanation: Optional[Explanation] = None
     # Names the line when saving a choice.
     line_id: Optional[str] = None
+    # A Hindi or Marathi line in English, as it was read for the comparison. Null for an English line, or when a word was
+    # not understood (ADR-049).
+    read_as: Optional[str] = None
     # The CGHS row the line was matched with, so the person can check it is the right one.
     cghs_row: Optional[CghsRow] = None
     # Rows the person can choose from. Empty when the line needs no choice.
@@ -334,7 +344,10 @@ def audit_billing_lines(
         row = _row_for_line(item.name, item_meta.get(CHOICE_KEY), rates_source, use_full_list)
         row = row._replace(entry=entry_at(row.entry, hospital))
         entry = row.entry if isinstance(row.entry, dict) else {}
+        reading = read_in_english(item.name)
+        read_as = reading.text if reading.translated and reading.complete else None
         line_fields = {
+            "read_as": read_as,
             "line_id": getattr(item, "id", None),
             "cghs_row": _public_row(entry),
             "candidates": [_public_row(entry_at(full_list.entry_for(c.code), hospital)) for c in row.offered],
@@ -343,7 +356,7 @@ def audit_billing_lines(
         }
 
         def _explain(status, benchmark_total, dev, basis, reason, _item=item, _row=row,
-                     _meta=item_meta, _charged=charged, _fields=line_fields, _unit=entry.get("billing_unit")):
+                     _meta=item_meta, _charged=charged, _fields=line_fields, _unit=entry.get("billing_unit"), _read_as=read_as):
             count = _fields.get("count")
             return explain_audit_line(
                 item_name=_item.name, charged=_charged, status=status,
@@ -352,7 +365,7 @@ def audit_billing_lines(
                 rates_version=rate_version(CGHS_VERSION, hospital), benchmark_total=benchmark_total,
                 deviation_percentage=dev, benchmark_basis=basis, not_benchmarked_reason=reason,
                 given_count=count_words(_unit, count.answer) if count and count.answer else None,
-                hospital_details=describe(hospital) if hospital != Hospital() else None,
+                hospital_details=describe(hospital) if hospital != Hospital() else None, read_as=_read_as,
             )
 
         matched_rate, is_bundled = _rate_of(row.entry) if row.key is not None else (None, False)
@@ -360,7 +373,7 @@ def audit_billing_lines(
         basis_text = None
         if matched_rate is not None and not is_bundled:
             unit = entry.get("billing_unit")
-            line = benchmark_line(item.name, matched_rate, unit, _saved_count(item_meta, unit))
+            line = benchmark_line(reading.text, matched_rate, unit, _saved_count(item_meta, unit))
             basis_text = line.basis
             if line.needs_count or line.count_given:
                 line_fields["count"] = LineCount(
@@ -510,7 +523,7 @@ async def save_line_count(db: AsyncSession, case_id: str, line_id: str, count: O
         entry = _row_for_line(line.name, meta.get(CHOICE_KEY), CGHS_RATES, True).entry
         rate, bundled = _rate_of(entry) if isinstance(entry, dict) else (None, False)
         unit = entry.get("billing_unit") if isinstance(entry, dict) else None
-        if rate is None or bundled or not benchmark_line(line.name, rate, unit, count).count_given:
+        if rate is None or bundled or not benchmark_line(read_in_english(line.name).text, rate, unit, count).count_given:
             raise CountNotUsable()
         meta[COUNT_KEY] = {"count": count, "unit": unit}
     line.meta = meta

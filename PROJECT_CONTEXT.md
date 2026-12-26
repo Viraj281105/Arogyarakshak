@@ -229,10 +229,17 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-25) — Android size check measures what a release build contains (branch `ci/mobile-size-check-release-flags`, pull request open)
+### Task (2026-12-25) — Kadi and BillNyay: bills in Hindi and Marathi (branch `feat/kadi-hindi-marathi-bill-lines`, pull request open)
+- Lines written only in Hindi or Marathi were dropped at upload. `kadi/bill_words.py` now reads them in English bill wording, and the English rules do the rest. The stored name stays as printed. Decision: ADR-049. No route or migration; one new field, `audit_items[].read_as`.
+- A rate is used only when every word is understood. An amount that could not be placed marks the bill "partly read" (`has_unread_amounts` in `kadi/line_items.py`).
+- **New bill rules must read `read_in_english(name).text`, never the raw name.** `bill_checks.py` does it once, in `_worded`.
+- Also fixed, English too: "2 nos" or "2 films" now multiplies a rate for one service (`rate_basis.py`).
+- **The word list is unreviewed**: `scripts/export_bill_words_review.py` writes the sheet for native speakers. No real bill tried.
+- Android bundle 2,261,724 B of 2,300,000 B. Next: the package view (B5).
+
+### Task (2026-12-25) — Android size check measures what a release build contains (merged as PR 260)
 - The check exports with `--source-maps` and refuses an export without one; the old way counted 486,467 B of debug data that React Native's release flags leave out. Limit lowered from 2,750,000 B to **2,300,000 B** (maintainer's ruling); 2,260,384 B measured, 39,616 B left. Evidence: `docs/development/performance-budgets.md`.
 - No APK was built, so it rests on the Gradle plugin's default flags. **When an Android release build is set up, keep `hermesFlags` at its default** or change the check too.
-- Next: Hindi and Marathi bill item names (rest of B3).
 
 ### Task (2026-12-25) — Kadi and BillNyay: bill lines by kind of charge (merged as PR 259)
 - Each bill line gets a kind (room, doctor, treatment, tests, medicines, supplies, implants, fees, unsorted): the matched CGHS row's speciality first (`billnyay/line_kinds.py`), else the line's words (`kadi/line_categories.py`). New audit fields `by_kind` and `audit_items[].kind`, both defaulted; worked out at audit time, nothing stored. Web, phone, claim pack. Decision and measurements: ADR-048. No new route or migration.

@@ -73,3 +73,14 @@ def test_a_count_that_cannot_be_right_is_not_used(unit, most):
     for bad in (0, -1, most + 1, 1.5, "2", True):
         b = benchmark_line("Item", 100.0, unit, given_count=bad)
         assert b.benchmark_total is None and b.needs_count, bad
+
+
+@pytest.mark.parametrize("name", ["Chest X-Ray PA view 2 nos", "Chest X-Ray PA view Nos. 2", "Chest X-Ray PA view 2 films", "ECG 2 units", "ECG 2 days"])
+def test_any_stated_count_multiplies_a_rate_for_one_service(name):
+    """The full list matches these lines, so ignoring the count would call two X-rays an overcharge for one."""
+    assert benchmark_line(name, 300.0, "per_service").benchmark_total == 600.0
+
+
+@pytest.mark.parametrize("name", ["Holter monitoring 24 hours", "X-Ray Room no 2", "Chest X-Ray 2 views"])
+def test_other_numbers_do_not_multiply_a_rate_for_one_service(name):
+    assert benchmark_line(name, 300.0, "per_service").benchmark_total == 300.0

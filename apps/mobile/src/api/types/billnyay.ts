@@ -26,6 +26,8 @@ export interface BillNyayAuditItem {
   /** "Why am I seeing this?" trail (ADR-017). */
   explanation?: Explanation | null;
   line_id?: string | null;
+  /** A Hindi or Marathi line in English, as it was read for the comparison. */
+  read_as?: string | null;
   /** The CGHS row the line was matched with. */
   cghs_row?: CghsRow | null;
   /** Rows the person can choose from; empty when the line needs no choice. */

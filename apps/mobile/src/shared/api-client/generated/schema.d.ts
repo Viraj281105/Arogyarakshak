@@ -2825,6 +2825,8 @@ export interface components {
             line_id?: string | null;
             /** Not Benchmarked Reason */
             not_benchmarked_reason?: string | null;
+            /** Read As */
+            read_as?: string | null;
             /**
              * Status
              * @enum {string}
