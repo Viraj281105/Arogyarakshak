@@ -68,3 +68,9 @@ def test_reference_entry_count_is_disclosed_and_honest():
 def test_case_insensitive_procedure_matching():
     result = audit_icd_procedure_consistency("Acute Appendicitis (K35.8)", ["LAPAROSCOPIC APPENDECTOMY"])
     assert result.status == "consistent"
+
+
+def test_the_usual_indian_name_of_an_operation_is_that_operation():
+    for diagnosis, bill in (("K35", "Appendicectomy"), ("K80", "Lap Chole"), ("O82", "LSCS")):
+        assert audit_icd_procedure_consistency(diagnosis, [bill]).status == "consistent", bill
+    assert audit_icd_procedure_consistency("K35", ["Appendicectomy", "LSCS"]).conflicting_procedures == ["LSCS"]

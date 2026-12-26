@@ -18,9 +18,10 @@ from xml.sax.saxutils import escape as _xml_escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+from reportlab.platypus import SimpleDocTemplate, Spacer, Table, TableStyle, HRFlowable
 
 from daavisetu.schema import FORM_SECTIONS
+from kadi.pdf_text import BUILD_LOCK, FONT, FONT_BOLD, Text, printable, register_fonts
 
 
 class ClaimData(BaseModel):
@@ -105,11 +106,12 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
         bottomMargin=36,
     )
 
+    register_fonts()
     base = getSampleStyleSheet()
     title_style = ParagraphStyle(
         "FormTitle",
         parent=base["Heading1"],
-        fontName="Helvetica-Bold",
+        fontName=FONT_BOLD,
         fontSize=15,
         leading=18,
         textColor=colors.HexColor("#0f172a"),
@@ -118,7 +120,7 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     sub_style = ParagraphStyle(
         "FormSub",
         parent=base["Normal"],
-        fontName="Helvetica",
+        fontName=FONT,
         fontSize=9,
         leading=12,
         textColor=colors.HexColor("#475569"),
@@ -127,7 +129,7 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     cell_label_style = ParagraphStyle(
         "CellLabel",
         parent=base["Normal"],
-        fontName="Helvetica-Bold",
+        fontName=FONT_BOLD,
         fontSize=8,
         leading=10,
         textColor=colors.HexColor("#334155"),
@@ -135,7 +137,7 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     cell_val_style = ParagraphStyle(
         "CellVal",
         parent=base["Normal"],
-        fontName="Helvetica",
+        fontName=FONT,
         fontSize=9,
         leading=12,
         textColor=colors.HexColor("#0f172a"),
@@ -144,11 +146,11 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     story = []
 
     # Header
-    story.append(Paragraph("CASHLESS PRE-AUTHORISATION: INFORMATION SHEET", title_style))
+    story.append(Text("CASHLESS PRE-AUTHORISATION: INFORMATION SHEET", title_style))
     story.append(Spacer(1, 3))
-    story.append(Paragraph("For the hospital's insurance desk. This is not an IRDAI or insurer form.", sub_style))
+    story.append(Text("For the hospital's insurance desk. This is not an IRDAI or insurer form.", sub_style))
     story.append(Spacer(1, 4))
-    story.append(Paragraph(f"Pre-Auth Dossier Ref: <b>{claim_id}</b> | Generated on: {datetime.now().strftime('%d-%b-%Y %H:%M')}", sub_style))
+    story.append(Text(f"Pre-Auth Dossier Ref: <b>{claim_id}</b> | Generated on: {datetime.now().strftime('%d-%b-%Y %H:%M')}", sub_style))
     story.append(Spacer(1, 8))
     story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#06b6d4")))
     story.append(Spacer(1, 10))
@@ -165,22 +167,22 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     # medical text such as "Hb < 5.0 mg/dL" renders as literal text, not a crash.
     table_data = [
         [
-            Paragraph(FORM_SECTIONS["patient_name"], cell_label_style),
-            Paragraph(_xml_escape(claim_input.patient_name), cell_val_style),
-            Paragraph(FORM_SECTIONS["policy_number"], cell_label_style),
-            Paragraph(_xml_escape(claim_input.policy_number), cell_val_style),
+            Text(FORM_SECTIONS["patient_name"], cell_label_style),
+            Text(_xml_escape(printable(claim_input.patient_name)), cell_val_style),
+            Text(FORM_SECTIONS["policy_number"], cell_label_style),
+            Text(_xml_escape(printable(claim_input.policy_number)), cell_val_style),
         ],
         [
-            Paragraph(FORM_SECTIONS["hospital_name"], cell_label_style),
-            Paragraph(_xml_escape(claim_input.hospital_name), cell_val_style),
-            Paragraph(FORM_SECTIONS["estimated_cost"], cell_label_style),
-            Paragraph(f"INR {claim_input.estimated_cost:,.2f}", cell_val_style),
+            Text(FORM_SECTIONS["hospital_name"], cell_label_style),
+            Text(_xml_escape(printable(claim_input.hospital_name)), cell_val_style),
+            Text(FORM_SECTIONS["estimated_cost"], cell_label_style),
+            Text(f"INR {claim_input.estimated_cost:,.2f}", cell_val_style),
         ],
         [
-            Paragraph(FORM_SECTIONS["diagnosis"], cell_label_style),
-            Paragraph(_xml_escape(claim_input.diagnosis), cell_val_style),
-            Paragraph(FORM_SECTIONS["treatment_plan"], cell_label_style),
-            Paragraph(_xml_escape(claim_input.treatment_plan), cell_val_style),
+            Text(FORM_SECTIONS["diagnosis"], cell_label_style),
+            Text(_xml_escape(printable(claim_input.diagnosis)), cell_val_style),
+            Text(FORM_SECTIONS["treatment_plan"], cell_label_style),
+            Text(_xml_escape(printable(claim_input.treatment_plan)), cell_val_style),
         ],
     ]
 
@@ -208,33 +210,33 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
         warn_style = ParagraphStyle(
             "PolicyLimitWarning",
             parent=base["Normal"],
-            fontName="Helvetica-Bold",
+            fontName=FONT_BOLD,
             fontSize=9,
             leading=13,
             textColor=colors.HexColor("#b91c1c"),
         )
-        story.append(Paragraph(f"⚠ POLICY LIMIT ALERT: {limit_check.note}", warn_style))
+        story.append(Text(f"POLICY LIMIT ALERT: {limit_check.note}", warn_style))
         story.append(Spacer(1, 10))
 
     # Declarations section
     dec_style = ParagraphStyle(
         "DecStyle",
         parent=base["Normal"],
-        fontName="Helvetica",
+        fontName=FONT,
         fontSize=8,
         leading=11,
         textColor=colors.HexColor("#475569"),
     )
-    story.append(Paragraph("<b>PATIENT / INSURED DECLARATION:</b> I hereby declare that the clinical information provided above is complete and truthful to the best of my knowledge. I authorize the hospital and TPA to verify policy records in accordance with IRDAI protection guidelines.", dec_style))
+    story.append(Text("<b>PATIENT / INSURED DECLARATION:</b> I hereby declare that the clinical information provided above is complete and truthful to the best of my knowledge. I authorize the hospital and TPA to verify policy records in accordance with IRDAI protection guidelines.", dec_style))
     story.append(Spacer(1, 20))
 
     # Signature lines
     sig_table = Table(
         [
             [
-                Paragraph("__________________________<br/><b>Patient / Attendant Signature</b>", cell_val_style),
-                Paragraph("__________________________<br/><b>Hospital TPA Desk Stamp & Sign</b>", cell_val_style),
-                Paragraph("__________________________<br/><b>Treating Doctor Sign & Reg No.</b>", cell_val_style),
+                Text("__________________________<br/><b>Patient / Attendant Signature</b>", cell_val_style),
+                Text("__________________________<br/><b>Hospital TPA Desk Stamp & Sign</b>", cell_val_style),
+                Text("__________________________<br/><b>Treating Doctor Sign & Reg No.</b>", cell_val_style),
             ]
         ],
         colWidths=[170, 175, 175]
@@ -242,7 +244,8 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     sig_table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
     story.append(sig_table)
 
-    doc.build(story)
+    with BUILD_LOCK:
+        doc.build(story)
     return buffer.getvalue()
 
 

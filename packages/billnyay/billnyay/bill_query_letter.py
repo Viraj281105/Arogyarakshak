@@ -17,6 +17,7 @@ from datetime import date
 from typing import Iterable, List, Optional, Sequence
 
 from billnyay.bill_checks import BillFinding, FindingLine
+from billnyay.letter_points import LetterPoint, point
 from billnyay.package_view import PackageView
 from billnyay.hospital import OTHER_PLACE, OTHER_PLACE_TIER_II, Hospital
 
@@ -32,8 +33,8 @@ class QueriedLine:
     count_from_patient: bool = False
 
 
-def _rupees(value: float) -> str:
-    return f"₹{value:,.0f}"
+def _exact(value: float) -> str:
+    return f"₹{value:,.0f}" if float(value).is_integer() else f"₹{value:,.2f}"
 
 
 _TEXT = {
@@ -242,10 +243,6 @@ def _rates_used(t: dict, hospital: Hospital) -> str:
     )
 
 
-def _exact(value: float) -> str:
-    return f"₹{value:,.0f}" if float(value).is_integer() else f"₹{value:,.2f}"
-
-
 def finding_question(finding: BillFinding, language: str = "en") -> str:
     """One finding of `billnyay.bill_checks` as the question a letter asks, with its lines and figures."""
     def named(line: FindingLine) -> str:
@@ -267,6 +264,11 @@ def finding_question(finding: BillFinding, language: str = "en") -> str:
 _MOST_NAMED = 8
 
 
+def _included(view: PackageView) -> list:
+    """The lines the package includes, largest first."""
+    return sorted(next((g.lines for g in view.groups if g.place == "included"), []), key=lambda x: -x.charged)
+
+
 def package_question(view: PackageView, language: str = "en") -> str:
     """An operation and the lines the CGHS package includes, as the question a letter asks. The largest lines are named."""
     t = _TEXT.get(language, _TEXT["en"])
@@ -274,7 +276,7 @@ def package_question(view: PackageView, language: str = "en") -> str:
     def named(line) -> str:
         return f"{line.item_name} ({_exact(line.charged)})"
 
-    inside = sorted(next((g.lines for g in view.groups if g.place == "included"), []), key=lambda x: -x.charged)
+    inside = _included(view)
     items = [named(line) for line in inside[:_MOST_NAMED]]
     if len(inside) > _MOST_NAMED:
         items.append(t["more"].format(count=len(inside) - _MOST_NAMED))
@@ -282,6 +284,32 @@ def package_question(view: PackageView, language: str = "en") -> str:
         operations="; ".join(named(o) for o in view.operations), items="; ".join(items), billed=_exact(view.billed),
         reference=_exact(view.reference or 0), rows="; ".join(f"{o.code}, {o.name}" for o in view.operations),
     )
+
+
+def letter_points(
+    lines: Iterable[QueriedLine], findings: Sequence[BillFinding] = (), packages: Sequence[PackageView] = (),
+    separate: Sequence[FindingLine] = (), unexplained: Sequence[FindingLine] = (),
+) -> List[LetterPoint]:
+    """What each line of `render_bill_query_letter` must state, in the same order. The judge compares the text with it."""
+    points = [point([line.item_name, line.row or ""], [line.charged, line.reference], [line.basis or ""]) for line in lines]
+    for f in findings:
+        named = [*f.lines, *([f.package] if f.package else [])]
+        if f.kind == "repeated_line":
+            points.append(point([f.lines[0].item_name], [f.lines[0].charged, f.lines_total], [str(len(f.lines))]))
+        elif f.kind == "total_differs":
+            points.append(point([], [f.lines_total, f.stated_total or 0, f.difference or 0]))
+        elif f.kind == "more_days_than_stay":
+            points.append(point([x.item_name for x in named], [x.charged for x in named],
+                                [str(f.days_billed), str(f.days_possible), f.admission or "", f.discharge or ""]))
+        else:
+            points.append(point([x.item_name for x in named], [x.charged for x in named]))
+    for view in packages:
+        inside = _included(view)
+        named = [*view.operations, *inside[:_MOST_NAMED]]
+        more = [str(len(inside) - _MOST_NAMED)] if len(inside) > _MOST_NAMED else []
+        points.append(point([*(x.item_name for x in named), *(f"{o.code}, {o.name}" for o in view.operations)],
+                            [*(x.charged for x in named), view.billed, view.reference or 0], more))
+    return points + [point([x.item_name], [x.charged]) for x in [*separate, *unexplained]]
 
 
 def _questions_only(t: dict, questions: List[str], rates: Sequence[str]) -> str:
@@ -327,7 +355,7 @@ def render_bill_query_letter(
         basis = f" ({basis})" if basis else ""
         body.append(
             t["line"].format(
-                item=line.item_name, charged=_rupees(line.charged), reference=_rupees(line.reference), basis=basis
+                item=line.item_name, charged=_exact(line.charged), reference=_exact(line.reference), basis=basis
             )
         )
     if questions:

@@ -6,6 +6,7 @@ import pytest
 
 from app.config import settings
 from app.services import billnyay_appeal, billnyay_llm
+from billnyay.agents.barrister import tidy_draft
 from billnyay.agents.letter_gate import find_unsupported_claims
 from billnyay.agents.regulatory import run_regulatory_agent
 from app.main import app
@@ -61,14 +62,16 @@ def _draft(monkeypatch, model, language="en"):
 
 def test_a_supported_ai_draft_is_used(monkeypatch):
     _, data = _draft(monkeypatch, _Model(LETTER))
-    assert data["appeal_letter"] == LETTER.strip()
+    assert data["appeal_letter"] == tidy_draft(LETTER, "en")
     assert data["llm_backed"] is True
     assert data["ai_draft_blocked"] is False
 
 
 @pytest.mark.parametrize("language", ["en", "hi", "mr"])
 def test_a_fabricated_ai_draft_is_replaced_by_the_standard_letter(monkeypatch, language):
-    _, data = _draft(monkeypatch, _Model(LETTER + "Policy No. ZZ-FAKE-99911, Rs 9,99,999, Dr. A. Sharma certified it."), language)
+    _, data = _draft(monkeypatch, _Model(
+        LETTER.replace("Yours faithfully", "Policy No. ZZ-FAKE-99911, Rs 9,99,999, Dr. A. Sharma certified it.\nYours faithfully")
+    ), language)
     assert "9,99,999" not in data["appeal_letter"]
     assert data["appeal_letter"].strip() == billnyay_llm.standard_appeal_letter(language).strip()
     assert data["ai_draft_blocked"] is True
@@ -79,8 +82,56 @@ def test_a_failed_reading_never_becomes_the_insurers_reason(monkeypatch):
     case_id, data = _draft(monkeypatch, _Model(LETTER, fail_on="auditor"))
     assert data["denial_facts_extracted"] is False
     assert "DEN-999" not in json.dumps(data)
-    # The model's letter names facts that were never read, so it must not be used either.
-    assert data["ai_draft_blocked"] is True
+    # With nothing read, the model is not asked for a letter at all.
+    assert data["llm_backed"] is False
+    assert data["appeal_letter"] == billnyay_llm.standard_appeal_letter("en").strip()
+
+
+BILL = b"Placeholder City Hospital\nFinal Bill\nTotal Knee Replacement: 285000\nMRI Knee: 11500\nTotal Amount: 296500\n"
+
+
+@pytest.mark.parametrize("treatment", ["", "Total Knee Replacement"])
+def test_a_bill_nobody_decided_on_gets_questions_for_the_hospital_not_an_appeal(monkeypatch, treatment):
+    """The real model wrote an appeal against "the recent denial" for a hospital bill alone (2026-12-26)."""
+    class Model(_Model):
+        def generate(self, prompt, system="", **kwargs):
+            assert "barrister agent" not in system.lower(), "the model was asked for an appeal"
+            if "auditor agent" in system.lower():
+                return json.dumps({**json.loads(FACTS), "denial_code": "", "insurer_reason_snippet": "", "procedure_denied": treatment})
+            return super().generate(prompt, system, **kwargs)
+
+    case_id = _case_with_document(BILL)
+    monkeypatch.setattr(settings, "groq_api_key", "test-key")
+    monkeypatch.setattr(billnyay_appeal, "llm_client", lambda: Model(LETTER))
+    data = client.post(f"/api/v1/billnyay/cases/{case_id}/appeal").json()
+    assert data["letter_kind"] == "hospital_bill_query"
+    assert data["llm_backed"] is False
+    assert data["scorecard"]["meta"]["figures_checked_line_by_line"] is True
+
+
+@pytest.mark.parametrize("missing", ["procedure_denied", "insurer_reason_snippet"])
+def test_the_model_does_not_argue_a_case_it_knows_too_little_about(monkeypatch, missing):
+    """For a letter with no treatment in it the real model argued for "the proposed therapeutic intervention"."""
+    class Model(_Model):
+        def generate(self, prompt, system="", **kwargs):
+            assert "barrister agent" not in system.lower(), "the model was asked for an appeal"
+            if "auditor agent" in system.lower():
+                return json.dumps({**json.loads(FACTS), missing: ""})
+            return super().generate(prompt, system, **kwargs)
+
+    _, data = _draft(monkeypatch, Model(LETTER))
+    assert data["appeal_letter"] == billnyay_llm.standard_appeal_letter("en").strip()
+    assert data["llm_backed"] is False and data["ai_draft_blocked"] is False
+
+
+def test_a_letter_to_the_hospital_with_a_wrong_figure_is_never_handed_over(monkeypatch):
+    case_id = _case_with_document(BILL)
+    render = billnyay_appeal.render_bill_query_letter
+    monkeypatch.setattr(billnyay_appeal, "render_bill_query_letter",
+                        lambda *a, **k: render(*a, **k).replace("₹285,000", "₹258,000"))
+    res = client.post(f"/api/v1/billnyay/cases/{case_id}/appeal")
+    assert res.status_code >= 400
+    assert "258,000" not in res.text
 
 
 def test_the_complaint_draft_never_carries_an_invented_denial():

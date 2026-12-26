@@ -29,6 +29,9 @@ dependencies = [
     # image's declared dimensions BEFORE the expensive cv2.imdecode()/EasyOCR decode
     # (decompression-bomb guard, see MAX_IMAGE_DIMENSION_PX/MAX_IMAGE_PIXELS).
     "Pillow>=10.0.0",
+    # kadi.pdf_text: ReportLab from 4.4.0 shapes Devanagari when uharfbuzz is installed.
+    "reportlab>=4.4.0",
+    "uharfbuzz>=0.50.0",
 ]
 
 [project.optional-dependencies]
@@ -48,3 +51,7 @@ where = ["."]
 include = ["kadi*"]
 # kadi/ocr/tests has no __init__.py but is still found as a namespace package; keep it out.
 exclude = ["kadi.ocr.tests", "kadi.ocr.tests.*"]
+
+# The font of every PDF, with its licence; without this a wheel ships without it.
+[tool.setuptools.package-data]
+kadi = ["fonts/*"]

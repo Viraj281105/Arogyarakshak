@@ -15,5 +15,8 @@ copies of those versions remain available under MIT. Later versions are AGPL-3.0
 If you run a modified version of this program as a network service, the AGPL requires you to offer
 your users the corresponding source code of your modified version.
 
+The PDFs use the font Noto Sans Devanagari, Copyright 2022 The Noto Project Authors, under the SIL Open
+Font License 1.1 (packages/kadi/kadi/fonts/OFL.txt).
+
 Third-party libraries and government reference data used by this program keep their own licences
 and terms.

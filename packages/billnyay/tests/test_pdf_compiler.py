@@ -71,3 +71,30 @@ def test_every_page_carries_the_provenance_footer_and_no_dsc_claim():
         assert "Prepared with ArogyaRakshak" in text
         assert "not a digital signature certificate" in text
     assert "Page 2" in reader.pages[1].extract_text()
+
+
+HINDI_LETTER = "विषय: बिल का स्पष्टीकरण\n\nमहोदय,\n- नेबुलाइज़ेशन: ₹1,234.50 (CGHS CC012)\n\nभवदीय,\nपॉलिसीधारक"
+
+
+def _embedded_fonts(pdf_bytes):
+    pymupdf = __import__("pytest").importorskip("pymupdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    return doc, {f[3].split("+")[-1] for page in doc for f in page.get_fonts() if f[1] != "n/a"}
+
+
+def test_a_hindi_letter_is_not_a_page_of_black_squares():
+    """v1.2.0 used Helvetica, which has no Devanagari and no rupee sign."""
+    doc, fonts = _embedded_fonts(compile_appeal_packet_bytes(HINDI_LETTER))
+    assert any("NotoSansDevanagari" in f for f in fonts)
+    text = "".join(doc[0].get_text().split())
+    for words in ("₹1,234.50", "CGHS", "CC012"):
+        assert words in text
+
+
+def test_the_page_number_does_not_touch_the_note_beside_it():
+    doc, _ = _embedded_fonts(compile_appeal_packet_bytes("Dear Sir,"))
+    words = [w for w in doc[0].get_text("words") if w[1] > 780]
+    page = next(w for w in words if w[4] == "Page")
+    note = max(w[2] for w in words if w[4] != "Page" and abs(w[1] - page[1]) < 3 and w[0] < page[0])
+    assert note < page[0] - 20
+    assert max(w[2] for w in words) <= 595 - 39

@@ -21,6 +21,7 @@ from .agents.icd_audit import (
     audit_icd_procedure_consistency,
     extract_icd10_code,
     get_reference_entry,
+    names_operation,
     reference_codes,
 )
 
@@ -110,10 +111,9 @@ def is_administrative_charge(line: str) -> bool:
 
 
 def _expected_for(procedure: str, codes) -> bool:
-    text = (procedure or "").lower()
     for code in codes:
         entry = get_reference_entry(code)
-        if entry and any(k in text for k in entry["expected_procedure_keywords"]):
+        if entry and names_operation(procedure, entry["expected_procedure_keywords"]):
             return True
     return False
 
@@ -121,12 +121,11 @@ def _expected_for(procedure: str, codes) -> bool:
 def _expected_for_other_diagnoses(procedure: str, documented_codes) -> bool:
     """True when the curated table lists this intervention for some diagnosis code that is
     NOT among the documented ones."""
-    text = (procedure or "").lower()
     for code in reference_codes():
         if code in documented_codes:
             continue
         entry = get_reference_entry(code)
-        if entry and any(k in text for k in entry["expected_procedure_keywords"]):
+        if entry and names_operation(procedure, entry["expected_procedure_keywords"]):
             return True
     return False
 
@@ -240,7 +239,7 @@ def assess_clinical_plausibility(
         ref = references[0] if references else None
         label = f"{ref.icd10_code} — {ref.diagnosis_label}" if ref else "the documented diagnosis"
         keywords = [k for r in references for k in r.expected_procedure_keywords]
-        matched = [p for p in procedure_names if any(k in p.lower() for k in keywords)]
+        matched = [p for p in procedure_names if names_operation(p, keywords)]
         not_assessed = [p for p in procedure_names if p not in matched]
         status = "PLAUSIBLE"
         summary = (
@@ -297,7 +296,7 @@ def assess_clinical_plausibility(
     if status == "PLAUSIBLE" or (status == "CLINICAL_REVIEW_RECOMMENDED" and "consistent" in statuses):
         keywords = [k for r in references for k in r.expected_procedure_keywords]
         not_assessed_items = [
-            p for p in procedure_names if not any(k in p.lower() for k in keywords) and p not in conflicting
+            p for p in procedure_names if not names_operation(p, keywords) and p not in conflicting
         ]
     if statuses & {"consistent", "mismatched"}:
         # A diagnosis the reference could not read or does not cover was not assessed

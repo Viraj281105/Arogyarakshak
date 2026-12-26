@@ -28,6 +28,7 @@ Dockerfile* text eol=lf
 *.gif binary
 *.ico binary
 *.pdf binary
+*.ttf binary
 *.docx binary
 *.pptx binary
 *.pyc binary

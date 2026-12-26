@@ -14,7 +14,9 @@ asyncpg==0.30.0
 alembic==1.14.0
 python-multipart==0.0.32
 aiosqlite==0.20.0
-reportlab>=4.0.0
+# 4.4.0 shapes Devanagari with uharfbuzz; without it Hindi and Marathi letters are misspelt in PDFs (kadi.pdf_text).
+reportlab>=4.4.0
+uharfbuzz==0.57.0
 # Observability (WS1, ADR-023): Prometheus metrics, and optional OpenTelemetry tracing that
 # is imported only when OTEL_ENABLED=true. OTLP over HTTP (no grpcio wheel).
 prometheus-client==0.26.0

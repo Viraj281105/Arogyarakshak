@@ -8,10 +8,13 @@ to demonstrate medical necessity or challenge invalid denial reasons.
 import json
 import logging
 import re
-from typing import List, Optional
+from typing import Any, List, Optional
 from pydantic import BaseModel, Field
 
+from kadi.letter_claims import numbers
+
 from .auditor import StructuredDenial
+from .letter_gate import find_unsupported_claims
 from .prompt_safety import wrap_untrusted
 
 logger = logging.getLogger("BillNyay.ClinicianAgent")
@@ -94,6 +97,9 @@ def run_clinician_agent(client, denial_details: StructuredDenial, **kwargs) -> E
         "Rules:\n"
         "- Provide 2 to 3 clinical reasoning points.\n"
         "- Summarize clinical rationale and standard of care in general terms.\n"
+        "- State no number, percentage, time limit, dose or study result, in digits or in words. A sentence with one is deleted.\n"
+        "- Refer to no study, trial, guideline or protocol: you cannot name one that anyone could check. Explain why the "
+        "treatment is reasonable instead.\n"
         "- IMPORTANT: you have no access to PubMed or any literature database. You MUST "
         "set pubmed_id to null on every item. Do NOT invent a PMID, DOI, article "
         "citation number, or any other identifier that looks like a verifiable source — "
@@ -121,7 +127,7 @@ def run_clinician_agent(client, denial_details: StructuredDenial, **kwargs) -> E
     if raw:
         clean = _clean_json(raw)
         try:
-            evidence = EvidenceList.model_validate_json(clean)
+            evidence = _drop_unsourced_figures(EvidenceList.model_validate_json(clean), denial_details)
             if evidence.root:
                 return _strip_unverifiable_citations(evidence)
         except Exception:
@@ -130,7 +136,7 @@ def run_clinician_agent(client, denial_details: StructuredDenial, **kwargs) -> E
                 if isinstance(recovered, list):
                     recovered = {"root": recovered}
                 try:
-                    evidence = EvidenceList.model_validate(recovered)
+                    evidence = _drop_unsourced_figures(EvidenceList.model_validate(recovered), denial_details)
                     if evidence.root:
                         return _strip_unverifiable_citations(evidence)
                 except Exception:
@@ -148,6 +154,24 @@ def run_clinician_agent(client, denial_details: StructuredDenial, **kwargs) -> E
             )
         ]
     )
+
+
+def _drop_unsourced_figures(evidence: EvidenceList, denial_details: Any) -> EvidenceList:
+    """The model's medical reasoning without the sentences that state a figure, a doctor's opinion or a law the case does
+    not contain. The real model wrote "within 72 hours of symptom onset" and the letter then repeated it as a fact."""
+    given = numbers(" ".join(str(getattr(denial_details, f, "") or "") for f in
+                             ("procedure_denied", "insurer_reason_snippet", "policy_clause_text")))
+
+    def sourced(text: str) -> bool:
+        return not (numbers(text) - given) and not find_unsupported_claims(text, denial_details)
+
+    kept = []
+    for item in evidence.root:
+        summary = " ".join(s for s in re.split(r"(?<=[.!?।])\s+", item.summary_of_finding.strip()) if sourced(s))
+        if summary:
+            title = item.article_title if sourced(item.article_title) else "General clinical reasoning"
+            kept.append(item.model_copy(update={"summary_of_finding": summary, "article_title": title}))
+    return EvidenceList(root=kept)
 
 
 def _strip_unverifiable_citations(evidence: EvidenceList) -> EvidenceList:
