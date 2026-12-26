@@ -2,6 +2,8 @@
 
 import re
 
+import pytest
+
 from billnyay.plausibility import (
     NO_GUIDELINE_NOTE,
     PLAUSIBILITY_DISCLAIMER,
@@ -196,3 +198,32 @@ def test_no_output_claims_necessity_or_approval():
         text = a.summary.lower()
         assert "medically necessary" not in text and "will be approved" not in text
         assert a.disclaimer == PLAUSIBILITY_DISCLAIMER
+
+
+@pytest.mark.parametrize("diagnosis, on_the_bill", [
+    ("K35.8 Acute appendicitis", "Appendicectomy"),
+    ("K35.8 Acute appendicitis", "Lap. Appendicectomy"),
+    ("K80.2 Gallstones", "Lap Chole"),
+    ("K80.2 Gallstones", "LAP.CHOLE"),
+    ("K80.2 Gallstones", "Laparoscopic chole + drain"),
+    ("O82 Caesarean delivery", "LSCS"),
+    ("O82 Caesarean delivery", "L.S.C.S. with tubal ligation"),
+    ("I21.9 Acute myocardial infarction", "PTCA"),
+])
+def test_the_usual_indian_name_of_an_operation_is_that_operation(diagnosis, on_the_bill):
+    """Each was reported to the patient as a possible inconsistency."""
+    a = assess_clinical_plausibility([dx(diagnosis)], [proc(on_the_bill)])
+    assert a.status == "PLAUSIBLE"
+    assert (a.not_assessed_items, a.conflicting_items) == ([], [])
+    assert on_the_bill in a.summary, "the person must see the words of the bill"
+
+
+@pytest.mark.parametrize("on_the_bill", ["Lap Cholecystostomy", "Open choledochotomy", "Serum chole", "PTC"])
+def test_a_name_that_only_looks_similar_is_not_taken_for_the_operation(on_the_bill):
+    assert assess_clinical_plausibility([dx("K80.2 Gallstones")], [proc(on_the_bill)]).status == "POTENTIAL_INCONSISTENCY"
+
+
+def test_a_short_name_for_an_operation_of_another_diagnosis_is_still_a_conflict():
+    a = assess_clinical_plausibility([dx("K35.8 Acute appendicitis")], [proc("Appendicectomy"), proc("LSCS")])
+    assert a.status == "CLINICAL_REVIEW_RECOMMENDED"
+    assert a.conflicting_items == ["LSCS"]

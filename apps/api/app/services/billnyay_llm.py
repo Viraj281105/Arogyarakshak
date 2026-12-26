@@ -30,8 +30,8 @@ logger = logging.getLogger("arogyarakshak.api.billnyay")
 # versions — bump one when that agent's prompt changes meaningfully.
 _AGENT_PROMPTS = {
     "auditor agent": register_prompt_version(PromptVersion("billnyay.auditor", "1")),
-    "clinician agent": register_prompt_version(PromptVersion("billnyay.clinician", "1")),
-    "barrister agent": register_prompt_version(PromptVersion("billnyay.barrister", "2")),
+    "clinician agent": register_prompt_version(PromptVersion("billnyay.clinician", "2")),
+    "barrister agent": register_prompt_version(PromptVersion("billnyay.barrister", "4")),
 }
 _GENERIC_PROMPT = register_prompt_version(PromptVersion("billnyay.generic", "1"))
 

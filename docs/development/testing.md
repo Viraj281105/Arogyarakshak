@@ -141,6 +141,11 @@ When adding new capabilities:
 2. Mock external Groq API calls using `unittest.mock.patch` or static JSON responses to prevent network dependency during test runs.
 3. Assert that outputs match strictly typed Pydantic models.
 
+## Letters of the real model
+
+`scripts/evaluate_letter_figures.py record` drafts the invented cases of `data/evaluation/letter_cases_synthetic.jsonl` with the model behind `GROQ_API_KEY`; `score` checks
+the stored drafts offline. Three to five requests for a letter, 100 a day on the free tier. Never put a real person's document into the cases. Results: [`docs/evaluation/letter-figures.md`](../evaluation/letter-figures.md).
+
 ## End-to-end and synthetic documents
 
 Playwright against the running stack: [tests/e2e/README.md](../../tests/e2e/README.md). The document generator

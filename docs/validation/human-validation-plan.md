@@ -57,6 +57,10 @@ they would do; what would they never tell a patient; what is missing. Record ans
 
 ## 3. Clinician
 
+BillNyay's medical wording and its diagnosis table have their own pack to print and sign:
+[`clinician-review/`](clinician-review/README.md) (ready 2026-12-26, not reviewed). The rest of this section is about
+the medicine and safety messages, which are not in that pack.
+
 Give them the safety rules and the messages shown for medicines and for "this needs a doctor".
 Ask whether any message could lead a patient to delay care or change a dose, and whether the
 wording of every rule is clinically right. In the app, a reviewer is self-declared and no registry

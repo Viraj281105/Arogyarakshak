@@ -47,8 +47,9 @@ from billnyay.agents.feedback_loop import DraftingResult, draft_with_self_correc
 from billnyay.agents.judge import JudgeScorecard, run_judge_agent
 from billnyay.agents.regulatory import run_regulatory_agent
 from billnyay.bill_checks import FindingLine
-from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
+from billnyay.bill_query_letter import QueriedLine, letter_points, render_bill_query_letter
 from billnyay.hospital import rate_version
+from billnyay.letter_points import LetterPoint
 from billnyay.question_list import BillQuestion
 from billnyay.tools.pdf_compiler import compile_appeal_packet_bytes
 from billnyay.tools.pdf_integrity import compute_sha256, sign_document
@@ -138,6 +139,19 @@ class DenialExtraction:
     has_insurer_letter: bool
     client: Any
 
+    @property
+    def insurer_decided(self) -> bool:
+        """Something in the documents says an insurer refused or cut the claim. A hospital bill alone does not: its
+        treatment is read as ``procedure_denied`` although nobody denied it."""
+        said = (self.denial.denial_code, self.denial.insurer_reason_snippet, self.denial.policy_clause_text)
+        return self.has_insurer_letter or any(value != UNSPECIFIED_FIELD for value in said)
+
+    @property
+    def can_be_argued(self) -> bool:
+        """Both the treatment and the insurer's reason were read. Without them the model argued for "the proposed
+        therapeutic intervention" of a patient it knew nothing about; the standard letter asks for the reason instead."""
+        return UNSPECIFIED_FIELD not in (self.denial.procedure_denied, self.denial.insurer_reason_snippet)
+
 
 def unspecified_denial() -> StructuredDenial:
     """A neutral placeholder that reads as "unknown", never as a plausible denial code. A
@@ -213,35 +227,46 @@ async def load_letters(db: AsyncSession, case_id: str) -> Dict[LetterKind, BillN
 
 async def _bill_letter(
     db: AsyncSession, case_id: str, language: str, audit: billnyay_audit.AuditResponse, asked: List[BillQuestion]
-) -> str:
-    """The letter to the hospital with exactly these points of the audit, in the order of the bill."""
+) -> Tuple[str, List[LetterPoint]]:
+    """The letter to the hospital with exactly these points of the audit, in the order of the bill, and what each of its
+    lines must state."""
     def about(kind: str, items: list) -> list:
         return [items[place] for place in sorted(q.index for q in asked if q.about == kind)]
 
     items = about("line", audit.audit_items)
     hospital = await hospital_of(db, case_id)
-    return render_bill_query_letter(
-        [
-            QueriedLine(
-                item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis,
-                row=f"{i.cghs_row.code}, {i.cghs_row.name}" if i.cghs_row else None,
-                count_from_patient=bool(i.count and i.count.answer),
-            )
-            for i in items if i.status == "overcharged"
-        ],
-        rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital,
-        findings=about("finding", audit.bill_checks.findings), packages=about("package", audit.packages),
-        separate=[FindingLine(item_name=i.item_name, charged=i.charged) for i in items if i.status == "bundled"],
-        unexplained=[FindingLine(item_name=i.item_name, charged=i.charged) for i in items if i.status == "not_benchmarked"],
-    )
+    lines = [
+        QueriedLine(
+            item_name=i.item_name, charged=i.charged, reference=i.cghs_benchmark, basis=i.benchmark_basis,
+            row=f"{i.cghs_row.code}, {i.cghs_row.name}" if i.cghs_row else None,
+            count_from_patient=bool(i.count and i.count.answer),
+        )
+        for i in items if i.status == "overcharged"
+    ]
+    others: Dict[str, Any] = {
+        "findings": about("finding", audit.bill_checks.findings), "packages": about("package", audit.packages),
+        "separate": [FindingLine(item_name=i.item_name, charged=i.charged) for i in items if i.status == "bundled"],
+        "unexplained": [FindingLine(item_name=i.item_name, charged=i.charged) for i in items if i.status == "not_benchmarked"],
+    }
+    version = rate_version(billnyay_audit.CGHS_VERSION, hospital)
+    return render_bill_query_letter(lines, version, language, hospital, **others), letter_points(lines, **others)
 
 
-async def offline_bill_query_letter(
+def _judged_bill_letter(letter: str, points: List[LetterPoint]) -> JudgeScorecard:
+    """The scorecard of the letter to the hospital. One with a figure that is not the audit's is never handed over."""
+    scorecard = run_judge_agent(appeal_letter=letter, letter_kind="hospital_bill_query", points=points)
+    if scorecard.blocking:
+        logger.error("[BillNyay] The letter to the hospital does not state the figures of its audit.")
+        raise AppealDraftingFailed()
+    return scorecard
+
+
+async def bill_query_letter(
     db: AsyncSession, case_id: str, language: str, *, has_insurer_letter: bool = False
-) -> Optional[str]:
-    """Offline only: a letter with every suggested point of this case's audit, or None when there is none. When the case
-    has a letter from the insurer, only a line above the reference replaces the appeal. Without a language model the
-    generic letter is an insurer claim-rejection appeal, which does not fit a hospital bill with no denial (demo Scenario A)."""
+) -> Optional[Tuple[str, List[LetterPoint]]]:
+    """A letter with every suggested point of this case's audit, or None when there is none. When the case has a letter
+    from the insurer, only a line above the reference replaces the appeal. An appeal does not fit a hospital bill that no
+    insurer decided on (demo Scenario A)."""
     audit = await billnyay_audit.build_case_audit(case_id, db)
     asked = [q for q in audit.questions if q.suggested]
     above = any(i.status == "overcharged" for i in audit.audit_items)
@@ -257,9 +282,9 @@ async def draft_picked_bill_letter(db: AsyncSession, case_id: str, language: str
     asked = [q for q in audit.questions if q.id in picked]
     if len(asked) != len(picked):
         raise PointsChanged()
-    letter = await _bill_letter(db, case_id, language, audit, asked)
+    letter, points = await _bill_letter(db, case_id, language, audit, asked)
     return await _save_letter(
-        db, case_id, language, letter, run_judge_agent(appeal_letter=letter, letter_kind="hospital_bill_query"),
+        db, case_id, language, letter, _judged_bill_letter(letter, points),
         letter_kind="hospital_bill_query", llm_backed=False, denial_facts_extracted=False, consensus={},
     )
 
@@ -322,23 +347,28 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         vote_from_regulatory(regulatory_evidence),
     ])
     bill_letter = (
-        await offline_bill_query_letter(db, case_id, language, has_insurer_letter=extraction.has_insurer_letter)
-        if client.used_fallback
+        await bill_query_letter(db, case_id, language, has_insurer_letter=extraction.has_insurer_letter)
+        if client.used_fallback or not extraction.insurer_decided
         else None
     )
+    # The model wrote an appeal against "the recent denial" for a bill nobody had denied, so it gets no such case.
+    ai_may_draft = (
+        bill_letter is None and extraction.insurer_decided and extraction.can_be_argued and not client.used_fallback
+    )
     if bill_letter is not None:
-        # Offline bill dispute: a deterministic letter from the audit, still scored by the Judge.
+        # A bill dispute: a deterministic letter from the audit, still scored by the Judge.
         drafting = DraftingResult(
-            appeal_letter=bill_letter,
+            appeal_letter=bill_letter[0], scorecard=_judged_bill_letter(*bill_letter), revision_count=0, revision_history=[],
+        )
+    elif not ai_may_draft:
+        letter = standard_appeal_letter(language).strip()
+        drafting = DraftingResult(
+            appeal_letter=letter,
             scorecard=run_judge_agent(
-                appeal_letter=bill_letter,
-                denial_details=denial,
-                clinical_evidence=clinical_evidence,
+                appeal_letter=letter, denial_details=denial, clinical_evidence=clinical_evidence,
                 regulatory_evidence=regulatory_evidence,
-                letter_kind="hospital_bill_query",
             ),
-            revision_count=0,
-            revision_history=[],
+            revision_count=0, revision_history=[],
         )
     else:
         # Agents 4 & 5 — Barrister drafts, Judge scores, with self-correcting revision (#68).
@@ -355,8 +385,8 @@ async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> Ap
         logger.error("[BillNyay] Barrister Agent returned no appeal letter for case %s", case_id)
         raise AppealDraftingFailed()
 
-    ai_draft = bill_letter is None and not client.used_fallback
-    ai_draft_blocked = drafting.blocked and bill_letter is None
+    ai_draft = ai_may_draft and not client.used_fallback
+    ai_draft_blocked = drafting.blocked
     if ai_draft_blocked:
         logger.warning("[BillNyay] Draft discarded for case %s: it states details with no source.", case_id)
         letter = standard_appeal_letter(language).strip()

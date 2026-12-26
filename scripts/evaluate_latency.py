@@ -28,6 +28,7 @@ IMPORTANT — read before citing these numbers:
 import argparse
 import asyncio
 import json
+import os
 import secrets
 import sys
 import time
@@ -75,6 +76,11 @@ FIXTURES = {
 
 def _bootstrap_app():
     """Ephemeral SQLite database + FastAPI TestClient, same pattern as apps/api/tests/conftest.py."""
+    # Registering the throwaway account would otherwise send a real email where .env turns Gmail on.
+    os.environ["MAIL_TRANSPORT"] = "disabled"
+    from app.config import settings
+
+    settings.mail_transport = "disabled"
     from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
     from sqlalchemy.pool import StaticPool
     from fastapi.testclient import TestClient

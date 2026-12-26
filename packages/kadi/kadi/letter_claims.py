@@ -7,7 +7,7 @@ AI-drafted letter before a patient sees it (``billnyay.agents.letter_gate``).
 """
 
 import re
-from typing import Hashable, List, Optional, Tuple
+from typing import Hashable, List, Optional, Set, Tuple
 
 Claim = Tuple[str, Hashable]  # (kind, normalised value)
 
@@ -54,6 +54,23 @@ _CLINICIAN = re.compile(
 def normalise_digits(text: str) -> str:
     """``text`` with Devanagari digits written as 0-9."""
     return text.translate(_DIGITS)
+
+
+_NUMBER = re.compile(r"\d+(?:[,.]\d+)*")
+_GROUPED = re.compile(r"\d{1,3}(?:,\d{2,3})+(?:\.\d+)?")
+
+
+def numbers(text: str) -> Set[str]:
+    """Every number in ``text``, whatever stands around it, written one way: "1,48,650.00", "१४८६५०" and "148650" are
+    the same. The zero of a clause number is kept: "2.10" is not "2.1"."""
+    found = set()
+    for m in _NUMBER.finditer(normalise_digits(text)):
+        for part in [m.group(0)] if _GROUPED.fullmatch(m.group(0)) else m.group(0).split(","):
+            whole, dot, rest = part.replace(",", "").partition(".")
+            if dot and "." not in rest and (len(whole) > 2 or not rest.strip("0")):
+                rest = rest.rstrip("0")
+            found.add((whole.lstrip("0") or "0") + (f".{rest}" if rest else ""))
+    return found
 
 
 def _norm(text: str) -> str:

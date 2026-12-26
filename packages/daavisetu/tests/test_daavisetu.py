@@ -165,3 +165,16 @@ def test_claim_references_differ_for_cases_that_share_a_prefix():
     one = generate_claim_package(case_id="CASE-0123456789abcdef", claim_input=data).claim_id
     two = generate_claim_package(case_id="CASE-01234567ffffffff", claim_input=data).claim_id
     assert one != two and one.startswith("CLAIM-")
+
+
+def test_a_name_in_hindi_and_the_rupee_sign_are_printed():
+    """Helvetica printed both as black squares."""
+    import pytest
+
+    pymupdf = pytest.importorskip("pymupdf")
+    pdf = generate_preauth_pdf("CLAIM-1", ClaimData(
+        policy_number="P-1", patient_name="सीता शिंदे", hospital_name="रुग्णालय", diagnosis="Hb < 5", estimated_cost=250000,
+        treatment_plan="शस्त्रक्रिया", sum_insured=200000))
+    page = pymupdf.open(stream=pdf, filetype="pdf")[0]
+    assert "₹200,000.00" in page.get_text()
+    assert any("NotoSansDevanagari" in f[3] for f in page.get_fonts())

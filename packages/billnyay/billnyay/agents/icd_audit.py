@@ -47,6 +47,23 @@ _ICD10_PROCEDURE_INDEX = {
     },
 }
 
+# Other names of the same operations on Indian bills. Only names, never a different operation: which operations fit a
+# diagnosis is for a clinician to say (docs/validation/clinician-review).
+_FULL_NAMES = (
+    (re.compile(r"appendicectomy"), "appendectomy"),
+    (re.compile(r"\b(?:lap|laparoscopic|open)[\s.]*chole\b"), "cholecystectomy"),
+    (re.compile(r"\bl\.?s\.?c\.?s\b"), "caesarean section"),
+    (re.compile(r"\bptca\b"), "coronary angioplasty"),
+)
+
+
+def names_operation(procedure: str, keywords: List[str]) -> bool:
+    """True when a bill line names one of the operations in ``keywords``, by its full or its usual short name."""
+    text = (procedure or "").lower()
+    text = " ".join([text, *(name for pattern, name in _FULL_NAMES if pattern.search(text))])
+    return any(k in text for k in keywords)
+
+
 _ICD10_CODE_RE = re.compile(r"\b([A-TV-Z][0-9]{2})(?:\.[0-9A-Z]{1,4})?\b")
 
 # Identity of the table above, cited by anything that relies on it (e.g. the clinical
@@ -114,7 +131,7 @@ def _conflicting_procedures(code: str, procedures_billed: List[str]) -> List[str
     ]
     return [
         p for p in procedures_billed
-        if not any(k in p.lower() for k in own) and any(k in p.lower() for k in others)
+        if not names_operation(p, own) and names_operation(p, others)
     ]
 
 
@@ -165,10 +182,7 @@ def audit_icd_procedure_consistency(
         )
 
     keywords = reference["expected_procedure_keywords"]
-    procedures_lower = [p.lower() for p in procedures_billed]
-    any_match = any(
-        keyword in procedure for procedure in procedures_lower for keyword in keywords
-    )
+    any_match = any(names_operation(p, keywords) for p in procedures_billed)
     # One matching procedure must not vouch for the rest of the bill (audit 2026-12-11,
     # CHIEF-01): a procedure the table expects for a different, undocumented diagnosis
     # makes the result "mixed", never "consistent".
