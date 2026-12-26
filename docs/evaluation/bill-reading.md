@@ -100,14 +100,14 @@ Wrong amounts: 45 before, 7 now.
 
 ## Time
 
-Seconds for one page with 4 processor cores and nothing else running, middle of two runs, both readers taking turns:
+Seconds for one page with 4 processor cores and no other reading job running, average of two runs, both readers taking turns:
 
 | Page | Before | Now |
 |---|---|---|
-| scan | 9 | 11 |
-| scan, small print | 6 | 13 |
+| scan | 8 | 11 |
+| scan, small print | 5 | 12 |
 | photo | 11 | 12 |
-| photo, sideways | 11 | 20 |
+| photo, sideways | 11 | 19 |
 
 ## Limits
 - **This is not accuracy on real bills.** The team that wrote the reader also invented the bills, their layouts and the damage to them. Real bills have

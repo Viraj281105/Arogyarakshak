@@ -52,7 +52,8 @@ There is no new route, migration, dependency or language model. Pictures stay in
 
 ## Consequences
 - **Bills added earlier must be added again.**
-- A photo or scan takes longer when it has to be turned, since parts of it are read again. On 4 processor cores a scan takes 11 seconds (9 before), small print 13 (6), a photo 12 (11) and a sideways photo 20 (11). A long scan on a slow machine can
+- A photo or scan takes longer when it has to be turned, since parts of it are read again. On 4 processor cores a scan takes 11 seconds (8 before), small print 12 (5), a photo 12 (11) and a
+  sideways photo 19 (11). A long scan on a slow machine can
   reach the 120 seconds before the sixth page.
 - The second reading in Hindi and Marathi (`OCR_FALLBACK_LANGUAGES`) now also covers scanned PDF pages. It covered image uploads only.
 - Rejection letters and other uploads go through the same reader. On 3 invented letters in each language the share of words read wrongly went from 67% to 27% in
