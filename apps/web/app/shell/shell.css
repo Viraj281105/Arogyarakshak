@@ -541,40 +541,26 @@ body {
 .site-footer {
   position: relative;
   z-index: 1;
-  margin-top: clamp(3rem, 8vw, 5rem);
-  padding-bottom: max(var(--space-xl), env(safe-area-inset-bottom));
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));
   border-top: 1px solid var(--border-subtle);
   background-color: var(--bg-surface-dock);
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
-.site-footer-grid {
-  display: grid;
-  gap: var(--space-xl);
-  padding-top: clamp(2rem, 5vw, 3rem);
-  padding-bottom: var(--space-xl);
-}
-
-@media (min-width: 768px) {
-  .site-footer-grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.site-footer-about {
-  display: grid;
-  gap: 0.65rem;
-  max-width: 34rem;
-}
-
-.site-footer-about p {
-  font-size: 0.85rem;
-  line-height: 1.65;
+.site-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+  padding-top: var(--space-md);
 }
 
 .site-footer-brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-headline);
@@ -582,31 +568,14 @@ body {
   color: var(--text-primary);
 }
 
-.site-footer-brand {
-  flex-wrap: wrap;
-}
-
-.site-footer-note {
-  color: var(--brand-emerald);
-}
-
-.site-footer-heading {
-  margin-bottom: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-}
-
-.site-footer-list {
+.site-footer-links {
   list-style: none;
-  display: grid;
-  gap: 0.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(0.85rem, 2vw, 1.5rem);
 }
 
-.site-footer-list a {
+.site-footer-links a {
   display: inline-flex;
   align-items: center;
   min-height: var(--min-touch-target);
@@ -614,26 +583,22 @@ body {
   text-decoration: none;
 }
 
-.site-footer-list a:hover {
+.site-footer-links a:hover {
   color: var(--text-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.site-footer-refs li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 28px;
+.site-footer-notes {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: var(--space-xs) var(--space-md);
 }
 
-.site-footer-refs li::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-gold);
-  flex-shrink: 0;
+.site-footer-notes p {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .site-footer-base {
@@ -641,8 +606,8 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  padding-top: var(--space-lg);
+  gap: var(--space-sm) var(--space-md);
+  padding-top: var(--space-md);
   border-top: 1px solid var(--border-subtle);
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -740,12 +705,12 @@ html:has(.demo-banner) {
 
 /* Room after the footer so the strip never covers the end of the page. Only when it exists. */
 body:has(.demo-banner) .site-footer {
-  padding-bottom: calc(max(var(--space-xl), env(safe-area-inset-bottom)) + 7rem);
+  padding-bottom: calc(max(var(--space-md), env(safe-area-inset-bottom)) + 7rem);
 }
 
 @media (min-width: 768px) {
   body:has(.demo-banner) .site-footer {
-    padding-bottom: calc(max(var(--space-xl), env(safe-area-inset-bottom)) + 4.5rem);
+    padding-bottom: calc(max(var(--space-md), env(safe-area-inset-bottom)) + 4.5rem);
   }
 }
 

@@ -27,7 +27,7 @@ server-rendered text. Client components render English for a moment until their 
 arrives. `<html lang>` follows the choice.
 
 **Trade-off.** Because the root layout reads the cookie, every route is now rendered per request;
-no page is statically generated. `/platform/<unknown>` still returns 404.
+no page is statically generated. an unknown address such as `/platform/<unknown>` returns 404.
 
 **Dates and numbers.** Use `LOCALE[lang]` from `i18n/format.ts` (`en-IN`, `hi-IN`,
 `mr-IN-u-nu-latn`). Digits stay Latin so figures can be matched against documents. Rupee amounts use

@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2026-12-11/`). No new
 features; the legal wording still needs a practitioner's review.
 
+### Changed
+- **The home page tells its story in pictures** (ADR-052). It is now four screens instead of eleven on a desktop, and under 300 words instead of 1,404: one
+  rejection letter followed through four steps, then five papers to choose from. The reference counts and the language notes moved to Help.
+- **Platform, How it works, Security, About and Help are now one page, Help and privacy** (ADR-052). It starts with a search box, shows where your data goes
+  as a picture, and keeps every limit, control and source that was published before. The menu has two links, My cases and Help and privacy. Old addresses
+  still work and lead to the right part.
+- **My cases shows your cases first** (ADR-052), each as a card with a ring for the days left before it is erased. A new case starts from the same five papers as
+  the home page, with the upload box beside the picture. Cases that end within 14 days are marked and always listed. The grid of tools is gone.
+- **The footer is a short strip**: one row of links, one note and the legal line. It listed four links twice and was as tall as a screen.
+
 ### Fixed
 - **Writing the letter to the hospital replaced a saved appeal to the insurer**, and the claim pack then called it an AI-written appeal. A case now keeps both letters, each
   with its own PDF, its own file in the claim pack (`07_letter_to_hospital.txt`) and its own place in the timeline and reports. Needs migration

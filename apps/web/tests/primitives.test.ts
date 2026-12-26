@@ -12,7 +12,7 @@ import { nextIndexForKey } from '../app/components/ui/Disclosure';
 import { InsufficientEvidenceState, PartialResultState } from '../app/components/ui/States';
 import { Checklist, StepWizard } from '../app/components/ui/Steps';
 import { filterCommands, isPaletteShortcut, paletteCommands } from '../app/shell/commands';
-import { MODULE_ORDER, PLATFORM_PAGES, PUBLIC_PATHS } from '../app/shell/nav';
+import { MODULE_ORDER, PUBLIC_PATHS } from '../app/shell/nav';
 
 const appDir = join(process.cwd(), 'app');
 const tokens = JSON.parse(readFileSync(join(process.cwd(), '..', '..', 'packages', 'design-tokens', 'tokens.json'), 'utf8'));
@@ -141,11 +141,9 @@ describe('command palette', () => {
     for (const lang of ['en', 'hi', 'mr'] as const) {
       const cmds = paletteCommands(lang);
       for (const c of cmds) {
-        // Workspace, auth and reviewer routes exist in this app; the public pages are the M3
-        // stream's (nav.ts PUBLIC_PATHS / PLATFORM_PAGES, the one place to adjust them).
         const path = c.href.split('#')[0];
         const known = ['/', '/app', '/app/case', '/app/case/reports', '/app/settings', '/review', '/login', '/register',
-          ...MODULE_ORDER.map((m) => `/app/case/${m}`), ...Object.values(PUBLIC_PATHS), ...PLATFORM_PAGES.map((p) => `/platform/${p}`)];
+          ...MODULE_ORDER.map((m) => `/app/case/${m}`), ...Object.values(PUBLIC_PATHS)];
         assert.ok(known.includes(path), `${lang}: ${c.href}`);
         assert.ok(c.label, `${lang}: ${c.id} has a label`);
       }
@@ -160,6 +158,8 @@ describe('command palette', () => {
     const en = paletteCommands('en');
     assert.deepStrictEqual(filterCommands(en, 'review').map((c) => c.id), ['reviewer']);
     assert.ok(filterCommands(en, 'dawa').some((c) => c.id === 'module-dawacheck'));
+    // The names of the pages merged into /help still lead somewhere.
+    for (const old of ['security', 'about', 'platform', 'how it works', 'privacy']) assert.ok(filterCommands(en, old).some((c) => c.id === 'help'), old);
     assert.equal(filterCommands(en, '').length, en.length);
     assert.equal(filterCommands(en, 'zzz').length, 0);
     assert.deepStrictEqual(filterCommands(paletteCommands('hi'), 'reviewer').map((c) => c.id), ['reviewer']);

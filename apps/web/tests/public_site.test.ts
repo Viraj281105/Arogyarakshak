@@ -3,8 +3,9 @@ import assert from 'node:assert';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { localisedPublicCopy, publicCopy } from '../app/components/public/publicCopy';
-import { PUBLIC_LANGUAGE_NOTICE, PUBLIC_MODULE_IDS, PUBLIC_ROUTES, allPublicPaths } from '../app/components/public/publicNav';
-import { PUBLIC_FOOTER_LINKS } from '../app/components/public/publicRoutes';
+import { PUBLIC_LANGUAGE_NOTICE, PUBLIC_MODULE_IDS, PUBLIC_ROUTES } from '../app/components/public/publicNav';
+import { FOOTER_ITEMS } from '../app/shell/nav';
+import { shellCopy } from '../app/shell/shellCopy';
 import { filterFaq, normalise } from '../app/components/public/faqFilter';
 import { EVIDENCE_STATES } from '../app/components/ui/evidence';
 import { CGHS_FULL_LIST_ROWS, NPPA_REFERENCE_FORMULATIONS } from '../app/lib/referenceSnapshot';
@@ -15,7 +16,7 @@ const appDir = join(__dirname, '..', 'app');
 const read = (...p: string[]) => readFileSync(join(appDir, ...p), 'utf8');
 const isClient = (src: string) => /^\s*["']use client["']/.test(src);
 
-const ROUTE_FILES = ['platform/page.tsx', 'platform/[module]/page.tsx', 'how-it-works/page.tsx', 'security/page.tsx', 'about/page.tsx', 'help/page.tsx'];
+const ROUTE_FILES = ['help/page.tsx'];
 const en = publicCopy();
 
 describe('public routes', () => {
@@ -32,34 +33,33 @@ describe('public routes', () => {
     assert.match(landing, /export async function generateMetadata/);
   });
 
-  test('module pages are statically generated for exactly the six capabilities, 404 otherwise', () => {
-    const src = read('platform', '[module]', 'page.tsx');
-    assert.match(src, /export const dynamicParams = false/);
-    // The page imports public.css, which tsx cannot load, so check the source and the id list it maps.
-    assert.match(src, /return PUBLIC_MODULE_IDS\.map\(\(module\) => \(\{ module \}\)\)/);
+  test('the public pages are the home page and one support page', () => {
+    assert.deepEqual(Object.values(PUBLIC_ROUTES), ['/help']);
     assert.deepEqual([...PUBLIC_MODULE_IDS], ['kadi', 'billnyay', 'daavisetu', 'bimanyay', 'schemesetu', 'dawacheck']);
   });
 
-  test('the exact route list handed to M4', () => {
-    assert.deepEqual(allPublicPaths(), [
-      '/platform', '/platform/kadi', '/platform/billnyay', '/platform/daavisetu', '/platform/bimanyay',
-      '/platform/schemesetu', '/platform/dawacheck', '/how-it-works', '/security', '/about', '/help',
-    ]);
-  });
-
   test('titles and descriptions are unique per page', () => {
-    const metas = [en.landing.meta, en.platform.meta, en.howItWorks.meta, en.security.meta, en.about.meta, en.help.meta, ...PUBLIC_MODULE_IDS.map((id) => en.modules[id].meta)];
+    const metas = [en.landing.meta, en.help.meta];
     assert.equal(new Set(metas.map((m) => m.title)).size, metas.length);
     assert.equal(new Set(metas.map((m) => m.description)).size, metas.length);
     for (const m of metas) assert.ok(m.description.length >= 50 && m.description.length <= 200, m.title);
   });
 
-  test('the footer links every public route (labels from the small nav module, not the page copy)', () => {
+  test('the footer links every public page exactly once, and the reviewer workspace', () => {
     const footer = read('shell', 'SiteFooter.tsx');
-    assert.match(footer, /PUBLIC_FOOTER_LINKS/);
-    assert.ok(!/publicCopy|copy\/en|publicNav/.test(footer), 'footer must import only the tiny route module');
-    assert.deepEqual(PUBLIC_FOOTER_LINKS.map(([href]) => href), Object.values(PUBLIC_ROUTES));
-    for (const [, label] of PUBLIC_FOOTER_LINKS) assert.ok(label.length > 0);
+    assert.deepEqual(FOOTER_ITEMS.map((i) => i.href).sort(), [...Object.values(PUBLIC_ROUTES), '/review'].sort());
+    assert.equal(footer.match(/\.map\(/g)?.length, 1, 'one list of links');
+    assert.match(footer, /FOOTER_ITEMS\.map\(/);
+    assert.ok(!/publicCopy|copy\/en|publicNav/.test(footer), 'footer must not import the page copy');
+    for (const lang of ['en', 'hi', 'mr'] as const) for (const i of FOOTER_ITEMS) assert.ok(shellCopy[lang].nav[i.key], `${lang}: ${i.key}`);
+  });
+
+  test('the footer stays a short strip: links in a row, no stretched columns, and it keeps the statements that matter', () => {
+    const css = read('shell', 'shell.css');
+    const footer = read('shell', 'SiteFooter.tsx');
+    assert.match(css, /\.site-footer-links\s*\{[^}]*flex-wrap:\s*wrap/);
+    assert.ok(!/site-footer-grid/.test(css + footer), 'the three stretched columns are gone');
+    for (const k of ['statutoryNote', 'cghsRef', 'irdaiRef', 'nppaRef', 'notAdvice', 'zeroRetention', 'academic', 'copyright']) assert.match(footer, new RegExp(`f\\.${k}\\b`), k);
   });
 });
 
@@ -77,7 +77,7 @@ describe('public copy honesty', () => {
     }
     assert.match(read('components', 'public', 'publicCopy.ts'), /UNREVIEWED/);
     assert.match(read('components', 'public', 'publicNav.ts'), /NEEDS NATIVE-SPEAKER QA/);
-    assert.match(read('components', 'public', 'publicRoutes.ts'), /UNREVIEWED/);
+    assert.match(read('shell', 'shellCopy.ts'), /NEEDS NATIVE-SPEAKER QA/, 'the footer and header labels carry the same marker');
     assert.ok(PUBLIC_LANGUAGE_NOTICE.hi && PUBLIC_LANGUAGE_NOTICE.mr);
   });
 
@@ -92,7 +92,7 @@ describe('public copy honesty', () => {
     assert.match(all, new RegExp(`${NPPA_REFERENCE_FORMULATIONS} formulations`));
   });
 
-  test('every module page has a synthetic example, limitations and dated reference data', () => {
+  test('every capability has a synthetic example, limitations and dated reference data', () => {
     for (const id of PUBLIC_MODULE_IDS) {
       const m = en.modules[id];
       assert.equal(m.id, id);
@@ -105,10 +105,10 @@ describe('public copy honesty', () => {
       for (const row of m.example.rows) if (row.evidence) assert.ok((EVIDENCE_STATES as readonly string[]).includes(row.evidence));
     }
     assert.equal(en.common.synthetic, 'Synthetic example');
-    assert.match(read('platform', '[module]', 'page.tsx'), /c\.common\.synthetic/);
+    assert.match(read('components', 'public', 'help', 'HelpSources.tsx'), /c\.common\.synthetic/);
   });
 
-  test('DaaviSetu never claims submission; security page states the email and Groq limitations', () => {
+  test('DaaviSetu never claims submission; the help page states the email and Groq limitations', () => {
     assert.ok(!/(was|been|is) submitted/i.test(JSON.stringify(en.modules.daavisetu)));
     const sec = JSON.stringify(en.security);
     assert.match(sec, /no email is sent/i);
@@ -128,7 +128,8 @@ describe('client code stays small', () => {
   const publicDir = join(appDir, 'components', 'public');
   const clientFiles = [
     ...readdirSync(publicDir).filter((f) => f.endsWith('.tsx')).map((f) => join(publicDir, f)),
-    ...readdirSync(join(appDir, 'components', 'landing')).map((f) => join(appDir, 'components', 'landing', f)),
+    ...readdirSync(join(publicDir, 'help')).filter((f) => f.endsWith('.tsx')).map((f) => join(publicDir, 'help', f)),
+    ...readdirSync(join(appDir, 'components', 'landing')).filter((f) => f.endsWith('.tsx')).map((f) => join(appDir, 'components', 'landing', f)),
   ].filter((f) => isClient(readFileSync(f, 'utf8')));
 
   test('no client component imports the page copy (it is passed as props)', () => {
@@ -140,14 +141,13 @@ describe('client code stays small', () => {
     }
   });
 
-  test('the new landing sections are Server Components', () => {
-    assert.ok(!isClient(read('components', 'landing', 'LandingSections.tsx')));
+  test('the shared public parts are Server Components', () => {
     assert.ok(!isClient(read('components', 'public', 'PublicParts.tsx')));
   });
 });
 
-describe('public.css', () => {
-  const css = read('components', 'public', 'public.css');
+describe('public.css and help.css', () => {
+  const css = read('components', 'public', 'help', 'help.css') + read('components', 'public', 'public.css');
   const tokens = read('generated', 'tokens.css');
   const declared = (s: string) => new Set([...s.matchAll(/(^|[;{\s])(--[\w-]+)\s*:/g)].map((m) => m[2]));
   const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -187,7 +187,8 @@ describe('help search', () => {
 
 describe('public pages draw icons without client components', () => {
   test('no public page or landing server section imports lucide-react or the client icon maps', () => {
-    const files = [...ROUTE_FILES, 'page.tsx', 'components/landing/LandingSections.tsx', 'components/public/PublicParts.tsx'];
+    const files = [...ROUTE_FILES, 'page.tsx', ...['LandingHero', 'HomeStory', 'HomePapers', 'HomeQuestions', 'parts'].map((f) => `components/landing/${f}.tsx`), 'components/public/PublicParts.tsx',
+      ...['HelpAsk', 'HelpPrivacy', 'HelpSources', 'HelpAbout', 'Row'].map((f) => `components/public/help/${f}.tsx`), ...['DataMap', 'ReferenceCoverage'].map((f) => `components/public/figures/${f}.tsx`)];
     for (const f of files) {
       const src = read(...f.split('/')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       assert.ok(!/lucide-react|shell\/icons\/|ui\/Badges/.test(src), `${f} pulls a client icon component into a server page`);

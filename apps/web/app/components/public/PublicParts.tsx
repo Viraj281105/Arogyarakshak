@@ -1,11 +1,10 @@
 import React from "react";
 import "./public.css";
-import { Breadcrumbs, type Crumb } from "../ui/PageHeader";
 import { EVIDENCE_COPY, EVIDENCE_STATES, type EvidenceState } from "../ui/evidence";
 import { PublicLanguageNotice } from "./PublicLanguageNotice";
 import { PUBLIC_ICON_NODES, type PublicIconName } from "./publicIcons";
-import { platformModuleHref, type PublicModuleId } from "./publicNav";
-import type { FaqItem, Link, ModuleCopy } from "./copy/types";
+import type { PublicModuleId } from "./publicNav";
+import type { FaqItem, Link } from "./copy/types";
 import { T } from "../../i18n/T";
 
 // Server Components shared by the public pages (Wave 3 M3). No hooks; the only client code they
@@ -60,35 +59,6 @@ export function PublicPage({ module, children }: { module?: PublicModuleId; chil
   );
 }
 
-export function PublicHero({
-  kicker,
-  title,
-  lede,
-  breadcrumbs,
-  actions,
-  aside,
-}: {
-  kicker: string;
-  title: React.ReactNode;
-  lede: React.ReactNode;
-  breadcrumbs?: readonly Crumb[];
-  actions?: React.ReactNode;
-  aside?: React.ReactNode;
-}) {
-  return (
-    <header className={`pub-hero${aside ? "" : " pub-hero-solo"}`}>
-      <div className="pub-hero-text">
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
-        <p className="pub-kicker">{kicker}</p>
-        <h1 className="pub-title">{title}</h1>
-        <p className="pub-lede">{lede}</p>
-        {actions && <div className="pub-actions">{actions}</div>}
-      </div>
-      {aside && <div className="pub-hero-aside">{aside}</div>}
-    </header>
-  );
-}
-
 /** A titled section; `id` names its heading for aria-labelledby. */
 export function Section({
   id,
@@ -119,44 +89,19 @@ export function Section({
   );
 }
 
-export function ModuleMark({ id, size = "md" }: { id: PublicModuleId; size?: "md" | "lg" }) {
+export function ModuleMark({ id }: { id: PublicModuleId }) {
   return (
-    <span className={`pub-mark${size === "lg" ? " pub-mark-lg" : ""}`} data-module={id} aria-hidden="true">
-      <StaticIcon name={id} size={size === "lg" ? 28 : 20} />
+    <span className="pub-mark" data-module={id} aria-hidden="true">
+      <StaticIcon name={id} />
     </span>
   );
 }
 
-/** Card for one capability: the whole card is one link (no nested interactive content). */
-export function ModuleCard({ module, linkLabel, headingLevel = 3 }: { module: ModuleCopy; linkLabel: string; headingLevel?: 2 | 3 }) {
-  const H = headingLevel === 2 ? "h2" : "h3";
-  return (
-    <article className="pub-card pub-module-card pub-card-accent" data-module={module.id}>
-      <div className="pub-module-card-head">
-        <ModuleMark id={module.id} />
-        <div>
-          <H className="pub-module-name">{module.name}</H>
-          <span className="pub-module-native">
-            <span lang="hi">{module.native}</span> · {module.meaning}
-          </span>
-        </div>
-      </div>
-      <p className="pub-module-role">{module.role}</p>
-      <p>{module.lede}</p>
-      <a className="pub-link pub-stretch" href={platformModuleHref(module.id)}>
-        {linkLabel}
-        <span className="sr-only">: {module.name}</span>
-        <ArrowIcon />
-      </a>
-    </article>
-  );
-}
-
-/** The eight evidence states with their meaning (the single vocabulary, components/ui/evidence.ts). */
-export function EvidenceLegend({ states = EVIDENCE_STATES }: { states?: readonly EvidenceState[] }) {
+/** The evidence states with their meaning (the single vocabulary, components/ui/evidence.ts). */
+export function EvidenceLegend() {
   return (
     <ul className="pub-evidence">
-      {states.map((s) => (
+      {EVIDENCE_STATES.map((s) => (
         <li key={s} className="pub-reveal">
           <EvidenceBadge state={s} />
           <p><T k={EVIDENCE_COPY[s].meaning} /></p>
@@ -176,7 +121,7 @@ export function EvidenceBadges({ states }: { states: readonly EvidenceState[] })
   );
 }
 
-export function CtaBand({ id, heading, body, primary, secondary }: { id: string; heading: string; body: string; primary: Link; secondary?: Link }) {
+export function CtaBand({ id, heading, body, primary }: { id: string; heading: string; body: string; primary: Link }) {
   return (
     <section className="pub-cta pub-reveal" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="pub-h2">
@@ -188,11 +133,6 @@ export function CtaBand({ id, heading, body, primary, secondary }: { id: string;
           {primary.label}
           <ArrowIcon size={18} />
         </a>
-        {secondary && (
-          <a className="btn btn-ghost btn-lg" href={secondary.href}>
-            {secondary.label}
-          </a>
-        )}
       </div>
     </section>
   );

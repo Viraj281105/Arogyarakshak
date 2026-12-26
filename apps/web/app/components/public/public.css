@@ -1,6 +1,6 @@
 /*
- * Public site (Wave 3 M3): /platform, /platform/<id>, /how-it-works, /security, /about, /help and
- * the new landing sections. Colours come only from design tokens (generated/tokens.css), so both
+ * Pieces shared by the public pages, / and /help (each also has its own sheet: landing/home.css and
+ * help/help.css). Colours come only from design tokens (generated/tokens.css), so both
  * themes and the AA pairs checked in packages/design-tokens apply. Module accents are chart-series
  * tokens (AA 3:1 as marks) and are used for icons, rules and fills, never for body text.
  * Motion is CSS only and only under prefers-reduced-motion: no-preference.
@@ -61,23 +61,7 @@
   font-size: 0.95rem;
 }
 
-/* ---------- Page hero ---------- */
-
-.pub-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
-  align-items: end;
-  padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(1.5rem, 4vw, 3rem);
-  border-bottom: 1px solid var(--pub-rule);
-}
-
-.pub-hero-text { min-width: 0; }
-
-.pub-hero-solo { grid-template-columns: minmax(0, 1fr); }
-.pub-hero-solo .pub-title { max-width: 22ch; }
-
-.pub-hero .ui-breadcrumbs { margin-bottom: 1.25rem; }
+/* ---------- Page title ---------- */
 
 .pub-kicker {
   display: inline-flex;
@@ -111,26 +95,11 @@
   color: var(--text-primary);
 }
 
-.pub-lede {
-  max-width: 62ch;
-  margin: 1.25rem 0 0;
-  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
 .pub-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.75rem;
-}
-
-.pub-hero-aside {
-  min-width: 0;
-  justify-self: end;
-  width: 100%;
-  max-width: 360px;
 }
 
 /* ---------- Sections ---------- */
@@ -183,59 +152,6 @@
 
 .pub-prose p:last-child { margin-bottom: 0; }
 
-/* ---------- Grids and cards ---------- */
-
-.pub-grid {
-  display: grid;
-  gap: clamp(0.75rem, 1.6vw, 1.25rem);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pub-grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-
-.pub-card {
-  position: relative;
-  min-width: 0;
-  padding: clamp(1.1rem, 2.2vw, 1.5rem);
-  border: 1px solid var(--pub-rule);
-  border-radius: var(--pub-radius);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.pub-card > p,
-.pub-card-body {
-  margin: 0.5rem 0 0;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.pub-card-source {
-  margin: 0.85rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px dashed var(--pub-rule);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-.pub-card-accent {
-  border-top: 3px solid var(--pub-accent);
-}
-
-.pub-num {
-  display: block;
-  margin-bottom: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
 /* Module mark: the capability's icon on its accent. */
 .pub-mark {
   display: inline-grid;
@@ -249,45 +165,7 @@
   color: var(--pub-accent);
 }
 
-.pub-mark-lg { width: 4rem; height: 4rem; border-radius: var(--radius-lg); }
-
-/* ---------- Module cards (platform grid, "other capabilities") ---------- */
-
-.pub-module-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  height: 100%;
-}
-
-.pub-module-card-head {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.pub-module-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
-
-.pub-module-native {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
-.pub-module-role {
-  margin: 0;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.pub-module-card p { margin: 0; line-height: 1.55; color: var(--text-secondary); }
+/* ---------- Links ---------- */
 
 .pub-link {
   display: inline-flex;
@@ -303,60 +181,6 @@
 .pub-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
 .pub-link svg { flex: none; }
-
-/* Whole-card link without nesting interactive content. */
-.pub-stretch::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.pub-module-card:has(.pub-stretch:focus-visible) {
-  outline: 3px solid var(--border-focus);
-  outline-offset: 3px;
-}
-
-.pub-stretch:focus-visible { outline: none; }
-
-/* ---------- Ecosystem (platform) ---------- */
-
-.pub-eco {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "a hub b"
-    "c hub d"
-    "e e e";
-  gap: 1rem;
-  align-items: stretch;
-}
-
-.pub-eco-hub {
-  grid-area: hub;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-  border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in srgb, var(--chart-series-2) 45%, var(--border-subtle));
-  background:
-    radial-gradient(80% 80% at 50% 0%, color-mix(in srgb, var(--chart-series-2) 18%, transparent), transparent 75%),
-    var(--bg-surface-elevated);
-  text-align: center;
-  align-items: center;
-}
-
-.pub-eco-hub p { margin: 0; max-width: 34ch; line-height: 1.6; color: var(--text-secondary); }
-
-.pub-eco { margin: 0; padding: 0; list-style: none; }
-.pub-eco > li { min-width: 0; }
-.pub-eco-item[data-slot="a"] { grid-area: a; }
-.pub-eco-item[data-slot="b"] { grid-area: b; }
-.pub-eco-item[data-slot="c"] { grid-area: c; }
-.pub-eco-item[data-slot="d"] { grid-area: d; }
-.pub-eco-item[data-slot="e"] { grid-area: e; }
 
 /* ---------- Tables ---------- */
 
@@ -406,13 +230,6 @@
 .pub-table tbody th { font-weight: 600; color: var(--text-primary); }
 .pub-table td { color: var(--text-secondary); }
 
-.pub-code {
-  font-family: var(--font-mono);
-  font-size: 0.85em;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
 /* ---------- Lists ---------- */
 
 .pub-list {
@@ -447,165 +264,11 @@
   border-radius: 50%;
 }
 
-/* ---------- Steps / stage rail ---------- */
-
-.pub-steps {
-  counter-reset: pub-step;
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pub-step {
-  counter-increment: pub-step;
-  position: relative;
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 0 0 1.75rem;
-}
-
-.pub-step::before {
-  content: counter(pub-step, decimal-leading-zero);
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  border: 1.5px solid var(--pub-accent);
-  background: var(--bg-surface);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-primary);
-  position: relative;
-  z-index: 1;
-}
-
-.pub-step::after {
-  content: "";
-  position: absolute;
-  left: calc(1.25rem - 1px);
-  top: 2.5rem;
-  bottom: 0;
-  width: 2px;
-  background: linear-gradient(var(--pub-accent), var(--pub-rule));
-}
-
-.pub-step:last-child::after { display: none; }
-.pub-step:last-child { padding-bottom: 0; }
-
-.pub-step p { margin: 0.35rem 0 0; line-height: 1.6; color: var(--text-secondary); }
-
-/* How it works: six stages with what is kept. */
-.pub-stages {
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pub-stage {
-  display: grid;
-  grid-template-columns: minmax(8rem, 0.32fr) minmax(0, 1fr);
-  gap: clamp(1rem, 3vw, 2.5rem);
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid var(--pub-rule);
-  border-radius: var(--pub-radius);
-  background: var(--bg-surface);
-}
-
-.pub-stage-verb {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.pub-stage-verb small {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-}
-
-.pub-stage-body p { margin: 0.4rem 0 0; line-height: 1.65; color: var(--text-secondary); }
-
-.pub-facts {
-  display: grid;
-  gap: 0.6rem;
-  margin: 1rem 0 0;
-}
-
-.pub-facts div {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: baseline;
-}
-
-.pub-facts dt {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.pub-facts dd { min-width: 0; margin: 0; color: var(--text-secondary); line-height: 1.55; }
-
 .pub-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-
-/* Landing: compact six-verb strip. */
-.pub-verbs {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--pub-rule);
-  border-radius: var(--pub-radius);
-  background: var(--bg-surface);
-  overflow: hidden;
-}
-
-.pub-verbs li {
-  padding: 1.25rem 1.1rem;
-  border-left: 1px solid var(--pub-rule);
-  min-width: 0;
-}
-
-.pub-verbs li:first-child { border-left: 0; }
-
-.pub-verbs strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.pub-verbs span {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.pub-verbs .pub-num { margin-bottom: 0.4rem; }
 
 /* ---------- Evidence legend ---------- */
 
@@ -637,7 +300,7 @@
   color: var(--text-muted);
 }
 
-/* ---------- Worked example (module pages) ---------- */
+/* ---------- Worked example (closed rows on /help) ---------- */
 
 .pub-example {
   border: 1px solid var(--pub-rule);
@@ -724,21 +387,6 @@
   font-size: 0.85rem;
   color: var(--text-muted);
   background: var(--bg-surface-secondary);
-}
-
-/* ---------- Two-column split ---------- */
-
-.pub-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(1.25rem, 4vw, 3rem);
-  align-items: start;
-}
-
-.pub-io {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
 }
 
 /* ---------- FAQ ---------- */
@@ -856,114 +504,6 @@
   color: var(--text-muted);
 }
 
-/* ---------- Capability tabs (landing) ---------- */
-
-.pub-cap {
-  display: grid;
-  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-  gap: clamp(1rem, 3vw, 2rem);
-  align-items: start;
-}
-
-.pub-cap-tabs {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.pub-cap-tab {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  min-height: 3.5rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.pub-cap-tab:hover { background: var(--bg-surface); color: var(--text-primary); }
-
-.pub-cap-tab[aria-selected="true"] {
-  border-color: color-mix(in srgb, var(--pub-accent) 55%, var(--border-subtle));
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-card);
-}
-
-.pub-cap-tab:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
-
-.pub-cap-tab .pub-mark { width: 2.25rem; height: 2.25rem; }
-
-.pub-cap-tab-text strong { display: block; font-weight: 650; }
-.pub-cap-tab-text span { display: block; font-size: 0.85rem; color: var(--text-muted); }
-
-.pub-cap-panel {
-  min-width: 0;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  border: 1px solid var(--pub-rule);
-  border-top: 3px solid var(--pub-accent);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--pub-accent) 12%, transparent), transparent 70%),
-    var(--bg-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.pub-cap-panel[hidden] { display: none; }
-
-.pub-cap-panel-head {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.pub-cap-panel h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  letter-spacing: -0.015em;
-  color: var(--text-primary);
-}
-
-.pub-cap-panel .pub-headline {
-  margin: 0 0 1rem;
-  font-size: 1.1rem;
-  line-height: 1.55;
-  color: var(--text-primary);
-}
-
-.pub-cap-meta {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1.25rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--pub-rule);
-}
-
-.pub-cap-meta dt {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.pub-cap-meta dd { margin: 0.3rem 0 0; color: var(--text-primary); }
-
-.pub-cap-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1.25rem;
-}
-
 /* ---------- CTA band ---------- */
 
 .pub-cta {
@@ -982,34 +522,6 @@
 .pub-cta .pub-h2 { margin-top: 0; }
 .pub-cta p { margin: 0.75rem 0 0; max-width: 56ch; line-height: 1.6; color: var(--text-secondary); }
 
-/* ---------- Module hero signature ---------- */
-
-.pub-signature {
-  position: relative;
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
-  padding: 1.5rem;
-  border: 1px solid var(--pub-rule);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(90% 90% at 100% 0%, color-mix(in srgb, var(--pub-accent) 20%, transparent), transparent 70%),
-    var(--bg-surface);
-}
-
-.pub-signature-native {
-  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-  line-height: 1.1;
-  color: var(--text-primary);
-}
-
-.pub-signature p { margin: 0; color: var(--text-secondary); line-height: 1.5; }
-
-.pub-signature dl { margin: 0; display: grid; gap: 0.6rem; width: 100%; }
-.pub-signature dl div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--pub-rule); padding-top: 0.6rem; }
-.pub-signature dt { color: var(--text-muted); font-size: 0.85rem; }
-.pub-signature dd { margin: 0; color: var(--text-primary); font-size: 0.9rem; text-align: right; }
-
 /* ---------- Motion (CSS only; scroll-driven where supported) ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1021,14 +533,9 @@
     }
   }
 
-  .pub-cap-panel:not([hidden]) {
-    animation: pub-fade var(--motion-duration-base) var(--motion-easing-standard) both;
-  }
-
   .pub-link svg { transition: transform var(--motion-duration-fast) var(--motion-easing-standard); }
   .pub-link:hover svg { transform: translateX(3px); }
 
-  .pub-cap-tab,
   .pub-chip { transition: background-color var(--motion-duration-fast) var(--motion-easing-standard), border-color var(--motion-duration-fast) var(--motion-easing-standard); }
 
   /* Movement only. Fading text in left it below the contrast minimum while it entered view. */
@@ -1036,49 +543,8 @@
     from { transform: translateY(24px); }
     to { transform: none; }
   }
-
-  @keyframes pub-fade {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
-  }
-}
-
-/* ---------- Responsive ---------- */
-
-@media (max-width: 1024px) {
-  .pub-verbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pub-verbs li:nth-child(4) { border-left: 0; }
-  .pub-verbs li:nth-child(n + 4) { border-top: 1px solid var(--pub-rule); }
-}
-
-@media (max-width: 900px) {
-  .pub-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .pub-hero-aside { justify-self: start; max-width: 520px; }
-  .pub-split { grid-template-columns: minmax(0, 1fr); }
-  .pub-cap { grid-template-columns: minmax(0, 1fr); }
-  .pub-cap-tabs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-  .pub-eco {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "hub hub"
-      "a b"
-      "c d"
-      "e e";
-  }
-  .pub-stage { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
-  .pub-verbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pub-verbs li:nth-child(4) { border-left: 1px solid var(--pub-rule); }
-  .pub-verbs li:nth-child(odd) { border-left: 0; }
-  .pub-verbs li:nth-child(n + 3) { border-top: 1px solid var(--pub-rule); }
   .pub-example-rows li { grid-template-columns: minmax(0, 1fr); }
-  .pub-facts div { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
-  .pub-eco {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "hub" "a" "b" "c" "d" "e";
-  }
-  .pub-cap-tabs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pub-cap-tab-text span { display: none; }
 }

@@ -14,9 +14,7 @@ const declared = (css: string): Set<string> =>
 // so they are legitimately consumed via var() without any stylesheet declaration.
 const RUNTIME_SET = new Set([
   '--i', // style={{ "--i": i }} in landing components (stagger index)
-  '--row', // style={{ "--row": i }} in HeroIllustration / StatusPage
-  '--journey-progress', // useScrollProgress(ref, "--journey-progress") in CaseJourney.tsx
-  '--hero-progress', // useScrollProgress(ref, "--hero-progress") in LandingHero.tsx
+  '--row', // style={{ "--row": i }} in StatusPage
 ]);
 
 describe('globals.css adopts generated design tokens', () => {
