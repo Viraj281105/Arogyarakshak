@@ -110,10 +110,12 @@ export const api = {
       apiClient.put<BillNyayAuditResponse>(billLinePaths.count(caseId, lineId), { count }),
 
     // Runs the 5-agent appeal-drafting pipeline (#18) — persists a signed PDF server
-    // side that .../appeal/pdf later serves byte-for-byte (#66).
-    appeal: (caseId: string, language: 'en' | 'hi' | 'mr' = 'en') =>
+    // side that .../appeal/pdf later serves byte-for-byte (#66). With `include`, the letter
+    // to the hospital with only those points of the audit, written without AI (ADR-054).
+    appeal: (caseId: string, language: 'en' | 'hi' | 'mr' = 'en', include?: string[]) =>
       apiClient.post<BillNyayAppealResponse>(
-        `/api/v1/billnyay/cases/${caseId}/appeal?language=${encodeURIComponent(language)}`
+        `/api/v1/billnyay/cases/${caseId}/appeal?language=${encodeURIComponent(language)}`,
+        include && { include }
       ),
 
     // ADR-011: bounded plausibility check — never a medical-necessity determination.

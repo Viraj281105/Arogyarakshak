@@ -3392,6 +3392,98 @@ tbody tr:hover {
   background: var(--text-secondary);
 }
 
+.bn-ask {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.bn-ask h4 {
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+}
+
+.bn-ask ol {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-ask ol > li {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bn-ask ol > li > p { font-size: 0.9rem; line-height: 1.55; color: var(--text-secondary); }
+.bn-ask ol > li > p.bn-fine { font-size: 0.8rem; }
+.bn-ask ul { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.bn-ask > .btn { justify-self: start; min-height: 44px; }
+.bn-ask .code-tabular { white-space: nowrap; }
+
+.bn-ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--text-primary);
+}
+
+.bn-ask-head label,
+.bn-line-ask label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.bn-ask input[type="checkbox"],
+.bn-line-ask input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand-emerald);
+}
+
+.bn-ask-biggest {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--accent-gold);
+  border-radius: 999px;
+  background: var(--accent-gold-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bn-ask-amount { margin-inline-start: auto; font-weight: 600; }
+
+/* One hue: the length is the amount. Every amount is also written beside its bar. */
+.bn-ask-bar { height: 8px; border-radius: 0 4px 4px 0; background: var(--bg-surface-secondary); }
+.bn-ask-bar > span { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--chart-series-1); }
+
+.bn-letter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.bn-letter-bar .btn { min-height: 44px; }
+.bn-letter-spot { display: grid; gap: 1rem; scroll-margin-top: 6rem; }
+.bn-line-ask { display: grid; font-size: 0.85rem; line-height: 1.5; color: var(--text-primary); }
+
+.bn-group > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.bn-group > summary::before { content: "\25B8"; margin-inline-end: 0.5rem; }
+.bn-group[open] > summary::before { content: "\25BE"; }
+
 .bn-questions h4 {
   font-family: var(--font-headline);
   font-size: 1.05rem;

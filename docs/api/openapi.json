@@ -696,6 +696,14 @@
             "title": "Potential Savings",
             "type": "number"
           },
+          "questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BillQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
           "total_benchmark": {
             "title": "Total Benchmark",
             "type": "number"
@@ -1155,6 +1163,44 @@
           "count"
         ],
         "title": "BillLineCount",
+        "type": "object"
+      },
+      "BillQuestion": {
+        "properties": {
+          "about": {
+            "enum": [
+              "line",
+              "finding",
+              "package"
+            ],
+            "title": "About",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "suggested": {
+            "title": "Suggested",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "index",
+          "amount",
+          "suggested"
+        ],
+        "title": "BillQuestion",
         "type": "object"
       },
       "BoardSeatRequest": {
@@ -4439,6 +4485,30 @@
         "title": "LetterFact",
         "type": "object"
       },
+      "LetterPoints": {
+        "description": "The ids of the audit's `questions` to ask the hospital about, or null for the usual letter.",
+        "properties": {
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include"
+          }
+        },
+        "title": "LetterPoints",
+        "type": "object"
+      },
       "LineCount": {
         "description": "How many visits, days or eyes the line covers, when the rate needs it and the bill does not say.",
         "properties": {
@@ -6982,7 +7052,7 @@
   "paths": {
     "/api/v1/billnyay/cases/{case_id}/appeal": {
       "post": {
-        "description": "Runs the 5-agent pipeline to generate an IRDAI-compliant appeal letter.",
+        "description": "Runs the 5-agent pipeline to generate an IRDAI-compliant appeal letter. With `include`, writes the letter to the\nhospital with only those points of the bill audit instead; no language model is used for it.",
         "operationId": "draft_appeal_api_v1_billnyay_cases__case_id__appeal_post",
         "parameters": [
           {
@@ -7007,6 +7077,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/LetterPoints"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Points"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

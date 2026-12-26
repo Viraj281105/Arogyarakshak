@@ -229,7 +229,18 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-26) — Kadi: item codes beside the names (branch `feat/kadi-item-codes`, pull request open)
+### Task (2026-12-26) — BillNyay: the result screen (B7, branch `feat/billnyay-result-screen`, pull request open)
+- The result starts with "Worth asking the hospital": biggest amount first, one plain question and a tick box for each point. Lines follow in three groups. The letter holds only the ticked points and uses no language model. Decision: ADR-054. No migration or dependency.
+- **The list is built once, on the server** (`billnyay/question_list.py`, `questions` in the audit response). The apps only show it; the wording is in both `AskList.tsx` files, the shared logic in `packages/api-client/src/billQuestions.ts`. Do not add a point in one app only.
+- `POST /billnyay/cases/{id}/appeal` takes an optional `{"include": [ids]}`. An id that is gone gives 409. Without the body the route works as before.
+- **A letter must not outlive its audit:** use `dropLetter` and `letterState` in `BillNyayView.tsx` and `BillNyayScreen.tsx` when something new can change the audit.
+- Never add up the amounts in the list: one line can be in two points.
+- Tried in the browser with an invented bill (desktop, 375 px, dark, Hindi, Marathi, PDF). Not tried on a phone or with a new user. The new Hindi and Marathi strings need a native speaker.
+- Open: a case keeps one BillNyay letter, so the letter to the hospital replaces a stored insurer appeal, also in the claim pack.
+- Android bundle: 2,287,168 B of 2,300,000 B, about 13 KB left. The next phone screen needs a larger budget or something removed.
+- Next: the letter pipeline with a real model key (B8).
+
+### Task (2026-12-26) — Kadi: item codes beside the names (merged as PR 265)
 - "SR1040 Serum Urea" is read as "Serum Urea", and a tax code behind the name goes too. The table decides (`kadi/item_codes.py`): a heading with a code column, or three lines that begin with one. Decision: ADR-053. No route, migration, dependency or language model.
 - **Never take a code out before a line is read.** `find_item_codes` only finds it, `without_code` takes it off the finished name. The first version cut first and lost charges with short names ("LB1040 RBS 100").
 - Also fixed: rate and quantity were swapped below "Rate  Qty  Amount"; "RBS", "HIV" and ten other short tests were dropped (they count only below the heading of a bill); a printed note could pass for a heading.

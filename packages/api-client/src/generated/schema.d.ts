@@ -11,7 +11,8 @@ export interface paths {
         put?: never;
         /**
          * Draft Appeal
-         * @description Runs the 5-agent pipeline to generate an IRDAI-compliant appeal letter.
+         * @description Runs the 5-agent pipeline to generate an IRDAI-compliant appeal letter. With `include`, writes the letter to the
+         *     hospital with only those points of the bill audit instead; no language model is used for it.
          */
         post: operations["draft_appeal_api_v1_billnyay_cases__case_id__appeal_post"];
         delete?: never;
@@ -2783,6 +2784,11 @@ export interface components {
             packages: components["schemas"]["PackageView"][];
             /** Potential Savings */
             potential_savings: number;
+            /**
+             * Questions
+             * @default []
+             */
+            questions: components["schemas"]["BillQuestion"][];
             /** Total Benchmark */
             total_benchmark: number;
             /** Total Charged */
@@ -2931,6 +2937,22 @@ export interface components {
         BillLineCount: {
             /** Count */
             count: number | null;
+        };
+        /** BillQuestion */
+        BillQuestion: {
+            /**
+             * About
+             * @enum {string}
+             */
+            about: "line" | "finding" | "package";
+            /** Amount */
+            amount: number;
+            /** Id */
+            id: string;
+            /** Index */
+            index: number;
+            /** Suggested */
+            suggested: boolean;
         };
         /** BoardSeatRequest */
         BoardSeatRequest: {
@@ -4341,6 +4363,14 @@ export interface components {
             value?: string | null;
         };
         /**
+         * LetterPoints
+         * @description The ids of the audit's `questions` to ask the hospital about, or null for the usual letter.
+         */
+        LetterPoints: {
+            /** Include */
+            include?: string[] | null;
+        };
+        /**
          * LineCount
          * @description How many visits, days or eyes the line covers, when the rate needs it and the bill does not say.
          */
@@ -5392,7 +5422,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LetterPoints"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -22,7 +22,7 @@ describe('mobile: choosing which CGHS row a bill line means', () => {
 
   it('shows the new audit and drops a letter written before the choice', () => {
     assert.match(screen, /showNewAudit\(await api\.billnyay\.chooseCghsRow\(caseId, lineId, code\)\)/);
-    assert.match(screen, /setAppealResult\(null\);\s+setLetterOutdated\(true\)/);
+    assert.match(screen, /showNewAudit = [\s\S]{0,160}dropLetter\('audit'\)/);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { ClinicalStatement, EvidenceItem, SafetyEscalation } from "../../../lib/clinical";
-import type { AuditHospital, BillChecks, CghsRow, KindTotal, PackageView, LineCount, LineKind } from "../../../shared/api-client";
+import type { AuditHospital, BillChecks, BillQuestion, CghsRow, KindTotal, PackageView, LineCount, LineKind } from "../../../shared/api-client";
 import type { Explanation } from "../../../lib/explanation";
 
 // --- Clinical plausibility (ADR-011): bounded, never a necessity determination ---
@@ -83,6 +83,8 @@ export interface AuditResponse {
   by_kind?: KindTotal[];
   /** An operation and what was billed beside it (ADR-050). */
   packages?: PackageView[];
+  /** The points for the letter to the hospital, biggest first (ADR-054). */
+  questions?: BillQuestion[];
 }
 
 // --- Appeal Response Types (matching backend AppealResponse schema, #18/#66) ---
@@ -92,7 +94,7 @@ export interface AppealResponse {
   scorecard: { overall_score: number; status: string; confidence_estimate: number };
   status: string;
   denial_facts_extracted: boolean;
-  /** "hospital_bill_query" for the offline letter built from the bill audit. */
+  /** "hospital_bill_query" for the letter built from the bill audit, without AI. */
   letter_kind?: "insurer_denial_appeal" | "hospital_bill_query";
   llm_backed: boolean;
   /** An AI draft was discarded because it stated a detail found in none of its sources. */
