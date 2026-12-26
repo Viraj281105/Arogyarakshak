@@ -82,7 +82,7 @@ describe('localisation', () => {
   test('public sections are translated even where they share a name with an identifier field', async () => {
     // `evidence` is both a list of evidence-state ids and a section of text.
     const copy = await localisedPublicCopy('hi');
-    assert.match(copy.landing.evidence.heading, /[ऀ-ॿ]/);
+    assert.match(copy.landing.story.heading, /[ऀ-ॿ]/);
     assert.match(copy.platform.evidence.provenanceHeading, /[ऀ-ॿ]/);
     assert.match(copy.platform.evidence.provenance[0].body, /[ऀ-ॿ]/);
     assert.match(copy.moduleSections.evidence, /[ऀ-ॿ]/);

@@ -81,6 +81,41 @@ export interface ModuleCopy {
   cta: Link;
 }
 
+export type SceneId = "upload" | "read" | "check" | "act";
+/** The five checks (Kadi is the shared layer, not a paper someone holds). */
+export type PaperId = Exclude<PublicModuleId, "kadi">;
+
+/** "Follow one letter": the home page's four pictures. Labels are short: the picture explains. */
+export interface StoryCopy {
+  kicker: string;
+  heading: string;
+  lede: string;
+  tablistLabel: string;
+  keptLabel: string;
+  next: string;
+  scenes: { id: SceneId; verb: string; title: string; kept: string }[];
+  upload: { photo: string; consent: string; note: string };
+  read: { masked: string; facts: string[]; fileGone: string; groq: string; groqWhen: string };
+  check: { facts: string; rulebook: string; rule: string; outcomes: string[] };
+  act: { draft: string; draftNote: string; steps: { who: string; by: string }[]; dial: string; dialNote: string };
+}
+
+/** "Which paper do you have?": one small picture for each check. */
+export interface PapersCopy {
+  kicker: string;
+  heading: string;
+  tablistLabel: string;
+  start: string;
+  sources: string;
+  /** `limit` repeats one of the module's published limitations word for word. */
+  items: { id: PaperId; paper: string; title: string; limit: string }[];
+  bimanyay: { reasonLabel: string; reason: string; rule: string; result: string };
+  billnyay: { billed: string; reference: string };
+  daavisetu: { rows: { label: string; status: string }[]; sheet: string };
+  dawacheck: { medicine: string; paid: string; working: string; ceiling: string; withGst: string; result: string };
+  schemesetu: { home: string; doors: { name: string; result: string }[]; ask: string };
+}
+
 export interface PublicCopy {
   /** "reviewed" only for English. Hindi and Marathi stay "pending" until a native speaker writes them. */
   translation: "source" | "machine";
@@ -92,6 +127,7 @@ export interface PublicCopy {
     checkDocument: string;
     explorePlatform: string;
     learnMore: string;
+    checksAgainst: string;
     sourcePrefix: string;
     breadcrumbHome: string;
   };
@@ -103,15 +139,11 @@ export interface PublicCopy {
     lede: string;
     primaryCta: Link;
     secondaryCta: Link;
-    assurances: TitledText[];
-    reviewerNote: string;
-    reviewerLink: Link;
-    figureCaption: string;
-    capabilities: { kicker: string; heading: string; lede: string; tablistLabel: string; checksAgainst: string; evidenceLabel: string; howLink: string; openLink: string };
-    howItWorks: { kicker: string; heading: string; link: Link };
-    evidence: { kicker: string; heading: string; lede: string; note: string };
-    privacy: { kicker: string; heading: string; lede: string; items: TitledText[]; disclosure: string; link: Link };
-    languages: { kicker: string; heading: string; lede: string; items: TitledText[] };
+    /** Three icon labels, at most four words each. */
+    assurances: string[];
+    hero: { letterTitle: string; letterReason: string; appealTitle: string; appealBasis: string; reminder: string };
+    story: StoryCopy;
+    papers: PapersCopy;
     faq: { kicker: string; heading: string; ids: string[]; link: Link };
     finalCta: { heading: string; body: string };
   };
@@ -193,6 +225,7 @@ export interface PublicCopy {
     guides: { id: PublicModuleId; ready: string[]; where: string }[];
     guideReady: string;
     guideWhere: string;
+    languages: { kicker: string; heading: string; lede: string; items: TitledText[] };
     deletion: { heading: string; items: TitledText[] };
   };
   faq: FaqItem[];

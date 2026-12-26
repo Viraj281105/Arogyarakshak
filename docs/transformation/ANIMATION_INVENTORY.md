@@ -24,7 +24,7 @@
 
 | ID | Name | Surface | Tech | Duration / Easing | Trigger | Reduced-Motion Fallback |
 |---|---|---|---|---|---|---|
-| `MOT-BR-01` | **Logo Path Drawing** | Landing Hero initial load | SVG `stroke-dashoffset` (`pathLength=100`) | `680ms` total / `--ease-emphasized` | First paint (once) | Instant complete emblem |
+| `MOT-BR-01` | **Logo Path Drawing** | Loader and motion lab (no longer in the landing hero) | SVG `stroke-dashoffset` (`pathLength=100`) | `680ms` total / `--ease-emphasized` | First paint (once) | Instant complete emblem |
 | `MOT-BR-02` | **Shield Reveal** | Auth split panel, Splash | `motion` (`opacity` + `scale 0.96→1`) | `360ms` / `--ease-emphasized` | Mount | Instant visible |
 | `MOT-BR-03` | **Medical Cross Reveal** | Coupled to `MOT-BR-01` | SVG `stroke-dashoffset` | `260ms` (delay `420ms`) | After shield draw | Instant visible |
 | `MOT-BR-04` | **Wordmark Appearance** | Coupled to `MOT-BR-01` | CSS `opacity` + `translateX(-6px→0)` | `280ms` (delay `500ms`) | After cross | Instant visible |

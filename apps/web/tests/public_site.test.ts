@@ -128,7 +128,7 @@ describe('client code stays small', () => {
   const publicDir = join(appDir, 'components', 'public');
   const clientFiles = [
     ...readdirSync(publicDir).filter((f) => f.endsWith('.tsx')).map((f) => join(publicDir, f)),
-    ...readdirSync(join(appDir, 'components', 'landing')).map((f) => join(appDir, 'components', 'landing', f)),
+    ...readdirSync(join(appDir, 'components', 'landing')).filter((f) => f.endsWith('.tsx')).map((f) => join(appDir, 'components', 'landing', f)),
   ].filter((f) => isClient(readFileSync(f, 'utf8')));
 
   test('no client component imports the page copy (it is passed as props)', () => {
@@ -140,8 +140,7 @@ describe('client code stays small', () => {
     }
   });
 
-  test('the new landing sections are Server Components', () => {
-    assert.ok(!isClient(read('components', 'landing', 'LandingSections.tsx')));
+  test('the shared public parts are Server Components', () => {
     assert.ok(!isClient(read('components', 'public', 'PublicParts.tsx')));
   });
 });
@@ -187,7 +186,7 @@ describe('help search', () => {
 
 describe('public pages draw icons without client components', () => {
   test('no public page or landing server section imports lucide-react or the client icon maps', () => {
-    const files = [...ROUTE_FILES, 'page.tsx', 'components/landing/LandingSections.tsx', 'components/public/PublicParts.tsx'];
+    const files = [...ROUTE_FILES, 'page.tsx', ...['LandingHero', 'HomeStory', 'HomePapers', 'HomeQuestions', 'parts'].map((f) => `components/landing/${f}.tsx`), 'components/public/PublicParts.tsx'];
     for (const f of files) {
       const src = read(...f.split('/')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       assert.ok(!/lucide-react|shell\/icons\/|ui\/Badges/.test(src), `${f} pulls a client icon component into a server page`);

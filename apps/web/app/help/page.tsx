@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ReferenceCoverage } from "../components/landing/ReferenceCoverage";
 import { HelpSearch } from "../components/public/HelpSearch";
 import { ArrowIcon, CtaBand, ModuleMark, PublicHero, PublicPage, Section } from "../components/public/PublicParts";
 import { localisedPublicCopy, pageTitle } from "../components/public/publicCopy";
@@ -79,6 +80,19 @@ export default async function HelpPage() {
               </li>
             );
           })}
+        </ul>
+      </Section>
+
+      <ReferenceCoverage />
+
+      <Section id="help-languages" kicker={h.languages.kicker} heading={h.languages.heading} lede={h.languages.lede}>
+        <ul className="pub-grid">
+          {h.languages.items.map((l) => (
+            <li key={l.title} className="pub-card pub-reveal">
+              <h3 className="pub-h3">{l.title}</h3>
+              <p>{l.body}</p>
+            </li>
+          ))}
         </ul>
       </Section>
 

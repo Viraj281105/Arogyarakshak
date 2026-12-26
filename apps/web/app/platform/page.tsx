@@ -62,7 +62,7 @@ export default async function PlatformPage() {
                     </div>
                   </div>
                   <p>
-                    {c.landing.capabilities.checksAgainst}: {m.against}
+                    {c.common.checksAgainst}: {m.against}
                   </p>
                   <a className="pub-link pub-stretch" href={platformModuleHref(id)}>
                     {c.common.learnMore}

@@ -318,7 +318,7 @@ describe('Wave 3 route structure', () => {
   });
 
   test('no app source links to the old reviewer path or to /#module-* / /#intake-dropzone', () => {
-    const files = ['not-found.tsx', 'components/landing/LandingHero.tsx', 'components/landing/ModuleOverview.tsx',
+    const files = ['not-found.tsx', 'components/landing/LandingHero.tsx', 'components/landing/HomePapers.tsx', 'components/landing/PictureTabs.tsx',
       'shell/MobileNav.tsx', 'shell/SiteHeader.tsx', 'shell/SiteFooter.tsx', 'shell/nav.ts'];
     for (const f of files) {
       const src = read(...f.split('/'));

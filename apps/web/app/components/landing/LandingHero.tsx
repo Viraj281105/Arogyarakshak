@@ -1,28 +1,18 @@
-import React from "react";
-import { TransitionLink } from "../../shell/TransitionLink";
-import { localisedPublicCopy } from "../public/publicCopy";
 import { requestLanguage } from "../../i18n/server";
-import { ScrollProgressSection } from "./ScrollProgressSection";
-import { HeroIllustration } from "./HeroIllustration";
-import { ArogyaLogoAnimated } from "../brand/Brand";
+import { TransitionLink } from "../../shell/TransitionLink";
 import { MolecularNetworkBackground } from "../illustrations/Backgrounds";
+import { localisedPublicCopy } from "../public/publicCopy";
+import { ArrowIcon } from "../public/PublicParts";
+import { Mark, Paper, SyntheticPill } from "./parts";
 
-const ASSURANCE_ICONS = [
-  <path key="0" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
-  <path key="1" d="M5 12.5l4.2 4.2L19 7" />,
-  <path key="2" d="M4 5h11l5 5v9H4zM15 5v5h5M8 14h8M8 17h5" />,
-];
-
-/** Server Component (WS4): static hero copy; only the scroll-progress wrapper is client code. */
+/** The opening (Server Component): one promise, one button, and a rejection becoming an appeal. */
 export async function LandingHero() {
-  const c = (await localisedPublicCopy(await requestLanguage())).landing;
+  const copy = await localisedPublicCopy(await requestLanguage());
+  const c = copy.landing;
   return (
-    <ScrollProgressSection progressVar="--hero-progress" className="lp-hero lp-hero-has-bg" labelledBy="lp-hero-title">
+    <section className="lp-hero lp-hero-has-bg" aria-labelledby="lp-hero-title">
       <MolecularNetworkBackground intensity={0.45} />
       <div className="lp-hero-copy">
-        <div className="lp-hero-emblem" aria-hidden="true">
-          <ArogyaLogoAnimated size={52} decorative />
-        </div>
         <p className="lp-eyebrow">
           <span className="lp-eyebrow-dot" aria-hidden="true" />
           {c.eyebrow}
@@ -34,35 +24,37 @@ export async function LandingHero() {
         <div className="lp-cta-row">
           <TransitionLink href={c.primaryCta.href} className="btn btn-primary btn-lg">
             {c.primaryCta.label}
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="lp-icon">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <ArrowIcon size={18} />
           </TransitionLink>
-          <TransitionLink href={c.secondaryCta.href} className="btn btn-ghost btn-lg">
+          <a href={c.secondaryCta.href} className="btn btn-ghost btn-lg">
             {c.secondaryCta.label}
-          </TransitionLink>
+          </a>
         </div>
-        <ul className="lp-assurances">
-          {c.assurances.map((a, i) => (
-            <li key={a.title}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="lp-icon lp-assurance-icon">
-                {ASSURANCE_ICONS[i]}
-              </svg>
-              <div>
-                <strong>{a.title}</strong>
-                <span>{a.body}</span>
-              </div>
+        <ul className="hp-assurances">
+          {c.assurances.map((a) => (
+            <li key={a}>
+              <Mark name="yes" />
+              {a}
             </li>
           ))}
         </ul>
-        <p className="lp-reviewer-note">
-          {c.reviewerNote} <TransitionLink href={c.reviewerLink.href}>{c.reviewerLink.label} →</TransitionLink>
-        </p>
       </div>
-      <figure className="lp-hero-figure">
-        <HeroIllustration />
-        <figcaption>{c.figureCaption}</figcaption>
+      <figure className="hp-turn">
+        <Paper heading={c.hero.letterTitle} marked={c.hero.letterReason} tone="rejected" lines={7} />
+        <svg className="hp-turn-arrow" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+          <path d="M8 62C30 14 78 10 108 40M108 40l-4-22M108 40L86 38" />
+        </svg>
+        <Paper heading={c.hero.appealTitle} marked={c.hero.appealBasis} tone="draft" lines={7} />
+        <figcaption>
+          <span className="hp-reminder">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4" />
+            </svg>
+            {c.hero.reminder}
+          </span>
+          <SyntheticPill>{copy.common.synthetic}</SyntheticPill>
+        </figcaption>
       </figure>
-    </ScrollProgressSection>
+    </section>
   );
 }

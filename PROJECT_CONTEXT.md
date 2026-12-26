@@ -229,6 +229,13 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — Web: the home page in pictures (branch `feat/one-page-home`)
+- Step 1 of 3 of the one-page site (ADR-052, design in `docs/superpowers/specs/2026-12-26-one-page-visual-site-design.md`). Home: 1,404 words to 276, 10.8 to 4.0 desktop screens, 17.1 to 6.6 on a phone.
+- Code: `apps/web/app/components/landing/` (`HomeStory`, `HomePapers`, `HomeQuestions`, `scenes/`, `papers/`, `home.css`); `PictureTabs` is the only new client component. The old landing sections, `useScrollMotion` and their styles are removed.
+- `tests/home_page.test.ts` holds the word limits and the honest statements. Change the copy there and in `hi.ts`/`mr.ts` together.
+- Checked: web 546/546, root 141/141, lint, build, budget (`/` 153.9 KB of 170), axe on all nine pictures in both themes, widths 320 to 1280 in three languages. Not checked: a real phone, a screen reader, the Playwright and Lighthouse suites, whether people understand it better.
+- Open: the README recording `docs/assets/readme/landing.webp` shows the old page. Next: step 2 (Help and privacy, two-link header, redirects), then step 3 (My cases).
+
 ### Task (2026-12-26) — BillNyay: an operation and what was billed beside it (branch `feat/billnyay-package-view`, pull request open)
 - When a line is matched to an operation, the audit adds `packages`: the lines the CGHS document counts in the price, those billed on top, and one comparison of the sum. No line or total changes. Decision: ADR-050. No route or migration.
 - **Each group must cite the document** (Annexures II and IV, pages 315 to 327 of `data/raw/cghs_rates.pdf`). What it does not name stays "not named". Which rows are operations, how long a package lasts and the word lists are our own rules and need a check by someone who knows hospital billing.
@@ -1046,6 +1053,7 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 13. Important Decisions (ADR Summary)
 
+- **ADR-052 (one visual public site):** Home shows, Help explains; word limits and honest statements are tested; no autoplay; old pages stay until step 2.
 - **ADR-037 (AGPL relicensing):** versions after 1.0.0-rc.3 are AGPL-3.0-only; earlier releases stay MIT; NOTICE holds the history.
 - **ADR-038 (denial letter facts, proposed 2026-12-13):** each fact read from a rejection letter is `found` (value + quote), `not_found` or `unclear` (2+ candidates); the person confirms before use; nothing is stored. Schema in `packages/kadi/kadi/denial_letter/models.py`.
 - **ADR-039 (synthetic corpus and stress database, accepted 2026-12-15):** invented users and documents in MongoDB, accounts and cases copied to the separate Postgres database `arogya_stress`, served by a second API container with raised limits; test fixtures only, never real documents. `scripts/synthetic_corpus/README.md`.

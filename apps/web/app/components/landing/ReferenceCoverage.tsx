@@ -20,7 +20,7 @@ export async function ReferenceCoverage() {
   const { tr } = await serverT();
   return (
   <section className="lp-section lp-coverage" aria-labelledby="lp-coverage-title">
-    <header className="lp-section-head" data-reveal>
+    <header className="lp-section-head">
       <p className="lp-kicker">{tr("What it checks against")}</p>
       <h2 id="lp-coverage-title" className="lp-heading">{tr("A small, honest reference set — counted, not claimed.")}</h2>
       <p className="lp-section-lede">
@@ -29,7 +29,7 @@ export async function ReferenceCoverage() {
     </header>
 
     <div className="lp-coverage-grid">
-      <figure className="lp-coverage-card lp-coverage-cghs" data-reveal>
+      <figure className="lp-coverage-card lp-coverage-cghs">
         <div className="lp-coverage-figure">
           <span className="lp-big-number code-tabular">{CGHS_TOTAL_ROWS}</span>
           <span className="lp-big-label">
@@ -52,7 +52,7 @@ export async function ReferenceCoverage() {
       </figure>
 
       <div className="lp-coverage-side">
-        <figure className="lp-coverage-card" data-reveal>
+        <figure className="lp-coverage-card">
           <div className="lp-coverage-figure">
             <span className="lp-big-number code-tabular">{LAW_LIBRARY.total}</span>
             <span className="lp-big-label">
@@ -75,11 +75,11 @@ export async function ReferenceCoverage() {
         </figure>
 
         <div className="lp-coverage-pair">
-          <figure className="lp-coverage-card lp-coverage-mini" data-reveal>
+          <figure className="lp-coverage-card lp-coverage-mini">
             <span className="lp-big-number code-tabular">{NPPA_REFERENCE_FORMULATIONS}</span>
             <figcaption>{tr("NPPA Schedule-I formulations in DawaCheck's curated subset")}</figcaption>
           </figure>
-          <figure className="lp-coverage-card lp-coverage-mini" data-reveal>
+          <figure className="lp-coverage-card lp-coverage-mini">
             <span className="lp-big-number code-tabular">{SCHEMES.length}</span>
             <figcaption>{tr("Government schemes whose eligibility rules SchemeSetu evaluates: {schemes}", { schemes: SCHEMES.join(", ") })}</figcaption>
           </figure>

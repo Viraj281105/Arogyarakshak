@@ -63,7 +63,7 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
             <p>“{m.meaning}”</p>
             <dl>
               <div>
-                <dt>{c.landing.capabilities.checksAgainst}</dt>
+                <dt>{c.common.checksAgainst}</dt>
                 <dd>{m.against}</dd>
               </div>
             </dl>
