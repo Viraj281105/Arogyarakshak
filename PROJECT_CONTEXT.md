@@ -229,6 +229,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — Release v1.2.0 (branch `release/1.2.0`)
+- All version files, both app lockfiles and `CHANGELOG.md` are at 1.2.0. It holds everything merged up to PR 267. No code changed.
+- The tag starts `release.yml`: signed API and web images, six Python and three npm packages, SBOMs and the GitHub Release. The maintainer approves the `release` environment twice (images, then tags).
+- Not part of it: PyPI and npm publishing (`PUBLISH_TO_PYPI`, `PUBLISH_TO_NPM` are unset), an APK (`MOBILE_API_URL` is unset) and a hosted deployment (no host chosen).
+- Next: the letter pipeline with a real model key (B8).
+
 ### Task (2026-12-26) — BillNyay: two letters for a case (branch `feat/billnyay-two-letters`, on top of `feat/billnyay-result-screen`)
 - `billnyay_appeals` keeps one row for each case and `kind`: the appeal to the insurer and the letter to the hospital. Before, one replaced the other. Decision: ADR-055. **Migration `0008_two_billnyay_letters`**, tried on SQLite and PostgreSQL with stored letters.
 - `GET .../appeal/pdf` and `.../appeal/verify` take `letter_kind`; without it they serve the letter written last, for phone apps already installed. Read stored letters with `load_letters`, never with a query that expects one row.

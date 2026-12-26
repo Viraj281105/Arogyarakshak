@@ -9,8 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2026-12-11/`). No new
-features; the legal wording still needs a practitioner's review.
+## [1.2.0] - 2026-12-26
+
+A person can read an insurer's rejection letter and check a whole hospital bill, on web and phone. This release contains
+everything in 1.2.0-rc.1 (the rejected-claim flow, listed below it) plus the changes here.
+
+**Before upgrading:** back up the database. The API applies the new migrations, up to `0008_two_billnyay_letters`.
+
+**Limits:** every result is measured on synthetic or team-written documents; no real bill or letter has been tried. The legal
+wording and the denial rules have not been reviewed by a practitioner, the Hindi and Marathi text has not been checked by a
+native speaker, and the newest phone screens have not been run on a real phone. Do not use it for real patients yet.
 
 ### Changed
 - **The home page tells its story in pictures** (ADR-052). It is now four screens instead of eleven on a desktop, and under 300 words instead of 1,404: one
@@ -73,7 +81,7 @@ features; the legal wording still needs a practitioner's review.
 - **Scanned PDFs, bills with two lists side by side, and poor phone photos are read** (ADR-051). A scanned PDF gave no lines before; now up to 6 of its pages
   are read (`OCR_MAX_PAGES`, 3 before) and the app says how many were not. A photo is cut to the page, evenly lit, turned the right way up and levelled first,
   in memory only. On 48 unseen invented bills, 73% of the lines are read (31% before) and wrong amounts fell from 28 to 5: 94% on
-  digital PDFs, 63% on scans and photos. An item code in front of a name is still kept as part of it. No real bill has been tried. Handwriting is not read. Bills added earlier must be added again.
+  digital PDFs, 63% on scans and photos. No real bill has been tried. Handwriting is not read. Bills added earlier must be added again.
 - **BillNyay puts an operation next to what was billed with it** (ADR-050). The CGHS rate for an operation is one price for the whole stay, so the app now
   adds the theatre, anaesthesia, room, medicines and other lines that price counts in, and compares the sum. Implants, tests and personal items are
   listed apart. The letter asks the hospital what its price includes. Web, phone and claim pack, in three languages.

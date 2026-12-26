@@ -2,7 +2,7 @@
   "expo": {
     "name": "ArogyaRakshak",
     "slug": "arogyarakshak-mobile",
-    "version": "1.2.0-rc.1",
+    "version": "1.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -21,7 +21,7 @@
         "CAMERA",
         "POST_NOTIFICATIONS"
       ],
-      "versionCode": 1020061
+      "versionCode": 1020099
     },
     "web": {
       "bundler": "metro",
