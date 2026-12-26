@@ -5,6 +5,8 @@
 and the ADRs. Where the brief and a project ground rule disagree, this document says so and does not resolve it
 silently.
 
+> **Changed on 2026-12-26 (ADR-052).** `/platform`, `/platform/<id>`, `/how-it-works`, `/security` and `/about` are merged into `/` and `/help`.
+
 ## 1. What the product actually is today (repository audit)
 
 | Area | Fact (checked in code) | Consequence for the brief |
@@ -54,7 +56,7 @@ silently.
 
 | Route | What it is | Data |
 |---|---|---|
-| `/app` | **Case desk**: cases this browser or device holds (see D2), start a case, standalone tools | client-held list plus `GET /cases/{id}` |
+| `/app` | **My cases** (ADR-052): the account's cases as cards with the days left, then the five papers with the upload box | client-held list plus `GET /cases/{id}` |
 | `/app/case` | Active case overview: documents kept, insights, action list, timeline, evidence graph | insights, timeline, graph, resolutions |
 | `/app/case/{billnyay,daavisetu,bimanyay,schemesetu,dawacheck}` | Module workspaces for the active case | module endpoints |
 | `/app/case/reports` | Report viewer for the appeal PDF, claim PDF, claim pack, verify result | existing PDF and pack routes |

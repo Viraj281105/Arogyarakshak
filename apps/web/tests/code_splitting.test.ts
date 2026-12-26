@@ -42,6 +42,7 @@ describe('workspace routes code splitting (Wave 3 M4)', () => {
 
   test('demo controls load only in demo mode; the desk ships no module view', () => {
     assertLazy(desk, 'DemoControls', '../demo/DemoControls');
+    assertLazy(desk, 'OlderCases', './OlderCases');
     assert.match(desk, /demoStatus\?\.demo_mode && <DemoControls/);
     assert.ok(!/modules\//.test(desk), 'the case desk must not import a module view');
   });
@@ -66,18 +67,18 @@ describe('workspace routes code splitting (Wave 3 M4)', () => {
 });
 
 describe('static landing sections are Server Components (no client JS)', () => {
-  test('hero, journey and reference coverage have no "use client" and are rendered by the server page', () => {
-    for (const f of ['LandingHero.tsx', 'CaseJourney.tsx', 'ReferenceCoverage.tsx', 'HeroIllustration.tsx']) {
+  test('hero, story, papers and questions have no "use client" and are rendered by the server page', () => {
+    for (const f of ['LandingHero.tsx', 'HomeStory.tsx', 'HomePapers.tsx', 'HomeQuestions.tsx', 'parts.tsx', '../public/figures/ReferenceCoverage.tsx', '../public/figures/DataMap.tsx']) {
       assert.ok(!/^\s*["']use client["']/.test(read('components', 'landing', f)), `${f} must stay a Server Component`);
     }
     const serverPage = read('page.tsx');
     assert.ok(!/["']use client["']/.test(serverPage));
-    assert.match(serverPage, /<LandingPage hero=\{<LandingHero \/>\} journey=\{<CaseJourney \/>\} coverage=\{<ReferenceCoverage \/>\}/);
+    for (const s of ['LandingHero', 'HomeStory', 'HomePapers', 'HomeQuestions']) assert.match(serverPage, new RegExp(`<${s} />`));
     // The workspace moved to /app (Wave 3 M2); its route file is a Server Component too.
     assert.ok(!/["']use client["']/.test(read('app', 'page.tsx')), 'app/app/page.tsx must stay a Server Component');
     assert.ok(!/CaseDesk|workspace\//.test(serverPage), 'the landing route must not ship the workspace');
-    const landing = read('components', 'landing', 'Landing.tsx');
-    assert.ok(!/import \{ (LandingHero|CaseJourney|ReferenceCoverage) \}/.test(landing), 'Landing must not import them');
+    const frame = read('components', 'landing', 'LandingPage.tsx');
+    assert.ok(!/import \{ (LandingHero|Home\w+) \}/.test(frame), 'the client frame must not import them');
   });
 });
 

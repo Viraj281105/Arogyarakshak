@@ -25,7 +25,7 @@ test('1. a denial letter is uploaded with consent and a case opens', async () =>
   await page.goto('/app');
   await expect(page.getByRole('button', { name: 'Read this document' })).toBeDisabled();
   await page.locator('input[type=file]').first().setInputFiles(doc('stroke_denial.pdf'));
-  await page.getByRole('checkbox', { name: /I consent/ }).check();
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
   await page.getByRole('button', { name: 'Read this document' }).click();
   await page.waitForURL(/\/app\/case/, { timeout: 90_000 });
   await expect(page.getByRole('heading', { name: 'Case overview' })).toBeVisible();

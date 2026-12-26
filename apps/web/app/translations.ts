@@ -170,7 +170,6 @@ export interface Translations {
     uncalibratedNote: string;
   };
   footer: {
-    disclaimer: string;
     statutoryNote: string;
     cghsRef: string;
     irdaiRef: string;

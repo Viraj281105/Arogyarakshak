@@ -1,0 +1,152 @@
+/*
+ * The picture-led home page: opening, the four steps and the questions. The papers and the tabs are
+ * in pictures.css, which must load first. Design tokens only; motion is only at the end of the file.
+ */
+
+.lp { padding-bottom: 1rem; }
+.lp .lp-hero { padding: clamp(1.75rem, 3.5vw, 2.75rem) 0 1rem; }
+.lp .lp-display { margin: 1rem 0; font-size: clamp(2.4rem, 5vw, 4rem); }
+.lp .lp-cta-row { margin-top: 1.5rem; }
+.lp .pub-section { padding-top: clamp(1.75rem, 3vw, 2.25rem); }
+.lp .pub-section-head { margin-bottom: 1rem; }
+
+/* The address hash lands on a wrapper or a tab, clear of the sticky header (scroll-padding-top). */
+
+/* Tight letter-spacing suits the Latin display face; Devanagari letters collide. */
+.lp :is(h1, h2, h3):is(:lang(hi), :lang(mr)) { letter-spacing: normal; }
+
+/* ---------- Hero ---------- */
+
+.hp-assurances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hp-assurances li { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.hp-turn {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  width: 100%;
+  max-width: 500px;
+  margin: 0;
+  padding: 0.75rem 0.5rem 0;
+  justify-self: center;
+}
+
+.hp-turn .hp-paper { min-height: 270px; }
+.hp-turn .hp-paper-rejected { grid-area: 1 / 1 / 2 / 8; transform: rotate(-4deg); }
+.hp-turn .hp-paper-draft { grid-area: 1 / 6 / 2 / 13; margin-top: 5.5rem; transform: rotate(2deg); }
+
+/* The front sheet overlaps this side, so the marked reason stays clear of it. */
+.hp-turn .hp-paper-rejected .hp-marked { margin-right: 26%; }
+
+.hp-turn-arrow {
+  grid-area: 1 / 8 / 2 / 11;
+  width: 100%;
+  margin-top: 0.25rem;
+  fill: none;
+  stroke: var(--brand-emerald);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hp-turn figcaption {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.hp-reminder { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+.hp-reminder svg { fill: none; stroke: var(--brand-emerald); stroke-width: 2; stroke-linecap: round; }
+
+/* ---------- Questions and the last button ---------- */
+
+.hp-questions { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: end; }
+.hp-questions .pub-cta { margin-top: 0; }
+
+/* ---------- The four steps ---------- */
+
+.hp-story .hp-tablist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hp-story figcaption { padding-right: 10rem; }
+.hp-story .hp-panel:last-child figcaption { padding-right: 0; }
+
+/* Scene 1 */
+.hp-consent { display: grid; gap: 0.5rem; max-width: 300px; padding: 1.1rem 1.25rem; border: 2px solid var(--brand-emerald); border-radius: var(--radius-lg); background: var(--tint-forest); }
+.hp-tick { display: flex; align-items: center; gap: 0.7rem; color: var(--text-primary); }
+/* Smaller than the other sheets: it is a page seen on a phone. */
+.hp-phone .hp-paper { min-height: 0; padding: 0.75rem; gap: 0.5rem; }
+.hp-phone { position: relative; width: 160px; padding: 1rem 0.65rem 2.5rem; border: 3px solid var(--text-primary); border-radius: 26px; background: var(--bg-surface-secondary); }
+.hp-shutter { position: absolute; bottom: 0.65rem; left: 50%; width: 1.5rem; height: 1.5rem; margin-left: -0.75rem; border: 3px solid var(--text-primary); border-radius: 50%; }
+
+/* Scene 2 */
+.hp-facts { display: grid; gap: 0.6rem; width: 100%; }
+.hp-facts li { padding: 0.65rem 0.9rem; border: 1px solid var(--brand-emerald); border-radius: var(--radius-md); background: var(--tint-forest); font-weight: 600; color: var(--text-primary); }
+.hp-sideroad { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.25rem 0.75rem; margin: 0; padding: 0.6rem 1rem; border: 1.5px dashed var(--accent-gold); border-radius: var(--radius-md); font-size: 0.92rem; color: var(--text-secondary); }
+.hp-sideroad strong { color: var(--text-primary); }
+
+/* Scene 3 */
+.hp-scale { width: 100%; max-width: 320px; fill: none; stroke: var(--text-primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.hp-scale-pan { fill: var(--bg-surface-secondary); }
+.hp-scale-facts rect { fill: var(--tint-forest); stroke: var(--brand-emerald); }
+.hp-scale-book { fill: var(--surface-paper); }
+.hp-scale circle { fill: var(--accent-gold); }
+.hp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; max-width: 340px; }
+.hp-outcomes { display: grid; gap: 0.6rem; width: 100%; }
+.hp-outcomes li { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-secondary); }
+.hp-outcomes li[data-here] { border: 2px solid var(--brand-emerald); font-weight: 650; color: var(--text-primary); }
+
+/* Scene 4 */
+.hp-stones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.hp-stones { align-items: start; padding-top: 3.5rem; }
+.hp-stones li { position: relative; display: grid; justify-items: center; gap: 0.2rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary); }
+.hp-stones li:nth-child(2) { margin-top: -1.75rem; }
+.hp-stones li:nth-child(3) { margin-top: -3.5rem; }
+.hp-stones b { display: grid; place-items: center; width: 3.5rem; height: 2.5rem; border: 2px solid var(--action-primary); border-radius: 50%; background: var(--tint-forest); color: var(--text-primary); }
+.hp-stones strong { color: var(--text-primary); }
+.hp-dial { position: relative; display: grid; place-items: center; width: 110px; height: 110px; }
+.hp-dial svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--chart-track); stroke-width: 9; }
+.hp-dial-left { stroke: var(--brand-emerald); stroke-dasharray: 100; stroke-dashoffset: 0; }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 960px) {
+  .hp-questions { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+
+@media (max-width: 700px) {
+  .lp .lp-hero { gap: 1.5rem; }
+  .hp-turn .hp-paper { min-height: 190px; padding: 0.75rem; }
+  .hp-turn .hp-paper-draft { margin-top: 3.5rem; }
+  .hp-story .hp-tablist { gap: 0.35rem; }
+  .hp-story .hp-tab { padding: 0.5rem 0.25rem; }
+  .hp-step { flex-direction: column; gap: 0.3rem; font-size: 0.85rem; }
+  .hp-phone .hp-paper { max-width: none; }
+  .hp-story figcaption { padding-right: 0; }
+  .hp-stones { padding-top: 0; }
+  .hp-stones li:nth-child(n) { margin-top: 0; }
+}
+
+/* ---------- Motion: once, when a picture opens ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .hp-panel:not([hidden]) .hp-line-masked { animation: hp-cover 600ms var(--motion-easing-emphasized) 250ms both; transform-origin: left; }
+  :root:not([data-motion="reduce"]) .hp-panel:not([hidden]) .hp-scale-beam { animation: hp-tip 1.4s var(--motion-easing-standard) both; transform-origin: 160px 44px; }
+  :root:not([data-motion="reduce"]) .hp-panel:not([hidden]) .hp-dial-left { animation: hp-ring 1.2s var(--motion-easing-emphasized) both; }
+  @keyframes hp-tip { 0% { transform: rotate(-5deg); } 45% { transform: rotate(3deg); } 75% { transform: rotate(-1deg); } }
+  @keyframes hp-ring { from { stroke-dashoffset: 100; } }
+}

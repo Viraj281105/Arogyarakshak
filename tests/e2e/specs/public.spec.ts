@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/how-it-works', '/platform', '/security', '/about', '/help', '/login', '/register'];
+const PAGES = ['/', '/help', '/login', '/register'];
+
+/** Pages merged into the home page and /help (ADR-052): the old address, and what must be in view. */
+const MOVED: [string, RegExp, string][] = [
+  ['/how-it-works', /\/#story$/, '#story'],
+  ['/platform/billnyay', /\/#paper-billnyay$/, '#paper-billnyay[aria-selected="true"]'],
+  ['/security', /\/help#privacy$/, '#privacy'],
+  ['/about', /\/help#about$/, '#about'],
+];
 
 for (const path of PAGES) {
   test(`${path} renders with no broken assets, errors or sideways scroll`, async ({ page }) => {
@@ -28,6 +36,19 @@ for (const path of PAGES) {
     expect(serious.map((v) => `${v.id}: ${v.nodes.length} node(s), e.g. ${v.nodes[0].target}`)).toEqual([]);
   });
 }
+
+for (const [path, address, target] of MOVED) {
+  test(`${path} still leads to its content`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(address);
+    await expect(page.locator(target)).toBeInViewport();
+  });
+}
+
+test('a link to the limits of one check opens its row', async ({ page }) => {
+  await page.goto('/help#limits-billnyay');
+  await expect(page.locator('#limits-billnyay')).toBeVisible();
+});
 
 test('signed-out visitors cannot open the workspace', async ({ page }) => {
   await page.goto('/app');
