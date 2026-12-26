@@ -339,6 +339,17 @@ policy numbers are not redacted (no redaction label covers them).
 - **Fix**: upload the PDF in parts, or raise the limit in the environment of the API (at most 10 pages). `docker-compose.yml` does not pass these two
   settings on from `.env`, so add them to the `api` service in a Compose override file.
 
+### Making a PDF fails with "uharfbuzz is not installed" (ADR-057)
+
+- **Cause**: the environment is older than the dependency. ReportLab would misspell Hindi and Marathi without it, so no PDF is made.
+- **Fix**: rebuild the API image, or `pip install -r apps/api/requirements.txt`. In new code use `kadi.pdf_text.Text`, never ReportLab's `Paragraph` or Helvetica.
+
+### The person gets the standard letter although a model key is set (ADR-056)
+
+- **Cause**: `ai_draft_blocked` is true when every draft held a detail without a source (the scorecard names it). It is false when the model was not asked: no insurer's decision, no
+  treatment or no reason was read. After the daily limit of the free Groq tier (100 requests, about 20 to 30 letters) the model does not answer either.
+- **Fix**: upload the insurer's letter, or a clearer copy of it. Do not loosen the check in `letter_gate.py` for a single wording without a recorded draft that shows the false alarm.
+
 ### A photo of a bill gives few lines or wrong amounts (ADR-051)
 
 - **Cause**: the page could not be told from the table it lies on, the light is poor, or a sideways page was not turned.

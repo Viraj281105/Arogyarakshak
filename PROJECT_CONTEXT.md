@@ -229,6 +229,16 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-26) — BillNyay letters with the real model (B8) and readable PDFs (branch `feat/billnyay-letter-figures`)
+- The letter pipeline was run with `openai/gpt-oss-120b` for the first time, on invented cases only. Held-back cases, once: no number without a source in 8 drafts. Results and limits: `docs/evaluation/letter-figures.md`; decision: ADR-056.
+- `letter_gate.py` checks every number, attachment, unnamed study and guideline. `letter_points.py` compares the letter to the hospital with the audit line by line. `tidy_draft` in `barrister.py` writes the closing.
+- The model drafts only when an insurer decided something and both treatment and reason were read (`DenialExtraction.insurer_decided`, `can_be_argued`). Otherwise: the letter to the hospital, or the standard letter.
+- **Read the drafts, do not only score them:** the reversed IRDAI rule in Hindi and Marathi was found by reading. It was fixed after the held-back run, so that fix has no unseen measurement.
+- **PDFs** (ADR-057): use `kadi.pdf_text.Text` and `FONT`, never `Paragraph` or Helvetica. New dependency `uharfbuzz`; the font is in `kadi/fonts`.
+- `scripts/evaluate_latency.py` turns email off. Before, registering its test account tried to send an email when `.env` had Gmail switched on.
+- Open: weak legal arguments need a lawyer; the Hindi and Marathi letters need a native speaker; no real document tried; a free Groq key gives about 20 to 30 letters a day.
+- Next: a clinician reviews the medical wording (B9).
+
 ### Task (2026-12-26) — Release v1.2.0 (branch `release/1.2.0`)
 - All version files, both app lockfiles and `CHANGELOG.md` are at 1.2.0. It holds everything merged up to PR 267. No code changed.
 - The tag starts `release.yml`: signed API and web images, six Python and three npm packages, SBOMs and the GitHub Release. The maintainer approves the `release` environment twice (images, then tags).

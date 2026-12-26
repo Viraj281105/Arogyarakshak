@@ -43,10 +43,11 @@ rather than defaulting to a high number.
 import logging
 import re
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 from pydantic import BaseModel, Field, model_validator
 
 from billnyay.agents.letter_gate import find_unsupported_claims
+from billnyay.letter_points import LetterPoint, check_points
 
 logger = logging.getLogger("BillNyay.JudgeAgent")
 logger.setLevel(logging.INFO)
@@ -61,13 +62,14 @@ _UNSPECIFIED_MARKER = "not specified"
 _CITATION_PATTERN = re.compile(r"\bPMID:\s*\d+\b|\bDOI:\s*\S+\b", re.IGNORECASE)
 
 _PLACEHOLDER_LEFTOVER_PATTERN = re.compile(
-    r"\[[A-Z_ ]{3,}\]|\bTODO\b|\bLorem ipsum\b|\bXXXX+\b", re.IGNORECASE
+    r"\[[A-Z_ ]{3,}\]|\bTODO\b|\bLorem ipsum\b|\bXXXX+\b|\bnot specified in the supplied documents\b", re.IGNORECASE
 )
 
+# In the words the real model uses. With English only, no Hindi or Marathi letter could pass and each cost three drafts.
 _REQUIRED_SECTION_MARKERS = [
-    re.compile(r"clinical justification|medical necessity", re.IGNORECASE),
+    re.compile(r"clinical justification|medical necessity|चिकित्सीय|चिकित्सकीय|चिकित्सा आवश्यकता|क्लिनिकल|वैद्यकीय", re.IGNORECASE),
     re.compile(r"statutory|regulatory|irdai", re.IGNORECASE),
-    re.compile(r"demand|reversal|timeline|thirty|30.day", re.IGNORECASE),
+    re.compile(r"demand|reversal|timeline|thirty|30.day|मांग|माँग|समयसीमा|समय-सीमा|मागणी|कालमर्यादा|(?:30|३०)\s*(?:\([^)]*\)\s*)?दि", re.IGNORECASE),
 ]
 
 
@@ -88,6 +90,8 @@ class SubScores(BaseModel):
 
 # Issues that make a letter unusable, whatever its score.
 _BLOCKING_ISSUES = {"CITE-1", "HALLUC-1", "GROUND-1", "TONE-1"}
+# In the letter to the hospital only a figure is. Its item names come from the bill and may look like a placeholder.
+_BLOCKING_QUERY_ISSUES = {"BQ-FIGURE"}
 
 
 class JudgeScorecard(BaseModel):
@@ -145,7 +149,7 @@ def _normalize(text: str) -> str:
     an em-dash) without tolerating an actually different fact — this is deliberately
     still an exact (normalized) substring match, not fuzzy matching, so it cannot be
     fooled by a superficially-similar-but-wrong fact."""
-    return re.sub(r"[^\w\s]", "", text.lower())
+    return " ".join(re.sub(r"[^\w\s]", "", text.lower()).split())
 
 
 def _score_factual_accuracy(letter: str, denial_details: Any) -> "tuple[int, List[Issue]]":
@@ -253,8 +257,8 @@ def _score_structural_adequacy(letter: str) -> "tuple[int, List[Issue]]":
     ]
 
 
-_DENIAL_SALUTATION = re.compile(r"dear sir|dear madam|to the|to:\s", re.IGNORECASE)
-_DENIAL_CLOSING = re.compile(r"yours faithfully|yours sincerely|the insured", re.IGNORECASE)
+_DENIAL_SALUTATION = re.compile(r"\bdear\b|to the|to:\s|महोदय|मान्यवर|माननीय|के नाम|यांना", re.IGNORECASE)
+_DENIAL_CLOSING = re.compile(r"yours faithfully|yours sincerely|the insured|भवदीय|विश्वासू", re.IGNORECASE)
 # The bill-query letter exists in English, Hindi and Marathi (bill_query_letter.py).
 _QUERY_SALUTATION = re.compile(r"to the|dear sir|dear madam|के नाम|यांना", re.IGNORECASE)
 _QUERY_CLOSING = re.compile(r"yours faithfully|yours sincerely|भवदीय|विश्वासू", re.IGNORECASE)
@@ -373,7 +377,7 @@ def _score_bill_query(letter: str) -> "tuple[int, int, List[Issue]]":
     return (90 if itemised else 40), max(30, structural), issues
 
 
-def _judge_bill_query(text: str, clinical_evidence: Any) -> JudgeScorecard:
+def _judge_bill_query(text: str, clinical_evidence: Any, points: Optional[Sequence[LetterPoint]]) -> JudgeScorecard:
     """Scorecard for the offline hospital-bill query, built only from the CGHS audit."""
     issues: List[Issue] = []
     if len(text) < 200:
@@ -401,8 +405,20 @@ def _judge_bill_query(text: str, clinical_evidence: Any) -> JudgeScorecard:
                 suggested_fix="Remove the denial wording, or draft an insurer-denial appeal instead.",
             )
         )
+    wrong = check_points(text, points) if points is not None else []
+    if wrong:
+        factual, hallucination = 40, 90
+        halluc_issues.append(
+            Issue(
+                id="BQ-FIGURE",
+                severity="high",
+                description="The letter does not state the figures of the audit line by line: " + "; ".join(wrong) + ".",
+                suggested_fix="Do not send this letter. Run the audit again and write it anew.",
+            )
+        )
     issues += query_issues + citation_issues + tone_issues + halluc_issues
     return JudgeScorecard(
+        blocking=any(issue.id in _BLOCKING_QUERY_ISSUES for issue in issues),
         sub_scores=SubScores(
             factual_accuracy=factual,
             citation_consistency=citation,
@@ -416,6 +432,7 @@ def _judge_bill_query(text: str, clinical_evidence: Any) -> JudgeScorecard:
             "evaluated_at": datetime.utcnow().isoformat(),
             "version": "v2.0-deterministic",
             "letter_kind": "hospital_bill_query",
+            "figures_checked_line_by_line": points is not None,
             "method": "Deterministic checks for a hospital-bill query: itemised amounts, a request for a "
             "written explanation, the CGHS reference-not-a-cap statement, placeholders, and absence of "
             "denial wording. Denial-appeal criteria (denial code, clinical and statutory sections) are "
@@ -430,17 +447,19 @@ def run_judge_agent(
     clinical_evidence: Any = None,
     regulatory_evidence: Any = None,
     letter_kind: str = "insurer_denial_appeal",
+    points: Optional[Sequence[LetterPoint]] = None,
     **kwargs,
 ) -> JudgeScorecard:
     """Evaluates the drafted appeal letter with deterministic checks against the actual
-    upstream evidence — see module docstring for what is and is not verified."""
+    upstream evidence — see module docstring for what is and is not verified. ``points`` are what each line of the
+    letter to the hospital must state (`billnyay.bill_query_letter.letter_points`)."""
     if letter_kind not in LETTER_KINDS:
         raise ValueError(f"letter_kind must be one of {LETTER_KINDS}, got {letter_kind!r}")
     logger.info("[Judge] Scoring drafted letter (%s)...", letter_kind)
 
     text = appeal_letter or ""
     if letter_kind == "hospital_bill_query":
-        return _judge_bill_query(text, clinical_evidence)
+        return _judge_bill_query(text, clinical_evidence, points)
     issues: List[Issue] = []
 
     if len(text) < 300:

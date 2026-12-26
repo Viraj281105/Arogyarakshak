@@ -43,12 +43,13 @@ BillNyay compares itemized hospital bills with a small curated set of government
 - **Dated Lines**: Leaves out a date or serial number in front of a name when it looks up the rate; the stored name keeps it (`without_leading_date` in `kadi/line_items.py`, ADR-051).
 - **Item Codes**: Takes the code a hospital prints beside a name out of it, when the table shows that it is one (`kadi/item_codes.py`, ADR-053).
 - **Comparison Basis and Plausibility** (`rate_basis.py`, `plausibility.py`): compares per unit only when the line's units are known, and holds back lines whose figures do not add up.
+- **PDF Text**: One bundled font, shaping for Hindi and Marathi, and the real words behind the shaped letters (`kadi/pdf_text.py`, ADR-057).
 - **5-Agent Multi-Agent Chain**:
   1. `DocumentAuditor`: Categorizes and benchmarks bill charges against CGHS codes.
   2. `ClinicalReviewer`: Drafts medical-justification points with a language model. It has no literature lookup, and no clinician has verified its output.
   3. `RegulatoryAdvisor`: Retrieves provisions from a curated law library whose entries carry a verification status.
   4. `AppealDrafter / Barrister`: Formats an evidence-backed overcharge representation letter addressed to hospital billing management.
-  5. `QAJudge`: Checks the draft against the other agents' structured output and sends issues back for revision. It reduces unsupported statements and cannot guarantee their absence.
+  5. `QAJudge`: Checks the draft against the other agents' structured output and sends issues back for revision. A draft with a number, attachment, study, law or opinion that has no source is not handed over. It compares the letter to the hospital with the audit line by line (`billnyay/letter_points.py`, ADR-056). It reduces unsupported statements and cannot guarantee their absence.
 
 ---
 

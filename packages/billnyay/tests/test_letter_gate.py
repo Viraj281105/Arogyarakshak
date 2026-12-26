@@ -105,15 +105,18 @@ class _Client:
         return self.letters[min(self.calls, len(self.letters)) - 1]
 
 
+FABRICATED = CLEAN.replace("Yours faithfully", FABRICATIONS["amount"] + "\n\nYours faithfully")
+
+
 def test_a_draft_that_stays_fabricated_is_marked_blocked():
     result = draft_with_self_correction(
-        _Client(CLEAN + FABRICATIONS["amount"]), denial_details=DENIAL, regulatory_evidence=LAW)
+        _Client(FABRICATED), denial_details=DENIAL, regulatory_evidence=LAW)
     assert result.blocked
 
 
 def test_a_draft_corrected_on_revision_is_not_blocked():
     result = draft_with_self_correction(
-        _Client(CLEAN + FABRICATIONS["amount"], CLEAN), denial_details=DENIAL, regulatory_evidence=LAW)
+        _Client(FABRICATED, CLEAN), denial_details=DENIAL, regulatory_evidence=LAW)
     assert not result.blocked
     assert result.appeal_letter == CLEAN.strip()
 
