@@ -684,6 +684,14 @@
               "tier": "I"
             }
           },
+          "packages": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PackageView"
+            },
+            "title": "Packages",
+            "type": "array"
+          },
           "potential_savings": {
             "title": "Potential Savings",
             "type": "number"
@@ -4980,6 +4988,223 @@
           "total_charged"
         ],
         "title": "OwnedCaseSummary",
+        "type": "object"
+      },
+      "PackageGroup": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PackageLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "place": {
+            "enum": [
+              "included",
+              "may_be_included",
+              "separate",
+              "not_covered",
+              "not_stated"
+            ],
+            "title": "Place",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place",
+          "amount",
+          "lines"
+        ],
+        "title": "PackageGroup",
+        "type": "object"
+      },
+      "PackageLine": {
+        "properties": {
+          "charged": {
+            "title": "Charged",
+            "type": "number"
+          },
+          "clause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          }
+        },
+        "required": [
+          "item_name",
+          "charged"
+        ],
+        "title": "PackageLine",
+        "type": "object"
+      },
+      "PackageOperation": {
+        "properties": {
+          "charged": {
+            "title": "Charged",
+            "type": "number"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "item_name",
+          "charged",
+          "code",
+          "name"
+        ],
+        "title": "PackageOperation",
+        "type": "object"
+      },
+      "PackageView": {
+        "properties": {
+          "billed": {
+            "title": "Billed",
+            "type": "number"
+          },
+          "days_covered": {
+            "title": "Days Covered",
+            "type": "integer"
+          },
+          "days_stayed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Stayed"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/PackageGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "no_comparison": {
+            "anyOf": [
+              {
+                "enum": [
+                  "longer_stay",
+                  "count_missing",
+                  "lines_unclear"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Comparison"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/PackageOperation"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "operations",
+          "groups",
+          "billed",
+          "days_covered"
+        ],
+        "title": "PackageView",
         "type": "object"
       },
       "PlaybookWrite": {

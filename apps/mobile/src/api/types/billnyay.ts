@@ -1,7 +1,7 @@
 /** BillNyay: CGHS audit and the 5-agent appeal (#18/#39/#65/#66/#68). Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
 import type { ClinicalStatement } from './clinical';
-import type { AuditHospital, BillChecks, CghsRow, KindTotal, LineCount, LineKind } from '../../shared/api-client';
+import type { AuditHospital, BillChecks, CghsRow, KindTotal, PackageView, LineCount, LineKind } from '../../shared/api-client';
 
 // --- BillNyay ---
 export type BillNyayAuditItemStatus =
@@ -57,6 +57,8 @@ export interface BillNyayAuditResponse {
   bill_checks?: BillChecks;
   /** What each kind of charge adds up to, largest first (ADR-048). */
   by_kind?: KindTotal[];
+  /** An operation and what was billed beside it (ADR-050). */
+  packages?: PackageView[];
 }
 
 // --- BillNyay appeal (5-agent pipeline, #18/#39/#65/#66/#68) ---

@@ -13,6 +13,8 @@ Fixes from the remaining items of the 2026-12-11 audit (`docs/evaluation/audit-2
 features; the legal wording still needs a practitioner's review.
 
 ### Fixed
+- **The PIN code of the hospital was counted as a charge.** "City Hospital, Pune 411001" added ₹4,11,001 to the bill, because only addresses with a word
+  such as "road" or "nagar" were recognised. City and state names, and "hospital" or "clinic", are now recognised too. Bills added earlier must be added again.
 - **Two X-rays on one line could be called an overcharge for one.** "Chest X-Ray PA view 2 nos" was compared with the rate for a single X-ray. Counts
   such as "2 nos", "2 films" and "2 units" now multiply the rate.
 - **The follow-up letter could say that nothing had changed when you had added a new detail**, such as more years of coverage. It now says that you
@@ -39,6 +41,9 @@ features; the legal wording still needs a practitioner's review.
 - The demo safety rules missed plurals ("seizures").
 
 ### Added
+- **BillNyay puts an operation next to what was billed with it** (ADR-050). The CGHS rate for an operation is one price for the whole stay, so the app now
+  adds the theatre, anaesthesia, room, medicines and other lines that price counts in, and compares the sum. Implants, tests and personal items are
+  listed apart. The letter asks the hospital what its price includes. Web, phone and claim pack, in three languages.
 - **Bills written in Hindi or Marathi are read** (ADR-049). Their lines were dropped before. They now get the same comparison, kinds and questions as
   English lines, and the app shows how it read each one. A line with a word it does not know is not compared. The word list has not been checked by a
   native speaker. Bills added earlier must be added again.

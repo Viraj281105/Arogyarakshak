@@ -26,6 +26,7 @@ from billnyay import full_list
 from billnyay.bill_checks import BillChecks, BillLine, check_bill
 from billnyay.explain import explain_audit_line
 from billnyay.hospital import Hospital, describe, entry_at, rate_version
+from billnyay.package_view import PackageView, PricedLine, view_packages
 from billnyay.line_kinds import KindTotal, LineKind, kind_of_line, money_by_kind
 from billnyay.matching import match_key
 from billnyay.rate_basis import benchmark_line, count_words, most_possible
@@ -276,6 +277,9 @@ class AuditResponse(BaseModel):
     bill_checks: BillChecks = BillChecks()
     # What each kind of charge adds up to, largest first (ADR-048). Defaulted like `hospital`.
     by_kind: List[KindTotal] = []
+    # An operation, the lines the CGHS document counts in its package, and what they come to together (ADR-050). It
+    # changes no line and no sum above. Defaulted like `hospital`.
+    packages: List[PackageView] = []
 
 
 async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
@@ -289,7 +293,12 @@ async def build_case_audit(case_id: str, db: AsyncSession) -> AuditResponse:
     )
 
     audit = audit_billing_lines(case_id, billing_items, hospital=await hospital_of(db, case_id))
-    audit.bill_checks = check_bill([_bill_line(i) for i in billing_items], _bill_facts(billing_items))
+    facts = _bill_facts(billing_items)
+    audit.bill_checks = check_bill([_bill_line(i) for i in billing_items], facts)
+    audit.packages = view_packages(
+        [_priced_line(row, item) for row, item in zip(audit.audit_items, billing_items)], facts,
+        audit.bill_checks.findings, audit.bill_checks.not_checked,
+    )
     return audit
 
 
@@ -303,6 +312,13 @@ def _bill_line(item: Any) -> BillLine:
     return BillLine(
         line_id=item.id, item_name=item.name, charged=float(item.value) if item.value else 0.0, document=meta.get("source_file"),
         number=number if isinstance(number, int) else 0,
+    )
+
+
+def _priced_line(row: AuditResultItem, item: Any) -> PricedLine:
+    return PricedLine(
+        line_id=row.line_id, item_name=row.item_name, charged=row.charged, document=_meta_of(item).get("source_file"),
+        code=row.cghs_row.code if row.cghs_row else None, reference=row.cghs_benchmark,
     )
 
 

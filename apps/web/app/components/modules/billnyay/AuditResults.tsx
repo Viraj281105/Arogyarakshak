@@ -8,6 +8,7 @@ import { StackedBarChart } from "../../ui/Charts";
 import type { AuditResponse, AuditResultItem } from "./types";
 import { useT } from "../../../i18n/useT";
 import { linesToChoose, linesToCount } from "../../../shared/api-client";
+import { OperationPackage } from "./OperationPackage";
 import { BillQuestions } from "./BillQuestions";
 import { CghsRowPicker, type SaveChoice } from "./CghsRowPicker";
 import { HospitalDetails, type SaveHospital } from "./HospitalDetails";
@@ -139,6 +140,7 @@ export function AuditResults({
       {audit.audit_items.length > 0 ? (
         <>
           <MoneyByKind groups={audit.by_kind} />
+          <OperationPackage views={audit.packages} />
           <BillQuestions checks={audit.bill_checks} />
           <div className="bn-lines-head">
             <h4>{t.overchargesTitle}</h4>

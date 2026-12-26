@@ -17,6 +17,7 @@ from datetime import date
 from typing import Iterable, List, Optional, Sequence
 
 from billnyay.bill_checks import BillFinding, FindingLine
+from billnyay.package_view import PackageView
 from billnyay.hospital import OTHER_PLACE, OTHER_PLACE_TIER_II, Hospital
 
 
@@ -83,6 +84,11 @@ _TEXT = {
         "beside_package": (
             "- {package} is billed as a package, and these are billed separately: {items}. The CGHS rate list, a public reference and not a cap on a private hospital's charges, counts such items as part of a package. Please say what your package includes."
         ),
+        "package": (
+            "- {operations}, with {items}: {billed} in all. The CGHS rate list has one price for the operation and counts these items in it: {reference} ({rows}). "
+            "It is a public reference, not a cap on a private hospital's charges. Please say what your price for the operation includes."
+        ),
+        "more": "and {count} more",
         "q_ask": (
             "Please reply in writing."
         ),
@@ -134,6 +140,11 @@ _TEXT = {
         "beside_package": (
             "- {package} का बिल पैकेज के रूप में है, और ये मदें अलग से बिल की गई हैं: {items}। CGHS दर सूची ऐसी मदों को पैकेज का हिस्सा मानती है। वह एक सार्वजनिक संदर्भ है, निजी अस्पताल के शुल्कों की सीमा नहीं। कृपया बताएँ कि आपके पैकेज में क्या शामिल है।"
         ),
+        "package": (
+            "- {operations}, साथ में {items}: कुल {billed}। CGHS दर सूची में ऑपरेशन की एक ही दर है और ये मदें उसी में गिनी जाती हैं: {reference} ({rows})। "
+            "यह एक सार्वजनिक संदर्भ है, निजी अस्पताल के शुल्कों की सीमा नहीं। कृपया बताएँ कि आपके ऑपरेशन के शुल्क में क्या-क्या शामिल है।"
+        ),
+        "more": "और {count} अन्य",
         "q_ask": (
             "कृपया लिखित उत्तर दें।"
         ),
@@ -185,6 +196,11 @@ _TEXT = {
         "beside_package": (
             "- {package} चे बिल पॅकेज म्हणून आहे, आणि या बाबी वेगळ्या बिल केल्या आहेत: {items}. CGHS दर सूची अशा बाबी पॅकेजचा भाग मानते. ती सार्वजनिक संदर्भ आहे, खाजगी रुग्णालयाच्या शुल्कांची मर्यादा नाही. तुमच्या पॅकेजमध्ये काय समाविष्ट आहे ते कृपया सांगा."
         ),
+        "package": (
+            "- {operations}, सोबत {items}: एकूण {billed}. CGHS दर सूचीत शस्त्रक्रियेचा एकच दर आहे आणि या बाबी त्यातच धरल्या जातात: {reference} ({rows}). "
+            "हा सार्वजनिक संदर्भ आहे, खाजगी रुग्णालयाच्या शुल्कांची मर्यादा नाही. तुमच्या शस्त्रक्रियेच्या शुल्कात काय काय समाविष्ट आहे ते कृपया सांगा."
+        ),
+        "more": "आणि आणखी {count}",
         "q_ask": (
             "कृपया लेखी उत्तर द्या."
         ),
@@ -230,23 +246,44 @@ def finding_question(finding: BillFinding, language: str = "en") -> str:
     )
 
 
-def _questions_only(t: dict, questions: List[str]) -> str:
-    return "\n".join([t["q_subject"], "", t["to"], "", t["q_intro"], "", t["q_heading"], *questions, "", t["q_ask"], "", t["close"], ""])
+_MOST_NAMED = 8
+
+
+def package_question(view: PackageView, language: str = "en") -> str:
+    """An operation and the lines the CGHS package includes, as the question a letter asks. The largest lines are named."""
+    t = _TEXT.get(language, _TEXT["en"])
+
+    def named(line) -> str:
+        return f"{line.item_name} ({_exact(line.charged)})"
+
+    inside = sorted(next((g.lines for g in view.groups if g.place == "included"), []), key=lambda x: -x.charged)
+    items = [named(line) for line in inside[:_MOST_NAMED]]
+    if len(inside) > _MOST_NAMED:
+        items.append(t["more"].format(count=len(inside) - _MOST_NAMED))
+    return t["package"].format(
+        operations="; ".join(named(o) for o in view.operations), items="; ".join(items), billed=_exact(view.billed),
+        reference=_exact(view.reference or 0), rows="; ".join(f"{o.code}, {o.name}" for o in view.operations),
+    )
+
+
+def _questions_only(t: dict, questions: List[str], rates: Sequence[str]) -> str:
+    return "\n".join([t["q_subject"], "", t["to"], "", t["q_intro"], "", *rates, t["q_heading"], *questions, "", t["q_ask"], "", t["close"], ""])
 
 
 def render_bill_query_letter(
     lines: Iterable[QueriedLine], rate_version: Optional[str], language: str = "en", hospital: Optional[Hospital] = None,
-    findings: Sequence[BillFinding] = (),
+    findings: Sequence[BillFinding] = (), packages: Sequence[PackageView] = (),
 ) -> str:
-    """The letter text. `lines` are the audit's lines above the reference and `findings` the questions that need no rate;
-    at least one of the two. The rate list is named only when a line was compared with it."""
+    """The letter text. `lines` are the audit's lines above the reference and `findings` the questions that need no rate,
+    and `packages` operations billed above their package rate: at least one of the three. The rate list is named only when
+    something was compared with it."""
     lines: List[QueriedLine] = list(lines)
-    if not lines and not findings:
+    if not lines and not findings and not packages:
         raise ValueError("A bill-query letter needs at least one line above the reference or one question.")
     t = _TEXT.get(language, _TEXT["en"])
-    questions = [finding_question(finding, language) for finding in findings]
+    questions = [finding_question(finding, language) for finding in findings] + [package_question(p, language) for p in packages]
     if not lines:
-        return _questions_only(t, questions)
+        return _questions_only(t, questions, [_rates_used(t, hospital), ""] if packages and hospital is not None else [])
     body = [
         t["subject"],
         "",

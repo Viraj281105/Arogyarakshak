@@ -45,6 +45,7 @@ from billnyay.agents.consensus import (
 from billnyay.agents.feedback_loop import DraftingResult, draft_with_self_correction
 from billnyay.agents.judge import run_judge_agent
 from billnyay.agents.regulatory import run_regulatory_agent
+from billnyay.package_view import worth_asking
 from billnyay.bill_query_letter import QueriedLine, render_bill_query_letter
 from billnyay.hospital import rate_version
 from billnyay.tools.pdf_compiler import compile_appeal_packet_bytes
@@ -215,10 +216,11 @@ async def offline_bill_query_letter(
         if i.status == "overcharged" and i.cghs_benchmark is not None
     ]
     findings = audit.bill_checks.findings
-    if not lines and (has_insurer_letter or not findings):
+    packages = worth_asking(audit.packages, findings)
+    if not lines and (has_insurer_letter or not (findings or packages)):
         return None
     hospital = await hospital_of(db, case_id)
-    return render_bill_query_letter(lines, rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital, findings)
+    return render_bill_query_letter(lines, rate_version(billnyay_audit.CGHS_VERSION, hospital), language, hospital, findings, packages)
 
 
 async def draft_case_appeal(db: AsyncSession, case_id: str, language: str) -> AppealResponse:
