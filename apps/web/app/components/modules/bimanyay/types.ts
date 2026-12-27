@@ -1,5 +1,6 @@
 import type { ClinicalStatement } from "../../../lib/clinical";
 import type { Explanation } from "../../../lib/explanation";
+import type { OpenQuestion } from "../../../shared/api-client";
 
 // ADR-011: whether the denial turns on clinical judgment. Never an outcome prediction.
 export interface ClinicalReviewTrigger {
@@ -42,6 +43,8 @@ export interface DisputeAuditResult {
   /** Provisions a stated ground rests on; empty unless the outcome is GROUNDS_FOUND. */
   regulatory_violations: RegulatoryViolation[];
   information_needed: string[];
+  /** What to ask the person next: only facts whose answer can change the result (ADR-060). */
+  open_questions?: OpenQuestion[];
   questions_for_insurer: string[];
   level_1_gro_appeal: string;
   level_2_bimabharosa_text: string;

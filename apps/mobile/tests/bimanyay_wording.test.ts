@@ -127,7 +127,37 @@ describe('mobile BimaNyay does not preselect a rejection type', () => {
 
   it('starts empty, and neither sends nor queues a check until one is chosen', () => {
     assert.match(screen, /\[denialCategory, setDenialCategory\] = useState\(''\)/);
-    const handler = screen.slice(screen.indexOf('const handleAnalyze'), screen.indexOf('const analysisPayload'));
+    const handler = screen.slice(screen.indexOf('const runCheck'), screen.indexOf('const analysisPayload'));
     assert.match(handler, /if \(!denialCategory\) \{[^}]*Choose the type of rejection[^}]*return;/);
+  });
+});
+
+describe('BimaNyay asks one missing fact at a time (ADR-060)', () => {
+  const form = readFileSync(join(__dirname, '..', 'src', 'screens', 'BimaNyayScreen.tsx'), 'utf8');
+  const panel = readFileSync(join(__dirname, '..', 'src', 'screens', 'bimanyay', 'NextQuestion.tsx'), 'utf8');
+
+  it('shows one question, and an answer fills the form and checks again', () => {
+    assert.match(panel, /currentQuestion\(result\.open_questions, asked\);/);
+    assert.doesNotMatch(panel, /open_questions[^;]*\.map\(/);
+    assert.match(form, /const now = answerForm\(typedNow, key, value\);/);
+    for (const field of ['DenialCategory', 'ReplyDate', 'FraudAlleged', 'ClauseCited', 'Rejection']) assert.match(form, new RegExp(`set${field}\\(now\\.`), field);
+    assert.match(form, /void runCheck\(now, key\);/);
+  });
+
+  it('"not sure" is always possible, and more information needed never ends without a next step', () => {
+    assert.match(panel, /I am not sure/);
+    assert.match(panel, /!question && result\.outcome !== .NEEDS_MORE_INFORMATION. && steps === 0\) return null/);
+    assert.match(panel, /result\.information_needed\[0\]/);
+  });
+
+  it('does not say "nothing can change this" while a skipped fact still could, nor ask on after a failed check', () => {
+    assert.match(panel, /const unsure = stillUnsure\(result\.open_questions, asked\);/);
+    assert.match(panel, /unsure \? [^\n]*could still change this result[^\n]* : [^\n]*No other answer here can change this result/);
+    assert.match(panel, /const question = error \? null : currentQuestion/);
+    assert.match(panel, /\{!question && !error && \(/);
+  });
+
+  it('never tells the person which answer helps', () => {
+    assert.doesNotMatch(panel, /strengthen|better chance|would help you|gives you a ground/i);
   });
 });

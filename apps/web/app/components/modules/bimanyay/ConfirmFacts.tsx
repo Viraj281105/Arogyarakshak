@@ -28,7 +28,7 @@ import { REJECTION_QUESTION, rejectionAnswerText } from "../../../lib/rejectionW
 import { acceptedAnswers, answerRows, answersPending, decide, limitInWords, shownAnswers, type AnswerRow, type ClaimFactInput } from "../../../shared/api-client";
 
 /** Today as YYYY-MM-DD in the person's own calendar (not UTC), which is the day on their letter. */
-function localToday(): string {
+export function localToday(): string {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;

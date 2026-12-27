@@ -168,6 +168,8 @@ It also accepts what the letter says besides the reason (ADR-059): `paid_amount`
 
 `POST /api/v1/bimanyay/denial-letter/read` also returns `answers`: `waiting_period_kind`, `policy_limit_kind`, `policy_limit_value`, `missing_papers_from_hospital` and `fraud_alleged`, each `found` with a `value` and a `quote`, or `not_found`. They are proposals; the server does not use them.
 
+`POST /api/v1/bimanyay/analyze` returns `open_questions` (ADR-060): what to ask the person next, first one first. Each has `key`, the request field the answer fills, and `types`, used only for `denial_category` (the type chosen, then the types the insurer's reason reads like). Only facts whose answer can change the result are listed; the list is empty when none can. A check without `case_id` replaces the account's earlier record without a case for the same policy number.
+
 These take all input from the request body and read no Kadi case context, so they are not
 subject to the consent gate.
 

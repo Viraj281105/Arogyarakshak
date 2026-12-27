@@ -39,6 +39,9 @@ class Finding:
     violations: List[RegulatoryViolation] = field(default_factory=list)
     information_needed: List[str] = field(default_factory=list)
     questions_for_insurer: List[str] = field(default_factory=list)
+    # The same facts by name, for code: the texts above change with the language.
+    violation_keys: Tuple[str, ...] = ()
+    needed_keys: Tuple[str, ...] = ()
 
 
 def _waiting_period(data: ClaimDenialInput, letter_date: Optional[date]) -> Tuple[List[str], List[str]]:
@@ -89,6 +92,10 @@ def _waiting_period(data: ClaimDenialInput, letter_date: Optional[date]) -> Tupl
 def category_key(category: str) -> str:
     """"pre-existing disease" and "PRE_EXISTING" are the same category (audit 2026-12-11, RT-02)."""
     return re.sub(r"[\s\-]+", "_", category.strip().upper())
+
+
+def is_non_disclosure(category: str) -> bool:
+    return "PED" in category or "PRE_EXISTING" in category or "NON_DISCLOSURE" in category
 
 
 def _largest_deduction(data: ClaimDenialInput) -> Optional[float]:
@@ -155,7 +162,7 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     if other_types:
         needed.append("reason_type")
 
-    if "PED" in category or "PRE_EXISTING" in category or "NON_DISCLOSURE" in category:
+    if is_non_disclosure(category):
         covered = True
         if input_data.policy_age_years <= 0:
             needed.append("coverage_unknown")
@@ -294,4 +301,6 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
         violations=[RegulatoryViolation(**catalogue.violation(key, language)) for key in violations],
         information_needed=[catalogue.information(key, language, **figures) for key in needed],
         questions_for_insurer=[catalogue.question(key, language) for key in questions],
+        violation_keys=tuple(violations),
+        needed_keys=tuple(needed),
     )

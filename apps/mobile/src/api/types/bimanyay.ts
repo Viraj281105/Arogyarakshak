@@ -1,6 +1,6 @@
 /** BimaNyay: denial analysis and grievance timeline types. Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
-import type { LetterFactFields, RejectionFields } from '../../shared/api-client';
+import type { LetterFactFields, OpenQuestion, RejectionFields } from '../../shared/api-client';
 
 // --- BimaNyay ---
 export interface BimaNyayAnalysisRequest extends Partial<RejectionFields>, Partial<LetterFactFields> {
@@ -38,6 +38,8 @@ export interface BimaNyayAnalysisResponse {
   /** Provisions a stated ground rests on; empty unless the outcome is GROUNDS_FOUND. */
   regulatory_violations: RegulatoryViolation[];
   information_needed: string[];
+  /** What to ask the person next: only facts whose answer can change the result (ADR-060). */
+  open_questions?: OpenQuestion[];
   questions_for_insurer: string[];
   /** What to attach to the appeal and who can supply it (suggestions, not legal requirements). */
   evidence_checklist?: { what: string; from_whom: string }[];

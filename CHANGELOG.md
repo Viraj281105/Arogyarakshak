@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BimaNyay asks for one missing fact at a time** (ADR-060), on web and phone. After a check it asks only what can still change the result, puts your answer in the form and checks again. "I am not sure" goes to the
+  next question. When no answer in the app can change the result, it says so, and says what to find out next.
+- API: `open_questions` in the denial check.
 - **BimaNyay uses what the rejection letter says, once you confirm it** (ADR-059), on web and phone. The amount paid and the clause now count: a part payment stops the "refused in full" grounds, amounts that do not
   add up are asked about, and the clause is printed in the letter to the insurer. The check screen also proposes answers (which waiting period, which limit and its size, whether the hospital keeps the missing papers,
   whether fraud is alleged), each with its sentence. Nothing is used until you say it is right.
@@ -25,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The letter to the hospital is compared with the audit line by line** (ADR-056). If a figure differs, no letter is handed over.
 - **A hospital bill alone no longer gets an appeal against an insurer.** With a model key set, the model wrote one against a rejection nobody had made. The person now gets the letter with
   questions for the hospital. A rejection letter without a treatment or a reason gets the standard letter.
+- A BimaNyay check without a case keeps one saved record for each policy number, not one for every check.
 
 ### Fixed
 - On the phone, an amount typed with commas ("1,20,000") was sent as 1. It is now read whole, and text that is not an amount is refused with a message.

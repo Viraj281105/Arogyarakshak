@@ -1,4 +1,4 @@
-import { LIMIT_KINDS, WAITING_KINDS, type RejectionQuestion, type RejectionType } from '../shared/api-client';
+import { LIMIT_KINDS, rejectionQuestionOf, WAITING_KINDS, type AnswerProblem, type FactKey, type OpenQuestion, type QuestionKey, type RejectionQuestion, type RejectionType } from '../shared/api-client';
 import { msg, tr } from '../translations/tr';
 
 interface TypeNames {
@@ -80,3 +80,44 @@ export const rejectionOptions = (question: RejectionQuestion): [string, string][
 
 /** A saved answer in words. */
 export const rejectionAnswerText = (value: string): string => (KIND[value] ? tr(KIND[value]) : value === 'YES' ? tr('Yes') : value === 'NO' ? tr('No') : value);
+
+/** The questions every type of rejection can need (ADR-060). Neutral on purpose: no hint says which answer helps. */
+const OPEN_QUESTION: Record<string, { ask: string; hint: string }> = {
+  denial_category: {
+    ask: msg('Which type of rejection fits the letter best?'),
+    hint: msg("The insurer's reason, as you confirmed it, reads like another type than the one you chose. Each type has its own rules."),
+  },
+  insurer_letter_date: {
+    ask: msg("What is the date on the insurer's letter?"),
+    hint: msg('Some rules apply only to letters from a certain date on.'),
+  },
+  policy_age_years: {
+    ask: msg('For how many years has the policy run without a break?'),
+    hint: msg('Count the years carried over from an earlier policy or insurer. For six months, write 0.5. For a waiting period, count up to the day of admission.'),
+  },
+  fraud_alleged: {
+    ask: msg("Does the insurer's letter allege fraud?"),
+    hint: msg('Read the whole letter before you choose No. The appeal may tell the insurer this.'),
+  },
+  policy_clause_cited: {
+    ask: msg('Does the letter point to specific policy terms?'),
+    hint: msg('For example a clause number, an exclusion code or words quoted from the policy. Read the whole letter before you choose No. The appeal may tell the insurer this.'),
+  },
+};
+
+export const questionWords = (key: QuestionKey): { ask: string; hint: string } => {
+  const question = rejectionQuestionOf(key as FactKey);
+  return question ? REJECTION_QUESTION[question] : OPEN_QUESTION[key];
+};
+
+export const ANSWER_PROBLEM: Record<AnswerProblem, string> = {
+  DATE: msg('Enter a real date that is not in the future.'),
+  YEARS: msg('Enter a number above 0 and up to 100, for example 2 or 0.5.'),
+  LIMIT: LIMIT_PROBLEM,
+};
+
+/** The answers to choose from, without 'not sure': that is a button of its own. */
+export const answerChoices = (question: OpenQuestion, typeNames: Record<string, string>): [string, string][] => {
+  if (question.key === 'denial_category') return (question.types ?? []).map((type) => [type, typeNames[type] ?? type]);
+  return rejectionOptions(rejectionQuestionOf(question.key as FactKey) ?? 'accident').filter(([value]) => value !== 'unknown');
+};

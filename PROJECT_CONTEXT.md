@@ -20,7 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-27, plan item I3, rules use the letter's own facts — branch `feat/bimanyay-letter-facts`, on top of `feat/bimanyay-source-pack`):** a value read from the letter reaches a rule only
+- **Newest (2026-12-27, plan item I4, one missing fact at a time — branch `feat/bimanyay-ask-missing`, on top of `feat/bimanyay-letter-facts`):** after a check, web and phone ask only what can still
+  change the result, one question at a time, and check again (ADR-060). Details in section 8. Hindi and Marathi wording and the rules are unreviewed. Next: I8.
+- **Before that (2026-12-27, plan item I3, rules use the letter's own facts — branch `feat/bimanyay-letter-facts`, on top of `feat/bimanyay-source-pack`):** a value read from the letter reaches a rule only
   after the person confirms it (ADR-059). Paid amount and clause are now sent; five answers are proposed with their sentence. Details in section 8. Hindi and Marathi wording and the rules are unreviewed. Next: I4, I8.
 - **Before that (2026-12-27, plan item I1, source pack for BimaNyay — branch `feat/bimanyay-source-pack`):** every BimaNyay rule and deadline was read again in the official text; link, clause, page and hash are in
   `data/legal_sources/README.md` (the PDFs are git-ignored). Two faults found and fixed (ADR-058): letters quoted circular 149/06/2017, replaced on 5 September 2024, and the 15 days for Bima Bharosa had no source (now 14).
@@ -233,6 +235,14 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-27) — BimaNyay: one missing fact at a time (I4, branch `feat/bimanyay-ask-missing`)
+- **Where:** `bimanyay/open_questions.py` finds what is worth asking by running every set of answers through the rules; `packages/api-client/src/openQuestions.ts` holds what both apps share; `NextQuestion.tsx` in each app shows it.
+- **A new rule that uses a new fact** needs that fact in `_unknown`, `QuestionKey`, and the words in both `rejectionWords.ts` files. `packages/bimanyay/tests/test_open_questions.py` tries all types and combinations.
+- **Never write a hint that says which answer helps.** The answers go into a letter.
+- A check without a case now replaces the account's earlier one for the same policy number. No database change.
+- **Checked:** Python, web and phone tests; the web flow in a browser (English, and Marathi at phone width), with a failed connection. The phone screens were not run on a device.
+- **Open:** the follow-up letter has no such questions. **Next:** I8 (part-payment matching fed by BillNyay).
 
 ### Task (2026-12-27) — BimaNyay: rules use what the letter says (I3, branch `feat/bimanyay-letter-facts`)
 - **Where:** `kadi/denial_letter/answers.py` proposes; `packages/api-client/src/letterAnswers.ts` holds the confirm rules both apps share (`acceptedAnswers` is the only way out); `bimanyay/letter_facts.py` holds

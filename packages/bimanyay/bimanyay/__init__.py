@@ -13,6 +13,7 @@ from bimanyay.models import (
     GrievanceTrackerResponse,
 )
 from bimanyay.clause_auditor import audit_claim_denial
+from bimanyay.open_questions import open_questions
 from bimanyay.evidence import checklist_for
 from bimanyay.clinical_triggers import ClinicalReviewTrigger, assess_clinical_review_need
 from bimanyay.drafter import (
@@ -40,6 +41,7 @@ def analyze_insurance_denial(input_data: ClaimDenialInput, language: str = "en")
         primary_dispute_grounds=finding.grounds,
         regulatory_violations=finding.violations,
         information_needed=finding.information_needed,
+        open_questions=open_questions(input_data),
         questions_for_insurer=finding.questions_for_insurer,
         level_1_gro_appeal=gro_letter,
         level_2_bimabharosa_text=bimabharosa_text,

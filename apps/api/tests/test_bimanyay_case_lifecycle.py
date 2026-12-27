@@ -271,3 +271,22 @@ def test_follow_up_letter_is_drafted_and_nothing_is_stored():
     assert after == before
     other = {**base, "policy_number": "SOMETHING-ELSE"}
     assert client.post("/api/v1/bimanyay/follow-up", json={"earlier": base, "now": other, "reply_kind": "NO_REPLY"}).status_code == 422
+
+
+def test_checking_again_without_a_case_keeps_one_record_for_the_policy():
+    """ADR-060: each answered question checks again. The older rows would only be extra copies of health details."""
+    def kept(policy):
+        return _with_session(
+            lambda s: s.execute(select(BimaNyayCase).where(BimaNyayCase.policy_number == policy, BimaNyayCase.case_id.is_(None)))
+        ).scalars().all()
+
+    case_id = _case()
+    mine = {**DENIAL_PAYLOAD, "policy_number": "POL-AGAIN-1"}
+    client.post("/api/v1/bimanyay/analyze", json={**mine, "policy_number": "POL-AGAIN-2"})
+    client.post(f"/api/v1/bimanyay/analyze?case_id={case_id}", json=mine)
+    for diagnosis in ("Fever", "Dengue"):
+        assert client.post("/api/v1/bimanyay/analyze", json={**mine, "diagnosis": diagnosis}).status_code == 200
+    assert [row.diagnosis for row in kept("POL-AGAIN-1")] == ["Dengue"]
+    assert len(kept("POL-AGAIN-2")) == 1
+    linked = _with_session(lambda s: s.execute(select(BimaNyayCase).where(BimaNyayCase.case_id == case_id))).scalars().all()
+    assert len(linked) == 1
