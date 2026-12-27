@@ -636,3 +636,26 @@ is a description, **not an accuracy figure**.
 - "A waiting period of 24 months" for a named operation is proposed as a listed disease or operation. A disease the patient already
   had can have a waiting period of the same length, which is one reason the person must confirm it.
 - One wrong proposal was found and fixed: a sentence that only mentions "co-payment ..., if any" (en-39).
+
+## Ninth held-out set: the plan, written before the rules changed (2026-12-27, plan item K3)
+
+**What changes.** Rules for three facts: insurer name, letter date and clause. Sets 1 to 8 are all spent; from now on they are development
+letters together with `dev`, and I have read the letters these three facts failed on. A score on them is not evidence.
+
+**The new letters.** 36 letters (12 English, 12 Hindi, 12 Marathi), three times the size of earlier sets, from three model agents who worked apart.
+Each got only a brief with the letter mix and the label rules, and was told not to open the repository. The label rules are the same as before, with
+three points spelled out because earlier labels differed on them: with a letter from a TPA the label is the insurer; a clause's title is part of the label only if it
+follows directly in brackets; a law or circular is not a policy clause. I check the format by script and do not read the letters before the score.
+
+**The score.** Once, with the reader frozen and committed. The reader from before K3 (`7bfcb05`) is run on the same letters, so the effect of the
+change is not mixed up with the letters being different.
+
+**Pass mark** (`docs/planning/module-depth-plan.md`, unchanged): over all nine facts, recall 80% or more and wrong values 3% or less.
+Reported beside it, decided now:
+
+- the three K3 facts together and one by one, old reader against new;
+- the eight facts without the stated reason, because since 2026-12-20 the apps ask the person to choose the reason. This does **not** replace the pass mark;
+- how often the labelled reason is among the options offered.
+
+**Expected.** On the development letters most wrong values are stated reasons (28 of 51), which K3 does not touch. So the wrong-value half of the
+pass mark may well fail even if the three facts are read well. If it does, that is the result.

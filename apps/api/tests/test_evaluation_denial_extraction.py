@@ -90,7 +90,7 @@ def test_every_heldout_split_is_guarded_and_complete(split):
     with pytest.raises(HeldoutNotAllowed):
         load_letters(split)
     rows = load_letters(split, allow_heldout=True)
-    assert len(rows) == (10 if split == "heldout" else 12)
+    assert len(rows) == {"heldout": 10, "heldout9": 36}.get(split, 12)
     assert {r["split"] for r in rows} == {split}
 
 
