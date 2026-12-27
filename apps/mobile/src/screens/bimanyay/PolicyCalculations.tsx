@@ -56,7 +56,7 @@ export const PolicyCalculations: React.FC<Props> = ({ result, lines, onGroup }) 
       ))}
       {result.room_check !== 'not_asked' && (
         <>
-          <Button title={tr('Check how each line was grouped')} variant="ghost" size="sm" accessibilityState={{ expanded: checking }}
+          <Button title={tr('Check how each line was grouped')} variant="ghost" size="sm" accessibilityState={{ expanded: checking }} aria-expanded={checking}
             onPress={() => setChecking(!checking)} style={{ marginTop: spacing.sm }} />
           {checking && (
             <Text style={fine}>{tr('The groups come from the words on each line and can be wrong. Change one and the sums are worked out again. Intensive care is left out of the room, because it often has its own limit.')}</Text>
@@ -66,12 +66,12 @@ export const PolicyCalculations: React.FC<Props> = ({ result, lines, onGroup }) 
             return (
               <View key={i} style={{ marginTop: spacing.xs }}>
                 <Button title={`${line.description}: ${inRupees(line.amount)} · ${tr(GROUP_LABEL[own])}`} variant="ghost" size="sm"
-                  accessibilityState={{ expanded: open === i }} onPress={() => setOpen(open === i ? null : i)} />
+                  accessibilityState={{ expanded: open === i }} aria-expanded={open === i} onPress={() => setOpen(open === i ? null : i)} />
                 {open === i && (
                   <View accessibilityRole="radiogroup">
                     {CHARGE_GROUPS.map((group) => (
                       <Button key={group} title={tr(GROUP_LABEL[group])} size="sm" variant={group === own ? 'primary' : 'secondary'}
-                        accessibilityRole="radio" accessibilityState={{ checked: group === own }}
+                        accessibilityRole="radio" accessibilityState={{ checked: group === own }} aria-checked={group === own}
                         onPress={() => onGroup(line.description, group)} style={{ marginTop: spacing.xs }} />
                     ))}
                   </View>
