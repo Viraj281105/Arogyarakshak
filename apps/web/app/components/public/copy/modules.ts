@@ -158,11 +158,11 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     role: "Claim denial review",
     against: "IRDAI rules and timelines",
     does: [
-      "Says one of three things: grounds to contest found, more information needed, or that these rules do not cover this kind of rejection. It gives a ground only for the 60-month moratorium (no fraud alleged) and for a decision that names no policy term.",
+      "Says one of three things: grounds to contest found, more information needed, or that these rules do not cover this kind of rejection. It gives a ground only where a published IRDAI rule that was in force on the date of the letter supports it.",
       "Lists the facts that would change the answer and the questions to ask the insurer in writing.",
       "Drafts a letter to the insurer's Grievance Redressal Officer, a summary of up to 2,000 characters for the Bima Bharosa portal, and an Ombudsman statement. These are templates, not language-model output.",
       "Writes the drafts in English, Hindi or Marathi.",
-      "Computes the deadlines: 14 days for the grievance officer, 15 more for the Bima Bharosa review, and one year for an Ombudsman complaint, in calendar days.",
+      "Computes the deadlines: 14 days for the grievance officer, 14 more for the insurer to answer on Bima Bharosa, and one year for an Ombudsman complaint, in calendar days.",
     ],
     evidence: ["rule-engine", "external", "provisional", "user-provided"],
     example: {
@@ -172,13 +172,13 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
         { label: "Outcome", value: "Grounds to contest found: 60-month moratorium (6 years of coverage, no fraud alleged)", evidence: "rule-engine" },
         { label: "Cited provision", value: "IRDAI/HLT/CIR/PRO/84/5/2024, Chapter I, paragraph 13", evidence: "external" },
         { label: "Grievance officer deadline", value: "19 January 2026 (start + 14 days)", evidence: "rule-engine" },
-        { label: "Bima Bharosa review window", value: "3 February 2026 (+15 days)", evidence: "rule-engine" },
+        { label: "Bima Bharosa answer due", value: "2 February 2026 (+14 days)", evidence: "rule-engine" },
         { label: "Ombudsman limitation", value: "5 January 2027 (start + 365 days)", evidence: "rule-engine" },
       ],
       conclusion: "You have the outcome, the questions, three drafts and the dates in one place. Sending each letter is your decision.",
     },
     limitations: [
-      "Only two situations produce a ground today. Pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials are answered with what to find out.",
+      "Many rejections get no ground. Investigation-only, room-rent, medical-necessity and exclusion denials are answered with what to find out, unless the letter names no policy term.",
       "The rules have not been reviewed by an insurance lawyer.",
       "No provision on room-rent proportionate deduction has been verified against a primary source, so none is cited.",
       "Deadlines are calendar days. Holidays and working-day rules are not applied.",
@@ -187,6 +187,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     ],
     references: [
       { name: "IRDAI Master Circular", detail: "IRDAI/HLT/CIR/PRO/84/5/2024: moratorium and claim-handling rules", date: "Issued 29 May 2024; paragraphs 13 and 17 read 2026-11-25", location: "packages/bimanyay/bimanyay/clause_auditor.py" },
+      { name: "IRDAI Policyholders' Circular", detail: "IRDAI/PP&GR/CIR/MISC/117/9/2024: late claims, missing papers and the 14 days for a grievance", date: "Issued 5 September 2024; read 2026-12-27", location: "data/legal_sources/README.md" },
       { name: "Insurance Ombudsman Rules, 2017", detail: "Rule 14(3)(b): one-year limitation", date: "Verified 2026-09-13 against the consolidated text", location: "packages/bimanyay/bimanyay/tracker.py" },
     ],
     cta: { label: "Review a denial", href: moduleHref("bimanyay") },

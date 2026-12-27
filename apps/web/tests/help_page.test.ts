@@ -7,7 +7,8 @@ import { PUBLIC_MODULE_IDS, limitsHref } from '../app/components/public/publicNa
 import { ROUTE_REDIRECTS } from '../next.config';
 
 // The one support page (docs/superpowers/specs/2026-12-26-one-page-visual-site-design.md, section 7).
-// Six pages were merged into it, so these tests compare it with what was published before.
+// Six pages were merged into it, so these tests compare it with what was published before. The BimaNyay limitation and
+// sources in the fixture were corrected on 2026-12-27 (ADR-058): more rejections get a ground now.
 const appDir = join(__dirname, '..', 'app');
 const read = (...p: string[]) => readFileSync(join(appDir, ...p), 'utf8');
 const before = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'published_statements_2026-12-26.json'), 'utf8'));

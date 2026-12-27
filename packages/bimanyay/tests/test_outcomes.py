@@ -73,7 +73,7 @@ def test_the_review_committee_record_is_always_a_question_never_a_ground(categor
 def test_delay_points_to_the_circular_that_was_read_without_claiming_a_breach():
     result = run("DELAYED_INTIMATION")
     assert result.outcome == MORE
-    assert any("IRDA/NL/CIR/MISC/149/06/2017" in q for q in result.questions_for_insurer)
+    assert any("IRDAI/PP&GR/CIR/MISC/117/9/2024" in q for q in result.questions_for_insurer)
 
 
 def test_results_carry_no_score_or_wrongful_flag():

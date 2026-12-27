@@ -78,6 +78,9 @@ and HLD-011 now have no passage that answers them. The retriever and its floors 
 fell from 0.717 to 0.607 and held-out MRR from 0.733 to 0.692; the two sets are not
 comparable with the earlier figures.
 
+**2026-12-27:** three BimaNyay passages changed (late claims, Bima Bharosa days, Ombudsman source; ADR-058). Labels were re-checked and kept.
+The figures at the defaults are the same; only rows of the sensitivity tables moved.
+
 **Tuning set** (n=63: 42 answerable, 21 without an answer; **floors were chosen on this set: optimistic**)
 
 | Metric | Value |
@@ -109,10 +112,10 @@ micro-average over every returned passage in the top 3, so it falls when a query
 
 | min_coverage | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | 0.810 | 0.833 | 0.590 | 0.583 | 0.667 | 0.846 | 0.846 | 0.619 | 0.481 | 0.429 |
-| 0.34 | 0.762 | 0.786 | 0.542 | 0.692 | 0.810 | 0.692 | 0.692 | 0.524 | 0.524 | 0.714 |
+| 0.0 | 0.786 | 0.810 | 0.578 | 0.571 | 0.667 | 0.846 | 0.846 | 0.619 | 0.481 | 0.429 |
+| 0.34 | 0.762 | 0.786 | 0.542 | 0.682 | 0.810 | 0.846 | 0.846 | 0.619 | 0.565 | 0.714 |
 | 0.5 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.67 | 0.369 | 0.381 | 0.241 | 0.909 | 0.952 | 0.231 | 0.231 | 0.143 | 0.750 | 0.857 |
+| 0.67 | 0.345 | 0.357 | 0.229 | 0.905 | 0.952 | 0.154 | 0.154 | 0.095 | 0.667 | 0.857 |
 | 1.0 | 0.131 | 0.143 | 0.084 | 0.875 | 1.000 | 0.154 | 0.154 | 0.095 | 1.000 | 1.000 |
 
 | min_score_ratio | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
@@ -120,8 +123,8 @@ micro-average over every returned passage in the top 3, so it falls when a query
 | 0.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
 | 0.1 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
 | 0.25 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.5 | 0.583 | 0.595 | 0.386 | 0.914 | 0.952 | 0.462 | 0.462 | 0.286 | 0.667 | 0.714 |
-| 0.75 | 0.298 | 0.310 | 0.181 | 0.882 | 0.952 | 0.231 | 0.231 | 0.143 | 1.000 | 1.000 |
+| 0.5 | 0.560 | 0.571 | 0.373 | 0.912 | 0.952 | 0.462 | 0.462 | 0.286 | 0.667 | 0.714 |
+| 0.75 | 0.298 | 0.310 | 0.181 | 0.882 | 0.952 | 0.154 | 0.154 | 0.095 | 1.000 | 1.000 |
 
 | min_score | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|

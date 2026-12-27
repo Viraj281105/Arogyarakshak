@@ -71,7 +71,7 @@ sequenceDiagram
 2. **Safety Floor Check:** Kadi's board-approved safety rules scan extracted text. If red-flag clinical symptoms appear (e.g., stroke signs in Scenario D), an unmissable **Critical (`#C4544F`)** Safety Escalation Banner appears immediately before financial tools.
 3. **Clause Audit:** `POST /api/v1/bimanyay/analyze` flags the 5-year moratorium violation under IRDAI Master Circular (29 May 2024), shows the **Rule-based starting estimate (NN / 100)**, and highlights any unverified clause with `Needs Attention`.
 4. **Appeal Studio:** Ananya switches between **Tier 1 (Insurer GRO)**, **Tier 2 (Bima Bharosa)**, and **Tier 3 (Ombudsman Form VI)** in English, Hindi, or Marathi, reviewing the deterministic Explanation Trail.
-5. **SLA Tracking:** `POST /api/v1/bimanyay/timeline` renders the 15-day / 15-day / 365-day statutory deadline timeline (with optional local on-device reminders on mobile).
+5. **SLA Tracking:** `POST /api/v1/bimanyay/timeline` renders the 14-day / 14-day / 365-day deadline timeline (with optional local on-device reminders on mobile).
 
 ---
 

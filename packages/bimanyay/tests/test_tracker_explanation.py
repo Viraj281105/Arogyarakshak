@@ -16,7 +16,7 @@ def test_each_deadline_cites_its_period_and_source():
     assert gro.finding_type == "BIMANYAY_DEADLINE"
     rule = next(r for r in gro.rules if r.kind == "STATUTORY_PERIOD")
     assert {f.label: f.value for f in rule.facts}["Period (calendar days)"] == "14"
-    assert "policyholder.gov.in" in rule.source
+    assert "117/9/2024" in rule.source
     omb = next(r for r in ev["LEVEL_3_OMBUDSMAN"].explanation.rules if r.kind == "STATUTORY_PERIOD")
     assert "rule 14(3)(b)" in omb.source
     assert "2026-01-15" in gro.headline

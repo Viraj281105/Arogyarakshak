@@ -3979,7 +3979,7 @@
         "description": "Calculated SLA timelines for escalating an unresolved insurance claim.",
         "properties": {
           "bimabharosa_deadline_days": {
-            "default": 15,
+            "default": 14,
             "title": "Bimabharosa Deadline Days",
             "type": "integer"
           },

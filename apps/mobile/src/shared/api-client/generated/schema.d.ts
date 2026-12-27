@@ -4139,7 +4139,7 @@ export interface components {
         GrievanceTrackerResponse: {
             /**
              * Bimabharosa Deadline Days
-             * @default 15
+             * @default 14
              */
             bimabharosa_deadline_days: number;
             /** Claim Number */

@@ -3,7 +3,7 @@ BimaNyay Statutory SLA Grievance Timeline Tracker.
 
 Computes milestones and statutory deadlines under:
 1. The insurer's grievance officer - 14 days (IRDAI: "two weeks").
-2. IRDAI Bima Bharosa portal escalation - 15 days regulatory review SLA.
+2. A complaint registered on IRDAI's Bima Bharosa portal - 14 days for the insurer to answer it ("two weeks").
 3. Insurance Ombudsman Rules 2017 - 1 year (365 days) limitation period.
 """
 
@@ -23,18 +23,20 @@ from kadi.explanation import (
 from bimanyay.models import GrievanceTimelineEvent, GrievanceTrackerResponse
 from bimanyay.timeline_i18n import t
 
-# Citations exactly as recorded in this module (see the docstring above and the Tier 3
-# instructions). The runtime does not re-verify them against the source texts.
+# Where each period was read; files, pages and hashes are in data/legal_sources/README.md. The runtime does not check them again.
 _SRC_GRO = (
-    "IRDAI policyholder site, policyholder.gov.in/web/guest/grievance-cell-cad: an insurer must resolve a grievance "
-    "within two weeks (read 2026-12-20). The 2024 circular behind it, IRDAI/PP&GR/CIR/MISC/117/9/2024, was not read."
+    "IRDAI/PP&GR/CIR/MISC/117/9/2024 (5 September 2024), Section I, Part B, item VI.2(i): the insurer resolves a complaint "
+    "within 14 days (read on irdai.gov.in 2026-12-27)"
 )
-_SRC_BIMA_BHAROSA = "IRDAI Bima Bharosa portal escalation — 15-day regulatory review SLA, as recorded in bimanyay/tracker.py"
-_SRC_OMBUDSMAN = "Insurance Ombudsman Rules, 2017, rule 14(3)(b) (verified 2026-09-13 against the CIO consolidated text, per code comment)"
+_SRC_BIMA_BHAROSA = (
+    "IRDAI policyholder site, policyholder.gov.in/web/guest/grievance-cell-cad: the insurer attends to a complaint registered on "
+    "Bima Bharosa within two weeks (page of 2026-11-24, read 2026-12-27). IRDAI states no period for its own review."
+)
+_SRC_OMBUDSMAN = "Insurance Ombudsman Rules, 2017, rule 14(3)(b) (Council for Insurance Ombudsmen, text as amended to 09.11.2023, read 2026-12-27)"
 
 _TIER_RULES = {
     "LEVEL_1_GRO": ("Insurer GRO must resolve within 14 days", 14, _SRC_GRO),
-    "LEVEL_2_BIMA_BHAROSA": ("Bima Bharosa review window of 15 days after the GRO window", 15, _SRC_BIMA_BHAROSA),
+    "LEVEL_2_BIMA_BHAROSA": ("Insurer must answer a Bima Bharosa complaint within 14 days; counted here from the end of the GRO window", 14, _SRC_BIMA_BHAROSA),
     "LEVEL_3_OMBUDSMAN": ("Ombudsman complaint limitation of one year (365 days)", 365, _SRC_OMBUDSMAN),
 }
 
@@ -185,7 +187,7 @@ def calculate_grievance_timeline(
 
     # Deadlines
     gro_deadline = init_date + timedelta(days=14)
-    bima_deadline = gro_deadline + timedelta(days=15)
+    bima_deadline = gro_deadline + timedelta(days=14)
     # Audit 2026-12-11 (REG-01): rule 14(3)(b) counts from the insurer's reply.
     ombudsman_deadline = (reply_date or init_date) + timedelta(days=365)
 
@@ -231,7 +233,7 @@ def calculate_grievance_timeline(
             deadline_date=ombudsman_deadline.isoformat(),
             status=determine_status(ombudsman_deadline, "LEVEL_3_OMBUDSMAN"),
             explanation=explain("LEVEL_3_OMBUDSMAN", ombudsman_deadline),
-            # Rule citations verified 2026-09-13 and again 2026-12-20 (rule 14(3)(a), 14(4)) against the
+            # Rule citations verified 2026-09-13, 2026-12-20 and 2026-12-27 (rule 14(3)(a), 14(4)) against the
             # CIO consolidated text (cioins.co.in, "as amended till 09.11.2023") and G.S.R. 828(E).
             instructions=t("instr_omb", language)
             + t("instr_omb_earliest", language)
@@ -246,7 +248,7 @@ def calculate_grievance_timeline(
         date_initiated=init_date.isoformat(),
         current_tier=current_tier,
         gro_deadline_days=14,
-        bimabharosa_deadline_days=15,
+        bimabharosa_deadline_days=14,
         ombudsman_limitation_days=365,
         timeline_events=events
     )

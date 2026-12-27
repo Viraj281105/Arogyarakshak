@@ -423,7 +423,7 @@
    "Password protection covers DaaviSetu downloads only, on the web only. A forgotten password cannot be recovered."
   ],
   "bimanyay": [
-   "Only two situations produce a ground today. Pre-existing disease under 60 months, investigation-only, room-rent and delayed-intimation denials are answered with what to find out.",
+   "Many rejections get no ground. Investigation-only, room-rent, medical-necessity and exclusion denials are answered with what to find out, unless the letter names no policy term.",
    "The rules have not been reviewed by an insurance lawyer.",
    "No provision on room-rent proportionate deduction has been verified against a primary source, so none is cited.",
    "Deadlines are calendar days. Holidays and working-day rules are not applied.",
@@ -493,6 +493,12 @@
     "detail": "IRDAI/HLT/CIR/PRO/84/5/2024: moratorium and claim-handling rules",
     "date": "Issued 29 May 2024; paragraphs 13 and 17 read 2026-11-25",
     "location": "packages/bimanyay/bimanyay/clause_auditor.py"
+   },
+   {
+    "name": "IRDAI Policyholders' Circular",
+    "detail": "IRDAI/PP&GR/CIR/MISC/117/9/2024: late claims, missing papers and the 14 days for a grievance",
+    "date": "Issued 5 September 2024; read 2026-12-27",
+    "location": "data/legal_sources/README.md"
    },
    {
     "name": "Insurance Ombudsman Rules, 2017",

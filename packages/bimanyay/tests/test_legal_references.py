@@ -3,6 +3,7 @@
 Ombudsman Rules: read from the CIO consolidated text (as amended to 09.11.2023). Rule 13(1)(b) is the
 repudiation ground; rule 14(1) says who may complain and has no clause (b). Grievance period: IRDAI's
 policyholder site says two weeks.
+Read again on 2026-12-27, with circular 117/9/2024 itself (data/legal_sources).
 """
 
 from datetime import date
@@ -41,7 +42,8 @@ def test_the_insurer_has_fourteen_days():
     res, events = _events()
     assert res.gro_deadline_days == 14
     assert events["LEVEL_1_GRO"].deadline_date == "2026-01-15"
-    assert events["LEVEL_2_BIMA_BHAROSA"].deadline_date == "2026-01-30"
+    assert events["LEVEL_2_BIMA_BHAROSA"].deadline_date == "2026-01-29"
+    assert res.bimabharosa_deadline_days == 14
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -54,7 +56,7 @@ def test_the_instructions_agree_with_the_fourteen_days(language):
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_no_acknowledgement_period_is_claimed(language):
-    """The old "3 working days" predates the 2024 rules and its replacement was not read in a primary source."""
+    """The old "3 working days" was replaced in 2024: the complaint must be acknowledged at once, which is no deadline."""
     _, events = _events(language)
     assert "3 " not in events["LEVEL_1_GRO"].instructions
 
@@ -77,7 +79,7 @@ def test_the_earliest_filing_date_is_explained(language):
     assert "14(3)(a)" in _events(language)[1]["LEVEL_3_OMBUDSMAN"].instructions
 
 
-def test_the_grievance_source_says_what_was_and_was_not_read():
-    rule = _events()[1]["LEVEL_1_GRO"].explanation.rules[0]
-    assert "policyholder.gov.in" in rule.source
-    assert "not read" in rule.source
+def test_the_two_grievance_periods_name_where_they_were_read():
+    _, events = _events()
+    assert "117/9/2024" in events["LEVEL_1_GRO"].explanation.rules[0].source
+    assert "policyholder.gov.in" in events["LEVEL_2_BIMA_BHAROSA"].explanation.rules[0].source
