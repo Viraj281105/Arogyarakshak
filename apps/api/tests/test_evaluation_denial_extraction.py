@@ -90,7 +90,7 @@ def test_every_heldout_split_is_guarded_and_complete(split):
     with pytest.raises(HeldoutNotAllowed):
         load_letters(split)
     rows = load_letters(split, allow_heldout=True)
-    assert len(rows) == {"heldout": 10, "heldout9": 36}.get(split, 12)
+    assert len(rows) == {"heldout": 10, "heldout9": 36, "heldout10": 36}.get(split, 12)
     assert {r["split"] for r in rows} == {split}
 
 
@@ -162,10 +162,10 @@ def test_a_sentence_with_no_reason_wording_is_never_the_same_kind():
 
 
 def test_the_reason_options_keep_their_measured_coverage():
-    """A floor, not a score: these sets are spent (``heldout9`` is left out: it is scored once). Sets 7 and 8 were set aside while the ranking was built (22 of 24)."""
+    """A floor, not a score: these sets are spent (``heldout9`` and ``heldout10`` are left out: each is scored once). Sets 7 and 8 were set aside while the ranking was built (22 of 24)."""
     from app.evaluation.denial_extraction import SPLIT_FILES, evaluate_reason_options, load_letters
 
-    rows = [r for split in SPLIT_FILES if split != "heldout9" for r in load_letters(split, allow_heldout=True)]
+    rows = [r for split in SPLIT_FILES if split not in ("heldout9", "heldout10") for r in load_letters(split, allow_heldout=True)]
     result = evaluate_reason_options(rows)
     assert result["letters"] == 114
     assert result["in_options"] >= 104

@@ -1,4 +1,4 @@
-# Synthetic denial-letter evaluation set (150 letters in ten splits)
+# Synthetic denial-letter evaluation set (186 letters in eleven splits)
 
 **These letters are synthetic. They measure nothing about real insurer letters.** Every insurer, person,
 hospital, policy number, claim number and amount is invented (for example "Example General Insurance
@@ -27,7 +27,8 @@ were written by hand before any extractor existed, so no label was tuned to an e
 | `denial_letters_heldout7_synthetic.jsonl` | heldout7 | 12 | 4 | 4 | 4 |
 | `denial_letters_heldout8_synthetic.jsonl` | heldout8 | 12 | 4 | 4 | 4 |
 | `denial_letters_heldout9_synthetic.jsonl` | heldout9 | 36 | 12 | 12 | 12 |
-| Total | | 150 | 53 | 49 | 48 |
+| `denial_letters_heldout10_synthetic.jsonl` | heldout10 | 36 | 12 | 12 | 12 |
+| Total | | 186 | 65 | 61 | 60 |
 
 The table above is the current list; the first two rows are the original 30 letters (ids `en-01`..`en-12`,
 `hi-01`..`hi-09`, `mr-01`..`mr-09`; held-out ids `en-09`..`en-12`, `hi-07`..`hi-09`, `mr-07`..`mr-09`). Each later
@@ -178,3 +179,7 @@ The second held-out set (`heldout2`) was scored once on 2026-12-13 with the read
 ## Ninth held-out set (`heldout9`)
 
 `denial_letters_heldout9_synthetic.jsonl`: 36 letters (`en-42`..`en-53`, `hi-38`..`hi-49`, `mr-38`..`mr-49`), written on 2026-12-27 by three model agents working apart, given only the letter mix and the label rules. They report opening nothing else; each had the project's general instructions and a list of note titles in its context, which do not describe the reader's rules. SHA-256 prefix `8b0d25c8669fd884`. Checked by script for format and for real company names, phone numbers and web addresses; not read before scoring. Labels the authors flagged as doubtful, noted before the score: claimed amount `en-43`, `en-47`, `en-52`, `hi-44`, `hi-46`, `mr-41`, `mr-44`, `mr-48`; paid amount `hi-46`; refused amount `mr-49`; claim number `mr-47`; clause `hi-38`, `hi-49`; reason `en-51`, `hi-43`, `hi-45`, `mr-42`. Scored once the same day with the reader at `5d5f1ab`: see `docs/evaluation/denial-letters.md`. It is **spent**.
+
+## Tenth held-out set (`heldout10`)
+
+`denial_letters_heldout10_synthetic.jsonl`: 36 letters (`en-54`..`en-65`, `hi-50`..`hi-61`, `mr-50`..`mr-61`), written on 2026-12-27 by three model agents working apart, given only the letter mix and the label rules. They report opening nothing else of the project. Their starting context did hold the project's general instructions, recent commit titles and a list of note titles; these say that insurer name, date and clause were worked on and that amounts are the weak point, but no rule and no wording. SHA-256 prefix `02e7ce5ee50e576c`. Checked by script for format and for real company names, phone numbers and web addresses; not read before scoring. Labels the authors flagged as doubtful, noted before the score: insurer name `en-61`, `hi-56`, `mr-60`; clause `en-61`, `hi-51`, `hi-60`; reason `en-56`, `en-62`, `en-63`, `hi-51`, `hi-52`, `mr-59`. For a cashless request the amount requested or estimated is the claimed amount.

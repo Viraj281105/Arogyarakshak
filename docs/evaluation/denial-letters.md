@@ -698,3 +698,18 @@ The labelled reason was among the options offered in 29 of 36 letters. The autho
 a line, a "From:" row with a company, and a payment date after "NEFT,". On these letters the three facts then reach 89 of 94 with 1 wrong value. That is a check that the faults are gone, **not** a score.
 
 Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the amounts, then a tenth set.
+
+## Tenth held-out set: the plan, written before the rules changed (2026-12-27, plan item K3b)
+
+**What changes.** Rules for the claimed, paid and refused amounts. Sets 1 to 9 are spent and serve as development letters.
+
+**The new letters.** 36 letters, written the same way as set 9: three model agents apart from each other, 12 letters each (4 per language), with only the letter mix and the label rules. One label rule
+is spelled out more than before, because authors of set 9 flagged it as doubtful: for a cashless request the amount requested or estimated is the claimed amount. Format checked by script, not read before the score.
+
+**The score.** Once, with the reader frozen and committed, and the reader from before K3b on the same letters.
+
+**Pass mark**, unchanged: over all nine facts, recall 80% or more and wrong values 3% or less. Reported beside it, decided now: the three amounts together and one by one, old reader against new; the
+eight facts without the stated reason; how often the labelled reason is among the options. None of these replaces the pass mark.
+
+**Expected.** With the K3 reader, set 9 had 70 facts missed: 38 were amounts and 20 were stated reasons. If the stated reason stays at 11 of 36, the other eight facts must reach about 87% for recall to reach
+80%. That is possible but not likely at the first attempt. Amounts are also the easiest fact to get wrong, so the wrong-value rate may rise.

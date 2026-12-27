@@ -91,6 +91,7 @@ SPLIT_FILES = {
     # Written 2026-12-27 blind by three agents working apart, before the K3 changes to insurer name, date and clause.
     # 36 letters, three times the size of the sets above. Scored once.
     "heldout9": "denial_letters_heldout9_synthetic.jsonl",
+    "heldout10": "denial_letters_heldout10_synthetic.jsonl",
 }
 
 
