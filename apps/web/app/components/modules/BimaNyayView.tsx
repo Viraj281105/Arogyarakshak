@@ -21,10 +21,10 @@ import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import type { DenialLetterRead } from "../../lib/denialLetter";
-import type { FormPatch } from "../../lib/confirmFacts";
+import { confirmedTotal, type ConfirmedLetter } from "../../lib/confirmFacts";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
 import {
-  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, isFromCase, NO_ANSWERS, rejectionFields,
+  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, isFromCase, letterFacts, NO_ANSWERS, outdatedByLetter, outdatedFacts, rejectionFields,
   type ClaimFact, type ClaimFactInput, type FactKey, type RejectionAnswers,
 } from "../../shared/api-client";
 import { rejectionTypeNames } from "../../lib/rejectionWords";
@@ -63,6 +63,9 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // "unknown" is sent as null: the rules then ask for the fact instead of assuming it.
   const [fraudAlleged, setFraudAlleged] = useState("unknown");
   const [clauseCited, setClauseCited] = useState("unknown");
+  // What the insurer paid and the clause it names, as the letter says them (ADR-059). Both optional.
+  const [paidAmount, setPaidAmount] = useState("");
+  const [clauseText, setClauseText] = useState("");
   // The answers only some types of rejection need (ADR-045); those of another type are not sent.
   const [rejection, setRejection] = useState<RejectionAnswers>(NO_ANSWERS);
   // Date on the insurer's rejection letter (optional): the Ombudsman's one year runs from it.
@@ -111,6 +114,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       put(setDiagnosis, form.diagnosis);
       put(setClaimNumber, form.claimNumber);
       put(setReplyDate, form.replyDate);
+      put(setPaidAmount, form.paidAmount);
+      put(setClauseText, form.clauseText);
       put(setClauseCited, form.clauseCited, "unknown");
       setRejection((now) => (replace || Object.values(now).every((v) => v === "unknown") ? answersFromFacts(facts) : now));
       setSaved(facts);
@@ -161,18 +166,28 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   ).length;
 
   // The ONLY place a value read from the letter enters the form. `patch` holds confirmed rows only (confirmFacts.ts).
-  const applyLetterValues = (patch: FormPatch, facts: ClaimFactInput[]) => {
-    void keep(facts);
+  const applyLetterValues = (patch: ConfirmedLetter, facts: ClaimFactInput[]) => {
+    const outdated = outdatedByLetter({ denialReason, deniedAmount }, patch);
+    void keep(facts, outdatedFacts(saved, outdated));
+    if (outdated.paid) setPaidAmount("");
+    if (outdated.clause) {
+      setClauseText("");
+      setClauseCited("unknown");
+    }
     if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
     if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
     if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
     if (patch.replyDate !== undefined) setReplyDate(patch.replyDate);
     if (patch.claimedAmount !== undefined) setClaimedAmount(patch.claimedAmount);
     if (patch.deniedAmount !== undefined) setDeniedAmount(patch.deniedAmount);
+    if (patch.paidAmount !== undefined) setPaidAmount(patch.paidAmount);
     if (patch.denialReason !== undefined) setDenialReason(patch.denialReason);
     if (patch.clauseCited !== undefined) setClauseCited(patch.clauseCited);
+    if (patch.clauseText !== undefined) setClauseText(patch.clauseText);
     if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
-    setLettersApplied(Object.keys(patch).length);
+    if (patch.fraudAlleged !== undefined) setFraudAlleged(patch.fraudAlleged);
+    setRejection((now) => fillAnswers(now, patch.answers));
+    setLettersApplied(confirmedTotal(patch));
     setLetterRead(null);
   };
 
@@ -190,7 +205,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       denial_reason_raw: denialReason,
       diagnosis,
       fraud_alleged: answer(fraudAlleged),
-      policy_clause_cited: answer(clauseCited),
+      ...letterFacts({ paidAmount, clauseText, clauseCited }),
       claim_number: claimNumber.trim() || null,
       insurer_letter_date: replyDate || null,
       ...rejectionFields(denialCategory, rejection),
@@ -198,8 +213,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     setAnalyzedFacts(facts);
     const answers = answerChanges(saved, denialCategory, rejection);
     void keep(
-      [...factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), ...answers.save],
-      [...clearedFacts(saved, { claimNumber, replyDate, clauseCited }), ...answers.remove],
+      [...factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.save],
+      [...clearedFacts(saved, { claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.remove],
     );
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
       headers: caseAuthHeaders(caseToken),
@@ -342,6 +357,14 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <div className="ds-grid">
             {text("bm-claimed", t.claimedAmount, "claimed_amount", claimedAmount, setClaimedAmount, true)}
             {text("bm-denied", t.deniedAmount, "denied_amount", deniedAmount, setDeniedAmount, true)}
+            <div className="ds-field">
+              <label className="input-label" htmlFor="bm-paid">
+                {tr("What the insurer paid (₹, optional)")}
+                {fromCase("paid_amount", paidAmount)}
+              </label>
+              <input id="bm-paid" type="number" inputMode="decimal" min={0} className="input-field" value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} aria-describedby="bm-paid-hint" />
+              <p id="bm-paid-hint" className="bn-fine">{tr("Enter 0 if nothing was paid. Leave it empty if you do not know.")}</p>
+            </div>
           </div>
           {deniedShare !== null && (
             <div className="bm-share" aria-live="polite">
@@ -376,6 +399,16 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           <div className="ds-grid">
             {question("bm-fraud", tr("Does the insurer's letter allege fraud?"), fraudAlleged, setFraudAlleged)}
             {question("bm-terms", tr("Does the letter point to specific policy terms?"), clauseCited, setClauseCited)}
+            {clauseCited !== "no" && (
+              <div className="ds-field">
+                <label className="input-label" htmlFor="bm-clause">
+                  {tr("Clause the letter names (optional)")}
+                  {fromCase("clause_cited", clauseText)}
+                </label>
+                <input id="bm-clause" type="text" maxLength={300} className="input-field" value={clauseText} onChange={(e) => setClauseText(e.target.value)} aria-describedby="bm-clause-hint" />
+                <p id="bm-clause-hint" className="bn-fine">{tr("Copy it as the letter writes it, for example Clause 4.2 or Code Excl02. It is printed in the letter to the insurer.")}</p>
+              </div>
+            )}
           </div>
           <div className="ds-grid">
             <div className="ds-field">

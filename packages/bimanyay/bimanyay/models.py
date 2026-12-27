@@ -45,6 +45,14 @@ class ClaimDenialInput(BaseModel):
         None, description="Whether the insurer's letter points to specific policy terms. None means not known."
     )
 
+    # What the letter says, once the person confirmed it (ADR-059). None means not known.
+    paid_amount: Optional[float] = Field(
+        None, ge=0, allow_inf_nan=False, description="What the insurer paid on this claim, 0 if nothing. Not more than the claimed amount."
+    )
+    policy_clause_text: Optional[str] = Field(
+        None, max_length=300, description="The clause the insurer's letter names, as written there. Printed in the letter to the insurer."
+    )
+
     # Asked only for the type of rejection they belong to, and ignored for any other. None means not known (ADR-045, ADR-046).
     waiting_period_kind: Optional[WaitingPeriodKind] = Field(
         None, description="WAITING_PERIOD: which one the letter relies on (the first 30 days, a specific disease, a pre-existing disease)."
@@ -80,7 +88,7 @@ class ClaimDenialInput(BaseModel):
         None, description="Date of the insurer's rejection letter (YYYY-MM-DD, not in the future). Optional."
     )
 
-    @field_validator("claim_number", "insurer_letter_date", mode="before")
+    @field_validator("claim_number", "insurer_letter_date", "policy_clause_text", mode="before")
     @classmethod
     def _blank_is_not_given(cls, value):
         return None if isinstance(value, str) and not value.strip() else (value.strip() if isinstance(value, str) else value)
@@ -104,6 +112,8 @@ class ClaimDenialInput(BaseModel):
     def _denied_not_more_than_claimed(self) -> "ClaimDenialInput":
         if self.denied_or_deducted_amount > self.claimed_amount:
             raise ValueError("The denied or deducted amount cannot be more than the claimed amount.")
+        if self.paid_amount is not None and self.paid_amount > self.claimed_amount:
+            raise ValueError("The paid amount cannot be more than the claimed amount.")
         return self
 
 

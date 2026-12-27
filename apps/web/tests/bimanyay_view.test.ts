@@ -26,8 +26,18 @@ describe('BimaNyay shows an outcome, what is missing and what to ask', () => {
 
   it('the form asks the two facts the rules need and sends unknown as null', () => {
     assert.match(view, /fraud_alleged: answer\(fraudAlleged\)/);
-    assert.match(view, /policy_clause_cited: answer\(clauseCited\)/);
+    assert.match(view, /\.\.\.letterFacts\(\{ paidAmount, clauseText, clauseCited \}\)/);
     assert.match(view, /const answer = \(value: string\) => \(value === "yes" \? true : value === "no" \? false : null\)/);
+  });
+
+  it('the check screen shows the proposed answers and hands over only the accepted ones', () => {
+    const check = readFileSync(join(process.cwd(), 'app', 'components', 'modules', 'bimanyay', 'ConfirmFacts.tsx'), 'utf-8');
+    assert.match(check, /isReady\(rows, today\) && waiting === 0/);
+    assert.match(check, /acceptedAnswers\(answers, categoryChoice\)/);
+    assert.match(view, /fillAnswers\(now, patch\.answers\)/);
+    assert.match(view, /outdatedByLetter\(\{ denialReason, deniedAmount \}, patch\)/);
+    assert.match(view, /void keep\(facts, outdatedFacts\(saved, outdated\)\);/);
+    assert.equal(view.split('patch.answers').length, 2);
   });
 
   it('the claim number and the deadline start date are asked, never substituted', () => {

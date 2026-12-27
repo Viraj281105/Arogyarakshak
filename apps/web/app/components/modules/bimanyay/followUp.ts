@@ -1,7 +1,7 @@
-import { answersFromFields, rejectionFields, type RejectionAnswers, type RejectionFields } from "../../../shared/api-client";
+import { answersFromFields, rejectionFields, stillInForce, type LetterFactFields, type RejectionAnswers, type RejectionFields } from "../../../shared/api-client";
 
 /** What the first analysis was sent with: the facts the first appeal rests on (task 5.5). */
-export interface AnalyzedFacts extends RejectionFields {
+export interface AnalyzedFacts extends RejectionFields, LetterFactFields {
   policy_number: string;
   insurer_name: string;
   policy_age_years: number;
@@ -40,16 +40,18 @@ const orNull = (value: string): string | null => (value.trim() ? value.trim() : 
 
 /** The request body: `earlier` is what the first appeal used, untouched; `now` is the newest facts with the edits applied. */
 export function buildFollowUpBody(earlier: AnalyzedFacts, e: FollowUpEdits, current: AnalyzedFacts = earlier) {
-  const denied = parseFloat(e.denied);
+  const typed = parseFloat(e.denied);
+  const denied = Number.isFinite(typed) ? typed : current.denied_or_deducted_amount;
   return {
     earlier,
     now: {
       ...current,
       denial_category: e.category,
       denial_reason_raw: e.reason,
-      denied_or_deducted_amount: Number.isFinite(denied) ? denied : current.denied_or_deducted_amount,
+      denied_or_deducted_amount: denied,
       fraud_alleged: answer(e.fraud),
       policy_clause_cited: answer(e.clause),
+      ...stillInForce(current, { denied, reason: e.reason, clauseCited: answer(e.clause) }),
       claim_number: orNull(e.claimNumber) ?? current.claim_number,
       insurer_letter_date: orNull(e.letterDate),
       ...rejectionFields(e.category, e.rejection),

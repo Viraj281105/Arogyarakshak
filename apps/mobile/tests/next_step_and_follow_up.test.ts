@@ -62,6 +62,18 @@ describe('follow-up letter request (mobile)', () => {
     assert.equal(now.missing_papers_from_hospital, true);
     assert.equal(now.waiting_period_kind, null);
   });
+  it('the paid amount and the clause belong to the letter they were confirmed on (ADR-059)', () => {
+    const first: BimaNyayAnalysisRequest = { ...FIRST, paid_amount: 40000, policy_clause_text: 'Clause 4.2' };
+    const start = initialEdits(first);
+    const now = (edits: object) => buildFollowUpBody(first, { ...start, ...edits }).now;
+    assert.deepEqual([now({}).paid_amount, now({}).policy_clause_text], [40000, 'Clause 4.2']);
+    assert.equal(now({ denied: '20000' }).paid_amount, null);
+    assert.equal(now({ reason: 'Another reason.' }).policy_clause_text, null);
+    assert.equal(now({ clause: 'no' }).policy_clause_text, null);
+  });
+  it('an amount with commas is read whole', () => {
+    assert.equal(buildFollowUpBody(FIRST, { ...initialEdits(FIRST), denied: '45,000' }).now.denied_or_deducted_amount, 45000);
+  });
   it('a no-reply follow-up repeats the first facts and carries no reply date', () => {
     const body = buildFollowUpBody(FIRST, { ...initialEdits(FIRST), replyKind: 'NO_REPLY', reason: 'ignored', replyDate: '2026-12-10', firstAppealDate: '2026-11-01' });
     assert.deepEqual(body.now, FIRST);

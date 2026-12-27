@@ -31,7 +31,24 @@ describe('mobile BimaNyay shows an outcome, what is missing and what to ask', ()
 
   it('asks the two facts the rules need and sends unknown as null', () => {
     assert.match(screen, /fraud_alleged: answer\(fraudAlleged\)/);
-    assert.match(screen, /policy_clause_cited: answer\(clauseCited\)/);
+    assert.match(screen, /\.\.\.letterFacts\(\{ paidAmount, clauseText, clauseCited \}\)/);
+  });
+});
+
+describe('mobile BimaNyay and what the letter says (ADR-059)', () => {
+  const read = (...p: string[]) => readFileSync(join(__dirname, '..', 'src', 'screens', ...p), 'utf8');
+  it('the check screen shows the proposed answers and hands over only the accepted ones', () => {
+    const check = read('bimanyay', 'LetterReader.tsx');
+    assert.match(check, /isReady\(rows, today\) && waitingAnswers === 0/);
+    assert.match(check, /acceptedAnswers\(answers, categoryChoice\)/);
+    assert.match(read('BimaNyayScreen.tsx'), /fillAnswers\(now, patch\.answers\)/);
+    assert.match(read('BimaNyayScreen.tsx'), /outdatedByLetter\(\{ denialReason, deniedAmount \}, patch\)/);
+    assert.match(read('BimaNyayScreen.tsx'), /void keep\(facts, outdatedFacts\(saved, outdated\)\);/);
+  });
+  it('an amount with commas is read whole, and one that is not a number is not sent', () => {
+    const screen = read('BimaNyayScreen.tsx');
+    assert.doesNotMatch(screen, /parseFloat\((claimed|denied|paid)Amount/);
+    assert.match(screen, /AMOUNT_NOT_A_NUMBER/);
   });
 });
 

@@ -21,10 +21,11 @@ import {
   rowProblem,
   rowStatus,
   tickRow,
-  type FormPatch,
+  type ConfirmedLetter,
   type RowState,
 } from "../../../lib/confirmFacts";
-import type { ClaimFactInput } from "../../../shared/api-client";
+import { REJECTION_QUESTION, rejectionAnswerText } from "../../../lib/rejectionWords";
+import { acceptedAnswers, answerRows, answersPending, decide, limitInWords, shownAnswers, type AnswerRow, type ClaimFactInput } from "../../../shared/api-client";
 
 /** Today as YYYY-MM-DD in the person's own calendar (not UTC), which is the day on their letter. */
 function localToday(): string {
@@ -38,7 +39,7 @@ interface ConfirmFactsProps {
   /** Names for the categories the form offers, in the person's language. */
   categoryLabels: Record<string, string>;
   /** Called once with the confirmed values only: for the form, and as facts to keep with the case. */
-  onApply: (patch: FormPatch, facts: ClaimFactInput[]) => void;
+  onApply: (letter: ConfirmedLetter, facts: ClaimFactInput[]) => void;
   onCancel: () => void;
 }
 
@@ -64,9 +65,13 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
     setRows((all) => all.map((r) => (r.spec.field === next.spec.field ? next : r)));
   };
 
-  const ready = isReady(rows, today);
-  const total = actionRows(rows).length;
-  const done = confirmedCount(rows, today);
+  // Answers the letter seems to give to the questions of the agreed type (ADR-059): used only once the person says so.
+  const [answers, setAnswers] = useState<AnswerRow[]>(() => answerRows(result.answers));
+  const shown = shownAnswers(answers, categoryChoice);
+  const waiting = answersPending(answers, categoryChoice);
+  const ready = isReady(rows, today) && waiting === 0;
+  const total = actionRows(rows).length + shown.length;
+  const done = confirmedCount(rows, today) + shown.length - waiting;
   const warnings = amountWarnings(rows, today);
 
   const labels: Record<string, string> = {
@@ -82,7 +87,33 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
   };
 
   const apply = () => {
-    if (ready) onApply(collectPatch(rows, today, categoryChoice), collectFacts(rows, today, categoryChoice));
+    if (!ready) return;
+    const { facts, ...accepted } = acceptedAnswers(answers, categoryChoice);
+    onApply({ ...collectPatch(rows, today, categoryChoice), ...accepted }, [...collectFacts(rows, today, categoryChoice), ...facts]);
+  };
+
+  const renderAnswer = (row: AnswerRow) => {
+    const ask = tr(row.question ? REJECTION_QUESTION[row.question].ask : "Does the insurer's letter allege fraud?");
+    const said = row.question === "limitValue" ? limitInWords(answers, row.value) : rejectionAnswerText(row.value, tr);
+    const choose = (accepted: boolean) => setAnswers((all) => all.map((a) => (a.key === row.key ? decide(a, accepted) : a)));
+    return (
+      <fieldset key={row.key} className={`bm-fact is-${row.accepted === null ? "needs_action" : "done"}`}>
+        <legend>{ask}</legend>
+        <div className="bm-fact-head">
+          {row.accepted === null ? <StatusBadge tone="warning">{tr("Needs your check")}</StatusBadge> : <StatusBadge tone="success">{tr("Checked")}</StatusBadge>}
+        </div>
+        <p>{tr("Your letter seems to say:")} <strong>{said}</strong></p>
+        <blockquote className="bm-fact-quote"><span className="bm-fact-quote-label">{tr("From your letter:")}</span> {row.quote}</blockquote>
+        <div role="radiogroup" aria-label={ask} className="bm-fact-choices">
+          {([[true, tr("Yes, that is right")], [false, tr("No, I will answer it myself")]] as const).map(([value, label]) => (
+            <label key={label} className="bm-fact-choice">
+              <input type="radio" name={`bm-answer-${row.key}`} checked={row.accepted === value} onChange={() => choose(value)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
   };
 
   const renderRow = (row: RowState) => {
@@ -161,14 +192,10 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
                 <span className="bm-fact-quote-label">{tr("From your letter:")}</span> {row.fact.quote}
               </blockquote>
             )}
-            {row.spec.target === null ? (
-              <p className="bn-fine">{tr("Shown so you can compare. This is not used in your appeal.")}</p>
-            ) : (
-              <label className="bm-fact-tick">
-                <input type="checkbox" checked={row.confirmed} onChange={(e) => update(tickRow(row, e.target.checked))} />
-                <span>{isDate ? tr("I checked this date against my letter") : tr("This is correct")}</span>
-              </label>
-            )}
+            <label className="bm-fact-tick">
+              <input type="checkbox" checked={row.confirmed} onChange={(e) => update(tickRow(row, e.target.checked))} />
+              <span>{isDate ? tr("I checked this date against my letter") : tr("This is correct")}</span>
+            </label>
           </>
         )}
 
@@ -235,6 +262,8 @@ export const ConfirmFacts: React.FC<ConfirmFactsProps> = ({ result, categoryLabe
           </p>
         )}
       </fieldset>
+
+      {shown.map(renderAnswer)}
 
       <div className="ds-form-actions">
         <button type="button" className="btn btn-primary" aria-disabled={!ready} aria-describedby={ready ? undefined : "bm-confirm-hint"} onClick={apply}>

@@ -18,9 +18,9 @@ Rules:
 * Parameters are ``str.format`` fields: ``{policy_age_years}``.
 """
 
-from typing import Dict
+from typing import Dict, List
 
-from bimanyay import charges_and_limits_wording, rejection_wording
+from bimanyay import charges_and_limits_wording, letter_facts_wording, rejection_wording
 
 LANGUAGES = ("en", "hi", "mr")
 
@@ -313,6 +313,7 @@ for _words in (rejection_wording, charges_and_limits_wording):
     _INFORMATION.update(_words.INFORMATION)
     _QUESTIONS.update(_words.QUESTIONS)
     _VIOLATIONS.update(_words.VIOLATIONS)
+_INFORMATION.update(letter_facts_wording.INFORMATION)
 
 GROUND_KEYS = tuple(_GROUNDS)
 INFORMATION_KEYS = tuple(_INFORMATION)
@@ -337,6 +338,15 @@ def information(key: str, language: str, **params: object) -> str:
 
 def question(key: str, language: str) -> str:
     return _QUESTIONS[key][normalise_language(language)]
+
+
+def type_names(categories: List[str], language: str) -> str:
+    """The forms' names of these rejection types, one after another."""
+    return "; ".join(letter_facts_wording.TYPE_NAMES[c][normalise_language(language)] for c in categories)
+
+
+def clause_line(clause: str, language: str) -> str:
+    return letter_facts_wording.CLAUSE_LINE[normalise_language(language)].format(clause=clause)
 
 
 def circular_name(language: str) -> str:

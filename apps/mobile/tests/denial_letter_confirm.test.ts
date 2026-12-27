@@ -51,11 +51,23 @@ describe('ticking or editing confirms; only confirmed values reach the form', ()
     rows = replace(rows, editRow(row(rows, 'insurer_name'), '  '));
     assert.equal(collectPatch(rows, TODAY, null).insurerName, undefined);
   });
-  it('the paid amount is for reference and goes nowhere', () => {
-    const r = initialRows(facts({ paid_amount: found('0') }));
-    assert.equal(rowStatus(row(r, 'paid_amount'), TODAY), 'reference');
+  it('the paid amount and the clause go to the rules like any other value: once confirmed', () => {
+    const r = initialRows(facts({ paid_amount: found('0'), clause_cited: found('Clause 4.2') }));
+    assert.equal(rowStatus(row(r, 'paid_amount'), TODAY), 'needs_action');
     assert.deepEqual(collectPatch(r, TODAY, null), {});
-    assert.equal(actionRows(r).length, 0);
+    assert.deepEqual(collectPatch(r.map((x) => tickRow(x, true)), TODAY, null), { paidAmount: '0', clauseText: 'Clause 4.2', clauseCited: 'yes' });
+  });
+  it('for every fact the reader can propose: unticked, it is neither sent nor saved', () => {
+    const fields = Object.keys(facts());
+    const all = initialRows(facts(Object.fromEntries(fields.map((f) => [f, found(f.endsWith('amount') ? '100' : f === 'letter_date' ? '2026-11-04' : 'X')]))));
+    assert.equal(all.length, fields.length);
+    for (const one of all) {
+      const others = all.map((x) => tickRow(x, x !== one));
+      const sent = collectPatch(others, TODAY, null);
+      assert.equal(one.spec.target in sent, false, one.spec.field);
+      assert.equal(collectFacts(others, TODAY, null).some((x) => x.key === one.spec.field), false, one.spec.field);
+      assert.equal(isReady(others, TODAY), false, one.spec.field);
+    }
   });
 });
 
@@ -123,7 +135,7 @@ describe('amounts', () => {
   it('warns, never blocks, when the figures do not add up', () => {
     let rows = initialRows(facts({ claimed_amount: found('100000'), denied_amount: found('150000'), paid_amount: found('0') }));
     assert.deepEqual(amountWarnings(rows, TODAY), [], 'unconfirmed proposals are not compared');
-    rows = replace(replace(rows, tickRow(row(rows, 'claimed_amount'), true)), tickRow(row(rows, 'denied_amount'), true));
+    rows = rows.map((r) => tickRow(r, true));
     assert.equal(amountWarnings(rows, TODAY).length, 1);
     assert.equal(isReady(rows, TODAY), true);
     rows = replace(rows, editRow(row(rows, 'denied_amount'), '60000'));
@@ -137,7 +149,7 @@ describe('the clause row', () => {
     let rows = initialRows(facts({ clause_cited: found('Clause 2.21') }));
     assert.deepEqual(collectPatch(rows, TODAY, null), {});
     rows = replace(rows, tickRow(row(rows, 'clause_cited'), true));
-    assert.deepEqual(collectPatch(rows, TODAY, null), { clauseCited: 'yes' });
+    assert.deepEqual(collectPatch(rows, TODAY, null), { clauseText: 'Clause 2.21', clauseCited: 'yes' });
     assert.deepEqual(collectPatch(initialRows(facts()), TODAY, null), {});
   });
 });
@@ -195,7 +207,7 @@ describe('the confirmed rows as facts to keep (ADR-041)', () => {
 describe('counting', () => {
   it('N of M counts rows that need action, not missing ones', () => {
     let rows = initialRows(facts({ policy_number: found('P'), claimed_amount: unclear('1', '2'), paid_amount: found('0') }));
-    assert.equal(actionRows(rows).length, 2);
+    assert.equal(actionRows(rows).length, 3);
     assert.equal(confirmedCount(rows, TODAY), 0);
     rows = replace(rows, tickRow(row(rows, 'policy_number'), true));
     assert.equal(confirmedCount(rows, TODAY), 1);
@@ -243,8 +255,8 @@ describe('the mobile screens keep the letter safe', () => {
 
   it('only applyLetterValues sets the form from a letter, and the reader cannot reach a form setter', () => {
     assert.match(view, /<LetterReader categoryLabels=\{categoryLabels\} onApply=\{applyLetterValues\} \/>/);
-    assert.doesNotMatch(reader, /\bset(PolicyNumber|InsurerName|ClaimNumber|ReplyDate|ClaimedAmount|DeniedAmount|DenialReason|ClauseCited|DenialCategory)\b/);
-    assert.match(reader, /onApply\(collectPatch\(rows, today, categoryChoice\), collectFacts\(rows, today, categoryChoice\)\)/);
+    assert.doesNotMatch(reader, /\bset(PolicyNumber|InsurerName|ClaimNumber|ReplyDate|ClaimedAmount|DeniedAmount|DenialReason|ClauseCited|DenialCategory|PaidAmount|ClauseText|FraudAlleged|Rejection)\b/);
+    assert.match(reader, /onApply\(\{ \.\.\.collectPatch\(rows, today, categoryChoice\), \.\.\.accepted \}, \[\.\.\.collectFacts\(rows, today, categoryChoice\), \.\.\.facts\]\)/);
   });
 
   it('the claim number and letter date are sent only as the person left them', () => {

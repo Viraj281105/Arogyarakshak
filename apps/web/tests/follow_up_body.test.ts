@@ -8,6 +8,7 @@ const FACTS: AnalyzedFacts = {
   policy_clause_cited: true, claim_number: "CLM-1", insurer_letter_date: "2026-11-04",
   waiting_period_kind: null, treatment_after_accident: null, condition_declared: null, missing_papers_from_hospital: null,
   policy_limit_kind: null, policy_limit_value: null, limit_is_only_reason: null, repayment_claim_sent: null,
+  paid_amount: 40000, policy_clause_text: "Clause 4.2",
 };
 
 test("a new reason brings the answers of its own type and leaves the old type's behind", () => {
@@ -57,4 +58,14 @@ test("the starting form reflects the first facts, with no invented dates", () =>
   assert.equal(e.claimNumber, "");
   assert.equal(e.replyDate, "");
   assert.equal(e.firstAppealDate, "");
+});
+
+test("the paid amount and the clause belong to the letter they were confirmed on (ADR-059)", () => {
+  const start = initialEdits(FACTS);
+  const same = buildFollowUpBody(FACTS, start).now;
+  assert.deepEqual([same.paid_amount, same.policy_clause_text], [40000, "Clause 4.2"]);
+  assert.equal(buildFollowUpBody(FACTS, { ...start, denied: "20000" }).now.paid_amount, null);
+  assert.equal(buildFollowUpBody(FACTS, { ...start, reason: "Fraud." }).now.policy_clause_text, null);
+  assert.equal(buildFollowUpBody(FACTS, { ...start, clause: "no" }).now.policy_clause_text, null);
+  assert.equal(buildFollowUpBody(FACTS, { ...start, denied: "20000", reason: "Fraud." }).earlier, FACTS);
 });

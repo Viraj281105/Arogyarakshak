@@ -1,5 +1,5 @@
 import type { BimaNyayAnalysisRequest } from '../api/types';
-import { answersFromFields, rejectionFields, type RejectionAnswers } from '../shared/api-client';
+import { answersFromFields, rejectionFields, rupees, stillInForce, type RejectionAnswers } from '../shared/api-client';
 
 export type { FollowUpResult } from '../api/types';
 
@@ -50,15 +50,15 @@ export function followUpProblem(e: FollowUpEdits): FollowUpProblem | null {
   }
   if (e.replyKind === 'NO_REPLY') return null;
   if (!e.reason.trim()) return 'REASON_REQUIRED';
-  const n = parseFloat(e.denied);
-  if (!Number.isFinite(n) || n < 0) return 'AMOUNT_INVALID';
+  if (rupees(e.denied) === null) return 'AMOUNT_INVALID';
   return null;
 }
 
 /** The request body: `earlier` is what the first appeal used, untouched; `now` is the newest facts with the edits applied. */
 export function buildFollowUpBody(earlier: BimaNyayAnalysisRequest, e: FollowUpEdits, current: BimaNyayAnalysisRequest = earlier) {
   const same = e.replyKind === 'NO_REPLY';
-  const denied = parseFloat(e.denied);
+  const typed = rupees(e.denied);
+  const denied = typed ?? current.denied_or_deducted_amount;
   return {
     earlier,
     now: same
@@ -68,9 +68,10 @@ export function buildFollowUpBody(earlier: BimaNyayAnalysisRequest, e: FollowUpE
           denial_category: e.category,
           ...rejectionFields(e.category, e.rejection),
           denial_reason_raw: e.reason.trim(),
-          denied_or_deducted_amount: Number.isFinite(denied) ? denied : current.denied_or_deducted_amount,
+          denied_or_deducted_amount: denied,
           fraud_alleged: answer(e.fraud),
           policy_clause_cited: answer(e.clause),
+          ...stillInForce(current, { denied, reason: e.reason, clauseCited: answer(e.clause) }),
         },
     reply_kind: e.replyKind,
     first_appeal_date: orNull(e.firstAppealDate),

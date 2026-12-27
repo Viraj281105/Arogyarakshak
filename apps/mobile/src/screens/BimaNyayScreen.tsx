@@ -27,11 +27,11 @@ import { ActionTracker } from './tracking/ActionTracker';
 import { NextStep } from './bimanyay/NextStep';
 import { FollowUpLetter } from './bimanyay/FollowUpLetter';
 import { DeductionMatch } from './bimanyay/DeductionMatch';
-import type { FormPatch } from '../services/confirmFacts';
+import type { ConfirmedLetter } from '../services/confirmFacts';
 import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
 import {
-  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, formFromFacts, HIDDEN_MARK, NO_ANSWERS, rejectionFields,
+  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, outdatedByLetter, outdatedFacts, rejectionFields, rupees,
   type ClaimFactInput, type RejectionAnswers,
 } from '../shared/api-client';
 import { rejectionTypeNames } from '../services/rejectionWords';
@@ -53,6 +53,7 @@ const ANSWERS = [
   ['no', msg('No')],
 ] as const;
 type Answer = (typeof ANSWERS)[number][0];
+const AMOUNT_NOT_A_NUMBER = msg('Write the amounts in rupees as numbers only, for example 120000.');
 /** "unknown" is sent as null: the rules then ask for the fact instead of assuming it. */
 const answer = (value: Answer) => (value === 'yes' ? true : value === 'no' ? false : null);
 
@@ -82,6 +83,9 @@ export const BimaNyayScreen: React.FC = () => {
   const [diagnosis, setDiagnosis] = useState('');
   const [fraudAlleged, setFraudAlleged] = useState<Answer>('unknown');
   const [clauseCited, setClauseCited] = useState<Answer>('unknown');
+  // What the insurer paid and the clause it names, as the letter says them (ADR-059). Both optional.
+  const [paidAmount, setPaidAmount] = useState('');
+  const [clauseText, setClauseText] = useState('');
   // The answers only some types of rejection need (ADR-045); those of another type are not sent.
   const [rejection, setRejection] = useState<RejectionAnswers>(NO_ANSWERS);
   // Date on the insurer's rejection letter (YYYY-MM-DD, optional): the Ombudsman's one year runs from it.
@@ -107,6 +111,8 @@ export const BimaNyayScreen: React.FC = () => {
     put(setDiagnosis, form.diagnosis);
     put(setClaimNumber, form.claimNumber);
     put(setReplyDate, form.replyDate);
+    put(setPaidAmount, form.paidAmount);
+    put(setClauseText, form.clauseText);
     setClauseCited((now) => (replace || now === 'unknown' ? (form.clauseCited ? 'yes' : 'unknown') : now));
     setRejection((now) => (replace || Object.values(now).every((v) => v === 'unknown') ? answersFromFacts(facts) : now));
     setFilledFromCase(Object.keys(form).length > 0);
@@ -161,6 +167,12 @@ export const BimaNyayScreen: React.FC = () => {
       setError(tr('Choose the type of rejection'));
       return;
     }
+    // An amount that cannot be read is never sent as 0, or as the part before its first comma.
+    const amounts = [claimedAmount, deniedAmount, paidAmount].map((typed) => (typed.trim() ? rupees(typed) : 0));
+    if (amounts.includes(null)) {
+      setError(tr(AMOUNT_NOT_A_NUMBER));
+      return;
+    }
     setLoading(true);
     setError(null);
     setOfflineQueued(false);
@@ -169,13 +181,13 @@ export const BimaNyayScreen: React.FC = () => {
       policy_number: policyNumber,
       insurer_name: insurerName,
       policy_age_years: parseFloat(policyAge) || 0,
-      claimed_amount: parseFloat(claimedAmount) || 0,
-      denied_or_deducted_amount: parseFloat(deniedAmount) || 0,
+      claimed_amount: rupees(claimedAmount) ?? 0,
+      denied_or_deducted_amount: rupees(deniedAmount) ?? 0,
       denial_category: denialCategory,
       denial_reason_raw: denialReason,
       diagnosis,
       fraud_alleged: answer(fraudAlleged),
-      policy_clause_cited: answer(clauseCited),
+      ...letterFacts({ paidAmount, clauseText, clauseCited }),
       // Optional, printed exactly as given; a blank is not sent (the drafts then show a placeholder).
       claim_number: claimNumber.trim() || undefined,
       insurer_letter_date: replyDate.trim() || undefined,
@@ -184,8 +196,8 @@ export const BimaNyayScreen: React.FC = () => {
 
     const answers = answerChanges(saved, denialCategory, rejection);
     void keep(
-      [...factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate }), ...answers.save],
-      [...clearedFacts(saved, { claimNumber, replyDate, clauseCited }), ...answers.remove],
+      [...factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.save],
+      [...clearedFacts(saved, { claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.remove],
     );
 
     try {
@@ -245,8 +257,14 @@ export const BimaNyayScreen: React.FC = () => {
   };
 
   /** The ONLY place a value read from the letter reaches the form, and only a value the person confirmed. */
-  const applyLetterValues = (patch: FormPatch, facts: ClaimFactInput[]) => {
-    void keep(facts);
+  const applyLetterValues = (patch: ConfirmedLetter, facts: ClaimFactInput[]) => {
+    const outdated = outdatedByLetter({ denialReason, deniedAmount }, patch);
+    void keep(facts, outdatedFacts(saved, outdated));
+    if (outdated.paid) setPaidAmount('');
+    if (outdated.clause) {
+      setClauseText('');
+      setClauseCited('unknown');
+    }
     if (patch.policyNumber !== undefined) setPolicyNumber(patch.policyNumber);
     if (patch.insurerName !== undefined) setInsurerName(patch.insurerName);
     if (patch.claimNumber !== undefined) setClaimNumber(patch.claimNumber);
@@ -254,8 +272,12 @@ export const BimaNyayScreen: React.FC = () => {
     if (patch.claimedAmount !== undefined) setClaimedAmount(patch.claimedAmount);
     if (patch.deniedAmount !== undefined) setDeniedAmount(patch.deniedAmount);
     if (patch.denialReason !== undefined) setDenialReason(patch.denialReason);
-    if (patch.clauseCited !== undefined) setClauseCited('yes');
+    if (patch.clauseCited !== undefined) setClauseCited(patch.clauseCited);
+    if (patch.paidAmount !== undefined) setPaidAmount(patch.paidAmount);
+    if (patch.clauseText !== undefined) setClauseText(patch.clauseText);
     if (patch.denialCategory !== undefined) setDenialCategory(patch.denialCategory);
+    if (patch.fraudAlleged !== undefined) setFraudAlleged(patch.fraudAlleged);
+    setRejection((now) => fillAnswers(now, patch.answers));
   };
 
   const categoryLabels: Record<string, string> = rejectionTypeNames(m);
@@ -335,6 +357,15 @@ export const BimaNyayScreen: React.FC = () => {
           value={deniedAmount}
           onChangeText={setDeniedAmount}
         />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+          placeholder={tr('What the insurer paid (₹, optional)')}
+          keyboardType="numeric"
+          placeholderTextColor={colors.textMuted}
+          value={paidAmount}
+          onChangeText={setPaidAmount}
+          accessibilityHint={tr('Enter 0 if nothing was paid. Leave it empty if you do not know.')}
+        />
         <Text style={[styles.cardTitle, { color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.xs }]}>
           {m.denialCategoryLabel}
         </Text>
@@ -408,6 +439,17 @@ export const BimaNyayScreen: React.FC = () => {
             </View>
           </View>
         ))}
+        {clauseCited !== 'no' && (
+          <TextInput
+            style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
+            placeholder={tr('Clause the letter names (optional)')}
+            placeholderTextColor={colors.textMuted}
+            value={clauseText}
+            onChangeText={setClauseText}
+            maxLength={300}
+            accessibilityHint={tr('Copy it as the letter writes it, for example Clause 4.2 or Code Excl02. It is printed in the letter to the insurer.')}
+          />
+        )}
 
         {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 

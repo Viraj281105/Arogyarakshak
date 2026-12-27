@@ -99,6 +99,17 @@ class DenialLetterFacts(BaseModel):
         return {name: getattr(self, name).state for name in type(self).model_fields}
 
 
+class LetterAnswers(BaseModel):
+    """Answers the letter gives to questions the denial rules ask (ADR-059). Proposals: found or not_found, never unclear.
+    Values are those of ``kadi.claim_facts``; a "NO" is never proposed."""
+
+    waiting_period_kind: LetterFact = Field(default_factory=LetterFact.not_found)
+    policy_limit_kind: LetterFact = Field(default_factory=LetterFact.not_found)
+    policy_limit_value: LetterFact = Field(default_factory=LetterFact.not_found)
+    missing_papers_from_hospital: LetterFact = Field(default_factory=LetterFact.not_found)
+    fraud_alleged: LetterFact = Field(default_factory=LetterFact.not_found)
+
+
 def _squash(text: str) -> str:
     """Compare text ignoring case and runs of whitespace (OCR line breaks differ)."""
     return re.sub(r"\s+", " ", text).strip().casefold()

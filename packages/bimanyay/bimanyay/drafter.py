@@ -153,6 +153,11 @@ def _reference_lines(data: ClaimDenialInput, t: dict, placeholder: bool) -> list
     return lines
 
 
+def _reason(data: ClaimDenialInput, t: dict, language: str) -> str:
+    text = f'{t["reason"]}\n"{data.denial_reason_raw}"'
+    return f"{text}\n{catalogue.clause_line(data.policy_clause_text, language)}" if data.policy_clause_text else text
+
+
 def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
     """The letter to the insurer's Grievance Redressal Officer."""
     t = _text(input_data, language)
@@ -163,7 +168,7 @@ def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, lang
         *(["\n".join(_reference_lines(input_data, t, placeholder=True))]),
         t["hello"],
         t["opening"].format(**v),
-        f'{t["reason"]}\n"{input_data.denial_reason_raw}"',
+        _reason(input_data, t, language),
     ]
     if finding.outcome == "GROUNDS_FOUND":
         parts.append(f'{t["grounds"]}\n{finding.grounds}')

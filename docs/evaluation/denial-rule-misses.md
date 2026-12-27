@@ -29,6 +29,10 @@ The scorer is `apps/api/app/evaluation/crma.py`. The runner `_crma` in `apps/api
 
 ## How the rules decide
 
+> **Since 2026-12-27 (ADR-059)** the rules also read the reason (only to ask whether the chosen type fits), the paid amount and the
+> named clause. The scenarios set none of the new fields, and the scores are the same: 0.520, grounds found in 5 cases. The text
+> below describes the rules as they were when the misses were read.
+
 `audit_claim_denial` looks only at the category string (after normalising case, spaces and hyphens), `policy_age_years`, `fraud_alleged` and `policy_clause_cited`. It never reads `denial_reason_raw`. It returns `GROUNDS_FOUND` in two situations only:
 
 - A PED, pre-existing or non-disclosure category, policy age of 5 years or more, and `fraud_alleged` false (the moratorium).
