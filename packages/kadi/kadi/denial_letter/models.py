@@ -20,7 +20,7 @@ only short quotes and values, and are returned to the person, not persisted.
 
 import re
 from enum import Enum
-from typing import List, Literal, Optional
+from typing import Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -108,6 +108,23 @@ class LetterAnswers(BaseModel):
     policy_limit_value: LetterFact = Field(default_factory=LetterFact.not_found)
     missing_papers_from_hospital: LetterFact = Field(default_factory=LetterFact.not_found)
     fraud_alleged: LetterFact = Field(default_factory=LetterFact.not_found)
+
+
+def quote_from(original: str, start: int, end: int) -> str:
+    return original[start:end].strip()[:MAX_QUOTE_CHARS]
+
+
+def fact_from(candidates: List[Tuple[str, str]]) -> LetterFact:
+    """(value, quote) readings in order of appearance -> found / unclear / not_found."""
+    seen: Dict[str, str] = {}
+    for value, quote in candidates:
+        seen.setdefault(value, quote)
+    if not seen:
+        return LetterFact.not_found()
+    if len(seen) == 1:
+        value, quote = next(iter(seen.items()))
+        return LetterFact.found(value, quote)
+    return LetterFact.unclear(list(seen))
 
 
 def _squash(text: str) -> str:
