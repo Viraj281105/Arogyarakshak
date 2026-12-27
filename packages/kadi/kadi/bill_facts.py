@@ -9,7 +9,8 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
-from kadi.denial_letter.fields import date_at, normalise_digits
+from kadi.denial_letter.fields import normalise_digits
+from kadi.denial_letter.letter_date import date_at
 from kadi.bill_words import has_devanagari
 from kadi.line_items import has_unread_amounts, line_in_english, normalise_amount
 

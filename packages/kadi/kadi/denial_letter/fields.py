@@ -18,27 +18,19 @@ inside tokens that already contain a real digit.
 """
 
 import re
-from datetime import date
 from typing import Dict, List, Optional, Tuple
 
 from kadi.denial_letter.amount_units import UNIT_AHEAD, apply_unit
+from kadi.denial_letter.letter_date import _D, letter_date, repair_digits
 from kadi.denial_letter.number_words import words_before_rupees
 from kadi.denial_letter.models import MAX_QUOTE_CHARS, DenialLetterFacts, LetterFact
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-_OCR_DIGITS = str.maketrans({"O": "0", "o": "0", "l": "1", "I": "1"})
 
 
 def normalise_digits(text: str) -> str:
     """Devanagari digits to ASCII, one character for one character (offsets are kept)."""
     return text.translate(_DEVANAGARI_DIGITS)
-
-
-def _repair_digits(token: str) -> Optional[str]:
-    """Fix O/l/I inside a token that already has a real digit; otherwise refuse."""
-    if not re.search(r"[0-9]", token):
-        return None
-    return token.translate(_OCR_DIGITS)
 
 
 def _quote(original: str, start: int, end: int) -> str:
@@ -106,122 +98,6 @@ def _identifier(text: str, original: str, label: "re.Pattern[str]") -> LetterFac
     return _fact_from(found)
 
 
-# --------------------------------------------------------------------------- dates
-
-_MONTHS: Dict[str, int] = {}
-for _n, _names in enumerate(
-    [
-        ["january", "jan", "जनवरी", "जानेवारी"],
-        ["february", "feb", "फ़रवरी", "फरवरी", "फेब्रुवारी"],
-        ["march", "mar", "मार्च"],
-        ["april", "apr", "अप्रैल", "एप्रिल"],
-        ["may", "मई", "मे"],
-        ["june", "jun", "जून"],
-        ["july", "jul", "जुलाई", "जुलै"],
-        ["august", "aug", "अगस्त", "ऑगस्ट"],
-        ["september", "sept", "sep", "सितंबर", "सितम्बर", "सप्टेंबर"],
-        ["october", "oct", "अक्टूबर", "ऑक्टोबर"],
-        ["november", "nov", "नवंबर", "नवम्बर", "नोव्हेंबर"],
-        ["december", "dec", "दिसंबर", "दिसम्बर", "डिसेंबर"],
-    ],
-    start=1,
-):
-    for _name in _names:
-        _MONTHS[_name] = _n
-_MONTH_RE = "|".join(sorted((re.escape(k) for k in _MONTHS), key=len, reverse=True))
-_D = r"[0-9OolI]"
-_DAY = rf"({_D}{{1,2}})(?:st|nd|rd|th)?"
-_YEAR = rf"({_D}{{4}})"
-_DATE_PATTERNS = [
-    ("dmy_name", re.compile(rf"{_DAY}(?:\s+(?:of\s+)?|[ \t]*[\-/.][ \t]*)({_MONTH_RE})\.?[,\-/]?\s*{_YEAR}(?![0-9])", re.IGNORECASE)),
-    ("mdy_name", re.compile(rf"({_MONTH_RE})\.?\s+{_DAY},?\s+{_YEAR}(?![0-9])", re.IGNORECASE)),
-    # A photographed "07.06.2026" can lose its first dot ("07 06.2026"); a space is taken as that dot only when
-    # the second separator is a real one.
-    ("dmy_num", re.compile(rf"({_D}{{1,2}})(?:[ \t]*[./\-][ \t]*|[ \t]+)({_D}{{1,2}})[ \t]*[./\-][ \t]*{_YEAR}(?![0-9])")),
-    # ... or the second one ("25-08 2026"); two bare spaces are not a date.
-    ("dmy_num", re.compile(rf"({_D}{{1,2}})[ \t]*[./\-][ \t]*({_D}{{1,2}})[ \t]+{_YEAR}(?![0-9])")),
-    ("ymd_num", re.compile(rf"{_YEAR}-({_D}{{2}})-({_D}{{2}})(?![0-9])")),
-]
-_DATE_LABEL = re.compile(
-    r"(?<![A-Za-z])(?:Dispatch\s+date|Date\s+of\s+(?:this\s+)?(?:letter|notice|issue|communication|dispatch)|Date[d]?)"
-    r"(?![A-Za-z])|दिनांक|तारीख|तारिख",
-    re.IGNORECASE,
-)
-# A date label that belongs to an event or another document, not to this letter: "Admission Date", "भर्ती दिनांक",
-# "your claim intimation dated".
-_OTHER_DATE = re.compile(
-    r"(?:admission|admitted|discharge|intimation|birth|accident|injury|loss|commencement|inception|start|expiry"
-    r"|renewal|receipt|received|submission|surgery|treatment|भर्ती|भरती|डिस्चार्ज|सूचना|जन्म|प्रवेश|दाखल(?:ा)?|सुट्टी)"
-    r"(?:[ \t]+(?:की|चा|ची|का))?[ \t]*$"
-    r"|(?<![A-Za-z])your(?![A-Za-z])[^.\n:|]*$",
-    re.IGNORECASE,
-)
-# "Pune, 12 November 2026": a place of one to three words, a comma, then the date alone.
-_PLACE = re.compile(r"(?:[^\W\d_][\w\u0900-\u097F.]*[ \t]+){0,2}[^\W\d_][\w\u0900-\u097F.]*[ \t]*,[ \t]*")
-
-
-def _to_int(token: str) -> Optional[int]:
-    repaired = _repair_digits(token)
-    return int(repaired) if repaired is not None else None
-
-
-def date_at(text: str, pos: int) -> Optional[Tuple[str, int]]:
-    """A date starting exactly at ``pos``: (ISO string, end offset)."""
-    for kind, pattern in _DATE_PATTERNS:
-        m = pattern.match(text, pos)
-        if not m:
-            continue
-        g = m.groups()
-        try:
-            if kind == "dmy_name":
-                d, mo, y = _to_int(g[0]), _MONTHS[g[1].lower()], _to_int(g[2])
-            elif kind == "mdy_name":
-                mo, d, y = _MONTHS[g[0].lower()], _to_int(g[1]), _to_int(g[2])
-            elif kind == "dmy_num":
-                d, mo, y = _to_int(g[0]), _to_int(g[1]), _to_int(g[2])
-            else:
-                y, mo, d = _to_int(g[0]), _to_int(g[1]), _to_int(g[2])
-            if d is None or mo is None or y is None or not 1990 <= y <= 2100:
-                continue
-            return date(y, mo, d).isoformat(), m.end()
-        except (KeyError, ValueError):
-            continue
-    return None
-
-
-def letter_date(text: str, original: str) -> LetterFact:
-    """The date the letter is written, from a "Date:" style label or a date standing alone near the top."""
-    found: List[Tuple[str, str]] = []
-    for m in _DATE_LABEL.finditer(text):
-        before = text[text.rfind("\n", 0, m.start()) + 1 : m.start()]
-        if _OTHER_DATE.search(before):
-            continue
-        sep = re.match(r"[ \t]*[:：\-–.]*[ \t]*", text[m.end():])
-        pos = m.end() + (sep.end() if sep else 0)
-        hit = date_at(text, pos)
-        if hit:
-            found.append((hit[0], _quote(original, m.start(), hit[1])))
-    if found:
-        return _fact_from(found)
-    offset = 0
-    seen_lines = 0
-    for line in text.split("\n"):
-        stripped = line.strip().rstrip(".")
-        if stripped:
-            seen_lines += 1
-            if seen_lines > 12:
-                break
-            lead = len(line) - len(line.lstrip())
-            hit = date_at(text, offset + lead)
-            place = _PLACE.match(stripped) if hit is None else None
-            if place:
-                hit = date_at(text, offset + lead + place.end())
-            if hit and offset + lead + len(stripped) <= hit[1] + 1:
-                found.append((hit[0], _quote(original, offset + lead, hit[1])))
-        offset += len(line) + 1
-    return _fact_from(found)
-
-
 # --------------------------------------------------------------------------- amounts
 
 # A photographed "95,000" often comes back as "95 , 000". A group after a spaced comma is joined only when it
@@ -286,7 +162,7 @@ def parse_english_amount_words(words: str) -> Optional[Tuple[int, int]]:
 def canonical_amount(token: str) -> Optional[str]:
     """"1,20,OOO" -> "120000"; "48,300.00" -> "48300.00". Digits as written; commas removed."""
     token = re.sub(r"[ \t]+\.[ \t]+(?=[0-9OolI]{3}(?![0-9OolI]))", "", token)  # "95 . 000": a comma read as a dot
-    repaired = _repair_digits(token)
+    repaired = repair_digits(token)
     if repaired is None:
         return None
     plain = re.sub(r"[\s,]", "", repaired)

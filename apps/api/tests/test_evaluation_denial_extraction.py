@@ -162,10 +162,10 @@ def test_a_sentence_with_no_reason_wording_is_never_the_same_kind():
 
 
 def test_the_reason_options_keep_their_measured_coverage():
-    """A floor, not a score: every set is spent. Sets 7 and 8 were set aside while the ranking was built (22 of 24)."""
+    """A floor, not a score: these sets are spent (``heldout9`` is left out: it is scored once). Sets 7 and 8 were set aside while the ranking was built (22 of 24)."""
     from app.evaluation.denial_extraction import SPLIT_FILES, evaluate_reason_options, load_letters
 
-    rows = [r for split in SPLIT_FILES for r in load_letters(split, allow_heldout=True)]
+    rows = [r for split in SPLIT_FILES if split != "heldout9" for r in load_letters(split, allow_heldout=True)]
     result = evaluate_reason_options(rows)
     assert result["letters"] == 114
     assert result["in_options"] >= 104
