@@ -103,7 +103,7 @@ def _short_year_date_at(text: str, pos: int) -> Optional[Tuple[str, int]]:
 
 _LETTER_WORDS_EN = r"letter|notice|advice|dispatch|issue|communication"
 _LABEL = re.compile(
-    rf"(?<![A-Za-z])(?:Date\s+of\s+(?:this\s+)?(?:{_LETTER_WORDS_EN})|Date[d]?|Dtd?|Sent(?:[ \t]+on)?|Issued(?:[ \t]+on)?)(?![A-Za-z])\.?"
+    rf"(?<![A-Za-z])(?:Date\s+of\s+(?:this\s+)?(?:{_LETTER_WORDS_EN})|Date(?:[ \t]*(?:&|and)[ \t]*Time(?=[ \t]*[:：]))?|Dated|Dtd?|Sent(?:[ \t]+on)?|Issued(?:[ \t]+on)?)(?![A-Za-z])\.?"
     r"|(?<![\u0900-\u097F])(?:दिनां?ँ?क|तारीख|तारिख|तिथि|दि(?=[.०॰]))(?![\u0900-\u0902\u0904-\u097F])[.०॰]?",
     re.IGNORECASE,
 )
@@ -115,8 +115,8 @@ _WEEKDAY = re.compile(
 # What may stand before the label in its cell when the label names the letter: "Letter date", "पत्र की तिथि".
 _NAMES_THE_LETTER = re.compile(
     rf"(?:this\s+)?(?:{_LETTER_WORDS_EN})(?:'s)?"
-    r"|(?:सूचना\s*)?पत्र(?:ाचा|ाची|\s+(?:की|का))?"
-    r"|(?:पत्र\s+)?(?:जारी|निर्गम(?:न|ित)?|प्रेषण)(?:\s+(?:करने|होने|केल्याचा|केल्याची))?(?:\s+(?:की|का))?",
+    r"|सूचना|(?:सूचना\s*)?पत्र(?:ाचा|ाची|\s+(?:की|का))?"
+    r"|(?:(?:पत्र|विवरण|सूचना)\s+)?(?:जारी|निर्गम(?:न|ित)?|प्रेषण)(?:\s+(?:करने|होने|केल्याचा|केल्याची))?(?:\s+(?:की|का))?",
     re.IGNORECASE,
 )
 _CELL_BREAK = re.compile(r"\n|[ \t]{2,}|\t|\|")

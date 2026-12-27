@@ -51,6 +51,7 @@ _CLAIMED_BEFORE = [
     r"दावे\s*की\s*(?:रकम|राशि|रक्कम)", r"दावा\s*केलेली\s*रक्कम", r"अनुरोधित\s*राशि",
     r"claimed\s+(?:was|is|as)", r"(?:final|total)\s+(?:hospital\s+)?bill\s+(?:[a-z]+\s+){0,6}total\s+of", r"claim(?:ed)?\s+as\s+per\s+(?:the\s+)?(?:claim\s+)?form", r"reimbursement\s+of\s+expenses\s+of",
     r"(?:आपके|आपका|आपला|आपले)\s*(?:दावे|दावा|क्लेम)",
+    r"claim\s+(?:papers|documents|form)\s+for",
     r"claim\s+(?:(?:was|is|has\s+been)\s+)?(?:registered|lodged|filed|made|received|submitted|raised|preferred)(?:\s+by\s+you)?\s+for(?:\s+(?:a|an)\s+(?:sum|amount)\s+of)?",
     r"(?:final|total)\s+(?:hospital\s+)?bill\s+(?:[a-z]+\s+){0,6}(?:for|of|is|was)",
     r"(?:अंतिम|रुग्णालयाच्या)\s*(?:बिलात|बिलावर|देयकात|देयकावर)\s*(?:एकूण)?",
@@ -63,6 +64,7 @@ _PAID_AFTER = [
     r"(?:is|are|was|has\s+been|will\s+be)\s+(?:paid|settled|released|approved|sanctioned)",
     r"(?:मान्य|मंजूर|स्वीकृत)\s*(?:करण्यात\s*आल[ेा]|केल[ेा]|किया\s*गया|की\s*गई)",
     r"(?:has|have|is|are)\s+(?:been\s+|being\s+)?(?:credited|transferred|remitted|payable(?!\s+by\s+(?:you|the\s+(?:patient|insured))))",
+    r"(?:इतक्या\s*)?रकमे(?:स|ला|वर)\s*(?:मंजूर|मान्य)", r"मं?जू?र\s*करून",
     r"(?:में|मध्ये)\s*(?:निपटा|स्वीकृत|मंजूर|सेटल)",
     r"की\s*स्वीकृति\s*(?:दी|प्रदान)",
     r"(?:की\s*राशि\s*)?(?:स्वीकृत|मं?जू?र)\s*(?:है|हैं|की\s*जा|किए\s*(?:गए|जाते))",
@@ -90,7 +92,7 @@ _CLAIMED_AFTER = [r"(?:के|का|की|चा|ची|चे|च्या)\s
     r"(?:की\s*राशि\s*)?के\s*लिए\s*(?:प्रतिपूर्ति\s*)?(?:प्रस्तुत\s*)?(?:किए\s*गए\s*)?(?:दावे|दावा|क्लेम|बिल)",
     r"(?:की|के|का|ची|च्या)\s*(?:राशि\s*की\s*|रकमेची\s*)?(?:माँग|मांग|मागणी)",
     r"(?:की|के)\s*प्रतिपूर्ति\s*(?:की\s*(?:माँग|मांग)|का\s*(?:दावा|अनुरोध)|हेतु|के\s*लिए)",
-    r"इतक्या\s*(?:रकमे|खर्चा)(?:ची\s*मागणी|च्या\s*(?:दाव्या|प्रतिपूर्ती)|चा\s*दावा)",
+    r"इतक्या\s*(?:रकमे|खर्चा)(?:ची\s*(?:मागणी|बिले)|च्या\s*(?:दाव्या|प्रतिपूर्ती)|चा\s*दावा)",
     r"(?:साठी|करिता)\s*(?:सादर\s*|दाखल\s*)?(?:केलेल्या\s*)?(?:दाव्या|दावा|क्लेम|बिला)",]
 
 # Sums that are none of the three: the words right before them ("sum insured of Rs.", "you have paid Rs."), or a rate after them.
@@ -178,7 +180,7 @@ def _classify(text: str, start: int, end: int, prev_end: int, next_start: int) -
         ending = re.match(r"[ \t]*(?:/-)?[ \t]*(?:का|के|की|चा|चे|ची)\s*(?:है|हैं|था|थी|आहे|होता|होती)", after)
         if ending and re.search(r"दावा|दावे|क्लेम|claim", before[-160:], re.IGNORECASE):
             hits.append(("claimed", start, end + ending.end()))
-    if [h[0] for h in hits] == ["paid", "claimed"] and (hits[0][1] < hits[1][1] or hits[0][2] > end and re.match(r"[ \t]*(?:/-)?[ \t]*(?:में|मध्ये)", after)):
+    if [h[0] for h in hits] == ["paid", "claimed"] and (hits[0][1] < hits[1][1] or hits[0][2] > end and re.match(r"[ \t]*(?:/-)?[ \t]*(?:में|मध्ये|(?:इतक्या\s*)?रकमे(?:स|ला|वर))", after)):
         hits.pop()  # "settled your claim for": the claim is only what was settled
     if not hits and _TOTAL_SUM_OF.search(before):
         sentence = _SENTENCE_END.split(text[start - len(before) : start])[-1]

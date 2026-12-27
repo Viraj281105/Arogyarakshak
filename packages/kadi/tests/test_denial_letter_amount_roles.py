@@ -365,3 +365,38 @@ def test_more_odd_texts_are_read_quickly(piece):
     start = time.perf_counter()
     read_letter(piece * (30_000 // len(piece)))
     assert time.perf_counter() - start < 3
+
+
+# ------------------------------------------ faults seen in the tenth held-out set after it was scored; lines invented
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("आम्ही आपला दावा रु. 60,000 इतक्या रकमेस मंजूर केला आहे.", (NONE, "60000", NONE)),
+        ("आपण एकूण रु. 81,500 इतक्या रकमेची बिले सादर केली होती.", ("81500", NONE, NONE)),
+        ("त्यापैकी रु. 60,000 मंजूर करून आपल्या खात्यात जमा करत आहोत.", (NONE, "60000", NONE)),
+        ("मंजूर रक्कम     : निरंक", (NONE, "0", NONE)),
+        ("Amount transferred         60,000.50", (NONE, "60000.50", NONE)),
+        # not a stated amount: the development labels say so, and a miss costs less than a wrong value
+        ("No amount is payable on this claim.", (NONE, NONE, NONE)),
+        ("No amount is payable by you.", (NONE, NONE, NONE)),
+        ("No amount is payable for gloves and masks.", (NONE, NONE, NONE)),
+        ("We have received your claim papers for Rs. 81,500/-\non 19-09-2026.", ("81500", NONE, NONE)),
+        ("हॉस्पिटलचे बिल: ₹81,500", ("81500", NONE, NONE)),
+        ("अस्पताल का बिल: ₹81,500", ("81500", NONE, NONE)),
+    ],
+)
+def test_plain_faults_found_after_the_tenth_set(text, expected):
+    assert amounts(text) == expected
+
+
+@pytest.mark.parametrize("row", ["Date & Time            : 14/11/2026  18:42", "सूचना दिनांक          : १४ नोव्हेंबर २०२६", "विवरण जारी करने की तिथि : 14/11/2026"])
+def test_more_labels_of_the_letters_own_date(row):
+    fact = read_letter("Example Insurance Co. Ltd.\n\nNotice\n\n" + row + "\nPolicy No: EX/12/3456\nAdmitted: 02/11/2026").letter_date
+    assert fact.value == "2026-11-14"
+
+
+@pytest.mark.parametrize("row", ["Date & Time of admission : 14/11/2026  18:42", "भर्ती सूचना दिनांक : 14/11/2026", "Claim intimation date & time: 14/11/2026"])
+def test_a_time_of_another_event_is_not_the_letters_date(row):
+    assert read_letter("Example Insurance Co. Ltd.\n\nNotice\n\n" + row + "\nPolicy No: EX/12/3456").letter_date.value is None

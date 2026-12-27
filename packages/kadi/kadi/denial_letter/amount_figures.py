@@ -32,7 +32,7 @@ _AMOUNT_RE = re.compile(_CURRENCY + _NUM)
 _AMOUNT_LABEL_THEN_NUMBER = re.compile(
     rf"(?:amount(?:[ \t]+[A-Za-z]+)?|राशि|रक्कम)[ \t:：\-–ः]*{_NUM}", re.IGNORECASE
 )
-_NIL_RE = re.compile(r"(?<![A-Za-z])(?:Nil|NIL|nil)(?![A-Za-z])|शून्य")
+_NIL_RE = re.compile(r"(?<![A-Za-z])(?:Nil|NIL|nil)(?![A-Za-z])|शून्य|निरंक")
 _WORDS_RE = re.compile(r"(?<![A-Za-z])Rupees[ \t]*\n?[ \t]*((?:[A-Za-z]+[ \t\-]+){0,12}[A-Za-z]+)", re.IGNORECASE)
 
 _UNITS = {

@@ -713,3 +713,43 @@ eight facts without the stated reason; how often the labelled reason is among th
 
 **Expected.** With the K3 reader, set 9 had 70 facts missed: 38 were amounts and 20 were stated reasons. If the stated reason stays at 11 of 36, the other eight facts must reach about 87% for recall to reach
 80%. That is possible but not likely at the first attempt. Amounts are also the easiest fact to get wrong, so the wrong-value rate may rise.
+
+## Tenth held-out set: the result (scored once, 2026-12-27, reader at `60a02bd`)
+
+**The pass mark is not met.** Recall is 82.1%, above 80% for the first time. Wrong values are 4.3%, above the 3% limit. The amounts, which K3b was about, are read well.
+Full output of both readers: `denial-letters-heldout10-result.json`.
+
+| Recall / wrong values, same 36 letters | Reader before K3b (`4649ba3`) | Reader after K3b (`60a02bd`) |
+|---|---|---|
+| **All nine facts (the pass mark)** | 72.1% / 4.0% | 82.1% / 4.3% |
+| The three amounts | 43.1% / 0.0% | 86.2% / 0.9% |
+| Eight facts without the stated reason | 80.0% / 0.4% | 91.6% / 0.7% |
+
+| Correct / wrong / missed / rightly left empty | Before | After |
+|---|---|---|
+| Claimed amount | 14/0/20/2 | 31/1/2/2 |
+| Paid amount | 10/0/6/20 | 11/0/5/20 |
+| Refused amount | 1/0/7/28 | 8/0/0/28 |
+| Insurer name | 34/0/2/0 | 34/0/2/0 |
+| Letter date | 32/0/3/1 | 32/0/3/1 |
+| Clause | 22/1/1/12 | 22/1/1/12 |
+| Policy number | 33/0/1/2 | 33/0/1/2 |
+| Claim number | 26/0/2/8 | 26/0/2/8 |
+| Stated reason | 9/12/15/0 | 9/12/15/0 |
+
+The labelled reason was among the options offered in 26 of 36 letters. Labels the authors flagged as doubtful, six of them stated reasons, were noted before the score (README); nothing was relabelled.
+
+**Reading it.**
+
+- **The stated reason alone keeps the reader from the pass mark: 12 of the 14 wrong values.** K3b did not touch it, and both readers get the same 12 wrong. With the other two wrong values, at most 7 wrong
+  reasons would fit the limit. Leaving the reason out whenever it is unsure would not do either: without its 9 correct ones recall is under 80%. So the choice itself must get better.
+- In the apps the person picks the reason whenever there are two or more options (`docs/design/denial-letter-confirm.md`), so a wrong one is not used unseen. That does not change the score.
+- On set 9 the halves were the other way round: wrong values passed, recall did not. No set has passed both. The two sets must not be combined into a pass.
+- The expectation written before the score was too low for recall. The one new wrong value is an approved sum read as the claimed one ("आपला दावा रु. ... मंजूर").
+- The letters come from the same kind of author as set 9, and set 9 was studied for these rules. That may flatter the amounts.
+- The writers' starting context named the amounts as the weak point (README). They saw no rule and no wording.
+
+**After the score** I read the errors and fixed plain faults from invented lines, tests first: that wrong value, "निरंक" for nil, "Amount transferred", "हॉस्पिटलचे बिल", "claim papers for Rs.", "Date & Time:", "सूचना दिनांक". That is
+**not** part of the score. One gap stays on purpose: "no amount is payable under this claim" is labelled 0 paid in this set and "not stated" in the development set, so it is not read.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the stated reason, then an eleventh set.

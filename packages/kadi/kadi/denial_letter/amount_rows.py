@@ -49,7 +49,7 @@ _CLAIMED = _words(
 # These name the claimed amount only beside a word for a sum: "Claim 81275" may be the number of the claim.
 _CLAIMED_WEAK = _words("claim bill bills cost costs expenses charges invoice reimbursement दावा दावे क्लेम बिल बिलों खर्च व्यय लागत बिले प्रतिपूर्ति")
 _PAID = _words(
-    "paid payable approved settled settlement sanctioned released admissible admitted authorised authorized allowed"
+    "paid payable approved settled settlement sanctioned released transferred credited remitted admissible admitted authorised authorized allowed"
     " स्वीकृत मंजूर अनुमोदित भुगतान देय अदा दिलेली मान्य"
 )
 _DENIED = _words(
@@ -86,7 +86,7 @@ def _role_of_words(label: str) -> Optional[str]:
         return "denied"
     if paid:  # what the patient pays is not what the insurer pays
         return None if _BY_THE_PERSON.search(label) else "paid"
-    return "claimed" if claimed or weak and words & (_AMOUNT_WORDS | {"hospital"}) else None
+    return "claimed" if claimed or weak and words & (_AMOUNT_WORDS | {"hospital", "अस्पताल", "हॉस्पिटलचे", "रुग्णालयाचे"}) else None
 
 
 def role_of_label(label: str) -> Tuple[Optional[str], str]:
@@ -103,7 +103,7 @@ def role_of_label(label: str) -> Tuple[Optional[str], str]:
 
 _CURRENCY = r"(?:(?:Rs|INR)[ \t]?\.?|₹|रु(?:पये|पए)|रु[ \t]?\.?|रू[ \t]?\.?)"
 _FIGURE = rf"{_D}+(?:[ \t]?,[ \t]?{_D}{{2,3}})*(?:\.[0-9]{{1,2}})?"
-_NIL = r"(?:Nil|NIL|nil|शून्य)(?![A-Za-z\u0900-\u097F])"
+_NIL = r"(?:Nil|NIL|nil|शून्य|निरंक)(?![A-Za-z\u0900-\u097F])"
 _ROW = re.compile(
     rf"[ \t|,;*•>]*+(?:(?:[Ll]ess|LESS)[ \t]*:[ \t]*)?(?P<label>[^|:：—\t\n]{{2,70}}?)[ \t|:：—–ः\-]++"
     rf"(?:(?:{_CURRENCY}[ \t]*+)?(?P<nil>{_NIL})|(?P<cur>{_CURRENCY})[ \t]*+(?P<num>{_NUM})|(?P<bare>(?=[OolI]{{0,2}}[0-9]){_FIGURE}))",
