@@ -173,7 +173,8 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 |---|---|---|---|
 | K1 | OCR: compare the current engine with a layout-aware one on the same pages (roadmap experiment 4; model download needs approval) | M | A measured decision |
 | K2 | Photo quality check on the phone, before upload (experiment 3) | M | Flags most unreadable photos, rarely blocks a good one |
-| K3 | Letter reader: clause, date, insurer name; fix on the development set, measure on a new held-out set | M | BimaNyay pass mark |
+| K3 | Letter reader: clause, date, insurer name; fix on the development set, measure on a new held-out set | M | BimaNyay pass mark. **Measured 2026-12-27 on 36 new letters: not met.** Wrong values 2.8% (limit 3%), recall 68.8% (needs 80%). Clause, date and insurer name are done (recall 55.3% before, 87.2% after). |
+| K3b | Letter reader: claimed, paid and refused amounts (24 of 35 claimed amounts missed), then a tenth held-out set | M | BimaNyay pass mark |
 | K4 | Readers for policy documents, discharge summaries and prescriptions, with a confirm screen each | L | Recall and wrong-value rate per document type |
 | K5 | Identifier masking for unlabelled names and numbers (known issue 5) | M | Measured miss rate; server masking stays on |
 | K6 | One case, one set of facts: a fact confirmed once is reused by all five modules | M | Nothing is typed twice |

@@ -58,6 +58,8 @@ def test_more_ways_to_label_the_letter_date(line):
         "कागदपत्रे मिळाल्याची तारीख: 20-10-2026",
         "दस्तावेज़ प्राप्ति तिथि: 20-10-2026",
         "Payment date: 20/10/2026",
+        "Paid by      : NEFT, dated 20-10-2026",
+        "भुगतान का तरीका   : एनईएफटी, दिनांक 20-10-2026",
         "Policy start date : 20/10/2026",
         "जन्म तिथि: 20/10/1986",
         "Date of birth: 20/10/1986",
@@ -318,3 +320,35 @@ def test_a_clause_is_neither_a_claim_number_nor_cut_short(text, expected):
 )
 def test_other_names_do_not_replace_the_letterhead(text):
     assert read(text, "insurer_name") == ("found", "Specimen Insurance Co. Ltd.")
+
+
+# ------------------------------------------ faults seen in the ninth held-out set after it was scored; lines invented
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "दिनांक: शनि, 14 नोव्हें 2026, दुपारी 3:26",
+        "दिनांक: शनि, 14 नोव्हेंबर 2026, 11:08",
+        "Ref: EX/REP/77/2026                    14th November, 2026",
+    ],
+)
+def test_a_short_weekday_or_a_date_at_the_right_edge(line):
+    assert read(HEAD + line + "\nYour claim is rejected.", "letter_date") == ("found", "2026-11-14")
+
+
+@pytest.mark.parametrize("row", ["From: Specimen Health Insurance Ltd. - Cashless Desk", "प्रेषक: Specimen Health Insurance Ltd. - कॅशलेस कक्ष"])
+def test_the_insurer_in_a_sender_row(row):
+    assert read(row + "\nTo: Asha\nYour request is refused.", "insurer_name") == ("found", "Specimen Health Insurance Ltd.")
+
+
+@pytest.mark.parametrize(
+    "text, clause",
+    [
+        ("Rejected under Clause 5.4 (Hazardous or\nadventure sports) of the policy.", "Clause 5.4 (Hazardous or adventure sports)"),
+        ("Rejected under Clause 5.4\n(Hazardous sports) of the policy.", "Clause 5.4 (Hazardous sports)"),
+        ("दावा नाकारला आहे . ( अट क्र . 6.3 )", "अट क्र . 6.3"),
+    ],
+)
+def test_a_clause_title_over_two_lines_and_a_spaced_dot(text, clause):
+    assert read(HEAD + text, "clause_cited") == ("found", clause)

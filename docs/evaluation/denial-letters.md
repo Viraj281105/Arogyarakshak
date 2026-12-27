@@ -659,3 +659,42 @@ Reported beside it, decided now:
 
 **Expected.** On the development letters most wrong values are stated reasons (28 of 51), which K3 does not touch. So the wrong-value half of the
 pass mark may well fail even if the three facts are read well. If it does, that is the result.
+
+## Ninth held-out set: the result (scored once, 2026-12-27, reader at `5d5f1ab`)
+
+**The pass mark is not met.** Wrong values are 2.8%, inside the 3% limit. Recall is 68.8%, below 80%. The three facts K3 was about improved clearly.
+Full output of both readers: `denial-letters-heldout9-result.json`.
+
+| Recall / wrong values, same 36 letters | Reader before K3 (`7bfcb05`) | Reader after K3 (`5d5f1ab`) |
+|---|---|---|
+| **All nine facts (the pass mark)** | 56.9% / 3.7% | 68.8% / 2.8% |
+| Insurer name, date and clause | 55.3% / 6.5% | 87.2% / 3.7% |
+| Eight facts without the stated reason | 61.3% / 2.4% | 75.1% / 1.4% |
+
+| Correct / wrong / missed / rightly left empty | Before | After |
+|---|---|---|
+| Insurer name | 19/2/15/0 | 32/1/3/0 |
+| Letter date | 19/3/12/2 | 29/1/4/2 |
+| Clause | 14/2/8/12 | 21/2/1/12 |
+| Policy number | 31/0/3/2 | 31/0/3/2 |
+| Claim number | 28/0/1/7 | 28/0/1/7 |
+| Claimed amount | 11/0/24/1 | 11/0/24/1 |
+| Paid amount | 8/0/7/21 | 8/0/7/21 |
+| Refused amount | 3/0/7/26 | 3/0/7/26 |
+| Stated reason | 11/5/20/0 | 11/5/20/0 |
+
+The labelled reason was among the options offered in 29 of 36 letters. The authors flagged 17 doubtful labels before the score (README); nothing was relabelled.
+
+**Reading it.**
+
+- The change itself is measured on the same letters: 30 more of 94 facts read correctly, and wrong values down from 7 to 4.
+- These letters are harder for the reader than set 8 was: the old reader finds 57% here and found 77% there. So a score on 12 letters from one author said little.
+- **The claimed amount is the largest gap: 24 of 35 missed.** It stands under words the rules do not know ("Estimated cost", "Amount requested", "Total bill", "Bills submitted", "अनुमानित खर्च", "मागणी") or in
+  the total row of a table without "Rs.". The expectation written before the score was wrong here: it named the stated reason as the obstacle.
+- The stated reason: 5 wrong and 20 missed. Not touched by K3.
+- 36 letters are still few. For 9 wrong values in 324 the true rate can lie on either side of 3%.
+
+**After the score** I read the errors and fixed plain faults from invented lines, tests first: a clause title that wraps to the next line, "क्र ." with a space, a short weekday ("सोम,"), a date at the right edge of
+a line, a "From:" row with a company, and a payment date after "NEFT,". On these letters the three facts then reach 89 of 94 with 1 wrong value. That is a check that the faults are gone, **not** a score.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the amounts, then a tenth set.

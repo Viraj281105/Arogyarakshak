@@ -109,7 +109,7 @@ _LABEL = re.compile(
 )
 _AFTER_LABEL = re.compile(r"[ \t]*(?P<mark>[:：ः\-–.|]*)[ \t]*(?:the[ \t]+)?", re.IGNORECASE)
 _WEEKDAY = re.compile(
-    r"(?:(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?\.?|(?:सोम|मंगळ|मंगल|बुध|गुरु|गुरू|शुक्र|शनि|रवि)वार)[ \t]*,?[ \t]*",
+    r"(?:(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?\.?|(?:सोम|मंगळ|मंगल|बुध|गुरु|गुरू|शुक्र|शनि|रवि)(?:वार)?)[ \t]*,?[ \t]*",
     re.IGNORECASE,
 )
 # What may stand before the label in its cell when the label names the letter: "Letter date", "पत्र की तिथि".
@@ -121,7 +121,7 @@ _NAMES_THE_LETTER = re.compile(
 )
 _CELL_BREAK = re.compile(r"\n|[ \t]{2,}|\t|\|")
 # A value ends just before the label ("Ref: EX/77 Date:"), or a sentence does.
-_VALUE_BEFORE = re.compile(r"(?:^|\s)\S*[0-9]\S*$|[:：]\s*\S+$|[.।]$")
+_VALUE_BEFORE = re.compile(r"(?:^|\s)\S*[0-9]\S*$|[:：]\s*\S*[^\s,]$|[.।]$")
 _CLEAR_AFTER = re.compile(
     r"[ \t]*(?:[.,;)\]।]*[ \t]*(?:\n|$|\|)|[ \t]{2,}|\t|,?[ \t]*(?:at[ \t]+)?[0-9]{1,2}[:.][0-9]{2}(?![0-9])|[,;]?[ \t]*[^\W\d_][^:：\n]{0,24}[:：])"
 )
@@ -151,6 +151,12 @@ def _runs_on_from_the_line_above(text: str, start: int) -> bool:
     return len(above) >= _WRAPPED_LINE_CHARS and not above.endswith((".", "।", ":", "!"))
 
 
+def _starts_with_a_place(text: str, start: int) -> bool:
+    """Only a place stands before the label in the whole line ("पुणे, दि. ..."), not "Paid by : NEFT, dated ..."."""
+    line = text.rfind("\n", 0, start) + 1
+    return bool(_PLACE.fullmatch(text[max(line, start - 80) : start].lstrip()))
+
+
 def _labelled(text: str) -> List[Tuple[str, int, int]]:
     """(ISO date, start, end) for each label that is the letter's own."""
     found = []
@@ -165,7 +171,7 @@ def _labelled(text: str) -> List[Tuple[str, int, int]]:
         marked = bool(re.search(r"[:：ः|]", after.group("mark")))
         before = _cell_before(text, m.start())
         names_letter = bool(_NAMES_THE_LETTER.fullmatch(before))
-        if before and not (names_letter or _VALUE_BEFORE.search(before) or _PLACE.fullmatch(before)):
+        if before and not (names_letter or _VALUE_BEFORE.search(before) or _starts_with_a_place(text, m.start())):
             continue
         if _RANGE_AFTER.match(text, hit[1]):
             continue
@@ -179,7 +185,8 @@ def _labelled(text: str) -> List[Tuple[str, int, int]]:
 def _alone_on_a_line(text: str, lines: List[Tuple[int, str]]) -> List[Tuple[str, int, int]]:
     found = []
     for offset, line in lines:
-        start = offset + len(line) - len(line.lstrip())
+        cells = re.split(r"[ \t]{3,}", line.rstrip())
+        start = offset + len(line.rstrip()) - len(cells[-1].lstrip())  # the last cell: the date may stand at the right edge
         end = offset + len(line.rstrip().rstrip("."))
         for lead in (None, _PLACE, _WEEKDAY):
             m = lead.match(text, start) if lead else None

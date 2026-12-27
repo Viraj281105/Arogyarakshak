@@ -14,9 +14,9 @@ from kadi.denial_letter.models import LetterFact
 _NUM = r"(?:(?-i:[A-Z]{1,2})[.\-]?)?\d{1,3}(?:[.\-]\d{1,3})*(?:[A-Za-z](?![A-Za-z]))?(?:\.[a-z]{1,4}(?![A-Za-z]))*(?![A-Za-z0-9]|/\d)"
 _ROMAN = r"(?-i:[IVX]{1,5})(?![A-Za-z])"
 _SUB = r"(?:[ \t]?\(\s*[A-Za-z0-9\u0900-\u097F]{1,4}\s*\))"
-_NAME = r"(?:[ \t]*\((?!(?:see|refer|copy|enclosed|attached|देखें|पाहा)\b)[^()\n]{3,60}\))?"
+_NAME = r"(?:[ \t]*\n?[ \t]*\((?!(?:see|refer|copy|enclosed|attached|देखें|पाहा)\b)(?=[^()]{3,60}\))[^()\n]+(?:\n[^()\n]+)?\))?"
 # "Clause No. 4.2", "खंड क्रमांक 4.2", "कलम क्र. 4.2".
-_NUMBERED = r"(?:\s*(?:No\.?|Number|क्रमांक|क्र\.?|संख्या|सं\.?|नं\.?)(?:\s*[:：])?)"
+_NUMBERED = r"(?:\s*(?:No\.?|Number|क्रमांक|क्र[ \t]?\.|क्र|संख्या|सं\.?|नं\.?)(?:\s*[:：])?)"
 _DECIMAL_OR_SUB = rf"(?=\d+(?:\.\d|{_SUB}))"
 _PART = rf"(?:(?:Section|Part|Chapter|Annexure|Schedule|भाग|परिशिष्ट|अनुलग्नक)\s+(?:{_ROMAN}|(?-i:[A-H])(?![A-Za-z])|\d{{1,3}}(?:\.\d{{1,3}})*)\s*[,:\-–]\s*)"
 

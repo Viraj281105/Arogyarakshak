@@ -36,8 +36,8 @@ _NOT_A_NAME = re.compile(
 _HEADING = re.compile(r"claim|notice|letter|settlement|decision|department|scheme|दाव|क्लेम|सूचना|पत्र|विभाग|योजना|निर्णय", re.IGNORECASE)
 _GAP = re.compile(r"\s{3,}|\t|\|")
 _ROW = re.compile(
-    r"[ \t]*(?:(?:Name\s+of\s+(?:the\s+)?)?(?:Insurer|Insurance\s+Company|Insurance\s+Co\.?)(?:\s+Name|'s\s+Name)?"
-    r"|(?:बीमाकर्ता|बीमा\s+(?:कंपनी|कम्पनी)|विमाकर्ता|विमा\s+कंपनी)(?:\s+का\s+नाम|चे\s+नाव)?)[ \t]*[:：][ \t]*(?P<name>[^\n]{3,140})",
+    r"[ \t]*(?:(?:Name\s+of\s+(?:the\s+)?)?(?:Insurer|Insurance\s+Company|Insurance\s+Co\.?)(?:\s+Name|'s\s+Name)?|From"
+    r"|(?:बीमाकर्ता|बीमा\s+(?:कंपनी|कम्पनी)|विमाकर्ता|विमा\s+कंपनी|प्रेषक)(?:\s+का\s+नाम|चे\s+नाव)?)[ \t]*[:：][ \t]*(?P<name>[^\n]{3,140})",
     re.IGNORECASE,
 )
 _BEHALF = re.compile(
