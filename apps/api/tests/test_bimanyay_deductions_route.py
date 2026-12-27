@@ -53,3 +53,21 @@ def test_every_kind_billnyay_gives_a_line_is_accepted():
 
     lines = [{"description": "x", "amount": 1, "kind": kind} for kind in get_args(LineKind)]
     assert client.post(URL, json={"deducted_amount": 1, "lines": lines}).status_code == 200
+
+
+def test_limits_on_the_claim_on_an_item_and_on_each_room_are_used():
+    """ADR-062. Ward 3 days within 5,000; single room 6,000 over; ambulance 3,000 over; left 71,000; deductible 10,000."""
+    lines = [
+        {"description": "General ward 3 days", "amount": 9000}, {"description": "Single room", "amount": 16000, "kind": "room", "days": 2},
+        {"description": "Ambulance", "amount": 5000, "limit": 2000}, {"description": "Medicines", "amount": 50000},
+    ]
+    policy = {"room_limit_per_day": 5000, "room_days": 5, "deductible": 10000}
+    r = client.post(URL, json={"deducted_amount": 19000, "lines": lines, "policy": policy}).json()
+    best = r["calculations"][0]
+    assert best["fit"] == "exact" and [s["rule"] for s in best["steps"]] == ["item_limit", "room_limit", "deductible"]
+    assert r["line_days"] == [3, 2, None, None]
+
+
+def test_a_negative_limit_on_an_item_is_refused():
+    lines = [{"description": "Ambulance", "amount": 5000, "limit": -1}]
+    assert client.post(URL, json={"deducted_amount": 10, "lines": lines}).status_code == 422

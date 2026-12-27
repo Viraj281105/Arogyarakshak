@@ -36,6 +36,6 @@ the co-payment.
 ## Consequences
 - A wrong group gives a wrong sum. The groups are shown and can be changed, and a missing room charge is said.
 - Two unrelated lines can make up a rest by chance, more easily on a long bill. The panel says "it fits only if", never "this is what they did".
-- Not handled: deductibles, limits on single items or on intensive care, a limit on the whole claim, two rooms at different rates, a room limit
-  as a percentage (the person works out the rupees).
+- Not handled here: deductibles, limits on single items or on intensive care, a limit on the whole claim, two rooms at different rates. **Added in ADR-062.**
+  A room limit as a percentage is not handled (the person works out the rupees).
 - The word list, the three ways and the Hindi and Marathi wording are unreviewed. Never tried on a real settlement.

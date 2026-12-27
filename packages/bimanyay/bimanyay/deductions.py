@@ -5,7 +5,7 @@ Pure arithmetic on numbers the person typed or confirmed: which bill lines, adde
 the insurer deducted. It never says the insurer was wrong or right. A match shows where the money may have gone,
 so the person can ask the insurer to name the lines; no match is a normal answer (the insurer may have applied a
 percentage, a sub-limit or a room-rent proportion that no sum of lines reproduces). When the person gives what their
-policy says about the room or a co-payment, `part_payment` works those out as well (ADR-061).
+policy says about its limits, `part_payment` works those out as well (ADR-061, ADR-062).
 
 * amounts are compared in whole paise; a candidate must equal the deduction within TOLERANCE_PAISE;
 * sets of one or two lines are searched on any bill (hashed); sets of three or four only on bills of at most
@@ -22,7 +22,8 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 from bimanyay.part_payment import (
-    MAX_REPORTED, Calculation, ChargeGroup, MatchedSet, PolicyCuts, calculations, find_sets, group_of, room_check, whole_percent,
+    MAX_REPORTED, Calculation, ChargeGroup, ChargeLine, MatchedSet, PolicyCuts, RoomCheck, calculations, days_of, find_sets, group_of,
+    room_check, round_sum, whole_percent,
 )
 from kadi.line_categories import LineCategory
 
@@ -54,6 +55,8 @@ class BillLine(BaseModel):
     amount: float = Field(..., ge=0, le=100_000_000)
     kind: Optional[LineCategory] = Field(None, description="BillNyay's kind for this line, if it has one.")
     group: Optional[ChargeGroup] = Field(None, description="The person's own choice of how a room limit treats this line. It wins over kind.")
+    limit: Optional[float] = Field(None, ge=0, le=100_000_000, allow_inf_nan=False, description="The most the policy pays for this item. Not used on a room line.")
+    days: Optional[float] = Field(None, ge=0.01, le=366, allow_inf_nan=False, description="How many days this room charge is for. If empty, read from the line.")
 
     @field_validator("description")
     @classmethod
@@ -82,9 +85,12 @@ class DeductionMatchResult(BaseModel):
     searched_sets_up_to: int
     policy: PolicyCuts = Field(default_factory=PolicyCuts, description="The policy facts that were used.")
     groups: List[ChargeGroup] = Field(default_factory=list, description="How a room limit treats each line, in the order sent.")
-    room_check: Literal["not_asked", "no_room_line", "within_limit", "above_limit"] = "not_asked"
+    line_days: List[Optional[float]] = Field(default_factory=list, description="The days used for each room line, in the order sent.")
+    room_check: RoomCheck = "not_asked"
+    room_days_found: Optional[float] = Field(None, description="Set when the days on the room lines do not add up to room_days: the rooms are then taken together.")
     calculations: List[Calculation] = Field(default_factory=list, description="One for each way the given policy facts can be applied, best fit first.")
     whole_percent: Optional[int] = Field(None, description="Set when the deduction is this round percentage of the bill and no co-payment was given.")
+    round_sum: Optional[float] = Field(None, description="Set when the deduction is a round sum that no lines explain and no deductible was given.")
     notice: str = NOTICE
     consumable_notice: str = CONSUMABLE_NOTICE
 
@@ -134,8 +140,10 @@ def match_deduction(data: DeductionMatchInput) -> DeductionMatchResult:
     bill_total = round(sum(paise) / 100, 2)
     deducted = round(target / 100, 2)
     policy = data.policy or PolicyCuts()
-    amounts = [p / 100 for p in paise]
     groups = [line.group or group_of(line.description, line.kind) for line in data.lines]
+    days = [(line.days or days_of(line.description)) if group == "room" else None for line, group in zip(data.lines, groups)]
+    charges = [ChargeLine(line.description, p / 100, group, line.limit, d) for line, p, group, d in zip(data.lines, paise, groups, days)]
+    checked, days_found = room_check(charges, policy)
     return DeductionMatchResult(
         outcome=outcome,
         matches=matches,
@@ -148,7 +156,10 @@ def match_deduction(data: DeductionMatchInput) -> DeductionMatchResult:
         searched_sets_up_to=depth,
         policy=policy,
         groups=groups,
-        room_check=room_check(amounts, groups, policy),
-        calculations=calculations(deducted, [line.description for line in data.lines], amounts, groups, consumables, policy),
+        line_days=days,
+        room_check=checked,
+        room_days_found=days_found,
+        calculations=calculations(deducted, charges, consumables, policy),
         whole_percent=whole_percent(deducted, bill_total) if policy.co_payment_percent is None else None,
+        round_sum=round_sum(deducted) if outcome == "no_match" and policy.deductible is None else None,
     )

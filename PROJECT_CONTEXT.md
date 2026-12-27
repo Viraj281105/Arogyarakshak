@@ -20,8 +20,8 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-27, plan item I8, part payment from the policy's limits — branch `feat/bimanyay-part-payments`, on top of `feat/bimanyay-ask-missing`):** the part-payment panel now works out what a room limit and a
-  co-payment would cut, step by step (ADR-061). Details in section 8. Never tried on a real settlement. Next in the timetable: K3 (letter reader), K5 (masking); then I5.
+- **Newest (2026-12-27, plan item I8, part payment from the policy's limits — PR 273, then branch `feat/bimanyay-more-policy-limits` on top of it):** the part-payment panel now works out what the limits in the policy
+  would cut, step by step: room limit and co-payment (ADR-061), then deductible, limit on the claim or one item, and two rooms (ADR-062). Details in section 8. Never tried on a real settlement. Next in the timetable: K3 (letter reader), K5 (masking); then I5.
 - **Before that (2026-12-27, plan item I4, one missing fact at a time — branch `feat/bimanyay-ask-missing`, on top of `feat/bimanyay-letter-facts`):** after a check, web and phone ask only what can still
   change the result, one question at a time, and check again (ADR-060). Details in section 8. Hindi and Marathi wording and the rules are unreviewed. Next: I8.
 - **Before that (2026-12-27, plan item I3, rules use the letter's own facts — branch `feat/bimanyay-letter-facts`, on top of `feat/bimanyay-source-pack`):** a value read from the letter reaches a rule only
@@ -238,13 +238,16 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-27) — BimaNyay: part payment from the policy's limits (I8, branch `feat/bimanyay-part-payments`)
+### Task (2026-12-27) — BimaNyay: part payment from the policy's limits (I8, PR 273 and branch `feat/bimanyay-more-policy-limits`)
 - **Where:** `bimanyay/part_payment.py` (arithmetic), used by `deductions.py`; `packages/api-client/src/partPayment.ts` (what both apps share); `PolicyCalculations.tsx` and `partPaymentWords.ts` in each app.
 - **Works forwards from what the person typed.** Do not connect `settlement.py`, which guesses the policy; it waits for real settlements.
 - **No ground and no legal source.** The 2020 circular on room rent was replaced and nothing in force was found, so all three ways are shown.
+- **Order of the cuts:** lines not covered, limits on single items, room, same share, then deductible, limit on the claim, co-payment. Another order of the last three is shown only when it alone fits.
+- **Two rooms** are kept apart only when the days on their lines add up to the stay. Limits and days are kept by `lineKey`, so two lines with one name stay apart.
 - BillNyay's `kind` goes with each line. The person's own group wins. ICU is kept out of the room, in Hindi and Marathi too.
-- **Checked:** Python, web and phone tests, 300 invented bills redone step by step; the web flow in Marathi at phone width with a bill from a case; the phone panel in the phone app's browser build, in Marathi. Not run on a device.
-- **Open:** deductibles, limits on single items, two rooms at different rates. Wording and groups are unreviewed (row 27 of the review sheet).
+- **Checked:** Python, web and phone tests, 700 invented bills redone step by step; the web flow in Marathi at phone width with a bill from a case; the phone panel in the phone app's browser build, in Marathi. Not run on a device.
+- **Phone bundle:** 2,289,488 B, 10.5 KB under the limit. The next feature with new wording must measure it first.
+- **Open:** network tariffs and "reasonable and customary" cuts. The order, the groups and the wording are unreviewed (row 28 of the review sheet).
 
 ### Task (2026-12-27) — BimaNyay: one missing fact at a time (I4, branch `feat/bimanyay-ask-missing`)
 - **Where:** `bimanyay/open_questions.py` finds what is worth asking by running every set of answers through the rules; `packages/api-client/src/openQuestions.ts` holds what both apps share; `NextQuestion.tsx` in each app shows it.

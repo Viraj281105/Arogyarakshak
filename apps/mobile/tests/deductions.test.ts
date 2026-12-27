@@ -75,7 +75,7 @@ describe('a pasted bill (mobile)', () => {
 describe('the bill lines in the case (mobile)', () => {
   it('asks the case audit and offers its lines as text', async () => {
     const seen = answerWith({ audit_items: [{ item_name: 'MRI\nscan', charged: 6500, kind: 'tests' }, { item_name: 'Room 3 days', charged: 100, kind: 'room' }] });
-    assert.deepEqual(await caseBill('CASE 1'), { text: 'MRI scan: 6500\nRoom 3 days: 100', kinds: { 'MRI scan': 'tests', 'Room 3 days': 'room' }, roomDays: '3' });
+    assert.deepEqual(await caseBill('CASE 1'), { text: 'MRI scan: 6500\nRoom 3 days: 100', kinds: { 'MRI scan': 'tests', 'Room 3 days': 'room' }, facts: {}, roomDays: '3' });
     assert.ok(seen[0].url.endsWith('/api/v1/billnyay/cases/CASE%201/audit') || seen[0].url.endsWith('/api/v1/billnyay/cases/CASE 1/audit'), seen[0].url);
     assert.equal(seen[0].init.method, 'POST');
   });
@@ -136,8 +136,8 @@ describe('the panel on the BimaNyay screen (mobile)', () => {
     assert.match(panel(), /short word list of this project/);
   });
   it('sends the kinds, the choices and the policy facts, and shows the calculations', () => {
-    assert.match(panel(), /linesToSend\(lines, kinds, chosen\), policy: readPolicy\(policy\)/);
-    assert.match(panel(), /<PolicyCalculations result=\{result\} lines=\{lines\} onGroup=\{regroup\} \/>/);
+    assert.match(panel(), /linesToSend\(lines, kinds, chosen, written\), policy: readPolicy\(policy\)/);
+    assert.match(panel(), /<PolicyCalculations result=\{result\} lines=\{lines\} facts=\{facts\} onGroup=\{regroup\} onFact=\{writeFact\} \/>/);
   });
   it('keeps the bill in component state only', () => {
     assert.doesNotMatch(panel() + read('screens/bimanyay/PolicyCalculations.tsx'), /SecureStore|AsyncStorage|useOfflineQueue|useOfflineStorage|enqueueAction|console\./);

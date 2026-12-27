@@ -1128,6 +1128,20 @@
             "title": "Amount",
             "type": "number"
           },
+          "days": {
+            "anyOf": [
+              {
+                "maximum": 366.0,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many days this room charge is for. If empty, read from the line.",
+            "title": "Days"
+          },
           "description": {
             "maxLength": 200,
             "minLength": 1,
@@ -1162,6 +1176,20 @@
               }
             ],
             "description": "BillNyay's kind for this line, if it has one."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most the policy pays for this item. Not used on a room line.",
+            "title": "Limit"
           }
         },
         "required": [
@@ -2794,6 +2822,21 @@
             "title": "Groups",
             "type": "array"
           },
+          "line_days": {
+            "description": "The days used for each room line, in the order sent.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Line Days",
+            "type": "array"
+          },
           "match_count": {
             "default": 0,
             "title": "Match Count",
@@ -2847,6 +2890,30 @@
             ],
             "title": "Room Check",
             "type": "string"
+          },
+          "room_days_found": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the days on the room lines do not add up to room_days: the rooms are then taken together.",
+            "title": "Room Days Found"
+          },
+          "round_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the deduction is a round sum that no lines explain and no deductible was given.",
+            "title": "Round Sum"
           },
           "searched_sets_up_to": {
             "title": "Searched Sets Up To",
@@ -5681,6 +5748,20 @@
       "PolicyCuts": {
         "description": "What the person reads in their policy. None means not given, and is never filled in.",
         "properties": {
+          "claim_limit": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most the policy pays for this claim.",
+            "title": "Claim Limit"
+          },
           "co_payment_percent": {
             "anyOf": [
               {
@@ -5694,6 +5775,20 @@
             ],
             "description": "0 means the policy has none.",
             "title": "Co Payment Percent"
+          },
+          "deductible": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0 means the policy has none.",
+            "title": "Deductible"
           },
           "room_days": {
             "anyOf": [
@@ -6939,7 +7034,7 @@
         "type": "object"
       },
       "Step": {
-        "description": "One cut. not_covered: the items. room_limit: base minus limit x days. same_share: base x the room cut / the room charge.\nco_payment: that percentage of base.",
+        "description": "One cut, with every figure needed to redo it. not_covered: the items. item_limit: base minus that line's limit.\nroom_limit: base, plus whole_stay x days / room_days, minus the limit x days. same_share: base x room_cut / room_charge.\ndeductible: that sum, or base if smaller. claim_limit: base minus the limit. co_payment: that percentage of base.",
         "properties": {
           "amount": {
             "description": "The amount it takes off.",
@@ -6951,15 +7046,76 @@
             "title": "Base",
             "type": "number"
           },
+          "days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The days this room limit counts.",
+            "title": "Days"
+          },
+          "line_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line an item limit is for, or the room when there were several.",
+            "title": "Line Index"
+          },
+          "room_charge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Charge"
+          },
+          "room_cut": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Cut"
+          },
           "rule": {
             "enum": [
               "not_covered",
+              "item_limit",
               "room_limit",
               "same_share",
+              "deductible",
+              "claim_limit",
               "co_payment"
             ],
             "title": "Rule",
             "type": "string"
+          },
+          "whole_stay": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Room charges for the whole stay, spread over the rooms by days.",
+            "title": "Whole Stay"
           }
         },
         "required": [

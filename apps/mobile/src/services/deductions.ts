@@ -53,13 +53,13 @@ export function linesAsText(lines: BillLine[]): string {
 
 export type CaseBill = Omit<ReturnType<typeof billFromAudit>, 'lines'> & { text: string };
 
-/** The case's bill from its audit: lines as text, their kinds and the days in the room. Null when the case has none.
+/** The case's bill from its audit: lines as text, their kinds, and the days it gives for the room. Null when the case has none.
  *  Rejects when it cannot be fetched. */
 export async function caseBill(caseId: string): Promise<CaseBill | null> {
   const audit = await api.billnyay.audit(caseId);
   if (audit.audit_items.length === 0) return null;
-  const { lines, kinds, roomDays } = billFromAudit(audit.audit_items);
-  return { text: linesAsText(lines), kinds, roomDays };
+  const { lines, kinds, facts, roomDays } = billFromAudit(audit.audit_items);
+  return { text: linesAsText(lines), kinds, facts, roomDays };
 }
 
 /** The answer about the lines as an interface sentence and its values. Null when no lines add up but a calculation from the

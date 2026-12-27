@@ -2927,6 +2927,11 @@ export interface components {
         BillLine: {
             /** Amount */
             amount: number;
+            /**
+             * Days
+             * @description How many days this room charge is for. If empty, read from the line.
+             */
+            days?: number | null;
             /** Description */
             description: string;
             /**
@@ -2936,6 +2941,11 @@ export interface components {
             group?: ("room" | "related" | "medicines" | "other") | null;
             /** @description BillNyay's kind for this line, if it has one. */
             kind?: components["schemas"]["LineCategory"] | null;
+            /**
+             * Limit
+             * @description The most the policy pays for this item. Not used on a room line.
+             */
+            limit?: number | null;
         };
         /**
          * BillLineCount
@@ -3609,6 +3619,11 @@ export interface components {
              */
             groups?: ("room" | "related" | "medicines" | "other")[];
             /**
+             * Line Days
+             * @description The days used for each room line, in the order sent.
+             */
+            line_days?: (number | null)[];
+            /**
              * Match Count
              * @default 0
              */
@@ -3640,6 +3655,16 @@ export interface components {
              * @enum {string}
              */
             room_check: "not_asked" | "no_room_line" | "within_limit" | "above_limit";
+            /**
+             * Room Days Found
+             * @description Set when the days on the room lines do not add up to room_days: the rooms are then taken together.
+             */
+            room_days_found?: number | null;
+            /**
+             * Round Sum
+             * @description Set when the deduction is a round sum that no lines explain and no deductible was given.
+             */
+            round_sum?: number | null;
             /** Searched Sets Up To */
             searched_sets_up_to: number;
             /**
@@ -4864,10 +4889,20 @@ export interface components {
          */
         PolicyCuts: {
             /**
+             * Claim Limit
+             * @description The most the policy pays for this claim.
+             */
+            claim_limit?: number | null;
+            /**
              * Co Payment Percent
              * @description 0 means the policy has none.
              */
             co_payment_percent?: number | null;
+            /**
+             * Deductible
+             * @description 0 means the policy has none.
+             */
+            deductible?: number | null;
             /** Room Days */
             room_days?: number | null;
             /** Room Limit Per Day */
@@ -5350,8 +5385,9 @@ export interface components {
         };
         /**
          * Step
-         * @description One cut. not_covered: the items. room_limit: base minus limit x days. same_share: base x the room cut / the room charge.
-         *     co_payment: that percentage of base.
+         * @description One cut, with every figure needed to redo it. not_covered: the items. item_limit: base minus that line's limit.
+         *     room_limit: base, plus whole_stay x days / room_days, minus the limit x days. same_share: base x room_cut / room_charge.
+         *     deductible: that sum, or base if smaller. claim_limit: base minus the limit. co_payment: that percentage of base.
          */
         Step: {
             /**
@@ -5365,10 +5401,29 @@ export interface components {
              */
             base: number;
             /**
+             * Days
+             * @description The days this room limit counts.
+             */
+            days?: number | null;
+            /**
+             * Line Index
+             * @description The line an item limit is for, or the room when there were several.
+             */
+            line_index?: number | null;
+            /** Room Charge */
+            room_charge?: number | null;
+            /** Room Cut */
+            room_cut?: number | null;
+            /**
              * Rule
              * @enum {string}
              */
-            rule: "not_covered" | "room_limit" | "same_share" | "co_payment";
+            rule: "not_covered" | "item_limit" | "room_limit" | "same_share" | "deductible" | "claim_limit" | "co_payment";
+            /**
+             * Whole Stay
+             * @description Room charges for the whole stay, spread over the rooms by days.
+             */
+            whole_stay?: number | null;
         };
         /** StoredIncomeProfile */
         StoredIncomeProfile: {

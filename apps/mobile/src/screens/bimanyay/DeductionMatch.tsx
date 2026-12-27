@@ -9,7 +9,7 @@ import { MAX_BILL_LINES, caseBill, outcomeText, parseAmount, readBill, type Case
 import { POLICY_PROBLEM } from '../../services/partPaymentWords';
 import {
   inRupees as money, linesToSend, NO_POLICY, policyProblem, readPolicy,
-  type ChargeGroup, type DeductionResult, type PolicyProblem, type PolicyText,
+  type ChargeGroup, type DeductionResult, type LineFact, type LineFacts, type PolicyProblem, type PolicyText,
 } from '../../shared/api-client';
 import { PolicyCalculations } from './PolicyCalculations';
 
@@ -17,6 +17,8 @@ const POLICY_FIELDS: readonly { field: keyof PolicyText; label: string; problem:
   { field: 'roomLimit', label: msg('Room rent limit for one day (₹)'), problem: 'ROOM_LIMIT' },
   { field: 'roomDays', label: msg('Days in the room'), problem: 'ROOM_DAYS' },
   { field: 'coPayment', label: msg('Co-payment (%)'), problem: 'CO_PAYMENT' },
+  { field: 'deductible', label: msg('Deductible (₹)'), problem: 'DEDUCTIBLE' },
+  { field: 'claimLimit', label: msg('Most the policy pays for this claim (₹)'), problem: 'CLAIM_LIMIT' },
 ];
 
 interface Props {
@@ -27,7 +29,7 @@ interface Props {
 
 /**
  * Part payment: which lines of the person's own bill add up to what the insurer did not pay, and what the limits the
- * person reads in their policy would cut (ADR-061; the web app has the same panel). It shows arithmetic and asks the
+ * person reads in their policy would cut (ADR-061, ADR-062; the web app has the same panel). It shows arithmetic and asks the
  * person to get the insurer's list; it never says the insurer was wrong.
  */
 export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
@@ -39,9 +41,10 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
   const [problem, setProblem] = useState('');
   const [answer, setAnswer] = useState<{ amountText: string; data: DeductionResult } | null>(null);
   const [policy, setPolicy] = useState<PolicyText>(NO_POLICY);
-  // Both by description, so that they survive an edit of the bill: BillNyay's kinds, and the person's own choices.
+  // All by line name, so that they survive an edit of the bill: BillNyay's kinds, and what the person chose or wrote.
   const [kinds, setKinds] = useState<CaseBill['kinds']>({});
   const [groups, setGroups] = useState<Record<string, ChargeGroup>>({});
+  const [facts, setFacts] = useState<LineFacts>({});
   // An answer to a question the person has since changed is dropped.
   const asked = useRef(0);
 
@@ -75,6 +78,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
         setBill(own.text);
         setKinds(own.kinds);
         setGroups({});
+        setFacts(own.facts);
         // The days are on the person's own bill. They stay in a field that can be corrected.
         setPolicy((now) => (now.roomDays.trim() ? now : { ...now, roomDays: own.roomDays }));
       }
@@ -85,13 +89,13 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
     }
   };
 
-  const match = async (chosen: Record<string, ChargeGroup>) => {
+  const match = async (chosen = groups, written = facts) => {
     if (amount === null) return;
     const mine = ++asked.current;
     setProblem('');
     setBusy(true);
     try {
-      const data = await api.bimanyay.matchDeduction({ deducted_amount: amount, lines: linesToSend(lines, kinds, chosen), policy: readPolicy(policy) });
+      const data = await api.bimanyay.matchDeduction({ deducted_amount: amount, lines: linesToSend(lines, kinds, chosen, written), policy: readPolicy(policy) });
       if (mine === asked.current) setAnswer({ amountText, data });
     } catch (e) {
       if (mine !== asked.current) return;
@@ -111,6 +115,13 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
     const chosen = { ...groups, [description]: group };
     setGroups(chosen);
     void match(chosen);
+  };
+  // An empty field for days means the whole stay, also when the line itself names other days.
+  const writeFact = (key: string, fact: LineFact, value: number | null) => {
+    const own = { ...facts[key], [fact]: value ?? (fact === 'days' ? result?.policy?.room_days ?? undefined : undefined) };
+    const written = { ...facts, [key]: own };
+    setFacts(written);
+    void match(groups, written);
   };
 
   const outcome = result ? outcomeText(result) : null;
@@ -174,6 +185,9 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
       <Text style={[fine, { marginBottom: spacing.sm }]}>
         {tr('Leave empty what you do not know. We work only with what you write here and never guess it. A room limit may be written as a percentage: 1% of a sum insured of ₹3,00,000 is ₹3,000 a day.')}
       </Text>
+      <Text style={[fine, { marginBottom: spacing.sm }]}>
+        {tr('A deductible is the first part of a claim, which you pay yourself. The limit on the claim can be a limit for one treatment, or what was left of the sum insured.')}
+      </Text>
       {POLICY_FIELDS.map(({ field, label: name, problem: own }) => (
         <View key={field}>
           <Text style={label}>{tr(name)}</Text>
@@ -193,7 +207,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
         </View>
       ))}
 
-      <Button title={tr('Find the lines')} variant="secondary" onPress={() => void match(groups)} disabled={!ready} />
+      <Button title={tr('Find the lines')} variant="secondary" onPress={() => void match()} disabled={!ready} />
       {caseId && (
         <Button title={tr('Use the bill in my case')} variant="ghost" onPress={() => void loadCaseBill()} disabled={busy} style={{ marginTop: spacing.sm }} />
       )}
@@ -207,7 +221,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
         )}
         {result && (
           <View style={{ marginTop: spacing.sm }}>
-            <PolicyCalculations result={result} lines={lines} onGroup={regroup} />
+            <PolicyCalculations result={result} lines={lines} facts={facts} onGroup={regroup} onFact={writeFact} />
             {outcome && <Text style={{ fontSize: typography.sizes.md, color: colors.textPrimary, marginTop: spacing.sm }}>{tr(outcome.key, outcome.vars)}</Text>}
             {(result.matches ?? []).map((m) => (
               <View key={m.line_indexes.join('-')} style={{ marginTop: spacing.sm }}>
