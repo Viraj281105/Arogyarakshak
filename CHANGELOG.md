@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A claim refused for a late report or for missing papers now gets a ground** (ADR-058). Since 5 September 2024 IRDAI says no claim may be rejected or closed for either reason. It is used only if nothing was paid
+  and the insurer's letter is from that day or later.
+- `data/legal_sources/`: for every BimaNyay rule and deadline, the official text, its link, the clause and the page.
+
 ### Changed
 - **Every number in an AI-drafted letter must have a source** (ADR-056). Before, only numbers next to a known word such as Rs, days or Section were checked. An attachment that does not
   exist, an unnamed study and an unnamed guideline now also stop a draft. The person then gets the standard letter.
@@ -17,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   questions for the hospital. A rejection letter without a treatment or a reason gets the standard letter.
 
 ### Fixed
+- **Letters about a late claim quoted a circular that was replaced in 2024.** It is now used only for letters from before 5 September 2024.
+- The Bima Bharosa date was counted with 15 days, which no source supports. IRDAI gives the insurer two weeks, so it is 14 days, and the text no longer calls it a review by IRDAI. The web page also showed 15 days for the grievance officer until a date was entered; that is 14 too.
 - The letter to the hospital keeps the paise. ₹899.75 on the bill was written as ₹900.
 - Most AI drafts were refused because they ended with "[Your Name]". The closing is now written by code.
 - **Hindi and Marathi PDFs showed black squares instead of text**, and "₹" was a square in every language (ADR-057). BillNyay letters and DaaviSetu's information sheet now use a bundled font, and their text can be copied and read aloud. The page number no

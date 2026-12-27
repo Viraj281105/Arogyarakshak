@@ -9,6 +9,7 @@ import pytest
 import bimanyay
 from bimanyay import FollowUpInput, analyze_insurance_denial, draft_follow_up
 from bimanyay.dated_rules import (
+    CLAIMS_2024,
     DELAY_2017,
     MORATORIUM_60_MONTHS,
     ROOM_DEDUCTION_2020,
@@ -44,7 +45,10 @@ def run(language="en", **kw):
     (SETTLEMENT_2024, date(2024, 5, 29), "in_force"),
     (ROOM_DEDUCTION_2020, date(2024, 5, 28), "in_force"),
     (ROOM_DEDUCTION_2020, date(2024, 5, 29), "superseded"),
-    (DELAY_2017, date(2026, 12, 1), "in_force"),
+    (DELAY_2017, date(2024, 9, 4), "in_force"),
+    (DELAY_2017, date(2024, 9, 5), "superseded"),
+    (CLAIMS_2024, date(2024, 9, 4), "not_yet"),
+    (CLAIMS_2024, date(2024, 9, 5), "in_force"),
 ])
 def test_status_of_a_rule_on_a_day(rule, day, expected):
     assert status(rule, day) == expected
@@ -107,13 +111,14 @@ def test_a_follow_up_without_the_newest_letters_date_keeps_the_ground():
 def test_every_rule_names_its_source_and_admits_that_no_lawyer_reviewed_it():
     assert len({rule.id for rule in RULES}) == len(RULES)
     for rule in RULES:
-        assert rule.reference and rule.read_from and rule.read_on <= date(2026, 12, 22)
+        assert rule.reference and rule.read_from and rule.read_on <= date(2026, 12, 27)
         assert rule.reviewed_by is None  # change this only with the name of the lawyer who did
 
 
 @pytest.mark.parametrize("reference, replaced", [
     ("IRDAI/HLT/REG/CIR/151/06/2020", True), ("IRDAI/HLT/CIR/MISC/102/05/2022", True), ("IRDAI/HLT/REG/CIR/152/06/2020", True),
-    ("IRDAI/HLT/REG/CIR/177/09/2019", False), ("IRDA/NL/CIR/MISC/149/06/2017", False), ("IRDAI/HLT/CIR/PRO/84/5/2024", False),
+    ("IRDAI/HLT/REG/CIR/177/09/2019", False), ("IRDA/NL/CIR/MISC/149/06/2017", True), ("IRDA/HLTH/MISC/CIR/216/09/2011", True),
+    ("IRDAI/PP&GR/CIR/MISC/117/9/2024", False), ("IRDAI/HLT/CIR/PRO/84/5/2024", False),
 ])
 def test_the_list_of_circulars_replaced_in_2024(reference, replaced):
     assert is_superseded(reference) is replaced
@@ -125,5 +130,6 @@ def test_no_message_or_letter_cites_a_replaced_or_unlisted_circular():
         if path.name == "dated_rules.py":
             continue
         for reference in re.findall(r"IRDAI?/[A-Z&]+(?:/[A-Z&]+)*/\d+/\d+/\d{4}", path.read_text(encoding="utf-8")):
-            assert not is_superseded(reference), f"{path.name} cites {reference}, replaced on 29 May 2024"
+            if reference != DELAY_2017.reference:  # asked about only for older letters: test_late_claims_and_papers.py
+                assert not is_superseded(reference), f"{path.name} cites {reference}, replaced in 2024"
             assert any(reference in entry for entry in known), f"{path.name} cites {reference}, which is not in dated_rules.py"

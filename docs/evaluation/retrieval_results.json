@@ -249,10 +249,10 @@
    {
     "value": 0.0,
     "tuning": {
-     "mrr": 0.809524,
-     "hit_rate_at_3": 0.833333,
-     "pcra": 0.590361,
-     "precision": 0.583333,
+     "mrr": 0.785714,
+     "hit_rate_at_3": 0.809524,
+     "pcra": 0.578313,
+     "precision": 0.571429,
      "abstention_rate": 0.666667
     },
     "heldout": {
@@ -269,14 +269,14 @@
      "mrr": 0.761905,
      "hit_rate_at_3": 0.785714,
      "pcra": 0.542169,
-     "precision": 0.692308,
+     "precision": 0.681818,
      "abstention_rate": 0.809524
     },
     "heldout": {
-     "mrr": 0.692308,
-     "hit_rate_at_3": 0.692308,
-     "pcra": 0.52381,
-     "precision": 0.52381,
+     "mrr": 0.846154,
+     "hit_rate_at_3": 0.846154,
+     "pcra": 0.619048,
+     "precision": 0.565217,
      "abstention_rate": 0.714286
     }
    },
@@ -300,17 +300,17 @@
    {
     "value": 0.67,
     "tuning": {
-     "mrr": 0.369048,
-     "hit_rate_at_3": 0.380952,
-     "pcra": 0.240964,
-     "precision": 0.909091,
+     "mrr": 0.345238,
+     "hit_rate_at_3": 0.357143,
+     "pcra": 0.228916,
+     "precision": 0.904762,
      "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.230769,
-     "hit_rate_at_3": 0.230769,
-     "pcra": 0.142857,
-     "precision": 0.75,
+     "mrr": 0.153846,
+     "hit_rate_at_3": 0.153846,
+     "pcra": 0.095238,
+     "precision": 0.666667,
      "abstention_rate": 0.857143
     }
    },
@@ -387,10 +387,10 @@
    {
     "value": 0.5,
     "tuning": {
-     "mrr": 0.583333,
-     "hit_rate_at_3": 0.595238,
-     "pcra": 0.385542,
-     "precision": 0.914286,
+     "mrr": 0.559524,
+     "hit_rate_at_3": 0.571429,
+     "pcra": 0.373494,
+     "precision": 0.911765,
      "abstention_rate": 0.952381
     },
     "heldout": {
@@ -411,9 +411,9 @@
      "abstention_rate": 0.952381
     },
     "heldout": {
-     "mrr": 0.230769,
-     "hit_rate_at_3": 0.230769,
-     "pcra": 0.142857,
+     "mrr": 0.153846,
+     "hit_rate_at_3": 0.153846,
+     "pcra": 0.095238,
      "precision": 1.0,
      "abstention_rate": 1.0
     }

@@ -587,7 +587,7 @@ These are measured differences, not guesses.
 2. **Canned denial facts.** BillNyay's offline or failed-appeal path uses fixed denial facts (a room-limit denial, code `DEN-999`).
 3. **SchemeSetu state names.** "Mumbai" is not accepted where "Maharashtra" is.
 4. **Scanned PDF pages** are read by OCR since ADR-051, at most 6 for each document by default (`OCR_MAX_PAGES`). Measured on invented bills only.
-5. **Web footer** says "CGHS OM 2024"; the BimaNyay 3-day and 15-day IRDAI timeline text is unverified.
+5. **Web footer** says "CGHS OM 2024". (The BimaNyay timeline was checked against its sources on 2026-12-27, ADR-058.)
 6. **Base paper** (ETCC 2025, DOI 10.1109/ETCC65847.2025.11108371) is not confirmed on IEEE Xplore.
 7. **Evaluation** uses synthetic data only; no clinical or real-patient validation exists.
 8. **Single process.** The API cannot be scaled horizontally without redesign (ADR-019, ADR-025).

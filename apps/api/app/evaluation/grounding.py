@@ -50,6 +50,8 @@ STATIC_REFERENCE = (
     # Read from irdai.gov.in on 2026-11-25 (ADR-033).
     "IRDAI Master Circular on Health Insurance Business, IRDAI/HLT/CIR/PRO/84/5/2024 (29 May 2024)",
     "IRDA/NL/CIR/MISC/149/06/2017 refers to guidance of 20 September 2011 on delayed intimation and documents",
+    # Read from irdai.gov.in on 2026-12-27 (ADR-058).
+    "IRDAI Master Circular on Protection of Policyholders' Interests, IRDAI/PP&GR/CIR/MISC/117/9/2024 (5 September 2024), item V.1(ii), item 22",
     # Paragraph numbers the BimaNyay templates cite (catalogue.py, drafter.py), listed so the
     # check can tell them from invented ones (audit 2026-12-11, RT-03). Like the rest of this
     # list they are the team's own statement, not independently verified law (RT-04 open).

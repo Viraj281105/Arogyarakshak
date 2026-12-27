@@ -270,6 +270,9 @@ test_temp.db
 
 # Real public Devanagari PDFs for QA (#35): provenance and hashes are in data/raw/devanagari_public_docs/README.md
 data/raw/devanagari_public_docs/**/*.pdf
+# Official texts behind the BimaNyay rules: links, pages and hashes are in data/legal_sources/README.md
+data/legal_sources/*.pdf
+data/legal_sources/*.html
 
 # ──────────────────────────────────────────────────────────────────────
 # Archify Code Analysis (docs/architecture/code-analysis/README.md).

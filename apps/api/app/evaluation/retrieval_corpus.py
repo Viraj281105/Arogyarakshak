@@ -111,7 +111,7 @@ def build_corpus_rows() -> List[Dict[str, Any]]:
         (C, 2, asks(ped)),
         (C, 3, asks(investigation)),
         (C, 4, asks(room)),
-        # questions_for_insurer: committee approval first, then the delay guidance
+        # questions_for_insurer: committee approval first, then the rule on late claims
         (C, 5, asks(delay, delay.questions_for_insurer[1])),
         (C, 6, room.questions_for_insurer[0]),
     ]

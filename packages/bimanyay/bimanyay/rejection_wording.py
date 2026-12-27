@@ -12,6 +12,7 @@ Texts = Dict[str, Dict[str, str]]
 
 MASTER_CIRCULAR = "IRDAI/HLT/CIR/PRO/84/5/2024"
 EXCLUSIONS_GUIDELINE = "IRDAI/HLT/REG/CIR/177/09/2019"
+POLICYHOLDER_CIRCULAR = "IRDAI/PP&GR/CIR/MISC/117/9/2024"
 
 GROUNDS: Texts = {
     "waiting_cap_disease": {
@@ -87,6 +88,35 @@ GROUNDS: Texts = {
         "mr": (
             "माझ्या समजुतीनुसार विमा कंपनीच्या पत्रानुसार दावा रुग्णालयाकडे असलेल्या कागदपत्रांसाठी नाकारला. दाव्याची सूचना मिळाल्यानंतर आवश्यक "
             "कागदपत्रे रुग्णालयाकडून घेणे हे विमा कंपनीचे किंवा तिच्या प्रशासकाचे काम आहे, आणि पॉलिसीधारकाने ती सादर करणे आवश्यक नाही."
+        ),
+    },
+    # The Hindi of the rule itself follows IRDAI's own Hindi text of the circular.
+    "late_claim": {
+        "en": (
+            "As I read the insurer's letter, the whole claim was refused because it was reported late or its papers came late. An insurer "
+            "may not reject or close a claim for that reason."
+        ),
+        "hi": (
+            "मेरी समझ में बीमा कंपनी के पत्र के अनुसार पूरा दावा इसलिए अस्वीकार हुआ कि उसकी सूचना या कागज़ देर से दिए गए। दस्तावेज़ों के अभाव में या दावे की "
+            "सूचना देर से देने के कारण किसी भी दावे को अस्वीकार या बंद नहीं किया जा सकता।"
+        ),
+        "mr": (
+            "माझ्या समजुतीनुसार विमा कंपनीच्या पत्रानुसार संपूर्ण दावा त्याची सूचना किंवा कागदपत्रे उशिरा दिल्यामुळे नाकारला. कागदपत्रांच्या अभावी किंवा दाव्याची "
+            "सूचना उशिरा दिल्यामुळे कोणताही दावा नाकारता किंवा बंद करता येत नाही."
+        ),
+    },
+    "missing_papers": {
+        "en": (
+            "As I read the insurer's letter, the whole claim was refused because papers are missing. An insurer may not reject or close a "
+            "claim for that reason."
+        ),
+        "hi": (
+            "मेरी समझ में बीमा कंपनी के पत्र के अनुसार पूरा दावा इसलिए अस्वीकार हुआ कि कागज़ नहीं मिले। दस्तावेज़ों के अभाव में किसी भी दावे को अस्वीकार या बंद "
+            "नहीं किया जा सकता।"
+        ),
+        "mr": (
+            "माझ्या समजुतीनुसार विमा कंपनीच्या पत्रानुसार संपूर्ण दावा कागदपत्रे न मिळाल्यामुळे नाकारला. कागदपत्रांच्या अभावी कोणताही दावा नाकारता किंवा बंद "
+            "करता येत नाही."
         ),
     },
 }
@@ -241,6 +271,20 @@ INFORMATION: Texts = {
             "सांगत नाही, म्हणून उरलेल्याला आव्हान देत असतानाही ती पाठवा."
         ),
     },
+    "other_reason": {
+        "en": (
+            "Does the letter give any other reason for refusing the claim? This rule answers only the late report or the missing papers, so "
+            "any other reason needs its own answer."
+        ),
+        "hi": (
+            "क्या पत्र में दावा अस्वीकार करने का कोई और कारण भी है? यह नियम केवल देर से दी गई सूचना या न मिले कागज़ों का उत्तर है, इसलिए किसी और कारण का उत्तर अलग से "
+            "देना होगा।"
+        ),
+        "mr": (
+            "पत्रात दावा नाकारण्याचे दुसरे काही कारण आहे का? हा नियम फक्त उशिरा दिलेल्या सूचनेला किंवा न मिळालेल्या कागदपत्रांना उत्तर देतो, म्हणून दुसऱ्या कारणाचे "
+            "उत्तर वेगळे द्यावे लागेल."
+        ),
+    },
     "non_payable": {
         "en": (
             "Which items were deducted, how much for each, and where does your policy say each one is not payable? Check whether your "
@@ -271,6 +315,20 @@ QUESTIONS: Texts = {
         "hi": "कृपया हर उस कागज़ की सूची दें जो नहीं मिला, आपने उसे किस तारीख को माँगा, और किससे माँगा।",
         "mr": "न मिळालेल्या प्रत्येक कागदपत्राची यादी, ते कोणत्या तारखेला मागितले आणि कोणाकडे मागितले ते कृपया द्या.",
     },
+    "late_or_papers": {
+        "en": (
+            "IRDAI says that no claim may be rejected or closed because papers are missing or it was reported late "
+            f"({POLICYHOLDER_CIRCULAR}, Section I, Part B, item V.1(ii)). Please explain how your decision follows this."
+        ),
+        "hi": (
+            "IRDAI के अनुसार दस्तावेज़ों के अभाव में या दावे की सूचना देर से देने के कारण किसी भी दावे को अस्वीकार या बंद नहीं किया जा सकता "
+            f"({POLICYHOLDER_CIRCULAR}, खंड I, भाग B, मद V.1(ii))। कृपया बताएँ कि आपका निर्णय इसका पालन कैसे करता है।"
+        ),
+        "mr": (
+            "IRDAI नुसार कागदपत्रांच्या अभावी किंवा दाव्याची सूचना उशिरा दिल्यामुळे कोणताही दावा नाकारता किंवा बंद करता येत नाही "
+            f"({POLICYHOLDER_CIRCULAR}, विभाग I, भाग B, बाब V.1(ii)). तुमचा निर्णय याचे पालन कसे करतो ते कृपया सांगा."
+        ),
+    },
     "non_payable_list": {
         "en": "Please list each item deducted, its amount, and the policy term that makes it not payable.",
         "hi": "कृपया काटी गई हर मद, उसकी राशि, और पॉलिसी की वह शर्त बताएँ जिसके कारण वह देय नहीं है।",
@@ -287,6 +345,16 @@ _GUIDELINE_NAME = {
     "en": f"IRDAI Guidelines on Standardization of Exclusions, {EXCLUSIONS_GUIDELINE} (September 2019)",
     "hi": f"IRDAI अपवर्जनों के मानकीकरण के दिशानिर्देश, {EXCLUSIONS_GUIDELINE} (सितंबर 2019)",
     "mr": f"IRDAI अपवर्जनांच्या प्रमाणीकरणाची मार्गदर्शक तत्त्वे, {EXCLUSIONS_GUIDELINE} (सप्टेंबर 2019)",
+}
+_POLICYHOLDER_NAME = {
+    "en": f"IRDAI Master Circular on Protection of Policyholders' Interests, {POLICYHOLDER_CIRCULAR} (5 September 2024)",
+    "hi": f"IRDAI पॉलिसीधारकों के हितों के संरक्षण पर मास्टर परिपत्र, {POLICYHOLDER_CIRCULAR} (5 सितंबर 2024)",
+    "mr": f"IRDAI पॉलिसीधारकांच्या हितसंरक्षणाचे मास्टर परिपत्रक, {POLICYHOLDER_CIRCULAR} (5 सप्टेंबर 2024)",
+}
+_LATE_OR_PAPERS_CLAUSE = {
+    "en": "Section I, Part B, item V.1(ii); Section II, Chapter V, item 22",
+    "hi": "खंड I, भाग B, मद V.1(ii); खंड II, अध्याय V, मद 22",
+    "mr": "विभाग I, भाग B, बाब V.1(ii); विभाग II, प्रकरण V, बाब 22",
 }
 _REASSESS = {
     "en": "Ask the insurer to withdraw this ground and reassess the claim.",
@@ -344,4 +412,14 @@ VIOLATIONS: Dict[str, Texts] = {
         {"en": "The claim was refused for documents that the insurer should have collected from the hospital.",
          "hi": "दावा उन दस्तावेज़ों के लिए अस्वीकार हुआ जो बीमा कंपनी को अस्पताल से लेने चाहिए थे।",
          "mr": "विमा कंपनीने रुग्णालयाकडून घ्यायला हव्या होत्या अशा कागदपत्रांसाठी दावा नाकारला."}),
+    "late_claim": provision(
+        _LATE_OR_PAPERS_CLAUSE,
+        {"en": "The whole claim was refused because it was reported late or its papers came late.",
+         "hi": "सूचना या कागज़ देर से देने के कारण पूरा दावा अस्वीकार किया गया।",
+         "mr": "सूचना किंवा कागदपत्रे उशिरा दिल्यामुळे संपूर्ण दावा नाकारला."}, _POLICYHOLDER_NAME),
+    "missing_papers": provision(
+        _LATE_OR_PAPERS_CLAUSE,
+        {"en": "The whole claim was refused because papers are missing.",
+         "hi": "कागज़ न मिलने के कारण पूरा दावा अस्वीकार किया गया।",
+         "mr": "कागदपत्रे न मिळाल्यामुळे संपूर्ण दावा नाकारला."}, _POLICYHOLDER_NAME),
 }

@@ -76,9 +76,9 @@ def test_a_leap_year_inside_the_period_makes_the_year_limit_one_day_earlier_not_
 
 def test_the_short_windows_cross_a_leap_day_and_month_ends_correctly():
     r = timeline("X", "2028-02-15", today=date(2028, 2, 16))
-    assert [e.deadline_date for e in r.timeline_events[:2]] == ["2028-02-29", "2028-03-15"]
+    assert [e.deadline_date for e in r.timeline_events[:2]] == ["2028-02-29", "2028-03-14"]
     r = timeline("X", "2026-12-31", today=date(2027, 1, 1))
-    assert [e.deadline_date for e in r.timeline_events[:2]] == ["2027-01-14", "2027-01-29"]
+    assert [e.deadline_date for e in r.timeline_events[:2]] == ["2027-01-14", "2027-01-28"]
     r = timeline("X", "2027-01-31", today=date(2027, 2, 1))
     assert r.timeline_events[0].deadline_date == "2027-02-14"
 

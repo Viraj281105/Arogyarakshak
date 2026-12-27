@@ -237,7 +237,7 @@ export const PUBLIC_EN: PublicCopy = {
         draftNote: "Nothing is sent for you",
         steps: [
           { who: "Insurer", by: "19 January 2026" },
-          { who: "Bima Bharosa", by: "3 February 2026" },
+          { who: "Bima Bharosa", by: "2 February 2026" },
           { who: "Ombudsman", by: "5 January 2027" },
         ],
         dial: "90 days",

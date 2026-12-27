@@ -78,15 +78,15 @@ flowchart TD
 #### Tier 1: Insurer Grievance Redressal Officer (GRO)
 - **Mandate**: Every insurer must maintain a Grievance Redressal Cell headed by a designated GRO at corporate and branch levels.
 - **Statutory Timeline**: 
-  - Acknowledgment within **3 working days**.
-  - Final resolution or rejection within **15 calendar days**.
+  - Acknowledgment at once.
+  - Resolution within **14 days** (IRDAI/PP&GR/CIR/MISC/117/9/2024, item VI.2(i); `data/legal_sources/README.md`).
 - **Key 2024 Rule**: Under the IRDAI 2024 Master Circular, **no claim can be rejected without prior review and approval by the Claims Review Committee (CRC)**. Blanket or unexplained repudiations violate this mandate.
 
 #### Tier 2: IRDAI Bima Bharosa (Integrated Grievance Management System)
 - **Portal**: [https://bimabharosa.irdai.gov.in](https://bimabharosa.irdai.gov.in)
 - **Toll-Free Helpline**: `155255` or `1800 4254 732` (Mon–Sat, 8 AM – 8 PM)
 - **Email**: `complaints@irdai.gov.in`
-- **Mechanism**: The policyholder registers their grievance with policy number and Insurer GRO complaint details. IRDAI issues a unique **IRDAI Token Number** and monitors the insurer's turnaround time. The insurer is held accountable to regulatory SLAs (15 days).
+- **Mechanism**: The policyholder registers their grievance with policy number and Insurer GRO complaint details. IRDAI issues a unique **IRDAI Token Number** and monitors the insurer's turnaround time. The insurer must answer within **two weeks**; IRDAI states no period for its own review.
 
 #### Tier 3: Council for Insurance Ombudsmen (CIO)
 - **Portal**: [https://cioins.co.in](https://cioins.co.in)

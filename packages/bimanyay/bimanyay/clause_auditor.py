@@ -15,6 +15,7 @@ from typing import Dict, List, Optional, Tuple
 
 from bimanyay import catalogue
 from bimanyay.dated_rules import (
+    CLAIMS_2024,
     DELAY_2017,
     MORATORIUM_60_MONTHS,
     SETTLEMENT_2024,
@@ -137,6 +138,9 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     # A question is a request, so one about the 2024 circular is left out only when the letter is known to be older.
     asks_2024 = settlement != "not_yet"
     questions = ["committee"] if asks_2024 else []
+    # "Rejected or closed" is not "reduced", so this rule gives a ground only when nothing was paid (ADR-058).
+    late_or_papers = status(CLAIMS_2024, letter_date)
+    refused_in_full = input_data.denied_or_deducted_amount >= input_data.claimed_amount
     covered = False  # whether any rule here speaks to this category
     is_claim = category != "CASHLESS_REFUSED"  # paragraph 17 is about claims; a cashless request is not one yet (ADR-046)
     figures: Dict[str, str] = {}
@@ -180,7 +184,15 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     elif "DELAY" in category:
         covered = True
         needed.append("delay")
-        if status(DELAY_2017, letter_date) != "not_yet":
+        if refused_in_full and late_or_papers == "in_force":
+            grounds.append(catalogue.grounds("late_claim", language))
+            violations.append("late_claim")
+            needed.append("other_reason")
+        elif refused_in_full and late_or_papers == "unknown_date":
+            needed.append("letter_date")
+        if late_or_papers != "not_yet":
+            questions.append("late_or_papers")
+        elif status(DELAY_2017, letter_date) == "in_force":
             questions.append("delay_guidance")
         if asks_2024:
             questions.append("documents")
@@ -200,9 +212,15 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
             needed.append("papers_limits")
         else:
             needed.append("papers_which")
-            if input_data.missing_papers_from_hospital and settlement == "unknown_date":
+            if (input_data.missing_papers_from_hospital or refused_in_full) and settlement == "unknown_date":
                 needed.append("letter_date")
+        if refused_in_full and late_or_papers == "in_force":
+            grounds.append(catalogue.grounds("missing_papers", language))
+            violations.append("missing_papers")
+            needed += [key for key in ("papers_limits", "other_reason") if key not in needed]
         questions.append("papers_list")
+        if late_or_papers != "not_yet":
+            questions.append("late_or_papers")
         if asks_2024:
             questions.append("documents")
     elif category == "NON_PAYABLE_ITEMS":

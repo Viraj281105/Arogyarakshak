@@ -74,7 +74,7 @@ def test_delayed_intimation_denial():
     )
     result = analyze_insurance_denial(payload)
     assert result.outcome == "NEEDS_MORE_INFORMATION"
-    assert any("IRDA/NL/CIR/MISC/149/06/2017" in q for q in result.questions_for_insurer)
+    assert any("IRDAI/PP&GR/CIR/MISC/117/9/2024" in q for q in result.questions_for_insurer)
 
 
 def test_drafter_output_format():
@@ -112,7 +112,7 @@ def test_grievance_timeline_deadlines():
     assert timeline.timeline_events[0].tier == "LEVEL_1_GRO"
     assert timeline.timeline_events[0].deadline_date == "2026-03-15"
     assert timeline.timeline_events[1].tier == "LEVEL_2_BIMA_BHAROSA"
-    assert timeline.timeline_events[1].deadline_date == "2026-03-30"
+    assert timeline.timeline_events[1].deadline_date == "2026-03-29"
     assert timeline.timeline_events[2].tier == "LEVEL_3_OMBUDSMAN"
     assert timeline.timeline_events[2].deadline_date == "2027-03-01"
 
