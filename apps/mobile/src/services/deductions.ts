@@ -5,7 +5,7 @@
  * finding about the insurer, and neither does anything written here.
  */
 import { api } from '../api';
-import type { BillLine, DeductionResult } from '../api/types';
+import { billFromAudit, type BillLine, type DeductionResult } from '../shared/api-client';
 import { msg } from '../translations/tr';
 
 /** The API's limits (bimanyay/deductions.py). */
@@ -51,15 +51,21 @@ export function linesAsText(lines: BillLine[]): string {
   return lines.map((l) => `${l.description.replace(/\s+/g, ' ')}: ${l.amount}`).join('\n');
 }
 
-/** The case's bill lines from its audit, or null when the case has none. Rejects when they cannot be fetched. */
-export async function caseBillText(caseId: string): Promise<string | null> {
+export type CaseBill = Omit<ReturnType<typeof billFromAudit>, 'lines'> & { text: string };
+
+/** The case's bill from its audit: lines as text, their kinds, and the days it gives for the room. Null when the case has none.
+ *  Rejects when it cannot be fetched. */
+export async function caseBill(caseId: string): Promise<CaseBill | null> {
   const audit = await api.billnyay.audit(caseId);
   if (audit.audit_items.length === 0) return null;
-  return linesAsText(audit.audit_items.map((i) => ({ description: i.item_name, amount: i.charged })));
+  const { lines, kinds, facts, roomDays } = billFromAudit(audit.audit_items);
+  return { text: linesAsText(lines), kinds, facts, roomDays };
 }
 
-/** The answer as an interface sentence and its values. */
-export function outcomeText(result: Pick<DeductionResult, 'outcome' | 'match_count'>): { key: string; vars: Record<string, number> } {
+/** The answer about the lines as an interface sentence and its values. Null when no lines add up but a calculation from the
+ *  policy fits: then that is the answer. */
+export function outcomeText(result: Pick<DeductionResult, 'outcome' | 'match_count' | 'calculations'>): { key: string; vars: Record<string, number> } | null {
+  if (result.outcome === 'no_match' && result.calculations?.some((c) => c.fit === 'exact')) return null;
   const vars: Record<string, number> = { count: result.match_count ?? 0 };
   switch (result.outcome) {
     case 'one_match':

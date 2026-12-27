@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { billLinePaths } from '../shared/api-client';
+import { billLinePaths, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
 import {
@@ -16,7 +16,6 @@ import {
   BimaNyayTimelineRequest,
   BimaNyayTimelineResponse,
   DeductionMatchRequest,
-  DeductionResult,
   SchemeSetuEligibilityRequest,
   SchemeResult,
   DawaCheckBenchmarkRequest,

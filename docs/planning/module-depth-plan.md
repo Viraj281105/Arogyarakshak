@@ -106,7 +106,7 @@ single CGHS rate", and at most 1% get the wrong rate. **Every screen keeps sayin
 | I5 | Policy reader: find the cited clause in the person's own policy and show it beside the insurer's claim; say "not found" instead of guessing | L | Quoted text always comes from the uploaded file |
 | I6 | Whole dispute: follow-up to the insurer's reply, hearing preparation, attachment list, correct office by state | M | One case can be taken from letter to Ombudsman statement |
 | I7 | **Built 2026-12-17, not merged.** An uncovered category is answered "not covered by these rules" (not refused: the paragraph 17(b) ground can apply to any category), and web and phone offer "Another reason (not listed)" | S | A test proves only uncovered categories get that answer |
-| I8 | Part-payment matching fed by BillNyay: percentage and room-rent proportion, not only sums of lines | M | Each shown calculation can be redone by hand |
+| I8 | Part-payment matching fed by BillNyay: percentage and room-rent proportion, not only sums of lines | M | Each shown calculation can be redone by hand. **Done 2026-12-27** (ADR-061, ADR-062): room limit, two rooms, co-payment, deductible, and limits on the claim or one item, from what the person reads in the policy. Tested on invented bills only |
 | I9 | Practitioner review of every rule and letter | S | Changes made and recorded in `docs/validation/` |
 | I10 | Measure extraction on consented, de-identified real letters. Issue 186 | M | Figures published, including failures |
 

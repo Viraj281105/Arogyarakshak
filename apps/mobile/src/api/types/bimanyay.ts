@@ -1,6 +1,6 @@
 /** BimaNyay: denial analysis and grievance timeline types. Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
-import type { LetterFactFields, OpenQuestion, RejectionFields } from '../../shared/api-client';
+import type { BillLine, LetterFactFields, OpenQuestion, PolicyCuts, RejectionFields } from '../../shared/api-client';
 
 // --- BimaNyay ---
 export interface BimaNyayAnalysisRequest extends Partial<RejectionFields>, Partial<LetterFactFields> {
@@ -94,24 +94,9 @@ export interface FollowUpResult {
   letter: string;
 }
 
-/** Part payment (POST /api/v1/bimanyay/deductions/match): arithmetic on the person's own bill lines. */
-export interface BillLine {
-  description: string;
-  amount: number;
-}
-
+/** Part payment (POST /api/v1/bimanyay/deductions/match): arithmetic on the person's own bill lines and policy facts. */
 export interface DeductionMatchRequest {
   deducted_amount: number;
   lines: BillLine[];
-}
-
-export interface DeductionResult {
-  outcome: 'one_match' | 'several_matches' | 'no_match' | 'too_many';
-  match_count: number;
-  /** `line_indexes` point into the lines that were sent. */
-  matches?: { line_indexes: number[]; descriptions: string[] }[];
-  /** How many lines a set could hold in this search; under 4 for long bills. */
-  searched_sets_up_to: number;
-  possible_consumable_lines?: number[];
-  possible_consumable_total: number;
+  policy?: PolicyCuts;
 }

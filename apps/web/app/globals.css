@@ -4346,4 +4346,12 @@ a:where(:not([class])) {
 .bm-fact-choices { display: grid; gap: 0.25rem; }
 .bm-fact-warn { color: var(--evidence-provisional-fg); }
 .bm-deduction-list { padding-inline-start: 1.25rem; }
+.bm-calculation { margin-block-start: 0.75rem; padding-inline-start: 0.75rem; border-inline-start: 2px solid var(--border-subtle); }
+.bm-calculation h5 { font-weight: 600; }
+.bm-calculation ol { padding-inline-start: 1.25rem; }
+.bm-groups { margin-block: 0.75rem; }
+.bm-groups summary { cursor: pointer; padding-block: 0.6rem; }
+.bm-groups ul { list-style: none; padding: 0; }
+.bm-groups li { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.35rem 1rem; align-items: center; padding-block: 0.35rem; }
+.bm-groups label { overflow-wrap: anywhere; }
 .bm-fact-problem { color: var(--evidence-insufficient-evidence-fg); }

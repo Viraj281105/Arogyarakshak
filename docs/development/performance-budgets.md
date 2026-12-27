@@ -200,6 +200,8 @@ a character, and `tr()` undoes it when a text is looked up: 2,257,884 B, 42,116 
 CI before the change). The source file is unchanged and readable. After a change to the script or to `packTable.json`, start Metro once with `--clear`:
 it keeps files it has already built. `tests/packedText.test.ts` checks that every translation comes back exactly. Not tried on a phone.
 
+With both parts of plan item I8 (ADR-061, ADR-062) the bundle is 2,289,488 B, 10,512 B under the budget (2026-12-27, same method).
+
 **Trim 2026-12-22 (budget unchanged).** The CGHS row picker took the bundle to 2,760,245 B in CI, 10,245 B over; `main` was at 2,749,057 B.
 The app loaded all of `expo-notifications`, including push-token code it never uses. `services/notificationScheduler.ts` now loads only the parts
 for local reminders: 2,676,222 B (offline `expo export` in Docker, which matched CI to within 2 bytes before the change), 73,778 B under the budget.

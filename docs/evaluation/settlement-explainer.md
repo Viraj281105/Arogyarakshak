@@ -1,6 +1,8 @@
 # Settlement explainer (B3): prototype and test
 
 **Status: prototype. Not in the app, and not tested on any real settlement.**
+Since 2026-12-27 the app has a simpler tool that uses two results of this test (ADR-061, ADR-062): it asks for the room limit, the co-payment and other limits, and the
+person can correct the group of each line. It works forwards from those facts and does not use this solver.
 
 An insurer pays less than the bill and often does not say why. The explainer takes the bill lines and the amount paid and
 lists every combination of common policy rules that gives exactly that amount. It never says which one the insurer used, or
