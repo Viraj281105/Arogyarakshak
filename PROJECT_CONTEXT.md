@@ -243,7 +243,7 @@ arogyarakshak/
 - **Works forwards from what the person typed.** Do not connect `settlement.py`, which guesses the policy; it waits for real settlements.
 - **No ground and no legal source.** The 2020 circular on room rent was replaced and nothing in force was found, so all three ways are shown.
 - BillNyay's `kind` goes with each line. The person's own group wins. ICU is kept out of the room, in Hindi and Marathi too.
-- **Checked:** Python, web and phone tests, 300 invented bills redone step by step; the web flow in Marathi at phone width with a bill from a case. The phone screens were not run on a device.
+- **Checked:** Python, web and phone tests, 300 invented bills redone step by step; the web flow in Marathi at phone width with a bill from a case; the phone panel in the phone app's browser build, in Marathi. Not run on a device.
 - **Open:** deductibles, limits on single items, two rooms at different rates. Wording and groups are unreviewed (row 27 of the review sheet).
 
 ### Task (2026-12-27) — BimaNyay: one missing fact at a time (I4, branch `feat/bimanyay-ask-missing`)
