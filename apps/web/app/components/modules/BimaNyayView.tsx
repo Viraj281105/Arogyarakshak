@@ -8,12 +8,13 @@ import { LazyModulePlan } from "../actions/LazyModulePlan";
 import { AppealDrafts } from "./bimanyay/AppealDrafts";
 import { ClinicalSection } from "./bimanyay/ClinicalSection";
 import { DisputeSummary } from "./bimanyay/DisputeSummary";
-import { ConfirmFacts } from "./bimanyay/ConfirmFacts";
+import { ConfirmFacts, localToday } from "./bimanyay/ConfirmFacts";
 import { DeductionMatch } from "./bimanyay/DeductionMatch";
 import { LetterUpload } from "./bimanyay/LetterUpload";
 import { RejectionQuestions, RejectionTypeOptions } from "./bimanyay/RejectionQuestions";
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import { NextStep } from "./bimanyay/NextStep";
+import { NextQuestion } from "./bimanyay/NextQuestion";
 import { FollowUpLetter } from "./bimanyay/FollowUpLetter";
 import type { AnalyzedFacts } from "./bimanyay/followUp";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
@@ -24,8 +25,8 @@ import type { DenialLetterRead } from "../../lib/denialLetter";
 import { confirmedTotal, type ConfirmedLetter } from "../../lib/confirmFacts";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
 import {
-  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, isFromCase, letterFacts, NO_ANSWERS, outdatedByLetter, outdatedFacts, rejectionFields,
-  type ClaimFact, type ClaimFactInput, type FactKey, type RejectionAnswers,
+  afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, isFromCase, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields,
+  type Asked, type AskedFacts, type ClaimFact, type ClaimFactInput, type FactKey, type QuestionKey, type RejectionAnswers,
 } from "../../shared/api-client";
 import { rejectionTypeNames } from "../../lib/rejectionWords";
 
@@ -86,6 +87,11 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   const [uploadKey, setUploadKey] = useState(0);
   // Exactly what the first analysis was sent with: the follow-up letter compares the insurer's newest letter to it.
   const [analyzedFacts, setAnalyzedFacts] = useState<AnalyzedFacts | null>(null);
+  // One question at a time after a check (ADR-060): what was asked since the last full check, the result those questions
+  // came from (it stays on screen while the check runs again), and which question started the check that is running.
+  const [asked, setAsked] = useState<Asked>(NOTHING_ASKED);
+  const [askedFrom, setAskedFrom] = useState<DisputeAuditResult | null>(null);
+  const [lastAnswer, setLastAnswer] = useState<QuestionKey | null>(null);
 
   // What the person confirmed for this case before (ADR-041). Their own values, so they may fill the form;
   // each stays marked "from your case" until it is changed.
@@ -125,6 +131,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         setFraudAlleged("unknown");
         setStartDate("");
         setAnalyzedFacts(null);
+        setAsked(NOTHING_ASKED);
+        setAskedFrom(null);
       }
     };
     loadClaimFacts(caseId).then(
@@ -193,8 +201,13 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
 
   const answer = (value: string) => (value === "yes" ? true : value === "no" ? false : null);
 
-  const handleAnalyze = async () => {
+  const typedNow: AskedFacts = { denialCategory, replyDate, policyAgeYears, fraudAlleged, clauseCited, rejection };
+
+  /** `now` is the form with an answer just given, which React has not put into the fields yet. */
+  const runCheck = async (now: AskedFacts, answered: QuestionKey | null) => {
     if (!bimaNyayFormComplete) return;
+    const { denialCategory, replyDate, policyAgeYears, fraudAlleged, clauseCited, rejection } = now;
+    setLastAnswer(answered);
     const facts: AnalyzedFacts = {
       policy_number: policyNumber,
       insurer_name: insurerName,
@@ -221,6 +234,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       body: facts,
     });
 
+    // Of the answers to a question, only the letter's date moves a deadline.
+    if (answered && answered !== "insurer_letter_date") return;
     // Also fetch the timeline, but only from a date the person gave: counting from today
     // when they complained last month would show deadlines that are too late.
     if (!startDate) {
@@ -242,7 +257,29 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     });
   };
 
-  const result = analyzeApi.data;
+  /** The check button: starts the questions afresh. */
+  const handleAnalyze = () => {
+    setAsked(NOTHING_ASKED);
+    setAskedFrom(null);
+    void runCheck(typedNow, null);
+  };
+
+  /** An answer goes into the form, where it can be seen and changed, and the check runs again with it. */
+  const answerQuestion = (key: QuestionKey, value: string) => {
+    const now = answerForm(typedNow, key, value);
+    setDenialCategory(now.denialCategory);
+    setReplyDate(now.replyDate);
+    setPolicyAgeYears(now.policyAgeYears);
+    setFraudAlleged(now.fraudAlleged);
+    setClauseCited(now.clauseCited);
+    setRejection(now.rejection);
+    setAsked(afterAnswer(asked, typedNow, key, value));
+    setAskedFrom(analyzeApi.data ?? askedFrom);
+    void runCheck(now, key);
+  };
+
+  const result = analyzeApi.data ?? (analyzeApi.loading ? askedFrom : null);
+  const questionsFrom = result ?? askedFrom;
   const isLoading = analyzeApi.loading || timelineApi.loading;
   const claimed = parseFloat(claimedAmount);
   const denied = parseFloat(deniedAmount);
@@ -490,7 +527,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
         {saveState === "failed" && (
           <p className="bn-fine bm-fact-warn" role="status">{tr("These details could not be saved with your case. You may have to type them again next time.")}</p>
         )}
-        {analyzeApi.error && (
+        {analyzeApi.error && !askedFrom && (
           <StatePanel kind="error" onRetry={handleAnalyze}>{tr("Could not check the denial: {error}", { error: analyzeApi.error })}</StatePanel>
         )}
       </section>
@@ -508,9 +545,26 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
 
       <DeductionMatch caseId={caseId} caseToken={caseToken} deniedAmount={deniedAmount} />
 
+      {questionsFrom && (
+        <NextQuestion
+          result={questionsFrom}
+          form={typedNow}
+          asked={asked}
+          busy={analyzeApi.loading}
+          error={result ? null : analyzeApi.error}
+          canCheck={bimaNyayFormComplete}
+          categoryLabels={rejectionTypeNames(t, tr)}
+          today={localToday()}
+          onAnswer={answerQuestion}
+          onSkip={(key) => setAsked(afterSkip(asked, key))}
+          onAsked={setAsked}
+          onRetry={() => void runCheck(typedNow, lastAnswer)}
+        />
+      )}
+
       {/* Real Audit Results */}
       {result && (
-        <div className="bm-results">
+        <div className="bm-results" aria-busy={analyzeApi.loading}>
           <NextStep timeline={timelineApi.data} currentLang={currentLang} />
           <DisputeSummary result={result} currentLang={currentLang} />
           <LazyModulePlan module="bimanyay" result={result} timeline={timelineApi.data?.timeline_events ?? []} caseId={caseId} />

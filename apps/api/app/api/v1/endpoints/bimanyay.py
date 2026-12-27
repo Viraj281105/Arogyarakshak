@@ -154,6 +154,15 @@ async def analyze_denial(
             # ADR-041: a case has one dispute record, the newest. The claim pack and the clinical
             # review already read only that one; older rows were extra copies of health details.
             await db.execute(delete(BimaNyayCase).where(BimaNyayCase.case_id == linked_case.id))
+        else:
+            # ADR-060: the same without a case. Each answered question checks again, so rows would pile up.
+            await db.execute(
+                delete(BimaNyayCase).where(
+                    BimaNyayCase.case_id.is_(None),
+                    BimaNyayCase.owner_user_id == principal.user.id,
+                    BimaNyayCase.policy_number == req.policy_number,
+                )
+            )
         db.add(case_record)
         await db.commit()
 

@@ -145,8 +145,8 @@ def test_letter_d_to_three_finished_drafts(session_factory):
     dated = client.post("/api/v1/bimanyay/analyze?language=en", json={**request, "insurer_letter_date": "2026-11-04"}).json()
     assert dated["outcome"] == "GROUNDS_FOUND" and "Date of the insurer's letter: 2026-11-04" in dated["level_1_gro_appeal"]
 
-    # Each check is a saved record on the real database.
-    assert _count_cases(session_factory) == 2
+    # The check is a saved record on the real database, and checking again replaces it (ADR-060).
+    assert _count_cases(session_factory) == 1
 
 
 def test_an_unconfirmed_claim_number_never_reaches_the_drafts(session_factory):

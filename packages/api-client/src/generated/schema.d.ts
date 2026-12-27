@@ -3698,6 +3698,11 @@ export interface components {
             /** Level 3 Ombudsman Grounds */
             level_3_ombudsman_grounds: string;
             /**
+             * Open Questions
+             * @description What to ask the person next, first one first. Only facts whose answer can change the result; empty when none can.
+             */
+            open_questions?: components["schemas"]["OpenQuestion"][];
+            /**
              * Outcome
              * @enum {string}
              */
@@ -4587,6 +4592,23 @@ export interface components {
              * @enum {string}
              */
             reason: "not_read" | "partly_read" | "no_total" | "unclear" | "no_dates";
+        };
+        /**
+         * OpenQuestion
+         * @description A fact the person can still give that can change the result (ADR-060).
+         */
+        OpenQuestion: {
+            /**
+             * Key
+             * @description The request field that the answer fills.
+             * @enum {string}
+             */
+            key: "denial_category" | "insurer_letter_date" | "policy_age_years" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital" | "policy_limit_kind" | "policy_limit_value" | "limit_is_only_reason" | "repayment_claim_sent" | "fraud_alleged" | "policy_clause_cited";
+            /**
+             * Types
+             * @description For denial_category only: the type chosen, then the types the insurer's reason reads like.
+             */
+            types?: string[];
         };
         /** OutcomeEstimate */
         OutcomeEstimate: {

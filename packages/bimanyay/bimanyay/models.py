@@ -128,6 +128,21 @@ class RegulatoryViolation(BaseModel):
 DenialOutcome = Literal["GROUNDS_FOUND", "NEEDS_MORE_INFORMATION", "NO_GROUNDS_FOUND"]
 
 
+QuestionKey = Literal[
+    "denial_category", "insurer_letter_date", "policy_age_years", "waiting_period_kind", "treatment_after_accident",
+    "condition_declared", "missing_papers_from_hospital", "policy_limit_kind", "policy_limit_value", "limit_is_only_reason",
+    "repayment_claim_sent", "fraud_alleged", "policy_clause_cited",
+]
+
+
+class OpenQuestion(BaseModel):
+    """A fact the person can still give that can change the result (ADR-060)."""
+    key: QuestionKey = Field(..., description="The request field that the answer fills.")
+    types: List[str] = Field(
+        default_factory=list, description="For denial_category only: the type chosen, then the types the insurer's reason reads like."
+    )
+
+
 class DisputeAuditResult(BaseModel):
     """What the rules say about a claim decision. No score: there is no outcome data (#90)."""
     outcome: DenialOutcome
@@ -136,6 +151,10 @@ class DisputeAuditResult(BaseModel):
         default_factory=list, description="Provisions a stated ground rests on. Empty unless outcome is GROUNDS_FOUND."
     )
     information_needed: List[str] = Field(default_factory=list, description="Facts that would change the answer.")
+    open_questions: List[OpenQuestion] = Field(
+        default_factory=list,
+        description="What to ask the person next, first one first. Only facts whose answer can change the result; empty when none can.",
+    )
     questions_for_insurer: List[str] = Field(default_factory=list, description="What to ask the insurer in writing.")
     level_1_gro_appeal: str
     level_2_bimabharosa_text: str

@@ -25,14 +25,15 @@ import { tr, msg } from '../translations/tr';
 import { LetterReader } from './bimanyay/LetterReader';
 import { ActionTracker } from './tracking/ActionTracker';
 import { NextStep } from './bimanyay/NextStep';
+import { NextQuestion } from './bimanyay/NextQuestion';
 import { FollowUpLetter } from './bimanyay/FollowUpLetter';
 import { DeductionMatch } from './bimanyay/DeductionMatch';
 import type { ConfirmedLetter } from '../services/confirmFacts';
 import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
 import {
-  answerChanges, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, outdatedByLetter, outdatedFacts, rejectionFields, rupees,
-  type ClaimFactInput, type RejectionAnswers,
+  afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields, rupees,
+  type Asked, type AskedFacts, type ClaimFactInput, type QuestionKey, type RejectionAnswers,
 } from '../shared/api-client';
 import { rejectionTypeNames } from '../services/rejectionWords';
 import { Choice, RejectionQuestions } from './bimanyay/RejectionQuestions';
@@ -122,6 +123,8 @@ export const BimaNyayScreen: React.FC = () => {
       setResult(null);
       setTimeline(null);
       setAnalysedFacts(null);
+      setAsked(NOTHING_ASKED);
+      setCheckAgainError(null);
     }
   });
 
@@ -131,6 +134,11 @@ export const BimaNyayScreen: React.FC = () => {
   const [timeline, setTimeline] = useState<BimaNyayTimelineResponse | null>(null);
   // The facts the first analysis was sent with: the follow-up letter starts from them.
   const [analysedFacts, setAnalysedFacts] = useState<BimaNyayAnalysisRequest | null>(null);
+  // One question at a time after a check (ADR-060): what was asked since the last full check, why checking again failed,
+  // and the question that was answered last.
+  const [asked, setAsked] = useState<Asked>(NOTHING_ASKED);
+  const [checkAgainError, setCheckAgainError] = useState<string | null>(null);
+  const [lastAnswer, setLastAnswer] = useState<QuestionKey | null>(null);
   const [reminderNote, setReminderNote] = useState<string | null>(null);
   const [remindersOn, setRemindersOn] = useState(false);
   React.useEffect(() => {
@@ -161,16 +169,25 @@ export const BimaNyayScreen: React.FC = () => {
   const [offlineQueued, setOfflineQueued] = useState(false);
   const [activeTab, setActiveTab] = useState<'gro' | 'bimabharosa' | 'ombudsman'>('gro');
 
-  const handleAnalyze = async () => {
+  const typedNow: AskedFacts = { denialCategory, replyDate, policyAgeYears: policyAge, fraudAlleged, clauseCited, rejection };
+
+  /** `now` is the form with an answer just given, which React has not put into the fields yet. */
+  const runCheck = async (now: AskedFacts, answered: QuestionKey | null) => {
+    const { denialCategory, replyDate, policyAgeYears: policyAge, rejection } = now;
+    const fraudAlleged = now.fraudAlleged as Answer;
+    const clauseCited = now.clauseCited as Answer;
+    const refuse = answered ? setCheckAgainError : setError;
+    setLastAnswer(answered);
+    setCheckAgainError(null);
     // Checked before anything is sent or queued: the type decides which rule runs, so it is never assumed.
     if (!denialCategory) {
-      setError(tr('Choose the type of rejection'));
+      refuse(tr('Choose the type of rejection'));
       return;
     }
     // An amount that cannot be read is never sent as 0, or as the part before its first comma.
     const amounts = [claimedAmount, deniedAmount, paidAmount].map((typed) => (typed.trim() ? rupees(typed) : 0));
     if (amounts.includes(null)) {
-      setError(tr(AMOUNT_NOT_A_NUMBER));
+      refuse(tr(AMOUNT_NOT_A_NUMBER));
       return;
     }
     setLoading(true);
@@ -210,6 +227,8 @@ export const BimaNyayScreen: React.FC = () => {
       setResult(analysisResult);
       setAnalysedFacts(analysisPayload);
 
+      // Of the answers to a question, only the letter's date moves a deadline.
+      if (answered && answered !== 'insurer_letter_date') return;
       // Also fetch the statutory timeline, but only from a date the person gave.
       if (!startDate.trim()) {
         setTimeline(null);
@@ -233,7 +252,12 @@ export const BimaNyayScreen: React.FC = () => {
       // A form the server refused (422) would be refused again on every retry: show why, never queue it.
       if (apiErr.statusCode === 422) {
         setOfflineQueued(false);
-        setError(tr('Some details cannot be right (for example, more denied than claimed, or a date not written as YYYY-MM-DD). Check them and try again.'));
+        refuse(tr('Some details cannot be right (for example, more denied than claimed, or a date not written as YYYY-MM-DD). Check them and try again.'));
+        return;
+      }
+      // The first check may wait for a connection; one answer after it is not worth a queue of its own.
+      if (answered) {
+        refuse(apiErr.message || tr('Failed to analyze denial.'));
         return;
       }
       const queuedId = await enqueueAction('ANALYZE_DENIAL', {
@@ -254,6 +278,25 @@ export const BimaNyayScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  /** The check button: starts the questions afresh. */
+  const handleAnalyze = () => {
+    setAsked(NOTHING_ASKED);
+    void runCheck(typedNow, null);
+  };
+
+  /** An answer goes into the form, where it can be seen and changed, and the check runs again with it. */
+  const answerQuestion = (key: QuestionKey, value: string) => {
+    const now = answerForm(typedNow, key, value);
+    setDenialCategory(now.denialCategory);
+    setReplyDate(now.replyDate);
+    setPolicyAge(now.policyAgeYears);
+    setFraudAlleged(now.fraudAlleged as Answer);
+    setClauseCited(now.clauseCited as Answer);
+    setRejection(now.rejection);
+    setAsked(afterAnswer(asked, typedNow, key, value));
+    void runCheck(now, key);
   };
 
   /** The ONLY place a value read from the letter reaches the form, and only a value the person confirmed. */
@@ -469,6 +512,21 @@ export const BimaNyayScreen: React.FC = () => {
       </Card>
 
       <DeductionMatch caseId={caseId} deniedAmount={deniedAmount} />
+
+      {result && (
+        <NextQuestion
+          result={result}
+          form={typedNow}
+          asked={asked}
+          busy={loading}
+          error={checkAgainError}
+          categoryLabels={categoryLabels}
+          onAnswer={answerQuestion}
+          onSkip={(key) => setAsked(afterSkip(asked, key))}
+          onAsked={setAsked}
+          onRetry={() => void runCheck(typedNow, lastAnswer)}
+        />
+      )}
 
       {/* Results */}
       {result && (

@@ -193,6 +193,13 @@ The last two rows have the same number of functions (9,696) and strings (13,787)
 (there is no Android SDK on the build machine), so this rests on the plugin's defaults. The new limit of 2,300,000 B leaves 39,616 B, about 1.8%. Under
 the old measure 3,149 B were left. **The sizes below use the old measure; do not compare them with the new limit.**
 
+**Trim 2026-12-27 (budget unchanged).** The one-question panel (ADR-060) took the bundle to 2,313,420 B in CI, 13,420 B over; `main` was at 2,297,424 B.
+Hermes stores a string in two bytes a character as soon as one character is outside ASCII, so the Hindi and Marathi wording cost twice what it needs to.
+A build step (`apps/mobile/scripts/pack-translations.js`, switched on in `babel.config.js`) now writes the translations of `src/translations/ui.ts` in one byte
+a character, and `tr()` undoes it when a text is looked up: 2,257,884 B, 42,116 B under the budget (offline `expo export` in Docker, which gave the same size as
+CI before the change). The source file is unchanged and readable. After a change to the script or to `packTable.json`, start Metro once with `--clear`:
+it keeps files it has already built. `tests/packedText.test.ts` checks that every translation comes back exactly. Not tried on a phone.
+
 **Trim 2026-12-22 (budget unchanged).** The CGHS row picker took the bundle to 2,760,245 B in CI, 10,245 B over; `main` was at 2,749,057 B.
 The app loaded all of `expo-notifications`, including push-token code it never uses. `services/notificationScheduler.ts` now loads only the parts
 for local reminders: 2,676,222 B (offline `expo export` in Docker, which matched CI to within 2 bytes before the change), 73,778 B under the budget.
