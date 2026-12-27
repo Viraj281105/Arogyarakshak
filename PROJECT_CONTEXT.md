@@ -20,7 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-27, plan item I1, source pack for BimaNyay — branch `feat/bimanyay-source-pack`):** every BimaNyay rule and deadline was read again in the official text; link, clause, page and hash are in
+- **Newest (2026-12-27, plan item I3, rules use the letter's own facts — branch `feat/bimanyay-letter-facts`, on top of `feat/bimanyay-source-pack`):** a value read from the letter reaches a rule only
+  after the person confirms it (ADR-059). Paid amount and clause are now sent; five answers are proposed with their sentence. Details in section 8. Hindi and Marathi wording and the rules are unreviewed. Next: I4, I8.
+- **Before that (2026-12-27, plan item I1, source pack for BimaNyay — branch `feat/bimanyay-source-pack`):** every BimaNyay rule and deadline was read again in the official text; link, clause, page and hash are in
   `data/legal_sources/README.md` (the PDFs are git-ignored). Two faults found and fixed (ADR-058): letters quoted circular 149/06/2017, replaced on 5 September 2024, and the 15 days for Bima Bharosa had no source (now 14).
   New ground: a claim refused in full for a late report or missing papers, letters from 5 September 2024 on. Not reviewed by a lawyer. IRDAI's current circular list could not be opened. Next: I3, I4, I8.
 - **Previous (2026-11-25, stabilization phase — branch `phase/stabilization`, uncommitted):** repository cleanup,
@@ -231,6 +233,15 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-27) — BimaNyay: rules use what the letter says (I3, branch `feat/bimanyay-letter-facts`)
+- **Where:** `kadi/denial_letter/answers.py` proposes; `packages/api-client/src/letterAnswers.ts` holds the confirm rules both apps share (`acceptedAnswers` is the only way out); `bimanyay/letter_facts.py` holds
+  what the paid amount, clause and reason mean to the rules. Each can stop a ground or ask a question; none creates one.
+- **New request fields:** `paid_amount`, `policy_clause_text`. New response field: `answers`. No database change.
+- **Follow-up letters** keep the paid amount only while the refused amount is the same, and the clause only while the reason is the same.
+  Confirming another letter clears both from the form and the saved case by the same rule (`outdatedByLetter`, `outdatedFacts`).
+- **Checked:** Python, web and phone tests; the web flow in a browser (English, and Marathi at phone width). The phone screens were not run on a device. CRMA is unchanged at 0.520.
+- **Next:** I4 (ask only what is missing, one question at a time) can build on the questions listed in `information_needed`.
 
 ### Task (2026-12-26) — BillNyay letters with the real model (B8) and readable PDFs (branch `feat/billnyay-letter-figures`)
 - The letter pipeline was run with `openai/gpt-oss-120b` for the first time, on invented cases only. Held-back cases, once: no number without a source in 8 drafts. Results and limits: `docs/evaluation/letter-figures.md`; decision: ADR-056.

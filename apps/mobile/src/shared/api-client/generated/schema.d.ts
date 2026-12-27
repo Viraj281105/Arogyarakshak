@@ -3336,6 +3336,11 @@ export interface components {
              */
             missing_papers_from_hospital?: boolean | null;
             /**
+             * Paid Amount
+             * @description What the insurer paid on this claim, 0 if nothing. Not more than the claimed amount.
+             */
+            paid_amount?: number | null;
+            /**
              * Policy Age Years
              * @description Years of continuous coverage (0-100). For a waiting period, count them up to the day of admission.
              */
@@ -3345,6 +3350,11 @@ export interface components {
              * @description Whether the insurer's letter points to specific policy terms. None means not known.
              */
             policy_clause_cited?: boolean | null;
+            /**
+             * Policy Clause Text
+             * @description The clause the insurer's letter names, as written there. Printed in the letter to the insurer.
+             */
+            policy_clause_text?: string | null;
             /**
              * Policy Limit Kind
              * @description SUB_LIMIT_OR_COPAY: whether the letter relies on a sub-limit (rupees) or a co-payment (percent).
@@ -3612,6 +3622,36 @@ export interface components {
         };
         /** DenialLetterReadResponse */
         DenialLetterReadResponse: {
+            /**
+             * @default {
+             *       "fraud_alleged": {
+             *         "candidates": [],
+             *         "source": "rules",
+             *         "state": "not_found"
+             *       },
+             *       "missing_papers_from_hospital": {
+             *         "candidates": [],
+             *         "source": "rules",
+             *         "state": "not_found"
+             *       },
+             *       "policy_limit_kind": {
+             *         "candidates": [],
+             *         "source": "rules",
+             *         "state": "not_found"
+             *       },
+             *       "policy_limit_value": {
+             *         "candidates": [],
+             *         "source": "rules",
+             *         "state": "not_found"
+             *       },
+             *       "waiting_period_kind": {
+             *         "candidates": [],
+             *         "source": "rules",
+             *         "state": "not_found"
+             *       }
+             *     }
+             */
+            answers: components["schemas"]["LetterAnswers"];
             category_suggestion: components["schemas"]["CategorySuggestion"];
             facts: components["schemas"]["DenialLetterFacts"];
             /** Message */
@@ -4343,6 +4383,18 @@ export interface components {
              * @default 0
              */
             violations: number;
+        };
+        /**
+         * LetterAnswers
+         * @description Answers the letter gives to questions the denial rules ask (ADR-059). Proposals: found or not_found, never unclear.
+         *     Values are those of ``kadi.claim_facts``; a "NO" is never proposed.
+         */
+        LetterAnswers: {
+            fraud_alleged?: components["schemas"]["LetterFact"];
+            missing_papers_from_hospital?: components["schemas"]["LetterFact"];
+            policy_limit_kind?: components["schemas"]["LetterFact"];
+            policy_limit_value?: components["schemas"]["LetterFact"];
+            waiting_period_kind?: components["schemas"]["LetterFact"];
         };
         /**
          * LetterFact

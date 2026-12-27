@@ -1,5 +1,5 @@
 import type { components } from "../shared/api-client";
-import { REJECTION_TYPES, type ClaimFactInput } from "../shared/api-client";
+import { REJECTION_TYPES, type AcceptedAnswers, type ClaimFactInput } from "../shared/api-client";
 import { msg } from "../i18n/format";
 import type { DenialLetterRead } from "./denialLetter";
 
@@ -22,11 +22,22 @@ export interface FormPatch {
   claimNumber?: string;
   replyDate?: string;
   claimedAmount?: string;
+  paidAmount?: string;
   deniedAmount?: string;
   denialReason?: string;
   /** The letter cites a clause: only ever "yes", never "no" (not finding a clause is not a finding that there is none). */
   clauseCited?: "yes";
+  clauseText?: string;
   denialCategory?: string;
+}
+
+/** What the check screen gives the form: the confirmed rows and the accepted answers. */
+export type ConfirmedLetter = FormPatch & Omit<AcceptedAnswers, "facts">;
+
+/** How many values were added. The clause and the "yes" that goes with it are one. */
+export function confirmedTotal(letter: ConfirmedLetter): number {
+  const { answers, ...rest } = letter;
+  return Object.keys(rest).filter((key) => key !== "clauseCited").length + Object.keys(answers).length;
 }
 
 export type RowKind = "text" | "date" | "amount" | "long";
@@ -34,8 +45,8 @@ export type RowKind = "text" | "date" | "amount" | "long";
 export interface RowSpec {
   field: FactName;
   kind: RowKind;
-  /** The form field a confirmed value fills, or null when the row is shown for reference only. */
-  target: keyof FormPatch | null;
+  /** The form field a confirmed value fills. */
+  target: Exclude<keyof FormPatch, "clauseCited" | "denialCategory">;
   /** Left empty without comment when the letter does not give it. */
   optional: boolean;
 }
@@ -47,10 +58,10 @@ export const ROWS: readonly RowSpec[] = [
   { field: "claim_number", kind: "text", target: "claimNumber", optional: true },
   { field: "letter_date", kind: "date", target: "replyDate", optional: true },
   { field: "claimed_amount", kind: "amount", target: "claimedAmount", optional: false },
-  { field: "paid_amount", kind: "amount", target: null, optional: true },
+  { field: "paid_amount", kind: "amount", target: "paidAmount", optional: true },
   { field: "denied_amount", kind: "amount", target: "deniedAmount", optional: false },
   { field: "stated_reason", kind: "long", target: "denialReason", optional: false },
-  { field: "clause_cited", kind: "text", target: "clauseCited", optional: true },
+  { field: "clause_cited", kind: "text", target: "clauseText", optional: true },
 ];
 
 export const TYPED = "__typed__";
@@ -74,9 +85,7 @@ export type RowStatus =
   /** The value cannot be used as it stands (a future date, a non-number). */
   | "problem"
   /** Nothing was found and nothing typed: fine, the form is filled in by hand. */
-  | "empty"
-  /** Shown for reference; not sent anywhere. */
-  | "reference";
+  | "empty";
 
 export function initialRows(facts: DenialLetterRead["facts"]): RowState[] {
   return ROWS.map((spec) => {
@@ -135,7 +144,6 @@ export function rowProblem(row: RowState, today: string): string | null {
 }
 
 export function rowStatus(row: RowState, today: string): RowStatus {
-  if (row.spec.target === null) return "reference";
   if (rowProblem(row, today) && (row.confirmed || row.fact.state !== "found")) return "problem";
   const filled = row.value.trim() !== "";
   switch (row.fact.state) {
@@ -177,7 +185,7 @@ export function pendingCount(rows: readonly RowState[], today: string): number {
 
 /** The rows the person has to act on: found or unclear. Used for "N of M confirmed". */
 export function actionRows(rows: readonly RowState[]): RowState[] {
-  return rows.filter((r) => r.spec.target !== null && r.fact.state !== "not_found");
+  return rows.filter((r) => r.fact.state !== "not_found");
 }
 
 export function confirmedCount(rows: readonly RowState[], today: string): number {
@@ -233,10 +241,10 @@ export function collectPatch(rows: readonly RowState[], today: string, category:
   for (const row of rows) {
     const target = row.spec.target;
     const value = row.value.trim();
-    if (target === null || !value || rowStatus(row, today) !== "done") continue;
+    if (!value || rowStatus(row, today) !== "done") continue;
     // A done row of a not-found fact is the person's own typing; a found or unclear row was confirmed.
-    if (target === "clauseCited") patch.clauseCited = "yes";
-    else patch[target] = value;
+    patch[target] = value;
+    if (target === "clauseText") patch.clauseCited = "yes";
   }
   if (category && FORM_CATEGORIES.includes(category)) patch.denialCategory = category;
   return patch;
@@ -250,7 +258,7 @@ export function collectFacts(rows: readonly RowState[], today: string, category:
   const facts: ClaimFactInput[] = [];
   for (const row of rows) {
     const value = row.value.trim();
-    if (row.spec.target === null || !value || rowStatus(row, today) !== "done") continue;
+    if (!value || rowStatus(row, today) !== "done") continue;
     const key = row.spec.field;
     const fromLetter = row.fact.state === "found" ? value === (row.fact.value ?? "").trim() : row.choice !== null && row.choice !== TYPED;
     const quote = fromLetter && (key === "stated_reason" || key === "clause_cited") ? row.fact.quote : null;
@@ -266,9 +274,8 @@ export function amountWarnings(rows: readonly RowState[], today: string): string
     const row = rows.find((r) => r.spec.field === field);
     if (!row || rowStatus(row, today) === "problem") return null;
     const v = row.value.trim();
-    // Only numbers the person has settled count: a proposal still waiting for a tick does not. The paid amount
-    // has no tick (it goes nowhere), so its proposed value is used for the comparison.
-    const settled = row.spec.target === null || row.fact.state === "not_found" || row.confirmed;
+    // Only numbers the person has settled count: a proposal still waiting for a tick does not.
+    const settled = row.fact.state === "not_found" || row.confirmed;
     if (!v || !settled || amountProblem(v)) return null;
     return Number(v);
   };

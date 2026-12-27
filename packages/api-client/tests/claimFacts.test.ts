@@ -10,6 +10,10 @@ import {
   followUpStart,
   formFromFacts,
   isFromCase,
+  letterFacts,
+  outdatedByLetter,
+  outdatedFacts,
+  stillInForce,
   type ClaimFact,
   type FactKey,
 } from "../src/claimFacts";
@@ -47,6 +51,8 @@ test("saved facts fill the form, and a saved clause answers the question about p
   assert.equal(form.deniedAmount, "4000");
   assert.equal(form.replyDate, "2026-10-30");
   assert.equal(form.clauseCited, "yes");
+  assert.equal(form.clauseText, "4.1");
+  assert.equal(formFromFacts([fact("paid_amount", "6000")]).paidAmount, "6000");
   assert.equal(formFromFacts(COMPLETE).clauseCited, undefined);
   assert.equal("hospitalName" in form, false);
 });
@@ -57,15 +63,19 @@ test("the form saves only what is filled in, as typed, and a yes about a clause 
     { key: "policy_number", value: "P-1", source: "typed" },
     { key: "denied_amount", value: "0", source: "typed" },
   ]);
+  assert.deepEqual(factsFromForm({ clauseText: "Clause 4.1", clauseCited: "yes", paidAmount: "0" }).map((f) => [f.key, f.value]), [["paid_amount", "0"], ["clause_cited", "Clause 4.1"]]);
+  assert.deepEqual(factsFromForm({ clauseText: "Clause 4.1", clauseCited: "no" }), [], "the person says the letter names none");
 });
 
 test("an optional detail the person cleared, or a clause they said is not there, does not come back", () => {
   const facts = [...COMPLETE, fact("claim_number", "C-1"), fact("letter_date", "2026-10-30"), fact("clause_cited", "4.1")];
-  assert.deepEqual(clearedFacts(facts, { claimNumber: " ", replyDate: "2026-10-30", clauseCited: "yes" }), ["claim_number"]);
-  assert.deepEqual(clearedFacts(facts, { claimNumber: "C-1", replyDate: "", clauseCited: "no" }), ["letter_date", "clause_cited"]);
-  assert.deepEqual(clearedFacts(facts, { claimNumber: "C-2", replyDate: "2026-10-30", clauseCited: "unknown" }), []);
+  const kept = { claimNumber: "C-1", replyDate: "2026-10-30", clauseCited: "yes", clauseText: "4.1", paidAmount: "" };
+  assert.deepEqual(clearedFacts(facts, { ...kept, claimNumber: " " }), ["claim_number"]);
+  assert.deepEqual(clearedFacts(facts, { ...kept, replyDate: "", clauseCited: "no" }), ["letter_date", "clause_cited"]);
+  assert.deepEqual(clearedFacts(facts, { ...kept, claimNumber: "C-2", clauseCited: "unknown" }), []);
+  assert.deepEqual(clearedFacts([...facts, fact("paid_amount", "5")], { ...kept, clauseText: " " }), ["paid_amount", "clause_cited"]);
   // Nothing was saved or loaded: an empty field says nothing.
-  assert.deepEqual(clearedFacts([], { claimNumber: "", replyDate: "", clauseCited: "no" }), []);
+  assert.deepEqual(clearedFacts([], { claimNumber: "", replyDate: "", clauseCited: "no", clauseText: "", paidAmount: "" }), []);
 });
 
 test("saved answers about the rejection reach the appeal, but only the ones its type asks for", () => {
@@ -93,7 +103,10 @@ test("an appeal can start from saved facts only when none is missing", () => {
   assert.equal(facts.fraud_alleged, null);
   assert.equal(facts.policy_clause_cited, null);
   assert.equal(facts.claim_number, null);
-  assert.equal(appealFacts([...COMPLETE, fact("clause_cited", "4.1")])?.policy_clause_cited, true);
+  assert.equal(facts.paid_amount, null);
+  assert.equal(facts.policy_clause_text, null);
+  const named = appealFacts([...COMPLETE, fact("clause_cited", "4.1"), fact("paid_amount", "6000")]);
+  assert.deepEqual([named?.policy_clause_cited, named?.policy_clause_text, named?.paid_amount], [true, "4.1", 6000]);
   assert.equal(appealFacts(COMPLETE.filter((f) => f.key !== "diagnosis")), null);
 });
 
@@ -155,4 +168,40 @@ test("the letter is not written while it could state a false change", () => {
 
 test("incomplete saved facts start nothing", () => {
   assert.equal(followUpStart([], "2026-11-05"), null);
+});
+
+test("the paid amount and the clause go to the rules only as real values, and no clause goes with a no", () => {
+  assert.deepEqual(letterFacts({ paidAmount: "0", clauseText: " Clause 4.1 ", clauseCited: "unknown" }), { paid_amount: 0, policy_clause_text: "Clause 4.1", policy_clause_cited: true });
+  assert.deepEqual(letterFacts({ paidAmount: "", clauseText: "", clauseCited: "yes" }), { paid_amount: null, policy_clause_text: null, policy_clause_cited: true });
+  assert.deepEqual(letterFacts({ paidAmount: "abc", clauseText: "Clause 4.1", clauseCited: "no" }), { paid_amount: null, policy_clause_text: null, policy_clause_cited: false });
+});
+
+test("a newer letter keeps the paid amount and the clause only while what they belong to is unchanged", () => {
+  const first = appealFacts([...COMPLETE, fact("clause_cited", "4.1"), fact("paid_amount", "6000")])!;
+  const same = { denied: first.denied_or_deducted_amount, reason: ` ${first.denial_reason_raw} `, clauseCited: true };
+  assert.deepEqual(stillInForce(first, same), { paid_amount: 6000, policy_clause_text: "4.1" });
+  assert.equal(stillInForce(first, { ...same, denied: 1 }).paid_amount, null);
+  assert.equal(stillInForce(first, { ...same, reason: "Another reason" }).policy_clause_text, null);
+  assert.equal(stillInForce(first, { ...same, clauseCited: false }).policy_clause_text, null);
+});
+
+test("an amount typed with commas is saved as plain digits, which is all the server takes", () => {
+  assert.deepEqual(factsFromForm({ claimedAmount: "1,20,000", paidAmount: "20,000.50", policyNumber: "A,1" }).map((f) => f.value), ["A,1", "120000", "20000.5"]);
+  assert.deepEqual(factsFromForm({ claimedAmount: "abc" }).map((f) => f.value), ["abc"], "left for the server to refuse");
+});
+
+test("another letter drops the clause and the paid amount of the one before, unless it gives its own", () => {
+  const form = { denialReason: "Old reason", deniedAmount: "70000" };
+  assert.deepEqual(outdatedByLetter(form, { denialReason: "New reason", deniedAmount: "5000" }), { clause: true, paid: true });
+  assert.deepEqual(outdatedByLetter(form, { denialReason: "New reason", deniedAmount: "5000", clauseText: "9", paidAmount: "1" }), { clause: false, paid: false });
+  assert.deepEqual(outdatedByLetter(form, { denialReason: " Old reason ", deniedAmount: "70,000" }), { clause: false, paid: false });
+  // Typed before the first letter was read: there is no earlier letter to belong to.
+  assert.deepEqual(outdatedByLetter({ denialReason: "", deniedAmount: "" }, { denialReason: "New reason", deniedAmount: "5000" }), { clause: false, paid: false });
+});
+
+test("what another letter outdates is removed from the case too, if it was saved", () => {
+  const saved = [...COMPLETE, fact("clause_cited", "4.2")];
+  assert.deepEqual(outdatedFacts(saved, { clause: true, paid: true }), ["clause_cited"]);
+  assert.deepEqual(outdatedFacts([...saved, fact("paid_amount", "5")], { clause: true, paid: true }), ["paid_amount", "clause_cited"]);
+  assert.deepEqual(outdatedFacts(saved, { clause: false, paid: false }), []);
 });

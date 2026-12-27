@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from bimanyay import catalogue
 from bimanyay.clause_auditor import Finding, audit_claim_denial
+from bimanyay.letter_facts import names_policy_terms
 from bimanyay.models import ClaimDenialInput, DenialOutcome
 
 ReplyKind = Literal["REJECTED_AGAIN", "NEW_REASON", "PART_PAID", "NO_REPLY"]
@@ -210,9 +211,10 @@ def _changes(a: ClaimDenialInput, b: ClaimDenialInput, t: dict) -> List[str]:
         out.append(t["fraud_now"])
     elif bool(a.fraud_alleged) and b.fraud_alleged is False:
         out.append(t["fraud_gone"])
-    if b.policy_clause_cited is True and a.policy_clause_cited is not True:
+    first, newest = names_policy_terms(a), names_policy_terms(b)
+    if newest is True and first is not True:
         out.append(t["clause_now"])
-    elif a.policy_clause_cited is True and b.policy_clause_cited is False:
+    elif first is True and newest is False:
         out.append(t["clause_gone"])
     # An answer left out now says nothing: it may only have belonged to the earlier reason.
     if any(getattr(b, f) is not None and getattr(b, f) != getattr(a, f) for f in _ANSWERS):
@@ -239,7 +241,8 @@ def _retired(before: Finding, now: Finding, for_old_reason: Finding) -> Tuple[Li
 
 def _under_old_reason(a: ClaimDenialInput, b: ClaimDenialInput) -> ClaimDenialInput:
     """The newest facts, judged against the type of rejection the first letter answered."""
-    kept = {f: getattr(a, f) for f in _ANSWERS if getattr(b, f) is None}
+    # The clause can be what named the waiting period (ADR-059).
+    kept = {f: getattr(a, f) for f in (*_ANSWERS, "policy_clause_text") if getattr(b, f) is None}
     return b.model_copy(update={"denial_category": a.denial_category, **kept})
 
 
@@ -261,6 +264,8 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
         refs.append(t["earlier_ref"].format(date=data.first_appeal_date))
     if b.insurer_letter_date:
         refs.append(t["letter_date"].format(date=b.insurer_letter_date))
+    if b.policy_clause_text:
+        refs.append(catalogue.clause_line(b.policy_clause_text, lang))
 
     v = dict(policy=b.policy_number, diagnosis=b.diagnosis, denied=_money(b.denied_or_deducted_amount))
     parts = [

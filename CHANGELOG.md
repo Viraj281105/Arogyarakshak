@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BimaNyay uses what the rejection letter says, once you confirm it** (ADR-059), on web and phone. The amount paid and the clause now count: a part payment stops the "refused in full" grounds, amounts that do not
+  add up are asked about, and the clause is printed in the letter to the insurer. The check screen also proposes answers (which waiting period, which limit and its size, whether the hospital keeps the missing papers,
+  whether fraud is alleged), each with its sentence. Nothing is used until you say it is right.
+- If the insurer's words point to another type of rejection than the one chosen, the app asks you to check the type.
+- API: `answers` in the letter-reading response; optional `paid_amount` and `policy_clause_text` in the denial check.
 - **A claim refused for a late report or for missing papers now gets a ground** (ADR-058). Since 5 September 2024 IRDAI says no claim may be rejected or closed for either reason. It is used only if nothing was paid
   and the insurer's letter is from that day or later.
 - `data/legal_sources/`: for every BimaNyay rule and deadline, the official text, its link, the clause and the page.
@@ -22,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   questions for the hospital. A rejection letter without a treatment or a reason gets the standard letter.
 
 ### Fixed
+- On the phone, an amount typed with commas ("1,20,000") was sent as 1. It is now read whole, and text that is not an amount is refused with a message.
 - **Letters about a late claim quoted a circular that was replaced in 2024.** It is now used only for letters from before 5 September 2024.
 - The Bima Bharosa date was counted with 15 days, which no source supports. IRDAI gives the insurer two weeks, so it is 14 days, and the text no longer calls it a review by IRDAI. The web page also showed 15 days for the grievance officer until a date was entered; that is 14 too.
 - The letter to the hospital keeps the paise. ₹899.75 on the bill was written as ₹900.

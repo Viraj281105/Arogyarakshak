@@ -164,6 +164,10 @@ For some types of `denial_category`, `analyze` also uses these optional fields (
 
 `POST /api/v1/bimanyay/analyze` also accepts two optional fields (task 3.5): `claim_number` (up to 60 characters, as written on the insurer's letter) and `insurer_letter_date` (`YYYY-MM-DD`, a real date, not in the future; `422` otherwise). Blank counts as not given. When given they are printed exactly in the GRO letter, the Bima Bharosa text and the Ombudsman statement; when the claim number is missing the GRO letter and the Ombudsman statement carry a `[CLAIM NUMBER]` placeholder to fill in, the portal text carries none, and the policy number is never used in its place.
 
+It also accepts what the letter says besides the reason (ADR-059): `paid_amount` (0 or more, not more than the claimed amount; `422` otherwise) and `policy_clause_text` (up to 300 characters, printed in the letter to the insurer). Leave out or send `null` for not known. Send only values the person confirmed.
+
+`POST /api/v1/bimanyay/denial-letter/read` also returns `answers`: `waiting_period_kind`, `policy_limit_kind`, `policy_limit_value`, `missing_papers_from_hospital` and `fraud_alleged`, each `found` with a `value` and a `quote`, or `not_found`. They are proposals; the server does not use them.
+
 These take all input from the request body and read no Kadi case context, so they are not
 subject to the consent gate.
 

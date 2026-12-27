@@ -33,10 +33,14 @@ export interface DisputeForm {
   diagnosis: string;
   claimNumber: string;
   replyDate: string;
+  /** What the insurer paid. Empty means not known, "0" that nothing was paid. */
+  paidAmount: string;
   clauseCited: string;
+  /** The clause as the letter writes it. */
+  clauseText: string;
 }
 
-const FORM_FACTS: readonly [Exclude<keyof DisputeForm, "clauseCited">, FactKey][] = [
+const FORM_FACTS: readonly [Exclude<keyof DisputeForm, "clauseCited" | "clauseText">, FactKey][] = [
   ["policyNumber", "policy_number"],
   ["insurerName", "insurer_name"],
   ["policyAgeYears", "policy_age_years"],
@@ -47,6 +51,7 @@ const FORM_FACTS: readonly [Exclude<keyof DisputeForm, "clauseCited">, FactKey][
   ["diagnosis", "diagnosis"],
   ["claimNumber", "claim_number"],
   ["replyDate", "letter_date"],
+  ["paidAmount", "paid_amount"],
 ];
 
 export function factValue(facts: readonly ClaimFact[], key: FactKey): string | undefined {
@@ -65,29 +70,95 @@ export function formFromFacts(facts: readonly ClaimFact[]): Partial<DisputeForm>
     if (value !== undefined) form[field] = value;
   }
   // Only ever "yes": no saved clause does not mean the letter cites none.
-  if (factValue(facts, "clause_cited")) form.clauseCited = "yes";
+  const clause = factValue(facts, "clause_cited");
+  if (clause) {
+    form.clauseCited = "yes";
+    form.clauseText = clause;
+  }
   return form;
 }
 
+/** Rupees as typed, commas allowed, or null when it is not a plain amount. "1,20,000" is never read as 1. */
+export function rupees(text: string): number | null {
+  const plain = text.replace(/[,\s]/g, "");
+  return /^\d{1,12}(\.\d{1,2})?$/.test(plain) ? Number(plain) : null;
+}
+
+const AMOUNT_FIELDS: ReadonlySet<string> = new Set(["claimedAmount", "deniedAmount", "paidAmount"]);
+
+const clauseOf = (form: Partial<Pick<DisputeForm, "clauseText" | "clauseCited">>): string =>
+  form.clauseCited === "no" ? "" : (form.clauseText ?? "").trim();
+
 /** The filled-in fields. The yes/no about policy terms is left out: "yes" is not the clause itself. */
 export function factsFromForm(form: Partial<DisputeForm>): ClaimFactInput[] {
-  return FORM_FACTS.flatMap(([field, key]) => {
-    const value = (form[field] ?? "").trim();
+  const facts = FORM_FACTS.flatMap(([field, key]) => {
+    const typed = (form[field] ?? "").trim();
+    const value = AMOUNT_FIELDS.has(field) ? String(rupees(typed) ?? typed) : typed;
     return value ? [{ key, value, source: "typed" as const }] : [];
   });
+  const clause = clauseOf(form);
+  return clause ? [...facts, { key: "clause_cited", value: clause, source: "typed" }] : facts;
 }
 
 /** Saved details this form now contradicts: an optional field the person emptied, or a clause they say is not there. */
-export function clearedFacts(saved: readonly ClaimFact[], form: Pick<DisputeForm, "claimNumber" | "replyDate" | "clauseCited">): FactKey[] {
+export function clearedFacts(saved: readonly ClaimFact[], form: Pick<DisputeForm, "claimNumber" | "replyDate" | "paidAmount" | "clauseCited" | "clauseText">): FactKey[] {
   const gone: FactKey[] = [];
   if (!form.claimNumber.trim()) gone.push("claim_number");
   if (!form.replyDate.trim()) gone.push("letter_date");
-  if (form.clauseCited === "no") gone.push("clause_cited");
+  if (!form.paidAmount.trim()) gone.push("paid_amount");
+  if (!clauseOf(form)) gone.push("clause_cited");
   return gone.filter((key) => factValue(saved, key) !== undefined);
 }
 
+/** What the letter says besides the reason (ADR-059), as the BimaNyay routes take it. */
+export interface LetterFactFields {
+  paid_amount: number | null;
+  policy_clause_text: string | null;
+}
+
+/** A clause that is filled in means the letter names its terms; with "no", no clause is sent. */
+export function letterFacts(form: Pick<DisputeForm, "paidAmount" | "clauseText" | "clauseCited">): LetterFactFields & { policy_clause_cited: boolean | null } {
+  const clause = clauseOf(form) || null;
+  return {
+    paid_amount: rupees(form.paidAmount),
+    policy_clause_text: clause,
+    policy_clause_cited: clause || form.clauseCited === "yes" ? true : form.clauseCited === "no" ? false : null,
+  };
+}
+
+/** Whether the form's clause and paid amount came with an earlier letter than the one just confirmed, which gives none of its own. */
+export function outdatedByLetter(
+  form: Pick<DisputeForm, "denialReason" | "deniedAmount">,
+  letter: Partial<Pick<DisputeForm, "denialReason" | "deniedAmount" | "clauseText" | "paidAmount">>,
+): { clause: boolean; paid: boolean } {
+  const reason = form.denialReason.trim();
+  const denied = rupees(form.deniedAmount);
+  return {
+    clause: letter.clauseText === undefined && letter.denialReason !== undefined && reason !== "" && letter.denialReason.trim() !== reason,
+    paid: letter.paidAmount === undefined && letter.deniedAmount !== undefined && denied !== null && rupees(letter.deniedAmount) !== denied,
+  };
+}
+
+/** The saved facts to remove with them, so the case never pairs a new reason with an old clause. */
+export function outdatedFacts(saved: readonly ClaimFact[], outdated: { clause: boolean; paid: boolean }): FactKey[] {
+  const gone: FactKey[] = [...(outdated.paid ? ["paid_amount" as const] : []), ...(outdated.clause ? ["clause_cited" as const] : [])];
+  return gone.filter((key) => factValue(saved, key) !== undefined);
+}
+
+/** What a newer letter leaves standing. The amount paid belongs to the refused amount, the clause to the reason: when either
+ *  changed, the old value was confirmed for another letter and is not sent for this one. */
+export function stillInForce(
+  before: Partial<LetterFactFields> & Pick<AppealFacts, "denied_or_deducted_amount" | "denial_reason_raw">,
+  now: { denied: number; reason: string; clauseCited: boolean | null },
+): LetterFactFields {
+  return {
+    paid_amount: now.denied === before.denied_or_deducted_amount ? before.paid_amount ?? null : null,
+    policy_clause_text: now.clauseCited && now.reason.trim() === before.denial_reason_raw.trim() ? before.policy_clause_text ?? null : null,
+  };
+}
+
 /** The facts an appeal rests on, as the BimaNyay routes take them. */
-export interface AppealFacts extends RejectionFields {
+export interface AppealFacts extends RejectionFields, LetterFactFields {
   policy_number: string;
   insurer_name: string;
   policy_age_years: number;
@@ -116,7 +187,7 @@ export function appealFacts(facts: readonly ClaimFact[]): AppealFacts | null {
     denial_reason_raw: f.denialReason,
     diagnosis: f.diagnosis,
     fraud_alleged: null,
-    policy_clause_cited: f.clauseCited ? true : null,
+    ...letterFacts({ paidAmount: f.paidAmount ?? "", clauseText: f.clauseText ?? "", clauseCited: f.clauseCited ?? "unknown" }),
     claim_number: f.claimNumber ?? null,
     insurer_letter_date: f.replyDate ?? null,
     ...rejectionFields(f.denialCategory, answersFromFacts(facts)),

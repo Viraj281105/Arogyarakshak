@@ -31,11 +31,20 @@ Principles:
 | `claim_number` | Claim number | claim number (optional) | Often absent from a letter. Missing is normal. |
 | `letter_date` | Date of this letter | "date the insurer replied" | Starts the Ombudsman one-year limit, so a wrong date moves a deadline: it gets the strongest check (section 5). |
 | `claimed_amount` | Amount you claimed | claimed amount | |
-| `paid_amount` | Amount the insurer paid | not on the form | Shown for the person's reference and to catch a swapped amount. Not sent. |
+| `paid_amount` | Amount the insurer paid | what the insurer paid (optional) | Confirmed like the others since 2026-12-27 (ADR-059). Before, it was only shown. |
 | `denied_amount` | Amount refused | denied or deducted amount | |
 | `stated_reason` | The insurer's reason | denial reason | Long text; shown in full, editable. |
-| `clause_cited` | Clause the insurer cites | policy clause | |
+| `clause_cited` | Clause the insurer cites | "points to policy terms" = yes, and the clause itself (optional) | Printed in the letter to the insurer (ADR-059). |
 | `category_suggestion` | Type of denial | denial category dropdown | A suggestion, shown separately (section 4). |
+
+### Proposed answers (ADR-059)
+
+Below the type of denial, the screen shows answers the letter seems to give to the questions of **the type the person agreed
+to**: which waiting period, which limit, its size (only once the kind is accepted), and whether the hospital keeps the missing
+papers. An allegation of fraud is shown for every type. Each has the sentence it was read from and two choices, "Yes, that is
+right" and "No, I will answer it myself". Neither is preselected, and "Use these in my appeal" waits until one is chosen. Only a
+"yes" reaches the form. If no type was agreed to on this screen, only the fraud answer is shown; the person answers the rest in
+the form.
 
 ## 3. The four states of a fact
 

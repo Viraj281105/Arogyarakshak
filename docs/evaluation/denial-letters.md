@@ -622,3 +622,17 @@ same before and after. There is no new held-out score.
 
 The reader learned to name high charges, a refused cashless request and a policy limit (ADR-046). On the 20 development
 letters every figure is the same before and after. There is no new held-out score.
+
+## Proposed answers (2026-12-27, not a held-out score)
+
+`read_answers` (ADR-059) proposes answers to the questions the rules ask. It was run over all 114 synthetic letters (dev and the
+eight spent held-out sets). These letters were also used while writing it, and the sets have no labels for these answers, so this
+is a description, **not an accuracy figure**.
+
+- 11 letters got a proposal, 12 proposals in all: a waiting period in 10 letters, a co-payment and its size in one. Each was read
+  against its sentence and fits it. The co-payment sentence (en-11) says the share "has already been applied", so it is a fact of
+  the claim, not the reason.
+- No letter got a proposal for the hospital's papers, a sub-limit or fraud. Those are covered by written test sentences only.
+- "A waiting period of 24 months" for a named operation is proposed as a listed disease or operation. A disease the patient already
+  had can have a waiting period of the same length, which is one reason the person must confirm it.
+- One wrong proposal was found and fixed: a sentence that only mentions "co-payment ..., if any" (en-39).

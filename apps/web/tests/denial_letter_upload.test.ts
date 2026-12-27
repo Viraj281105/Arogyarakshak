@@ -91,7 +91,7 @@ describe('the BimaNyay tab', () => {
   });
   it('a proposed value reaches the form only through the confirm screen', () => {
     const dir = join(process.cwd(), 'app', 'components', 'modules', 'bimanyay');
-    const setters = /setPolicyNumber|setInsurerName|setClaimedAmount|setDeniedAmount|setDenialReason|setClaimNumber|setReplyDate|setDenialCategory|setClauseCited/;
+    const setters = /setPolicyNumber|setInsurerName|setClaimedAmount|setDeniedAmount|setDenialReason|setClaimNumber|setReplyDate|setDenialCategory|setClauseCited|setPaidAmount|setClauseText|setFraudAlleged|setRejection/;
     // Neither the upload step nor the confirm screen can touch the form; they hand a patch back to the view.
     assert.doesNotMatch(readFileSync(join(dir, 'LetterUpload.tsx'), 'utf-8'), setters);
     assert.doesNotMatch(readFileSync(join(dir, 'ConfirmFacts.tsx'), 'utf-8'), setters);
@@ -114,7 +114,7 @@ describe('the BimaNyay tab', () => {
 describe('the claim number and letter date reach the appeal drafts (task 3.5)', () => {
   it('the analyze request carries both, as typed or confirmed, and null when empty', () => {
     const view = viewSource('BimaNyayView');
-    assert.match(view, /policy_clause_cited: answer\(clauseCited\),\s+claim_number: claimNumber\.trim\(\) \|\| null,\s+insurer_letter_date: replyDate \|\| null,/);
+    assert.match(view, /\.\.\.letterFacts\(\{ paidAmount, clauseText, clauseCited \}\),\s+claim_number: claimNumber\.trim\(\) \|\| null,\s+insurer_letter_date: replyDate \|\| null,/);
     // The policy number is never sent as the claim number (week plan 1.5).
     assert.doesNotMatch(view, /claim_number: policyNumber/);
   });

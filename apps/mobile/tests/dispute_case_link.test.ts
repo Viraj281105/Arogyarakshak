@@ -17,7 +17,7 @@ describe('The dispute belongs to the open case (audit 2026-12-19, D10)', () => {
 
   it('confirmed facts are kept with the case, and never the name of the patient (ADR-041)', () => {
     const dispute = read('screens/BimaNyayScreen.tsx');
-    assert.match(dispute, /const applyLetterValues = \(patch: FormPatch, facts: ClaimFactInput\[\]\) => \{\s+void keep\(facts\);/);
+    assert.match(dispute, /const applyLetterValues = \(patch: ConfirmedLetter, facts: ClaimFactInput\[\]\) => \{[^}]*\}, patch\);\s+void keep\(facts, outdatedFacts\(saved, outdated\)\);/);
     assert.match(dispute, /void keep\(\s*\[\.\.\.factsFromForm\([^\n]*\), \.\.\.answers\.save\]/);
     const preauth = read('screens/DaaviSetuScreen.tsx');
     const kept = preauth.slice(preauth.indexOf('const typed: ClaimFactInput[]'), preauth.indexOf('void keep('));

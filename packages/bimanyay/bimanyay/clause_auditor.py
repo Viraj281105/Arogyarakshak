@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Dict, List, Optional, Tuple
 
-from bimanyay import catalogue
+from bimanyay import catalogue, letter_facts
 from bimanyay.dated_rules import (
     CLAIMS_2024,
     DELAY_2017,
@@ -43,9 +43,12 @@ class Finding:
 
 def _waiting_period(data: ClaimDenialInput, letter_date: Optional[date]) -> Tuple[List[str], List[str]]:
     """(grounds, facts to find out) when the letter relies on a waiting period. With a ground, only its limits are asked."""
-    kind, years, accident = data.waiting_period_kind, data.policy_age_years, data.treatment_after_accident
+    in_clause = letter_facts.waiting_period_in_clause(data)
+    kind, years, accident = data.waiting_period_kind or in_clause, data.policy_age_years, data.treatment_after_accident
     if kind is None:
         return [], ["waiting_kind"]
+    if in_clause not in (None, kind):
+        return [], ["waiting_clause_differs"]
     grounds: List[str] = []
     limits: List[str] = []
     missing: List[str] = []
@@ -140,10 +143,17 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     questions = ["committee"] if asks_2024 else []
     # "Rejected or closed" is not "reduced", so this rule gives a ground only when nothing was paid (ADR-058).
     late_or_papers = status(CLAIMS_2024, letter_date)
-    refused_in_full = input_data.denied_or_deducted_amount >= input_data.claimed_amount
+    refused_in_full = input_data.denied_or_deducted_amount >= input_data.claimed_amount and not input_data.paid_amount
     covered = False  # whether any rule here speaks to this category
     is_claim = category != "CASHLESS_REFUSED"  # paragraph 17 is about claims; a cashless request is not one yet (ADR-046)
     figures: Dict[str, str] = {}
+    disagree = is_claim and letter_facts.amounts_disagree(input_data)
+    terms_named = letter_facts.names_policy_terms(input_data)
+    if disagree:
+        needed.append("amounts_disagree")
+    other_types = letter_facts.types_the_reason_names(input_data, category)
+    if other_types:
+        needed.append("reason_type")
 
     if "PED" in category or "PRE_EXISTING" in category or "NON_DISCLOSURE" in category:
         covered = True
@@ -236,10 +246,11 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     elif category == "SUB_LIMIT_OR_COPAY":
         covered = True
         ground, missing, figures = _policy_limit(input_data, settlement)
-        if ground:
+        if ground and not disagree:  # the ground is a sum over the same amounts
             grounds.append(catalogue.grounds(ground, language, **figures))
             violations.append(ground)
-        needed += missing
+        if not (ground and disagree):
+            needed += missing
         questions.append("limit_working")
     elif not is_claim:
         covered = True
@@ -247,7 +258,7 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
         questions = ["cashless_reason", "cashless_repay"] + (["cashless_times"] if asks_2024 else [])
 
     # Paragraph 17(b) applies to any repudiation or partial disallowance since the circular.
-    if is_claim and input_data.policy_clause_cited is False:
+    if is_claim and terms_named is False:
         if settlement == "in_force":
             grounds.append(catalogue.grounds("unnamed_terms", language))
             violations.append("unnamed_terms")
@@ -256,10 +267,16 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
                 needed.append("letter_date")
         else:
             needed.append("policy_terms")
-    if is_claim and input_data.policy_clause_cited is not True:
+    if is_claim and terms_named is not True:
         questions.append("terms" if asks_2024 else "terms_before_2024")
-    if input_data.policy_clause_cited is None and not covered:
+    if terms_named is None and not covered:
         needed.append("policy_terms")
+
+    if disagree:
+        amounts = {"claimed": input_data.claimed_amount, "denied": input_data.denied_or_deducted_amount, "paid": input_data.paid_amount or 0.0}
+        figures = {**figures, **{name: f"{value:,.2f}" for name, value in amounts.items()}}
+    if other_types:
+        figures = {**figures, "types": catalogue.type_names(other_types, language)}
 
     if grounds:
         outcome: DenialOutcome = "GROUNDS_FOUND"

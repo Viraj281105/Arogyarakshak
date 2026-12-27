@@ -24,10 +24,11 @@ import {
   rowProblem,
   rowStatus,
   tickRow,
-  type FormPatch,
+  type ConfirmedLetter,
   type RowState,
 } from '../../services/confirmFacts';
-import type { ClaimFactInput } from '../../shared/api-client';
+import { REJECTION_QUESTION, rejectionAnswerText } from '../../services/rejectionWords';
+import { acceptedAnswers, answerRows, answersPending, decide, limitInWords, shownAnswers, type AnswerRow, type ClaimFactInput } from '../../shared/api-client';
 
 /** Today as YYYY-MM-DD in the person's own calendar (not UTC), which is the day on their letter. */
 export function localToday(): string {
@@ -52,7 +53,7 @@ interface Props {
   /** Names for the categories the form offers, in the person's language. */
   categoryLabels: Record<string, string>;
   /** Called once with the confirmed values only. The ONLY way a letter's value reaches the form. */
-  onApply: (patch: FormPatch, facts: ClaimFactInput[]) => void;
+  onApply: (letter: ConfirmedLetter, facts: ClaimFactInput[]) => void;
 }
 
 /**
@@ -73,6 +74,8 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
   const [result, setResult] = useState<DenialLetterRead | null>(null);
   const [rows, setRows] = useState<RowState[]>([]);
   const [categoryChoice, setCategoryChoice] = useState<string | null>(null);
+  // Answers the letter seems to give to the questions of the agreed type (ADR-059): used only once the person says so.
+  const [answers, setAnswers] = useState<AnswerRow[]>([]);
   const [lastPhoto, setLastPhoto] = useState<{ uri: string; mimeType: string } | null>(null);
 
   const deletePhoto = async (uri: string) => {
@@ -98,6 +101,7 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
       // A screen-reader user is told the check screen has opened (nothing else moves their focus).
       AccessibilityInfo.announceForAccessibility(tr('Check what we read from your letter'));
       setRows(letterRows(got));
+      setAnswers(answerRows(got.answers));
       setCategoryChoice(null);
       setLastPhoto(null);
       await deletePhoto(photo.uri);
@@ -208,20 +212,16 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
                 {tr('From your letter:')} {r.fact.quote}
               </Text>
             )}
-            {r.spec.target === null ? (
-              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{tr('Shown so you can compare. This is not used in your appeal.')}</Text>
-            ) : (
-              <View style={styles.tick}>
-                <Switch
-                  value={r.confirmed}
-                  onValueChange={(v) => update(tickRow(r, v))}
-                  accessibilityLabel={isDate ? tr('I checked this date against my letter') : tr('This is correct')}
-                />
-                <Text style={{ color: colors.textPrimary, fontSize: 13, flex: 1, marginLeft: spacing.xs }}>
-                  {isDate ? tr('I checked this date against my letter') : tr('This is correct')}
-                </Text>
-              </View>
-            )}
+            <View style={styles.tick}>
+              <Switch
+                value={r.confirmed}
+                onValueChange={(v) => update(tickRow(r, v))}
+                accessibilityLabel={isDate ? tr('I checked this date against my letter') : tr('This is correct')}
+              />
+              <Text style={{ color: colors.textPrimary, fontSize: 13, flex: 1, marginLeft: spacing.xs }}>
+                {isDate ? tr('I checked this date against my letter') : tr('This is correct')}
+              </Text>
+            </View>
           </View>
         )}
 
@@ -238,6 +238,37 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
             {tr(problemText)}
           </Text>
         )}
+      </View>
+    );
+  };
+
+  const renderAnswer = (row: AnswerRow) => {
+    const ask = tr(row.question ? REJECTION_QUESTION[row.question].ask : "Does the insurer's letter allege fraud?");
+    const said = row.question === 'limitValue' ? limitInWords(answers, row.value) : rejectionAnswerText(row.value);
+    return (
+      <View key={row.key} style={[styles.fact, { borderColor: colors.borderSubtle }]}>
+        <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 14 }}>{ask}</Text>
+        <View style={styles.badges}>
+          <Badge label={row.accepted === null ? tr('Needs your check') : tr('Checked')} variant={row.accepted === null ? 'warning' : 'success'} />
+        </View>
+        <Text style={{ color: colors.textPrimary, fontSize: 13, marginTop: 4 }}>
+          {tr('Your letter seems to say:')} <Text style={{ fontWeight: '600' }}>{said}</Text>
+        </Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 12, marginVertical: 4 }}>
+          {tr('From your letter:')} {row.quote}
+        </Text>
+        {([[true, tr('Yes, that is right')], [false, tr('No, I will answer it myself')]] as const).map(([value, label]) => (
+          <Button
+            key={label}
+            title={label}
+            size="sm"
+            variant={row.accepted === value ? 'primary' : 'secondary'}
+            onPress={() => setAnswers((all) => all.map((a) => (a.key === row.key ? decide(a, value) : a)))}
+            accessibilityLabel={`${ask} ${label}`}
+            accessibilityState={{ selected: row.accepted === value }}
+            style={{ marginBottom: spacing.xs }}
+          />
+        ))}
       </View>
     );
   };
@@ -271,7 +302,9 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
   }
 
   const category = letterCategory(result, rows);
-  const ready = isReady(rows, today);
+  const shown = shownAnswers(answers, categoryChoice);
+  const waitingAnswers = answersPending(answers, categoryChoice);
+  const ready = isReady(rows, today) && waitingAnswers === 0;
   const warnings = amountWarnings(rows, today);
   const reasonRow = rows.find((r) => r.spec.field === 'stated_reason');
   const reasonQuote = reasonRow?.fact.state === 'found' ? reasonRow.fact.quote : reasonRow?.choice !== TYPED ? reasonRow?.choice : null;
@@ -286,7 +319,7 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
         <Text style={[styles.warn, { color: colors.textSecondary }]}>{tr(letterNoteKey(result)!)}</Text>
       )}
       <Text accessibilityLiveRegion="polite" style={{ color: colors.textSecondary, fontSize: 12, marginBottom: spacing.xs }}>
-        {tr('{done} of {total} confirmed', { done: confirmedCount(rows, today), total: actionRows(rows).length })}
+        {tr('{done} of {total} confirmed', { done: confirmedCount(rows, today) + shown.length - waitingAnswers, total: actionRows(rows).length + shown.length })}
       </Text>
 
       {rows.map(renderRow)}
@@ -357,6 +390,8 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
         )}
       </View>
 
+      {shown.map(renderAnswer)}
+
       {!ready && (
         <Text accessibilityLiveRegion="polite" style={{ color: colors.textSecondary, fontSize: 12, marginBottom: spacing.xs }}>
           {tr('Confirm the rows marked “Needs your check” to continue.')}
@@ -368,7 +403,8 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
         disabled={!ready}
         onPress={() => {
           if (!ready) return;
-          onApply(collectPatch(rows, today, categoryChoice), collectFacts(rows, today, categoryChoice));
+          const { facts, ...accepted } = acceptedAnswers(answers, categoryChoice);
+          onApply({ ...collectPatch(rows, today, categoryChoice), ...accepted }, [...collectFacts(rows, today, categoryChoice), ...facts]);
           setResult(null);
           setRows([]);
         }}

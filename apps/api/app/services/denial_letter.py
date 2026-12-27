@@ -20,7 +20,7 @@ import os
 from app.config import settings
 from app.telemetry import claim_flow_metrics as flow
 from bimanyay.categorise import CategorySuggestion, suggest_category
-from kadi.denial_letter import DenialLetterFacts, FactState, fill_gaps, read_letter, reason_options
+from kadi.denial_letter import DenialLetterFacts, FactState, LetterAnswers, fill_gaps, read_answers, read_letter, reason_options
 from kadi.llm import LlmRequest, PromptVersion, ResilientLlmClient, register_prompt_version
 from kadi.ocr.ocr_parser import OCR_BUSY_MESSAGE, parse_document
 
@@ -100,6 +100,9 @@ class DenialLetterReadResponse(BaseModel):
     # Up to three sentences to pick the reason from, most likely first. ``facts.stated_reason`` is still the one
     # the reader would name, or not; with two or more options the apps ask instead of showing that one.
     reason_options: List[ReasonOption] = []
+    # Answers the letter seems to give to the questions the rules ask, each with its sentence. The apps show only those the
+    # agreed type needs, and send one only after the person says it is right (ADR-059).
+    answers: LetterAnswers = LetterAnswers()
     requires_confirmation: Literal[True] = True
     notice: str = CONFIRM_NOTICE
 
@@ -197,4 +200,4 @@ async def _read_denial_letter(file_bytes: bytes, filename: str, source: str) -> 
     logger.info("denial letter read: status=%s found=%d unclear=%d", status, found, _count(facts, FactState.UNCLEAR))
     return DenialLetterReadResponse(
         status=status, message=message, note=note, facts=facts, category_suggestion=suggestion,
-        reason_options=_reason_options(letter, facts))
+        reason_options=_reason_options(letter, facts), answers=read_answers(letter))
