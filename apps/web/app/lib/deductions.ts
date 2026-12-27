@@ -1,4 +1,4 @@
-import type { components } from "../shared/api-client";
+import type { BillLine, DeductionResult, PolicyCuts } from "../shared/api-client";
 import { msg } from "../i18n/format";
 import { apiFetch } from "./apiFetch";
 
@@ -7,9 +7,6 @@ import { apiFetch } from "./apiFetch";
  * POST /api/v1/bimanyay/deductions/match does the arithmetic and stores nothing; the bill lines and the result
  * live in component state only. It makes no finding about the insurer, and neither does anything written here.
  */
-
-export type DeductionResult = components["schemas"]["DeductionMatchResult"];
-export type BillLine = components["schemas"]["BillLine"];
 
 export const MATCH_PATH = "/api/v1/bimanyay/deductions/match";
 /** The API's limits (bimanyay/deductions.py). */
@@ -49,8 +46,10 @@ export function linesAsText(lines: BillLine[]): string {
   return lines.map((l) => `${l.description.replace(/\s+/g, " ")}: ${l.amount}`).join("\n");
 }
 
-/** The answer as an interface sentence and its values. */
-export function outcomeText(result: Pick<DeductionResult, "outcome" | "match_count">): { key: string; vars: Record<string, number> } {
+/** The answer about the lines as an interface sentence and its values. Null when no lines add up but a calculation from the
+ *  policy fits: then that is the answer. */
+export function outcomeText(result: Pick<DeductionResult, "outcome" | "match_count" | "calculations">): { key: string; vars: Record<string, number> } | null {
+  if (result.outcome === "no_match" && result.calculations?.some((c) => c.fit === "exact")) return null;
   const vars: Record<string, number> = { count: result.match_count ?? 0 };
   switch (result.outcome) {
     case "one_match":
@@ -71,7 +70,7 @@ export class DeductionError extends Error {
   }
 }
 
-export async function matchDeduction(body: { deducted_amount: number; lines: BillLine[] }): Promise<DeductionResult> {
+export async function matchDeduction(body: { deducted_amount: number; lines: BillLine[]; policy?: PolicyCuts }): Promise<DeductionResult> {
   const res = await apiFetch(MATCH_PATH, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -1133,6 +1133,35 @@
             "minLength": 1,
             "title": "Description",
             "type": "string"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "room",
+                  "related",
+                  "medicines",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's own choice of how a room limit treats this line. It wins over kind.",
+            "title": "Group"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineCategory"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "BillNyay's kind for this line, if it has one."
           }
         },
         "required": [
@@ -1271,6 +1300,75 @@
           "file"
         ],
         "title": "Body_upload_document_api_v1_kadi_cases__case_id__upload_post",
+        "type": "object"
+      },
+      "Calculation": {
+        "properties": {
+          "difference": {
+            "description": "The amount the insurer cut, minus total.",
+            "title": "Difference",
+            "type": "number"
+          },
+          "fit": {
+            "description": "exact: within one rupee. less or more: than the insurer cut.",
+            "enum": [
+              "exact",
+              "less",
+              "more"
+            ],
+            "title": "Fit",
+            "type": "string"
+          },
+          "item_set_count": {
+            "default": 0,
+            "title": "Item Set Count",
+            "type": "integer"
+          },
+          "item_sets": {
+            "description": "Lines that, if not covered, make the calculation fit. The steps use the first.",
+            "items": {
+              "$ref": "#/components/schemas/MatchedSet"
+            },
+            "title": "Item Sets",
+            "type": "array"
+          },
+          "room_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "room_only",
+                  "related_charges",
+                  "everything_but_medicines"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which charges the room limit lowers; null when it lowers none.",
+            "title": "Room Method"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "total": {
+            "description": "What the steps take off together.",
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "steps",
+          "total",
+          "difference",
+          "fit"
+        ],
+        "title": "Calculation",
         "type": "object"
       },
       "CalibrationAttempt": {
@@ -2628,6 +2726,17 @@
             "minItems": 1,
             "title": "Lines",
             "type": "array"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyCuts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person reads in their policy. Only what is given is used."
           }
         },
         "required": [
@@ -2642,6 +2751,14 @@
           "bill_total": {
             "title": "Bill Total",
             "type": "number"
+          },
+          "calculations": {
+            "description": "One for each way the given policy facts can be applied, best fit first.",
+            "items": {
+              "$ref": "#/components/schemas/Calculation"
+            },
+            "title": "Calculations",
+            "type": "array"
           },
           "consumable_notice": {
             "default": "Lines marked as possible consumables use a short word list of this project, not the insurer's or IRDAI's list. Check your own policy's list of items it does not pay for.",
@@ -2662,6 +2779,20 @@
               }
             ],
             "title": "Deducted Share Of Bill"
+          },
+          "groups": {
+            "description": "How a room limit treats each line, in the order sent.",
+            "items": {
+              "enum": [
+                "room",
+                "related",
+                "medicines",
+                "other"
+              ],
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
           },
           "match_count": {
             "default": 0,
@@ -2690,6 +2821,10 @@
             "title": "Outcome",
             "type": "string"
           },
+          "policy": {
+            "$ref": "#/components/schemas/PolicyCuts",
+            "description": "The policy facts that were used."
+          },
           "possible_consumable_lines": {
             "items": {
               "type": "integer"
@@ -2702,9 +2837,32 @@
             "title": "Possible Consumable Total",
             "type": "number"
           },
+          "room_check": {
+            "default": "not_asked",
+            "enum": [
+              "not_asked",
+              "no_room_line",
+              "within_limit",
+              "above_limit"
+            ],
+            "title": "Room Check",
+            "type": "string"
+          },
           "searched_sets_up_to": {
             "title": "Searched Sets Up To",
             "type": "integer"
+          },
+          "whole_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the deduction is this round percentage of the bill and no co-payment was given.",
+            "title": "Whole Percent"
           }
         },
         "required": [
@@ -4595,6 +4753,21 @@
         "title": "LetterPoints",
         "type": "object"
       },
+      "LineCategory": {
+        "enum": [
+          "room",
+          "doctor",
+          "treatment",
+          "tests",
+          "medicines",
+          "supplies",
+          "implants",
+          "fees",
+          "unsorted"
+        ],
+        "title": "LineCategory",
+        "type": "string"
+      },
       "LineCount": {
         "description": "How many visits, days or eyes the line covers, when the rate needs it and the bill does not say.",
         "properties": {
@@ -5503,6 +5676,53 @@
           "review_due_date"
         ],
         "title": "PlaybookWrite",
+        "type": "object"
+      },
+      "PolicyCuts": {
+        "description": "What the person reads in their policy. None means not given, and is never filled in.",
+        "properties": {
+          "co_payment_percent": {
+            "anyOf": [
+              {
+                "maximum": 99.99,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0 means the policy has none.",
+            "title": "Co Payment Percent"
+          },
+          "room_days": {
+            "anyOf": [
+              {
+                "maximum": 366.0,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Days"
+          },
+          "room_limit_per_day": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Limit Per Day"
+          }
+        },
+        "title": "PolicyCuts",
         "type": "object"
       },
       "PolicyLimitCheck": {
@@ -6716,6 +6936,38 @@
           "status"
         ],
         "title": "StatusResponse",
+        "type": "object"
+      },
+      "Step": {
+        "description": "One cut. not_covered: the items. room_limit: base minus limit x days. same_share: base x the room cut / the room charge.\nco_payment: that percentage of base.",
+        "properties": {
+          "amount": {
+            "description": "The amount it takes off.",
+            "title": "Amount",
+            "type": "number"
+          },
+          "base": {
+            "description": "The amount this rule is applied to.",
+            "title": "Base",
+            "type": "number"
+          },
+          "rule": {
+            "enum": [
+              "not_covered",
+              "room_limit",
+              "same_share",
+              "co_payment"
+            ],
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "base",
+          "amount"
+        ],
+        "title": "Step",
         "type": "object"
       },
       "StoredIncomeProfile": {

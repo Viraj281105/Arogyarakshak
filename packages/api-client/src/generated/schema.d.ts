@@ -2929,6 +2929,13 @@ export interface components {
             amount: number;
             /** Description */
             description: string;
+            /**
+             * Group
+             * @description The person's own choice of how a room limit treats this line. It wins over kind.
+             */
+            group?: ("room" | "related" | "medicines" | "other") | null;
+            /** @description BillNyay's kind for this line, if it has one. */
+            kind?: components["schemas"]["LineCategory"] | null;
         };
         /**
          * BillLineCount
@@ -2981,6 +2988,42 @@ export interface components {
         Body_upload_document_api_v1_kadi_cases__case_id__upload_post: {
             /** File */
             file: string;
+        };
+        /** Calculation */
+        Calculation: {
+            /**
+             * Difference
+             * @description The amount the insurer cut, minus total.
+             */
+            difference: number;
+            /**
+             * Fit
+             * @description exact: within one rupee. less or more: than the insurer cut.
+             * @enum {string}
+             */
+            fit: "exact" | "less" | "more";
+            /**
+             * Item Set Count
+             * @default 0
+             */
+            item_set_count: number;
+            /**
+             * Item Sets
+             * @description Lines that, if not covered, make the calculation fit. The steps use the first.
+             */
+            item_sets?: components["schemas"]["MatchedSet"][];
+            /**
+             * Room Method
+             * @description Which charges the room limit lowers; null when it lowers none.
+             */
+            room_method?: ("room_only" | "related_charges" | "everything_but_medicines") | null;
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+            /**
+             * Total
+             * @description What the steps take off together.
+             */
+            total: number;
         };
         /** CalibrationAttempt */
         CalibrationAttempt: {
@@ -3539,11 +3582,18 @@ export interface components {
             deducted_amount: number;
             /** Lines */
             lines: components["schemas"]["BillLine"][];
+            /** @description What the person reads in their policy. Only what is given is used. */
+            policy?: components["schemas"]["PolicyCuts"] | null;
         };
         /** DeductionMatchResult */
         DeductionMatchResult: {
             /** Bill Total */
             bill_total: number;
+            /**
+             * Calculations
+             * @description One for each way the given policy facts can be applied, best fit first.
+             */
+            calculations?: components["schemas"]["Calculation"][];
             /**
              * Consumable Notice
              * @default Lines marked as possible consumables use a short word list of this project, not the insurer's or IRDAI's list. Check your own policy's list of items it does not pay for.
@@ -3553,6 +3603,11 @@ export interface components {
             deducted_amount: number;
             /** Deducted Share Of Bill */
             deducted_share_of_bill?: number | null;
+            /**
+             * Groups
+             * @description How a room limit treats each line, in the order sent.
+             */
+            groups?: ("room" | "related" | "medicines" | "other")[];
             /**
              * Match Count
              * @default 0
@@ -3570,6 +3625,8 @@ export interface components {
              * @enum {string}
              */
             outcome: "one_match" | "several_matches" | "no_match" | "too_many";
+            /** @description The policy facts that were used. */
+            policy?: components["schemas"]["PolicyCuts"];
             /** Possible Consumable Lines */
             possible_consumable_lines?: number[];
             /**
@@ -3577,8 +3634,19 @@ export interface components {
              * @default 0
              */
             possible_consumable_total: number;
+            /**
+             * Room Check
+             * @default not_asked
+             * @enum {string}
+             */
+            room_check: "not_asked" | "no_room_line" | "within_limit" | "above_limit";
             /** Searched Sets Up To */
             searched_sets_up_to: number;
+            /**
+             * Whole Percent
+             * @description Set when the deduction is this round percentage of the bill and no co-payment was given.
+             */
+            whole_percent?: number | null;
         };
         /** DeleteAccountRequest */
         DeleteAccountRequest: {
@@ -4428,6 +4496,11 @@ export interface components {
             include?: string[] | null;
         };
         /**
+         * LineCategory
+         * @enum {string}
+         */
+        LineCategory: "room" | "doctor" | "treatment" | "tests" | "medicines" | "supplies" | "implants" | "fees" | "unsorted";
+        /**
          * LineCount
          * @description How many visits, days or eyes the line covers, when the rate needs it and the bill does not say.
          */
@@ -4784,6 +4857,21 @@ export interface components {
             source_provenance: string;
             /** Title */
             title: string;
+        };
+        /**
+         * PolicyCuts
+         * @description What the person reads in their policy. None means not given, and is never filled in.
+         */
+        PolicyCuts: {
+            /**
+             * Co Payment Percent
+             * @description 0 means the policy has none.
+             */
+            co_payment_percent?: number | null;
+            /** Room Days */
+            room_days?: number | null;
+            /** Room Limit Per Day */
+            room_limit_per_day?: number | null;
         };
         /**
          * PolicyLimitCheck
@@ -5259,6 +5347,28 @@ export interface components {
         StatusResponse: {
             /** Status */
             status: string;
+        };
+        /**
+         * Step
+         * @description One cut. not_covered: the items. room_limit: base minus limit x days. same_share: base x the room cut / the room charge.
+         *     co_payment: that percentage of base.
+         */
+        Step: {
+            /**
+             * Amount
+             * @description The amount it takes off.
+             */
+            amount: number;
+            /**
+             * Base
+             * @description The amount this rule is applied to.
+             */
+            base: number;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "not_covered" | "room_limit" | "same_share" | "co_payment";
         };
         /** StoredIncomeProfile */
         StoredIncomeProfile: {

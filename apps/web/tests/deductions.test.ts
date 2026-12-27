@@ -46,7 +46,7 @@ describe('a pasted bill', () => {
 });
 
 describe('saying the answer', () => {
-  const t = (outcome: string, count = 0) => outcomeText({ outcome, match_count: count } as never);
+  const t = (outcome: string, count = 0) => outcomeText({ outcome, match_count: count } as never)!;
   it('names each outcome without calling the insurer wrong', () => {
     assert.match(t('one_match', 1).key, /One set of lines/);
     assert.match(t('several_matches', 3).key, /cannot say which/);
@@ -54,6 +54,15 @@ describe('saying the answer', () => {
     assert.match(t('no_match').key, /No lines add up/);
     assert.match(t('too_many', 40).key, /too many/);
     for (const o of ['one_match', 'several_matches', 'no_match', 'too_many']) assert.doesNotMatch(t(o).key, /wrong|unfair|illegal/i);
+  });
+});
+
+describe('the lines and the policy together', () => {
+  const said = (part: object) => outcomeText({ outcome: 'no_match', match_count: 0, ...part } as never);
+  it('does not say that nothing adds up right after a calculation that fits', () => {
+    assert.equal(said({ calculations: [{ fit: 'less' }, { fit: 'exact' }] }), null);
+    assert.match(said({ calculations: [{ fit: 'less' }] })?.key ?? '', /No lines add up/);
+    assert.match(said({ outcome: 'one_match', calculations: [{ fit: 'exact' }] })?.key ?? '', /One set of lines/, 'both can fit, so both are shown');
   });
 });
 

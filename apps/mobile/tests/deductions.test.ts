@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { api } from '../src/api/endpoints';
 import {
   MAX_BILL_LINES,
-  caseBillText,
+  caseBill,
   linesAsText,
   outcomeText,
   parseAmount,
@@ -74,21 +74,21 @@ describe('a pasted bill (mobile)', () => {
 
 describe('the bill lines in the case (mobile)', () => {
   it('asks the case audit and offers its lines as text', async () => {
-    const seen = answerWith({ audit_items: [{ item_name: 'MRI\nscan', charged: 6500 }, { item_name: 'Gloves', charged: 100 }] });
-    assert.equal(await caseBillText('CASE 1'), 'MRI scan: 6500\nGloves: 100');
+    const seen = answerWith({ audit_items: [{ item_name: 'MRI\nscan', charged: 6500, kind: 'tests' }, { item_name: 'Room 3 days', charged: 100, kind: 'room' }] });
+    assert.deepEqual(await caseBill('CASE 1'), { text: 'MRI scan: 6500\nRoom 3 days: 100', kinds: { 'MRI scan': 'tests', 'Room 3 days': 'room' }, roomDays: '3' });
     assert.ok(seen[0].url.endsWith('/api/v1/billnyay/cases/CASE%201/audit') || seen[0].url.endsWith('/api/v1/billnyay/cases/CASE 1/audit'), seen[0].url);
     assert.equal(seen[0].init.method, 'POST');
   });
   it('says there are none with null, and lets a failure through', async () => {
     answerWith({ audit_items: [] });
-    assert.equal(await caseBillText('C'), null);
+    assert.equal(await caseBill('C'), null);
     answerWith({ detail: 'no' }, 404);
-    await assert.rejects(caseBillText('C'));
+    await assert.rejects(caseBill('C'));
   });
 });
 
 describe('saying the answer (mobile)', () => {
-  const t = (outcome: string, count = 0) => outcomeText({ outcome, match_count: count } as never);
+  const t = (outcome: string, count = 0) => outcomeText({ outcome, match_count: count } as never)!;
   it('names each outcome without calling the insurer wrong', () => {
     assert.match(t('one_match', 1).key, /One set of lines/);
     assert.match(t('several_matches', 3).key, /cannot say which/);
@@ -96,6 +96,15 @@ describe('saying the answer (mobile)', () => {
     assert.match(t('no_match').key, /No lines add up/);
     assert.match(t('too_many', 40).key, /too many/);
     for (const o of ['one_match', 'several_matches', 'no_match', 'too_many']) assert.doesNotMatch(t(o).key, /wrong|unfair|illegal/i);
+  });
+});
+
+describe('the lines and the policy together (mobile)', () => {
+  const said = (part: object) => outcomeText({ outcome: 'no_match', match_count: 0, ...part } as never);
+  it('does not say that nothing adds up right after a calculation that fits', () => {
+    assert.equal(said({ calculations: [{ fit: 'less' }, { fit: 'exact' }] }), null);
+    assert.match(said({ calculations: [{ fit: 'less' }] })?.key ?? '', /No lines add up/);
+    assert.match(said({ outcome: 'one_match', calculations: [{ fit: 'exact' }] })?.key ?? '', /One set of lines/, 'both can fit, so both are shown');
   });
 });
 
@@ -126,7 +135,11 @@ describe('the panel on the BimaNyay screen (mobile)', () => {
     assert.match(panel(), /Not read \(no amount or no name\): line \{lines\}\./);
     assert.match(panel(), /short word list of this project/);
   });
+  it('sends the kinds, the choices and the policy facts, and shows the calculations', () => {
+    assert.match(panel(), /linesToSend\(lines, kinds, chosen\), policy: readPolicy\(policy\)/);
+    assert.match(panel(), /<PolicyCalculations result=\{result\} lines=\{lines\} onGroup=\{regroup\} \/>/);
+  });
   it('keeps the bill in component state only', () => {
-    assert.doesNotMatch(panel(), /SecureStore|AsyncStorage|useOfflineQueue|useOfflineStorage|enqueueAction|console\./);
+    assert.doesNotMatch(panel() + read('screens/bimanyay/PolicyCalculations.tsx'), /SecureStore|AsyncStorage|useOfflineQueue|useOfflineStorage|enqueueAction|console\./);
   });
 });

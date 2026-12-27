@@ -170,6 +170,8 @@ It also accepts what the letter says besides the reason (ADR-059): `paid_amount`
 
 `POST /api/v1/bimanyay/analyze` returns `open_questions` (ADR-060): what to ask the person next, first one first. Each has `key`, the request field the answer fills, and `types`, used only for `denial_category` (the type chosen, then the types the insurer's reason reads like). Only facts whose answer can change the result are listed; the list is empty when none can. A check without `case_id` replaces the account's earlier record without a case for the same policy number.
 
+`POST /api/v1/bimanyay/deductions/match` compares a cut with the person's own bill and stores nothing. With `policy` (`room_limit_per_day` with `room_days`, `co_payment_percent`; only what the person read in the policy) it also returns `calculations` (ADR-061), best fit first. Each has `room_method` (which charges the room limit lowers, null when none), `steps` (`rule`, `base`, `amount`), `total`, `difference` (cut minus total) and `fit`: `exact` (within one rupee), `less` or `more`. `item_sets` are lines that must also be uncovered for it to fit; `item_set_count` above 5 means they are only counted. A line may carry `kind` (BillNyay's) and `group` (the person's choice: `room`, `related`, `medicines`, `other`), which wins; `groups` says what was used. `room_check` says whether the limit applied. `whole_percent` is a question to ask, not a finding.
+
 These take all input from the request body and read no Kadi case context, so they are not
 subject to the consent gate.
 

@@ -29,3 +29,27 @@ def test_bad_input_is_a_422_with_the_standard_payload():
 def test_too_many_lines_is_refused():
     r = client.post(URL, json={"deducted_amount": 10, "lines": [{"description": "x", "amount": 1}] * 501})
     assert r.status_code == 422
+
+
+def test_policy_facts_give_a_calculation_with_its_steps():
+    """I8: only what the person typed from the policy is used, and BillNyay's kind sorts a line its words do not."""
+    lines = [{"description": "Room", "amount": 40000}, {"description": "Package A", "amount": 60000, "kind": "treatment"}]
+    r = client.post(URL, json={"deducted_amount": 37500, "lines": lines, "policy": {"room_limit_per_day": 5000, "room_days": 5}})
+    assert r.status_code == 200
+    best = r.json()["calculations"][0]
+    assert (best["room_method"], best["fit"]) == ("related_charges", "exact")
+    assert [(s["rule"], s["base"], s["amount"]) for s in best["steps"]] == [("room_limit", 40000, 15000), ("same_share", 60000, 22500)]
+    assert r.json()["groups"] == ["room", "related"]
+
+
+def test_a_room_limit_without_the_days_is_refused():
+    assert client.post(URL, json={**body, "policy": {"room_limit_per_day": 5000}}).status_code == 422
+
+
+def test_every_kind_billnyay_gives_a_line_is_accepted():
+    from typing import get_args
+
+    from billnyay.line_kinds import LineKind
+
+    lines = [{"description": "x", "amount": 1, "kind": kind} for kind in get_args(LineKind)]
+    assert client.post(URL, json={"deducted_amount": 1, "lines": lines}).status_code == 200

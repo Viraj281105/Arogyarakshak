@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BimaNyay works out a part payment from your policy's limits** (ADR-061), on web and phone. Write the room limit, the days and the co-payment, and it shows step by step what they would cut from your bill, next to
+  what the insurer cut. Policies differ in which charges a room limit lowers, so each way is shown. The lines come sorted from BillNyay, and you can change a group.
+- API: `kind` and `group` on a bill line and `policy` in `POST /bimanyay/deductions/match`; `calculations`, `groups`, `room_check` and `whole_percent` in its answer.
 - **BimaNyay asks for one missing fact at a time** (ADR-060), on web and phone. After a check it asks only what can still change the result, puts your answer in the form and checks again. "I am not sure" goes to the
   next question. When no answer in the app can change the result, it says so, and says what to find out next.
 - API: `open_questions` in the denial check.
