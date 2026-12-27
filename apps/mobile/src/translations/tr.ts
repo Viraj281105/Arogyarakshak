@@ -14,6 +14,7 @@
 import { useSyncExternalStore } from 'react';
 import { getLanguage, subscribeLanguage } from '../services/languageStore';
 import type { Language } from './strings';
+import { unpack } from './packed';
 import { UI } from './ui';
 
 export type Vars = Record<string, string | number>;
@@ -31,7 +32,7 @@ export function format(template: string, vars?: Vars): string {
 export const tr: Translate = (key, vars) => {
   const language: Language = getLanguage();
   const entry = language === 'en' ? undefined : UI[key];
-  return format(entry?.[language === 'hi' ? 0 : 1] || key, vars);
+  return format(unpack(entry?.[language === 'hi' ? 0 : 1] || key), vars);
 };
 
 export function useTranslation(): Language {

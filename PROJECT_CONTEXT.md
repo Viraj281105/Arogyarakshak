@@ -242,6 +242,7 @@ arogyarakshak/
 - **Never write a hint that says which answer helps.** The answers go into a letter.
 - A check without a case now replaces the account's earlier one for the same policy number. No database change.
 - **Checked:** Python, web and phone tests; the web flow in a browser (English, and Marathi at phone width), with a failed connection. The phone screens were not run on a device.
+- **Phone bundle:** the new wording broke the size limit in CI. The build now packs the Hindi and Marathi text (`apps/mobile/scripts/pack-translations.js`); the limit is unchanged. See `docs/development/performance-budgets.md`.
 - **Open:** the follow-up letter has no such questions. **Next:** I8 (part-payment matching fed by BillNyay).
 
 ### Task (2026-12-27) — BimaNyay: rules use what the letter says (I3, branch `feat/bimanyay-letter-facts`)
