@@ -20,8 +20,12 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-27, plan item I8, part payment from the policy's limits — PR 273, then branch `feat/bimanyay-more-policy-limits` on top of it):** the part-payment panel now works out what the limits in the policy
-  would cut, step by step: room limit and co-payment (ADR-061), then deductible, limit on the claim or one item, and two rooms (ADR-062). Details in section 8. Never tried on a real settlement. Next in the timetable: K3 (letter reader), K5 (masking); then I5.
+- **Newest (2026-12-27, plan item K3b, amounts — branch `feat/kadi-letter-amounts`, on top of `feat/kadi-letter-reader-k3`):** claimed, paid and refused amounts are read from rows, tables and more sentences (ADR-063). Scored once on 36 unseen letters:
+  recall 82.1% (needs 80%, met), wrong values 4.3% (limit 3%, **not met**, 12 of 14 are the stated reason). Details in section 8. Next: K3c (stated reason, then an eleventh set), K5 (masking).
+- **Before that (2026-12-27, plan item K3, letter reader — branch `feat/kadi-letter-reader-k3`, on top of PR 273):** insurer name, letter date and clause are read in more forms. Scored once on 36 unseen letters: wrong values 2.8%
+  (limit 3%, met), recall 68.8% (needs 80%, **not met**, mostly amounts). Details in section 8. Next then: K3b.
+- **Before that (2026-12-27, plan item I8, part payment from the policy's limits — PR 273, then branch `feat/bimanyay-more-policy-limits` on top of it):** the part-payment panel now works out what the limits in the policy
+  would cut, step by step: room limit and co-payment (ADR-061), then deductible, limit on the claim or one item, and two rooms (ADR-062). Details in section 8. Never tried on a real settlement. Next then: K3.
 - **Before that (2026-12-27, plan item I4, one missing fact at a time — branch `feat/bimanyay-ask-missing`, on top of `feat/bimanyay-letter-facts`):** after a check, web and phone ask only what can still
   change the result, one question at a time, and check again (ADR-060). Details in section 8. Hindi and Marathi wording and the rules are unreviewed. Next: I8.
 - **Before that (2026-12-27, plan item I3, rules use the letter's own facts — branch `feat/bimanyay-letter-facts`, on top of `feat/bimanyay-source-pack`):** a value read from the letter reaches a rule only
@@ -237,6 +241,21 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-27) — Letter reader: claimed, paid and refused amounts (K3b, branch `feat/kadi-letter-amounts`)
+- **Files:** `kadi/denial_letter/amount_figures.py` (what a figure is worth), `amount_rows.py` (rows and table totals), `amounts.py` (sentences, and which reading counts); all moved out of `fields.py`. `fact_from` and `quote_from` are in `models.py`.
+- **Rules (ADR-063):** a label counts only when every word in it is known and names one role; a table's total row only when its heading names every column and the figures add up; a stated total before single deductions; no amount is worked out.
+- **Measured** on `heldout10` (36 letters by three blind authors, plan and letters committed first): the amounts recall 43.1% to 86.2%, wrong 0.0% to 0.9%. All nine facts: 82.1% and 4.3%; the pass mark is not met. Write-up: `docs/evaluation/denial-letters.md`.
+- **All ten held-out sets are spent.**
+- **Open:** the stated reason (K3c) is what keeps the reader from the pass mark; an old and a new label disagree on "no amount is payable"; never tried on real letters; Hindi and Marathi unreviewed.
+
+### Task (2026-12-27) — Letter reader: insurer name, date and clause (K3, branch `feat/kadi-letter-reader-k3`)
+- **Date** (`kadi/denial_letter/letter_date.py`, moved out of `fields.py`): a date counts only with a bare label at the start of a cell, a label that names the letter, or alone on a line. A date in a sentence or beside another word never counts.
+- **Insurer** (`insurer.py`): "Insurer :" row, then "on behalf of", letterhead, signature, sentence. A TPA, hospital, Ombudsman, regulator or policyholder is never the insurer.
+- **Clause** (`clause.py`, moved out of `reason.py`): more words and numberings; a law, an appeal route and a form are not the clause; an annexure counts only when no clause is named. `reason.py` keeps its old pattern for ranking, so the stated reason did not change.
+- **Measured** on `heldout9` (36 letters by three blind authors, plan and letters committed before the rules): the three facts recall 55.3% to 87.2%, wrong values 6.5% to 3.7%. All nine facts: 68.8% and 2.8%; the pass mark is not met. Write-up: `docs/evaluation/denial-letters.md`.
+- **Set 9 is spent.**
+- **Open:** amounts (done in K3b); the stated reason; never tried on real letters; Hindi and Marathi unreviewed.
 
 ### Task (2026-12-27) — BimaNyay: part payment from the policy's limits (I8, PR 273 and branch `feat/bimanyay-more-policy-limits`)
 - **Where:** `bimanyay/part_payment.py` (arithmetic), used by `deductions.py`; `packages/api-client/src/partPayment.ts` (what both apps share); `PolicyCalculations.tsx` and `partPaymentWords.ts` in each app.

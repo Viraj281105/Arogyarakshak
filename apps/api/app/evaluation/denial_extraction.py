@@ -88,6 +88,10 @@ SPLIT_FILES = {
     "heldout7": "denial_letters_heldout7_synthetic.jsonl",
     # Written 2026-12-19 blind, as heldout4 to heldout7, after the number and amount changes (PR 247). Scored once.
     "heldout8": "denial_letters_heldout8_synthetic.jsonl",
+    # Written 2026-12-27 blind by three agents working apart, before the K3 changes to insurer name, date and clause.
+    # 36 letters, three times the size of the sets above. Scored once.
+    "heldout9": "denial_letters_heldout9_synthetic.jsonl",
+    "heldout10": "denial_letters_heldout10_synthetic.jsonl",
 }
 
 

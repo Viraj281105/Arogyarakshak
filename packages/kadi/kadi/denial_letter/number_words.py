@@ -114,6 +114,23 @@ def parse_indic_amount_words(tokens: List[str]) -> Optional[int]:
     return total + current
 
 
+def words_after_rupees(text: str) -> List[Tuple[int, int, int]]:
+    """(start, end, value) for each "रुपये <number words> फक्त". Without "only" at the end nothing says where the words stop."""
+    found: List[Tuple[int, int, int]] = []
+    for m in _RUPEES.finditer(text):
+        tokens: List[str] = []
+        pos = m.end()
+        while len(tokens) <= 12 and (t := _NEXT_TOKEN.match(text, pos)) and is_number_word(t.group(1)):
+            tokens.append(t.group(1))
+            pos = t.end()
+        value = parse_indic_amount_words(tokens) if tokens else None
+        only = _NEXT_TOKEN.match(text, pos)
+        if value is not None and only and _norm(only.group(1)) in _TRAILING_N:
+            found.append((m.start(), only.end(), value))
+    return found
+
+
+_NEXT_TOKEN = re.compile(r"[ \t]+([ऀ-ॿ]+)")
 _RUPEES = re.compile(r"(?<![ऀ-ॿ])रु(?:पये|पए|पया)(?![ऀ-ॿ])")
 _TOKEN = re.compile(r"[ऀ-ॿ]+")
 

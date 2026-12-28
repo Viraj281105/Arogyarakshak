@@ -26,8 +26,8 @@ import logging
 import re
 from typing import Callable, Dict, Optional
 
+from kadi.denial_letter.clause import CLAUSE
 from kadi.denial_letter.models import MAX_QUOTE_CHARS, DenialLetterFacts, FactState, LetterFact, quote_appears_in
-from kadi.denial_letter.reason import _CLAUSE
 from kadi.privacy.redaction import REDACTION_MARK, redact_pii
 
 logger = logging.getLogger("arogyarakshak.kadi.denial_letter")
@@ -68,7 +68,7 @@ def _shape_ok(field: str, quote: str) -> bool:
     if field == "insurer_name":
         return len(quote) <= MAX_NAME_CHARS and len(quote.split()) <= MAX_NAME_WORDS and "\n" not in quote
     if field == "clause_cited":
-        return bool(_CLAUSE.search(quote)) and len(quote) <= 120
+        return bool(CLAUSE.search(quote)) and len(quote) <= 120
     return len(quote) <= MAX_QUOTE_CHARS  # stated_reason
 
 

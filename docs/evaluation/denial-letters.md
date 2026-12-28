@@ -636,3 +636,120 @@ is a description, **not an accuracy figure**.
 - "A waiting period of 24 months" for a named operation is proposed as a listed disease or operation. A disease the patient already
   had can have a waiting period of the same length, which is one reason the person must confirm it.
 - One wrong proposal was found and fixed: a sentence that only mentions "co-payment ..., if any" (en-39).
+
+## Ninth held-out set: the plan, written before the rules changed (2026-12-27, plan item K3)
+
+**What changes.** Rules for three facts: insurer name, letter date and clause. Sets 1 to 8 are all spent; from now on they are development
+letters together with `dev`, and I have read the letters these three facts failed on. A score on them is not evidence.
+
+**The new letters.** 36 letters (12 English, 12 Hindi, 12 Marathi), three times the size of earlier sets, from three model agents who worked apart.
+Each got only a brief with the letter mix and the label rules, and was told not to open the repository. The label rules are the same as before, with
+three points spelled out because earlier labels differed on them: with a letter from a TPA the label is the insurer; a clause's title is part of the label only if it
+follows directly in brackets; a law or circular is not a policy clause. I check the format by script and do not read the letters before the score.
+
+**The score.** Once, with the reader frozen and committed. The reader from before K3 (`7bfcb05`) is run on the same letters, so the effect of the
+change is not mixed up with the letters being different.
+
+**Pass mark** (`docs/planning/module-depth-plan.md`, unchanged): over all nine facts, recall 80% or more and wrong values 3% or less.
+Reported beside it, decided now:
+
+- the three K3 facts together and one by one, old reader against new;
+- the eight facts without the stated reason, because since 2026-12-20 the apps ask the person to choose the reason. This does **not** replace the pass mark;
+- how often the labelled reason is among the options offered.
+
+**Expected.** On the development letters most wrong values are stated reasons (28 of 51), which K3 does not touch. So the wrong-value half of the
+pass mark may well fail even if the three facts are read well. If it does, that is the result.
+
+## Ninth held-out set: the result (scored once, 2026-12-27, reader at `5d5f1ab`)
+
+**The pass mark is not met.** Wrong values are 2.8%, inside the 3% limit. Recall is 68.8%, below 80%. The three facts K3 was about improved clearly.
+Full output of both readers: `denial-letters-heldout9-result.json`.
+
+| Recall / wrong values, same 36 letters | Reader before K3 (`7bfcb05`) | Reader after K3 (`5d5f1ab`) |
+|---|---|---|
+| **All nine facts (the pass mark)** | 56.9% / 3.7% | 68.8% / 2.8% |
+| Insurer name, date and clause | 55.3% / 6.5% | 87.2% / 3.7% |
+| Eight facts without the stated reason | 61.3% / 2.4% | 75.1% / 1.4% |
+
+| Correct / wrong / missed / rightly left empty | Before | After |
+|---|---|---|
+| Insurer name | 19/2/15/0 | 32/1/3/0 |
+| Letter date | 19/3/12/2 | 29/1/4/2 |
+| Clause | 14/2/8/12 | 21/2/1/12 |
+| Policy number | 31/0/3/2 | 31/0/3/2 |
+| Claim number | 28/0/1/7 | 28/0/1/7 |
+| Claimed amount | 11/0/24/1 | 11/0/24/1 |
+| Paid amount | 8/0/7/21 | 8/0/7/21 |
+| Refused amount | 3/0/7/26 | 3/0/7/26 |
+| Stated reason | 11/5/20/0 | 11/5/20/0 |
+
+The labelled reason was among the options offered in 29 of 36 letters. The authors flagged 17 doubtful labels before the score (README); nothing was relabelled.
+
+**Reading it.**
+
+- The change itself is measured on the same letters: 30 more of 94 facts read correctly, and wrong values down from 7 to 4.
+- These letters are harder for the reader than set 8 was: the old reader finds 57% here and found 77% there. So a score on 12 letters from one author said little.
+- **The claimed amount is the largest gap: 24 of 35 missed.** It stands under words the rules do not know ("Estimated cost", "Amount requested", "Total bill", "Bills submitted", "अनुमानित खर्च", "मागणी") or in
+  the total row of a table without "Rs.". The expectation written before the score was wrong here: it named the stated reason as the obstacle.
+- The stated reason: 5 wrong and 20 missed. Not touched by K3.
+- 36 letters are still few. For 9 wrong values in 324 the true rate can lie on either side of 3%.
+
+**After the score** I read the errors and fixed plain faults from invented lines, tests first: a clause title that wraps to the next line, "क्र ." with a space, a short weekday ("सोम,"), a date at the right edge of
+a line, a "From:" row with a company, and a payment date after "NEFT,". On these letters the three facts then reach 89 of 94 with 1 wrong value. That is a check that the faults are gone, **not** a score.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the amounts, then a tenth set.
+
+## Tenth held-out set: the plan, written before the rules changed (2026-12-27, plan item K3b)
+
+**What changes.** Rules for the claimed, paid and refused amounts. Sets 1 to 9 are spent and serve as development letters.
+
+**The new letters.** 36 letters, written the same way as set 9: three model agents apart from each other, 12 letters each (4 per language), with only the letter mix and the label rules. One label rule
+is spelled out more than before, because authors of set 9 flagged it as doubtful: for a cashless request the amount requested or estimated is the claimed amount. Format checked by script, not read before the score.
+
+**The score.** Once, with the reader frozen and committed, and the reader from before K3b on the same letters.
+
+**Pass mark**, unchanged: over all nine facts, recall 80% or more and wrong values 3% or less. Reported beside it, decided now: the three amounts together and one by one, old reader against new; the
+eight facts without the stated reason; how often the labelled reason is among the options. None of these replaces the pass mark.
+
+**Expected.** With the K3 reader, set 9 had 70 facts missed: 38 were amounts and 20 were stated reasons. If the stated reason stays at 11 of 36, the other eight facts must reach about 87% for recall to reach
+80%. That is possible but not likely at the first attempt. Amounts are also the easiest fact to get wrong, so the wrong-value rate may rise.
+
+## Tenth held-out set: the result (scored once, 2026-12-27, reader at `60a02bd`)
+
+**The pass mark is not met.** Recall is 82.1%, above 80% for the first time. Wrong values are 4.3%, above the 3% limit. The amounts, which K3b was about, are read well.
+Full output of both readers: `denial-letters-heldout10-result.json`.
+
+| Recall / wrong values, same 36 letters | Reader before K3b (`4649ba3`) | Reader after K3b (`60a02bd`) |
+|---|---|---|
+| **All nine facts (the pass mark)** | 72.1% / 4.0% | 82.1% / 4.3% |
+| The three amounts | 43.1% / 0.0% | 86.2% / 0.9% |
+| Eight facts without the stated reason | 80.0% / 0.4% | 91.6% / 0.7% |
+
+| Correct / wrong / missed / rightly left empty | Before | After |
+|---|---|---|
+| Claimed amount | 14/0/20/2 | 31/1/2/2 |
+| Paid amount | 10/0/6/20 | 11/0/5/20 |
+| Refused amount | 1/0/7/28 | 8/0/0/28 |
+| Insurer name | 34/0/2/0 | 34/0/2/0 |
+| Letter date | 32/0/3/1 | 32/0/3/1 |
+| Clause | 22/1/1/12 | 22/1/1/12 |
+| Policy number | 33/0/1/2 | 33/0/1/2 |
+| Claim number | 26/0/2/8 | 26/0/2/8 |
+| Stated reason | 9/12/15/0 | 9/12/15/0 |
+
+The labelled reason was among the options offered in 26 of 36 letters. Labels the authors flagged as doubtful, six of them stated reasons, were noted before the score (README); nothing was relabelled.
+
+**Reading it.**
+
+- **The stated reason alone keeps the reader from the pass mark: 12 of the 14 wrong values.** K3b did not touch it, and both readers get the same 12 wrong. With the other two wrong values, at most 7 wrong
+  reasons would fit the limit. Leaving the reason out whenever it is unsure would not do either: without its 9 correct ones recall is under 80%. So the choice itself must get better.
+- In the apps the person picks the reason whenever there are two or more options (`docs/design/denial-letter-confirm.md`), so a wrong one is not used unseen. That does not change the score.
+- On set 9 the halves were the other way round: wrong values passed, recall did not. No set has passed both. The two sets must not be combined into a pass.
+- The expectation written before the score was too low for recall. The one new wrong value is an approved sum read as the claimed one ("आपला दावा रु. ... मंजूर").
+- The letters come from the same kind of author as set 9, and set 9 was studied for these rules. That may flatter the amounts.
+- The writers' starting context named the amounts as the weak point (README). They saw no rule and no wording.
+
+**After the score** I read the errors and fixed plain faults from invented lines, tests first: that wrong value, "निरंक" for nil, "Amount transferred", "हॉस्पिटलचे बिल", "claim papers for Rs.", "Date & Time:", "सूचना दिनांक". That is
+**not** part of the score. One gap stays on purpose: "no amount is payable under this claim" is labelled 0 paid in this set and "not stated" in the development set, so it is not read.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the stated reason, then an eleventh set.
