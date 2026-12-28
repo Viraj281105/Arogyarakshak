@@ -9,7 +9,7 @@ import pytest
 
 from daavisetu import standard_form_pdf as paper
 from daavisetu.standard_form import FAMILY_FIELDS, FIELD, FIELDS, FROM_SHEET, SOURCE
-from daavisetu.standard_form_answers import MAX_ANSWER_CHARS, AnswersRefused, checked_answers
+from daavisetu.standard_form_answers import MAX_ANSWER_CHARS, AnswersRefused, checked_answers, propose_answers
 from daavisetu.standard_form_pdf import checked_standard_form, form_problems
 
 TODAY = date(2026, 12, 29)
@@ -174,3 +174,10 @@ def test_odd_text_is_refused_fast():
         for field in ("age", "date_of_birth", "occupation"):
             assert _refused({field: text}) == [(field, "too_long")]
     assert time.perf_counter() - started < 1
+
+
+def test_only_the_insurer_is_proposed_and_never_filled_in():
+    facts = {"insurer_name": " Synthetic Insurer ", "diagnosis": "Fever", "sum_insured": "500000", "hospital_name": "City"}
+    assert {n: [(p.value, p.source) for p in found] for n, found in propose_answers(facts).items()} == {
+        "tpa_or_insurer": [("Synthetic Insurer", "case_fact")]}
+    assert propose_answers({"insurer_name": "[REDACTED] Insurance"}) == {} == propose_answers({})

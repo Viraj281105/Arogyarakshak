@@ -12,6 +12,7 @@ from typing import Dict, List, Literal, Mapping, Optional, Sequence
 from pydantic import BaseModel
 
 from daavisetu.drawn_boxes import prints
+from daavisetu.sheet_progress import Proposal, usable
 from daavisetu.standard_form import FIELD, FIELDS, FROM_SHEET, FormField
 
 MAX_ANSWER_CHARS = 300
@@ -131,4 +132,11 @@ def checked_answers(answers: Mapping[str, str], today: Optional[date] = None) ->
     return printed
 
 
-__all__ = ["AnswerProblem", "AnswersRefused", "MAX_ANSWER_CHARS", "checked_answers", "india_today", "printed_words"]
+def propose_answers(case_facts: Mapping[str, str]) -> Dict[str, List[Proposal]]:
+    """What the case can offer for a family field. It is on the paper only after the person said yes to it. Nothing read from a
+    document is offered: the only fact that fits is the insurer the person has confirmed for this case."""
+    insurer = case_facts.get("insurer_name")
+    return {"tpa_or_insurer": [Proposal(value=insurer.strip(), source="case_fact")]} if insurer and usable(insurer) else {}
+
+
+__all__ = ["AnswerProblem", "AnswersRefused", "MAX_ANSWER_CHARS", "checked_answers", "india_today", "printed_words", "propose_answers"]
