@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { Language, translations } from "../../translations";
 import { useApi } from "../../hooks/useApi";
 import { TranscriptionPanel } from "../clinical/TranscriptionPanel";
@@ -14,10 +15,15 @@ import { buildMedicineSummary } from "../../lib/listenSummaries";
 import { StatePanel } from "../clinical/StatePanel";
 import { LazyModulePlan } from "../actions/LazyModulePlan";
 import { PriceBar } from "./dawacheck/PriceBar";
+import { LazyPanel } from "../LazyPanel";
 import { CapsuleIllustration, TabletsIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { msg } from "../../i18n/format";
+
+const BillCheckPanel = dynamic(() => import("./dawacheck/BillCheckPanel").then((m) => m.BillCheckPanel), {
+  loading: () => <LazyPanel minHeight="24rem" />,
+});
 
 // --- API Response Type (matching backend MedicineBenchmark schema) ---
 interface MedicineBenchmarkResponse extends PriceCheck {
@@ -28,6 +34,8 @@ interface MedicineBenchmarkResponse extends PriceCheck {
   data_source: string;
   /** "Why am I seeing this?" trail (ADR-017). */
   explanation?: Explanation | null;
+  /** What was taken from the list because the name did not say it (ADR-067). */
+  assumption_note?: string | null;
 }
 
 // What the amount the person paid buys. Required, so a strip price is never sent as a
@@ -77,6 +85,9 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
   const [caseRefresh, setCaseRefresh] = useState(0);
   const bumpCase = () => setCaseRefresh((n) => n + 1);
   const [instructionsText, setInstructionsText] = useState("");
+  const [wholeBill, setWholeBill] = useState(false);
+  // Once opened, the bill stays mounted, so switching back and forth does not lose its lines.
+  const [billOpened, setBillOpened] = useState(false);
 
   const handleTranslate = async () => {
     if (!instructionsText.trim()) return;
@@ -138,6 +149,28 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
         </>
       )}
 
+      <div className="dc-modes" role="group" aria-label={tr("What to check")}>
+        <button type="button" className="btn btn-secondary btn-compact" aria-pressed={!wholeBill} onClick={() => setWholeBill(false)}>{tr("One medicine")}</button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact"
+          aria-pressed={wholeBill}
+          onClick={() => {
+            setWholeBill(true);
+            setBillOpened(true);
+          }}
+        >
+          {tr("Check a whole bill")}
+        </button>
+      </div>
+
+      {billOpened && (
+        <div className="dc-mode" hidden={!wholeBill}>
+          <BillCheckPanel caseId={caseId} caseToken={caseToken} />
+        </div>
+      )}
+
+      <div className="dc-mode" hidden={wholeBill}>
       {/* Search Form */}
       <section className="case-panel bn-card" aria-labelledby="dc-form-title">
         <div className="case-panel-head">
@@ -266,6 +299,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
           </dl>
           {price.reason && <p className="bn-notice is-warning">{price.reason}</p>}
           {price.basisNote && <p className="bn-fine">{price.basisNote}</p>}
+          {result.assumption_note && <p className="bn-notice is-warning">{result.assumption_note}</p>}
           {result.match_method === "fuzzy_phonetic" && (
             <p className="bn-notice is-warning">{tr("Matched by spelling similarity to “{active_ingredient}” — check this is the same medicine.", { active_ingredient: result.active_ingredient })}</p>
           )}
@@ -300,6 +334,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
       )}
 
       {result && <LazyModulePlan module="dawacheck" result={result} caseId={caseId} />}
+      </div>
 
       {/* law_library.json lists DPCO 2013 Para 14(1) as not verified against a primary source. */}
       <p className="dc-legal">

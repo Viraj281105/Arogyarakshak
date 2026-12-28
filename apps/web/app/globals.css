@@ -3265,6 +3265,49 @@ tbody tr:hover {
   color: var(--text-primary);
 }
 
+.ds-proposals,
+.ds-answer ul {
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  padding: 0;
+}
+
+.ds-proposals li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.ds-after {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  justify-items: start;
+}
+
+.ds-after > * {
+  max-width: 100%;
+}
+
+.ds-after > .textarea-field,
+.ds-after > .ds-grid,
+.ds-after [role="status"] {
+  width: 100%;
+}
+
+.ds-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  border: 0;
+  padding: 0;
+}
+
 .ds-protect {
   margin-top: 0;
 }
@@ -3898,6 +3941,92 @@ tbody tr:hover {
 .dc-rx-result {
   display: grid;
   gap: 0.6rem;
+}
+
+.dc-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dc-modes [aria-pressed="true"] {
+  border-color: var(--brand-emerald);
+  background: var(--tint-forest);
+}
+
+.dc-mode {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dc-mode[hidden] {
+  display: none;
+}
+
+.dc-bill-lines,
+.dc-bill-lines ol {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  border: 0;
+  list-style: none;
+}
+
+.dc-line {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-secondary);
+}
+
+.dc-line legend {
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dc-line-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.dc-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.dc-confirm input {
+  margin-top: 0.2rem;
+}
+
+.dc-bill-table th[scope="row"] {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+.dc-bill-table th[scope="row"] .bn-fine,
+.dc-bill-table td .bn-fine {
+  display: block;
+  font-weight: 400;
+}
+
+.dc-bill-table {
+  min-width: 42rem;
+}
+
+.dc-bill-table td {
+  font-variant-numeric: tabular-nums;
 }
 
 .dc-meds {

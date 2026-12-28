@@ -386,7 +386,10 @@ def _preauth_section(data: ClaimPackInput) -> _Section:
     if not data.preauth_pdf:
         return _Section(
             "preauth_form", "preauth_form.pdf", "Pre-authorization form", False, [],
-            f"{NOT_AVAILABLE}: no pre-authorization claim was submitted for this case.", "",
+            f"{NOT_AVAILABLE}: " + (
+                "the values on this form must be checked again in DaaviSetu first."
+                if data.claim_id else "no pre-authorization claim was submitted for this case."
+            ), "",
         )
     return _Section(
         "preauth_form", "preauth_form.pdf", "Pre-authorization form", True, [USER_ENTERED],

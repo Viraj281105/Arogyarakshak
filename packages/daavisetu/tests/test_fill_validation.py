@@ -86,3 +86,19 @@ def test_header_never_contains_field_values():
 def test_unparseable_file_raises_malformed():
     with pytest.raises(MalformedPdfError):
         validate_filled_pdf(b"not a pdf", {"patient_name": "x"})
+
+
+def test_a_value_that_is_wrong_or_cut_off_on_paper_makes_the_file_unfit():
+    for name, value, width, max_len in (("hospital_name", "Deenanath Mangeshkar Hospital and Research Centre", 60, None),
+                                        ("patient_name", "सुनीता", 300, None), ("policy_number", "POL-STAR-774411", 250, {"policy_number": 5})):
+        tpl = _fillable_pdf({name: width}, max_len=max_len)
+        result = validate_filled_pdf(fill_pdf_form(tpl, {name: value}), {name: value})
+        assert [c.field_name for c in result.unfit_fields] == [name]
+
+
+def test_a_form_without_a_box_for_a_value_is_told_apart_from_a_form_with_none_of_them():
+    tpl = _fillable_pdf({"patient_name": 250})
+    one = {"patient_name": "A B", "policy_number": "P-1"}
+    result = validate_filled_pdf(fill_pdf_form(tpl, one), one)
+    assert result.unfit_fields == [] and not result.nothing_filled
+    assert validate_filled_pdf(tpl, {"policy_number": "P-1"}).nothing_filled
