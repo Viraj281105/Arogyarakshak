@@ -3965,10 +3965,21 @@ tbody tr:hover {
   margin-top: 0.2rem;
 }
 
+.dc-bill-table th[scope="row"] {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-primary);
+}
+
 .dc-bill-table th[scope="row"] .bn-fine,
 .dc-bill-table td .bn-fine {
   display: block;
   font-weight: 400;
+}
+
+.dc-bill-table {
+  min-width: 42rem;
 }
 
 .dc-bill-table td {
