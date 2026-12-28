@@ -193,12 +193,41 @@ The last two rows have the same number of functions (9,696) and strings (13,787)
 (there is no Android SDK on the build machine), so this rests on the plugin's defaults. The new limit of 2,300,000 B leaves 39,616 B, about 1.8%. Under
 the old measure 3,149 B were left. **The sizes below use the old measure; do not compare them with the new limit.**
 
+**Trim 2026-12-28 (budget unchanged, ADR-070).** 10,512 B were left, too little for the next phone screens. The bundle went from 2,289,488 B to
+**2,073,460 B**: 216,028 B smaller, 226,540 B under the budget. Offline `expo export` in Docker, as in CI. `expo export:embed` followed by `hermesc` with the
+Gradle plugin's flags gave the same size as the export (both 2,073,352 B, before a last speed-up of the unpacking that added 108 B).
+
+| Step, 2026-12-28 | Size | Saved |
+|---|---|---|
+| Before | 2,289,488 B | |
+| Hindi and Marathi wording compressed | 2,210,696 B | 78,792 B |
+| Unused parts of React Native left out as well | 2,073,352 B | 137,344 B |
+| Unpacking made faster (as committed) | 2,073,460 B | -108 B |
+
+1. **Wording.** `apps/mobile/scripts/pack-translations.js` (a Babel step, `babel.config.js`) compresses the Hindi and Marathi of `src/translations/ui.ts`,
+   `src/translations/strings.ts` and `src/shared/i18n/common.ts`. `src/translations/packed.ts` unpacks it the first time a text is shown in Hindi or
+   Marathi; an English reader never unpacks it. It replaces the one-byte packing of 2026-12-27. The sources are unchanged and readable. New wording costs
+   about 0.4 bytes a character, plus its English sentence.
+2. **Unused parts.** `apps/mobile/scripts/leave-out-parts.js` (a Babel step too) removes 36 getters of `react-native`, 4 of `@react-native/virtualized-lists`
+   and 2 of `Animated` that nothing in the bundle asks for, such as `FlatList`, `SectionList` and `KeyboardAvoidingView`. The list is in that file. Code that
+   asks for one stops the build with the name; delete it from the list to use it. `FlatList` needs two names
+   deleted (`FlatList` of `react-native`, `VirtualizedList` of `@react-native/virtualized-lists`) and brings back 50,724 B.
+
+After a change to either script, start Metro once with `--clear`: it keeps files it has already built.
+**Checked:** `tests/packedText.test.ts` builds the real files and compares every text with the source; `tests/leave_out_parts.test.ts` checks the list. The old and
+new release bundles were also run in Node against a stand-in for the native side, in all three languages: five modules, scan and home screens, 38 buttons pressed,
+the same texts each time. **Not checked:** a real phone, and Hermes itself. Unpacking took about 21 ms in Node without its compiler on a desktop, once, at the
+first Hindi or Marathi text. A cheap phone will take longer; how much is not known.
+
+Where the rest goes (bytecode only): React Native 454 KB, of which its renderer is 129 KB; the app's own code 316 KB; Expo 99 KB, of which web streams 68 KB (the live
+progress view needs them); React Navigation about 164 KB. Not taken: Expo's tree shaking (106,504 B less on the old source), because Expo marks it unstable and it cannot be tried on a phone here.
+
 **Trim 2026-12-27 (budget unchanged).** The one-question panel (ADR-060) took the bundle to 2,313,420 B in CI, 13,420 B over; `main` was at 2,297,424 B.
 Hermes stores a string in two bytes a character as soon as one character is outside ASCII, so the Hindi and Marathi wording cost twice what it needs to.
 A build step (`apps/mobile/scripts/pack-translations.js`, switched on in `babel.config.js`) now writes the translations of `src/translations/ui.ts` in one byte
 a character, and `tr()` undoes it when a text is looked up: 2,257,884 B, 42,116 B under the budget (offline `expo export` in Docker, which gave the same size as
 CI before the change). The source file is unchanged and readable. After a change to the script or to `packTable.json`, start Metro once with `--clear`:
-it keeps files it has already built. `tests/packedText.test.ts` checks that every translation comes back exactly. Not tried on a phone.
+it keeps files it has already built. Not tried on a phone. **Replaced on 2026-12-28 (above); `packTable.json` is gone.**
 
 With both parts of plan item I8 (ADR-061, ADR-062) the bundle is 2,289,488 B, 10,512 B under the budget (2026-12-27, same method).
 
