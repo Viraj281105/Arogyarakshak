@@ -54,7 +54,7 @@ Rupees = Annotated[Decimal, BeforeValidator(_not_a_bool), Field(ge=0, max_digits
 Count = Annotated[Decimal, BeforeValidator(_not_a_bool), Field(ge=0, max_digits=9, decimal_places=3)]
 
 
-class BillLine(BaseModel):
+class MedicineLine(BaseModel):
     """One medicine as printed on the bill. Whatever is left out is asked for, never assumed."""
 
     model_config = ConfigDict(extra="forbid")
@@ -70,16 +70,16 @@ class BillLine(BaseModel):
     amount_paid: Optional[Rupees] = Field(None, description="The amount paid for the whole line, in rupees, with tax.")
 
 
-class LineStatus(str, Enum):
+class MedicineLineStatus(str, Enum):
     AT_OR_UNDER = "AT_OR_UNDER"
     ABOVE = "ABOVE"
     NOT_COMPARED = "NOT_COMPARED"
 
 
-class LineResult(BaseModel):
+class MedicineLineResult(BaseModel):
     line: int = Field(..., description="The position of the line in the request, from 1.")
     name: str
-    status: LineStatus
+    status: MedicineLineStatus
     amount_paid: Optional[Decimal] = None
     # Set for a compared line. The ceiling is for one `ceiling_unit`, before tax.
     listed_as: Optional[OfficialRow] = None
@@ -100,8 +100,8 @@ class LineResult(BaseModel):
     official_rows: List[OfficialRow] = Field(default_factory=list, description="Rows of the list with this medicine. No prices: none is this product.")
 
 
-class BillCheck(BaseModel):
-    lines: List[LineResult]
+class MedicineBillCheck(BaseModel):
+    lines: List[MedicineLineResult]
     total_above: Decimal = Field(..., description="The sum of `above_by` over the lines.")
     lines_above: int
     lines_at_or_under: int
@@ -112,11 +112,11 @@ class BillCheck(BaseModel):
     reference_entry_count: int
 
 
-def _not_compared(number: int, line: BillLine, code: str, reason: str, *, match: Optional[MedicineMatch] = None,
-                  row: Optional[ReferenceRow] = None) -> LineResult:
+def _not_compared(number: int, line: MedicineLine, code: str, reason: str, *, match: Optional[MedicineMatch] = None,
+                  row: Optional[ReferenceRow] = None) -> MedicineLineResult:
     near = match.near_rows if match and match.row is None else ()
-    return LineResult(
-        line=number, name=line.name, status=LineStatus.NOT_COMPARED, amount_paid=line.amount_paid,
+    return MedicineLineResult(
+        line=number, name=line.name, status=MedicineLineStatus.NOT_COMPARED, amount_paid=line.amount_paid,
         listed_as=row.shown if row else None, ceiling_unit=row.unit if row else None,
         reason_code=code, reason=reason,
         missing=list(match.missing) if match and match.missing else ([code] if code.endswith("_MISSING") else []),
@@ -131,7 +131,7 @@ class _PackSize(NamedTuple):
     conflict: bool = False
 
 
-def _pack_size(line: BillLine, match: MedicineMatch) -> _PackSize:
+def _pack_size(line: MedicineLine, match: MedicineMatch) -> _PackSize:
     """The pack size entered on the line; else the one volume or weight printed in the name."""
     for unit, printed in (("ml", match.name.volumes_ml), ("g", match.name.weights_g)):
         if len(printed) != 1:
@@ -145,13 +145,13 @@ def _pack_size(line: BillLine, match: MedicineMatch) -> _PackSize:
     return _PackSize(line.pack_size, line.pack_unit)
 
 
-def check_line(line: BillLine, number: int = 1, table: Optional[ReferenceTable] = None) -> LineResult:
+def check_line(line: MedicineLine, number: int = 1, table: Optional[ReferenceTable] = None) -> MedicineLineResult:
     match = match_medicine(line.name, strength=line.strength, form=line.form, release=line.release, table=table)
     row = match.row
     if row is None:
         return _not_compared(number, line, match_code(match), explain_match(match), match=match)
 
-    def refuse(code: str) -> LineResult:
+    def refuse(code: str) -> MedicineLineResult:
         return _not_compared(number, line, code, explain_quantity(code, row.unit), row=row)
 
     if not line.amount_paid:
@@ -165,26 +165,26 @@ def check_line(line: BillLine, number: int = 1, table: Optional[ReferenceTable] 
 
     allowed = allowed_amount(row.price, bought.units)
     above_by = max(line.amount_paid - allowed, Decimal(0)).quantize(PAISA)
-    return LineResult(
-        line=number, name=line.name, status=LineStatus.ABOVE if above_by else LineStatus.AT_OR_UNDER,
+    return MedicineLineResult(
+        line=number, name=line.name, status=MedicineLineStatus.ABOVE if above_by else MedicineLineStatus.AT_OR_UNDER,
         amount_paid=line.amount_paid, listed_as=row.shown, notification=notification_text(row.entry),
         ceiling_per_unit=row.price, ceiling_unit=row.unit, units=bought.units,
         ceiling_for_line=(row.price * bought.units).quantize(PAISA), allowed_with_tax=allowed, above_by=above_by,
     )
 
 
-def check_bill(lines: Sequence[BillLine], table: Optional[ReferenceTable] = None) -> BillCheck:
+def check_bill(lines: Sequence[MedicineLine], table: Optional[ReferenceTable] = None) -> MedicineBillCheck:
     if len(lines) > MAX_LINES:
         raise ValueError(f"at most {MAX_LINES} lines can be checked at once")
     table = table or current_table()
     results = [check_line(line, number, table) for number, line in enumerate(lines, start=1)]
-    counts = {status: sum(r.status == status for r in results) for status in LineStatus}
-    logger.info("[DawaCheck] Bill of %d lines: %d compared.", len(results), len(results) - counts[LineStatus.NOT_COMPARED])
-    return BillCheck(
+    counts = {status: sum(r.status == status for r in results) for status in MedicineLineStatus}
+    logger.info("[DawaCheck] Bill of %d lines: %d compared.", len(results), len(results) - counts[MedicineLineStatus.NOT_COMPARED])
+    return MedicineBillCheck(
         lines=results,
         total_above=sum((r.above_by for r in results if r.above_by is not None), Decimal("0.00")),
-        lines_above=counts[LineStatus.ABOVE], lines_at_or_under=counts[LineStatus.AT_OR_UNDER],
-        lines_not_compared=counts[LineStatus.NOT_COMPARED],
+        lines_above=counts[MedicineLineStatus.ABOVE], lines_at_or_under=counts[MedicineLineStatus.AT_OR_UNDER],
+        lines_not_compared=counts[MedicineLineStatus.NOT_COMPARED],
         data_source=data_source(), reference_outdated=reference_is_outdated(), reference_entry_count=len(table.rows),
     )
 
@@ -192,7 +192,7 @@ def check_bill(lines: Sequence[BillLine], table: Optional[ReferenceTable] = None
 # --- filling the lines from a document ----------------------------------------------------------
 
 
-def line_from_document(name: str, amount: Any, dosage: Any, price_facts: Optional[Mapping[str, Any]]) -> BillLine:
+def line_from_document(name: str, amount: Any, dosage: Any, price_facts: Optional[Mapping[str, Any]]) -> MedicineLine:
     """A bill line to correct and confirm, from what Kadi read: only what the document states is filled in.
     A form that is stated is filled in; the release form is left for the person to choose."""
     facts = price_facts or {}
@@ -213,7 +213,7 @@ def line_from_document(name: str, amount: Any, dosage: Any, price_facts: Optiona
     elif basis == PriceBasis.LINE_TOTAL.value and count and solid:
         filled = {"quantity": _count(count), "quantity_unit": solid}
     paid = Decimal(str(rupees)).quantize(PAISA) if 0 < rupees < 10_000_000 else None
-    return BillLine(name=name[:200], strength=strengths_only(str(dosage or ""))[:120] or None, form=solid, amount_paid=paid, **filled)
+    return MedicineLine(name=name[:200], strength=strengths_only(str(dosage or ""))[:120] or None, form=solid, amount_paid=paid, **filled)
 
 
 def _count(value: float) -> Decimal:

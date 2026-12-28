@@ -979,63 +979,6 @@
         "title": "BenchRequest",
         "type": "object"
       },
-      "BillCheck": {
-        "properties": {
-          "data_source": {
-            "title": "Data Source",
-            "type": "string"
-          },
-          "lines": {
-            "items": {
-              "$ref": "#/components/schemas/LineResult"
-            },
-            "title": "Lines",
-            "type": "array"
-          },
-          "lines_above": {
-            "title": "Lines Above",
-            "type": "integer"
-          },
-          "lines_at_or_under": {
-            "title": "Lines At Or Under",
-            "type": "integer"
-          },
-          "lines_not_compared": {
-            "title": "Lines Not Compared",
-            "type": "integer"
-          },
-          "reference_entry_count": {
-            "title": "Reference Entry Count",
-            "type": "integer"
-          },
-          "reference_outdated": {
-            "title": "Reference Outdated",
-            "type": "boolean"
-          },
-          "tax_note": {
-            "default": "The listed ceiling does not include tax. A line is called above the ceiling only when the amount paid is more than the ceiling plus 5 percent. This is an allowance for GST, not an NPPA rule: NPPA ceilings exclude tax, and since 22 September 2025 most medicines carry GST of up to 5 percent (some are exempt). The rate comes from the 56th GST Council decision (3 September 2025) and has not been checked against the notification itself.",
-            "title": "Tax Note",
-            "type": "string"
-          },
-          "total_above": {
-            "description": "The sum of `above_by` over the lines.",
-            "title": "Total Above",
-            "type": "string"
-          }
-        },
-        "required": [
-          "lines",
-          "total_above",
-          "lines_above",
-          "lines_at_or_under",
-          "lines_not_compared",
-          "data_source",
-          "reference_outdated",
-          "reference_entry_count"
-        ],
-        "title": "BillCheck",
-        "type": "object"
-      },
       "BillChecks": {
         "properties": {
           "findings": {
@@ -1177,101 +1120,42 @@
         "title": "BillFinding",
         "type": "object"
       },
-      "BillLine-Output": {
-        "additionalProperties": false,
-        "description": "One medicine as printed on the bill. Whatever is left out is asked for, never assumed.",
+      "BillLine": {
         "properties": {
-          "amount_paid": {
+          "amount": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "days": {
             "anyOf": [
               {
-                "decimal_places": 2,
-                "ge": 0,
-                "max_digits": 10,
-                "type": "string"
+                "maximum": 366.0,
+                "minimum": 0.01,
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The amount paid for the whole line, in rupees, with tax.",
-            "title": "Amount Paid"
+            "description": "How many days this room charge is for. If empty, read from the line.",
+            "title": "Days"
           },
-          "form": {
-            "anyOf": [
-              {
-                "enum": [
-                  "tablet",
-                  "capsule",
-                  "injection",
-                  "liquid",
-                  "drops",
-                  "eye drops",
-                  "ear drops",
-                  "nasal drops",
-                  "oral drops",
-                  "cream",
-                  "ointment",
-                  "eye ointment",
-                  "gel",
-                  "lotion",
-                  "solution",
-                  "powder",
-                  "sachet",
-                  "suppository",
-                  "pessary",
-                  "inhaler",
-                  "metered dose inhaler",
-                  "dry powder inhaler",
-                  "nebuliser solution",
-                  "nasal spray",
-                  "patch",
-                  "lozenge"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Form"
-          },
-          "name": {
-            "description": "The medicine as printed: ingredient names, or a brand.",
+          "description": {
             "maxLength": 200,
-            "title": "Name",
+            "minLength": 1,
+            "title": "Description",
             "type": "string"
           },
-          "pack_size": {
-            "anyOf": [
-              {
-                "decimal_places": 3,
-                "ge": 0,
-                "max_digits": 9,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How much one strip, pack, bottle, vial, tube or inhaler holds.",
-            "title": "Pack Size"
-          },
-          "pack_unit": {
+          "group": {
             "anyOf": [
               {
                 "enum": [
-                  "tablet",
-                  "capsule",
-                  "vial",
-                  "ampoule",
-                  "ml",
-                  "g",
-                  "dose",
-                  "suppository",
-                  "pessary",
-                  "sachet",
-                  "patch",
-                  "lozenge"
+                  "room",
+                  "related",
+                  "medicines",
+                  "other"
                 ],
                 "type": "string"
               },
@@ -1279,96 +1163,38 @@
                 "type": "null"
               }
             ],
-            "title": "Pack Unit"
+            "description": "The person's own choice of how a room limit treats this line. It wins over kind.",
+            "title": "Group"
           },
-          "quantity": {
+          "kind": {
             "anyOf": [
               {
-                "decimal_places": 3,
-                "ge": 0,
-                "max_digits": 9,
-                "type": "string"
+                "$ref": "#/components/schemas/LineCategory"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "How many of `quantity_unit` the amount paid covers.",
-            "title": "Quantity"
+            "description": "BillNyay's kind for this line, if it has one."
           },
-          "quantity_unit": {
+          "limit": {
             "anyOf": [
               {
-                "enum": [
-                  "tablet",
-                  "capsule",
-                  "vial",
-                  "ampoule",
-                  "ml",
-                  "g",
-                  "dose",
-                  "suppository",
-                  "pessary",
-                  "sachet",
-                  "patch",
-                  "lozenge",
-                  "strip",
-                  "pack",
-                  "bottle",
-                  "tube",
-                  "inhaler"
-                ],
-                "type": "string"
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Quantity Unit"
-          },
-          "release": {
-            "anyOf": [
-              {
-                "enum": [
-                  "PLAIN",
-                  "SR",
-                  "ER",
-                  "MR",
-                  "CR",
-                  "PR",
-                  "DR",
-                  "EC",
-                  "ODT",
-                  "DT",
-                  "EFFERVESCENT",
-                  "CHEWABLE",
-                  "LA"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "PLAIN, or the release form printed on the pack.",
-            "title": "Release"
-          },
-          "strength": {
-            "anyOf": [
-              {
-                "maxLength": 120,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.",
-            "title": "Strength"
+            "description": "The most the policy pays for this item. Not used on a room line.",
+            "title": "Limit"
           }
         },
         "required": [
-          "name"
+          "description",
+          "amount"
         ],
         "title": "BillLine",
         "type": "object"
@@ -1966,7 +1792,7 @@
           "bill_line": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/BillLine-Output"
+                "$ref": "#/components/schemas/MedicineLine-Output"
               },
               {
                 "type": "null"
@@ -2201,7 +2027,7 @@
           "lines": {
             "description": "The medicine lines, each confirmed by the person.",
             "items": {
-              "$ref": "#/components/schemas/dawacheck__bill_check__BillLine-Input"
+              "$ref": "#/components/schemas/MedicineLine-Input"
             },
             "maxItems": 100,
             "minItems": 1,
@@ -2952,7 +2778,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/bimanyay__deductions__BillLine"
+              "$ref": "#/components/schemas/BillLine"
             },
             "maxItems": 500,
             "minItems": 1,
@@ -5081,207 +4907,6 @@
         "title": "LineCount",
         "type": "object"
       },
-      "LineResult": {
-        "properties": {
-          "above_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Amount paid minus `allowed_with_tax`, when above; 0 when not.",
-            "title": "Above By"
-          },
-          "allowed_with_tax": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The same with the GST allowance; only more than this is above.",
-            "title": "Allowed With Tax"
-          },
-          "amount_paid": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Amount Paid"
-          },
-          "ceiling_for_line": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Ceiling for all the units, before tax.",
-            "title": "Ceiling For Line"
-          },
-          "ceiling_per_unit": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ceiling Per Unit"
-          },
-          "ceiling_unit": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ceiling Unit"
-          },
-          "differs": {
-            "description": "Which facts differ from the list: name, strength, form, release.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Differs",
-            "type": "array"
-          },
-          "line": {
-            "description": "The position of the line in the request, from 1.",
-            "title": "Line",
-            "type": "integer"
-          },
-          "listed_as": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/OfficialRow"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "missing": {
-            "description": "Codes of the facts to ask for.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Missing",
-            "type": "array"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "notification": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notification"
-          },
-          "official_rows": {
-            "description": "Rows of the list with this medicine. No prices: none is this product.",
-            "items": {
-              "$ref": "#/components/schemas/OfficialRow"
-            },
-            "title": "Official Rows",
-            "type": "array"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "reason_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason Code"
-          },
-          "status": {
-            "$ref": "#/components/schemas/LineStatus"
-          },
-          "suggestion": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Suggestion"
-          },
-          "units": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Units"
-          },
-          "unknown_word": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unknown Word"
-          }
-        },
-        "required": [
-          "line",
-          "name",
-          "status"
-        ],
-        "title": "LineResult",
-        "type": "object"
-      },
-      "LineStatus": {
-        "enum": [
-          "AT_OR_UNDER",
-          "ABOVE",
-          "NOT_COMPARED"
-        ],
-        "title": "LineStatus",
-        "type": "string"
-      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -5562,6 +5187,677 @@
         ],
         "title": "MedicineBenchmark",
         "type": "object"
+      },
+      "MedicineBillCheck": {
+        "properties": {
+          "data_source": {
+            "title": "Data Source",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MedicineLineResult"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lines_above": {
+            "title": "Lines Above",
+            "type": "integer"
+          },
+          "lines_at_or_under": {
+            "title": "Lines At Or Under",
+            "type": "integer"
+          },
+          "lines_not_compared": {
+            "title": "Lines Not Compared",
+            "type": "integer"
+          },
+          "reference_entry_count": {
+            "title": "Reference Entry Count",
+            "type": "integer"
+          },
+          "reference_outdated": {
+            "title": "Reference Outdated",
+            "type": "boolean"
+          },
+          "tax_note": {
+            "default": "The listed ceiling does not include tax. A line is called above the ceiling only when the amount paid is more than the ceiling plus 5 percent. This is an allowance for GST, not an NPPA rule: NPPA ceilings exclude tax, and since 22 September 2025 most medicines carry GST of up to 5 percent (some are exempt). The rate comes from the 56th GST Council decision (3 September 2025) and has not been checked against the notification itself.",
+            "title": "Tax Note",
+            "type": "string"
+          },
+          "total_above": {
+            "description": "The sum of `above_by` over the lines.",
+            "title": "Total Above",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "total_above",
+          "lines_above",
+          "lines_at_or_under",
+          "lines_not_compared",
+          "data_source",
+          "reference_outdated",
+          "reference_entry_count"
+        ],
+        "title": "MedicineBillCheck",
+        "type": "object"
+      },
+      "MedicineLine-Input": {
+        "additionalProperties": false,
+        "description": "One medicine as printed on the bill. Whatever is left out is asked for, never assumed.",
+        "properties": {
+          "amount_paid": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "decimal_places": 2,
+                "ge": 0,
+                "max_digits": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The amount paid for the whole line, in rupees, with tax.",
+            "title": "Amount Paid"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "injection",
+                  "liquid",
+                  "drops",
+                  "eye drops",
+                  "ear drops",
+                  "nasal drops",
+                  "oral drops",
+                  "cream",
+                  "ointment",
+                  "eye ointment",
+                  "gel",
+                  "lotion",
+                  "solution",
+                  "powder",
+                  "sachet",
+                  "suppository",
+                  "pessary",
+                  "inhaler",
+                  "metered dose inhaler",
+                  "dry powder inhaler",
+                  "nebuliser solution",
+                  "nasal spray",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "name": {
+            "description": "The medicine as printed: ingredient names, or a brand.",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "pack_size": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much one strip, pack, bottle, vial, tube or inhaler holds.",
+            "title": "Pack Size"
+          },
+          "pack_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Unit"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many of `quantity_unit` the amount paid covers.",
+            "title": "Quantity"
+          },
+          "quantity_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge",
+                  "strip",
+                  "pack",
+                  "bottle",
+                  "tube",
+                  "inhaler"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Unit"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PLAIN",
+                  "SR",
+                  "ER",
+                  "MR",
+                  "CR",
+                  "PR",
+                  "DR",
+                  "EC",
+                  "ODT",
+                  "DT",
+                  "EFFERVESCENT",
+                  "CHEWABLE",
+                  "LA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PLAIN, or the release form printed on the pack.",
+            "title": "Release"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.",
+            "title": "Strength"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MedicineLine",
+        "type": "object"
+      },
+      "MedicineLine-Output": {
+        "additionalProperties": false,
+        "description": "One medicine as printed on the bill. Whatever is left out is asked for, never assumed.",
+        "properties": {
+          "amount_paid": {
+            "anyOf": [
+              {
+                "decimal_places": 2,
+                "ge": 0,
+                "max_digits": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The amount paid for the whole line, in rupees, with tax.",
+            "title": "Amount Paid"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "injection",
+                  "liquid",
+                  "drops",
+                  "eye drops",
+                  "ear drops",
+                  "nasal drops",
+                  "oral drops",
+                  "cream",
+                  "ointment",
+                  "eye ointment",
+                  "gel",
+                  "lotion",
+                  "solution",
+                  "powder",
+                  "sachet",
+                  "suppository",
+                  "pessary",
+                  "inhaler",
+                  "metered dose inhaler",
+                  "dry powder inhaler",
+                  "nebuliser solution",
+                  "nasal spray",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "name": {
+            "description": "The medicine as printed: ingredient names, or a brand.",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "pack_size": {
+            "anyOf": [
+              {
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much one strip, pack, bottle, vial, tube or inhaler holds.",
+            "title": "Pack Size"
+          },
+          "pack_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Unit"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many of `quantity_unit` the amount paid covers.",
+            "title": "Quantity"
+          },
+          "quantity_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge",
+                  "strip",
+                  "pack",
+                  "bottle",
+                  "tube",
+                  "inhaler"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Unit"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PLAIN",
+                  "SR",
+                  "ER",
+                  "MR",
+                  "CR",
+                  "PR",
+                  "DR",
+                  "EC",
+                  "ODT",
+                  "DT",
+                  "EFFERVESCENT",
+                  "CHEWABLE",
+                  "LA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PLAIN, or the release form printed on the pack.",
+            "title": "Release"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.",
+            "title": "Strength"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MedicineLine",
+        "type": "object"
+      },
+      "MedicineLineResult": {
+        "properties": {
+          "above_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Amount paid minus `allowed_with_tax`, when above; 0 when not.",
+            "title": "Above By"
+          },
+          "allowed_with_tax": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same with the GST allowance; only more than this is above.",
+            "title": "Allowed With Tax"
+          },
+          "amount_paid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paid"
+          },
+          "ceiling_for_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ceiling for all the units, before tax.",
+            "title": "Ceiling For Line"
+          },
+          "ceiling_per_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ceiling Per Unit"
+          },
+          "ceiling_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ceiling Unit"
+          },
+          "differs": {
+            "description": "Which facts differ from the list: name, strength, form, release.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Differs",
+            "type": "array"
+          },
+          "line": {
+            "description": "The position of the line in the request, from 1.",
+            "title": "Line",
+            "type": "integer"
+          },
+          "listed_as": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfficialRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "description": "Codes of the facts to ask for.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notification"
+          },
+          "official_rows": {
+            "description": "Rows of the list with this medicine. No prices: none is this product.",
+            "items": {
+              "$ref": "#/components/schemas/OfficialRow"
+            },
+            "title": "Official Rows",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MedicineLineStatus"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          },
+          "unknown_word": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Word"
+          }
+        },
+        "required": [
+          "line",
+          "name",
+          "status"
+        ],
+        "title": "MedicineLineResult",
+        "type": "object"
+      },
+      "MedicineLineStatus": {
+        "enum": [
+          "AT_OR_UNDER",
+          "ABOVE",
+          "NOT_COMPARED"
+        ],
+        "title": "MedicineLineStatus",
+        "type": "string"
       },
       "NotChecked": {
         "properties": {
@@ -8030,302 +8326,6 @@
         ],
         "title": "WithdrawRequest",
         "type": "object"
-      },
-      "bimanyay__deductions__BillLine": {
-        "properties": {
-          "amount": {
-            "maximum": 100000000.0,
-            "minimum": 0.0,
-            "title": "Amount",
-            "type": "number"
-          },
-          "days": {
-            "anyOf": [
-              {
-                "maximum": 366.0,
-                "minimum": 0.01,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How many days this room charge is for. If empty, read from the line.",
-            "title": "Days"
-          },
-          "description": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Description",
-            "type": "string"
-          },
-          "group": {
-            "anyOf": [
-              {
-                "enum": [
-                  "room",
-                  "related",
-                  "medicines",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The person's own choice of how a room limit treats this line. It wins over kind.",
-            "title": "Group"
-          },
-          "kind": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LineCategory"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "BillNyay's kind for this line, if it has one."
-          },
-          "limit": {
-            "anyOf": [
-              {
-                "maximum": 100000000.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The most the policy pays for this item. Not used on a room line.",
-            "title": "Limit"
-          }
-        },
-        "required": [
-          "description",
-          "amount"
-        ],
-        "title": "BillLine",
-        "type": "object"
-      },
-      "dawacheck__bill_check__BillLine-Input": {
-        "additionalProperties": false,
-        "description": "One medicine as printed on the bill. Whatever is left out is asked for, never assumed.",
-        "properties": {
-          "amount_paid": {
-            "anyOf": [
-              {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
-                "decimal_places": 2,
-                "ge": 0,
-                "max_digits": 10
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The amount paid for the whole line, in rupees, with tax.",
-            "title": "Amount Paid"
-          },
-          "form": {
-            "anyOf": [
-              {
-                "enum": [
-                  "tablet",
-                  "capsule",
-                  "injection",
-                  "liquid",
-                  "drops",
-                  "eye drops",
-                  "ear drops",
-                  "nasal drops",
-                  "oral drops",
-                  "cream",
-                  "ointment",
-                  "eye ointment",
-                  "gel",
-                  "lotion",
-                  "solution",
-                  "powder",
-                  "sachet",
-                  "suppository",
-                  "pessary",
-                  "inhaler",
-                  "metered dose inhaler",
-                  "dry powder inhaler",
-                  "nebuliser solution",
-                  "nasal spray",
-                  "patch",
-                  "lozenge"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Form"
-          },
-          "name": {
-            "description": "The medicine as printed: ingredient names, or a brand.",
-            "maxLength": 200,
-            "title": "Name",
-            "type": "string"
-          },
-          "pack_size": {
-            "anyOf": [
-              {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
-                "decimal_places": 3,
-                "ge": 0,
-                "max_digits": 9
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How much one strip, pack, bottle, vial, tube or inhaler holds.",
-            "title": "Pack Size"
-          },
-          "pack_unit": {
-            "anyOf": [
-              {
-                "enum": [
-                  "tablet",
-                  "capsule",
-                  "vial",
-                  "ampoule",
-                  "ml",
-                  "g",
-                  "dose",
-                  "suppository",
-                  "pessary",
-                  "sachet",
-                  "patch",
-                  "lozenge"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pack Unit"
-          },
-          "quantity": {
-            "anyOf": [
-              {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
-                "decimal_places": 3,
-                "ge": 0,
-                "max_digits": 9
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How many of `quantity_unit` the amount paid covers.",
-            "title": "Quantity"
-          },
-          "quantity_unit": {
-            "anyOf": [
-              {
-                "enum": [
-                  "tablet",
-                  "capsule",
-                  "vial",
-                  "ampoule",
-                  "ml",
-                  "g",
-                  "dose",
-                  "suppository",
-                  "pessary",
-                  "sachet",
-                  "patch",
-                  "lozenge",
-                  "strip",
-                  "pack",
-                  "bottle",
-                  "tube",
-                  "inhaler"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quantity Unit"
-          },
-          "release": {
-            "anyOf": [
-              {
-                "enum": [
-                  "PLAIN",
-                  "SR",
-                  "ER",
-                  "MR",
-                  "CR",
-                  "PR",
-                  "DR",
-                  "EC",
-                  "ODT",
-                  "DT",
-                  "EFFERVESCENT",
-                  "CHEWABLE",
-                  "LA"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "PLAIN, or the release form printed on the pack.",
-            "title": "Release"
-          },
-          "strength": {
-            "anyOf": [
-              {
-                "maxLength": 120,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.",
-            "title": "Strength"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "title": "BillLine",
-        "type": "object"
       }
     }
   },
@@ -10498,7 +10498,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BillCheck"
+                  "$ref": "#/components/schemas/MedicineBillCheck"
                 }
               }
             },

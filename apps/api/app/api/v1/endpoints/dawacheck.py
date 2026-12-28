@@ -24,7 +24,7 @@ from app.services.dawacheck_benchmarks import (  # noqa: F401 — re-exported fo
 )
 from kadi.explanation import Explanation, ProvenanceClass
 # Import dawacheck packages
-from dawacheck.bill_check import MAX_LINES, BillCheck, BillLine, check_bill
+from dawacheck.bill_check import MAX_LINES, MedicineBillCheck, MedicineLine, check_bill
 from dawacheck.checker import (
     REFERENCE_SOURCE,
     benchmark_medicine,
@@ -58,7 +58,7 @@ class BenchRequest(BaseModel):
 
 
 class CheckBillRequest(BaseModel):
-    lines: List[BillLine] = Field(..., min_length=1, max_length=MAX_LINES, description="The medicine lines, each confirmed by the person.")
+    lines: List[MedicineLine] = Field(..., min_length=1, max_length=MAX_LINES, description="The medicine lines, each confirmed by the person.")
 
 
 class TranslateInstructionsRequest(BaseModel):
@@ -121,7 +121,7 @@ async def check_medicine_pricing(req: BenchRequest):
     )
 
 
-@router.post("/check-bill", response_model=BillCheck, status_code=status.HTTP_200_OK)
+@router.post("/check-bill", response_model=MedicineBillCheck, status_code=status.HTTP_200_OK)
 async def check_medicine_bill(req: CheckBillRequest):
     """Checks every medicine line of a bill at once and adds up what was paid above the ceilings (ADR-067).
 

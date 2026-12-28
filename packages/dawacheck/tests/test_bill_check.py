@@ -5,13 +5,13 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from dawacheck.bill_check import MAX_LINES, BillLine, check_bill, line_from_document
+from dawacheck.bill_check import MAX_LINES, MedicineLine, check_bill, line_from_document
 from dawacheck.price_basis import allowed_amount, units_billed
 from invented_table import INVENTED
 
 
 def _line(name="Paracetamol", strength="500 mg", form="tablet", release="PLAIN", quantity=10, quantity_unit="tablet", amount_paid="10", **more):
-    return BillLine(name=name, strength=strength, form=form, release=release, quantity=quantity,
+    return MedicineLine(name=name, strength=strength, form=form, release=release, quantity=quantity,
                     quantity_unit=quantity_unit, amount_paid=amount_paid, **more)
 
 

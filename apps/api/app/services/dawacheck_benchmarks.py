@@ -19,7 +19,7 @@ from dawacheck.checker import (
     benchmark_from_known_generic,
     benchmark_medicine,
 )
-from dawacheck.bill_check import BillLine, line_from_document
+from dawacheck.bill_check import MedicineLine, line_from_document
 from dawacheck.matching import NOT_LISTED, match_medicine
 from dawacheck.reference_data import find_by_active_ingredient
 from dawacheck.explain import explain_medicine
@@ -54,7 +54,7 @@ class CaseMedicineBenchmark(BaseModel):
     trust: Dict[str, Any] = Field(default_factory=dict)
     # "Why am I seeing this?" trail (ADR-017). Additive.
     explanation: Optional[Explanation] = None
-    bill_line: Optional[BillLine] = Field(
+    bill_line: Optional[MedicineLine] = Field(
         None, description="This medicine as an editable line of the bill check (ADR-067). Absent while its reading is not settled."
     )
 

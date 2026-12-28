@@ -2905,33 +2905,6 @@ export interface components {
              */
             units_per_pack?: number | null;
         };
-        /** BillCheck */
-        BillCheck: {
-            /** Data Source */
-            data_source: string;
-            /** Lines */
-            lines: components["schemas"]["LineResult"][];
-            /** Lines Above */
-            lines_above: number;
-            /** Lines At Or Under */
-            lines_at_or_under: number;
-            /** Lines Not Compared */
-            lines_not_compared: number;
-            /** Reference Entry Count */
-            reference_entry_count: number;
-            /** Reference Outdated */
-            reference_outdated: boolean;
-            /**
-             * Tax Note
-             * @default The listed ceiling does not include tax. A line is called above the ceiling only when the amount paid is more than the ceiling plus 5 percent. This is an allowance for GST, not an NPPA rule: NPPA ceilings exclude tax, and since 22 September 2025 most medicines carry GST of up to 5 percent (some are exempt). The rate comes from the 56th GST Council decision (3 September 2025) and has not been checked against the notification itself.
-             */
-            tax_note: string;
-            /**
-             * Total Above
-             * @description The sum of `above_by` over the lines.
-             */
-            total_above: string;
-        };
         /** BillChecks */
         BillChecks: {
             /**
@@ -2975,47 +2948,29 @@ export interface components {
             /** Stated Total */
             stated_total?: number | null;
         };
-        /**
-         * BillLine
-         * @description One medicine as printed on the bill. Whatever is left out is asked for, never assumed.
-         */
-        "BillLine-Output": {
+        /** BillLine */
+        BillLine: {
+            /** Amount */
+            amount: number;
             /**
-             * Amount Paid
-             * @description The amount paid for the whole line, in rupees, with tax.
+             * Days
+             * @description How many days this room charge is for. If empty, read from the line.
              */
-            amount_paid?: string | null;
-            /** Form */
-            form?: ("tablet" | "capsule" | "injection" | "liquid" | "drops" | "eye drops" | "ear drops" | "nasal drops" | "oral drops" | "cream" | "ointment" | "eye ointment" | "gel" | "lotion" | "solution" | "powder" | "sachet" | "suppository" | "pessary" | "inhaler" | "metered dose inhaler" | "dry powder inhaler" | "nebuliser solution" | "nasal spray" | "patch" | "lozenge") | null;
+            days?: number | null;
+            /** Description */
+            description: string;
             /**
-             * Name
-             * @description The medicine as printed: ingredient names, or a brand.
+             * Group
+             * @description The person's own choice of how a room limit treats this line. It wins over kind.
              */
-            name: string;
+            group?: ("room" | "related" | "medicines" | "other") | null;
+            /** @description BillNyay's kind for this line, if it has one. */
+            kind?: components["schemas"]["LineCategory"] | null;
             /**
-             * Pack Size
-             * @description How much one strip, pack, bottle, vial, tube or inhaler holds.
+             * Limit
+             * @description The most the policy pays for this item. Not used on a room line.
              */
-            pack_size?: string | null;
-            /** Pack Unit */
-            pack_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge") | null;
-            /**
-             * Quantity
-             * @description How many of `quantity_unit` the amount paid covers.
-             */
-            quantity?: string | null;
-            /** Quantity Unit */
-            quantity_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge" | "strip" | "pack" | "bottle" | "tube" | "inhaler") | null;
-            /**
-             * Release
-             * @description PLAIN, or the release form printed on the pack.
-             */
-            release?: ("PLAIN" | "SR" | "ER" | "MR" | "CR" | "PR" | "DR" | "EC" | "ODT" | "DT" | "EFFERVESCENT" | "CHEWABLE" | "LA") | null;
-            /**
-             * Strength
-             * @description As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.
-             */
-            strength?: string | null;
+            limit?: number | null;
         };
         /**
          * BillLineCount
@@ -3256,7 +3211,7 @@ export interface components {
         CaseMedicineBenchmark: {
             benchmark?: components["schemas"]["MedicineBenchmark"] | null;
             /** @description This medicine as an editable line of the bill check (ADR-067). Absent while its reading is not settled. */
-            bill_line?: components["schemas"]["BillLine-Output"] | null;
+            bill_line?: components["schemas"]["MedicineLine-Output"] | null;
             /** Brand Name */
             brand_name: string;
             /**
@@ -3343,7 +3298,7 @@ export interface components {
              * Lines
              * @description The medicine lines, each confirmed by the person.
              */
-            lines: components["schemas"]["dawacheck__bill_check__BillLine-Input"][];
+            lines: components["schemas"]["MedicineLine-Input"][];
         };
         /** Citation */
         Citation: {
@@ -3671,7 +3626,7 @@ export interface components {
              */
             deducted_amount: number;
             /** Lines */
-            lines: components["schemas"]["bimanyay__deductions__BillLine"][];
+            lines: components["schemas"]["BillLine"][];
             /** @description What the person reads in their policy. Only what is given is used. */
             policy?: components["schemas"]["PolicyCuts"] | null;
         };
@@ -4622,71 +4577,6 @@ export interface components {
             /** Unit */
             unit: string;
         };
-        /** LineResult */
-        LineResult: {
-            /**
-             * Above By
-             * @description Amount paid minus `allowed_with_tax`, when above; 0 when not.
-             */
-            above_by?: string | null;
-            /**
-             * Allowed With Tax
-             * @description The same with the GST allowance; only more than this is above.
-             */
-            allowed_with_tax?: string | null;
-            /** Amount Paid */
-            amount_paid?: string | null;
-            /**
-             * Ceiling For Line
-             * @description Ceiling for all the units, before tax.
-             */
-            ceiling_for_line?: string | null;
-            /** Ceiling Per Unit */
-            ceiling_per_unit?: string | null;
-            /** Ceiling Unit */
-            ceiling_unit?: string | null;
-            /**
-             * Differs
-             * @description Which facts differ from the list: name, strength, form, release.
-             */
-            differs?: string[];
-            /**
-             * Line
-             * @description The position of the line in the request, from 1.
-             */
-            line: number;
-            listed_as?: components["schemas"]["OfficialRow"] | null;
-            /**
-             * Missing
-             * @description Codes of the facts to ask for.
-             */
-            missing?: string[];
-            /** Name */
-            name: string;
-            /** Notification */
-            notification?: string | null;
-            /**
-             * Official Rows
-             * @description Rows of the list with this medicine. No prices: none is this product.
-             */
-            official_rows?: components["schemas"]["OfficialRow"][];
-            /** Reason */
-            reason?: string | null;
-            /** Reason Code */
-            reason_code?: string | null;
-            status: components["schemas"]["LineStatus"];
-            /** Suggestion */
-            suggestion?: string | null;
-            /** Units */
-            units?: string | null;
-            /** Unknown Word */
-            unknown_word?: string | null;
-        };
-        /**
-         * LineStatus
-         * @enum {string}
-         */
-        LineStatus: "AT_OR_UNDER" | "ABOVE" | "NOT_COMPARED";
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -4831,6 +4721,182 @@ export interface components {
              */
             unit_label: string;
         };
+        /** MedicineBillCheck */
+        MedicineBillCheck: {
+            /** Data Source */
+            data_source: string;
+            /** Lines */
+            lines: components["schemas"]["MedicineLineResult"][];
+            /** Lines Above */
+            lines_above: number;
+            /** Lines At Or Under */
+            lines_at_or_under: number;
+            /** Lines Not Compared */
+            lines_not_compared: number;
+            /** Reference Entry Count */
+            reference_entry_count: number;
+            /** Reference Outdated */
+            reference_outdated: boolean;
+            /**
+             * Tax Note
+             * @default The listed ceiling does not include tax. A line is called above the ceiling only when the amount paid is more than the ceiling plus 5 percent. This is an allowance for GST, not an NPPA rule: NPPA ceilings exclude tax, and since 22 September 2025 most medicines carry GST of up to 5 percent (some are exempt). The rate comes from the 56th GST Council decision (3 September 2025) and has not been checked against the notification itself.
+             */
+            tax_note: string;
+            /**
+             * Total Above
+             * @description The sum of `above_by` over the lines.
+             */
+            total_above: string;
+        };
+        /**
+         * MedicineLine
+         * @description One medicine as printed on the bill. Whatever is left out is asked for, never assumed.
+         */
+        "MedicineLine-Input": {
+            /**
+             * Amount Paid
+             * @description The amount paid for the whole line, in rupees, with tax.
+             */
+            amount_paid?: (number | string) | null;
+            /** Form */
+            form?: ("tablet" | "capsule" | "injection" | "liquid" | "drops" | "eye drops" | "ear drops" | "nasal drops" | "oral drops" | "cream" | "ointment" | "eye ointment" | "gel" | "lotion" | "solution" | "powder" | "sachet" | "suppository" | "pessary" | "inhaler" | "metered dose inhaler" | "dry powder inhaler" | "nebuliser solution" | "nasal spray" | "patch" | "lozenge") | null;
+            /**
+             * Name
+             * @description The medicine as printed: ingredient names, or a brand.
+             */
+            name: string;
+            /**
+             * Pack Size
+             * @description How much one strip, pack, bottle, vial, tube or inhaler holds.
+             */
+            pack_size?: (number | string) | null;
+            /** Pack Unit */
+            pack_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge") | null;
+            /**
+             * Quantity
+             * @description How many of `quantity_unit` the amount paid covers.
+             */
+            quantity?: (number | string) | null;
+            /** Quantity Unit */
+            quantity_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge" | "strip" | "pack" | "bottle" | "tube" | "inhaler") | null;
+            /**
+             * Release
+             * @description PLAIN, or the release form printed on the pack.
+             */
+            release?: ("PLAIN" | "SR" | "ER" | "MR" | "CR" | "PR" | "DR" | "EC" | "ODT" | "DT" | "EFFERVESCENT" | "CHEWABLE" | "LA") | null;
+            /**
+             * Strength
+             * @description As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.
+             */
+            strength?: string | null;
+        };
+        /**
+         * MedicineLine
+         * @description One medicine as printed on the bill. Whatever is left out is asked for, never assumed.
+         */
+        "MedicineLine-Output": {
+            /**
+             * Amount Paid
+             * @description The amount paid for the whole line, in rupees, with tax.
+             */
+            amount_paid?: string | null;
+            /** Form */
+            form?: ("tablet" | "capsule" | "injection" | "liquid" | "drops" | "eye drops" | "ear drops" | "nasal drops" | "oral drops" | "cream" | "ointment" | "eye ointment" | "gel" | "lotion" | "solution" | "powder" | "sachet" | "suppository" | "pessary" | "inhaler" | "metered dose inhaler" | "dry powder inhaler" | "nebuliser solution" | "nasal spray" | "patch" | "lozenge") | null;
+            /**
+             * Name
+             * @description The medicine as printed: ingredient names, or a brand.
+             */
+            name: string;
+            /**
+             * Pack Size
+             * @description How much one strip, pack, bottle, vial, tube or inhaler holds.
+             */
+            pack_size?: string | null;
+            /** Pack Unit */
+            pack_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge") | null;
+            /**
+             * Quantity
+             * @description How many of `quantity_unit` the amount paid covers.
+             */
+            quantity?: string | null;
+            /** Quantity Unit */
+            quantity_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge" | "strip" | "pack" | "bottle" | "tube" | "inhaler") | null;
+            /**
+             * Release
+             * @description PLAIN, or the release form printed on the pack.
+             */
+            release?: ("PLAIN" | "SR" | "ER" | "MR" | "CR" | "PR" | "DR" | "EC" | "ODT" | "DT" | "EFFERVESCENT" | "CHEWABLE" | "LA") | null;
+            /**
+             * Strength
+             * @description As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.
+             */
+            strength?: string | null;
+        };
+        /** MedicineLineResult */
+        MedicineLineResult: {
+            /**
+             * Above By
+             * @description Amount paid minus `allowed_with_tax`, when above; 0 when not.
+             */
+            above_by?: string | null;
+            /**
+             * Allowed With Tax
+             * @description The same with the GST allowance; only more than this is above.
+             */
+            allowed_with_tax?: string | null;
+            /** Amount Paid */
+            amount_paid?: string | null;
+            /**
+             * Ceiling For Line
+             * @description Ceiling for all the units, before tax.
+             */
+            ceiling_for_line?: string | null;
+            /** Ceiling Per Unit */
+            ceiling_per_unit?: string | null;
+            /** Ceiling Unit */
+            ceiling_unit?: string | null;
+            /**
+             * Differs
+             * @description Which facts differ from the list: name, strength, form, release.
+             */
+            differs?: string[];
+            /**
+             * Line
+             * @description The position of the line in the request, from 1.
+             */
+            line: number;
+            listed_as?: components["schemas"]["OfficialRow"] | null;
+            /**
+             * Missing
+             * @description Codes of the facts to ask for.
+             */
+            missing?: string[];
+            /** Name */
+            name: string;
+            /** Notification */
+            notification?: string | null;
+            /**
+             * Official Rows
+             * @description Rows of the list with this medicine. No prices: none is this product.
+             */
+            official_rows?: components["schemas"]["OfficialRow"][];
+            /** Reason */
+            reason?: string | null;
+            /** Reason Code */
+            reason_code?: string | null;
+            status: components["schemas"]["MedicineLineStatus"];
+            /** Suggestion */
+            suggestion?: string | null;
+            /** Units */
+            units?: string | null;
+            /** Unknown Word */
+            unknown_word?: string | null;
+        };
+        /**
+         * MedicineLineStatus
+         * @enum {string}
+         */
+        MedicineLineStatus: "AT_OR_UNDER" | "ABOVE" | "NOT_COMPARED";
         /** NotChecked */
         NotChecked: {
             /**
@@ -5808,72 +5874,6 @@ export interface components {
         WithdrawRequest: {
             /** Reason */
             reason: string;
-        };
-        /** BillLine */
-        bimanyay__deductions__BillLine: {
-            /** Amount */
-            amount: number;
-            /**
-             * Days
-             * @description How many days this room charge is for. If empty, read from the line.
-             */
-            days?: number | null;
-            /** Description */
-            description: string;
-            /**
-             * Group
-             * @description The person's own choice of how a room limit treats this line. It wins over kind.
-             */
-            group?: ("room" | "related" | "medicines" | "other") | null;
-            /** @description BillNyay's kind for this line, if it has one. */
-            kind?: components["schemas"]["LineCategory"] | null;
-            /**
-             * Limit
-             * @description The most the policy pays for this item. Not used on a room line.
-             */
-            limit?: number | null;
-        };
-        /**
-         * BillLine
-         * @description One medicine as printed on the bill. Whatever is left out is asked for, never assumed.
-         */
-        "dawacheck__bill_check__BillLine-Input": {
-            /**
-             * Amount Paid
-             * @description The amount paid for the whole line, in rupees, with tax.
-             */
-            amount_paid?: (number | string) | null;
-            /** Form */
-            form?: ("tablet" | "capsule" | "injection" | "liquid" | "drops" | "eye drops" | "ear drops" | "nasal drops" | "oral drops" | "cream" | "ointment" | "eye ointment" | "gel" | "lotion" | "solution" | "powder" | "sachet" | "suppository" | "pessary" | "inhaler" | "metered dose inhaler" | "dry powder inhaler" | "nebuliser solution" | "nasal spray" | "patch" | "lozenge") | null;
-            /**
-             * Name
-             * @description The medicine as printed: ingredient names, or a brand.
-             */
-            name: string;
-            /**
-             * Pack Size
-             * @description How much one strip, pack, bottle, vial, tube or inhaler holds.
-             */
-            pack_size?: (number | string) | null;
-            /** Pack Unit */
-            pack_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge") | null;
-            /**
-             * Quantity
-             * @description How many of `quantity_unit` the amount paid covers.
-             */
-            quantity?: (number | string) | null;
-            /** Quantity Unit */
-            quantity_unit?: ("tablet" | "capsule" | "vial" | "ampoule" | "ml" | "g" | "dose" | "suppository" | "pessary" | "sachet" | "patch" | "lozenge" | "strip" | "pack" | "bottle" | "tube" | "inhaler") | null;
-            /**
-             * Release
-             * @description PLAIN, or the release form printed on the pack.
-             */
-            release?: ("PLAIN" | "SR" | "ER" | "MR" | "CR" | "PR" | "DR" | "EC" | "ODT" | "DT" | "EFFERVESCENT" | "CHEWABLE" | "LA") | null;
-            /**
-             * Strength
-             * @description As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.
-             */
-            strength?: string | null;
         };
     };
     responses: never;
@@ -7383,7 +7383,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BillCheck"];
+                    "application/json": components["schemas"]["MedicineBillCheck"];
                 };
             };
             /** @description Validation Error */

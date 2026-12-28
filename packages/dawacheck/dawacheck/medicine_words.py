@@ -77,12 +77,6 @@ RELEASE_PATTERNS: Tuple[Tuple[Pattern[str], str], ...] = tuple(
     )
 )
 RELEASE_FORMS: FrozenSet[str] = frozenset(release for _, release in RELEASE_PATTERNS)
-RELEASE_TEXT: Dict[str, str] = {
-    PLAIN: "plain", "SR": "sustained release (SR)", "ER": "extended release (ER, XR)", "MR": "modified release (MR)",
-    "CR": "controlled release (CR)", "PR": "prolonged release (PR)", "DR": "delayed release (DR)",
-    "EC": "enteric coated", "ODT": "mouth dissolving", "DT": "dispersible (DT)", "EFFERVESCENT": "effervescent",
-    "CHEWABLE": "chewable", "LA": "long acting",
-}
 
 # Dosing instructions such as "1-0-1 x 5 days", and a count that follows "x".
 SCHEDULE_RE = re.compile(
