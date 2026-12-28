@@ -3265,6 +3265,49 @@ tbody tr:hover {
   color: var(--text-primary);
 }
 
+.ds-proposals,
+.ds-answer ul {
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  padding: 0;
+}
+
+.ds-proposals li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.ds-after {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  justify-items: start;
+}
+
+.ds-after > * {
+  max-width: 100%;
+}
+
+.ds-after > .textarea-field,
+.ds-after > .ds-grid,
+.ds-after [role="status"] {
+  width: 100%;
+}
+
+.ds-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  border: 0;
+  padding: 0;
+}
+
 .ds-protect {
   margin-top: 0;
 }
