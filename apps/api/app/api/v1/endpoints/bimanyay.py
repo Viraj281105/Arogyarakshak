@@ -10,7 +10,7 @@ import os
 import uuid
 from datetime import date, datetime
 from typing import Literal, Optional
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete, select
@@ -26,6 +26,7 @@ from app.models import BimaNyayCase, BimaNyayGrievance, BimaNyayTimelineEvent, K
 from app.services.accounts import Principal
 from app.telemetry import claim_flow_metrics as flow
 from app.services.denial_letter import ALLOWED_LETTER_EXTENSIONS, DenialLetterReadResponse, OcrBusy, read_denial_letter
+from app.services.policy_clause import MAX_REFERENCE_CHARS, MAX_TYPED_POLICY_CHARS, PolicyClauseResponse, find_in_file, find_in_text
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
 from bimanyay import (
     ClaimDenialInput,
@@ -214,17 +215,8 @@ async def match_deductions_route(
     return result
 
 
-@router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)
-async def read_denial_letter_route(
-    response: Response,
-    file: UploadFile = File(..., description="The insurer's rejection letter: PDF, photo or text."),
-    principal: Principal = Depends(require_principal),
-):
-    """
-    Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the
-    exact words it came from. Nothing is stored: the file, its text and the result exist only
-    for this request. The person must confirm every value before it is used.
-    """
+async def _checked_upload(file: UploadFile) -> bytes:
+    """The bytes of a letter or a policy, once its type and size are allowed."""
     extension = os.path.splitext(file.filename or "")[1].lower()
     if extension not in ALLOWED_LETTER_EXTENSIONS:
         raise HTTPException(
@@ -239,15 +231,62 @@ async def read_denial_letter_route(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"Document exceeds the {settings.max_upload_bytes // (1024 * 1024)} MB upload limit.",
         )
+    return file_bytes
+
+
+def _reader_busy() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="The document reader is busy. Please try again in a moment.",
+        headers={"Retry-After": "10"},
+    )
+
+
+@router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)
+async def read_denial_letter_route(
+    response: Response,
+    file: UploadFile = File(..., description="The insurer's rejection letter: PDF, photo or text."),
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Reads a rejection letter and proposes the facts the BimaNyay form asks for, each with the
+    exact words it came from. Nothing is stored: the file, its text and the result exist only
+    for this request. The person must confirm every value before it is used.
+    """
+    file_bytes = await _checked_upload(file)
     try:
         result = await read_denial_letter(file_bytes, file.filename or "")
     except OcrBusy:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="The document reader is busy. Please try again in a moment.",
-            headers={"Retry-After": "10"},
-        ) from None
+        raise _reader_busy() from None
     # The result quotes the person's letter: keep it out of any shared cache.
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/policy-clause/find", response_model=PolicyClauseResponse, status_code=status.HTTP_200_OK)
+async def find_policy_clause_route(
+    response: Response,
+    clause_reference: str = Form(..., min_length=1, max_length=MAX_REFERENCE_CHARS, description="The clause as the insurer's letter writes it."),
+    file: Optional[UploadFile] = File(None, description="The person's policy: PDF, photo or text. Send this or policy_text."),
+    policy_text: Optional[str] = Form(None, max_length=MAX_TYPED_POLICY_CHARS, description="The policy's words, pasted. Send this or file."),
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Finds the clause an insurer cites in the person's own policy. Every returned text is an exact quote from the policy, with
+    its page. When the clause is not there, stands in several places, or its number and title do not belong together, the
+    answer says so and nothing is chosen. Nothing is stored: the policy and the result exist only for this request.
+    """
+    typed = (policy_text or "").strip()
+    if bool(typed) == (file is not None):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Send the policy as a file or as text, one of the two.")
+    try:
+        if file is not None:
+            result = await find_in_file(await _checked_upload(file), file.filename or "", clause_reference)
+        else:
+            result = await find_in_text(typed, clause_reference)
+    except OcrBusy:
+        raise _reader_busy() from None
+    # The result quotes the person's policy: keep it out of any shared cache.
     response.headers["Cache-Control"] = "no-store"
     return result
 

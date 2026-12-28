@@ -351,6 +351,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bimanyay/policy-clause/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Policy Clause Route
+         * @description Finds the clause an insurer cites in the person's own policy. Every returned text is an exact quote from the policy, with
+         *     its page. When the clause is not there, stands in several places, or its number and title do not belong together, the
+         *     answer says so and nothing is chosen. Nothing is stored: the policy and the result exist only for this request.
+         */
+        post: operations["find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bimanyay/timeline": {
         parameters: {
             query?: never;
@@ -2983,6 +3005,24 @@ export interface components {
             /** Template */
             template: string;
         };
+        /** Body_find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post */
+        Body_find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post: {
+            /**
+             * Clause Reference
+             * @description The clause as the insurer's letter writes it.
+             */
+            clause_reference: string;
+            /**
+             * File
+             * @description The person's policy: PDF, photo or text. Send this or policy_text.
+             */
+            file?: string | null;
+            /**
+             * Policy Text
+             * @description The policy's words, pasted. Send this or file.
+             */
+            policy_text?: string | null;
+        };
         /** Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post */
         Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post: {
             /** Template */
@@ -3515,6 +3555,19 @@ export interface components {
              * @default true
              */
             owned: boolean;
+        };
+        /**
+         * ClausePassage
+         * @description An unbroken piece of one page. A clause that runs over a page has one for each page.
+         */
+        ClausePassage: {
+            /**
+             * Page
+             * @description Page of the file, counted from 1. Null when the text came without pages.
+             */
+            page?: number | null;
+            /** Text */
+            text: string;
         };
         /** ClinicalConfirmationRequest */
         ClinicalConfirmationRequest: {
@@ -4884,6 +4937,110 @@ export interface components {
             source_provenance: string;
             /** Title */
             title: string;
+        };
+        /** PolicyClause */
+        PolicyClause: {
+            /**
+             * Cut Short
+             * @description The clause is longer than what is returned here.
+             * @default false
+             */
+            cut_short: boolean;
+            /**
+             * End Unsure
+             * @description The clause may go on after the last passage.
+             * @default false
+             */
+            end_unsure: boolean;
+            /**
+             * Heading
+             * @description The start of the clause as the policy prints it: number and title.
+             */
+            heading: string;
+            /** Matched By */
+            matched_by: ("number" | "title" | "code")[];
+            /**
+             * Number
+             * @description The number or code of the clause, written in plain digits.
+             */
+            number: string;
+            /** Passages */
+            passages: components["schemas"]["ClausePassage"][];
+            /**
+             * Under
+             * @description Heading of the section or clause this one stands in.
+             */
+            under?: string | null;
+        };
+        /** PolicyClauseResponse */
+        PolicyClauseResponse: {
+            /** Note */
+            note?: ("partial" | "low_quality") | null;
+            /**
+             * Notice
+             * @default These are words of the policy you gave us. Compare them with your own copy before you use them; nothing is used until you confirm it.
+             */
+            notice: string;
+            /**
+             * Pages Read
+             * @default 0
+             */
+            pages_read: number;
+            /**
+             * Pages Total
+             * @default 0
+             */
+            pages_total: number;
+            /**
+             * Requires Confirmation
+             * @default true
+             * @constant
+             */
+            requires_confirmation: true;
+            /** @description Null when the policy was unreadable. */
+            result?: components["schemas"]["PolicyClauseResult"] | null;
+            /**
+             * Status
+             * @description How much of the policy was read. With partly_read, a clause that was not found may stand on a page that was not read.
+             * @enum {string}
+             */
+            status: "read" | "partly_read" | "unreadable";
+        };
+        /** PolicyClauseResult */
+        PolicyClauseResult: {
+            /**
+             * Clauses
+             * @default []
+             */
+            clauses: components["schemas"]["PolicyClause"][];
+            /**
+             * Mentioned On
+             * @description Pages worth reading by hand: the number is written there, or the page could not be read in order.
+             * @default []
+             */
+            mentioned_on: number[];
+            /**
+             * More
+             * @description Further places that fit and are not listed.
+             * @default 0
+             */
+            more: number;
+            /**
+             * Reason
+             * @description Why nothing was found; null otherwise.
+             */
+            reason?: ("reference_not_understood" | "not_there" | "only_mentioned" | "part_not_found" | "columns_mixed") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "several" | "mismatch" | "not_found";
+            /**
+             * Title Not Compared
+             * @description The letter gives a title that could not be compared with the policy's, for example in another language.
+             * @default false
+             */
+            title_not_compared: boolean;
         };
         /**
          * PolicyCuts
@@ -6309,6 +6466,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowUpResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyClauseResponse"];
                 };
             };
             /** @description Validation Error */
