@@ -804,3 +804,29 @@ The labelled reason was among the options in 34 of 36 letters (34 before) and fi
 a sentence the letter sets aside, "सूचना की तिथि". That is **not** part of the score.
 
 Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** What would tell more is a few real letters with the owners' consent.
+
+## After the eleventh set: the claimed amount (K3d, 2026-12-28, no new score)
+
+The 11 missed claimed amounts were read, and the causes fixed with tests in other words. **There is no unseen score for this change:** the letters it was checked on are the letters it was made from.
+
+| Why it was missed | Letters |
+|---|---|
+| A cashless request or an estimate, in Hindi and Marathi sentences | `hi-64`, `hi-68`, `mr-68` |
+| A total row headed "TOTAL (Rs.)" | `en-68`, `en-75` |
+| "Bills amounting to", "medical expenses claim", and "clairn" for "claim" | `en-66`, `mr-70`, `en-69` |
+| A form with a number before each label ("7. \| Amount claimed \| ...") | `mr-65` |
+| "Total bill of hospital and medicines" | `hi-71` |
+| "The whole claimed amount of X is refused": X was read only as the refused amount | `hi-73` |
+
+On all 222 letters read so far (development and the eleven spent sets), before and after:
+
+| Correct / wrong or invented / missed | Before | After |
+|---|---|---|
+| Claimed amount | 193/0/11 | 204/0/0 |
+| Paid amount | 123/1/7 | 125/1/5 |
+| Refused amount | 89/0/3 | 92/0/0 |
+
+No letter got a new wrong value; the one invented paid amount (`mr-33`) was there before. "None missed" is what a reader shows on letters it was fitted to, so it is not a recall figure. The last unseen figure stays 23 of 34.
+
+The new sentence rules are the weakest ones and are used only when no other rule reads the figure. They stay silent beside words for missing, returned, earlier or requested bills, deposits and single items. The first version did read
+such sums as the claimed amount on lines written to mislead it; those lines are now tests.
