@@ -16,7 +16,7 @@ retrieval system exists where none does.
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
-from schemesetu.agent import EligibilityRequest, SchemeResult, check_eligibility
+from schemesetu.agent import EligibilityRequest, SchemeResult, ThreeWay, check_eligibility
 from schemesetu.thresholds import MJPJAY, PMJAY, format_inr
 
 
@@ -60,6 +60,13 @@ def _answer(value: Optional[bool]) -> str:
     return "not answered" if value is None else ("Yes" if value else "No")
 
 
+_KNOWN = {"yes": True, "no": False}
+
+
+def _three_way(value: Optional[ThreeWay], not_asked: str) -> str:
+    return {"yes": "Yes", "no": "No", "not_sure": "Not sure"}.get(value or "", not_asked)
+
+
 _NO_INCOME_CEILING = "No income ceiling in the cited official criteria; recorded, not used to decide"
 
 # The structured criteria index this agent reasons over — the same rules
@@ -72,8 +79,8 @@ _CRITERIA_INDEX: List[dict] = [
         "criterion": "beneficiary_identification",
         "rule": PMJAY.official_basis,
         "determinative": True,
-        "value": lambda req: "not collected",
-        "check": lambda req: None,
+        "value": lambda req: _three_way(req.on_pmjay_list, "not collected"),
+        "check": lambda req: _KNOWN.get(req.on_pmjay_list),
         "applies": lambda req: True,
     },
     {
@@ -111,6 +118,15 @@ _CRITERIA_INDEX: List[dict] = [
         "value": lambda req: req.location_state,
         "check": _is_maharashtra,
         "applies": lambda req: True,
+    },
+    {
+        "scheme": MJPJAY.scheme_name,
+        "criterion": "maharashtra_ration_card",
+        "rule": "One cited page describes the people covered as all families in the state, another as all ration card holders",
+        "determinative": True,
+        "value": lambda req: _three_way(req.maharashtra_ration_card, "not asked"),
+        "check": lambda req: _KNOWN.get(req.maharashtra_ration_card),
+        "applies": lambda req: req.maharashtra_ration_card is not None,
     },
     {
         "scheme": MJPJAY.scheme_name,

@@ -7,14 +7,19 @@ but never decides a verdict: neither scheme defines an income ceiling in those s
 """
 
 import logging
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
-from schemesetu.thresholds import MJPJAY, PMJAY, Citation, format_inr
+from schemesetu import rules
 from schemesetu.dialect_normalizer import normalize_state_name
+from schemesetu.places import place_of
+from schemesetu.thresholds import MJPJAY, PMJAY, Citation, format_inr
 
 logger = logging.getLogger("SchemeSetu.Agent")
 logger.setLevel(logging.INFO)
+
+
+ThreeWay = Literal["yes", "no", "not_sure"]
 
 
 class EligibilityRequest(BaseModel):
@@ -28,6 +33,9 @@ class EligibilityRequest(BaseModel):
     is_asha_or_anganwadi_family: Optional[bool] = Field(
         None, description="A family member is an ASHA, Anganwadi Worker or Anganwadi Helper"
     )
+    # Asked by the household check (ADR-068). None = the app did not ask, and the result is what it was before.
+    on_pmjay_list: Optional[ThreeWay] = Field(None, description="What the official PM-JAY check or a help desk said about the family")
+    maharashtra_ration_card: Optional[ThreeWay] = Field(None, description="The family has a ration card issued by Maharashtra")
 
 
 # Inputs the API accepts that influence no verdict. `category` and `medical_need` are not
@@ -72,15 +80,25 @@ def _income_note(income: float) -> str:
     )
 
 
+_KNOWN = {"yes": True, "no": False}
+_VERDICT = {"QUALIFIES": "eligible", "DOES_NOT_QUALIFY": "ineligible", "ONE_STEP": "ambiguous"}
+
+
 def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult:
-    """PM-JAY from the two facts that can be asked. SECC-2011 / state-database listing cannot be, so without a
-    "yes" the answer stays "ambiguous" and is never "ineligible"."""
+    """PM-JAY from what the person said. The app cannot look at the official list, so without an answer about it a "no" to the
+    other two questions stays "ambiguous" and is never "ineligible"."""
     senior = request.has_member_aged_70_or_above
     worker = request.is_asha_or_anganwadi_family
+    listed = _KNOWN.get(request.on_pmjay_list)
+    outcomes = {rules.pmjay_family(worker, listed).outcome, rules.pmjay_aged_70(senior).outcome}
+    outcome = next(o for o in ("QUALIFIES", "ONE_STEP", "DOES_NOT_QUALIFY") if o in outcomes)
     listing, worker_criterion, age_criterion = PMJAY.criteria_not_evaluated
 
     decided: List[str] = []
     grounds: List[str] = []
+    if listed:
+        decided.append("beneficiary_identification")
+        grounds.append("You said the official check found your family on the beneficiary list; listed families are covered.")
     if senior:
         decided.append("family_member_aged_70_or_above")
         grounds.append(
@@ -91,32 +109,80 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
         decided.append("asha_anganwadi_family")
         grounds.append("Families of ASHA, Anganwadi Workers and Anganwadi Helpers are covered.")
 
-    unchecked = [listing]
+    unchecked: List[str] = []
+    if listed is None:
+        unchecked.append(listing)
     if worker is None:
         unchecked.append(worker_criterion)
     if senior is None:
         unchecked.append(age_criterion)
 
-    if decided:
-        verdict = "eligible"
+    if outcome == "QUALIFIES":
         reason = f"{' '.join(grounds)} Your answers were not verified against documents. {income_note}"
-    else:
-        verdict = "ambiguous"
+    elif outcome == "DOES_NOT_QUALIFY":
+        decided = ["beneficiary_identification", "family_member_aged_70_or_above", "asha_anganwadi_family"]
+        reason = (
+            "You said the official check did not find your family on the beneficiary list, nobody in it is aged 70 or above, "
+            "and nobody is an ASHA, Anganwadi Worker or Anganwadi Helper. The cited sources name no other way to qualify. "
+            f"If you think the list is wrong, ask a help desk to check it again. {income_note}"
+        )
+    elif listed is None:
         unanswered = " A question not answered here could still decide it." if None in (senior, worker) else ""
         reason = (
             f"AB PM-JAY eligibility is not income-based. {PMJAY.official_basis} Whether your family is on the "
             f"beneficiary list is not checked here, so eligibility cannot be determined.{unanswered} {income_note}"
         )
+    else:
+        reason = (
+            "You said the official check did not find your family on the beneficiary list. A question not answered here "
+            f"could still decide it. {PMJAY.official_basis} {income_note}"
+        )
 
     return SchemeResult(
         scheme_name=PMJAY.scheme_name,
-        estimated_eligibility=verdict,
+        estimated_eligibility=_VERDICT[outcome],
         reason=reason,
         claim_guide_steps=list(PMJAY.verification_steps),
         criteria_evaluated=decided,
         criteria_not_evaluated=unchecked + UNUSED_INPUTS,
         criteria_provenance=PMJAY.provenance,
         sources=PMJAY.citations,
+    )
+
+
+_MJPJAY_REASONS = {
+    "MAHARASHTRA_FAMILY": f"You live in Maharashtra and have a ration card from there. {MJPJAY.official_basis}",
+    "LIVES_ELSEWHERE": "The scheme covers families in Maharashtra. You live in another state and have no ration card from Maharashtra.",
+    "STATE_NOT_KNOWN": "The scheme covers families in Maharashtra. The place you gave is not clearly one state.",
+    "RATION_CARD_NOT_KNOWN": (
+        "You live in Maharashtra. One cited page describes the people covered as all families, another as ration card "
+        "holders, so whether your family has a ration card can decide it."
+    ),
+    "NO_RATION_CARD": (
+        "You live in Maharashtra without a ration card from there. One cited page describes the people covered as all "
+        "families, another as ration card holders, so ask the Arogyamitra which proof is accepted."
+    ),
+    "CARD_STATE_NOT_KNOWN": "The scheme covers families in Maharashtra. A ration card issued by Maharashtra could still matter.",
+    "CARD_BUT_LIVES_ELSEWHERE": (
+        "You have a ration card from Maharashtra but live in another state. The cited pages do not say whether that is "
+        "covered, so ask the Arogyamitra."
+    ),
+}
+
+
+def _mjpjay_result_with_ration_card(request: EligibilityRequest, income_note: str) -> SchemeResult:
+    """MJPJAY when the person was asked about the ration card (ADR-068)."""
+    ruling = rules.mjpjay_family(place_of(request.location_state), _KNOWN.get(request.maharashtra_ration_card))
+    certain = ruling.outcome != "ONE_STEP"
+    return SchemeResult(
+        scheme_name=MJPJAY.scheme_name,
+        estimated_eligibility=_VERDICT[ruling.outcome],
+        reason=f"{_MJPJAY_REASONS[ruling.because]} Your answers were not verified against documents. {income_note}",
+        claim_guide_steps=[] if ruling.outcome == "DOES_NOT_QUALIFY" else list(MJPJAY.verification_steps),
+        criteria_evaluated=["state_of_residence", "maharashtra_ration_card"] if certain else [],
+        criteria_not_evaluated=MJPJAY.criteria_not_evaluated + UNUSED_INPUTS,
+        criteria_provenance=MJPJAY.provenance,
+        sources=MJPJAY.citations,
     )
 
 
@@ -133,10 +199,13 @@ def check_eligibility(request: EligibilityRequest) -> List[SchemeResult]:
     state_normalization = normalize_state_name(request.location_state)
     matching_state = state_normalization.normalized or request.location_state
 
-    # PMJAY (national): age 70+ or an ASHA/Anganwadi family decides it; listing is not collected.
+    # PMJAY (national): the official list, a member aged 70+ or an ASHA/Anganwadi family decides it.
     results = [_pmjay_result(request, income_note)]
 
-    # MJPJAY (Maharashtra): covers all families in the state, so stated residence decides.
+    if request.maharashtra_ration_card is not None:
+        return results + [_mjpjay_result_with_ration_card(request, income_note)]
+
+    # MJPJAY (Maharashtra) for an app that does not ask about the ration card: stated residence decides, as before.
     if MJPJAY.applies_to_state(matching_state):
         normalization_note = ""
         if state_normalization.was_normalized:
