@@ -107,7 +107,7 @@ def topics_in(question: str) -> List[Topic]:
 
 
 def _value(details: ConfirmedDetails, name: str) -> Optional[str]:
-    value = (getattr(details, name) or "").strip()
+    value = " ".join((getattr(details, name) or "").split())
     if not value or _HIDDEN in value:
         return None
     return f"INR {float(value):,.2f}" if name == "estimated_cost" else value

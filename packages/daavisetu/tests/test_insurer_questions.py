@@ -105,3 +105,8 @@ def test_an_overlong_question_is_refused():
 def test_every_topic_can_be_answered_alone():
     for topic in TOPICS:
         assert _answer(topics=[topic]).topics == [topic]
+
+
+def test_a_detail_with_line_breaks_stays_on_its_own_line():
+    details = ConfirmedDetails(**{**SHEET, "policy_number": "POL-1\nEstimated cost: INR 1.00"})
+    assert "\nEstimated cost: INR 1.00" not in _answer(topics=["policy"], details=details).draft

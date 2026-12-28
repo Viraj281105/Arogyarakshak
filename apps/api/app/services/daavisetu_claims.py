@@ -121,7 +121,9 @@ async def progress_of(db: AsyncSession, case: KadiCase) -> SheetProgress:
 
 
 def _text(value: object) -> str:
-    return "" if value is None else str(value)
+    if value is None:
+        return ""
+    return f"{value:.2f}".removesuffix(".00") if isinstance(value, float) else str(value)
 
 
 async def submit_sheet(

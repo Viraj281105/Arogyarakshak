@@ -103,7 +103,6 @@ export interface Translations {
       diagnosis: string;
       patientNamePlaceholder: string;
       policyIdPlaceholder: string;
-      optionalFromDocument: string;
       generateBtn: string;
       preAuthSummary: string;
       downloadPackage: string;
@@ -258,7 +257,6 @@ export const translations: Record<Language, Translations> = {
         diagnosis: "Clinical Diagnosis",
         patientNamePlaceholder: "Enter the patient's full name",
         policyIdPlaceholder: "Enter the policy number",
-        optionalFromDocument: "Leave blank to use the uploaded document",
         policyId: "Health Policy ID",
         hospital: "Hospital / Provider Name",
         treatment: "Planned Procedure / Surgery",
@@ -383,12 +381,11 @@ export const translations: Record<Language, Translations> = {
       },
       daavisetu: {
         title: "दावेसेतु — कैशलेस प्री-ऑथराइजेशन ऑटोमेशन",
-        desc: "IRDAI मानकीकृत प्रारूप में कैशलेस अस्पताल भर्ती प्री-ऑथराइजेशन फॉर्म स्वतः भरना।",
+        desc: "देखता है कि बीमाकर्ता आम तौर पर कौन से दस्तावेज़ माँगते हैं, फिर आपका विवरण अस्पताल के बीमा डेस्क के लिए एक जानकारी पत्र पर रखता है। यह सरकारी या बीमाकर्ता का फ़ॉर्म नहीं है, और मंज़ूरी का अनुमान नहीं लगाता।",
         patientName: "मरीज का पूरा नाम",
         diagnosis: "नैदानिक निदान",
         patientNamePlaceholder: "रोगी का पूरा नाम दर्ज करें",
         policyIdPlaceholder: "पॉलिसी नंबर दर्ज करें",
-        optionalFromDocument: "दस्तावेज़ से लेने के लिए खाली छोड़ें",
         policyId: "स्वास्थ्य पॉलिसी नंबर",
         hospital: "अस्पताल का नाम",
         treatment: "उपचार / प्रक्रिया",
@@ -513,12 +510,11 @@ export const translations: Record<Language, Translations> = {
       },
       daavisetu: {
         title: "दावेसेतु — कॅशलेस प्री-ऑथरायझेशन ऑटोमेशन",
-        desc: "IRDAI मानकीकृत स्वरूपात कॅशलेस रुग्णालय भरती प्री-ऑथरायझेशन फॉर्म त्वरित तयार करणे.",
+        desc: "विमा कंपन्या सहसा कोणती कागदपत्रे मागतात ते तपासते, मग तुमचा तपशील रुग्णालयाच्या विमा डेस्कसाठी माहिती पत्रकावर ठेवते. हा सरकारी किंवा विमा कंपनीचा फॉर्म नाही, आणि मंजुरीचा अंदाज देत नाही.",
         patientName: "रुग्णाचे संपूर्ण नाव",
         diagnosis: "वैद्यकीय निदान",
         patientNamePlaceholder: "रुग्णाचे पूर्ण नाव भरा",
         policyIdPlaceholder: "पॉलिसी क्रमांक भरा",
-        optionalFromDocument: "दस्तऐवजातून घेण्यासाठी रिकामे ठेवा",
         policyId: "आरोग्य विमा क्रमांक",
         hospital: "रुग्णालयाचे नाव",
         treatment: "उपचार / शस्त्रक्रिया",
