@@ -19,6 +19,8 @@ from dawacheck.checker import (
     benchmark_from_known_generic,
     benchmark_medicine,
 )
+from dawacheck.bill_check import BillLine, line_from_document
+from dawacheck.matching import NOT_LISTED, match_medicine
 from dawacheck.reference_data import find_by_active_ingredient
 from dawacheck.explain import explain_medicine
 from kadi.clinical_review.medicine_trust import (
@@ -52,6 +54,9 @@ class CaseMedicineBenchmark(BaseModel):
     trust: Dict[str, Any] = Field(default_factory=dict)
     # "Why am I seeing this?" trail (ADR-017). Additive.
     explanation: Optional[Explanation] = None
+    bill_line: Optional[BillLine] = Field(
+        None, description="This medicine as an editable line of the bill check (ADR-067). Absent while its reading is not settled."
+    )
 
 
 async def _lookup_generic_mapping(
@@ -154,6 +159,8 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
 
         name_provenance = decision.name_provenance
         brand_name = decision.name
+        price_facts = meta.get("price_facts") if isinstance(meta.get("price_facts"), dict) else None
+        bill_line = line_from_document(brand_name, cost, dosage_hint, price_facts)
 
         if cost is None:
             results.append(
@@ -163,6 +170,7 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
                     note="No cost was recorded for this medicine entity; cannot benchmark.",
                     name_provenance=name_provenance,
                     trust=trust,
+                    bill_line=bill_line,
                     explanation=_explain(brand_name, note="No cost was recorded for this medicine entity; cannot benchmark."),
                 )
             )
@@ -173,7 +181,6 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
         # dawacheck.price_basis.annotate_medicine_price_facts). Entities recorded before
         # that existed fall back to reading their own name. Never the legacy per-unit
         # default: a bill amount of unknown basis is not compared (CANNOT_COMPARE).
-        price_facts = meta.get("price_facts") if isinstance(meta.get("price_facts"), dict) else None
         price_kwargs = dict(
             price_facts=price_facts,
             read_name_for_quantity=price_facts is None,
@@ -185,7 +192,10 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
             # Fall back to a mapping this endpoint learned on an earlier case, before
             # giving up — the reference table's static matcher is not the only memory
             # DawaCheck has of a brand it has already resolved once.
-            learned = await _lookup_generic_mapping(db, norm_brand)
+            # Only for a name the list does not know at all: a known medicine that was refused (another strength,
+            # form or an added word) must not come back through an older mapping.
+            unknown = match_medicine(brand_name).problem == NOT_LISTED
+            learned = await _lookup_generic_mapping(db, norm_brand) if unknown else None
             # The mapping remembers which generic a brand is. Its stored price is never reused:
             # only the current notified ceiling for that generic is, and only if one exists.
             current = find_by_active_ingredient(learned.generic_name) if learned else None
@@ -210,6 +220,7 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
                     ),
                     name_provenance=name_provenance,
                     trust=trust,
+                    bill_line=bill_line,
                     explanation=_explain(
                         brand_name,
                         note="Not found in the curated reference price list; this does NOT mean the medicine is exempt from price control.",
@@ -222,7 +233,7 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
         results.append(
             CaseMedicineBenchmark(
                 entity_id=entity.id, brand_name=brand_name, benchmark=benchmark, name_provenance=name_provenance,
-                trust=trust, explanation=_explain(brand_name, benchmark=benchmark),
+                trust=trust, bill_line=bill_line, explanation=_explain(brand_name, benchmark=benchmark),
             )
         )
 
