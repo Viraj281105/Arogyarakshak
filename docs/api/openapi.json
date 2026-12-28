@@ -1440,6 +1440,28 @@
         "title": "CalibrationAttempt",
         "type": "object"
       },
+      "CarryItem": {
+        "properties": {
+          "key": {
+            "enum": [
+              "RATION_CARD",
+              "PMJAY_CARD_AGED_70",
+              "LIST_RESULT"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Citation"
+          }
+        },
+        "required": [
+          "key",
+          "source"
+        ],
+        "title": "CarryItem",
+        "type": "object"
+      },
       "CaseAction": {
         "properties": {
           "allowed_next": {
@@ -1757,6 +1779,23 @@
             "title": "Location State",
             "type": "string"
           },
+          "maharashtra_ration_card": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together",
+            "title": "Maharashtra Ration Card"
+          },
           "medical_need": {
             "anyOf": [
               {
@@ -1768,6 +1807,23 @@
             ],
             "description": "Medical procedure or diagnosis. When omitted, resolved from the case's diagnosis/procedure entities as extracted by Kadi from BillNyay/DawaCheck uploads.",
             "title": "Medical Need"
+          },
+          "on_pmjay_list": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not",
+            "title": "On Pmjay List"
           }
         },
         "required": [
@@ -4335,6 +4391,143 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HouseholdAnswers": {
+        "description": "What the person said. None means \"I don't know\" or \"not asked yet\"; both are treated the same way.",
+        "properties": {
+          "has_maharashtra_ration_card": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family has a ration card issued by Maharashtra",
+            "title": "Has Maharashtra Ration Card"
+          },
+          "has_member_aged_70_or_above": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is aged 70 or above",
+            "title": "Has Member Aged 70 Or Above"
+          },
+          "is_asha_or_anganwadi_family": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is an ASHA, Anganwadi Worker or Anganwadi Helper",
+            "title": "Is Asha Or Anganwadi Family"
+          },
+          "location_state": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "State the family lives in",
+            "title": "Location State"
+          },
+          "on_pmjay_list": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not",
+            "title": "On Pmjay List"
+          }
+        },
+        "title": "HouseholdAnswers",
+        "type": "object"
+      },
+      "HouseholdCheck": {
+        "properties": {
+          "ask_at_desk": {
+            "items": {
+              "enum": [
+                "ARE_WE_LISTED",
+                "CHECK_LIST_AGAIN",
+                "WHY_NOT_LISTED",
+                "HEALTH_WORKER_PROOF",
+                "CARD_AGED_70",
+                "WITHOUT_RATION_CARD",
+                "CARD_FROM_MAHARASHTRA",
+                "OTHER_PAPERS",
+                "TREATMENT_COVERED"
+              ],
+              "type": "string"
+            },
+            "title": "Ask At Desk",
+            "type": "array"
+          },
+          "carry": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItem"
+            },
+            "title": "Carry",
+            "type": "array"
+          },
+          "if_refused": {
+            "$ref": "#/components/schemas/IfRefused"
+          },
+          "open_questions": {
+            "description": "Questions whose answer can still change a result, first one first",
+            "items": {
+              "enum": [
+                "location_state",
+                "has_maharashtra_ration_card",
+                "has_member_aged_70_or_above",
+                "is_asha_or_anganwadi_family",
+                "on_pmjay_list"
+              ],
+              "type": "string"
+            },
+            "title": "Open Questions",
+            "type": "array"
+          },
+          "rules_read_on": {
+            "default": "2026-09-13",
+            "description": "Day the official sources were read",
+            "title": "Rules Read On",
+            "type": "string"
+          },
+          "schemes": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeAnswer"
+            },
+            "title": "Schemes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemes",
+          "open_questions",
+          "carry",
+          "ask_at_desk",
+          "if_refused"
+        ],
+        "title": "HouseholdCheck",
+        "type": "object"
+      },
       "ICDProcedureAuditItem": {
         "properties": {
           "conflicting_procedures": {
@@ -4384,6 +4577,45 @@
           "reference_entry_count"
         ],
         "title": "ICDProcedureAuditItem",
+        "type": "object"
+      },
+      "IfRefused": {
+        "properties": {
+          "ask_in_writing": {
+            "items": {
+              "enum": [
+                "REASON",
+                "RULE_OR_LIST_USED",
+                "WHAT_IS_MISSING",
+                "WHERE_TO_COMPLAIN",
+                "DATE"
+              ],
+              "type": "string"
+            },
+            "title": "Ask In Writing",
+            "type": "array"
+          },
+          "rules_to_show": {
+            "items": {
+              "$ref": "#/components/schemas/RuleToShow"
+            },
+            "title": "Rules To Show",
+            "type": "array"
+          },
+          "where_to_go": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceToGo"
+            },
+            "title": "Where To Go",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ask_in_writing",
+          "rules_to_show",
+          "where_to_go"
+        ],
+        "title": "IfRefused",
         "type": "object"
       },
       "IncomeDataPoint": {
@@ -4578,11 +4810,45 @@
             "title": "Location State",
             "type": "string"
           },
+          "maharashtra_ration_card": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together",
+            "title": "Maharashtra Ration Card"
+          },
           "medical_need": {
             "description": "Medical procedure or diagnosis",
             "example": "Heart bypass",
             "title": "Medical Need",
             "type": "string"
+          },
+          "on_pmjay_list": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not",
+            "title": "On Pmjay List"
           }
         },
         "required": [
@@ -5641,6 +5907,34 @@
         "title": "PackageView",
         "type": "object"
       },
+      "PlaceToGo": {
+        "properties": {
+          "key": {
+            "enum": [
+              "OFFICIAL_LIST",
+              "PMJAY_HELP_DESK",
+              "AROGYAMITRA"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Citation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "PlaceToGo",
+        "type": "object"
+      },
       "PlaybookWrite": {
         "properties": {
           "commonly_requested_evidence": {
@@ -6653,6 +6947,28 @@
         "title": "RuleDecision",
         "type": "object"
       },
+      "RuleToShow": {
+        "properties": {
+          "scheme": {
+            "enum": [
+              "PMJAY_FAMILY",
+              "PMJAY_AGED_70",
+              "MJPJAY_FAMILY"
+            ],
+            "title": "Scheme",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Citation"
+          }
+        },
+        "required": [
+          "scheme",
+          "source"
+        ],
+        "title": "RuleToShow",
+        "type": "object"
+      },
       "RuleUsed": {
         "description": "The exact rule or reference row applied.",
         "properties": {
@@ -6820,6 +7136,115 @@
           "review_due_date"
         ],
         "title": "RuleWrite",
+        "type": "object"
+      },
+      "SchemeAnswer": {
+        "properties": {
+          "because": {
+            "enum": [
+              "ON_OFFICIAL_LIST",
+              "HEALTH_WORKER_FAMILY",
+              "NO_ROUTE_FOR_FAMILY",
+              "LIST_NOT_CHECKED",
+              "HEALTH_WORKER_NOT_KNOWN",
+              "MEMBER_AGED_70",
+              "NO_MEMBER_AGED_70",
+              "AGE_NOT_KNOWN",
+              "MAHARASHTRA_FAMILY",
+              "LIVES_ELSEWHERE",
+              "STATE_NOT_KNOWN",
+              "RATION_CARD_NOT_KNOWN",
+              "CARD_STATE_NOT_KNOWN",
+              "NO_RATION_CARD",
+              "CARD_BUT_LIVES_ELSEWHERE"
+            ],
+            "title": "Because",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "PMJAY_FAMILY",
+              "PMJAY_AGED_70",
+              "MJPJAY_FAMILY"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "QUALIFIES",
+              "DOES_NOT_QUALIFY",
+              "ONE_STEP"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "scheme_name": {
+            "title": "Scheme Name",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CHECK_OFFICIAL_LIST",
+                  "ASK_ABOUT_HEALTH_WORKER",
+                  "FIND_OUT_AGE",
+                  "SAY_STATE",
+                  "LOOK_FOR_RATION_CARD",
+                  "LOOK_AT_CARD_STATE",
+                  "ASK_WITHOUT_RATION_CARD",
+                  "ASK_LIVING_ELSEWHERE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one step that can decide it. Set exactly when the outcome is ONE_STEP",
+            "title": "Step"
+          },
+          "step_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Citation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The official check for that step, where a source for it is recorded"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "const": "TOLD_NOT_LISTED",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two of the answers do not fit together",
+            "title": "Warning"
+          }
+        },
+        "required": [
+          "key",
+          "scheme_name",
+          "outcome",
+          "because",
+          "sources"
+        ],
+        "title": "SchemeAnswer",
         "type": "object"
       },
       "SchemeMatch": {
@@ -15387,6 +15812,58 @@
           }
         },
         "summary": "Eligibility Trend",
+        "tags": [
+          "SchemeSetu (Eligibilities)"
+        ]
+      }
+    },
+    "/api/v1/schemesetu/household-check": {
+      "post": {
+        "description": "A few answers in, one clear answer for each scheme out: qualifies, does not, or the one step that can decide it. Also\nthe questions still worth asking, what to carry, and what to do when refused (ADR-068). Nothing is stored; every field\nmay be left out, and an unknown answer counts neither for nor against the person.",
+        "operationId": "household_check_api_v1_schemesetu_household_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HouseholdAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Household Check",
         "tags": [
           "SchemeSetu (Eligibilities)"
         ]

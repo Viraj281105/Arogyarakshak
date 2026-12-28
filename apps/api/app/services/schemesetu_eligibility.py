@@ -6,7 +6,7 @@ and Kadi's auto-triggers. The route module re-exports these names. Callers must 
 case access and consent first.
 """
 
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,18 +38,16 @@ async def build_case_eligibility(
     category: str,
     medical_need: Optional[str],
     db: AsyncSession,
-    has_member_aged_70_or_above: Optional[bool] = None,
-    is_asha_or_anganwadi_family: Optional[bool] = None,
+    **deciding_answers: Any,
 ) -> List[SchemeResult]:
-    """Shared by the route above and Kadi's auto-triggers (#32, #92). Callers enforce
-    consent first."""
+    """Shared by the route above and Kadi's auto-triggers (#32, #92). Callers enforce consent first.
+    ``deciding_answers`` are the optional facts of ``EligibilityRequest``; the triggers have none."""
     medical_need = medical_need or await case_medical_need(case_id, db)
     if not medical_need:
         raise CaseMedicalNeedMissing()
     return check_eligibility(
         EligibilityRequest(
             income=income, location_state=location_state, category=category, medical_need=medical_need,
-            has_member_aged_70_or_above=has_member_aged_70_or_above,
-            is_asha_or_anganwadi_family=is_asha_or_anganwadi_family,
+            **deciding_answers,
         )
     )

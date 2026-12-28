@@ -2418,6 +2418,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schemesetu/household-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Household Check
+         * @description A few answers in, one clear answer for each scheme out: qualifies, does not, or the one step that can decide it. Also
+         *     the questions still worth asking, what to carry, and what to do when refused (ADR-068). Nothing is stored; every field
+         *     may be left out, and an unknown answer counts neither for nor against the person.
+         */
+        post: operations["household_check_api_v1_schemesetu_household_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -3050,6 +3072,15 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** CarryItem */
+        CarryItem: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "RATION_CARD" | "PMJAY_CARD_AGED_70" | "LIST_RESULT";
+            source: components["schemas"]["Citation"];
+        };
         /** CaseAction */
         CaseAction: {
             /** Allowed Next */
@@ -3177,10 +3208,20 @@ export interface components {
              */
             location_state: string;
             /**
+             * Maharashtra Ration Card
+             * @description The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together
+             */
+            maharashtra_ration_card?: ("yes" | "no" | "not_sure") | null;
+            /**
              * Medical Need
              * @description Medical procedure or diagnosis. When omitted, resolved from the case's diagnosis/procedure entities as extracted by Kadi from BillNyay/DawaCheck uploads.
              */
             medical_need?: string | null;
+            /**
+             * On Pmjay List
+             * @description What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not
+             */
+            on_pmjay_list?: ("yes" | "no" | "not_sure") | null;
         };
         /** CaseMedicineBenchmark */
         CaseMedicineBenchmark: {
@@ -4307,6 +4348,58 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * HouseholdAnswers
+         * @description What the person said. None means "I don't know" or "not asked yet"; both are treated the same way.
+         */
+        HouseholdAnswers: {
+            /**
+             * Has Maharashtra Ration Card
+             * @description The family has a ration card issued by Maharashtra
+             */
+            has_maharashtra_ration_card?: boolean | null;
+            /**
+             * Has Member Aged 70 Or Above
+             * @description A family member is aged 70 or above
+             */
+            has_member_aged_70_or_above?: boolean | null;
+            /**
+             * Is Asha Or Anganwadi Family
+             * @description A family member is an ASHA, Anganwadi Worker or Anganwadi Helper
+             */
+            is_asha_or_anganwadi_family?: boolean | null;
+            /**
+             * Location State
+             * @description State the family lives in
+             */
+            location_state?: string | null;
+            /**
+             * On Pmjay List
+             * @description What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not
+             */
+            on_pmjay_list?: boolean | null;
+        };
+        /** HouseholdCheck */
+        HouseholdCheck: {
+            /** Ask At Desk */
+            ask_at_desk: ("ARE_WE_LISTED" | "CHECK_LIST_AGAIN" | "WHY_NOT_LISTED" | "HEALTH_WORKER_PROOF" | "CARD_AGED_70" | "WITHOUT_RATION_CARD" | "CARD_FROM_MAHARASHTRA" | "OTHER_PAPERS" | "TREATMENT_COVERED")[];
+            /** Carry */
+            carry: components["schemas"]["CarryItem"][];
+            if_refused: components["schemas"]["IfRefused"];
+            /**
+             * Open Questions
+             * @description Questions whose answer can still change a result, first one first
+             */
+            open_questions: ("location_state" | "has_maharashtra_ration_card" | "has_member_aged_70_or_above" | "is_asha_or_anganwadi_family" | "on_pmjay_list")[];
+            /**
+             * Rules Read On
+             * @description Day the official sources were read
+             * @default 2026-09-13
+             */
+            rules_read_on: string;
+            /** Schemes */
+            schemes: components["schemas"]["SchemeAnswer"][];
+        };
         /** ICDProcedureAuditItem */
         ICDProcedureAuditItem: {
             /**
@@ -4327,6 +4420,15 @@ export interface components {
              * @description "consistent" (a billed procedure matches the code's expected keywords and none is one the table expects only for a different diagnosis), "mixed" (a billed procedure matches, but another is one the table expects for a different diagnosis that is not documented here — see conflicting_procedures; worth a human review), "mismatched" (a code was found and referenced, and at least one procedure was billed, but none matches — worth a human review), "no_procedure_billed" (a code was found and referenced, but no procedure was billed at all — nothing to check consistency against), "code_not_found" (no ICD-10 code could be parsed from the diagnosis text), or "code_not_in_reference" (a code was found but this curated table does not cover it — NOT evidence of a mismatch).
              */
             status: string;
+        };
+        /** IfRefused */
+        IfRefused: {
+            /** Ask In Writing */
+            ask_in_writing: ("REASON" | "RULE_OR_LIST_USED" | "WHAT_IS_MISSING" | "WHERE_TO_COMPLAIN" | "DATE")[];
+            /** Rules To Show */
+            rules_to_show: components["schemas"]["RuleToShow"][];
+            /** Where To Go */
+            where_to_go: components["schemas"]["PlaceToGo"][];
         };
         /** IncomeDataPoint */
         IncomeDataPoint: {
@@ -4425,11 +4527,21 @@ export interface components {
              */
             location_state: string;
             /**
+             * Maharashtra Ration Card
+             * @description The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together
+             */
+            maharashtra_ration_card?: ("yes" | "no" | "not_sure") | null;
+            /**
              * Medical Need
              * @description Medical procedure or diagnosis
              * @example Heart bypass
              */
             medical_need: string;
+            /**
+             * On Pmjay List
+             * @description What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not
+             */
+            on_pmjay_list?: ("yes" | "no" | "not_sure") | null;
         };
         /** KindTotal */
         KindTotal: {
@@ -4845,6 +4957,15 @@ export interface components {
             /** Reference */
             reference?: number | null;
         };
+        /** PlaceToGo */
+        PlaceToGo: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "OFFICIAL_LIST" | "PMJAY_HELP_DESK" | "AROGYAMITRA";
+            link?: components["schemas"]["Citation"] | null;
+        };
         /** PlaybookWrite */
         PlaybookWrite: {
             /** Commonly Requested Evidence */
@@ -5232,6 +5353,15 @@ export interface components {
              */
             decision: "APPROVE" | "REJECT";
         };
+        /** RuleToShow */
+        RuleToShow: {
+            /**
+             * Scheme
+             * @enum {string}
+             */
+            scheme: "PMJAY_FAMILY" | "PMJAY_AGED_70" | "MJPJAY_FAMILY";
+            source: components["schemas"]["Citation"];
+        };
         /**
          * RuleUsed
          * @description The exact rule or reference row applied.
@@ -5284,6 +5414,40 @@ export interface components {
             trigger: {
                 [key: string]: unknown;
             };
+        };
+        /** SchemeAnswer */
+        SchemeAnswer: {
+            /**
+             * Because
+             * @enum {string}
+             */
+            because: "ON_OFFICIAL_LIST" | "HEALTH_WORKER_FAMILY" | "NO_ROUTE_FOR_FAMILY" | "LIST_NOT_CHECKED" | "HEALTH_WORKER_NOT_KNOWN" | "MEMBER_AGED_70" | "NO_MEMBER_AGED_70" | "AGE_NOT_KNOWN" | "MAHARASHTRA_FAMILY" | "LIVES_ELSEWHERE" | "STATE_NOT_KNOWN" | "RATION_CARD_NOT_KNOWN" | "CARD_STATE_NOT_KNOWN" | "NO_RATION_CARD" | "CARD_BUT_LIVES_ELSEWHERE";
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "PMJAY_FAMILY" | "PMJAY_AGED_70" | "MJPJAY_FAMILY";
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "QUALIFIES" | "DOES_NOT_QUALIFY" | "ONE_STEP";
+            /** Scheme Name */
+            scheme_name: string;
+            /** Sources */
+            sources: components["schemas"]["Citation"][];
+            /**
+             * Step
+             * @description The one step that can decide it. Set exactly when the outcome is ONE_STEP
+             */
+            step?: ("CHECK_OFFICIAL_LIST" | "ASK_ABOUT_HEALTH_WORKER" | "FIND_OUT_AGE" | "SAY_STATE" | "LOOK_FOR_RATION_CARD" | "LOOK_AT_CARD_STATE" | "ASK_WITHOUT_RATION_CARD" | "ASK_LIVING_ELSEWHERE") | null;
+            /** @description The official check for that step, where a source for it is recorded */
+            step_link?: components["schemas"]["Citation"] | null;
+            /**
+             * Warning
+             * @description Two of the answers do not fit together
+             */
+            warning?: "TOLD_NOT_LISTED" | null;
         };
         /** SchemeMatch */
         SchemeMatch: {
@@ -11066,6 +11230,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EligibilityTrendResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    household_check_api_v1_schemesetu_household_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseholdAnswers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdCheck"];
                 };
             };
             /** @description Validation Error */
