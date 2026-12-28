@@ -43,16 +43,13 @@ export function inflate(alphabet: string, length: number, data: string): string 
   let left = 0;
 
   const bits = (n: number): number => {
-    let value = 0;
-    for (let i = 0; i < n; i++) {
-      if (!left) {
-        held = data.charCodeAt(at++);
-        left = 7;
-      }
-      value |= (held & 1) << i;
-      held >>= 1;
-      left--;
+    while (left < n) {
+      held |= data.charCodeAt(at++) << left;
+      left += 7;
     }
+    const value = held & ((1 << n) - 1);
+    held >>= n;
+    left -= n;
     return value;
   };
   const symbol = ({ count, symbols }: Code): number => {
@@ -60,7 +57,14 @@ export function inflate(alphabet: string, length: number, data: string): string 
     let first = 0;
     let index = 0;
     for (let n = 1; n < 16; n++) {
-      code |= bits(1);
+      // The same as `code |= bits(1)`, without the call: this is where nearly all the time goes.
+      if (!left) {
+        held = data.charCodeAt(at++);
+        left = 7;
+      }
+      code |= held & 1;
+      held >>= 1;
+      left--;
       if (code - count[n] < first) return symbols[index + code - first];
       index += count[n];
       first = (first + count[n]) << 1;
