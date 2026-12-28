@@ -8,6 +8,7 @@ import time
 import pytest
 
 from dawacheck.matching import match_medicine
+from dawacheck.medicine_name import read_medicine_name
 from dawacheck.reference_table import row_from_record, table_from_records
 from invented_table import INVENTED, INVENTED_ROWS
 
@@ -213,3 +214,11 @@ def test_forty_thousand_characters_of_odd_text_are_refused_quickly(junk):
     assert _match("Paracetamol", strength=text, **TABLET).row is None
     assert _match((junk * 300)[:300]).row is None
     assert time.perf_counter() - started < 0.5
+
+
+@pytest.mark.parametrize("text", [
+    "Tab Azithral 500 strip of 3 tablets", "Tab Azithral 500 box of 3 tablets", "Tab Azithral 500 x 5 days tablets",
+    "Tab Azithral 500 1-0-1 tablets",
+])
+def test_removing_a_count_never_turns_the_strength_beside_it_into_a_count(text):
+    assert read_medicine_name(text).numbers == (500,)

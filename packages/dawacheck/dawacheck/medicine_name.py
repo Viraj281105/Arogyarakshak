@@ -32,6 +32,9 @@ MAX_LENGTH = 300
 
 _VOLUME_RE = re.compile(rf"(?<![\d.,])({NUMBER})\s{{0,3}}ml(?![a-z])")
 _MARK = "§"  # stands where a strength was printed, so its place among the names is kept
+# Left where a count or a schedule was removed, so the words on its two sides are never read together:
+# without it "500 strip of 3 tablets" becomes "500 tablets", a count, and the strength is lost.
+_CUT = " ; "
 # "Crocin Plus" is another product than Crocin; "Paracetamol plus Caffeine" is two ingredients. Kept as a
 # word, and accepted by the matcher only between two ingredients.
 PLUS = "plus"
@@ -100,11 +103,11 @@ def read_medicine_name(text: str) -> MedicineName:
 
     rest = STRENGTH_RE.sub(keep_strength, rest)
     volumes = frozenset(number(m) for m in _VOLUME_RE.findall(rest))
-    rest = _VOLUME_RE.sub(" ", rest)
-    rest = SCHEDULE_RE.sub(" ", rest)
+    rest = _VOLUME_RE.sub(_CUT, rest)
+    rest = SCHEDULE_RE.sub(_CUT, rest)
     for pattern in QUANTITY_PATTERNS:
-        rest = pattern.sub(" ", rest)
-    rest = COUNT_AFTER_X_RE.sub(" ", rest)
+        rest = pattern.sub(_CUT, rest)
+    rest = COUNT_AFTER_X_RE.sub(_CUT, rest)
     for pattern, name in SAME_INGREDIENT:
         rest = pattern.sub(name, rest)
     rest, releases = _take(RELEASE_PATTERNS, rest)
