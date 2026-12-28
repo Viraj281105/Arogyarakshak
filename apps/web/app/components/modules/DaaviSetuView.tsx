@@ -27,6 +27,9 @@ import { useT } from "../../i18n/useT";
 const AfterRequest = dynamic(() => import("./daavisetu/AfterRequest").then((m) => m.AfterRequest), {
   loading: () => <LazyPanel minHeight="12rem" />,
 });
+const StandardForm = dynamic(() => import("./daavisetu/StandardForm").then((m) => m.StandardForm), {
+  loading: () => <LazyPanel minHeight="12rem" />,
+});
 
 // --- API Response Type (matching backend ClaimPackage schema) ---
 interface ClaimFormData {
@@ -99,6 +102,7 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
   const [progressFailed, setProgressFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [showAfter, setShowAfter] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const lastCase = useRef<string | null>(null);
 
   useEffect(() => {
@@ -159,6 +163,14 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
     });
   };
 
+  /** Saves a file, encrypted when the person asked for a password. */
+  const saveFile = async (blob: Blob, filename: string) => {
+    if (!protect) return saveBytes(blob, filename, blob.type);
+    if (protectionProblem) throw new Error(tr(protectionProblem));
+    const sealed = await encryptPackage(await blob.arrayBuffer(), protectPassword);
+    saveBytes(sealed as BlobPart, `${filename}${ENCRYPTED_EXTENSION}`, "application/octet-stream");
+  };
+
   const downloadBlob = async (path: string, filename: string, notFoundLabel: string) => {
     if (!caseId) return;
     setDownloadError(null);
@@ -177,18 +189,8 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
         return;
       }
       const blob = await res.blob();
-      if (protect) {
-        const problem = protectionProblem;
-        if (problem) {
-          setDownloadError(tr(problem));
-          return;
-        }
-        setBusy(true);
-        const sealed = await encryptPackage(await blob.arrayBuffer(), protectPassword);
-        saveBytes(sealed as BlobPart, `${filename}${ENCRYPTED_EXTENSION}`, "application/octet-stream");
-      } else {
-        saveBytes(blob, filename, blob.type);
-      }
+      setBusy(protect);
+      await saveFile(blob, filename);
     } catch {
       setDownloadError(tr("Could not download the {notFoundLabel}. Is the backend reachable?", { notFoundLabel: notFoundLabel }));
     } finally {
@@ -426,6 +428,23 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
         {caseId && (
           <li className="ds-step">
             <span className="ds-step-num" aria-hidden="true">{result ? 4 : 3}</span>
+            <div className="ds-step-body">
+              <section className="case-panel bn-card" aria-labelledby="ds-full-title">
+                <h3 id="ds-full-title">{tr("The full standard form")}</h3>
+                <p className="bn-fine">{tr("The request form for cashless treatment has 92 boxes. You fill in your part. The doctor and the hospital fill in the rest.")}</p>
+                {showForm ? (
+                  <StandardForm key={caseId} caseId={caseId} caseToken={caseToken} sheet={result} onFile={saveFile} />
+                ) : (
+                  <button type="button" className="btn btn-secondary" onClick={() => setShowForm(true)}>{tr("Open the full form")}</button>
+                )}
+              </section>
+            </div>
+          </li>
+        )}
+
+        {caseId && (
+          <li className="ds-step">
+            <span className="ds-step-num" aria-hidden="true">{result ? 5 : 4}</span>
             <div className="ds-step-body">
               <section className="case-panel bn-card" aria-labelledby="ds-after-title">
                 <h3 id="ds-after-title">{tr("After the request was sent")}</h3>
