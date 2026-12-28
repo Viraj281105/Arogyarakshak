@@ -40,7 +40,7 @@ Indian digit grouping.
 | Any code | `tr('Delete {count} cases', { count })` from `src/translations/tr.ts`; it reads the current language when called |
 | Components that render such text | call `useTranslation()` so they redraw after a language change (`useLanguage()` also does) |
 | Strings kept in constants | `msg('Not found')` where defined, `tr(...)` where shown |
-| Dictionary | `src/translations/ui.ts` (`English: [Hindi, Marathi]`); older keyed blocks stay in `translations/strings.ts` |
+| Dictionary | `src/translations/ui.ts` (`English: [Hindi, Marathi]`); older keyed blocks stay in `translations/strings.ts`. Write plain texts only: the build compresses them (ADR-070) |
 
 `apps/mobile/tests/i18n.test.ts` (scanner in `i18nScan.ts`) fails when user-facing English bypasses
 `tr()`/`msg()`, a component never subscribes, a key lacks Hindi or Marathi or is unused, or

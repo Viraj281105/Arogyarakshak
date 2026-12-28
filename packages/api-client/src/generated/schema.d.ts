@@ -380,7 +380,8 @@ export interface paths {
         put?: never;
         /**
          * Generate Pre Auth Form
-         * @description Pre-populates a cashless pre-authorization form based on user input and case entities.
+         * @description Makes the information sheet from the values sent, reads it back, and stores it. A value the case only proposes is
+         *     never used: leave a field out and the request is refused.
          */
         post: operations["generate_pre_auth_form_api_v1_daavisetu_cases__case_id__claim_post"];
         delete?: never;
@@ -405,6 +406,9 @@ export interface paths {
          *     names (patient_name, policy_number, hospital_name, diagnosis, treatment_plan,
          *     estimated_cost) — use POST /claim-template/inspect first to check a template's
          *     actual field names before relying on this to fill it correctly.
+         *
+         *     The filled file is read back (#82). If a value is wrong, cut off or not printable, or no field has a matching name,
+         *     no file is returned and the answer (422) names the fields. X-Fill-Check names the values the template has no field for.
          */
         post: operations["fill_claim_template_api_v1_daavisetu_cases__case_id__claim_fill_template_post"];
         delete?: never;
@@ -447,14 +451,72 @@ export interface paths {
          * Download Preauth Pdf
          * @description Downloads the pre-authorisation information sheet (PDF), which is not an official form.
          *
-         *     Renders strictly from the claim submitted via POST .../claim. Nothing on this form is
-         *     invented: a pre-authorization form is signed and filed with an insurer, so a
-         *     fabricated policy number or a placeholder patient name would be worse than no form.
-         *     If no claim has been submitted yet, this returns 409 rather than guessing.
+         *     Renders strictly from the claim submitted via POST .../claim, and reads the finished file back first (#82): if a
+         *     value is not found whole in its box, no file is returned and the answer (422) names the field.
          */
         get: operations["download_preauth_pdf_api_v1_daavisetu_cases__case_id__claim_pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daavisetu/cases/{case_id}/claim/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sheet Progress
+         * @description What is on the sheet, what the case proposes and waits for a yes, and what is missing. Proposals are not values.
+         */
+        get: operations["sheet_progress_api_v1_daavisetu_cases__case_id__claim_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daavisetu/cases/{case_id}/claim/question": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Insurer Question
+         * @description Drafts a reply for the hospital desk from confirmed details. Makes no medical statement, and sends nothing.
+         */
+        post: operations["answer_insurer_question_api_v1_daavisetu_cases__case_id__claim_question_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daavisetu/cases/{case_id}/claim/refused": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand Refusal To Bimanyay
+         * @description The cashless request was refused: carries the confirmed details over, so the BimaNyay check starts with them.
+         */
+        post: operations["hand_refusal_to_bimanyay_api_v1_daavisetu_cases__case_id__claim_refused_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3328,14 +3390,14 @@ export interface components {
         ClaimData: {
             /**
              * Diagnosis
-             * @description ICD-10 clinical diagnosis code or description
+             * @description ICD-10 clinical diagnosis code or description; empty when left for the hospital
              */
             diagnosis: string;
             /**
              * Estimated Cost
-             * @description Estimated treatment cost
+             * @description Estimated treatment cost; null when left for the hospital
              */
-            estimated_cost: number;
+            estimated_cost: number | null;
             /**
              * Hospital Name
              * @description Name of the hospital
@@ -3358,7 +3420,7 @@ export interface components {
             sum_insured?: number | null;
             /**
              * Treatment Plan
-             * @description Summary of medical procedure or treatment plan
+             * @description Summary of medical procedure or treatment plan; empty when left for the hospital
              */
             treatment_plan: string;
         };
@@ -3812,6 +3874,15 @@ export interface components {
              */
             status: "read" | "partly_read" | "unreadable";
         };
+        /** Detail */
+        Detail: {
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /**
          * DisputeAuditResult
          * @description What the rules say about a claim decision. No score: there is no outcome data (#90).
@@ -4160,6 +4231,31 @@ export interface components {
          * @enum {string}
          */
         FactState: "found" | "not_found" | "unclear";
+        /** FieldProgress */
+        FieldProgress: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "patient_name" | "policy_number" | "hospital_name" | "diagnosis" | "treatment_plan" | "estimated_cost";
+            /** Proposals */
+            proposals?: components["schemas"]["Proposal"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "filled" | "waiting" | "missing" | "left_for_hospital";
+            /**
+             * Value
+             * @description Only a value the person typed or said yes to.
+             */
+            value?: string | null;
+            /**
+             * Who Fills
+             * @enum {string}
+             */
+            who_fills: "you" | "hospital";
+        };
         /** FindingLine */
         FindingLine: {
             /** Charged */
@@ -4494,6 +4590,20 @@ export interface components {
         InstitutionRegistration: {
             /** Name */
             name: string;
+        };
+        /** InsurerQuestion */
+        InsurerQuestion: {
+            /**
+             * Question
+             * @description What the insurer or TPA asked, in its own words. Not stored.
+             * @default
+             */
+            question: string;
+            /**
+             * Topics
+             * @description What the person says it is about. Without it the words of the question decide.
+             */
+            topics?: ("policy" | "hospital" | "diagnosis" | "why_treatment" | "history" | "reports" | "cost")[] | null;
         };
         /** IntakeEligibilityRequest */
         IntakeEligibilityRequest: {
@@ -4957,6 +5067,16 @@ export interface components {
             /** Reference */
             reference?: number | null;
         };
+        /** Paper */
+        Paper: {
+            /**
+             * Found
+             * @description A word for it is in what the app kept of the uploaded documents. Not proof that the paper is there.
+             */
+            found: boolean;
+            /** Label */
+            label: string;
+        };
         /** PlaceToGo */
         PlaceToGo: {
             /**
@@ -5050,10 +5170,10 @@ export interface components {
         };
         /**
          * PreAuthFormRequest
-         * @description Pre-authorization intake.
+         * @description What the person typed or said yes to. Nothing else reaches the sheet (ADR-069).
          *
-         *     Optional fields fall back to entities extracted from the case, never to invented
-         *     values. If a field resolves to nothing the request is rejected with 422.
+         *     A field that is left out is never filled in from the case: the request is refused with 422, which names the fields
+         *     the case has an unconfirmed value for and the fields that are missing.
          */
         PreAuthFormRequest: {
             /**
@@ -5063,7 +5183,7 @@ export interface components {
             diagnosis?: string | null;
             /**
              * Estimated Cost
-             * @description Estimated treatment cost; defaults to the audited case total
+             * @description Estimated treatment cost in rupees
              */
             estimated_cost?: number | null;
             /**
@@ -5071,6 +5191,11 @@ export interface components {
              * @description Network hospital name
              */
             hospital_name?: string | null;
+            /**
+             * Left For Hospital
+             * @description Fields the person leaves for the hospital on purpose. The sheet says so in the box.
+             */
+            left_for_hospital?: ("diagnosis" | "treatment_plan" | "estimated_cost")[];
             /**
              * Patient Name
              * @description Full name of the patient
@@ -5114,6 +5239,22 @@ export interface components {
          * @enum {string}
          */
         PriceBasis: "PER_UNIT" | "PER_STRIP" | "PER_PACK" | "LINE_TOTAL" | "UNKNOWN";
+        /** Proposal */
+        Proposal: {
+            /**
+             * Document
+             * @description Which document, when the case recorded it.
+             */
+            document?: string | null;
+            /**
+             * Source
+             * @description case_fact: confirmed for this case before. document: read from an uploaded document. bill_total: the sum of the lines read from the bill.
+             * @enum {string}
+             */
+            source: "case_fact" | "document" | "bill_total";
+            /** Value */
+            value: string;
+        };
         /**
          * ProvenanceClass
          * @description Where a piece of evidence came from. Only what the system actually knows.
@@ -5136,6 +5277,15 @@ export interface components {
             outcome: string;
             /** Timestamp */
             timestamp: number;
+        };
+        /** QuestionReply */
+        QuestionReply: {
+            /** Answers */
+            answers: components["schemas"]["TopicAnswer"][];
+            /** Draft */
+            draft: string;
+            /** Topics */
+            topics: ("policy" | "hospital" | "diagnosis" | "why_treatment" | "history" | "reports" | "cost")[];
         };
         /** ReadinessRequest */
         ReadinessRequest: {
@@ -5189,6 +5339,45 @@ export interface components {
             scheme: string;
             /** Threshold Or Rule */
             threshold_or_rule: string;
+        };
+        /** RefusalHandedOver */
+        RefusalHandedOver: {
+            /**
+             * Carried
+             * @description Details now in the case's claim record, where BimaNyay reads them.
+             */
+            carried: components["schemas"]["FactKey"][];
+            /**
+             * Next Module
+             * @default bimanyay
+             * @constant
+             */
+            next_module: "bimanyay";
+            /**
+             * Still Needed
+             * @description Details the BimaNyay check still has to ask the person for.
+             */
+            still_needed: components["schemas"]["FactKey"][];
+        };
+        /** RefusedRequest */
+        RefusedRequest: {
+            /** Insurer Name */
+            insurer_name?: string | null;
+            /**
+             * Letter Date
+             * @description The date of the refusal.
+             */
+            letter_date?: string | null;
+            /**
+             * Reason
+             * @description The reason the insurer or TPA gave, in its own words.
+             */
+            reason?: string | null;
+            /**
+             * Whole Amount Refused
+             * @description Null when the person is not sure.
+             */
+            whole_amount_refused?: boolean | null;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -5528,6 +5717,22 @@ export interface components {
             token?: string | null;
             user: components["schemas"]["UserResponse"];
         };
+        /** SheetProgress */
+        SheetProgress: {
+            /** Fields */
+            fields: components["schemas"]["FieldProgress"][];
+            /** Filled */
+            filled: number;
+            /** Missing */
+            missing: number;
+            /**
+             * Ready
+             * @description Every field is filled in or left for the hospital on purpose.
+             */
+            ready: boolean;
+            /** Waiting */
+            waiting: number;
+        };
         /**
          * SourceModule
          * @enum {string}
@@ -5641,6 +5846,27 @@ export interface components {
         TokenRequest: {
             /** Token */
             token: string;
+        };
+        /** TopicAnswer */
+        TopicAnswer: {
+            /** Details */
+            details: components["schemas"]["Detail"][];
+            /** Doctor Must Answer */
+            doctor_must_answer: boolean;
+            /** Documents */
+            documents: components["schemas"]["Paper"][];
+            /** Hospital Must Add */
+            hospital_must_add?: string | null;
+            /**
+             * Missing
+             * @description Details that would answer this and were never confirmed.
+             */
+            missing: string[];
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "policy" | "hospital" | "diagnosis" | "why_treatment" | "history" | "reports" | "cost";
         };
         /** TranscriptionAssign */
         TranscriptionAssign: {
@@ -6684,6 +6910,134 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sheet_progress_api_v1_daavisetu_cases__case_id__claim_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetProgress"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_insurer_question_api_v1_daavisetu_cases__case_id__claim_question_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsurerQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hand_refusal_to_bimanyay_api_v1_daavisetu_cases__case_id__claim_refused_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefusedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefusalHandedOver"];
                 };
             };
             /** @description Validation Error */

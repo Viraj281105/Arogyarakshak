@@ -14,11 +14,15 @@
 import { useSyncExternalStore } from 'react';
 import { getLanguage, subscribeLanguage } from '../services/languageStore';
 import type { Language } from './strings';
-import { unpack } from './packed';
-import { UI } from './ui';
 
 export type Vars = Record<string, string | number>;
 export type Translate = (key: string, vars?: Vars) => string;
+
+/**
+ * The dictionary, loaded when a text is first shown in Hindi or Marathi. A release build holds it compressed
+ * (scripts/pack-translations.js) and unpacks it as it loads, which an English reader never needs.
+ */
+const wording = () => (require('./ui') as typeof import('./ui')).UI;
 
 /** Identity. Marks an English string that is passed to `tr(...)` somewhere else. */
 export const msg = <K extends string>(key: K): K => key;
@@ -31,8 +35,8 @@ export function format(template: string, vars?: Vars): string {
 
 export const tr: Translate = (key, vars) => {
   const language: Language = getLanguage();
-  const entry = language === 'en' ? undefined : UI[key];
-  return format(unpack(entry?.[language === 'hi' ? 0 : 1] || key), vars);
+  const entry = language === 'en' ? undefined : wording()[key];
+  return format(entry?.[language === 'hi' ? 0 : 1] || key, vars);
 };
 
 export function useTranslation(): Language {

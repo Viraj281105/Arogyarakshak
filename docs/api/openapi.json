@@ -2115,14 +2115,21 @@
       "ClaimData": {
         "properties": {
           "diagnosis": {
-            "description": "ICD-10 clinical diagnosis code or description",
+            "description": "ICD-10 clinical diagnosis code or description; empty when left for the hospital",
             "title": "Diagnosis",
             "type": "string"
           },
           "estimated_cost": {
-            "description": "Estimated treatment cost",
-            "title": "Estimated Cost",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimated treatment cost; null when left for the hospital",
+            "title": "Estimated Cost"
           },
           "hospital_name": {
             "description": "Name of the hospital",
@@ -2152,7 +2159,7 @@
             "title": "Sum Insured"
           },
           "treatment_plan": {
-            "description": "Summary of medical procedure or treatment plan",
+            "description": "Summary of medical procedure or treatment plan; empty when left for the hospital",
             "title": "Treatment Plan",
             "type": "string"
           }
@@ -3181,6 +3188,29 @@
         "title": "DenialLetterReadResponse",
         "type": "object"
       },
+      "Detail": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "value"
+        ],
+        "title": "Detail",
+        "type": "object"
+      },
       "DisputeAuditResult": {
         "description": "What the rules say about a claim decision. No score: there is no outcome data (#90).",
         "properties": {
@@ -3982,6 +4012,66 @@
         "title": "FactState",
         "type": "string"
       },
+      "FieldProgress": {
+        "properties": {
+          "field": {
+            "enum": [
+              "patient_name",
+              "policy_number",
+              "hospital_name",
+              "diagnosis",
+              "treatment_plan",
+              "estimated_cost"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/Proposal"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "filled",
+              "waiting",
+              "missing",
+              "left_for_hospital"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only a value the person typed or said yes to.",
+            "title": "Value"
+          },
+          "who_fills": {
+            "enum": [
+              "you",
+              "hospital"
+            ],
+            "title": "Who Fills",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "state",
+          "who_fills"
+        ],
+        "title": "FieldProgress",
+        "type": "object"
+      },
       "FindingLine": {
         "properties": {
           "charged": {
@@ -4763,6 +4853,45 @@
           "name"
         ],
         "title": "InstitutionRegistration",
+        "type": "object"
+      },
+      "InsurerQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "default": "",
+            "description": "What the insurer or TPA asked, in its own words. Not stored.",
+            "maxLength": 2000,
+            "title": "Question",
+            "type": "string"
+          },
+          "topics": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "policy",
+                    "hospital",
+                    "diagnosis",
+                    "why_treatment",
+                    "history",
+                    "reports",
+                    "cost"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 7,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person says it is about. Without it the words of the question decide.",
+            "title": "Topics"
+          }
+        },
+        "title": "InsurerQuestion",
         "type": "object"
       },
       "IntakeEligibilityRequest": {
@@ -5907,6 +6036,25 @@
         "title": "PackageView",
         "type": "object"
       },
+      "Paper": {
+        "properties": {
+          "found": {
+            "description": "A word for it is in what the app kept of the uploaded documents. Not proof that the paper is there.",
+            "title": "Found",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "found"
+        ],
+        "title": "Paper",
+        "type": "object"
+      },
       "PlaceToGo": {
         "properties": {
           "key": {
@@ -6150,11 +6298,12 @@
         "type": "object"
       },
       "PreAuthFormRequest": {
-        "description": "Pre-authorization intake.\n\nOptional fields fall back to entities extracted from the case, never to invented\nvalues. If a field resolves to nothing the request is rejected with 422.",
+        "description": "What the person typed or said yes to. Nothing else reaches the sheet (ADR-069).\n\nA field that is left out is never filled in from the case: the request is refused with 422, which names the fields\nthe case has an unconfirmed value for and the fields that are missing.",
         "properties": {
           "diagnosis": {
             "anyOf": [
               {
+                "maxLength": 600,
                 "type": "string"
               },
               {
@@ -6167,6 +6316,7 @@
           "estimated_cost": {
             "anyOf": [
               {
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -6174,12 +6324,13 @@
                 "type": "null"
               }
             ],
-            "description": "Estimated treatment cost; defaults to the audited case total",
+            "description": "Estimated treatment cost in rupees",
             "title": "Estimated Cost"
           },
           "hospital_name": {
             "anyOf": [
               {
+                "maxLength": 300,
                 "type": "string"
               },
               {
@@ -6189,14 +6340,30 @@
             "description": "Network hospital name",
             "title": "Hospital Name"
           },
+          "left_for_hospital": {
+            "description": "Fields the person leaves for the hospital on purpose. The sheet says so in the box.",
+            "items": {
+              "enum": [
+                "diagnosis",
+                "treatment_plan",
+                "estimated_cost"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Left For Hospital",
+            "type": "array"
+          },
           "patient_name": {
             "description": "Full name of the patient",
+            "maxLength": 200,
             "minLength": 1,
             "title": "Patient Name",
             "type": "string"
           },
           "policy_number": {
             "description": "Insurance policy ID",
+            "maxLength": 60,
             "minLength": 1,
             "title": "Policy Number",
             "type": "string"
@@ -6204,6 +6371,7 @@
           "sum_insured": {
             "anyOf": [
               {
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -6217,6 +6385,7 @@
           "treatment_plan": {
             "anyOf": [
               {
+                "maxLength": 600,
                 "type": "string"
               },
               {
@@ -6284,6 +6453,42 @@
         "title": "PriceBasis",
         "type": "string"
       },
+      "Proposal": {
+        "properties": {
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which document, when the case recorded it.",
+            "title": "Document"
+          },
+          "source": {
+            "description": "case_fact: confirmed for this case before. document: read from an uploaded document. bill_total: the sum of the lines read from the bill.",
+            "enum": [
+              "case_fact",
+              "document",
+              "bill_total"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "source"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "ProvenanceClass": {
         "description": "Where a piece of evidence came from. Only what the system actually knows.",
         "enum": [
@@ -6326,6 +6531,44 @@
           "timestamp"
         ],
         "title": "PublicLatencySample",
+        "type": "object"
+      },
+      "QuestionReply": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/TopicAnswer"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "draft": {
+            "title": "Draft",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "enum": [
+                "policy",
+                "hospital",
+                "diagnosis",
+                "why_treatment",
+                "history",
+                "reports",
+                "cost"
+              ],
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics",
+          "answers",
+          "draft"
+        ],
+        "title": "QuestionReply",
         "type": "object"
       },
       "ReadinessRequest": {
@@ -6454,6 +6697,95 @@
           "satisfied"
         ],
         "title": "ReasoningStep",
+        "type": "object"
+      },
+      "RefusalHandedOver": {
+        "properties": {
+          "carried": {
+            "description": "Details now in the case's claim record, where BimaNyay reads them.",
+            "items": {
+              "$ref": "#/components/schemas/FactKey"
+            },
+            "title": "Carried",
+            "type": "array"
+          },
+          "next_module": {
+            "const": "bimanyay",
+            "default": "bimanyay",
+            "title": "Next Module",
+            "type": "string"
+          },
+          "still_needed": {
+            "description": "Details the BimaNyay check still has to ask the person for.",
+            "items": {
+              "$ref": "#/components/schemas/FactKey"
+            },
+            "title": "Still Needed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "carried",
+          "still_needed"
+        ],
+        "title": "RefusalHandedOver",
+        "type": "object"
+      },
+      "RefusedRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "insurer_name": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurer Name"
+          },
+          "letter_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The date of the refusal.",
+            "title": "Letter Date"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the insurer or TPA gave, in its own words.",
+            "title": "Reason"
+          },
+          "whole_amount_refused": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the person is not sure.",
+            "title": "Whole Amount Refused"
+          }
+        },
+        "title": "RefusedRequest",
         "type": "object"
       },
       "RegisterRequest": {
@@ -7405,6 +7737,43 @@
         "title": "SessionResponse",
         "type": "object"
       },
+      "SheetProgress": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldProgress"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "filled": {
+            "title": "Filled",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "ready": {
+            "description": "Every field is filled in or left for the hospital on purpose.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fields",
+          "filled",
+          "waiting",
+          "missing",
+          "ready"
+        ],
+        "title": "SheetProgress",
+        "type": "object"
+      },
       "SourceModule": {
         "enum": [
           "billnyay",
@@ -7657,6 +8026,69 @@
           "token"
         ],
         "title": "TokenRequest",
+        "type": "object"
+      },
+      "TopicAnswer": {
+        "properties": {
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/Detail"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "doctor_must_answer": {
+            "title": "Doctor Must Answer",
+            "type": "boolean"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/Paper"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "hospital_must_add": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Must Add"
+          },
+          "missing": {
+            "description": "Details that would answer this and were never confirmed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "topic": {
+            "enum": [
+              "policy",
+              "hospital",
+              "diagnosis",
+              "why_treatment",
+              "history",
+              "reports",
+              "cost"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "details",
+          "missing",
+          "documents",
+          "doctor_must_answer"
+        ],
+        "title": "TopicAnswer",
         "type": "object"
       },
       "TranscriptionAssign": {
@@ -9069,7 +9501,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim": {
       "post": {
-        "description": "Pre-populates a cashless pre-authorization form based on user input and case entities.",
+        "description": "Makes the information sheet from the values sent, reads it back, and stores it. A value the case only proposes is\nnever used: leave a field out and the request is refused.",
         "operationId": "generate_pre_auth_form_api_v1_daavisetu_cases__case_id__claim_post",
         "parameters": [
           {
@@ -9132,7 +9564,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim/fill-template": {
       "post": {
-        "description": "Fills a caller-supplied fillable PDF template with this case's submitted claim\nfields (#80). The template's AcroForm field names must match DaaviSetu's canonical\nnames (patient_name, policy_number, hospital_name, diagnosis, treatment_plan,\nestimated_cost) — use POST /claim-template/inspect first to check a template's\nactual field names before relying on this to fill it correctly.",
+        "description": "Fills a caller-supplied fillable PDF template with this case's submitted claim\nfields (#80). The template's AcroForm field names must match DaaviSetu's canonical\nnames (patient_name, policy_number, hospital_name, diagnosis, treatment_plan,\nestimated_cost) — use POST /claim-template/inspect first to check a template's\nactual field names before relying on this to fill it correctly.\n\nThe filled file is read back (#82). If a value is wrong, cut off or not printable, or no field has a matching name,\nno file is returned and the answer (422) names the fields. X-Fill-Check names the values the template has no field for.",
         "operationId": "fill_claim_template_api_v1_daavisetu_cases__case_id__claim_fill_template_post",
         "parameters": [
           {
@@ -9240,7 +9672,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim/pdf": {
       "get": {
-        "description": "Downloads the pre-authorisation information sheet (PDF), which is not an official form.\n\nRenders strictly from the claim submitted via POST .../claim. Nothing on this form is\ninvented: a pre-authorization form is signed and filed with an insurer, so a\nfabricated policy number or a placeholder patient name would be worse than no form.\nIf no claim has been submitted yet, this returns 409 rather than guessing.",
+        "description": "Downloads the pre-authorisation information sheet (PDF), which is not an official form.\n\nRenders strictly from the claim submitted via POST .../claim, and reads the finished file back first (#82): if a\nvalue is not found whole in its box, no file is returned and the answer (422) names the field.",
         "operationId": "download_preauth_pdf_api_v1_daavisetu_cases__case_id__claim_pdf_get",
         "parameters": [
           {
@@ -9282,6 +9714,185 @@
           }
         },
         "summary": "Download Preauth Pdf",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/progress": {
+      "get": {
+        "description": "What is on the sheet, what the case proposes and waits for a yes, and what is missing. Proposals are not values.",
+        "operationId": "sheet_progress_api_v1_daavisetu_cases__case_id__claim_progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Sheet Progress",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/question": {
+      "post": {
+        "description": "Drafts a reply for the hospital desk from confirmed details. Makes no medical statement, and sends nothing.",
+        "operationId": "answer_insurer_question_api_v1_daavisetu_cases__case_id__claim_question_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsurerQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionReply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Answer Insurer Question",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/refused": {
+      "post": {
+        "description": "The cashless request was refused: carries the confirmed details over, so the BimaNyay check starts with them.",
+        "operationId": "hand_refusal_to_bimanyay_api_v1_daavisetu_cases__case_id__claim_refused_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefusedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalHandedOver"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Hand Refusal To Bimanyay",
         "tags": [
           "DaaviSetu (Claim Forms)"
         ]
