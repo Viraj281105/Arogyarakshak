@@ -19,12 +19,13 @@ Rules (no rule ever guesses):
 """
 
 import re
+from decimal import ROUND_CEILING, Decimal
 from enum import Enum
 from typing import Any, Dict, FrozenSet, Iterable, List, Mapping, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
-from dawacheck.reference_data import max_price_with_gst
+from dawacheck.reference_data import MEDICINE_GST_MAX, max_price_with_gst
 
 
 class PriceBasis(str, Enum):
@@ -85,6 +86,8 @@ _QTY_RES = (
     re.compile(r"[x×]\s*(\d{1,4})\s*(?:tabs?|tablets?|caps?|capsules?|vials?|nos?)\b"),
     re.compile(r"\b(\d{1,4})\s*(?:tabs|tablets|caps|capsules|vials)\b"),
 )
+# Everything above that states a count or a pack, so the reader of the name can set it aside.
+QUANTITY_PATTERNS = (*_STRIP_SIZE_RES, *_PACK_SIZE_RES, *_QTY_RES, _PER_UNIT_RE)
 _STRIP_WORD_RE = re.compile(r"\bstrips?\b")
 _PACK_WORD_RE = re.compile(r"\b(?:pack|box|bottle|carton)s?\b")
 
@@ -385,6 +388,54 @@ def resolve_billed_price(
     )
 
 
+# --- How much of the priced unit a bill line covers --------------------------------------
+
+# What a line can count, and what one of them may hold. A container is converted only with the
+# amount it holds, because the ceiling is for one tablet, one ml, one gram or one dose.
+COUNTED_WHOLE = frozenset({"tablet", "capsule", "vial", "ampoule", "dose", "suppository", "pessary", "sachet", "patch", "lozenge"})
+CONTAINERS = frozenset({"strip", "pack", "bottle", "tube", "inhaler"})
+MEASURES = frozenset({"ml", "g"})
+QUANTITY_UNITS = COUNTED_WHOLE | CONTAINERS | MEASURES
+
+
+class UnitsBilled(BaseModel):
+    """How many of the ceiling's unit were bought, or why that is not known."""
+
+    units: Optional[Decimal] = None
+    problem_code: Optional[str] = None
+
+
+def units_billed(
+    quantity: Optional[Decimal], unit: Optional[str], pack_size: Optional[Decimal], pack_unit: Optional[str], ceiling_unit: str,
+) -> UnitsBilled:
+    """"2 strips of 10 tablets" is 20 tablets; "1 bottle of 100 ml" is 100 ml. Nothing is assumed:
+    a strip of unstated size, or a vial where the ceiling is per ml, has no answer."""
+    if quantity is None or unit is None:
+        return UnitsBilled(problem_code="QUANTITY_MISSING")
+    if quantity <= 0 or (unit not in MEASURES and quantity != quantity.to_integral_value()):
+        return UnitsBilled(problem_code="INVALID_QUANTITY")
+    if unit == ceiling_unit:
+        return UnitsBilled(units=quantity)
+    if unit in MEASURES:
+        return UnitsBilled(problem_code="UNIT_NOT_CONVERTIBLE")
+    if pack_size is None or pack_unit is None:
+        return UnitsBilled(problem_code="PACK_SIZE_MISSING" if unit in CONTAINERS or ceiling_unit in MEASURES else "UNIT_NOT_CONVERTIBLE")
+    if pack_size <= 0 or (pack_unit not in MEASURES and pack_size != pack_size.to_integral_value()):
+        return UnitsBilled(problem_code="INVALID_QUANTITY")
+    if pack_unit != ceiling_unit:
+        return UnitsBilled(problem_code="UNIT_NOT_CONVERTIBLE")
+    return UnitsBilled(units=quantity * pack_size)
+
+
+PAISA = Decimal("0.01")
+
+
+def allowed_amount(ceiling_per_unit: Decimal, units: Decimal) -> Decimal:
+    """The most this many units may cost without being called above the ceiling: the ceiling plus the
+    GST allowance, for the whole line, rounded up to a paisa so that rounding never accuses anyone."""
+    return (ceiling_per_unit * units * (1 + Decimal(str(MEDICINE_GST_MAX)))).quantize(PAISA, ROUND_CEILING)
+
+
 # --- Comparing with a per-unit ceiling ------------------------------------------------
 
 
@@ -471,8 +522,13 @@ def compare_with_ceiling(
     ceiling = round(ceiling_per_unit, 2)
     # The notified ceiling excludes GST, so only a price above ceiling plus tax counts as above.
     allowed = max_price_with_gst(ceiling)
-    over = unit_price > allowed
-    deviation = round(((unit_price - allowed) / allowed) * 100, 2) if over and allowed > 0 else 0.0
+    # Decided on the whole amount, as on a bill (bill_check): rounding a unit price to a paisa would
+    # hide or invent an excess on many cheap units.
+    over = Decimal(str(billed.amount)) > allowed_amount(Decimal(str(ceiling)), Decimal(str(divisor)))
+    deviation = 0.0
+    if over and allowed > 0:
+        base = (unit_price, allowed) if unit_price > allowed else (billed.amount / divisor, ceiling * (1 + MEDICINE_GST_MAX))
+        deviation = round((base[0] - base[1]) / base[1] * 100, 2)
     return PriceComparison(
         status=ComparisonStatus.COMPARED,
         billed_unit_price=unit_price,

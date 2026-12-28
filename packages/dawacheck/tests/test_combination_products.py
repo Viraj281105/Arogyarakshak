@@ -83,10 +83,14 @@ def test_reference_combination_strength_forms_still_map():
     assert benchmark_medicine("Augmentin 625 Duo", 20.0).match_method == "exact_or_alias"
 
 
-def test_amoxicillin_clavulanate_reports_fuzzy_phonetic_as_its_match_method():
-    # The combination is resolved through the phonetic path (no new match_method value was added).
-    assert benchmark_medicine("Amoxicillin Clavulanate 625", 25.0).match_method == "fuzzy_phonetic"
-    assert benchmark_medicine("Amoxicillin and Clavulanate", 25.0).match_method == "fuzzy_phonetic"
+def test_a_combination_named_by_its_ingredients_is_not_called_a_spelling_match():
+    assert benchmark_medicine("Amoxicillin Clavulanate 625", 25.0).match_method == "exact_or_alias"
+    assert benchmark_medicine("Amoxycillin Clavulanate 625", 25.0).match_method == "fuzzy_phonetic"
+
+
+def test_a_combination_without_a_strength_is_shown_but_not_compared():
+    r = benchmark_medicine("Amoxicillin and Clavulanate", 25.0)
+    assert (r.comparison_status.value, r.comparison_reason_code, r.is_overcharged) == ("CANNOT_COMPARE", "STRENGTH_MISSING", None)
 
 
 # --- combinations written without a marker ---------------------------------------------
