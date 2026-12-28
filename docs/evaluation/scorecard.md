@@ -99,7 +99,7 @@ How to read a figure:
 | Rejection letter reader, Hindi and Marathi scans and photos | **known data, not an unseen score**: Hindi scan 12 right, 13 wrong; Hindi photo 13, 5; Marathi scan 17, 11; Marathi photo 16, 10 | 8 generated letters of each kind, about 47 facts, invented | 2026-12-15 | 97c8f22; **changed since** | - | `denial-letters.md` | The rules were changed on these letters. Not repeated with the present reader. |
 | Masking of personal details | **unseen, scored once**: missed 29.2%; needed content lost 0.3% | 36 documents, 513 personal details, 363 things to keep, invented (`masking_heldout_synthetic.jsonl`) | 2026-12-28 | cf99165; **changed since**, no unseen score for the present version | missed at most 5%, lost at most 2%: **not met** | `masking-heldout-result.json` | Masking lowers what leaves the server. It does not make a document anonymous. |
 | Masking of personal details, rules changed after the score | **known data, not an unseen score**: missed 9.0% (46 of 513); needed content lost 0 | the same 36 documents, invented (`masking_heldout_synthetic.jsonl`) | 2026-12-28 | 99cb52c; not changed since | - | `masking.md` | The rules were changed after these documents were read. Even so the limit of 5% is not reached. An unseen score needs a new set (K5b). |
-| Hospital bill reader, second set (item codes) | **unseen, scored once**: lines read 76.5% (771 of 1008); wrong amounts 5; weakest kind: scan, small print, 26.0% | 48 bills of 12 kinds, 1008 lines, invented | 2026-12-26 | 6517897; not changed since | none fixed before the run | `bill-reading-codes-result.json` | English only. The bills come from scripts/synthetic_corpus/bill_formats.py. The commit holds the reader together with its result. |
+| Hospital bill reader, second set (item codes) | **unseen, scored once**: lines read 76.5% (771 of 1008); wrong amounts 5; weakest kind: scan, small print, 26.0% | 48 bills of 12 kinds, 1008 lines, invented | 2026-12-26 | 6517897; **changed since**, no unseen score for the present version | none fixed before the run | `bill-reading-codes-result.json` | English only. The bills come from scripts/synthetic_corpus/bill_formats.py. The commit holds the reader together with its result. |
 | Hospital bill reader, first set (scans, columns, photos) | **unseen, scored once**: lines read 72.5% (731 of 1008); wrong amounts 5; weakest kind: scan, small print, 26.9% | 48 bills of 12 kinds, 1008 lines, invented | 2026-12-26 | 2a65ea4; **changed since**, no unseen score for the present version | none fixed before the run | `bill-reading-result.json` | English only. The bills come from scripts/synthetic_corpus/bill_formats.py. The commit holds the reader together with its result. |
 | Matching two names of one thing (no language model) | **known data, not an unseen score**: merges that were right 100.0%; true pairs merged 72.9%; false merges 0 | 100 pairs, invented (`entity_pairs_curated_synthetic.jsonl`) | 2026-09-13 | be4fa5a; **changed since** | - | `entity-resolution.md` | The matcher was built on these pairs. |
 | Bill lines in plain text, without a language model | **known data, not an unseen score**: lines F1 100.0% | 28 bills, invented (`pea_synthetic.jsonl`) | on every pull request | the present code | - | `phase4_baseline.json` | A floor: below it the check fails, and the code may do better. |
@@ -116,9 +116,10 @@ How to read a figure:
 
 | What | Count | Counted from | Remark |
 |---|---|---|---|
-| Medicines with an NPPA ceiling | 11 | `dawacheck.reference_data.NPPA_REFERENCE_DATA` | one row for each strength and form |
-| Different ingredients | 6 | `dawacheck.reference_data.NPPA_REFERENCE_DATA` |  |
-| Forms (tablet, capsule, ...) | 3 | `dawacheck.reference_data.NPPA_REFERENCE_DATA` |  |
+| Medicines with an NPPA ceiling | 11 | `dawacheck.reference_table.current_table` | one row for each strength and form |
+| Of these, rows a bill can be compared with | 11 | `dawacheck.reference_table.current_table` | the others are shown, never compared |
+| Different ingredients | 6 | `dawacheck.reference_table.current_table` |  |
+| Forms (tablet, capsule, ...) | 3 | `dawacheck.reference_table.current_table` |  |
 | Prescription short forms explained | 16 | `dawacheck.prescription_translator.SHORTHAND_REFERENCE` |  |
 
 **What was measured**

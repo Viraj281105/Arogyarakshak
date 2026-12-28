@@ -74,13 +74,14 @@ def _kadi() -> List[Count]:
 
 
 def _dawacheck() -> List[Count]:
-    from dawacheck import prescription_translator, reference_data
+    from dawacheck import prescription_translator, reference_table
 
-    rows = reference_data.NPPA_REFERENCE_DATA.values()
+    rows, counted_from = reference_table.current_table().rows, "dawacheck.reference_table.current_table"
     return [
-        Count("Medicines with an NPPA ceiling", len(rows), "dawacheck.reference_data.NPPA_REFERENCE_DATA", "one row for each strength and form"),
-        Count("Different ingredients", len({row["ingredient_base"] for row in rows}), "dawacheck.reference_data.NPPA_REFERENCE_DATA"),
-        Count("Forms (tablet, capsule, ...)", len({row["unit_form"] for row in rows}), "dawacheck.reference_data.NPPA_REFERENCE_DATA"),
+        Count("Medicines with an NPPA ceiling", len(rows), counted_from, "one row for each strength and form"),
+        Count("Of these, rows a bill can be compared with", sum(row.comparable for row in rows), counted_from, "the others are shown, never compared"),
+        Count("Different ingredients", len({ingredient for row in rows for ingredient in row.ingredients}), counted_from),
+        Count("Forms (tablet, capsule, ...)", len({form for row in rows for form in row.forms}), counted_from),
         Count("Prescription short forms explained", len(prescription_translator.SHORTHAND_REFERENCE), "dawacheck.prescription_translator.SHORTHAND_REFERENCE"),
     ]
 

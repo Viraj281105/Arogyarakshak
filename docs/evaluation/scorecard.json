@@ -625,7 +625,7 @@
      "data_set": null,
      "scored": "2026-12-26",
      "reader": "6517897",
-     "changed_since_score": false,
+     "changed_since_score": true,
      "pass_mark": "none fixed before the run",
      "met": null,
      "result_file": "docs/evaluation/bill-reading-codes-result.json",
@@ -803,19 +803,25 @@
     {
      "what": "Medicines with an NPPA ceiling",
      "count": 11,
-     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "counted_from": "dawacheck.reference_table.current_table",
      "note": "one row for each strength and form"
+    },
+    {
+     "what": "Of these, rows a bill can be compared with",
+     "count": 11,
+     "counted_from": "dawacheck.reference_table.current_table",
+     "note": "the others are shown, never compared"
     },
     {
      "what": "Different ingredients",
      "count": 6,
-     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "counted_from": "dawacheck.reference_table.current_table",
      "note": ""
     },
     {
      "what": "Forms (tablet, capsule, ...)",
      "count": 3,
-     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "counted_from": "dawacheck.reference_table.current_table",
      "note": ""
     },
     {
