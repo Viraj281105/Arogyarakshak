@@ -108,7 +108,8 @@ export const PolicyClauseCheck: React.FC<Props> = ({ clause, reason, savedWithCa
 
 type AnswerProps = { answer: PolicyClauseAnswer; reference: string; reason: string; used: string; savedWithCase: boolean; onUse: (value: string) => void };
 
-function Answer({ answer, reference, reason, used, savedWithCase, onUse }: AnswerProps) {
+/** Exported for its tests. */
+export function Answer({ answer, reference, reason, used, savedWithCase, onUse }: AnswerProps) {
   const tr = useT();
   const { result } = answer;
   const byHand = (
