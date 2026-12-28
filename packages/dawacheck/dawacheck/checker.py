@@ -5,34 +5,30 @@ Benchmarks MRP against NPPA ceiling prices and suggests generic alternatives.
 """
 
 import logging
-import re
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, NamedTuple, Optional, Tuple
 from pydantic import BaseModel, Field
 
 from dawacheck.price_basis import (
+    UNIT_NOUN,
     ComparisonStatus,
     PriceBasis,
     PriceComparison,
     compare_with_ceiling,
     resolve_billed_price,
 )
+from dawacheck import matching
 from dawacheck.awareness_stats import record_benchmark_outcome
+from dawacheck.matching import MedicineMatch, match_medicine
+from dawacheck.medicine_name import read_medicine_name, strengths_only
+from dawacheck.reasons import SINGLE_ROW_NOTE, explain_match
 from dawacheck.reference_data import (
     NPPA_REFERENCE_DATA,
     REFERENCE_SOURCE,
-    extract_dosage_mg,
-    find_exact_or_alias,
     find_by_active_ingredient,
-    find_ingredient_family,
-    extract_all_dosages_mg,
     max_price_with_gst,
     reference_is_outdated,
-    resolve_strength,
-    find_phonetic_match,
-    is_combination_query,
-    uncovered_drug_tokens,
-    strip_dosage_token,
 )
+from dawacheck.reference_table import ReferenceRow, ReferenceTable, current_table
 
 logger = logging.getLogger("DawaCheck.Checker")
 logger.setLevel(logging.INFO)
@@ -67,18 +63,15 @@ class MedicineBenchmark(BaseModel):
     match_method: str = Field(
         "exact_or_alias",
         description=(
-            "How the brand name was resolved to a reference entry: 'exact_or_alias' "
-            "(direct name/alias match), 'ingredient_dosage_variant' (same active "
-            "ingredient, different strength than the reference entry — price scaled "
-            "proportionally), or 'fuzzy_phonetic' (Double Metaphone spelling/OCR-variant "
-            "match — lowest confidence, should be shown to the user as a suggestion, "
-            "not asserted as certain)."
+            "How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a "
+            "listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the "
+            "person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case)."
+
         ),
     )
     dosage_normalized: bool = Field(
         False,
-        description="True when the ceiling price was scaled from a different reference "
-        "strength to match the queried dosage, rather than read directly from the table.",
+        description="Always false: a ceiling is never scaled from another strength. Kept for older clients.",
     )
     reference_dosage_mg: Optional[float] = Field(
         None, description="Strength (mg) of the matched reference entry."
@@ -101,44 +94,9 @@ class MedicineBenchmark(BaseModel):
     unit_label: str = "unit"
     comparison_reason_code: Optional[str] = None
     comparison_note: Optional[str] = Field(None, description="Why no comparison was made, in plain language.")
-
-
-# A bare number is read as a strength only when it stands alone: not a pack size ("15s", "x 15",
-# "strip of 10", "10 tablets", "qty 30"), not part of a code ("b12"), and not one of several numbers.
-_PACK_WORDS = r"(?:x|of|pack|packs|strip|strips|pcs|nos?|qty|quantity|units?|tabs?|tablets?|caps?|capsules?|vials?)"
-_BARE_STRENGTH_RE = re.compile(
-    r"(?<![\d.])(?:(?<![a-z])|(?<=[a-z]{3}))(\d{2,4})(?![\d.]|[a-z])", re.IGNORECASE
-)
-_PACK_CONTEXT_RE = re.compile(
-    rf"(?:\b{_PACK_WORDS}\b\s*[:=.]?\s*\d)|(?:\d\s*(?:'?s\b|{_PACK_WORDS}\b))", re.IGNORECASE
-)
-
-
-def _bare_strength_mg(norm_query: str) -> Optional[float]:
-    """A strength written without a unit ("dolo 500", "dolo650"), read as mg only when the
-    query holds exactly one such number and nothing marks it as a pack size or a code.
-    Otherwise None: no strength is guessed."""
-    if _PACK_CONTEXT_RE.search(norm_query):
-        return None
-    numbers = _BARE_STRENGTH_RE.findall(norm_query)
-    return float(numbers[0]) if len(numbers) == 1 else None
-
-
-def _combination_strength_ok(brand_name: str, norm_query: str, dosage_hint: Optional[str],
-                             reference_mg: Optional[float]) -> bool:
-    """A combination's reference strength is the combined product ("500 + 125" = 625). A price
-    ceiling is never scaled linearly from one component, so a stated strength is accepted only
-    when it equals the reference or its components add up to it; any other strength is refused."""
-    strengths = extract_all_dosages_mg(brand_name)
-    if not strengths and dosage_hint:
-        one = extract_dosage_mg(str(dosage_hint))
-        strengths = [one] if one else []
-    if not strengths:
-        bare = _bare_strength_mg(norm_query)
-        strengths = [bare] if bare else []
-    if not strengths or not reference_mg:
-        return True
-    return abs(sum(strengths) - reference_mg) <= 0.01 or (len(strengths) == 1 and abs(strengths[0] - reference_mg) <= 0.01)
+    assumption_note: Optional[str] = Field(
+        None, description="What the person did not state and the comparison took from the only row that fits."
+    )
 
 
 def _price_fields(comparison: PriceComparison) -> dict:
@@ -158,14 +116,59 @@ def _price_fields(comparison: PriceComparison) -> dict:
     )
 
 
-def _notification(entry: Mapping[str, Any]) -> str:
-    return f"{entry['so_number']} of {entry['so_date']}, effective {entry['effective_from']}"
+def notification_text(entry: Mapping[str, Any]) -> Optional[str]:
+    if not entry.get("so_number"):
+        return None
+    return f"{entry['so_number']} of {entry.get('so_date')}, effective {entry.get('effective_from')}"
 
 
-def _data_source() -> str:
+def data_source() -> str:
     if reference_is_outdated():
         return f"{REFERENCE_SOURCE}; a newer revision is due, so confirm the price on Pharma Sahi Daam"
     return REFERENCE_SOURCE
+
+
+# What a single check may take from the list when exactly one row fits, and always says it did.
+# The bill check (bill_check.py) takes none of these and asks instead.
+_MAY_ASSUME = frozenset(SINGLE_ROW_NOTE)
+
+
+class _SingleRow(NamedTuple):
+    row: ReferenceRow
+    assumed: Tuple[str, ...] = ()
+    problem_code: Optional[str] = None
+    problem: Optional[str] = None
+
+
+def _row_for_single_check(match: MedicineMatch) -> Optional[_SingleRow]:
+    if match.row is not None:
+        return _SingleRow(match.row)
+    if len(match.candidates) != 1 or not match.candidates[0].comparable or match.candidates[0].pack_condition:
+        return None
+    row = match.candidates[0]
+    if match.problem:
+        # The right strength in another form: the row is shown, and the price is not compared with it.
+        same_but_form = match.problem == matching.FACTS_DIFFER and match.differs == ("form",)
+        return _SingleRow(row, problem_code="DOSAGE_FORM_MISMATCH", problem=explain_match(match)) if same_but_form else None
+    asked = [code for code in match.missing if code not in _MAY_ASSUME]
+    if match.name.once_daily and matching.RELEASE in match.missing:
+        asked.append(matching.RELEASE)  # "OD" may be the dose or a slow-release product
+    if asked:
+        only_these = match._replace(missing=tuple(dict.fromkeys(asked)))
+        return _SingleRow(row, problem_code=asked[0], problem=explain_match(only_these))
+    return _SingleRow(row, assumed=match.missing)
+
+
+def _strength_from_hint(brand_name: str, dosage_hint: Optional[str]) -> Optional[str]:
+    """A strength recorded beside the name is used when the name itself prints none with a unit."""
+    return None if read_medicine_name(brand_name).strengths else strengths_only(str(dosage_hint or "")) or None
+
+
+def _milligrams(text: str) -> Optional[float]:
+    strengths = read_medicine_name(text).strengths
+    if not strengths or any(s.kind != "mg" for s in strengths):
+        return None
+    return round(float(sum(s.amount for s in set(strengths))), 4)
 
 
 def _benchmark_medicine_unrecorded(
@@ -179,8 +182,14 @@ def _benchmark_medicine_unrecorded(
     price_facts: Optional[Mapping[str, Any]] = None,
     read_name_for_quantity: bool = True,
     allow_api_default: bool = True,
+    table: Optional[ReferenceTable] = None,
 ) -> Optional[MedicineBenchmark]:
     """Checks a billed medicine price against NPPA ceiling prices.
+
+    The medicine must be the same product as one row of the list: the same ingredients, the same
+    strength of each, the same dosage form and the same release form (`dawacheck.matching`). No
+    ceiling is ever scaled. What the name leaves out is taken from the list only when a single row
+    fits, and `assumption_note` then says so. Returns None when no row is this product.
 
     The ceiling is per dosage unit. The billed amount is first resolved to a per-unit
     price (`dawacheck.price_basis`): from the declared basis (`price_basis`,
@@ -189,86 +198,17 @@ def _benchmark_medicine_unrecorded(
     `comparison_status = CANNOT_COMPARE` and no overcharge verdict.
     `allow_api_default` keeps the legacy manual-API contract (an undeclared price whose
     name states no pack is per unit); document-derived callers pass False.
-
-    Resolution order (most to least confident):
-      1. Exact reference key, substring, or known alias.
-      2. Same active ingredient at a different strength — ceiling price is scaled
-         proportionally to the queried dosage (#73).
-      3. Double Metaphone phonetic match on the ingredient name, for spelling/OCR
-         variants not covered by the alias list (#72).
-    Returns None when none of these resolve, rather than guessing.
     """
     logger.info("[DawaCheck] Benchmarking one medicine.")  # never the name: it is health information
-
-    norm_query = brand_name.lower().strip()
-    queried_dosage_mg = extract_dosage_mg(brand_name)
-    if queried_dosage_mg is None and dosage_hint:
-        queried_dosage_mg = extract_dosage_mg(str(dosage_hint))
-
-    matched_key = None
-    matched_data = None
-    match_method = "exact_or_alias"
-
-    if is_combination_query(norm_query):
-        # A combination product is never priced as one of its ingredients: it maps to a
-        # multi-ingredient reference entry (all ingredients named) or is refused.
-        combo_hit = find_phonetic_match(norm_query, require_combination=True)
-        if combo_hit:
-            matched_key, matched_data = combo_hit
-            match_method = "fuzzy_phonetic"
-    else:
-        hit = find_exact_or_alias(norm_query)
-        if hit:
-            matched_key, matched_data = hit
-
-        if not matched_data:
-            bare_query = strip_dosage_token(norm_query)
-            if bare_query:
-                family = find_ingredient_family(bare_query)
-                if family:
-                    matched_key, matched_data = family[0]
-                    match_method = "ingredient_dosage_variant"
-
-    if not matched_data and not is_combination_query(norm_query):
-        phon_hit = find_phonetic_match(norm_query)
-        if phon_hit:
-            matched_key, matched_data = phon_hit
-            match_method = "fuzzy_phonetic"
-
-    if not matched_data:
-        # Absent from the curated subset — NOT evidence that the drug is uncontrolled.
-        logger.warning(
-            "[DawaCheck] A medicine is not in the curated reference list (%d formulations).",
-            len(NPPA_REFERENCE_DATA),
-        )
+    table = table or current_table()
+    hint = _strength_from_hint(brand_name, dosage_hint)
+    match = match_medicine(brand_name, strength=hint, table=table)
+    found = _row_for_single_check(match)
+    if found is None:
+        # Absent from the list or not the same product; NOT evidence that the drug is uncontrolled.
+        logger.warning("[DawaCheck] No row of the reference list (%d rows) is this product.", len(table.rows))
         return None
-
-    if match_method != "fuzzy_phonetic":
-        # exact/alias/ingredient hits do not check the whole name: "Amoxicillin 500mg Clavulanate"
-        # contains the plain amoxicillin key but is a different (combination) product.
-        extra = uncovered_drug_tokens(norm_query, matched_key, matched_data)
-        if extra:
-            logger.warning("[DawaCheck] %d ingredient(s) the matched entry does not cover; refusing to price.", len(extra))
-            return None
-
-    is_combination_entry = len(matched_data["ingredient_base"].split()) >= 2
-    if is_combination_entry:
-        if not _combination_strength_ok(brand_name, norm_query, dosage_hint, matched_data.get("dosage_mg")):
-            logger.warning("[DawaCheck] The strength is not the reference combination strength; "
-                           "a combination ceiling is never scaled from one component, refusing.")
-            return None
-        queried_dosage_mg = matched_data.get("dosage_mg")  # full combined strength; no scaling
-
-    if not is_combination_entry:
-        # Each strength and release form has its own notified ceiling; none is ever scaled.
-        resolved = resolve_strength(norm_query, matched_key, matched_data,
-                                    queried_dosage_mg or _bare_strength_mg(norm_query))
-        if resolved is None:
-            logger.warning("[DawaCheck] No notified ceiling for this strength or form.")
-            return None
-        if resolved[0] != matched_key:
-            match_method = "ingredient_dosage_variant" if match_method != "fuzzy_phonetic" else match_method
-        matched_key, matched_data = resolved
+    row, unit_form = found.row, next(iter(found.row.forms))
 
     billed = resolve_billed_price(
         mrp,
@@ -279,44 +219,48 @@ def _benchmark_medicine_unrecorded(
         facts=price_facts,
         allow_api_default=allow_api_default,
     )
-
-    ceiling = matched_data["ceiling_price"]
-    reference_dosage_mg = matched_data.get("dosage_mg")
-
-    comparison = compare_with_ceiling(billed, ceiling, matched_data.get("unit_form"))
+    if found.problem and not billed.problem:
+        billed = billed.model_copy(update={"problem": found.problem, "problem_code": found.problem_code})
+    elif not billed.problem and row.unit not in ("tablet", "capsule", "vial"):
+        billed = billed.model_copy(update={
+            "problem_code": "UNIT_NOT_STATED",
+            "problem": f"The ceiling is for one {row.unit}. Use the bill check, where the amount in each pack can be entered.",
+        })
+    comparison = compare_with_ceiling(billed, float(row.price), unit_form if unit_form in UNIT_NOUN else None)
 
     benchmark = MedicineBenchmark(
         brand_name=brand_name,
-        active_ingredient=matched_data["active_ingredient"],
-        nppa_ceiling_price=round(ceiling, 2),
-        max_price_with_gst=max_price_with_gst(ceiling),
+        active_ingredient=row.label,
+        nppa_ceiling_price=round(float(row.price), 2),
+        max_price_with_gst=max_price_with_gst(float(row.price)),
         reference_outdated=reference_is_outdated(),
-        notification=_notification(matched_data),
+        notification=notification_text(row.entry),
         **_price_fields(comparison),
         # Derived, not asserted: only true when the reference entry actually records a
         # generic equivalent for this formulation.
-        generic_substitute_available=bool(matched_data.get("generic_info")),
-        generic_substitute_store_info=matched_data.get(
+        generic_substitute_available=bool(row.entry.get("generic_info")),
+        generic_substitute_store_info=row.entry.get(
             "generic_info",
             "No generic equivalent is recorded for this formulation in the reference list.",
         ),
-        data_source=_data_source(),
-        reference_entry_count=len(NPPA_REFERENCE_DATA),
-        match_method=match_method,
-        dosage_normalized=False,
-        reference_dosage_mg=reference_dosage_mg,
-        queried_dosage_mg=queried_dosage_mg,
+        data_source=data_source(),
+        reference_entry_count=len(table.rows),
+        match_method="fuzzy_phonetic" if match.suggestion else "exact_or_alias",
+        reference_dosage_mg=round(float(sum(s.amount for s in row.strengths)), 4) if all(s.kind == "mg" for s in row.strengths) else None,
+        queried_dosage_mg=_milligrams(brand_name) or _milligrams(hint or ""),
+        assumption_note=" ".join(SINGLE_ROW_NOTE[code] for code in found.assumed) or None,
     )
 
     logger.info(
         "[DawaCheck] Benchmarked via %s: %s",
-        match_method,
+        benchmark.match_method,
         benchmark.comparison_status.value,
     )
     return benchmark
 
 
 def benchmark_medicine(
+
     brand_name: str,
     mrp: float,
     dosage_hint: Optional[str] = None,
@@ -327,6 +271,7 @@ def benchmark_medicine(
     price_facts: Optional[Mapping[str, Any]] = None,
     read_name_for_quantity: bool = True,
     allow_api_default: bool = True,
+    table: Optional[ReferenceTable] = None,
 ) -> Optional[MedicineBenchmark]:
     result = _benchmark_medicine_unrecorded(
         brand_name,
@@ -338,6 +283,7 @@ def benchmark_medicine(
         price_facts=price_facts,
         read_name_for_quantity=read_name_for_quantity,
         allow_api_default=allow_api_default,
+        table=table,
     )
     # #91: aggregate, PII-free count of whether a generic alternative was shown.
     record_benchmark_outcome(result)
@@ -366,9 +312,7 @@ def benchmark_from_known_generic(
     aliases/phonetic variants, but a prior lookup already recorded its generic and
     ceiling price (see the DawaCheck-Kadi case integration endpoint, issue #27).
     """
-    queried_dosage_mg = extract_dosage_mg(brand_name)
-    if queried_dosage_mg is None and dosage_hint:
-        queried_dosage_mg = extract_dosage_mg(str(dosage_hint))
+    queried_dosage_mg = _milligrams(brand_name) or _milligrams(strengths_only(str(dosage_hint or "")))
 
     billed = resolve_billed_price(
         mrp,
@@ -386,7 +330,7 @@ def benchmark_from_known_generic(
         nppa_ceiling_price=round(ceiling_price, 2),
         max_price_with_gst=max_price_with_gst(ceiling_price),
         reference_outdated=reference_is_outdated(),
-        notification=_notification(current[1]) if current else None,
+        notification=notification_text(current[1]) if current else None,
         **_price_fields(comparison),
         generic_substitute_available=False,
         generic_substitute_store_info=(
@@ -400,3 +344,15 @@ def benchmark_from_known_generic(
         reference_dosage_mg=None,
         queried_dosage_mg=queried_dosage_mg,
     )
+
+
+def explain_refusal(brand_name: str, table: Optional[ReferenceTable] = None) -> Optional[str]:
+    """Why `benchmark_medicine` returned None for a medicine the list does know, or None when it does not
+    know the name at all. Names the rows that exist, without their prices."""
+    match = match_medicine(brand_name, table=table)
+    if match.row is not None or match.problem == matching.NOT_LISTED:
+        return None
+    asked = tuple(code for code in match.missing if code not in _MAY_ASSUME) or match.missing
+    reason = explain_match(match._replace(missing=asked))
+    rows = "; ".join(f"{r.shown.name} {r.shown.strength} {r.shown.form}" for r in match.near_rows)
+    return f"{reason} In the list: {rows}." if rows else reason

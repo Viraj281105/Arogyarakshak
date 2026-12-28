@@ -207,6 +207,7 @@ with `status` `FIRE` | `NO_CHANGE` | `INSUFFICIENT_EVIDENCE`, `schemes_applicabl
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/dawacheck/benchmark` | Checks a billed medicine price against NPPA ceiling prices | `200 OK` / `404 Not Found` / `422` |
+| `POST` | `/api/v1/dawacheck/check-bill` | Checks up to 100 medicine lines: each above (by how much), at or under, or not compared (why), and the total above. Stores nothing (ADR-067) | `200 OK` / `422` |
 | `GET` | `/api/v1/kadi/cases/{case_id}/claim-pack` | Claim Pack ZIP (ADR-015). Needs a signed-in owner of the case (ADR-029) and consent (403 otherwise; errors are `{detail, message}`). Read-only and in-memory: no LLM or network call, no row written, no original uploaded file. Files: `README.txt`, `01_documentation_checklist.txt`, `02_deadline_timeline.txt`, `03_bill_audit.txt`, `04_appeal_draft.txt`, `05_medicine_price_check.txt`, `06_insurer_dispute_letters.txt`, `07_letter_to_hospital.txt`, `preauth_form.pdf` (only if claim details were submitted), `manifest.txt`, `manifest.json`. A section with no data states "Not available for this case" and `included: false` in the manifest |
 | `GET` | `/api/v1/dawacheck/cases/{case_id}/benchmark` | The case's medicines: trust decision per medicine, then a per-unit price check (consent required) | `200 OK` |
 
