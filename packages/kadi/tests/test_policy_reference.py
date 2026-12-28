@@ -44,3 +44,18 @@ def test_words_after_the_clause_are_not_read_as_its_title():
 
 def test_the_first_of_two_numbers_is_not_picked():
     assert parse_reference("Clause 4.2 and Clause 7.1") is None
+
+
+@pytest.mark.parametrize("written", ["Clause 7.1 (see page 12)", "Clause 7.1 (page 12)", "Clause 7.1 - your claim is rejected", "Clause 7.1, page 12"])
+def test_other_words_are_not_a_title(written):
+    ref = parse_reference(written)
+    assert (ref.number, ref.title) == ("7.1", None)
+
+
+@pytest.mark.parametrize("written", ["Clause 7.1 to 7.3", "Clause 7.1 and 7.2", "Clause 7.1, 7.2", "Clause 7.1 & 7.2", "Clauses 7.1 and 7.2", "खंड ७.१ और ७.२", "Excl01 and Excl02"])
+def test_two_clauses_are_checked_one_at_a_time(written):
+    assert parse_reference(written) is None
+
+
+def test_a_title_after_a_dash():
+    assert parse_reference("Clause 7.1 - Disclosure of Information").title == "Disclosure of Information"
