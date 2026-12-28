@@ -111,7 +111,7 @@ def test_existing_letter_and_claim_form_are_included_when_present():
     claim = client.post(
         f"/api/v1/daavisetu/cases/{case_id}/claim",
         json={"policy_number": "POL-1", "patient_name": "Asha Rao", "hospital_name": "City Care Hospital",
-              "diagnosis": "K35.8", "treatment_plan": "Appendectomy"},
+              "diagnosis": "K35.8", "treatment_plan": "Appendectomy", "estimated_cost": 45030},
     )
     assert claim.status_code == 200, claim.text
     z = _zip(client.get(PACK.format(case_id)))

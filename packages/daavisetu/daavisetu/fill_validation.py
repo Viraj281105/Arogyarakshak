@@ -10,7 +10,7 @@ errors (``passed`` becomes False):
   * ``missing_field``  — the template has no field with that name, so the value was dropped;
   * ``value_mismatch`` — the field holds something other than the value we wrote;
   * ``truncated``      — the field's /MaxLen is shorter than the value.
-warnings (the file is still usable, a person should look):
+warnings (the value is in the file, but not whole on paper):
   * ``overflows_box``  — at the field's font size (or the smallest readable size, for
     auto-size fields) the text is wider than the box, so it will be clipped in print;
   * ``unprintable_characters`` — characters outside Latin-1 (e.g. Devanagari), which the
@@ -22,7 +22,6 @@ another font can differ slightly.
 
 from __future__ import annotations
 
-import io
 import re
 from typing import Dict, List, Literal, Optional, Tuple
 
@@ -54,6 +53,16 @@ class FillValidation(BaseModel):
     @property
     def problems(self) -> List[FieldCheck]:
         return [c for c in self.checks if c.status != "ok"]
+
+    @property
+    def unfit_fields(self) -> List[FieldCheck]:
+        """Fields whose value would be wrong, cut off or unreadable on the printed form: such a file is not handed over.
+        A form that has no such field at all is not one of them; the header names it."""
+        return [c for c in self.problems if c.status != "missing_field"]
+
+    @property
+    def nothing_filled(self) -> bool:
+        return bool(self.checks) and all(c.status == "missing_field" for c in self.checks)
 
     def header_value(self) -> str:
         """Short ASCII summary for an HTTP header, e.g. 'failed; missing_field=policy_number'."""
