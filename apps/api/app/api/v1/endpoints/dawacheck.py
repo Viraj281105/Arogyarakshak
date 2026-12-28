@@ -24,9 +24,11 @@ from app.services.dawacheck_benchmarks import (  # noqa: F401 — re-exported fo
 )
 from kadi.explanation import Explanation, ProvenanceClass
 # Import dawacheck packages
+from dawacheck.bill_check import MAX_LINES, MedicineBillCheck, MedicineLine, check_bill
 from dawacheck.checker import (
     REFERENCE_SOURCE,
     benchmark_medicine,
+    explain_refusal,
     MedicineBenchmark,
 )
 from dawacheck.explain import explain_medicine
@@ -53,6 +55,10 @@ class BenchRequest(BaseModel):
     )
     units_per_pack: Optional[Number] = Field(None, description="Units in one strip/pack (PER_STRIP / PER_PACK).")
     quantity: Optional[Number] = Field(None, description="Units the amount covers (LINE_TOTAL).")
+
+
+class CheckBillRequest(BaseModel):
+    lines: List[MedicineLine] = Field(..., min_length=1, max_length=MAX_LINES, description="The medicine lines, each confirmed by the person.")
 
 
 class TranslateInstructionsRequest(BaseModel):
@@ -87,10 +93,11 @@ async def check_medicine_pricing(req: BenchRequest):
     if not benchmark:
         # Do not imply the medicine is uncontrolled — it is simply absent from the curated
         # reference subset this build ships with.
+        refusal = explain_refusal(req.brand_name)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={
-                "message": (
+                "message": refusal or (
                     f"'{req.brand_name}' is not in ArogyaRakshak's reference price list. "
                     "This does NOT mean the medicine is exempt from price control — the "
                     "reference list is a curated subset of NPPA Schedule-I, not the full "
@@ -112,6 +119,18 @@ async def check_medicine_pricing(req: BenchRequest):
             entered_by_user=True,
         ),
     )
+
+
+@router.post("/check-bill", response_model=MedicineBillCheck, status_code=status.HTTP_200_OK)
+async def check_medicine_bill(req: CheckBillRequest):
+    """Checks every medicine line of a bill at once and adds up what was paid above the ceilings (ADR-067).
+
+    Request-body-only, like `/benchmark`: it reads no case and stores nothing. A line is compared only
+    when its ingredients, strengths, dosage form, release form and quantity are all stated and agree with
+    one row of the list; any other line says what is missing or different. Amounts are decimal strings,
+    and `total_above` is the sum of `above_by` over the lines.
+    """
+    return check_bill(req.lines)
 
 
 @router.post(
