@@ -13,7 +13,8 @@ CODE = re.compile(r"(?<![A-Za-z])Excl\.?[ \t\-–]*(\d{2})(?!\d|\.\d)", re.IGNOR
 
 # A line that ends like this goes on with a reference, so a number at the start of the next line is not a heading.
 LEADS_TO_REFERENCE = re.compile(
-    r"(?:(?<![A-Za-z])(?:clauses?|sections?|articles?|para(?:graph)?s?|exclusions?|conditions?|sub-?clauses?|nos?\.?|and|or|to|of|in|on|by|at|for|from|with|under|see|per|"
+    r"(?:(?<![A-Za-z])(?:clause|section|article|para|exclusion|condition|sub-?clause)[ \t]+nos?\.?"
+    r"|(?<![A-Za-z])(?:clauses?|sections?|articles?|para(?:graph)?s?|exclusions?|conditions?|sub-?clauses?|and|or|to|of|in|on|by|at|for|from|with|under|see|per|"
     r"than|the|a|an|refer|also|between|upto|only|is|are|not)"
     r"|(?<![\u0900-\u097F])(?:खंड|खण्ड|धारा|कलम|अनुच्छेद|परिच्छेद|शर्त|अट|अपवर्जन|वगळणूक|क्रमांक|और|या|व|आणि|किंवा|तथा|एवं|देखें|पाहा)"
     r"|\d[a-z)]{0,3},|&)[ \t]*$",
@@ -22,10 +23,11 @@ LEADS_TO_REFERENCE = re.compile(
 # "...; and" ends an item of a list, not a reference.
 ENDS_AN_ITEM = re.compile(r"[;,:][ \t]*(?:and|or|और|या|आणि|किंवा)[ \t]*$", re.IGNORECASE)
 # The first word after a number that shows it is an amount, or a reference inside a sentence.
-NOT_A_TITLE = frozenset(
-    "lakh lakhs lac lacs crore crores day days month months year years hour hours week weeks time times percent per rs inr km kg mg ml mm cm "
+AMOUNT_WORDS = frozenset("lakh lakhs lac lacs crore crores per percent rs inr km kg mg ml mm cm लाख करोड़ कोटी रुपये प्रतिशत टक्के".split())
+NOT_A_TITLE = AMOUNT_WORDS | frozenset(
+    "day days month months year years hour hours week weeks time times "
     "and or to of above below shall is are was will may does do has have applies read with if "
-    "लाख करोड़ कोटी दिन दिनों दिवस दिवसांच्या महीने महिने वर्ष वर्षे घंटे तास रुपये प्रतिशत टक्के के का की को में से और या व आणि किंवा नुसार प्रमाणे मध्ये चा ची चे च्या".split()
+    "दिन दिनों दिवस दिवसांच्या महीने महिने वर्ष वर्षे घंटे तास के का की को में से और या व आणि किंवा नुसार प्रमाणे मध्ये चा ची चे च्या".split()
 )
 CONTENTS = re.compile(r"^\W*(?:table[ \t]+of[ \t]+)?(?:contents|index)\W*$|^\W*(?:अनुक्रमणिका|अनुक्रम|विषय[ \t\-]*सूची)\W*$", re.IGNORECASE)
 FIRST_WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[\u0900-\u097F])*")

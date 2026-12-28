@@ -10,6 +10,7 @@ from kadi.policy_document.outline import Marker, out_of_order, read_markers
 from kadi.policy_document.pages import Line, PolicyPage, read_lines
 from kadi.policy_document.words import roman, to_roman
 
+_LONG_REST = 25  # lines
 
 @dataclass(frozen=True)
 class Span:
@@ -65,6 +66,15 @@ def _comes_again(outline: Outline, place: int, number: int) -> bool:
 
 
 def span_of(outline: Outline, marker: Marker) -> Span:
+    """The clause as far as it can be followed. It stops, unsure, before a page without text."""
+    span = _to_the_next(outline, marker)
+    for at in range(marker.at + 1, span.last):
+        if outline.lines[at].page - outline.lines[at - 1].page > 1:
+            return Span(marker, at, True)
+    return span
+
+
+def _to_the_next(outline: Outline, marker: Marker) -> Span:
     """The clause up to the next one of its level. ``end_unsure`` when a list inside it and the next clause look the same."""
     def ends(at: Marker, unsure: bool = False) -> Span:
         return Span(marker, at.at, unsure)
@@ -79,6 +89,8 @@ def span_of(outline: Outline, marker: Marker) -> Span:
             return ends(other, marker.kind == "part" and other.style != marker.style)
         if marker.kind == "part" or other.kind == "item":
             continue
+        if other.kind == "capitals":  # a heading without a number: most likely another subject
+            return ends(other, True)
         if other.kind == "code":
             if marker.kind == "code":
                 return ends(other)
@@ -95,7 +107,8 @@ def span_of(outline: Outline, marker: Marker) -> Span:
                 continue
             return ends(other, True)
         return ends(other, lead is not None and number <= lead)
-    return Span(marker, len(outline.lines))
+    # Nothing starts after it. A long rest may be an annexure and not the clause.
+    return Span(marker, len(outline.lines), marker.kind != "part" and len(outline.lines) - outline.markers[-1].at > _LONG_REST)
 
 
 def _numeric(key: Tuple[str, ...]) -> Tuple[int, ...]:

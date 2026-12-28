@@ -106,7 +106,7 @@ def _compare_title(outline: Outline, places: List[Place], cited: str) -> Tuple[L
     if agreeing:
         return agreeing, False, False
     known = {p.span.marker.at for p in places} | {p.base.at for p in places}
-    elsewhere = [p for p in _where(outline, "title", lambda m: m.kind != "item" and is_that_title(cited, m.title)) if p.base.at not in known]
+    elsewhere = [p for p in _where(outline, "title", lambda m: m.kind not in ("item", "capitals") and is_that_title(cited, m.title)) if p.base.at not in known]
     if elsewhere:
         return [*places, *_without_bare_copies(outline, elsewhere)], True, False
     if any("different" in found for _, found in titles):
@@ -178,7 +178,7 @@ def find_clause(pages: Sequence[PolicyPage], reference: str) -> PolicyClauseResu
     elif ref.code:
         places = by_code
     else:
-        places = _where(outline, "title", lambda m: m.kind != "item" and is_that_title(ref.title or "", m.title))
+        places = _where(outline, "title", lambda m: m.kind not in ("item", "capitals") and is_that_title(ref.title or "", m.title))
     places = _without_bare_copies(outline, places)
 
     if ref.title and (ref.number or ref.part or ref.code):

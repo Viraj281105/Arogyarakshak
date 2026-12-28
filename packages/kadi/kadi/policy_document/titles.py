@@ -5,8 +5,8 @@ from typing import FrozenSet, Literal, Optional
 
 _WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[\u0900-\u097F])*")
 _EMPTY = frozenset(
-    "of the and a an to for in on or its by any with under your our this that as per see refer clause clauses section exclusion exclusions excl condition code "
-    "policy no number terms का की के और या व आणि किंवा से में खंड खण्ड धारा कलम शर्त अट क्रमांक अपवर्जन वगळणूक पॉलिसी".split()
+    "of the and a an to for in on or its by any with under your our this that as per see refer clause clauses excl code "
+    "policy no number terms का की के और या व आणि किंवा से में खंड खण्ड धारा कलम क्रमांक पॉलिसी".split()
 )
 _LONGEST_TITLE = 10  # words; more than this is a sentence
 

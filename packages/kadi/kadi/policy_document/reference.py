@@ -19,7 +19,9 @@ _PART_AND_SUBS = re.compile(rf"^{PART_LABEL}[ \t]+(?P<part>{PART_NAME})(?P<subs>
 _NUMBERED = re.compile(_NUMBER, re.IGNORECASE)
 _BARE = re.compile(rf"^{_NUMBER}[ \t]*(?:$|[(\-–:])", re.IGNORECASE)
 _IN_BRACKETS = re.compile(r"\(([^()]{5,100})\)")
-_AFTER_DASH = re.compile(r"^[ \t]*[\-–:][ \t]*([^\W\d_][^().\"“”:;]{3,80})")
+_AFTER_DASH = re.compile(r"^[ \t]*[\-–:][ \t]*((?-i:[A-Z]|[\u0904-\u0939])[^().\"“”:;]{3,80})")
+_NOT_A_NAME = re.compile(r"(?:page|pg|p\.|see|refer|copy|enclosed|attached|as per|पृष्ठ|पान|देखें|पाहा)(?![A-Za-z])", re.IGNORECASE)
+_AND_ANOTHER = re.compile(r"^[ \t]*(?:to|and|or|&|,|/|-|–|और|या|से|व|आणि|किंवा|ते)[ \t]*(?:[^\W\d_]+[ \t]+)?\d{1,3}\.\d", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -45,7 +47,7 @@ def _split_number(number: str, subs: str) -> Tuple[str, Tuple[str, ...]]:
 def _title(text: str, after: int) -> Optional[str]:
     match = _IN_BRACKETS.search(text, after) or _AFTER_DASH.match(text[after:])
     title = match.group(1).strip() if match else ""
-    return title if title_words(title) and not CODE.search(title) else None
+    return title if title_words(title) and not CODE.search(title) and not _NOT_A_NAME.match(title) else None
 
 
 def parse_reference(written: str) -> Optional[ClauseReference]:
@@ -60,6 +62,8 @@ def parse_reference(written: str) -> Optional[ClauseReference]:
     for match in CLAUSE.finditer(text):
         if CODE.search(match.group()):
             continue
+        if _AND_ANOTHER.match(text[match.end():]) or re.search(r"\.\d+-\d+\.\d", match.group()):
+            return None
         rest, part = match.group(), None
         whole = _PART_AND_SUBS.match(rest)
         if whole:

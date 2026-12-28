@@ -12,15 +12,16 @@ from typing import Dict, List, Literal, Optional, Set, Tuple
 
 from kadi.policy_document.pages import Line
 from kadi.policy_document.words import (
-    CODE, CONTENTS, ENDS_AN_ITEM, FIRST_WORD, LABEL, LEADS_TO_REFERENCE, NOT_A_TITLE, PART_LABEL, PART_NAME, part_key,
+    CODE, CONTENTS, ENDS_AN_ITEM, FIRST_WORD, LABEL, LEADS_TO_REFERENCE, NOT_A_TITLE, PART_LABEL, PART_NAME, AMOUNT_WORDS, part_key,
 )
 
 _LOOKED_AT = 200  # characters of a line
 _LONGEST_HEADING = 100
+_CAPITALS = re.compile(r"[A-Z][A-Z ,&/()'’\-]{5,78}[A-Z)]")
 _BULLET = r"^[•*\-–][ \t]*|^"
 _NUMBER = re.compile(
     rf"(?:{_BULLET})(?P<label>{LABEL}(?:[ \t]*(?:No\.?|Number|क्रमांक|क्र\.?|संख्या|सं\.?|नं\.?))?[ \t]*[:：]?[ \t]*)?"
-    r"(?P<number>(?:(?-i:[A-Z])[.\-]?)?\d{1,3}(?:\.\d{1,3}){0,5})(?![\d%])(?!\.\d)(?P<close>[.:]?)(?=[ \t]|$|[\-–:])", re.IGNORECASE)
+    r"(?P<number>(?:(?-i:[A-Z])[.\-]?)?\d{1,3}(?:\.\d{1,3}){0,5})(?![\d%])(?!\.\d)(?P<close>[.:]?|(?<=\.\d)\)|(?<=\.\d\d)\))(?=[ \t]|$|[\-–:]|(?<=\.)(?-i:[A-Z][a-z]|[\u0904-\u0939]))", re.IGNORECASE)
 _PART = re.compile(rf"^(?P<label>{PART_LABEL})[ \t]*[\-–]?[ \t]*(?P<name>{PART_NAME})", re.IGNORECASE)
 _ITEM = re.compile(r"^(?:[•*][ \t]*)?(?:\([ \t]*(?P<both>\d{1,3}|[A-Za-z]{1,5}|[\u0900-\u097F]{1,3})[ \t]*\)|(?P<one>\d{1,3}|[A-Za-z]{1,4}|[\u0900-\u097F]{1,3})\)|(?P<dot>[a-z]|[ivx]{1,5})\.(?=[ \t]))")
 _PAGE_BEHIND = re.compile(r"(?:\.[ \t]?){3,}[ \t]*\d{0,3}$|…+[ \t]*\d{0,3}$|_{3,}[ \t]*\d{0,3}$")
@@ -37,7 +38,7 @@ _GROUP_NAME = re.compile(r"(?!.*(?<![A-Za-z])(?:under|in|of|to|the|see|per|by|wi
 class Marker:
     """The start of a clause, a section or an item. ``at`` is the index of its line."""
 
-    kind: Literal["number", "part", "item", "code"]
+    kind: Literal["number", "part", "item", "code", "capitals"]
     at: int
     key: Tuple[str, ...]
     start: int  # in the page's text
@@ -51,6 +52,12 @@ class Marker:
         return self.kind == "number" and len(self.key) == 1 and self.key[0].isdigit()
 
 
+def _page_numbers_rise(lines: List[Line], run: List[int]) -> List[int]:
+    """The run of entries that end in a number, when it reads like page numbers. A table of limits does not."""
+    numbers = [int(lines[i].text.rsplit(None, 1)[-1]) for i in run]
+    return run if len(run) >= 4 and numbers == sorted(numbers) else []
+
+
 def _contents(lines: List[Line]) -> Set[int]:
     """Lines of the table of contents."""
     found = {i for i, line in enumerate(lines) if _PAGE_BEHIND.search(line.text[-60:])}
@@ -62,9 +69,9 @@ def _contents(lines: List[Line]) -> Set[int]:
         if (_NUMBER.match(text) or _PART.match(text)) and _NUMBER_BEHIND.search(line.text[-20:]) and FIRST_WORD.search(text):
             run.append(i)
             continue
-        found.update(run if len(run) >= 4 else ())
+        found.update(_page_numbers_rise(lines, run))
         run = []
-    found.update(run if len(run) >= 4 else ())
+    found.update(_page_numbers_rise(lines, run))
     for i, line in enumerate(lines):
         if CONTENTS.match(line.text[:60]):
             seen: Set[str] = set()
@@ -126,9 +133,12 @@ def _starts_a_clause(line: Line, before: Optional[Line], follows_a_marker: bool,
     if not rest:
         rest = next_text
     word = FIRST_WORD.match(rest.lstrip("\"'“‘(["))
-    if not word or word.group().casefold() in NOT_A_TITLE:
+    if not word:
         return False
-    whole = match["number"].isdigit()
+    name, whole = word.group().casefold(), match["number"].isdigit()
+    # "2.2 Day care" is a heading; "2.5 days" and "30 Days" are not.
+    if name in AMOUNT_WORDS or name in NOT_A_TITLE and (not word.group()[0].isupper() or whole and not match["close"]):
+        return False
     if whole and not labelled and not match["close"]:
         # "4 Exclusions" is a heading; "30 Beds are needed in ..." is not.
         if len(rest) > 60 or _SENTENCE_ENDS.search(rest) or not word.group()[0].isupper() or len(match["number"]) > 2:
@@ -178,6 +188,8 @@ def read_markers(lines: List[Line]) -> List[Marker]:
             code_number = found.group(1).lstrip("0") if found else ""
             title = CODE.sub("", text).strip(" -–:()[]") or None
             marker = Marker("code", i, (code_number,), line.start, "", (line.start, end), title, code_number)
+        elif _CAPITALS.fullmatch(line.text) and last_heading_line != i and not (before and last_marker == i - 1 and before.text.isupper()):
+            marker = Marker("capitals", i, ("",), line.start, "", (line.start, line.end))
         if marker:
             markers.append(marker)
             last_marker = i
