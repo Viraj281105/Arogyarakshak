@@ -1,0 +1,1205 @@
+{
+ "made_by": "python -m app.evaluation.scorecard (from apps/api). Do not edit by hand.",
+ "warning": "Every accuracy figure comes from invented documents. None says how the app does on real ones.",
+ "modules": {
+  "billnyay": {
+   "name": "BillNyay, hospital bills",
+   "plan_mark": {
+    "text": "Unseen bills: at least 60% of lines get a rate or a correct \"no single rate\", at most 1% get a wrong rate",
+    "measured_by": "cghs_matching",
+    "gap": "Measured on single lines, not on bills."
+   },
+   "coverage": [
+    {
+     "what": "CGHS rows, Tier I cities",
+     "count": 1998,
+     "counted_from": "billnyay/data/cghs_full_tier1.json",
+     "note": ""
+    },
+    {
+     "what": "CGHS rows, Tier II cities",
+     "count": 1998,
+     "counted_from": "billnyay/data/cghs_other_cities.json",
+     "note": ""
+    },
+    {
+     "what": "CGHS rows, Tier III cities",
+     "count": 1998,
+     "counted_from": "billnyay/data/cghs_other_cities.json",
+     "note": ""
+    },
+    {
+     "what": "Everyday names tied to one CGHS rate by hand",
+     "count": 48,
+     "counted_from": "billnyay/data/cghs_rates.json",
+     "note": ""
+    },
+    {
+     "what": "Other wordings of bill lines",
+     "count": 512,
+     "counted_from": "billnyay/data/cghs_aliases.json",
+     "note": "written by the team, not reviewed"
+    },
+    {
+     "what": "Diagnoses in the table of expected operations",
+     "count": 6,
+     "counted_from": "billnyay.agents.icd_audit",
+     "note": "written by the team, not reviewed"
+    }
+   ],
+   "accuracy": [
+    {
+     "key": "cghs_matching",
+     "what": "Bill line to CGHS rate",
+     "standing": "unseen, scored once",
+     "figures": [
+      "handled 98.2% (108 of 110)",
+      "wrong rate without asking 0 of 110"
+     ],
+     "items": "110 bill lines",
+     "origin": "invented",
+     "data_set": "data/evaluation/bill_lines_heldout_synthetic.jsonl",
+     "scored": "2026-12-22",
+     "reader": "bfc29df",
+     "changed_since_score": true,
+     "pass_mark": "handled at least 60%, wrong rate at most 1%",
+     "met": true,
+     "result_file": "docs/evaluation/cghs-full-list.md",
+     "note": "Single lines, not whole bills. One author wrote the lines, the labels and the matcher. 0 of 110 still allows a true rate of up to about 3%. On 2026-12-28 the only change since was a remark inside cghs_rates.json."
+    },
+    {
+     "key": "letter_figures",
+     "what": "Letters of the language model: figures without a source",
+     "standing": "unseen, scored once",
+     "figures": [
+      "in drafts 0 of 8",
+      "in letters received 0 of 7"
+     ],
+     "items": "8 cases",
+     "origin": "invented",
+     "data_set": "data/evaluation/letter_cases_synthetic.jsonl",
+     "scored": "2026-12-26",
+     "reader": "frozen code, SHA-256 207ad841…",
+     "changed_since_score": true,
+     "pass_mark": "no figure without a source, no amount beside another line's item",
+     "met": true,
+     "result_file": "docs/evaluation/letter-figures.md",
+     "note": "The check sees figures only. All 3 Hindi and Marathi letters stated an IRDAI rule backwards; that was fixed afterwards. No lawyer has read the letters. The amount beside the wrong item was checked by reading, not by the script."
+    },
+    {
+     "key": "cghs_names_known",
+     "what": "Bill line to the 48 hand-picked CGHS names",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "right 92.3%"
+     ],
+     "items": "78 lines",
+     "origin": "invented",
+     "data_set": "data/evaluation/bma_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better."
+    },
+    {
+     "key": "bill_anomalies_known",
+     "what": "Finding lines that are charged too high",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "lines F1 95.2%"
+     ],
+     "items": "39 bills, 70 lines",
+     "origin": "invented",
+     "data_set": "data/evaluation/billing_anomaly_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better."
+    },
+    {
+     "key": "whole_bills",
+     "what": "Whole bills, from the file to the rate",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "Reading and matching were measured apart, on different invented lines. No real bill has been tried."
+    }
+   ]
+  },
+  "bimanyay": {
+   "name": "BimaNyay, rejected and part-paid claims",
+   "plan_mark": {
+    "text": "Unseen letters: recall at least 80%, wrong values at most 3%",
+    "measured_by": "letters_heldout11",
+    "gap": "The plan also asks for a practitioner to review every rejection type; nobody has."
+   },
+   "coverage": [
+    {
+     "what": "Rejection types",
+     "count": 12,
+     "counted_from": "bimanyay.evidence.CATEGORIES",
+     "note": ""
+    },
+    {
+     "what": "Grounds that cite a rule",
+     "count": 12,
+     "counted_from": "bimanyay.catalogue.VIOLATION_KEYS",
+     "note": ""
+    },
+    {
+     "what": "IRDAI rules with dates",
+     "count": 9,
+     "counted_from": "bimanyay.dated_rules.RULES",
+     "note": ""
+    },
+    {
+     "what": "of these, still in force as far as we know",
+     "count": 6,
+     "counted_from": "bimanyay.dated_rules.RULES",
+     "note": ""
+    },
+    {
+     "what": "Languages of the letters",
+     "count": 3,
+     "counted_from": "bimanyay.catalogue.LANGUAGES",
+     "note": "Hindi and Marathi are not reviewed"
+    }
+   ],
+   "accuracy": [
+    {
+     "key": "rules_known",
+     "what": "Rules against the team's own answers",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "fully agree 52.0%"
+     ],
+     "items": "25 cases",
+     "origin": "invented",
+     "data_set": "data/evaluation/crma_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better. The answers are the team's own and no lawyer has checked them. Most agreements are cases where the rules only ask for more information (docs/evaluation/denial-rule-misses.md)."
+    },
+    {
+     "key": "letters_known",
+     "what": "Appeal letters: parts a letter should have",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "mean score 56.3%"
+     ],
+     "items": "75 letters",
+     "origin": "invented",
+     "data_set": "data/evaluation/crma_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better."
+    },
+    {
+     "key": "settlement_right",
+     "what": "Prototype, not in the app: which rules explain a part payment, all bill lines in the right group",
+     "standing": "unseen, scored once",
+     "figures": [
+      "true answer missing 5.8%",
+      "answers listed 1",
+      "unknown rule explained without a warning 9.2%"
+     ],
+     "items": "2400 cuts from known rules and as many from unknown ones; the worst of 6 conditions is shown",
+     "origin": "invented",
+     "data_set": null,
+     "scored": "2026-12-22",
+     "reader": "f621531",
+     "changed_since_score": true,
+     "pass_mark": "missing at most 20%, listed at most 3, unknown at most 10%",
+     "met": true,
+     "result_file": "docs/evaluation/settlement-explainer-result.json",
+     "note": "The generator and the solver have the same author and nearly the same rules. On 2026-12-28 the only change since was the wording of a question."
+    },
+    {
+     "key": "settlement_wrong",
+     "what": "Prototype, not in the app: which rules explain a part payment, one bill line in ten in the wrong group",
+     "standing": "unseen, scored once",
+     "figures": [
+      "true answer missing 40.5%",
+      "answers listed 1",
+      "unknown rule explained without a warning 8.7%"
+     ],
+     "items": "2400 cuts from known rules and as many from unknown ones; the worst of 6 conditions is shown",
+     "origin": "invented",
+     "data_set": null,
+     "scored": "2026-12-22",
+     "reader": "f621531",
+     "changed_since_score": true,
+     "pass_mark": "missing at most 20%, listed at most 3, unknown at most 10%",
+     "met": false,
+     "result_file": "docs/evaluation/settlement-explainer-result.json",
+     "note": "The generator and the solver have the same author and nearly the same rules. On 2026-12-28 the only change since was the wording of a question."
+    },
+    {
+     "key": "rules_unseen",
+     "what": "Rules on cases nobody here has written",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "There is no unseen set of cases, and no practitioner has checked the rules (I9)."
+    },
+    {
+     "key": "part_payment",
+     "what": "Part payment from the limits in the policy (the tool in the app)",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "Tested on invented bills only; there is no score."
+    }
+   ]
+  },
+  "kadi": {
+   "name": "Kadi, reading and privacy",
+   "plan_mark": {
+    "text": "Unseen documents: at most 5% of personal details missed, at most 2% of needed content lost",
+    "measured_by": "masking",
+    "gap": "No unseen score for the rules as they are now (K5b)."
+   },
+   "coverage": [
+    {
+     "what": "Document types with their own reader",
+     "count": 3,
+     "counted_from": "scorecard_coverage._DOCUMENT_READERS",
+     "note": "hospital bill, rejection letter, health record file (FHIR)"
+    },
+    {
+     "what": "Facts read from a rejection letter",
+     "count": 9,
+     "counted_from": "kadi.denial_letter.models.DenialLetterFacts",
+     "note": ""
+    },
+    {
+     "what": "Facts a case can keep once confirmed",
+     "count": 25,
+     "counted_from": "kadi.claim_facts.FactKey",
+     "note": ""
+    },
+    {
+     "what": "Picture formats",
+     "count": 5,
+     "counted_from": "kadi.ocr.ocr_parser.IMAGE_EXTENSIONS",
+     "note": "besides PDF and text"
+    }
+   ],
+   "accuracy": [
+    {
+     "key": "letters_heldout11",
+     "what": "Rejection letter reader, set 11 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 84.6%",
+      "wrong values 1.5%"
+     ],
+     "items": "36 letters, 324 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout11_synthetic.jsonl",
+     "scored": "2026-12-28",
+     "reader": "55955a0",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 80%, wrong values at most 3%",
+     "met": true,
+     "result_file": "docs/evaluation/denial-letters-heldout11-result.json",
+     "note": "Written by three model agents apart from each other. The rules had been built on earlier letters from the same kind of author. 95% interval: recall 79.7% to 88.6%, wrong values 0.7% to 3.6%."
+    },
+    {
+     "key": "letters_heldout10",
+     "what": "Rejection letter reader, set 10 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 82.1%",
+      "wrong values 4.3%"
+     ],
+     "items": "36 letters, 324 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout10_synthetic.jsonl",
+     "scored": "2026-12-27",
+     "reader": "60a02bd",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 80%, wrong values at most 3%",
+     "met": false,
+     "result_file": "docs/evaluation/denial-letters-heldout10-result.json",
+     "note": "Written by three model agents apart from each other. The rules had been built on earlier letters from the same kind of author."
+    },
+    {
+     "key": "letters_heldout9",
+     "what": "Rejection letter reader, set 9 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 68.8%",
+      "wrong values 2.8%"
+     ],
+     "items": "36 letters, 324 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout9_synthetic.jsonl",
+     "scored": "2026-12-27",
+     "reader": "5d5f1ab",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 80%, wrong values at most 3%",
+     "met": false,
+     "result_file": "docs/evaluation/denial-letters-heldout9-result.json",
+     "note": "Written by three model agents apart from each other. The rules had been built on earlier letters from the same kind of author."
+    },
+    {
+     "key": "letters_heldout8",
+     "what": "Rejection letter reader, set 8 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 76.7%",
+      "wrong values 7.4%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout8_synthetic.jsonl",
+     "scored": "2026-12-19",
+     "reader": "d087e43",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 80%, wrong values at most 3% (only proposed at the time)",
+     "met": false,
+     "result_file": "docs/evaluation/denial-letters-heldout8-result.json",
+     "note": "Written by a model agent that was told not to open the reader. It read more of the set's description than it was told to."
+    },
+    {
+     "key": "letters_heldout7",
+     "what": "Rejection letter reader, set 7 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 66.7%",
+      "wrong values 3.7%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout7_synthetic.jsonl",
+     "scored": "2026-12-17",
+     "reader": "cfccb2c",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout7-result.json",
+     "note": "Written by a model agent that was told not to open the reader."
+    },
+    {
+     "key": "letters_heldout6",
+     "what": "Rejection letter reader, set 6 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 67.0%",
+      "wrong values 7.4%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout6_synthetic.jsonl",
+     "scored": "2026-12-17",
+     "reader": "a6abe23",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout6-result.json",
+     "note": "Written by a model agent that was told not to open the reader."
+    },
+    {
+     "key": "letters_heldout5",
+     "what": "Rejection letter reader, set 5 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 74.4%",
+      "wrong values 8.3%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout5_synthetic.jsonl",
+     "scored": "2026-12-17",
+     "reader": "5060408",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout5-result.json",
+     "note": "Written by a model agent that was told not to open the reader."
+    },
+    {
+     "key": "letters_heldout4",
+     "what": "Rejection letter reader, set 4 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 58.0%",
+      "wrong values 8.3%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout4_synthetic.jsonl",
+     "scored": "2026-12-16",
+     "reader": "97c8f22",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout4-result.json",
+     "note": "Written by a model agent that was told not to open the reader. Up to 3 of the 9 wrong values may be faults of the labels."
+    },
+    {
+     "key": "letters_heldout3",
+     "what": "Rejection letter reader, set 3 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 57.0%",
+      "wrong values 5.6%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout3_synthetic.jsonl",
+     "scored": "2026-12-15",
+     "reader": "7e5a64b",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout3-result.json",
+     "note": "The writer of the letters also knew the rules. The page names no commit; this is the last one before the result."
+    },
+    {
+     "key": "letters_heldout2",
+     "what": "Rejection letter reader, set 2 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 60.6%",
+      "wrong values 4.6%"
+     ],
+     "items": "12 letters, 108 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout2_synthetic.jsonl",
+     "scored": "2026-12-13",
+     "reader": "3237e79",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout2-result.json",
+     "note": "The writer of the letters also knew the rules."
+    },
+    {
+     "key": "letters_heldout",
+     "what": "Rejection letter reader, set 1 (nine facts, typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 64.7%",
+      "wrong values 6.7%"
+     ],
+     "items": "10 letters, 90 facts",
+     "origin": "invented",
+     "data_set": "data/evaluation/denial_letters_heldout_synthetic.jsonl",
+     "scored": "2026-12-13",
+     "reader": "7ee007f",
+     "changed_since_score": true,
+     "pass_mark": "none named for this run",
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters-heldout-result.json",
+     "note": "The writer of the letters also knew the rules."
+    },
+    {
+     "key": "letters_photographed_en",
+     "what": "Rejection letter reader, English scans and photos",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "scan: recall 48%, wrong values 28.3%",
+      "photo: recall 50%, wrong values 19.6%"
+     ],
+     "items": "15 generated letters of each kind",
+     "origin": "invented",
+     "data_set": null,
+     "scored": "2026-12-15",
+     "reader": "79e04f5",
+     "changed_since_score": true,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters.md",
+     "note": "The rules were changed on these letters. Not repeated with the present reader."
+    },
+    {
+     "key": "letters_photographed_hi_mr",
+     "what": "Rejection letter reader, Hindi and Marathi scans and photos",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "Hindi scan 12 right, 13 wrong",
+      "Hindi photo 13, 5",
+      "Marathi scan 17, 11",
+      "Marathi photo 16, 10"
+     ],
+     "items": "8 generated letters of each kind, about 47 facts",
+     "origin": "invented",
+     "data_set": null,
+     "scored": "2026-12-15",
+     "reader": "97c8f22",
+     "changed_since_score": true,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "docs/evaluation/denial-letters.md",
+     "note": "The rules were changed on these letters. Not repeated with the present reader."
+    },
+    {
+     "key": "masking",
+     "what": "Masking of personal details",
+     "standing": "unseen, scored once",
+     "figures": [
+      "missed 29.2%",
+      "needed content lost 0.3%"
+     ],
+     "items": "36 documents, 513 personal details, 363 things to keep",
+     "origin": "invented",
+     "data_set": "data/evaluation/masking_heldout_synthetic.jsonl",
+     "scored": "2026-12-28",
+     "reader": "cf99165",
+     "changed_since_score": true,
+     "pass_mark": "missed at most 5%, lost at most 2%",
+     "met": false,
+     "result_file": "docs/evaluation/masking-heldout-result.json",
+     "note": "Masking lowers what leaves the server. It does not make a document anonymous."
+    },
+    {
+     "key": "masking_after_the_score",
+     "what": "Masking of personal details, rules changed after the score",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "missed 9.0% (46 of 513)",
+      "needed content lost 0"
+     ],
+     "items": "the same 36 documents",
+     "origin": "invented",
+     "data_set": "data/evaluation/masking_heldout_synthetic.jsonl",
+     "scored": "2026-12-28",
+     "reader": "99cb52c",
+     "changed_since_score": false,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "docs/evaluation/masking.md",
+     "note": "The rules were changed after these documents were read. Even so the limit of 5% is not reached. An unseen score needs a new set (K5b)."
+    },
+    {
+     "key": "bill_reading_codes",
+     "what": "Hospital bill reader, second set (item codes)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "lines read 76.5% (771 of 1008)",
+      "wrong amounts 5",
+      "weakest kind: scan, small print, 26.0%"
+     ],
+     "items": "48 bills of 12 kinds, 1008 lines",
+     "origin": "invented",
+     "data_set": null,
+     "scored": "2026-12-26",
+     "reader": "6517897",
+     "changed_since_score": false,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/bill-reading-codes-result.json",
+     "note": "English only. The bills come from scripts/synthetic_corpus/bill_formats.py. The commit holds the reader together with its result."
+    },
+    {
+     "key": "bill_reading_first",
+     "what": "Hospital bill reader, first set (scans, columns, photos)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "lines read 72.5% (731 of 1008)",
+      "wrong amounts 5",
+      "weakest kind: scan, small print, 26.9%"
+     ],
+     "items": "48 bills of 12 kinds, 1008 lines",
+     "origin": "invented",
+     "data_set": null,
+     "scored": "2026-12-26",
+     "reader": "2a65ea4",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/bill-reading-result.json",
+     "note": "English only. The bills come from scripts/synthetic_corpus/bill_formats.py. The commit holds the reader together with its result."
+    },
+    {
+     "key": "entity_matching",
+     "what": "Matching two names of one thing (no language model)",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "merges that were right 100.0%",
+      "true pairs merged 72.9%",
+      "false merges 0"
+     ],
+     "items": "100 pairs",
+     "origin": "invented",
+     "data_set": "packages/kadi/tests/fixtures/entity_pairs_curated_synthetic.jsonl",
+     "scored": "2026-09-13",
+     "reader": "be4fa5a",
+     "changed_since_score": true,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "docs/evaluation/entity-resolution.md",
+     "note": "The matcher was built on these pairs."
+    },
+    {
+     "key": "bill_items_offline",
+     "what": "Bill lines in plain text, without a language model",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "lines F1 100.0%"
+     ],
+     "items": "28 bills",
+     "origin": "invented",
+     "data_set": "data/evaluation/pea_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better."
+    },
+    {
+     "key": "retrieval",
+     "what": "Finding the right passage",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "right passage among the first three 61.9%"
+     ],
+     "items": "63 questions",
+     "origin": "invented",
+     "data_set": "data/evaluation/retrieval_queries_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better. The limits of the search were chosen on these questions."
+    },
+    {
+     "key": "retrieval_held_back",
+     "what": "Finding the right passage, questions not used for tuning",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "right passage among the first three 69.2%",
+      "rightly no answer 71.4%"
+     ],
+     "items": "20 questions, 7 of them without an answer",
+     "origin": "invented",
+     "data_set": "data/evaluation/retrieval_heldout_synthetic.jsonl",
+     "scored": "at every change of the search",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "docs/evaluation/retrieval_results.json",
+     "note": "Unseen at the first run only; run again since. One author wrote the questions and the search."
+    },
+    {
+     "key": "letters_real",
+     "what": "Rejection letter reader on real letters",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "No real letter has been read. Needs letters with the owners' consent (I10, issue 186)."
+    },
+    {
+     "key": "bills_real",
+     "what": "Hospital bill reader on real bills",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "No real bill has been tried."
+    },
+    {
+     "key": "bills_hi_mr",
+     "what": "Hospital bill reader on Hindi and Marathi bills",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "All measured bills are in English."
+    },
+    {
+     "key": "other_documents",
+     "what": "Policy documents, discharge summaries and prescriptions",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "No score for any of them (K4)."
+    }
+   ]
+  },
+  "dawacheck": {
+   "name": "DawaCheck, medicine prices",
+   "plan_mark": {
+    "text": "Unseen list: at least 90% of scheduled medicines found, no wrong medicine",
+    "measured_by": null,
+    "gap": "There is no unseen list yet."
+   },
+   "coverage": [
+    {
+     "what": "Medicines with an NPPA ceiling",
+     "count": 11,
+     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "note": "one row for each strength and form"
+    },
+    {
+     "what": "Different ingredients",
+     "count": 6,
+     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "note": ""
+    },
+    {
+     "what": "Forms (tablet, capsule, ...)",
+     "count": 3,
+     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "note": ""
+    },
+    {
+     "what": "Prescription short forms explained",
+     "count": 16,
+     "counted_from": "dawacheck.prescription_translator.SHORTHAND_REFERENCE",
+     "note": ""
+    }
+   ],
+   "accuracy": [
+    {
+     "key": "medicines_known",
+     "what": "Medicine name to NPPA ceiling",
+     "standing": "known data, not an unseen score",
+     "figures": [
+      "right 94.2%"
+     ],
+     "items": "52 names",
+     "origin": "invented",
+     "data_set": "data/evaluation/dawacheck_mapping_synthetic.jsonl",
+     "scored": "on every pull request",
+     "reader": "the present code",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": "apps/api/app/evaluation/baseline/phase4_baseline.json",
+     "note": "A floor: below it the check fails, and the code may do better. The names were written for the few medicines in the table, so this does not say how many common medicines are found."
+    },
+    {
+     "key": "medicines_unseen",
+     "what": "Scheduled medicines from an unseen list",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "There is no unseen list yet (M8)."
+    },
+    {
+     "key": "medicine_photos",
+     "what": "Photos of strips and prescriptions",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "There is no measured photo reader (M4)."
+    }
+   ]
+  },
+  "schemesetu": {
+   "name": "SchemeSetu, government schemes",
+   "plan_mark": {
+    "text": "Unseen households: no wrong \"eligible\" or \"not eligible\"",
+    "measured_by": null,
+    "gap": "There is no unseen set yet."
+   },
+   "coverage": [
+    {
+     "what": "Schemes",
+     "count": 2,
+     "counted_from": "schemesetu.thresholds.SCHEME_CRITERIA",
+     "note": "PMJAY, MJPJAY"
+    },
+    {
+     "what": "Official pages cited",
+     "count": 4,
+     "counted_from": "schemesetu.thresholds.SCHEME_CRITERIA",
+     "note": ""
+    },
+    {
+     "what": "Schemes with an open gap in the sources",
+     "count": 1,
+     "counted_from": "schemesetu.thresholds.SCHEME_CRITERIA",
+     "note": ""
+    }
+   ],
+   "accuracy": [
+    {
+     "key": "households_unseen",
+     "what": "Eligibility for unseen households",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "There is no unseen set of household profiles yet."
+    }
+   ]
+  },
+  "daavisetu": {
+   "name": "DaaviSetu, before admission",
+   "plan_mark": {
+    "text": "Unseen admissions: a billing-desk reviewer accepts the package without adding a field",
+    "measured_by": null,
+    "gap": "There is no reviewer yet."
+   },
+   "coverage": [
+    {
+     "what": "Fields on our own information sheet",
+     "count": 6,
+     "counted_from": "daavisetu.schema.FORM_SECTIONS",
+     "note": "our own layout, not an insurer's form"
+    },
+    {
+     "what": "Insurers' forms in the package",
+     "count": 0,
+     "counted_from": "PDF files in packages/daavisetu/daavisetu",
+     "note": ""
+    },
+    {
+     "what": "Items on the general checklist",
+     "count": 7,
+     "counted_from": "daavisetu.readiness.BASELINE_ITEMS",
+     "note": "written by the team, not reviewed"
+    }
+   ],
+   "accuracy": [
+    {
+     "key": "admissions_unseen",
+     "what": "Pre-authorisation package for unseen admissions",
+     "standing": "not measured",
+     "figures": [],
+     "items": "",
+     "origin": "",
+     "data_set": null,
+     "scored": "",
+     "reader": "",
+     "changed_since_score": null,
+     "pass_mark": null,
+     "met": null,
+     "result_file": null,
+     "note": "No billing-desk person has looked at one."
+    }
+   ]
+  }
+ },
+ "reference_data": [
+  {
+   "key": "cghs_tier_1",
+   "module": "billnyay",
+   "name": "CGHS rates, Tier I cities",
+   "source": "CGHS Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI), 3 October 2025, effective 13 October 2025",
+   "effective": "2025-10-13",
+   "rows": 1998,
+   "rows_with_place": 1998,
+   "place": "code and page",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The memorandum names no end date; a new one would replace it",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": "40 random rows were compared with the page inside the team: no error"
+  },
+  {
+   "key": "cghs_other_cities",
+   "module": "billnyay",
+   "name": "CGHS rates, Tier II and Tier III cities",
+   "source": "CGHS Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI), 3 October 2025, effective 13 October 2025",
+   "effective": "2025-10-13",
+   "rows": 3996,
+   "rows_with_place": 3996,
+   "place": "code and page",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The memorandum names no end date; a new one would replace it",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "cghs_names",
+   "module": "billnyay",
+   "name": "Everyday names tied to one CGHS rate",
+   "source": "CGHS Office Memorandum F.No.5-16/CGHS(HQ)/HEC/2024(PartI)",
+   "effective": "2025-10-13",
+   "rows": 48,
+   "rows_with_place": 48,
+   "place": "page, with the code or the sentence",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The memorandum names no end date; a new one would replace it",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "cghs_package_lists",
+   "module": "billnyay",
+   "name": "What a CGHS package includes",
+   "source": "Annexures II to IV of the same memorandum",
+   "effective": "2025-10-13",
+   "rows": 48,
+   "rows_with_place": 48,
+   "place": "annexure, no page",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The memorandum names no end date; a new one would replace it",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": "The words that recognise a line are the team's own"
+  },
+  {
+   "key": "cghs_words",
+   "module": "billnyay",
+   "name": "Hospital words and other names of CGHS rows",
+   "source": "The team's own list; no outside source",
+   "effective": "not applicable",
+   "rows": 567,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The list waits for a review by a qualified person",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": "Marked in the files as not clinically reviewed"
+  },
+  {
+   "key": "expected_operations",
+   "module": "billnyay",
+   "name": "Diagnosis and expected operations",
+   "source": "The team's own list; no outside source",
+   "effective": "not applicable",
+   "rows": 6,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The list waits for a review by a qualified person (B9)",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "law_library",
+   "module": "billnyay",
+   "name": "Provisions the letters may cite",
+   "source": "IRDAI guidelines and acts, each with its link",
+   "effective": "each row has its own",
+   "rows": 5,
+   "rows_with_place": 1,
+   "place": "clause, read in the source",
+   "expires_on": null,
+   "review_by": "2027-03-12",
+   "review_reason": "Our own choice: 180 days after the text was read",
+   "due": "2027-03-12",
+   "reviewed_by": "nobody yet",
+   "note": "Rows that were not read in the source are not used as citations"
+  },
+  {
+   "key": "irdai_rules",
+   "module": "bimanyay",
+   "name": "IRDAI rules with their dates",
+   "source": "Circulars, guidelines and regulations of IRDAI, listed in data/legal_sources/README.md",
+   "effective": "each row has its own",
+   "rows": 9,
+   "rows_with_place": 9,
+   "place": "circular and clause",
+   "expires_on": null,
+   "review_by": "2027-03-27",
+   "review_reason": "Our own choice: 90 days after the text was read. News articles of 2026 speak of a newer health circular that nobody here has found (ADR-042)",
+   "due": "2027-03-27",
+   "reviewed_by": "nobody yet",
+   "note": "3 of them are replaced and kept for older letters"
+  },
+  {
+   "key": "complaint_periods",
+   "module": "bimanyay",
+   "name": "Periods for a complaint",
+   "source": "IRDAI circular 117/9/2024, IRDAI's page for policyholders, Insurance Ombudsman Rules 2017",
+   "effective": "each row has its own",
+   "rows": 3,
+   "rows_with_place": 3,
+   "place": "clause, rule or page",
+   "expires_on": null,
+   "review_by": "2027-03-27",
+   "review_reason": "Our own choice: 90 days after the text was read. News articles of 2026 speak of a newer health circular that nobody here has found (ADR-042)",
+   "due": "2027-03-27",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "nppa_ceilings",
+   "module": "dawacheck",
+   "name": "NPPA ceiling prices",
+   "source": "NPPA ceiling prices effective 1 April 2026 (curated subset)",
+   "effective": "2026-04-01",
+   "rows": 11,
+   "rows_with_place": 11,
+   "place": "order number and date",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own date: NPPA revises the ceilings every 1 April",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "medicine_gst",
+   "module": "dawacheck",
+   "name": "Highest GST on medicines",
+   "source": "Reports of the 56th GST Council meeting, not the notification itself",
+   "effective": "2025-09-22",
+   "rows": 1,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own date: checked again together with the NPPA ceilings",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "prescription_words",
+   "module": "dawacheck",
+   "name": "Prescription short forms",
+   "source": "Usual medical short forms; no document is recorded",
+   "effective": "not applicable",
+   "rows": 16,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The list waits for a review by a qualified person",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "scheme_criteria",
+   "module": "schemesetu",
+   "name": "Who can use a scheme",
+   "source": "Government pages, each with its link",
+   "effective": "each row has its own",
+   "rows": 2,
+   "rows_with_place": 2,
+   "place": "link to the page",
+   "expires_on": null,
+   "review_by": "2027-03-12",
+   "review_reason": "Our own choice: 180 days after the pages were read",
+   "due": "2027-03-12",
+   "reviewed_by": "nobody yet",
+   "note": "1 scheme has an open gap: the order itself was not read"
+  },
+  {
+   "key": "preauth_sheet",
+   "module": "daavisetu",
+   "name": "Fields and checklist before admission",
+   "source": "The team's own list; no outside source",
+   "effective": "not applicable",
+   "rows": 13,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The list waits for a review by a qualified person (a hospital billing desk)",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  }
+ ],
+ "result_files_left_out": {
+  "docs/evaluation/stress-load-heavy.json": "speed and stability under load. Its figures for reading letters come from generated letters the rules were made with; the rows on scans and photos are newer",
+  "docs/evaluation/stress-load-standard.json": "speed and stability under load. Its figures for reading letters come from generated letters the rules were made with; the rows on scans and photos are newer",
+  "docs/evaluation/stress-smoke.json": "speed and stability under load. Its figures for reading letters come from generated letters the rules were made with; the rows on scans and photos are newer"
+ }
+}
