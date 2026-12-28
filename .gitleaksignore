@@ -13,3 +13,5 @@ fab1f23165cd9650e25c0abb60b58c1786a217c4:apps/api/tests/test_telemetry_tracing.p
 8bb4ecac3b39e17062b1c1c3038733b2e54ebbf6:tests/chaos/chaos_harness.py:generic-api-key:44
 # A made-up "Pre-Auth Ref. No." in an invented letter (evaluation set heldout10). Not a credential.
 f2a184d17e15a23c2edbd0a7adca3021c28994a9:data/evaluation/denial_letters_heldout10_synthetic.jsonl:generic-api-key:1
+# A made-up "Pre-Auth Ref. No." in a masking test. Not a credential.
+cf99165626affcc731f5f7ffac2baaefb6d9e179:packages/kadi/tests/test_redaction_unlabelled.py:generic-api-key:22

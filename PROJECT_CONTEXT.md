@@ -20,7 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-28, plan item K3c, stated reason — branch `feat/kadi-letter-reason`, on top of PR 274):** one ranking chooses the insurer's reason and orders the options (ADR-064). Scored once on 36 unseen letters:
+- **Newest (2026-12-28, plan item K5, masking — branch `feat/kadi-masking-unlabelled`, on top of PR 275):** names, record numbers, phones and home addresses without a usual label are masked (ADR-065). Scored once on 36 unseen invented documents:
+  29.2% of personal details missed (69.6% before; limit 5%, **not met**), needed content lost 0.3% (limit 2%). Improved after the score, without a new unseen score. Details in section 8. Next: K3d (claimed amount), I5; K5b (a name-finding model) needs a decision.
+- **Before that (2026-12-28, plan item K3c, stated reason — branch `feat/kadi-letter-reason`, on top of PR 274):** one ranking chooses the insurer's reason and orders the options (ADR-064). Scored once on 36 unseen letters:
   recall 84.6% (needs 80%), wrong values 1.5% (limit 3%): **the pass mark is met for the first time**, on invented letters only. Details in section 8. Next: K5 (masking), K3d (claimed amount), I5.
 - **Before that (2026-12-27, plan item K3b, amounts — branch `feat/kadi-letter-amounts`, on top of `feat/kadi-letter-reader-k3`):** claimed, paid and refused amounts are read from rows, tables and more sentences (ADR-063). Scored once on 36 unseen letters:
   recall 82.1% (needs 80%, met), wrong values 4.3% (limit 3%, **not met**, 12 of 14 are the stated reason). Details in section 8. Next then: K3c.
@@ -243,6 +245,13 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-28) — Masking without labels (K5, branch `feat/kadi-masking-unlabelled`)
+- **Files:** `kadi/privacy/name_runs.py` and `name_words.py` (names by common words and by place), `record_numbers.py`, `addresses.py`; `names.py` and `redaction.py` use them. Scorer: `app/evaluation/masking.py`.
+- **Rules (ADR-065):** organisations, office addresses, dates, amounts, strengths and public references (also `DEN-` codes, which BillNyay reads) stay readable. Tests run every CGHS procedure name through the masking; run them after any change to a rule.
+- **Measured** on `masking_heldout` (36 documents by three blind authors, plan and documents committed first): missed 150 of 513 (357 before), lost 1 of 363. The limit of 5% is not met. After reading the misses: 46 of 513 on the same documents, which is not a score. Write-up: `docs/evaluation/masking.md`.
+- **The set is spent.** A next score needs new documents.
+- **Open:** uncommon names, single first names, short numbers without a label (K5b); never tried on real documents; Hindi and Marathi lists unreviewed. Do not write that names or numbers are "never sent".
 
 ### Task (2026-12-28) — Letter reader: the stated reason (K3c, branch `feat/kadi-letter-reason`)
 - **Files:** `kadi/denial_letter/reason_rank.py` (the ranking), `reason_lexicon.py` (words and sentence shapes, moved out of `reason.py`; also used by `answers.py`), `reason.py` and `reason_options.py` (thin, both use the ranking).
@@ -677,7 +686,7 @@ arogyarakshak/
 - `redact_pii` masks labelled record numbers (UHID, MRN, bill, invoice, claim, policy, admission, registration, member, IP, OP; some Hindi and Marathi labels). Since 2026-12-10 also patient/hospital/IPD/OPD/"Reg." numbers, CCN, pre-auth, TPA, health and ration cards, PM-JAY beneficiary IDs, URN, lab, sample, employee, voter ID, passport and driving licence. "Ref No" is not masked (IRDAI circular citations use it).
 - Both Groq call sites (Kadi extraction, BillNyay `GroqClient`) send masked text; the patient name is read locally by `labelled_patient_name`.
 - BimaNyay's failure log no longer writes the policy number.
-- Unlabelled identifiers are still not masked. No live Groq call or real document was checked.
+- Unlabelled identifiers were not masked then (since 2026-12-28 many are, see K5). No live Groq call or real document was checked.
 - The exam checkout (`test/thorough-testing`, PR #205) and its running images do not have this change: for the exam, describe the old behaviour.
 
 ### Task (2026-12-08) — Phase 0, exam freeze
@@ -1140,9 +1149,10 @@ Phase 5: Submission & Demo Polish (FUTURE)
 
 ## 11. Known Issues
 
-### 5. Unlabelled identifiers survive redaction (labelled record numbers fixed 2026-12-08)
-- **Problem:** `kadi/privacy/redaction.py` masks identifiers by label or digit shape; a name or number without either passes through, to the stored excerpt and to Groq.
-- **Next:** check against real documents.
+### 5. Some personal details survive masking (much reduced 2026-12-28, K5)
+- **Problem:** `kadi/privacy` masks by labels, shapes, common names and place on the page. Uncommon names, single first names and short numbers without a label still pass, to the stored excerpt and to Groq.
+- **Measured:** 29.2% missed on 36 unseen invented documents (limit 5%); rules improved since, not scored again (`docs/evaluation/masking.md`).
+- **Next:** K5b, a name-finding model on our own server; then consented real documents.
 
 ### 4. Mobile build tooling carries 17 unfixable advisories (open, 2026-11-25)
 - **Problem:** `tar`, `image-size`, `glob`, `minimatch` and `uuid` inside Expo SDK 52 have fixes only in incompatible major versions.
@@ -1425,7 +1435,7 @@ See section 8. New: `scripts/synthetic_corpus/` (README inside), ADR-039, `docke
 
 ### 2026-12-13 — Optional model pass for the rejection-letter reader (week plan task 2.3)
 - **Added** `kadi/denial_letter/model_pass.py` (`fill_gaps`), `LetterFact.source` (`rules`/`model`), setting `DENIAL_LETTER_LLM_ENABLED` (default off; needs `GROQ_API_KEY`; documented in `docs/configuration/environment-variables.md` and `.env.example`), and the `kadi.denial_letter` entry in the `kadi-llm-and-privacy-below-root` import contract. ADR-038 amended.
-- **Guards:** fills only `not_found` fields among `insurer_name`, `stated_reason`, `clause_cited`; the model returns a quote, never a value; the quote must appear in the original letter and have the right shape; the letter is masked with `redact_pii` first (so names and policy/claim numbers are never sent); any failure returns the rules' reading. Works with no key (the default).
+- **Guards:** fills only `not_found` fields among `insurer_name`, `stated_reason`, `clause_cited`; the model returns a quote, never a value; the quote must appear in the original letter and have the right shape; the letter is masked with `redact_pii` first (so most names and policy/claim numbers are not sent; see K5 for what is missed); any failure returns the rules' reading. Works with no key (the default).
 - **Tests:** 10 in `packages/kadi/tests/test_denial_letter_model_pass.py` plus 3 endpoint tests, all with a fake model, no network. Removing the quote check makes the invented-value tests fail. 304 related tests pass in Docker; lint clean; OpenAPI snapshot additive (the `source` field).
 - **Not verified:** the prompt has never been run against a real model, and the pass is not scored on the dev letters. `lint-imports` itself was not run (only the architecture tests). Treat the pass as unproven until both are done.
 

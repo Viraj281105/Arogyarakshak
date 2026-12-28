@@ -9,7 +9,7 @@ A name found once is then masked wherever else it appears.
 import re
 from typing import Collection, List, Set
 
-from kadi.privacy.addresses import ADDRESS_LINE as _ADDRESS_LINE
+from kadi.privacy.addresses import ADDRESS_LINE as _ADDRESS_LINE, first_column
 from kadi.privacy.name_runs import ENDING, find_unlabelled_names, is_common_name, is_organisation_ahead
 
 _SPACE = r"[^\S\n]"
@@ -94,7 +94,7 @@ _NOT_A_PERSON = re.compile(
     re.IGNORECASE,
 )
 _ORGANISATION_NEXT = re.compile(
-    rf"^{_SPACE}*(?:\w+{_SPACE}+)?(?:hospital|clinic|labs?|pathlabs|nursing|medical|institute)\b", re.IGNORECASE)
+    rf"^{_SPACE}?(?:\w+{_SPACE})?(?:hospital|clinic|labs?|pathlabs|nursing|medical|institute)\b", re.IGNORECASE)
 
 
 def find_names(text: str) -> Set[str]:
@@ -130,13 +130,18 @@ def mask_address_blocks(text: str, mark: str) -> str:
         for j in range(i + 1, min(i + 6, len(lines))):
             if not lines[j].strip() or _BLOCK_END.match(lines[j]) or not _ADDRESS_LINE.search(lines[j]):
                 break
-            lines[j] = mark
+            lines[j] = first_column(lines[j], mark)
     return "\n".join(lines)
+
+
+# "श्री [REDACTED]": in text masked once already, only the title is left.
+_BARE_TITLES = frozenset("श्री श्रीमती श्रीमति श्रीमान सुश्री सौ कु कुमारी डॉ डा चि स्व कै".split())
 
 
 def all_names(text: str) -> Set[str]:
     """Names beside a cue, and names shown by a common name word or by their place."""
-    return find_names(text) | find_unlabelled_names(text)
+    found = find_names(text) | find_unlabelled_names(text)
+    return {name for name in found if name.strip(" .") not in _BARE_TITLES}
 
 
 def _spellings(part: str) -> Set[str]:

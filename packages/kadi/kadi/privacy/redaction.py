@@ -11,7 +11,9 @@ denial codes, insurer reasons and policy clauses. So direct identifiers are stri
 the clinical and billing content the agents need is preserved.
 
 Scope note: this removes *direct* identifiers (name, phone, government ID, email,
-address, and hospital, policy, bill and claim record numbers). It is not formal anonymisation — a diagnosis plus a hospital name can still be
+address, and hospital, policy, bill and claim record numbers), by labels, shapes, common
+names and place on the page (ADR-065). It misses some: see docs/evaluation/masking.md for how
+many. It is not formal anonymisation — a diagnosis plus a hospital name can still be
 re-identifying in a small population. Documentation must not claim more than this.
 """
 
@@ -20,7 +22,7 @@ from typing import List, Optional, Pattern, Tuple
 
 from kadi.privacy.addresses import mask_home_addresses
 from kadi.privacy.names import all_names, mask_address_blocks, mask_names
-from kadi.privacy.record_numbers import find_record_numbers, mask_record_numbers
+from kadi.privacy.record_numbers import find_record_numbers, mask_quoted_parts, mask_record_numbers
 
 REDACTION_MARK = "[REDACTED]"
 
@@ -70,8 +72,8 @@ _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI: List[Tuple[Pattern[str], str]] = [
             r"पिता[^\S\n]*का[^\S\n]*नाम|माता[^\S\n]*का[^\S\n]*नाम|"  # father's/mother's name (Hindi)
             r"वडिलांचे[^\S\n]*नाव|आईचे[^\S\n]*नाव|"  # father's/mother's name (Marathi)
             r"पति[^\S\n]*/?[^\S\n]*पत्नी[^\S\n]*का[^\S\n]*नाम|"  # spouse's name (Hindi)
-            r"नाम|नाव"  # bare "name" (Hindi / Marathi) — kept last, most general
-            r")" + _LABEL_SEPARATOR + r")[^\n]+",
+            r"नाम|नाव"  # bare "name" (Hindi / Marathi) — kept last, most general; not a table heading
+            r")" + _LABEL_SEPARATOR + r")(?!तपशील|विवरण)[^\n]+",
             re.MULTILINE,
         ),
         r"\g<label>" + REDACTION_MARK,
@@ -101,7 +103,7 @@ _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI: List[Tuple[Pattern[str], str]] = [
 # ID, voter ID, passport and driving licence. "Ref No" is deliberately NOT a label: denial letters
 # cite IRDAI circulars as "Ref No. IRDAI/HLT/REG/CIR/...", which BimaNyay needs intact.
 _RECORD_NUMBER_LABEL = (
-    r"(?<!\w)(?:(?:uhid|mrn|ccn|urn|driving[^\S\n]*licen[cs]e)(?:[^\S\n]*(?:no|number|id)\b)?|"
+    r"(?<!\w)(?:(?:uhid|mrn|ccn(?![a-z])|urn|driving[^\S\n]*licen[cs]e)(?:[^\S\n]*(?:no|number|id)\b)?|"
     r"(?:policy|bill|invoice|claim|admission|registration|reg\.?|membership|member|ip|op|ipd|opd|"
     r"patient|hospital|pre[^\S\n]?-?auth(?:ori[sz]ation)?|tpa|card|employee|pmjay|beneficiary|"
     r"lab|sample|voter|epic|passport)"
@@ -127,7 +129,7 @@ _PATIENT_NAME_RE = re.compile(
 )
 
 _DATE_VALUE = (
-    r"(?:\d{1,4}[/.\-]\w{1,9}[/.\-]\d{1,4}|\d{1,2}(?:st|nd|rd|th)?[^\S\n]+[^\W\d_]+,?[^\S\n]+\d{4}|"
+    r"(?:[\dOol]{1,4}[/.\-]\w{1,9}[/.\-][\dOol]{1,4}|\d{1,2}[^\S\n]+[\u0900-\u0963]+,?[^\S\n]+\d{4}|\d{1,2}(?:st|nd|rd|th)?[^\S\n]+[^\W\d_]+,?[^\S\n]+\d{4}|"
     r"[^\W\d_]+[^\S\n]+\d{1,2},?[^\S\n]+\d{4})"
 )
 _LABEL_END = r"[^\S\n]*(?:(?:no|number)\b\.?)?[^\S\n]*[:.#\-]?[^\S\n]*)"
@@ -136,7 +138,7 @@ _LABEL_END = r"[^\S\n]*(?:(?:no|number)\b\.?)?[^\S\n]*[:.#\-]?[^\S\n]*)"
 _LABELLED_VALUE_PATTERNS: List[Tuple[Pattern[str], str]] = [
     (
         re.compile(
-            r"(?P<label>(?<![\w\u0900-\u0963])(?:d\.?o\.?b\.?|date[^\S\n]of[^\S\n]birth|birth[^\S\n]?date|born(?:[^\S\n]on)?|"
+            r"(?P<label>(?<![\w\u0900-\u0963])(?:d\.?o\.?b\.?|date[^\S\n]of[^\S\n]birth|birth[^\S\n]?date|(?<!new )born(?:[^\S\n]on)?|"
             r"जन्म(?:[^\S\n]?(?:तारीख|तिथि|दिनांक|दि\.?))?|ज\.?[^\S\n]?(?:ता|दि)\.)[^\S\n]*[:\-]?[^\S\n]*)" + _DATE_VALUE,
             re.IGNORECASE,
         ),
@@ -165,11 +167,11 @@ _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
     # 2-4-4-4 with spaces or hyphens (e.g. "91-2345-6789-0123"). Checked before Aadhaar
     # (12 digits) so a 14-digit ABHA number is never left with a redacted 12-digit
     # substring and 2 stray leading digits.
-    (re.compile(r"(?<![\d₹])\b\d{2}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b(?![\d])"), REDACTION_MARK),
+    (re.compile(r"(?<![A-Za-z\d₹])\d{2}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}(?![A-Za-z\d])"), REDACTION_MARK),
     # Aadhaar: 12 digits, optionally grouped 4-4-4. Checked before phone numbers.
-    (re.compile(r"(?<![\d₹])\b\d{4}[ -]?\d{4}[ -]?\d{4}\b(?![\d])"), REDACTION_MARK),
+    (re.compile(r"(?<![A-Za-z\d₹])\d{4}[ -]?\d{4}[ -]?\d{4}(?![A-Za-z\d])"), REDACTION_MARK),
     # PAN: AAAAA9999A
-    (re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), REDACTION_MARK),
+    (re.compile(r"\b[A-Z]{5} ?\d{4} ?[A-Z]\b"), REDACTION_MARK),
     # Indian mobile number, optionally +91 prefixed. Not preceded by a currency symbol,
     # so billed amounts are never mistaken for phone numbers.
     (
@@ -184,7 +186,7 @@ _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
     ),
     (re.compile(r"(?<![\d₹.,/\-])0\d{2,4}[ -]\d{6,8}\b(?![.,]?\d)"), REDACTION_MARK),
     # A number already part-hidden by its sender ("XXXX XXXX 4821") still shows its last digits.
-    (re.compile(r"(?<![\w*])[Xx*](?:[ \-]?[Xx*]){1,20}[ \-]?\d{2,6}\b"), REDACTION_MARK),
+    (re.compile(r"(?<![\w*])[Xx*](?:[ \-]?[Xx*]){1,20}[ \-]?(?=[\dOol]*\d)[\dOol]{2,6}\b"), REDACTION_MARK),
     # Beside a phone label anywhere on the line, however it is grouped. Toll-free lines are not personal.
     (
         re.compile(
@@ -199,6 +201,24 @@ _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
 ]
 
 
+_FIGURE = r"[\dOolI]"
+# A phone number in groups of any size: a mobile (ten figures, from 6 to 9) or a landline (0 and nine or ten more).
+_GROUPED_PHONE = re.compile(
+    rf"(?<![A-Za-z\d₹.,/\-])(?:\(?\+?(?:00)?91\)?[ .\-]{{0,2}}|[0Oo०][ .\-]?)?[6-9६-९](?:[ .\-]?{_FIGURE}){{9}}(?![\w]|[.,/\-]\d)|"
+    rf"(?<![A-Za-z\d₹.,/\-])[0Oo०][1-8१-८]{_FIGURE}{{1,3}}[ \-]{{1,2}}{_FIGURE}(?:[ \-]?{_FIGURE}){{5,7}}(?![\w]|[.,/\-]\d)"
+)
+
+
+def _mask_grouped_phones(text: str) -> str:
+    def mask(m: "re.Match[str]") -> str:
+        groups = [int(g) for g in re.split(r"[ .\-]+", m.group()) if g.isdigit()]
+        priced = any(a * b == c for a, b, c in zip(groups, groups[1:], groups[2:]))  # "7500 2 15000" is a bill line
+        figures = sum(c.isdigit() for c in m.group())
+        return m.group() if priced or figures < 6 else REDACTION_MARK
+
+    return _GROUPED_PHONE.sub(mask, text)
+
+
 def redact_pii(text: str) -> str:
     """Removes direct personal identifiers, preserving clinical and billing content.
 
@@ -211,18 +231,19 @@ def redact_pii(text: str) -> str:
     # Names first: the patterns below would remove the cues that show where a name is.
     names = all_names(text)
     redacted = mask_home_addresses(mask_address_blocks(text, REDACTION_MARK), names, REDACTION_MARK)
-    redacted = mask_record_numbers(mask_names(redacted, names, REDACTION_MARK), REDACTION_MARK)
+    redacted = mask_names(redacted, names, REDACTION_MARK)
     for pattern, replacement in _LABELLED_VALUE_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _LABELLED_IDENTIFIER_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _LABELLED_IDENTIFIER_PATTERNS_DEVANAGARI:
         redacted = pattern.sub(replacement, redacted)
+    redacted = mask_record_numbers(_mask_grouped_phones(redacted), REDACTION_MARK)
     for pattern, replacement in _RECORD_NUMBER_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _FREE_IDENTIFIER_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
-    return redacted
+    return mask_quoted_parts(redacted, text, REDACTION_MARK)
 
 
 def labelled_patient_name(text: str) -> Optional[str]:

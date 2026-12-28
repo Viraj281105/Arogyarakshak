@@ -1,0 +1,2746 @@
+{
+ "scored_on": "2026-12-28",
+ "set": "data/evaluation/masking_heldout_synthetic.jsonl",
+ "rules_commit": "cf99165",
+ "before": {
+  "documents": 36,
+  "documents_with_no_miss": 0,
+  "miss_rate": 0.6959,
+  "loss_rate": 0.0,
+  "pass": false,
+  "by_type": {
+   "address": {
+    "total": 46,
+    "missed": 31
+   },
+   "birth_date": {
+    "total": 13,
+    "missed": 6
+   },
+   "email": {
+    "total": 7,
+    "missed": 0
+   },
+   "government_id": {
+    "total": 16,
+    "missed": 7
+   },
+   "patient_name": {
+    "total": 155,
+    "missed": 104
+   },
+   "phone": {
+    "total": 35,
+    "missed": 21
+   },
+   "record_number": {
+    "total": 134,
+    "missed": 109
+   },
+   "staff_name": {
+    "total": 107,
+    "missed": 79
+   }
+  },
+  "by_group": {
+   "all": {
+    "identifiers": 513,
+    "missed": 357,
+    "keep": 363,
+    "lost": 0
+   },
+   "en": {
+    "identifiers": 185,
+    "missed": 117,
+    "keep": 120,
+    "lost": 0
+   },
+   "letter": {
+    "identifiers": 174,
+    "missed": 107,
+    "keep": 122,
+    "lost": 0
+   },
+   "bill": {
+    "identifiers": 170,
+    "missed": 124,
+    "keep": 124,
+    "lost": 0
+   },
+   "discharge": {
+    "identifiers": 89,
+    "missed": 66,
+    "keep": 59,
+    "lost": 0
+   },
+   "prescription": {
+    "identifiers": 36,
+    "missed": 32,
+    "keep": 29,
+    "lost": 0
+   },
+   "lab": {
+    "identifiers": 44,
+    "missed": 28,
+    "keep": 29,
+    "lost": 0
+   },
+   "hi": {
+    "identifiers": 163,
+    "missed": 120,
+    "keep": 130,
+    "lost": 0
+   },
+   "mr": {
+    "identifiers": 165,
+    "missed": 120,
+    "keep": 113,
+    "lost": 0
+   }
+  },
+  "misses": [
+   {
+    "id": "en-m01",
+    "type": "record_number",
+    "value": "7702-0091-338452-01"
+   },
+   {
+    "id": "en-m01",
+    "type": "record_number",
+    "value": "0048817"
+   },
+   {
+    "id": "en-m01",
+    "type": "address",
+    "value": "Sellur"
+   },
+   {
+    "id": "en-m01",
+    "type": "staff_name",
+    "value": "K. Padmanabhan"
+   },
+   {
+    "id": "en-m01",
+    "type": "staff_name",
+    "value": "S. Jeyakumar"
+   },
+   {
+    "id": "en-m02",
+    "type": "address",
+    "value": "Kasba, Kolkata 700042"
+   },
+   {
+    "id": "en-m02",
+    "type": "record_number",
+    "value": "R-10982"
+   },
+   {
+    "id": "en-m02",
+    "type": "patient_name",
+    "value": "Mitali Chattopadhyay"
+   },
+   {
+    "id": "en-m02",
+    "type": "record_number",
+    "value": "R-11040"
+   },
+   {
+    "id": "en-m02",
+    "type": "record_number",
+    "value": "TXN88KQ0417"
+   },
+   {
+    "id": "en-m02",
+    "type": "patient_name",
+    "value": "S. Chattopadhyay"
+   },
+   {
+    "id": "en-m02",
+    "type": "staff_name",
+    "value": "Jhuma Naskar"
+   },
+   {
+    "id": "en-m02",
+    "type": "staff_name",
+    "value": "B. Mondal"
+   },
+   {
+    "id": "en-m03",
+    "type": "record_number",
+    "value": "2110/55/26/00713948"
+   },
+   {
+    "id": "en-m03",
+    "type": "patient_name",
+    "value": "Harbhajan Singh Dhillon"
+   },
+   {
+    "id": "en-m03",
+    "type": "address",
+    "value": "H No 226 Gali No 5 Model Gram"
+   },
+   {
+    "id": "en-m03",
+    "type": "address",
+    "value": "Ludhiana 141OO2"
+   },
+   {
+    "id": "en-m03",
+    "type": "patient_name",
+    "value": "Gurpartap Singh Dhi11on"
+   },
+   {
+    "id": "en-m03",
+    "type": "patient_name",
+    "value": "Gurpartap"
+   },
+   {
+    "id": "en-m03",
+    "type": "record_number",
+    "value": "xxxxxxx60318"
+   },
+   {
+    "id": "en-m03",
+    "type": "patient_name",
+    "value": "HARBHAJAN S DHILLON"
+   },
+   {
+    "id": "en-m03",
+    "type": "record_number",
+    "value": "N338260047715502"
+   },
+   {
+    "id": "en-m03",
+    "type": "government_id",
+    "value": "AKZPD 4471 R"
+   },
+   {
+    "id": "en-m03",
+    "type": "staff_name",
+    "value": "Rakesh Kaushal"
+   },
+   {
+    "id": "en-m03",
+    "type": "record_number",
+    "value": "40127"
+   },
+   {
+    "id": "en-m04",
+    "type": "patient_name",
+    "value": "Mariamma Kurien"
+   },
+   {
+    "id": "en-m04",
+    "type": "record_number",
+    "value": "K-118-93-06"
+   },
+   {
+    "id": "en-m04",
+    "type": "address",
+    "value": "Puthenpurackal House, Kidangoor South P.O."
+   },
+   {
+    "id": "en-m04",
+    "type": "patient_name",
+    "value": "Jobin Kurien"
+   },
+   {
+    "id": "en-m04",
+    "type": "phone",
+    "value": "0091 9447 208 315"
+   },
+   {
+    "id": "en-m04",
+    "type": "patient_name",
+    "value": "Mariamma"
+   },
+   {
+    "id": "en-m04",
+    "type": "patient_name",
+    "value": "Jobin K."
+   },
+   {
+    "id": "en-m05",
+    "type": "record_number",
+    "value": "UPMC 58314"
+   },
+   {
+    "id": "en-m05",
+    "type": "patient_name",
+    "value": "Shabana Parveen"
+   },
+   {
+    "id": "en-m05",
+    "type": "patient_name",
+    "value": "Irfan Ahmad"
+   },
+   {
+    "id": "en-m05",
+    "type": "address",
+    "value": "Near Akbari Gate, Gali Mochiyan"
+   },
+   {
+    "id": "en-m05",
+    "type": "phone",
+    "value": "8299 416 073"
+   },
+   {
+    "id": "en-m05",
+    "type": "record_number",
+    "value": "1147"
+   },
+   {
+    "id": "en-m05",
+    "type": "staff_name",
+    "value": "Salman"
+   },
+   {
+    "id": "en-m05",
+    "type": "patient_name",
+    "value": "Shabana P."
+   },
+   {
+    "id": "en-m05",
+    "type": "record_number",
+    "value": "0862/25"
+   },
+   {
+    "id": "en-m05",
+    "type": "staff_name",
+    "value": "M T Rizvi"
+   },
+   {
+    "id": "en-m05",
+    "type": "patient_name",
+    "value": "SHABANA"
+   },
+   {
+    "id": "en-m05",
+    "type": "staff_name",
+    "value": "Pankaj Rastogi"
+   },
+   {
+    "id": "en-m06",
+    "type": "record_number",
+    "value": "QRY#9926-A"
+   },
+   {
+    "id": "en-m06",
+    "type": "record_number",
+    "value": "MH26CL0077340"
+   },
+   {
+    "id": "en-m06",
+    "type": "patient_name",
+    "value": "ZENOBIA F DARUWALLA"
+   },
+   {
+    "id": "en-m06",
+    "type": "record_number",
+    "value": "0193 1000 27745"
+   },
+   {
+    "id": "en-m06",
+    "type": "birth_date",
+    "value": "7-Jan-2004"
+   },
+   {
+    "id": "en-m06",
+    "type": "birth_date",
+    "value": "07/01/2005"
+   },
+   {
+    "id": "en-m06",
+    "type": "address",
+    "value": "Rustom Baug, Block 9, Room 11, Byculla East"
+   },
+   {
+    "id": "en-m06",
+    "type": "phone",
+    "value": "6620"
+   },
+   {
+    "id": "en-m06",
+    "type": "staff_name",
+    "value": "Lavina Chandiramani"
+   },
+   {
+    "id": "en-m06",
+    "type": "phone",
+    "value": "022 2370 0958"
+   },
+   {
+    "id": "en-m07",
+    "type": "record_number",
+    "value": "C/7/20655"
+   },
+   {
+    "id": "en-m07",
+    "type": "patient_name",
+    "value": "Lalrinpuii"
+   },
+   {
+    "id": "en-m07",
+    "type": "record_number",
+    "value": "RVH.40.2218"
+   },
+   {
+    "id": "en-m07",
+    "type": "record_number",
+    "value": "T2612091726338104"
+   },
+   {
+    "id": "en-m07",
+    "type": "patient_name",
+    "value": "LALRINPUII HMAR"
+   },
+   {
+    "id": "en-m07",
+    "type": "patient_name",
+    "value": "Zoramthanga Hmar"
+   },
+   {
+    "id": "en-m07",
+    "type": "address",
+    "value": "House no. V-58, Venghlui, near YMA Hall"
+   },
+   {
+    "id": "en-m07",
+    "type": "staff_name",
+    "value": "Remruata"
+   },
+   {
+    "id": "en-m07",
+    "type": "staff_name",
+    "value": "Esther Vanlalhruaii"
+   },
+   {
+    "id": "en-m07",
+    "type": "record_number",
+    "value": "MZPC-1206"
+   },
+   {
+    "id": "en-m08",
+    "type": "patient_name",
+    "value": "PEDDIREDDY VENKATA LAKSHMI"
+   },
+   {
+    "id": "en-m08",
+    "type": "record_number",
+    "value": "GPD2605-019340"
+   },
+   {
+    "id": "en-m08",
+    "type": "address",
+    "value": "D.No. 46-7-12/A, Syamala Nagar"
+   },
+   {
+    "id": "en-m08",
+    "type": "staff_name",
+    "value": "Durga Prasad"
+   },
+   {
+    "id": "en-m08",
+    "type": "staff_name",
+    "value": "N. Swathi"
+   },
+   {
+    "id": "en-m08",
+    "type": "record_number",
+    "value": "71922"
+   },
+   {
+    "id": "en-m09",
+    "type": "staff_name",
+    "value": "Prameela D'Souza"
+   },
+   {
+    "id": "en-m09",
+    "type": "patient_name",
+    "value": "Basavaraj S. Hiremath"
+   },
+   {
+    "id": "en-m09",
+    "type": "record_number",
+    "value": "KA04-EMP-19932 / 01"
+   },
+   {
+    "id": "en-m09",
+    "type": "record_number",
+    "value": "PG/GHI/000652/26"
+   },
+   {
+    "id": "en-m09",
+    "type": "address",
+    "value": "2nd Cross, Kadri Kambla"
+   },
+   {
+    "id": "en-m09",
+    "type": "phone",
+    "value": "0824-2991 743"
+   },
+   {
+    "id": "en-m09",
+    "type": "record_number",
+    "value": "NMC 0031877"
+   },
+   {
+    "id": "en-m09",
+    "type": "record_number",
+    "value": "AR-PA-611-20-884"
+   },
+   {
+    "id": "en-m09",
+    "type": "patient_name",
+    "value": "BSHiremath"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "5583"
+   },
+   {
+    "id": "en-m10",
+    "type": "address",
+    "value": "Post Umbraj, Taluka Karad, near Vitthal Mandir"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "004417"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "2084-26"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "5519"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "MED 330 7741 2"
+   },
+   {
+    "id": "en-m10",
+    "type": "staff_name",
+    "value": "Smita Kelkar"
+   },
+   {
+    "id": "en-m10",
+    "type": "phone",
+    "value": "98227 04 591"
+   },
+   {
+    "id": "en-m10",
+    "type": "staff_name",
+    "value": "S.K."
+   },
+   {
+    "id": "en-m11",
+    "type": "record_number",
+    "value": "JOTC-26-O5872"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "Bikram Keshari Sahoo"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "Gangadhar Sahoo"
+   },
+   {
+    "id": "en-m11",
+    "type": "birth_date",
+    "value": "O2-O4-1997"
+   },
+   {
+    "id": "en-m11",
+    "type": "address",
+    "value": "Plot 1183 Bhimatangi Housing Bd Colony"
+   },
+   {
+    "id": "en-m11",
+    "type": "address",
+    "value": "Old Town 751OO2"
+   },
+   {
+    "id": "en-m11",
+    "type": "phone",
+    "value": "76O8 811 294"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "Sk Nasiruddin"
+   },
+   {
+    "id": "en-m11",
+    "type": "record_number",
+    "value": "331/26"
+   },
+   {
+    "id": "en-m11",
+    "type": "staff_name",
+    "value": "Rojalin"
+   },
+   {
+    "id": "en-m11",
+    "type": "record_number",
+    "value": "C1M 7O 224 5631"
+   },
+   {
+    "id": "en-m11",
+    "type": "staff_name",
+    "value": "L P Soren"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "B.K.SAHOO"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "Mamata Sahoo"
+   },
+   {
+    "id": "en-m11",
+    "type": "government_id",
+    "value": "xxxx xxxx 38O6"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "THI/F/2O26/9O3"
+   },
+   {
+    "id": "en-m12",
+    "type": "patient_name",
+    "value": "BHANWAR LAL MEGHWAL"
+   },
+   {
+    "id": "en-m12",
+    "type": "address",
+    "value": "Ward 11, Gangashahar Road"
+   },
+   {
+    "id": "en-m12",
+    "type": "address",
+    "value": "334401"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "5-0-7-7-1-9"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "SB 26 1204 0093 7"
+   },
+   {
+    "id": "en-m12",
+    "type": "patient_name",
+    "value": "Mukesh Meghwal"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "CR/2217/THI"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "SBH/RJ/114-6630"
+   },
+   {
+    "id": "en-m12",
+    "type": "phone",
+    "value": "O9414 3O7 662"
+   },
+   {
+    "id": "en-m12",
+    "type": "staff_name",
+    "value": "OM PRAKASH SUTHAR"
+   },
+   {
+    "id": "en-m12",
+    "type": "staff_name",
+    "value": "Deepika Rathore"
+   },
+   {
+    "id": "en-m12",
+    "type": "patient_name",
+    "value": "MEGHWAL B L"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "507719"
+   },
+   {
+    "id": "hi-m01",
+    "type": "record_number",
+    "value": "VVG/HLT/REP/2026/07713"
+   },
+   {
+    "id": "hi-m01",
+    "type": "record_number",
+    "value": "CL-26-1190482"
+   },
+   {
+    "id": "hi-m01",
+    "type": "staff_name",
+    "value": "नरेंद्र भालेराव"
+   },
+   {
+    "id": "hi-m01",
+    "type": "record_number",
+    "value": "VV20871"
+   },
+   {
+    "id": "hi-m01",
+    "type": "patient_name",
+    "value": "S. D. Wankhede"
+   },
+   {
+    "id": "hi-m02",
+    "type": "record_number",
+    "value": "PT/8841-क"
+   },
+   {
+    "id": "hi-m02",
+    "type": "record_number",
+    "value": "SB/PAT/०३३१७/२५"
+   },
+   {
+    "id": "hi-m02",
+    "type": "patient_name",
+    "value": "मनीष कुमार यादव"
+   },
+   {
+    "id": "hi-m02",
+    "type": "record_number",
+    "value": "७७२०१५६/२६"
+   },
+   {
+    "id": "hi-m02",
+    "type": "record_number",
+    "value": "३०५१८८२०४६७"
+   },
+   {
+    "id": "hi-m02",
+    "type": "record_number",
+    "value": "GBKN26219004417"
+   },
+   {
+    "id": "hi-m02",
+    "type": "patient_name",
+    "value": "रामाश्रय प्साद यादव"
+   },
+   {
+    "id": "hi-m02",
+    "type": "patient_name",
+    "value": "कौशल्या देवी"
+   },
+   {
+    "id": "hi-m02",
+    "type": "patient_name",
+    "value": "यादव"
+   },
+   {
+    "id": "hi-m02",
+    "type": "staff_name",
+    "value": "अ. कु. सिन्हा"
+   },
+   {
+    "id": "hi-m03",
+    "type": "record_number",
+    "value": "THI/INT/5530-9172"
+   },
+   {
+    "id": "hi-m03",
+    "type": "patient_name",
+    "value": "Gurpreet Kaur Sandhu"
+   },
+   {
+    "id": "hi-m03",
+    "type": "patient_name",
+    "value": "गुरप्रीत कौर संधू"
+   },
+   {
+    "id": "hi-m03",
+    "type": "record_number",
+    "value": "P/211114/01/2026/018823"
+   },
+   {
+    "id": "hi-m03",
+    "type": "staff_name",
+    "value": "परमिंदर गिल"
+   },
+   {
+    "id": "hi-m03",
+    "type": "government_id",
+    "value": "XXXX XXXX 6094"
+   },
+   {
+    "id": "hi-m03",
+    "type": "patient_name",
+    "value": "संधू"
+   },
+   {
+    "id": "hi-m03",
+    "type": "address",
+    "value": "House No. 1183, Phase 2, Urban Estate Dugri"
+   },
+   {
+    "id": "hi-m03",
+    "type": "staff_name",
+    "value": "Ritika Chauhan"
+   },
+   {
+    "id": "hi-m04",
+    "type": "record_number",
+    "value": "PA-0098-3371-AA"
+   },
+   {
+    "id": "hi-m04",
+    "type": "patient_name",
+    "value": "मोहम्मद इरफ़ान अंसारी"
+   },
+   {
+    "id": "hi-m04",
+    "type": "record_number",
+    "value": "AB-9-00617-2233-C"
+   },
+   {
+    "id": "hi-m04",
+    "type": "patient_name",
+    "value": "अंसारी"
+   },
+   {
+    "id": "hi-m04",
+    "type": "patient_name",
+    "value": "शबाना परवीन"
+   },
+   {
+    "id": "hi-m04",
+    "type": "phone",
+    "value": "7080-553-194"
+   },
+   {
+    "id": "hi-m04",
+    "type": "staff_name",
+    "value": "आशुतोष त्रिपाठी"
+   },
+   {
+    "id": "hi-m04",
+    "type": "record_number",
+    "value": "UPMC 58126"
+   },
+   {
+    "id": "hi-m04",
+    "type": "staff_name",
+    "value": "फ़रहत नक़वी"
+   },
+   {
+    "id": "hi-m04",
+    "type": "staff_name",
+    "value": "S.K. Bajpai"
+   },
+   {
+    "id": "hi-m04",
+    "type": "patient_name",
+    "value": "ANSARI_MD_IRFAN"
+   },
+   {
+    "id": "hi-m05",
+    "type": "record_number",
+    "value": "SMH/IPB/26-27/3094"
+   },
+   {
+    "id": "hi-m05",
+    "type": "patient_name",
+    "value": "एस. वेंकटरमण"
+   },
+   {
+    "id": "hi-m05",
+    "type": "patient_name",
+    "value": "सुब्रमण्यम अय्यर"
+   },
+   {
+    "id": "hi-m05",
+    "type": "phone",
+    "value": "0755-2901 667"
+   },
+   {
+    "id": "hi-m05",
+    "type": "staff_name",
+    "value": "डी. के. श्रीवास्तव"
+   },
+   {
+    "id": "hi-m05",
+    "type": "patient_name",
+    "value": "Lakshmi Venkataraman"
+   },
+   {
+    "id": "hi-m05",
+    "type": "patient_name",
+    "value": "S. Venkataraman"
+   },
+   {
+    "id": "hi-m05",
+    "type": "staff_name",
+    "value": "रजनी मालवीय"
+   },
+   {
+    "id": "hi-m06",
+    "type": "record_number",
+    "value": "५५०७"
+   },
+   {
+    "id": "hi-m06",
+    "type": "record_number",
+    "value": "004318"
+   },
+   {
+    "id": "hi-m06",
+    "type": "patient_name",
+    "value": "कोकिलाबेन रमणलाल मेहता"
+   },
+   {
+    "id": "hi-m06",
+    "type": "record_number",
+    "value": "KNH-२०२६-०८९१"
+   },
+   {
+    "id": "hi-m06",
+    "type": "patient_name",
+    "value": "H. R. Mehta"
+   },
+   {
+    "id": "hi-m06",
+    "type": "address",
+    "value": "३०४, नवकार अपार्टमेंट, छोटी ग्वालटोली"
+   },
+   {
+    "id": "hi-m06",
+    "type": "staff_name",
+    "value": "सीमा पाटीदार"
+   },
+   {
+    "id": "hi-m06",
+    "type": "patient_name",
+    "value": "धारा"
+   },
+   {
+    "id": "hi-m06",
+    "type": "phone",
+    "value": "९१७४४ ०८ ५२३"
+   },
+   {
+    "id": "hi-m06",
+    "type": "staff_name",
+    "value": "जैन"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "TAPASI MONDAL"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "NIRMAL MONDAL"
+   },
+   {
+    "id": "hi-m07",
+    "type": "record_number",
+    "value": "ND/26/O7716"
+   },
+   {
+    "id": "hi-m07",
+    "type": "record_number",
+    "value": "A-11893"
+   },
+   {
+    "id": "hi-m07",
+    "type": "address",
+    "value": "VILL KASBA HATIA WARD 6"
+   },
+   {
+    "id": "hi-m07",
+    "type": "address",
+    "value": "P.S. KASBA PURNEA 854330"
+   },
+   {
+    "id": "hi-m07",
+    "type": "government_id",
+    "value": "7316 0482 9955"
+   },
+   {
+    "id": "hi-m07",
+    "type": "staff_name",
+    "value": "DR S N JHA"
+   },
+   {
+    "id": "hi-m07",
+    "type": "record_number",
+    "value": "R/20934"
+   },
+   {
+    "id": "hi-m07",
+    "type": "record_number",
+    "value": "R/21017"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "निर्मल मंडल"
+   },
+   {
+    "id": "hi-m07",
+    "type": "phone",
+    "value": "62O4917738"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "तापसी मडल"
+   },
+   {
+    "id": "hi-m07",
+    "type": "staff_name",
+    "value": "पंकज"
+   },
+   {
+    "id": "hi-m07",
+    "type": "staff_name",
+    "value": "Md. Tausif Alam"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "MONDAL T"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "जोसेफ टोप्पो"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "मार्टिन टोप्पो"
+   },
+   {
+    "id": "hi-m08",
+    "type": "address",
+    "value": "ग्राम पतराटोली, थाना बसिया"
+   },
+   {
+    "id": "hi-m08",
+    "type": "staff_name",
+    "value": "अनूप किस्कू"
+   },
+   {
+    "id": "hi-m08",
+    "type": "record_number",
+    "value": "26-31885"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "टोप्पो"
+   },
+   {
+    "id": "hi-m08",
+    "type": "record_number",
+    "value": "JH-SEHY-440-71829"
+   },
+   {
+    "id": "hi-m08",
+    "type": "government_id",
+    "value": "KZT2094618"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "J. Toppo"
+   },
+   {
+    "id": "hi-m08",
+    "type": "staff_name",
+    "value": "एलिज़ाबेथ लकड़ा"
+   },
+   {
+    "id": "hi-m09",
+    "type": "birth_date",
+    "value": "15 अगस्त 1959"
+   },
+   {
+    "id": "hi-m09",
+    "type": "record_number",
+    "value": "MSH00471920"
+   },
+   {
+    "id": "hi-m09",
+    "type": "record_number",
+    "value": "26-IPD-5562"
+   },
+   {
+    "id": "hi-m09",
+    "type": "staff_name",
+    "value": "मधुलिका राठौड़"
+   },
+   {
+    "id": "hi-m09",
+    "type": "patient_name",
+    "value": "ओमप्रकाश"
+   },
+   {
+    "id": "hi-m09",
+    "type": "staff_name",
+    "value": "विक्रम सोलंकी"
+   },
+   {
+    "id": "hi-m09",
+    "type": "patient_name",
+    "value": "O.P. Bishnoi"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "पुष्पा नेगी"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "दीवान सिंह नेगी"
+   },
+   {
+    "id": "hi-m10",
+    "type": "address",
+    "value": "c/o जोशी निवास मल्ला गोरखपुर तिकोनिया"
+   },
+   {
+    "id": "hi-m10",
+    "type": "record_number",
+    "value": "HS 9942/26"
+   },
+   {
+    "id": "hi-m10",
+    "type": "staff_name",
+    "value": "हेमा पांडे"
+   },
+   {
+    "id": "hi-m10",
+    "type": "staff_name",
+    "value": "R. Bisht"
+   },
+   {
+    "id": "hi-m10",
+    "type": "birth_date",
+    "value": "24.03.2026"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "B/O PUSHPA"
+   },
+   {
+    "id": "hi-m10",
+    "type": "record_number",
+    "value": "NB-0317"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "पुष्पा"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "बसंती देवी"
+   },
+   {
+    "id": "hi-m10",
+    "type": "phone",
+    "value": "05946 28 4413"
+   },
+   {
+    "id": "hi-m10",
+    "type": "record_number",
+    "value": "५८/मार्च"
+   },
+   {
+    "id": "hi-m10",
+    "type": "staff_name",
+    "value": "H Pandey"
+   },
+   {
+    "id": "hi-m10",
+    "type": "staff_name",
+    "value": "कमला आर्या"
+   },
+   {
+    "id": "hi-m11",
+    "type": "staff_name",
+    "value": "अरुंधति महापात्र"
+   },
+   {
+    "id": "hi-m11",
+    "type": "record_number",
+    "value": "CGMC/4417/2011"
+   },
+   {
+    "id": "hi-m11",
+    "type": "patient_name",
+    "value": "Laxmipriya Sahu"
+   },
+   {
+    "id": "hi-m11",
+    "type": "record_number",
+    "value": "2210/B"
+   },
+   {
+    "id": "hi-m11",
+    "type": "patient_name",
+    "value": "नीलमणि साहू"
+   },
+   {
+    "id": "hi-m11",
+    "type": "staff_name",
+    "value": "A. Mahapatra"
+   },
+   {
+    "id": "hi-m11",
+    "type": "record_number",
+    "value": "M/7758"
+   },
+   {
+    "id": "hi-m11",
+    "type": "staff_name",
+    "value": "गौतम"
+   },
+   {
+    "id": "hi-m11",
+    "type": "patient_name",
+    "value": "लक्ष्मीप्रिया साहू"
+   },
+   {
+    "id": "hi-m12",
+    "type": "record_number",
+    "value": "EDTA#66190"
+   },
+   {
+    "id": "hi-m12",
+    "type": "government_id",
+    "value": "R8160257"
+   },
+   {
+    "id": "hi-m12",
+    "type": "address",
+    "value": "फ़्लैट 9C, ब्लॉक K, मुनिरका विहार, नई दिल्ली-110067"
+   },
+   {
+    "id": "hi-m12",
+    "type": "record_number",
+    "value": "SD26050311927"
+   },
+   {
+    "id": "hi-m12",
+    "type": "staff_name",
+    "value": "राकेश डबास"
+   },
+   {
+    "id": "hi-m12",
+    "type": "staff_name",
+    "value": "मेरी कुजूर"
+   },
+   {
+    "id": "hi-m12",
+    "type": "staff_name",
+    "value": "नंदिनी भट्टाचार्य"
+   },
+   {
+    "id": "hi-m12",
+    "type": "phone",
+    "value": "91-8 7300 21465"
+   },
+   {
+    "id": "hi-m12",
+    "type": "patient_name",
+    "value": "इबेमचा देवी"
+   },
+   {
+    "id": "hi-m12",
+    "type": "record_number",
+    "value": "pay_Qx81LmT0vZ"
+   },
+   {
+    "id": "mr-m01",
+    "type": "record_number",
+    "value": "SKG/HC/REP/2026/004817"
+   },
+   {
+    "id": "mr-m01",
+    "type": "staff_name",
+    "value": "मेधा शं. आपटे"
+   },
+   {
+    "id": "mr-m01",
+    "type": "patient_name",
+    "value": "गायकवाड प्र. द."
+   },
+   {
+    "id": "mr-m01",
+    "type": "record_number",
+    "value": "0093371"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "KTPA|MR|558203-B"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "शेख इम्रान युसूफ"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "रुकसाना बी शेख"
+   },
+   {
+    "id": "mr-m02",
+    "type": "address",
+    "value": "घर नं 214/3 , जुना बाजार , मशिदी"
+   },
+   {
+    "id": "mr-m02",
+    "type": "address",
+    "value": "जवळ , औरगपुरा , छ. संभाजीनगर 431001"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "NAV2210056184"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "N-7719043 / 02"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "शेख"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "रुकसाना"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "IMRAN YUSUF SHAIKH"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "30418827596"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "KRTN52608240917 6"
+   },
+   {
+    "id": "mr-m02",
+    "type": "phone",
+    "value": "9o11 736 284"
+   },
+   {
+    "id": "mr-m02",
+    "type": "staff_name",
+    "value": "सचिन रा. ठोंबरे"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "558203-B"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "SHAIKH I Y"
+   },
+   {
+    "id": "mr-m03",
+    "type": "record_number",
+    "value": "VH/RI/2612/40882"
+   },
+   {
+    "id": "mr-m03",
+    "type": "patient_name",
+    "value": "Lakshmi Subramanian"
+   },
+   {
+    "id": "mr-m03",
+    "type": "patient_name",
+    "value": "लक्ष्मी सुब्रमण्यन"
+   },
+   {
+    "id": "mr-m03",
+    "type": "patient_name",
+    "value": "के. सुब्रमण्यन"
+   },
+   {
+    "id": "mr-m03",
+    "type": "patient_name",
+    "value": "सुब्रमण्यन"
+   },
+   {
+    "id": "mr-m03",
+    "type": "staff_name",
+    "value": "विनीत खैरनार"
+   },
+   {
+    "id": "mr-m03",
+    "type": "staff_name",
+    "value": "Tanvi Gharat"
+   },
+   {
+    "id": "mr-m04",
+    "type": "record_number",
+    "value": "PA2026-11-77105"
+   },
+   {
+    "id": "mr-m04",
+    "type": "record_number",
+    "value": "MMH.0061924"
+   },
+   {
+    "id": "mr-m04",
+    "type": "record_number",
+    "value": "AV-GRP-3308 / E10457 / S"
+   },
+   {
+    "id": "mr-m04",
+    "type": "staff_name",
+    "value": "फरहाद दस्तूर"
+   },
+   {
+    "id": "mr-m04",
+    "type": "patient_name",
+    "value": "जसप्रीत कौर"
+   },
+   {
+    "id": "mr-m04",
+    "type": "phone",
+    "value": "7718 09 3352"
+   },
+   {
+    "id": "mr-m04",
+    "type": "staff_name",
+    "value": "स्नेहल पाध्ये"
+   },
+   {
+    "id": "mr-m04",
+    "type": "record_number",
+    "value": "MMC 2009/07/2264"
+   },
+   {
+    "id": "mr-m04",
+    "type": "staff_name",
+    "value": "J. Pinto"
+   },
+   {
+    "id": "mr-m05",
+    "type": "record_number",
+    "value": "VSR/IPD/26-27/1839"
+   },
+   {
+    "id": "mr-m05",
+    "type": "record_number",
+    "value": "IP 20933"
+   },
+   {
+    "id": "mr-m05",
+    "type": "address",
+    "value": "जि. गडचिरोली ४४२६०६"
+   },
+   {
+    "id": "mr-m05",
+    "type": "staff_name",
+    "value": "सुहास चिंतलवार"
+   },
+   {
+    "id": "mr-m05",
+    "type": "patient_name",
+    "value": "अनिल मडावी"
+   },
+   {
+    "id": "mr-m05",
+    "type": "record_number",
+    "value": "R-7745"
+   },
+   {
+    "id": "mr-m05",
+    "type": "staff_name",
+    "value": "पी. एन. राऊत"
+   },
+   {
+    "id": "mr-m06",
+    "type": "record_number",
+    "value": "५५०६"
+   },
+   {
+    "id": "mr-m06",
+    "type": "patient_name",
+    "value": "एथन"
+   },
+   {
+    "id": "mr-m06",
+    "type": "patient_name",
+    "value": "John P D'Souza"
+   },
+   {
+    "id": "mr-m06",
+    "type": "address",
+    "value": "होली क्रॉस चाळ, खोली ४, गिरीज गाव, वसई"
+   },
+   {
+    "id": "mr-m06",
+    "type": "staff_name",
+    "value": "रेश्मा म्हात्रे"
+   },
+   {
+    "id": "mr-m06",
+    "type": "staff_name",
+    "value": "अमोल वर्तक"
+   },
+   {
+    "id": "mr-m06",
+    "type": "record_number",
+    "value": "७४२१९"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "आनंदी रामचंद्र काबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "record_number",
+    "value": "KTH26I04472"
+   },
+   {
+    "id": "mr-m07",
+    "type": "address",
+    "value": "प्लॉट 18 राजहंस कॉलनी"
+   },
+   {
+    "id": "mr-m07",
+    "type": "address",
+    "value": "कळंबा रोड कोल्हापूर 416007"
+   },
+   {
+    "id": "mr-m07",
+    "type": "phone",
+    "value": "o231 2655o94"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "रामचंद्र भि. कांबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "staff_name",
+    "value": "माधुरी इंगवले"
+   },
+   {
+    "id": "mr-m07",
+    "type": "staff_name",
+    "value": "इंगवले एस. आर."
+   },
+   {
+    "id": "mr-m07",
+    "type": "record_number",
+    "value": "MRG/AL/0126/33178"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "आनंदी कांबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "रा भि कांबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "staff_name",
+    "value": "संग्राम माळी"
+   },
+   {
+    "id": "mr-m07",
+    "type": "staff_name",
+    "value": "SMALI"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "DRV-0612"
+   },
+   {
+    "id": "mr-m08",
+    "type": "patient_name",
+    "value": "अब्दुल रहीम अन्सारींना"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "2026/M/3107"
+   },
+   {
+    "id": "mr-m08",
+    "type": "patient_name",
+    "value": "नसरीन अन्सारी"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "A/11825"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "004196"
+   },
+   {
+    "id": "mr-m08",
+    "type": "patient_name",
+    "value": "NASREEN A. RAHIM ANSARI"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "6207-10-0038841"
+   },
+   {
+    "id": "mr-m08",
+    "type": "government_id",
+    "value": "XKR2847105"
+   },
+   {
+    "id": "mr-m08",
+    "type": "patient_name",
+    "value": "नसरीन"
+   },
+   {
+    "id": "mr-m08",
+    "type": "staff_name",
+    "value": "मोमीन अतिक अहमद"
+   },
+   {
+    "id": "mr-m08",
+    "type": "staff_name",
+    "value": "सलीम देशमुख"
+   },
+   {
+    "id": "mr-m09",
+    "type": "record_number",
+    "value": "RHI-MRD-117240"
+   },
+   {
+    "id": "mr-m09",
+    "type": "staff_name",
+    "value": "अभिजित वैरागडे"
+   },
+   {
+    "id": "mr-m09",
+    "type": "patient_name",
+    "value": "मौसुमी बॅनर्जी"
+   },
+   {
+    "id": "mr-m09",
+    "type": "staff_name",
+    "value": "वैरागडेंनी"
+   },
+   {
+    "id": "mr-m09",
+    "type": "staff_name",
+    "value": "शबाना काझींनी"
+   },
+   {
+    "id": "mr-m09",
+    "type": "patient_name",
+    "value": "Mousumi Banerjee"
+   },
+   {
+    "id": "mr-m09",
+    "type": "phone",
+    "value": "86000-17-342"
+   },
+   {
+    "id": "mr-m09",
+    "type": "staff_name",
+    "value": "कृणाल भोयर"
+   },
+   {
+    "id": "mr-m09",
+    "type": "record_number",
+    "value": "2003/02/0918"
+   },
+   {
+    "id": "mr-m10",
+    "type": "patient_name",
+    "value": "पुजा संतोष राठोड"
+   },
+   {
+    "id": "mr-m10",
+    "type": "record_number",
+    "value": "१३०७/२६"
+   },
+   {
+    "id": "mr-m10",
+    "type": "address",
+    "value": "तांडा क्र २ हिवरधरा ता आर्णी"
+   },
+   {
+    "id": "mr-m10",
+    "type": "patient_name",
+    "value": "संतोष धनसिंग राठोड"
+   },
+   {
+    "id": "mr-m10",
+    "type": "phone",
+    "value": "९५२७ ६६ ०४८१"
+   },
+   {
+    "id": "mr-m10",
+    "type": "staff_name",
+    "value": "निलोफर मिर्झा"
+   },
+   {
+    "id": "mr-m10",
+    "type": "patient_name",
+    "value": "बेबी ऑफ पुजा राठोड"
+   },
+   {
+    "id": "mr-m10",
+    "type": "birth_date",
+    "value": "२९/०४/२०२६"
+   },
+   {
+    "id": "mr-m10",
+    "type": "record_number",
+    "value": "B-0419"
+   },
+   {
+    "id": "mr-m10",
+    "type": "record_number",
+    "value": "YBB 260428/77"
+   },
+   {
+    "id": "mr-m10",
+    "type": "staff_name",
+    "value": "सुमन आडे"
+   },
+   {
+    "id": "mr-m10",
+    "type": "patient_name",
+    "value": "संतोष राठोड"
+   },
+   {
+    "id": "mr-m10",
+    "type": "staff_name",
+    "value": "व्ही तातावार"
+   },
+   {
+    "id": "mr-m11",
+    "type": "staff_name",
+    "value": "केतकी रानडे-शहा"
+   },
+   {
+    "id": "mr-m11",
+    "type": "record_number",
+    "value": "MMC-88317"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "Dhruvi Bhavin Patel"
+   },
+   {
+    "id": "mr-m11",
+    "type": "record_number",
+    "value": "P-2098"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "ध्रुवीची"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "हेतल पटेल"
+   },
+   {
+    "id": "mr-m11",
+    "type": "address",
+    "value": "१२०४, नीलकमल टॉवर, सर्वोदय नगर, मुलुंड ४०००८०"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "भाविन पटेल"
+   },
+   {
+    "id": "mr-m11",
+    "type": "phone",
+    "value": "98195.62.073"
+   },
+   {
+    "id": "mr-m11",
+    "type": "staff_name",
+    "value": "K. Ranade-Shah"
+   },
+   {
+    "id": "mr-m11",
+    "type": "staff_name",
+    "value": "जिग्नेश छेडा"
+   },
+   {
+    "id": "mr-m12",
+    "type": "patient_name",
+    "value": "WANKHEDE SIDDHARTH B."
+   },
+   {
+    "id": "mr-m12",
+    "type": "record_number",
+    "value": "26101900348"
+   },
+   {
+    "id": "mr-m12",
+    "type": "record_number",
+    "value": "SDP*7f*20416"
+   },
+   {
+    "id": "mr-m12",
+    "type": "staff_name",
+    "value": "गजानन इंगोले"
+   },
+   {
+    "id": "mr-m12",
+    "type": "record_number",
+    "value": "HC/AMT/9920/26"
+   },
+   {
+    "id": "mr-m12",
+    "type": "address",
+    "value": "सिद्धार्थ बौद्ध विहाराजवळ, फ्रेजरपुरा"
+   },
+   {
+    "id": "mr-m12",
+    "type": "staff_name",
+    "value": "अक्षय तायडे"
+   },
+   {
+    "id": "mr-m12",
+    "type": "patient_name",
+    "value": "राहुलला"
+   },
+   {
+    "id": "mr-m12",
+    "type": "phone",
+    "value": "070 5733 8106"
+   },
+   {
+    "id": "mr-m12",
+    "type": "staff_name",
+    "value": "श्रद्धा कडू"
+   },
+   {
+    "id": "mr-m12",
+    "type": "staff_name",
+    "value": "थॉमस वर्गीस"
+   },
+   {
+    "id": "mr-m12",
+    "type": "patient_name",
+    "value": "Wankhede S."
+   }
+  ],
+  "losses": []
+ },
+ "after": {
+  "documents": 36,
+  "documents_with_no_miss": 1,
+  "miss_rate": 0.2924,
+  "loss_rate": 0.0028,
+  "pass": false,
+  "by_type": {
+   "address": {
+    "total": 46,
+    "missed": 18
+   },
+   "birth_date": {
+    "total": 13,
+    "missed": 4
+   },
+   "email": {
+    "total": 7,
+    "missed": 0
+   },
+   "government_id": {
+    "total": 16,
+    "missed": 3
+   },
+   "patient_name": {
+    "total": 155,
+    "missed": 46
+   },
+   "phone": {
+    "total": 35,
+    "missed": 16
+   },
+   "record_number": {
+    "total": 134,
+    "missed": 41
+   },
+   "staff_name": {
+    "total": 107,
+    "missed": 22
+   }
+  },
+  "by_group": {
+   "all": {
+    "identifiers": 513,
+    "missed": 150,
+    "keep": 363,
+    "lost": 1
+   },
+   "en": {
+    "identifiers": 185,
+    "missed": 58,
+    "keep": 120,
+    "lost": 0
+   },
+   "letter": {
+    "identifiers": 174,
+    "missed": 35,
+    "keep": 122,
+    "lost": 0
+   },
+   "bill": {
+    "identifiers": 170,
+    "missed": 51,
+    "keep": 124,
+    "lost": 1
+   },
+   "discharge": {
+    "identifiers": 89,
+    "missed": 30,
+    "keep": 59,
+    "lost": 0
+   },
+   "prescription": {
+    "identifiers": 36,
+    "missed": 19,
+    "keep": 29,
+    "lost": 0
+   },
+   "lab": {
+    "identifiers": 44,
+    "missed": 15,
+    "keep": 29,
+    "lost": 0
+   },
+   "hi": {
+    "identifiers": 163,
+    "missed": 47,
+    "keep": 130,
+    "lost": 0
+   },
+   "mr": {
+    "identifiers": 165,
+    "missed": 45,
+    "keep": 113,
+    "lost": 1
+   }
+  },
+  "misses": [
+   {
+    "id": "en-m01",
+    "type": "record_number",
+    "value": "0048817"
+   },
+   {
+    "id": "en-m01",
+    "type": "address",
+    "value": "Sellur"
+   },
+   {
+    "id": "en-m01",
+    "type": "staff_name",
+    "value": "S. Jeyakumar"
+   },
+   {
+    "id": "en-m02",
+    "type": "patient_name",
+    "value": "Mitali Chattopadhyay"
+   },
+   {
+    "id": "en-m03",
+    "type": "address",
+    "value": "H No 226 Gali No 5 Model Gram"
+   },
+   {
+    "id": "en-m03",
+    "type": "address",
+    "value": "Ludhiana 141OO2"
+   },
+   {
+    "id": "en-m03",
+    "type": "patient_name",
+    "value": "Gurpartap Singh Dhi11on"
+   },
+   {
+    "id": "en-m03",
+    "type": "government_id",
+    "value": "AKZPD 4471 R"
+   },
+   {
+    "id": "en-m03",
+    "type": "record_number",
+    "value": "40127"
+   },
+   {
+    "id": "en-m04",
+    "type": "patient_name",
+    "value": "Mariamma Kurien"
+   },
+   {
+    "id": "en-m04",
+    "type": "address",
+    "value": "Puthenpurackal House, Kidangoor South P.O."
+   },
+   {
+    "id": "en-m04",
+    "type": "phone",
+    "value": "0091 9447 208 315"
+   },
+   {
+    "id": "en-m04",
+    "type": "patient_name",
+    "value": "Mariamma"
+   },
+   {
+    "id": "en-m05",
+    "type": "record_number",
+    "value": "UPMC 58314"
+   },
+   {
+    "id": "en-m05",
+    "type": "address",
+    "value": "Near Akbari Gate, Gali Mochiyan"
+   },
+   {
+    "id": "en-m05",
+    "type": "phone",
+    "value": "8299 416 073"
+   },
+   {
+    "id": "en-m05",
+    "type": "record_number",
+    "value": "1147"
+   },
+   {
+    "id": "en-m05",
+    "type": "staff_name",
+    "value": "Salman"
+   },
+   {
+    "id": "en-m05",
+    "type": "record_number",
+    "value": "0862/25"
+   },
+   {
+    "id": "en-m06",
+    "type": "record_number",
+    "value": "QRY#9926-A"
+   },
+   {
+    "id": "en-m06",
+    "type": "record_number",
+    "value": "0193 1000 27745"
+   },
+   {
+    "id": "en-m06",
+    "type": "birth_date",
+    "value": "7-Jan-2004"
+   },
+   {
+    "id": "en-m06",
+    "type": "birth_date",
+    "value": "07/01/2005"
+   },
+   {
+    "id": "en-m06",
+    "type": "address",
+    "value": "Rustom Baug, Block 9, Room 11, Byculla East"
+   },
+   {
+    "id": "en-m06",
+    "type": "phone",
+    "value": "6620"
+   },
+   {
+    "id": "en-m06",
+    "type": "phone",
+    "value": "022 2370 0958"
+   },
+   {
+    "id": "en-m07",
+    "type": "patient_name",
+    "value": "Lalrinpuii"
+   },
+   {
+    "id": "en-m07",
+    "type": "record_number",
+    "value": "RVH.40.2218"
+   },
+   {
+    "id": "en-m07",
+    "type": "patient_name",
+    "value": "LALRINPUII HMAR"
+   },
+   {
+    "id": "en-m07",
+    "type": "staff_name",
+    "value": "Remruata"
+   },
+   {
+    "id": "en-m07",
+    "type": "record_number",
+    "value": "MZPC-1206"
+   },
+   {
+    "id": "en-m08",
+    "type": "address",
+    "value": "D.No. 46-7-12/A, Syamala Nagar"
+   },
+   {
+    "id": "en-m08",
+    "type": "record_number",
+    "value": "71922"
+   },
+   {
+    "id": "en-m09",
+    "type": "address",
+    "value": "2nd Cross, Kadri Kambla"
+   },
+   {
+    "id": "en-m09",
+    "type": "phone",
+    "value": "0824-2991 743"
+   },
+   {
+    "id": "en-m09",
+    "type": "record_number",
+    "value": "NMC 0031877"
+   },
+   {
+    "id": "en-m10",
+    "type": "address",
+    "value": "Post Umbraj, Taluka Karad, near Vitthal Mandir"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "2084-26"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "5519"
+   },
+   {
+    "id": "en-m10",
+    "type": "record_number",
+    "value": "MED 330 7741 2"
+   },
+   {
+    "id": "en-m10",
+    "type": "phone",
+    "value": "98227 04 591"
+   },
+   {
+    "id": "en-m10",
+    "type": "staff_name",
+    "value": "S.K."
+   },
+   {
+    "id": "en-m11",
+    "type": "birth_date",
+    "value": "O2-O4-1997"
+   },
+   {
+    "id": "en-m11",
+    "type": "address",
+    "value": "Plot 1183 Bhimatangi Housing Bd Colony"
+   },
+   {
+    "id": "en-m11",
+    "type": "address",
+    "value": "Old Town 751OO2"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "Sk Nasiruddin"
+   },
+   {
+    "id": "en-m11",
+    "type": "record_number",
+    "value": "331/26"
+   },
+   {
+    "id": "en-m11",
+    "type": "staff_name",
+    "value": "Rojalin"
+   },
+   {
+    "id": "en-m11",
+    "type": "record_number",
+    "value": "C1M 7O 224 5631"
+   },
+   {
+    "id": "en-m11",
+    "type": "patient_name",
+    "value": "B.K.SAHOO"
+   },
+   {
+    "id": "en-m11",
+    "type": "government_id",
+    "value": "xxxx xxxx 38O6"
+   },
+   {
+    "id": "en-m12",
+    "type": "patient_name",
+    "value": "BHANWAR LAL MEGHWAL"
+   },
+   {
+    "id": "en-m12",
+    "type": "address",
+    "value": "Ward 11, Gangashahar Road"
+   },
+   {
+    "id": "en-m12",
+    "type": "address",
+    "value": "334401"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "5-0-7-7-1-9"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "CR/2217/THI"
+   },
+   {
+    "id": "en-m12",
+    "type": "phone",
+    "value": "O9414 3O7 662"
+   },
+   {
+    "id": "en-m12",
+    "type": "record_number",
+    "value": "507719"
+   },
+   {
+    "id": "hi-m01",
+    "type": "record_number",
+    "value": "VV20871"
+   },
+   {
+    "id": "hi-m02",
+    "type": "record_number",
+    "value": "PT/8841-क"
+   },
+   {
+    "id": "hi-m02",
+    "type": "patient_name",
+    "value": "रामाश्रय प्साद यादव"
+   },
+   {
+    "id": "hi-m03",
+    "type": "patient_name",
+    "value": "संधू"
+   },
+   {
+    "id": "hi-m04",
+    "type": "patient_name",
+    "value": "शबाना परवीन"
+   },
+   {
+    "id": "hi-m04",
+    "type": "record_number",
+    "value": "UPMC 58126"
+   },
+   {
+    "id": "hi-m04",
+    "type": "staff_name",
+    "value": "S.K. Bajpai"
+   },
+   {
+    "id": "hi-m04",
+    "type": "patient_name",
+    "value": "ANSARI_MD_IRFAN"
+   },
+   {
+    "id": "hi-m05",
+    "type": "patient_name",
+    "value": "एस. वेंकटरमण"
+   },
+   {
+    "id": "hi-m05",
+    "type": "patient_name",
+    "value": "सुब्रमण्यम अय्यर"
+   },
+   {
+    "id": "hi-m05",
+    "type": "phone",
+    "value": "0755-2901 667"
+   },
+   {
+    "id": "hi-m06",
+    "type": "record_number",
+    "value": "004318"
+   },
+   {
+    "id": "hi-m06",
+    "type": "patient_name",
+    "value": "कोकिलाबेन रमणलाल मेहता"
+   },
+   {
+    "id": "hi-m06",
+    "type": "staff_name",
+    "value": "सीमा पाटीदार"
+   },
+   {
+    "id": "hi-m06",
+    "type": "patient_name",
+    "value": "धारा"
+   },
+   {
+    "id": "hi-m06",
+    "type": "phone",
+    "value": "९१७४४ ०८ ५२३"
+   },
+   {
+    "id": "hi-m07",
+    "type": "record_number",
+    "value": "ND/26/O7716"
+   },
+   {
+    "id": "hi-m07",
+    "type": "government_id",
+    "value": "7316 0482 9955"
+   },
+   {
+    "id": "hi-m07",
+    "type": "staff_name",
+    "value": "DR S N JHA"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "निर्मल मंडल"
+   },
+   {
+    "id": "hi-m07",
+    "type": "patient_name",
+    "value": "तापसी मडल"
+   },
+   {
+    "id": "hi-m07",
+    "type": "staff_name",
+    "value": "पंकज"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "जोसेफ टोप्पो"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "मार्टिन टोप्पो"
+   },
+   {
+    "id": "hi-m08",
+    "type": "address",
+    "value": "ग्राम पतराटोली, थाना बसिया"
+   },
+   {
+    "id": "hi-m08",
+    "type": "patient_name",
+    "value": "टोप्पो"
+   },
+   {
+    "id": "hi-m08",
+    "type": "staff_name",
+    "value": "एलिज़ाबेथ लकड़ा"
+   },
+   {
+    "id": "hi-m09",
+    "type": "birth_date",
+    "value": "15 अगस्त 1959"
+   },
+   {
+    "id": "hi-m09",
+    "type": "patient_name",
+    "value": "ओमप्रकाश"
+   },
+   {
+    "id": "hi-m09",
+    "type": "patient_name",
+    "value": "O.P. Bishnoi"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "दीवान सिंह नेगी"
+   },
+   {
+    "id": "hi-m10",
+    "type": "record_number",
+    "value": "HS 9942/26"
+   },
+   {
+    "id": "hi-m10",
+    "type": "record_number",
+    "value": "NB-0317"
+   },
+   {
+    "id": "hi-m10",
+    "type": "patient_name",
+    "value": "बसंती देवी"
+   },
+   {
+    "id": "hi-m10",
+    "type": "record_number",
+    "value": "५८/मार्च"
+   },
+   {
+    "id": "hi-m10",
+    "type": "staff_name",
+    "value": "कमला आर्या"
+   },
+   {
+    "id": "hi-m11",
+    "type": "record_number",
+    "value": "2210/B"
+   },
+   {
+    "id": "hi-m11",
+    "type": "patient_name",
+    "value": "नीलमणि साहू"
+   },
+   {
+    "id": "hi-m11",
+    "type": "record_number",
+    "value": "M/7758"
+   },
+   {
+    "id": "hi-m11",
+    "type": "staff_name",
+    "value": "गौतम"
+   },
+   {
+    "id": "hi-m11",
+    "type": "patient_name",
+    "value": "लक्ष्मीप्रिया साहू"
+   },
+   {
+    "id": "hi-m12",
+    "type": "record_number",
+    "value": "EDTA#66190"
+   },
+   {
+    "id": "hi-m12",
+    "type": "address",
+    "value": "फ़्लैट 9C, ब्लॉक K, मुनिरका विहार, नई दिल्ली-110067"
+   },
+   {
+    "id": "hi-m12",
+    "type": "staff_name",
+    "value": "राकेश डबास"
+   },
+   {
+    "id": "hi-m12",
+    "type": "staff_name",
+    "value": "मेरी कुजूर"
+   },
+   {
+    "id": "hi-m12",
+    "type": "phone",
+    "value": "91-8 7300 21465"
+   },
+   {
+    "id": "hi-m12",
+    "type": "patient_name",
+    "value": "इबेमचा देवी"
+   },
+   {
+    "id": "mr-m01",
+    "type": "patient_name",
+    "value": "गायकवाड प्र. द."
+   },
+   {
+    "id": "mr-m01",
+    "type": "record_number",
+    "value": "0093371"
+   },
+   {
+    "id": "mr-m02",
+    "type": "record_number",
+    "value": "KTPA|MR|558203-B"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "रुकसाना बी शेख"
+   },
+   {
+    "id": "mr-m02",
+    "type": "patient_name",
+    "value": "रुकसाना"
+   },
+   {
+    "id": "mr-m02",
+    "type": "phone",
+    "value": "9o11 736 284"
+   },
+   {
+    "id": "mr-m02",
+    "type": "staff_name",
+    "value": "सचिन रा. ठोंबरे"
+   },
+   {
+    "id": "mr-m04",
+    "type": "record_number",
+    "value": "MMH.0061924"
+   },
+   {
+    "id": "mr-m04",
+    "type": "phone",
+    "value": "7718 09 3352"
+   },
+   {
+    "id": "mr-m05",
+    "type": "patient_name",
+    "value": "अनिल मडावी"
+   },
+   {
+    "id": "mr-m06",
+    "type": "patient_name",
+    "value": "एथन"
+   },
+   {
+    "id": "mr-m06",
+    "type": "record_number",
+    "value": "७४२१९"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "आनंदी रामचंद्र काबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "phone",
+    "value": "o231 2655o94"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "रामचंद्र भि. कांबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "patient_name",
+    "value": "रा भि कांबळे"
+   },
+   {
+    "id": "mr-m07",
+    "type": "staff_name",
+    "value": "संग्राम माळी"
+   },
+   {
+    "id": "mr-m07",
+    "type": "staff_name",
+    "value": "SMALI"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "DRV-0612"
+   },
+   {
+    "id": "mr-m08",
+    "type": "patient_name",
+    "value": "नसरीन अन्सारी"
+   },
+   {
+    "id": "mr-m08",
+    "type": "record_number",
+    "value": "004196"
+   },
+   {
+    "id": "mr-m08",
+    "type": "patient_name",
+    "value": "नसरीन"
+   },
+   {
+    "id": "mr-m09",
+    "type": "patient_name",
+    "value": "मौसुमी बॅनर्जी"
+   },
+   {
+    "id": "mr-m10",
+    "type": "record_number",
+    "value": "१३०७/२६"
+   },
+   {
+    "id": "mr-m10",
+    "type": "address",
+    "value": "तांडा क्र २ हिवरधरा ता आर्णी"
+   },
+   {
+    "id": "mr-m10",
+    "type": "phone",
+    "value": "९५२७ ६६ ०४८१"
+   },
+   {
+    "id": "mr-m10",
+    "type": "patient_name",
+    "value": "बेबी ऑफ पुजा राठोड"
+   },
+   {
+    "id": "mr-m10",
+    "type": "record_number",
+    "value": "B-0419"
+   },
+   {
+    "id": "mr-m10",
+    "type": "record_number",
+    "value": "YBB 260428/77"
+   },
+   {
+    "id": "mr-m10",
+    "type": "staff_name",
+    "value": "सुमन आडे"
+   },
+   {
+    "id": "mr-m11",
+    "type": "record_number",
+    "value": "P-2098"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "ध्रुवीची"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "हेतल पटेल"
+   },
+   {
+    "id": "mr-m11",
+    "type": "address",
+    "value": "१२०४, नीलकमल टॉवर, सर्वोदय नगर, मुलुंड ४०००८०"
+   },
+   {
+    "id": "mr-m11",
+    "type": "patient_name",
+    "value": "भाविन पटेल"
+   },
+   {
+    "id": "mr-m11",
+    "type": "phone",
+    "value": "98195.62.073"
+   },
+   {
+    "id": "mr-m11",
+    "type": "staff_name",
+    "value": "K. Ranade-Shah"
+   },
+   {
+    "id": "mr-m11",
+    "type": "staff_name",
+    "value": "जिग्नेश छेडा"
+   },
+   {
+    "id": "mr-m12",
+    "type": "patient_name",
+    "value": "WANKHEDE SIDDHARTH B."
+   },
+   {
+    "id": "mr-m12",
+    "type": "record_number",
+    "value": "SDP*7f*20416"
+   },
+   {
+    "id": "mr-m12",
+    "type": "address",
+    "value": "सिद्धार्थ बौद्ध विहाराजवळ, फ्रेजरपुरा"
+   },
+   {
+    "id": "mr-m12",
+    "type": "staff_name",
+    "value": "अक्षय तायडे"
+   },
+   {
+    "id": "mr-m12",
+    "type": "patient_name",
+    "value": "राहुलला"
+   },
+   {
+    "id": "mr-m12",
+    "type": "phone",
+    "value": "070 5733 8106"
+   },
+   {
+    "id": "mr-m12",
+    "type": "staff_name",
+    "value": "श्रद्धा कडू"
+   }
+  ],
+  "losses": [
+   {
+    "id": "mr-m07",
+    "type": "date",
+    "value": "19-01-2026"
+   }
+  ]
+ }
+}

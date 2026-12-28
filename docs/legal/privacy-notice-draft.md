@@ -19,7 +19,8 @@ a password to make an account.
   excerpts, the checks that were run, and the letters and forms we generate for you.
 - To read documents we may send the document text, with names, phone numbers, email addresses and
   recognised record numbers masked, to an outside language-model service (Groq) [country,
-  contract and terms: for the lawyer]. Masking works by patterns and can miss some details.
+  contract and terms: for the lawyer]. Masking works by patterns and does miss some details: in our
+  own test on invented papers, about three in ten were still readable. Do not rely on it to hide who you are.
 - Compared prices and rules come from public reference data; nothing about you is sent to build them.
 - No advertising, no analytics about your documents, and we do not sell data.
 

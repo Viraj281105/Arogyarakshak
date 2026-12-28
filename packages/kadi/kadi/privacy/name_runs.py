@@ -17,19 +17,19 @@ DEV = "\\u0900-\\u0963\\u0970-\\u097F"
 # A word that makes the words before it an organisation, a place or a scheme.
 ORGANISATION = (
     r"(?:hospitals?|clinics?|nursing|polyclinic|labs?|laborator(?:y|ies)|pathlabs?|pathology|diagnostics?|imaging|scans?|medicals?|"
-    r"medicare|healthcare|health|institute|centre|center|foundation|trust|college|school|university|pharmacy|chemists?|insurance|"
+    r"medicare|healthcare|health|institute|care|centre|center|foundation|trust|college|school|university|pharmacy|chemists?|insurance|"
     r"assurance|insurers?|tpa|ltd|limited|pvt|llp|inc|company|co|corporation|bank|enterprises|traders|industries|agencies|services|"
     r"yojana|scheme|mission|road|rd|marg|nagar|chowk|street|lane|colony|society|apartments?|building|bhavan|bhawan|complex|market|"
     r"heart|eye|dental|maternity|ortho(?:paedic)?|neuro|cancer|kidney|children|multispeciality|superspeciality|"
     r"हॉस्पिटल|हॉस्पीटल|अस्पताल|रुग्णालय|इस्पितळ|चिकित्सालय|क्लिनिक|क्लिनीक|नर्सिंग|लैब|लॅब|लॅबोरेटरी|पॅथॉलॉजी|पैथोलॉजी|डायग्नोस्टिक|मेडिकल|औषधालय|"
     r"संस्था|संस्थान|केंद्र|केन्द्र|सेंटर|सेवा|ट्रस्ट|प्रतिष्ठान|फाउंडेशन|इंश्योरेंस|इन्शुरन्स|इन्शुरन्स|विमा|बीमा|कंपनी|लिमिटेड|लि|बैंक|बँक|योजना|मार्ग|रोड|नगर|"
-    r"चौक|रस्ता|पथ|कॉलनी|कॉलोनी|सोसायटी|भवन|हार्ट|नेत्र|नेत्रालय|हृदय|बाल|प्रसूतिगृह|मल्टीस्पेशालिटी|मल्टीस्पेशलिटी|जन|आरोग्य|फुले)"
+    r"चौक|रस्ता|पथ|कॉलनी|कॉलोनी|सोसायटी|भवन|हार्ट|केयर|केअर|नेत्र|नेत्रालय|हृदय|बाल|प्रसूतिगृह|मल्टीस्पेशालिटी|मल्टीस्पेशलिटी|जन|आरोग्य|फुले)"
 )
 # Words that carry a sentence on after a person's name, so what follows is not part of a name.
-_JOINING = r"(?:को|के|की|का|ने|से|में|पर|जी|द्वारा|और|तथा|एवं|यह|हे|ही|या|आणि|व|यां[^\s]*|साहेब|साहब)"
+_JOINING = r"(?:को|के|की|का|ने|से|में|पर|जी|द्वारा|और|तथा|एवं|यह|हे|ही|या|आणि|व|यां[^\s]*|याच्या|याला|याने|यास|हिला|हिने|हिच्या|साहेब|साहब)"
 _ORG_WORD = re.compile(rf"{ORGANISATION}\.?", re.IGNORECASE)
 _ORG_AFTER = re.compile(
-    rf"(?:{_SP}+(?:[A-Z][\w'’&.]*|&|and|(?!{_JOINING}(?![{DEV}]))[{DEV}]+)){{0,3}}?{_SP}+(?=[A-Z{DEV}])(?i:{ORGANISATION})(?![\w{DEV}])")
+    rf"(?:{_SP}(?:[A-Z][\w'’&.]*|&|and|(?!{_JOINING}(?![{DEV}]))[{DEV}]+)){{0,3}}?{_SP}(?=[A-Z{DEV}])(?i:{ORGANISATION})(?![\w{DEV}])")
 
 # Words that stand capitalised beside a name in these papers and are not part of it.
 _DOCUMENT_WORDS = frozenset("""
@@ -66,13 +66,13 @@ post pre through under per via please kindly also further however hence therefor
 mr mrs ms miss master shri smt sri kum kumari late mbbs md ms-ortho dnb frcs mch dm dgo dch bams bhms reg registration licence license
 cardiology neurology orthopaedics orthopedics oncology nephrology urology gynaecology gynecology paediatrics pediatrics dermatology
 ophthalmology ent psychiatry radiology pathology anaesthesia anesthesia gastroenterology pulmonology endocrinology rheumatology
-ayushman bharat yojana hub
+ayushman bharat yojana hub accounts software
 electronically generated computer printed system redacted thank
 """.split())
 
 _DOCUMENT_WORDS_DEV = frozenset("""
 भवदीय भवदीया आपला आपली आपले आपका आपकी आपके विश्वासू विश्वासी नम्र धन्यवाद सही कळावे सादर सविनय स्वाक्षरी हस्ताक्षर मुहर शिक्का दिनांक तारीख स्थान ठिकाण कृते
-करिता वतीने ओर कडून सौजन्य आयुष्मान भारत नाव नाम टीम कक्ष आमचा आमची यांना यांचे यांनी महोदय महोदया प्रिय विभाग शाखा
+बीमित बीमितों विमित विमेदार पॉलिसीधारक विमाधारक बीमाधारक ग्राहक ग्राहको ग्राहकों सदस्य रुग्ण रोगी मरीज मित्र नागरिक तपशील विवरण राशि रक्कम दर मात्रा नग शुल्क चार्जेस चार्ज भर्ती दाखल दिनांक करिता वतीने ओर कडून सौजन्य आयुष्मान भारत नाव नाम टीम कक्ष आमचा आमची यांना यांचे यांनी महोदय महोदया प्रिय विभाग शाखा
 """.split())
 
 # A line made of these is a post or a department, not a person.
@@ -82,7 +82,7 @@ _POST_DEV = re.compile(
     r"रोखपाल|कैशियर|कॅशियर|परिचारिका|नर्स|लेखा|दल|संघ)")
 
 _TITLES = r"(?:mr|mrs|ms|miss|master|shri|smt|sri|kum|kumari|late|dr|prof|adv|baby)\b\.?"
-_LATIN_WORD = r"(?:[A-Z][A-Za-z]*(?:['’][A-Za-z]+)?\.?)"
+_LATIN_WORD = r"(?:[A-Z][A-Za-z]*(?:['’\-][A-Za-z]+)?\.?)"
 _LATIN_RUN = re.compile(rf"(?<![\w'’@./\-]){_LATIN_WORD}(?:{_SP}{_LATIN_WORD})*(?![\w@])")
 _DEV_WORD = rf"[{DEV}]+\.?"
 _DEV_RUN = re.compile(rf"(?<![\w{DEV}@./\-]){_DEV_WORD}(?:{_SP}{_DEV_WORD})*(?![\w{DEV}@])")
@@ -99,6 +99,8 @@ def is_organisation_ahead(text: str, end: int) -> bool:
 def _known(word: str) -> Optional[str]:
     """"strong", "weak" or None: whether ``word`` is a common name."""
     w = word.strip(".").lower().replace("’", "'")
+    if "-" in w:
+        return "strong" if any(_known(part) for part in w.split("-") if part) else None
     if w not in FIRST and w not in LAST and w not in FIRST_DEV and w not in LAST_DEV:
         stem = _ENDING.sub("", w)
         if stem == w or len(stem) < 2 or not (stem in FIRST_DEV or stem in LAST_DEV):
@@ -171,6 +173,34 @@ def _dev_names(text: str) -> Iterator[str]:
             i = last + 1
 
 
+def _alone(text: str) -> Iterator[str]:
+    """A cell or line that holds only two to four Devanagari words, one of them a common name."""
+    for cell in _DEV_CELL.finditer(text):
+        words = cell.group("name").split()
+        if any(w.strip(".") in _DOCUMENT_WORDS_DEV or _POST_DEV.fullmatch(w) or _ORG_WORD.fullmatch(w) or re.fullmatch(_JOINING, w) for w in words):
+            continue
+        marks = [_known(w) for w in words]
+        if "strong" in marks or marks.count("weak") > 1 or ("weak" in marks and any(_is_initial(w) for w in words)):
+            yield cell.group("name")
+
+
+_DEV_CELL = re.compile(rf"(?:^{_SP}*|[:,()]{_SP}{{0,3}}|(?<={_SP}{_SP}))(?P<name>[{DEV}]+\.?(?:{_SP}[{DEV}]+\.?){{1,3}})(?=[,()]|{_SP}[–\-]|{_SP}{{2,}}|{_SP}*$)", re.MULTILINE)
+# "R. K. Pattnaik": two initials before a capitalised word, or one before a common name ("R. Knee" and "S. Creatinine" are not names).
+_INITIALS = re.compile(r"(?<![\w.])(?P<initials>(?:[A-Z]\.[ ]?){1,3})(?P<word>[A-Z][A-Za-z'’\-]{3,})")
+_NOT_INITIALS = frozenset("s t c e h p i d n bp iv ct mri ot usg op ip im ecg eeg po ps nb ps ed er no hno dno mct ms md mb dm dnb ma ob gi gu rh lv rv ef pr rs pa bd od hs iu ii iii ns rl bt pt".split())
+
+
+def _after_initials(text: str) -> Iterator[str]:
+    for m in _INITIALS.finditer(text):
+        initials = re.sub(r"[ .]", "", m.group("initials")).lower()
+        if is_organisation_ahead(text, m.end()):
+            continue
+        if len(initials) > 1 and initials not in _NOT_INITIALS and m.group("word").lower() not in _DOCUMENT_WORDS:
+            yield m.group()
+        elif _known(m.group("word")) and (len(initials) > 1 or m.group("word").lower() not in WEAK):
+            yield m.group()
+
+
 # --- by place ---
 _ROLE = (
     r"(?:(?:senior|sr|deputy|dy|asst|assistant|chief|general|regional|branch|zonal|divisional|consulting|consultant|treating|attending|"
@@ -187,24 +217,43 @@ _PLACE_NAME = rf"(?P<name>[A-Z][A-Za-z'’]*\.?(?:{_SP}[A-Z][A-Za-z'’]*\.?){{0
 _PLACE_NAME_DEV = rf"(?P<name>[{DEV}]{{2,}}\.?(?:{_SP}[{DEV}.]+){{0,3}})"
 _BY = (
     r"(?:(?:prepared|checked|verified|billed|signed|authori[sz]ed|approved|reported|received|collected|referred|ref|reviewed|entered|printed|"
-    r"issued|processed|handled|attended|examined|operated|assessed|made|generated|seen|advised)[^\S\n]by|cashier|consultant|surgeon|"
+    r"issued|processed|handled|attended|examined|operated|assessed|made|generated|seen|advised|served|dispensed|drawn|accompanied|recorded|sanctioned|counselled|administered|informed)[^\S\n]by|cashier|consultant|surgeon|"
     r"physician|treating[^\S\n](?:doctor|dr|consultant|surgeon|physician)|(?:attending[^\S\n])?doctor|an(?:a)?esthetist|assistant|"
     r"pathologist|radiologist|contact[^\S\n]person|nurse|agent|pharmacist|technician|officer|payer|paid[^\S\n]by|user|"
-    r"(?:card|account|a/c)[^\S\n]?holder(?:[^\S\n]name)?|spouse|father|mother|husband|wife|relative|kin|informant|witness)"
+    r"(?:card|account|a/c)[^\S\n]?holder(?:[^\S\n]name)?|spouse|father|mother|husband|wife|son|daughter|brother|sister|friend|relative|kin|informant|witness)"
 )
 _BY_DEV = (
     r"(?:तपासणारे|तपासले|तपासणी|तयार[^\S\n]करणारे|तयारकर्ता|जांचकर्ता|जाँचकर्ता|बनाने[^\S\n]वाले|द्वारा|कैशियर|कॅशियर|रोखपाल|सर्जन|चिकित्सक|डॉक्टर|"
     r"उपचार(?:[^\S\n]करणारे)?[^\S\n]डॉक्टर|भूलतज्ज्ञ|परिचारिका|पती|पति|पत्नी|वडील|पिता|आई|माता|नातेवाईक|परिजन|वारस|नामनिर्देशित|नॉमिनी|नामांकित|संपर्क[^\S\n]व्यक्ती|"
-    r"प्राप्तकर्ता|स्वीकारणारे|एजंट|खातेदार|खाताधारक)"
+    r"प्राप्तकर्ता|स्वीकारणारे|एजंट|नर्स|सिस्टर|तकनीशियन|तंत्रज्ञ|लिपिक|घेणारे|देणारे|वाला|वाले|पुत्र|पुत्री|मुलगा|मुलगी|खातेदार|खाताधारक)"
+)
+_PERSON_DEV = (
+    r"(?:मरीज़?|रोगी|रु(?:ग्|ग्‍)ण(?:ाचे)?|रूग्ण(?:ाचे)?|खाताधारक|खातेदार(?:ाचे)?|बीमाधारक|बीमित|विमाधारक(?:ाचे)?|पॉलिसीधारक(?:ाचे)?|पति|पतीचे|पत्नी|पत्नीचे|"
+    r"पिता|वडिलांचे|माता|आईचे|मुलाचे|मुलीचे|बाळाचे|नातेवाईकाचे|परिजन|नॉमिनी|वारसाचे|सदस्य|डॉक्टर|डॉक्टरांचे|कर्मचारी)"
+)
+_KIN_DEV = (
+    r"(?:पत्नी|पति|पती|पुत्र|पुत्री|बेटा|बेटे|बेटी|बहू|सास|ससुर|भाई|बहन|माताजी|माता|पिताजी|पिता|मुलगा|मुलगी|मुलाचे|भाऊ|बहीण|आई|वडील|सून|सासू|जावई|मित्र|काका|मामा)"
+    rf"(?:{_SP}स्व\.?)?"
 )
 _RELATION = r"(?:[sdwchfb]/o|(?:son|daughter|wife|husband|father|mother|baby|widow)[^\S\n]of)"
 _PLACES = [
     re.compile(rf"^{_SP}*(?:\({_SP}*)?(?i:{_TITLES}{_SP}*)?{_PLACE_NAME}(?:{_SP}*\))?,?{_SP}*\n{_SP}*\(?(?i:{_ROLE})(?![A-Za-z])", re.MULTILINE),
     re.compile(rf"^{_SP}*(?:\({_SP}*)?{_PLACE_NAME_DEV}{_SP}*\)?,?{_SP}*\n{_SP}*\(?{_ROLE_DEV}(?![{DEV}])", re.MULTILINE),
-    re.compile(rf"(?<!\w)(?i:{_BY}{_SP}*[:\-–]{_SP}*(?:{_TITLES}{_SP}*)?){_PLACE_NAME}"),
+    re.compile(rf"(?<!\w)(?i:{_BY}(?:{_SP}*[:\-–]{_SP}*|(?<=by){_SP}{{1,9}})(?:{_TITLES}{_SP}*)?){_PLACE_NAME}"),
     re.compile(rf"(?<!\w)(?i:{_RELATION}{_SP}*[:\-.]?{_SP}*(?:{_TITLES}{_SP}*)?){_PLACE_NAME}"),
     re.compile(rf"(?<![{DEV}]){_BY_DEV}{_SP}*[:\-–]{_SP}*(?:(?:श्रीमती|श्री|सौ|डॉ|कु)\.?{_SP}*)?{_PLACE_NAME_DEV}"),
     re.compile(rf"^{_SP}*(?i:hi|hello){_SP}+(?i:{_TITLES}{_SP}*)?{_PLACE_NAME}{_SP}*[,!]", re.MULTILINE),
+    # "Name Lalita", "नाव सुनीता पाटील   बिल": the label at the start of the line, the name up to a gap or the end
+    re.compile(rf"^{_SP}*(?i:name){_SP}{{0,20}}[:\-]?{_SP}{{1,20}}(?i:{_TITLES}{_SP}*)?{_PLACE_NAME}(?={_SP}{{2,}}|{_SP}*$)", re.MULTILINE),
+    re.compile(rf"(?<![{DEV}])(?:{_PERSON_DEV}{_SP}(?:(?:का|के|की){_SP})?(?:नाम|नाव){_SP}{{0,20}}[:\-]?{_SP}{{0,20}}|(?:^{_SP}*|(?<={_SP}{_SP}))(?:नाम|नाव){_SP}{{0,20}}[:\-]?{_SP}{{1,20}}){_PLACE_NAME_DEV}(?={_SP}{{2,}}|[,(]|{_SP}*$)", re.MULTILINE),
+    # "(पति नीलमणि साहू)"
+    re.compile(rf"\({_SP}*{_KIN_DEV}{_SP}{_PLACE_NAME_DEV}{_SP}*\)"),
+    # "his wife Sunita Verma was told": a relation, then the name, in a sentence
+    re.compile(
+        rf"(?<![{DEV}]){_KIN_DEV}{_SP}(?!{_JOINING}(?![{DEV}]))(?!(?:घर|नाम|नाव|साथ|सोबत|रोज|दोन|दो|एक|भी|तो|जो|अब|ही)(?![{DEV}]))"
+        rf"(?P<name>[{DEV}]{{3,}}\.?(?:{_SP}(?!{_JOINING}(?![{DEV}]))[{DEV}]+\.?){{0,2}})(?={_SP}(?:को|ने|जी|यां[^\s]*|याच्या|याला|याने|यास|हिला|हिने|हिच्या)(?![{DEV}])|{_SP}[\d०-९+])"),
+    re.compile(rf"(?<!\w)(?i:friend|physio|cousin|neighbour|uncle|aunt){_SP}+(?i:{_TITLES}{_SP}*)?{_PLACE_NAME}"),
+    re.compile(rf"(?<![{DEV}])प्रिय{_SP}+{_PLACE_NAME_DEV}{_SP}*[,!]"),
     re.compile(rf"^{_SP}*(?:नमस्कार|नमस्ते){_SP}+{_PLACE_NAME_DEV}{_SP}*[,!]", re.MULTILINE),
     # the line under a closing: "Regards,", then the name
     re.compile(
@@ -220,9 +269,18 @@ _PLACES = [
     re.compile(rf"(?<![{DEV}])(?:डॉ|डा|चि|ॲड|अ‍ॅड)(?:\.|{_SP}){_SP}*{_PLACE_NAME_DEV}"),
 ]
 
+# A relation or a post, then a gap or a comma, may also lead to a diagnosis or a charge ("Father   Diabetic", "नर्स   शुल्क"),
+# so these count only when one of the words is a common name or an initial.
+_LIKELY_PLACES = [
+    re.compile(rf"(?<!\w)(?i:{_BY}{_SP}{{2,}}(?:{_TITLES}{_SP}*)?){_PLACE_NAME}"),
+    re.compile(rf"(?<![{DEV}]){_BY_DEV}{_SP}{{2,}}(?:(?:श्रीमती|श्री|सौ|डॉ|कु)\.?{_SP}*)?{_PLACE_NAME_DEV}"),
+    re.compile(rf"(?<![{DEV}]){_KIN_DEV}{_SP}{_PLACE_NAME_DEV}(?={_SP}*[,()]|{_SP}{{2,}}|{_SP}*$)", re.MULTILINE),
+    re.compile(rf"(?<![{DEV}])(?:मरीज़?|रोगी|रु(?:ग्|ग्‍)ण|रूग्ण|बीमाधारक|विमाधारक){_SP}{{2,}}(?:(?:श्रीमती|श्री|सौ)\.?{_SP}*)?{_PLACE_NAME_DEV}"),
+]
+
 
 def _by_place(text: str) -> Iterator[str]:
-    for pattern in _PLACES:
+    for pattern in _PLACES + _LIKELY_PLACES:
         for m in pattern.finditer(text):
             words = re.sub(r"^(?:(?:श्रीमती|श्री|सौ|कु|डॉ|चि)\.?[^\S\n]+)+", "", m.group("name")).split()
             kept: List[str] = []
@@ -233,14 +291,20 @@ def _by_place(text: str) -> Iterator[str]:
                     break
                 kept.append(word)
             name = " ".join(kept)
-            if any(_POST_DEV.fullmatch(w) for w in kept):
+            if pattern in _LIKELY_PLACES and not any(_known(w) or _is_initial(w) for w in kept):
+                continue
+            posts = [w for w in kept if _POST_DEV.fullmatch(w)]
+            if len(posts) == len(kept) or any(w not in ("मंडल", "मण्डल") for w in posts):  # Mandal is a surname too
                 continue
             if kept and not any(_ORG_WORD.fullmatch(w) for w in kept) and not is_organisation_ahead(text, text.index(name, m.start("name")) + len(name)):
                 yield name
 
 
+_LEADING_TITLE = re.compile(r"^(?:(?:श्रीमती|श्रीमति|श्रीमान|श्री|सुश्री|सौ|कु|कुमारी|डॉ|डा|चि|स्व|आदरणीय|नमस्कार|नमस्ते|प्रिय)(?:\.[^\S\n]*|[^\S\n]+|$))+")
+
+
 def find_unlabelled_names(text: str) -> Set[str]:
     names: Set[str] = set()
-    for source in (_latin_names, _dev_names, _by_place):
-        names.update(n.strip(" .,-") for n in source(text))
+    for source in (_latin_names, _dev_names, _alone, _after_initials, _by_place):
+        names.update(_LEADING_TITLE.sub("", n).strip(" .,-") for n in source(text))
     return {n for n in names if len(n) > 2}
