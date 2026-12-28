@@ -112,6 +112,7 @@ jobs:
         run: |
           node scripts/release/version.mjs check "$TAG"
           node scripts/release/notes.mjs "$TAG" > /dev/null
+          node scripts/release/data-dates.mjs   # official prices and rules are not past their check date (ADR-071)
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           case "$TAG" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
 

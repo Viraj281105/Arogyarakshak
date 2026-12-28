@@ -138,7 +138,7 @@ def render(card: Dict[str, Any]) -> str:
     parts += [
         "## Reference data",
         "Every list the app relies on. No source read so far names an end date, so each \"look again by\" date is **our own choice**, with its reason. "
-        "From that day on a test fails until someone has looked at the source again. \"Checked by\" means a qualified person outside the team.",
+        "From that day on the tests warn and no release can be made until someone has looked at the source again. \"Checked by\" means a qualified person outside the team.",
         _table(
             ("Data", "Source", "In force from", "Rows", "Rows with their place in the source", "Ends, says the source", "Look again by", "Reason for that date", "Checked by", "Remark"),
             [

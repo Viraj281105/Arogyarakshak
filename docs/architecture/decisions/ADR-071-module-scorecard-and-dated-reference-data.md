@@ -28,11 +28,12 @@ could take an old figure for the present one. Reference data had sources, but on
    | IRDAI rules and complaint periods | 90 days after they were read | News of a newer circular that nobody has found (ADR-042) |
    | Scheme pages, provisions for letters | 180 days after they were read | Pages change without notice |
 
-7. Tests fail when the committed scorecard is stale, a named file is missing, a result file in `docs/evaluation` or a data file in `packages` is not listed, or a set has expired.
+7. Tests fail when the committed scorecard is stale, a named file is missing, or a result file in `docs/evaluation` or a data file in `packages` is not listed.
+8. **Expired data stops a release, not every pull request.** The tests only warn. `scripts/release/data-dates.mjs` reads the dates from the committed `scorecard.json` and refuses the tag.
 
 ## Consequences
 - **A change to a count, a result or a scored reader needs the command run again.** When two branches both change the scorecard, do not merge the two files by hand: run the command.
-- **The expiry test turns red on a day when nobody changed anything.** That is its purpose. Look at the source, then change the data or the date.
+- **A release can be refused on a day when nobody changed anything.** That is its purpose. Look at the source, then change the data or the date.
 - An end date does not stop the app itself. Only DawaCheck warns the person today (`reference_is_outdated`).
 - "Nobody yet" stands beside every set: no qualified person outside the team has checked one.
 - The page shows that three of six modules have no unseen measurement, and that every figure comes from invented documents.
@@ -44,4 +45,4 @@ could take an old figure for the present one. Reference data had sources, but on
 - *Type "changed since" by hand.* It would be forgotten at the next change.
 
 ## In CI
-The API tests already contain these checks, so nothing has to be added. A release can also run `cd apps/api && python -m app.evaluation.scorecard --check` before the tag.
+The API tests already contain these checks, so nothing has to be added. The release workflow runs `node scripts/release/data-dates.mjs`.

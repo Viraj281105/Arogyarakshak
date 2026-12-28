@@ -3,8 +3,8 @@ Every reference data set of the product in one format (plan item F2, ADR-071): s
 which it must be looked at again, and who checked it.
 
 The data stays in the packages; this only describes it, with the dates and counts the packages themselves record. No source read so far
-names an end date, so each set has a ``review_by`` that is our own choice, with its reason. ``test_scorecard.py`` fails from that day on:
-look at the source again, then change the data or the date. Never move a date without looking.
+names an end date, so each set has a ``review_by`` that is our own choice, with its reason. From that day on the tests warn and a
+release is refused (``scripts/release/data-dates.mjs``): look at the source again, then change the data or the date. Never move a date without looking.
 """
 
 import json
