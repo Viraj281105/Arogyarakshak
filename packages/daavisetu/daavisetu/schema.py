@@ -30,6 +30,9 @@ FORM_SECTIONS: Dict[str, str] = {
     "treatment_plan": "6. PROPOSED MEDICAL PROCEDURE",
 }
 
+# Printed in a box the person left for the hospital on purpose. Never printed for a value that is only missing.
+LEFT_FOR_HOSPITAL_TEXT = "To be filled in by the hospital"
+
 # Groups fields the way a claim is actually assembled: who is claiming, under what
 # policy, where/for what clinical reason, and at what cost. `sum_insured` (#84) has no
 # field on the sheet, which does not carry the policy limit — so it is

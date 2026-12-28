@@ -20,7 +20,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Spacer, Table, TableStyle, HRFlowable
 
-from daavisetu.schema import FORM_SECTIONS
+from daavisetu.schema import FORM_SECTIONS, LEFT_FOR_HOSPITAL_TEXT
 from kadi.pdf_text import BUILD_LOCK, FONT, FONT_BOLD, Text, printable, register_fonts
 
 
@@ -28,9 +28,10 @@ class ClaimData(BaseModel):
     policy_number: str = Field(..., description="Insurance policy ID")
     patient_name: str = Field(..., description="Full name of the patient")
     hospital_name: str = Field(..., description="Name of the hospital")
-    diagnosis: str = Field(..., description="ICD-10 clinical diagnosis code or description")
-    estimated_cost: float = Field(..., description="Estimated treatment cost")
-    treatment_plan: str = Field(..., description="Summary of medical procedure or treatment plan")
+    # An empty diagnosis or treatment, or no cost, means the person left that box for the hospital (ADR-069).
+    diagnosis: str = Field(..., description="ICD-10 clinical diagnosis code or description; empty when left for the hospital")
+    estimated_cost: Optional[float] = Field(..., description="Estimated treatment cost; null when left for the hospital")
+    treatment_plan: str = Field(..., description="Summary of medical procedure or treatment plan; empty when left for the hospital")
     sum_insured: Optional[float] = Field(
         None,
         description="Policy's maximum sum insured, as declared by the policyholder. "
@@ -51,13 +52,13 @@ class PolicyLimitCheck(BaseModel):
     note: str
 
 
-def check_policy_limit(estimated_cost: float, sum_insured: Optional[float]) -> Optional[PolicyLimitCheck]:
+def check_policy_limit(estimated_cost: Optional[float], sum_insured: Optional[float]) -> Optional[PolicyLimitCheck]:
     """Flags an estimated cost that exceeds the policyholder's declared sum insured.
 
     Returns None when no sum insured was declared — absence of the field must never be
     read as "within limit", so callers must not treat None as a clean bill of health.
     """
-    if sum_insured is None:
+    if sum_insured is None or estimated_cost is None:
         return None
 
     exceeds = estimated_cost > sum_insured
@@ -143,6 +144,14 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
         textColor=colors.HexColor("#0f172a"),
     )
 
+    def value(text: str) -> Text:
+        return Text(_xml_escape(printable(text)), cell_val_style)
+
+    def or_hospital(text: str) -> Text:
+        return value(text if text.strip() else LEFT_FOR_HOSPITAL_TEXT)
+
+    cost = claim_input.estimated_cost
+    complete = bool(claim_input.diagnosis.strip() and claim_input.treatment_plan.strip()) and cost is not None
     story = []
 
     # Header
@@ -168,21 +177,21 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     table_data = [
         [
             Text(FORM_SECTIONS["patient_name"], cell_label_style),
-            Text(_xml_escape(printable(claim_input.patient_name)), cell_val_style),
+            value(claim_input.patient_name),
             Text(FORM_SECTIONS["policy_number"], cell_label_style),
-            Text(_xml_escape(printable(claim_input.policy_number)), cell_val_style),
+            value(claim_input.policy_number),
         ],
         [
             Text(FORM_SECTIONS["hospital_name"], cell_label_style),
-            Text(_xml_escape(printable(claim_input.hospital_name)), cell_val_style),
+            value(claim_input.hospital_name),
             Text(FORM_SECTIONS["estimated_cost"], cell_label_style),
-            Text(f"INR {claim_input.estimated_cost:,.2f}", cell_val_style),
+            or_hospital("" if cost is None else f"INR {cost:,.2f}"),
         ],
         [
             Text(FORM_SECTIONS["diagnosis"], cell_label_style),
-            Text(_xml_escape(printable(claim_input.diagnosis)), cell_val_style),
+            or_hospital(claim_input.diagnosis),
             Text(FORM_SECTIONS["treatment_plan"], cell_label_style),
-            Text(_xml_escape(printable(claim_input.treatment_plan)), cell_val_style),
+            or_hospital(claim_input.treatment_plan),
         ],
     ]
 
@@ -227,7 +236,7 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
         leading=11,
         textColor=colors.HexColor("#475569"),
     )
-    story.append(Text("<b>PATIENT / INSURED DECLARATION:</b> I hereby declare that the clinical information provided above is complete and truthful to the best of my knowledge. I authorize the hospital and TPA to verify policy records in accordance with IRDAI protection guidelines.", dec_style))
+    story.append(Text(f"<b>PATIENT / INSURED DECLARATION:</b> I hereby declare that the clinical information provided above is {'complete and ' if complete else ''}truthful to the best of my knowledge. I authorize the hospital and TPA to verify policy records in accordance with IRDAI protection guidelines.", dec_style))
     story.append(Spacer(1, 20))
 
     # Signature lines
