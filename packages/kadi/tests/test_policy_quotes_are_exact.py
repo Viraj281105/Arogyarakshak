@@ -1,5 +1,7 @@
 """Whatever the document and the reference, every returned word is in the document (plan item I5, ADR-066)."""
 
+from collections import Counter
+
 import pytest
 from hypothesis import HealthCheck, given, settings, strategies as st
 from pydantic import ValidationError
@@ -13,7 +15,9 @@ numbers = st.sampled_from(["1.", "2.", "3", "4.1", "4.2", "4.3", "7.1", "७.१
 words = st.sampled_from(["Disclosure of", "Information", "Dental treatment", "and", "subject to clause", "Code-Excl01", "दंत उपचार", "2.5 lakh",
                          "........ 12", "Page 3 of 9", "  ", "We pay.", "  Right side of the page", "Contents", "", "\t", "\u00a0", "(", ")"])
 line = st.tuples(st.one_of(st.just(""), numbers), st.lists(words, max_size=5)).map(lambda t: " ".join([t[0], *t[1]]))
-page = st.one_of(st.lists(line, max_size=25).map("\n".join), st.text(max_size=300))
+titles = st.sampled_from(["Disclosure of Information", "Disclosure of", "Dental treatment", "Dental treatment (Code-Excl01)", "First weeks: Code-Excl03", "दंत उपचार"])
+heading = st.tuples(numbers, titles).map(" ".join)
+page = st.one_of(st.lists(st.one_of(heading, line), min_size=1, max_size=25).map("\n".join), st.text(max_size=300))
 references = st.one_of(
     st.sampled_from(["Clause 7.1 (Disclosure of Information)", "Exclusion 4.3", "Excl01", "Section C", "Section C, Clause 2", "4.1(b)", "Clause 1(a)(i)",
                      "कलम ४ (१)", "Clause 4.2 (Dental treatment)", "Dental treatment", "Clause 2"]),
@@ -24,7 +28,11 @@ def squashed(text):
     return " ".join(text.split())
 
 
+ANSWERS: Counter = Counter()
+
+
 def check(pages, result):
+    ANSWERS[result.status] += 1
     for clause in result.clauses:
         assert clause.passages
         for passage in clause.passages:
@@ -53,6 +61,12 @@ def test_the_sample_policies_with_lines_taken_out(data, reference):
         gone = data.draw(st.sets(st.integers(0, len(lines) - 1), max_size=6))
         pages.append(PolicyPage(number=p.number, text="\n".join(x for i, x in enumerate(lines) if i not in gone)))
     check(pages, find_clause(pages, reference))
+
+
+def test_the_property_is_tried_on_clauses_and_not_only_on_misses():
+    ANSWERS.clear()
+    test_every_returned_text_is_an_exact_quote()
+    assert sum(ANSWERS.values()) - ANSWERS["not_found"] >= 40 and ANSWERS["found"] >= 5, dict(ANSWERS)
 
 
 def test_a_text_that_is_not_in_the_document_is_never_returned(monkeypatch):

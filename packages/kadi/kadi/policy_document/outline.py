@@ -118,7 +118,7 @@ def _is_a_code_line(text: str) -> bool:
 
 def _breaks_a_reference(before: Optional[Line], is_marker: bool) -> bool:
     """Whether the line before ends in the middle of "subject to clause ..."."""
-    if before is None or is_marker and re.search(r"(?:exclusions?|conditions?|sections?|clauses?)$", before.text[-20:], re.IGNORECASE):
+    if before is None or is_marker and re.search(r"(?:exclusions?|conditions?|sections?|clauses?|अपवर्जन|वगळणूक|शर्त)$", before.text[-20:], re.IGNORECASE):
         return False
     if len(before.text) < 60 and _GROUP_NAME.fullmatch(before.text):
         return False

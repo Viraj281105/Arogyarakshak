@@ -102,11 +102,11 @@ def _to_the_next(outline: Outline, marker: Marker) -> Span:
             return ends(other, marker.kind == "number" and _numeric(other.key) < _numeric(marker.key))
         number = int(other.key[0])
         if number == counted + 1 and (counted or _opens_a_list(outline, other, heading)):
-            if number != (lead or 0) + 1 or _comes_again(outline, k, number):
+            if lead is None or number != lead + 1 or _comes_again(outline, k, number):
                 counted = number
                 continue
             return ends(other, True)
-        return ends(other, lead is not None and number <= lead)
+        return ends(other, lead is None or number <= lead or (counted > 0 and number != lead + 1))
     # Nothing starts after it. A long rest may be an annexure and not the clause.
     return Span(marker, len(outline.lines), marker.kind != "part" and len(outline.lines) - outline.markers[-1].at > _LONG_REST)
 
