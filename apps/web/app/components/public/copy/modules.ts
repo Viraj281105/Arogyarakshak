@@ -201,18 +201,19 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     role: "Government scheme eligibility",
     against: "PM-JAY and MJPJAY published criteria",
     does: [
-      "Applies deterministic rules and reports each scheme as eligible or ambiguous. MJPJAY is decided by your stated state of residence: it covers every family in Maharashtra. PM-JAY is eligible if someone is 70 or above or the family includes an ASHA or Anganwadi worker or helper; otherwise it is ambiguous, because the beneficiary list (SECC-2011 or a state database) is not checked.",
+      "Applies deterministic rules and gives each scheme one of three answers: you qualify, you do not, or one step can decide it. MJPJAY is decided by your state and a ration card issued by Maharashtra. PM-JAY covers you if someone is 70 or above, if the family includes an ASHA or Anganwadi worker or helper, or if you were told that you are on the official list, which the app cannot look at itself.",
       "Records income, social category and medical need, and reports them as not evaluated: neither scheme defines an annual income ceiling in the cited sources, and category and need are not criteria in them.",
+      "Says what to carry to the help desk, what to ask there and what to get in writing if you are refused, on one page you can print.",
       "Shows a step-by-step reasoning trace. Each sentence carries a citation status, mapped to an evidence badge.",
       "Explains what changes when a family moves between PM-JAY and MJPJAY, and keeps an income profile on the case only if you save one; you can delete it.",
     ],
     evidence: ["provisional", "verified", "unevaluated", "external", "user-provided"],
     example: {
       title: "A family in Pune",
-      intro: "Made-up inputs: state typed as \"Pune\", general category, annual income ₹1,80,000, planned knee surgery.",
+      intro: "Made-up inputs: state typed as \"Pune\", a ration card from Maharashtra, general category, annual income ₹1,80,000, planned knee surgery.",
       rows: [
         { label: "State", value: "\"Pune\" interpreted as Maharashtra (city name)", evidence: "rule-engine", note: "Residence is not verified against documents" },
-        { label: "MJPJAY", value: "Eligible (provisional): the scheme covers all families in Maharashtra", evidence: "provisional" },
+        { label: "MJPJAY", value: "Eligible (provisional): the family lives in Maharashtra and has a ration card from there", evidence: "provisional" },
         { label: "PM-JAY", value: "Ambiguous: no one is 70 or above or an ASHA or Anganwadi worker, and the beneficiary list is not checked", evidence: "unevaluated" },
         { label: "Income ₹1,80,000", value: "Recorded, not used to decide", evidence: "user-provided" },
         { label: "Next step", value: "Ask the Arogya Mitra desk at an empanelled hospital", evidence: "external" },
