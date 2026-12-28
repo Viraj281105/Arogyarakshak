@@ -214,9 +214,9 @@ Gradle plugin's flags gave the same size as the export (both 2,073,352 B, before
    deleted (`FlatList` of `react-native`, `VirtualizedList` of `@react-native/virtualized-lists`) and brings back 50,724 B.
 
 After a change to either script, start Metro once with `--clear`: it keeps files it has already built.
-**Checked:** `tests/packedText.test.ts` builds the real files and compares every text with the source; `tests/leave_out_parts.test.ts` checks the list. The old and
-new release bundles were also run in Node against a stand-in for the native side, in all three languages: five modules, scan and home screens, 38 buttons pressed,
-the same texts each time. **Not checked:** a real phone, and Hermes itself. Unpacking took about 21 ms in Node without its compiler on a desktop, once, at the
+**Checked:** `tests/packedText.test.ts` builds the real files and compares every text with the source; `tests/leave_out_parts.test.ts` checks the list. The release
+bundle was also built with and without the two steps and run in Node against a stand-in for the native side, in all three languages: five modules, scan and home
+screens, 38 buttons pressed, the same texts each time. No server answered there, so screens that need results from one were not reached. **Not checked:** a real phone, and Hermes itself. Unpacking took about 21 ms in Node without its compiler on a desktop, once, at the
 first Hindi or Marathi text. A cheap phone will take longer; how much is not known.
 
 Where the rest goes (bytecode only): React Native 454 KB, of which its renderer is 129 KB; the app's own code 316 KB; Expo 99 KB, of which web streams 68 KB (the live
