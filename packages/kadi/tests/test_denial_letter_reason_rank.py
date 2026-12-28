@@ -139,3 +139,33 @@ def test_a_long_odd_text_is_ranked_quickly(piece):
     text = piece * (30_000 // len(piece))
     read_letter(text), reason_options(text)
     assert time.perf_counter() - start < 3
+
+
+# Faults seen when the eleventh set was scored, rewritten as invented lines (not part of that score).
+@pytest.mark.parametrize(
+    "lang, body, reason",
+    [
+        ("en", "Reason for deduction:\nThe room was above the daily limit of your plan.\nRegistration fee, food and consumables.", "The room was above the daily limit of your plan."),
+        ("hi", "पंजीकरण शुल्क, भोजन एवं उपभोग्य सामग्री।\n\nकटौती का मुख्य कारण:\nघुटने के ऑपरेशन के लिए पॉलिसी में निर्धारित अधिकतम सीमा से अधिक राशि देय नहीं है।", "घुटने के ऑपरेशन के लिए पॉलिसी में निर्धारित अधिकतम सीमा से अधिक राशि देय नहीं है।"),
+        ("hi", "कुल बिल: ₹90,000\n10% सह-भुगतान (Co-payment): ₹9,000\nदेय राशि: ₹81,000\n\nआपकी पॉलिसी में हर क्लेम पर 10% सह-भुगतान लागू है, इसलिए यह हिस्सा आपको स्वयं वहन करना होगा।", "आपकी पॉलिसी में हर क्लेम पर 10% सह-भुगतान लागू है, इसलिए यह हिस्सा आपको स्वयं वहन करना होगा।"),
+        ("en", "We know this is not the news you wanted, but we are unable to pay this claim.\nYour premium was paid late, so there was no cover on the day of admission.\nYour policy is now active again and the waiting periods are shown in our app.", "Your premium was paid late, so there was no cover on the day of admission."),
+    ],
+)
+def test_faults_seen_after_the_eleventh_score(lang, body, reason):
+    check(lang, body, reason)
+
+
+def test_a_system_footer_in_hindi_is_not_offered():
+    text = letter("hi", "आपने मूल बिल जमा नहीं किए, इसलिए दावा देय नहीं है।\n\nयह कंप्यूटर जनित सूचना है, हस्ताक्षर की आवश्यकता नहीं है।")
+    assert not any("जनित" in o for o in reason_options(text))
+
+
+def test_the_first_sentence_under_remarks_has_no_special_right():
+    body = "Remarks:\nThe policy has a room rent limit of 1% per day. As the room was above this limit, all linked charges were reduced in the same proportion."
+    check("en", body, "As the room was above this limit, all linked charges were reduced in the same proportion.")
+
+
+def test_the_sentence_a_letter_sets_aside_is_not_the_reason():
+    body = "Notice of the admission reached us nine days after the admission. This is noted but has not been treated as the ground of this decision.\nThe claim is closed because the original bills were not submitted."
+    check("en", body, "The claim is closed because the original bills were not submitted.")
+    assert not any("nine days" in o for o in reason_options(letter("en", body)))

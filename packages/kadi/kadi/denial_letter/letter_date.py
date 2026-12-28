@@ -115,7 +115,7 @@ _WEEKDAY = re.compile(
 # What may stand before the label in its cell when the label names the letter: "Letter date", "पत्र की तिथि".
 _NAMES_THE_LETTER = re.compile(
     rf"(?:this\s+)?(?:{_LETTER_WORDS_EN})(?:'s)?"
-    r"|सूचना|(?:सूचना\s*)?पत्र(?:ाचा|ाची|\s+(?:की|का))?"
+    r"|सूचना(?:\s+की)?|सूचनेच[ीा]|(?:सूचना\s*)?पत्र(?:ाचा|ाची|\s+(?:की|का))?"
     r"|(?:(?:पत्र|विवरण|सूचना)\s+)?(?:जारी|निर्गम(?:न|ित)?|प्रेषण)(?:\s+(?:करने|होने|केल्याचा|केल्याची))?(?:\s+(?:की|का))?",
     re.IGNORECASE,
 )

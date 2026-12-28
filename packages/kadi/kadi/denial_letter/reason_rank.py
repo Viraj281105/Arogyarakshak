@@ -50,7 +50,7 @@ REFUSES = re.compile(
 )
 # What the insurer found: something missing, late, too much, too early, or outside what the policy covers.
 FINDING = re.compile(
-    r"\bneither\b|\b(?:do(?:es)?|did|was|were|is|are|has|have|had)\s+not\b|\bnot\s+(?:been\s+)?(?:disclosed|declared|submitted|received|established|mentioned|provided|in\s+force|covered|payable)\b|\bno\s+(?:active|evidence|proof|record|document|reply|in-?patient)"
+    r"\bneither\b|\bno\s+(?:\w+\s+)?cover\b|\b(?:do(?:es)?|did|was|were|is|are|has|have|had)\s+not\b|\bnot\s+(?:been\s+)?(?:disclosed|declared|submitted|received|established|mentioned|provided|in\s+force|covered|payable)\b|\bno\s+(?:active|evidence|proof|record|document|reply|in-?patient)"
     r"|\b(?:higher|more|less|lower|later|earlier)\s+than\b|\bexceed|\babove\s+the\b|\bbeyond\b|\bonly\s+(?:after|up\s?to|if)\b|\bfor\s+\w+(?:\s+and\s+\w+)?\s+only\b|\blimits?\b|\blimited\s+to\b|\bmaximum\b|\bcapped\b|\bexpired\b|\blapsed\b|\bexclu|\bwithin\s+(?:the\s+)?(?:first|\w+)\s+(?:\w+\s+)?(?:days|months|years?)\b"
     r"|\b(?:days|hours)\s+after\b|\bafter\s+(?:only\s+)?\d+|\bduring\s+the\s+first\b|\bprimarily\b|\bmainly\b|\bfall(?:s|ing)?\s+(?:within|under)\b|\bwaiting\b|\bfails?\s+to\b|\bwithout\b|\bcould\s+have\s+been\b|\bunder\s+the\s+influence\b|\bcomes\s+under\b"
     r"|नहीं|अधूर|सीमा|सीमित|अधिकतम|न\s+(?:करना|देना|होना|बताना)|अवधि|परिभाषा|अधिक(?![ऀ-ॿ])|बाद\s+(?:जमा|प्राप्त|दी|सूचना|भेज|मिल)|केवल|मुख्यतः|लागू|छिपा|छुपा|शराब|नशे|समाप्त|सह-?\s?भुगतान|अपवर्जन|के\s+(?:अंतर्गत|दायरे\s+में)\s+(?:आत|नहीं)|संभव\s+था"
@@ -63,7 +63,15 @@ EXPLICIT = re.compile(
     r"|(?:मुख्य\s+)?(?:कारण|वजह)\s+(?:यह\s+है|यह\s+रहा|है\s+कि)|कारण\s+(?:म्हणजे|असे\s+की|हे\s+की|असे\s+आहे)|(?:कारण|आधार)\s+(?:पर|ास्तव)\s+कि",
     _I,
 )
-_REASON_LABEL = re.compile(r"\b(?:reasons?|remarks?|grounds?|basis|observations?|findings?|why)\b|कारण|वजह|टिप्पणी|शेरा|अभ्युक्ति|आधार|अभिप्राय", _I)
+_REASON_LABEL = re.compile(r"\b(?:reasons?|grounds?|basis|why)\b|कारण|वजह|आधार", _I)
+# These introduce a paragraph in which any sentence may hold the reason.
+_REMARKS_LABEL = re.compile(r"\b(?:remarks?|observations?|findings?)\b|टिप्पणी|शेरा|अभ्युक्ति|अभिप्राय", _I)
+# "This is noted but ...": points back at the sentence before it.
+_POINTS_BACK = re.compile(r"^\W*(?:this|that|it|the\s+same|यह|इसे|इसको|हे|ही|याला|त्याला)(?![A-Za-zऀ-ॿ])", _I)
+
+
+def _label_weight(label: str) -> int:
+    return 3 if _REASON_LABEL.search(label) else 1 if _REMARKS_LABEL.search(label) else 0
 # Tells the person what to do or what happens next.
 ADVICE = re.compile(
     r"^\W*(?:if|in\s+case|should\s+you|please|kindly|you\s+(?:may|can|are\s+(?:requested|advised|free|welcome|required))|to\s+(?:ask|seek|request|appeal|know|contest)|for\s+(?:any|further|help|queries|assistance|review)|send|upload|write|call|reply|submit|attach|a\s+review|any\s+(?:further|review|appeal|query|queries))\b"
@@ -78,7 +86,7 @@ ADVICE = re.compile(
 ROUTINE = re.compile(
     r"^\W*(?:dear|yours|regards|thank|to\s*,|ref\b|subject|sub\b|date\b|policy\s+no|claim\s+no|we\s+(?:are\s+in\s+receipt|refer|have\s+(?:received|examined|reviewed|gone|carefully|considered|completed)|acknowledge|value|assure|wish)|with\s+reference|this\s+(?:has\s+reference|is\s+(?:with|to|in|an?\s+(?:auto|system|computer)|not))|on\s+receipt)\b"
     r"|^\W*(?:प्रिय|महोदय|महोदया|भवदीय|दिनांक|प्रति|विषय|संदर्भ|आपला|आपकी\s+जानकारी|आपके\s+सहयोग)\s*[,:：]"
-    r"|(?:computer|system)[\s-]+generated|\bsignature\b|\bwaive|without\s+prejudice|\breserve|\btoll\b|helpline|e-?mail\b|@|www\.|https?:|\bneft\b(?=.*\b(?:account|remitted|credited)\b)|\bremitted\b|\bcredited\b|registered\s+bank"
+    r"|(?:computer|system)[\s-]+generated|\bnot\s+the\s+(?:news|outcome|answer)\b|\bactive\s+again\b|\b(?:OTP|password)\b|(?:कंप्यूटर|कम्प्यूटर|संगणक|सिस्टम)\s*-?\s*(?:जनित|निर्मित)|हस्ताक्षर\s+की\s+आवश्यकता|स्वाक्षरीची\s+(?:आवश्यकता|गरज)|\bsignature\b|\bwaive|without\s+prejudice|\breserve|\btoll\b|helpline|e-?mail\b|@|www\.|https?:|\bneft\b(?=.*\b(?:account|remitted|credited)\b)|\bremitted\b|\bcredited\b|registered\s+bank"
     r"|\bin\s+receipt\s+of\b|\bwe\s+wish\b|\bspeedy\s+recovery\b|\bregret\s+(?:the|any)\s+inconvenience\b|\bdo\s+not\s+delay\b|\bwhich\s+of\s+the\s+(?:two|figures)\b|\bconfidential\b|\bno\s+claim\s+bonus\b|नो\s+क्लेम\s+बोनस|त्याग|हक्कांना|हक्क\s+(?:राखून|अबाधित)|आदरणीय|\bnot\s+a\s+(?:rejection|refusal|denial|comment)\b|\bdoes\s+not\s+(?:mean|reflect|amount|affect)\b"
     r"|अधिकार\s+सुरक्षित|हेल्पलाइन|हेल्पलाईन|मदत\s+कक्ष|धन्यवाद|शुभकामना|सदिच्छा|बैंक\s+खाते|बँक\s+खात|एनईएफटी|(?:प्राप्त|मिला|मिले)\s+(?:हुआ|हुई|हुए)?\s*(?:था|थी|थे|है|हैं)?\s*[।.]?\s*$(?<!नहीं)|अवलोकन\s+करें"
     r"|(?:तपासल|छाननी|पडताळणी)\S*\s+(?:\S+\s+){0,2}?(?:आहे|आहेत|आली|केली)\s*\.?\s*$|म्हणजे\s+उपचार\s+नाकारणे",
@@ -108,6 +116,7 @@ _ABBREV_END = re.compile(
     _I,
 )
 _FIGURE = re.compile(r"(?<![\w/])[\d०-९][\d०-९,]*(?:\.\d+)?(?:/-)?(?![\w/])")
+_BULLET = re.compile(r"^\s*(?:[-*•]\s*|\(?[\dA-Za-z०-९]{1,2}[.)]\s+)")
 _WORD = re.compile(r"[A-Za-zऀ-ॿ]{2,}")
 
 
@@ -117,6 +126,12 @@ class RankedSentence(NamedTuple):
     end: int
     text: str
     gives_reason: bool  # carries a reason by itself: a cause, a finding or an explicit "the reason is"
+
+
+# "Total bill: Rs. 90,000": a label whose whole value is a sum.
+_SUM_ROW = re.compile(r"[^:：\n]{1,70}[:：]\s*(?:₹|Rs\.?|INR|रु\.?|रू\.?)?\s*[\d०-९][\d०-९,.]*\s*(?:/-|रुपये|रुपए)?\s*", _I)
+# "Reason for deduction:" with its value on the next line.
+_LABEL_ALONE = re.compile(r"[ \t]*(?:[-*•]\s*|\(?[\dA-Za-z०-९]{1,2}[.)]\s*)?([^\s:：\d][^\n:：]{0,60}?)[ \t]*[:：][ \t]*")
 
 
 def _is_table_line(line: str) -> bool:
@@ -132,6 +147,8 @@ def _is_table_line(line: str) -> bool:
         return True
     if len(cells) == 2 and len(words) <= 9 and (figures and _FIGURE.fullmatch(re.sub(r"^(?:Rs\.?|₹|INR|रु\.?|रू\.?)\s*", "", cells[-1], flags=_I))):
         return True
+    if _SUM_ROW.fullmatch(line):
+        return True
     big = [f for f in figures if len(f) >= 3]
     return len(big) >= 2 and len(words) <= 6 or bool(re.fullmatch(r"[-=_*. ]{3,}", line.strip()))
 
@@ -145,8 +162,8 @@ def _is_heading(piece: str, standing_alone: bool) -> bool:
     return standing_alone and len(words) <= 8 and not JOINS.search(piece) and not re.search(r"(?:है|हैं|आहे|आहेत|नाही|नहीं|is|are|was|were|not)\s*$", piece, _I)
 
 
-def _spans(original: str) -> List[Tuple[int, int, bool]]:
-    """(start, end, came under a label that names the reason) for each sentence that could state one."""
+def _spans(original: str) -> List[Tuple[int, int, int]]:
+    """(start, end, weight of the label it follows: 3 names the reason, 1 introduces remarks) for each sentence that could state one."""
     masked, pos = [], 0
     for line in original.splitlines(keepends=True):
         body = line.rstrip("\r\n")
@@ -188,9 +205,14 @@ def _pieces(original: str, a: int, b: int):
         m = _LABEL.match(original, line_start, line_end)
         if m and len(_WORD.findall(m.group(1))) <= 7:
             cuts.add(line_start)
-            starts[line_start] = (m.end(), bool(_REASON_LABEL.search(m.group(1))))
+            starts[line_start] = (m.end(), _label_weight(m.group(1)))
             if line_end < b and not _continues(original, line_end):
                 cuts.add(line_end + 1)
+        elif (alone := _LABEL_ALONE.fullmatch(original[line_start:line_end])) and len(_WORD.findall(alone.group(1))) <= 7:
+            cuts.add(line_start)
+            if line_end + 1 < b and _label_weight(alone.group(1)):
+                cuts.add(line_end + 1)
+                starts.setdefault(line_end + 1, (line_end + 1, _label_weight(alone.group(1))))
         elif re.match(r"[ \t]*(?:[-*•]|\(?[\dA-Za-z०-९]{1,2}[.)])\s+\S", original[line_start:line_end]):
             cuts.add(line_start)
         line_start = line_end + 1
@@ -209,91 +231,116 @@ def _pieces(original: str, a: int, b: int):
         ordered.append(c)
     ordered.append(b)
     for s, e in zip(ordered, ordered[1:]):
-        labelled = False
+        labelled = 0
         if s in starts:
             s2, labelled = starts[s]
             if s2 < e:
                 s = s2
         if original[s:e].strip():
             yield s, e, labelled
-_BULLET = re.compile(r"^\s*(?:[-*•]\s*|\(?[\dA-Za-z०-९]{1,2}[.)]\s+)")
+
+
+class _Cues(NamedTuple):
+    strength: int  # reason words from the lexicon
+    cause: bool
+    joins: bool
+    refuses: bool
+    finding: bool
+    explicit: bool
+    remark: bool
+    concludes: bool
+    cites: bool
+
+
+def _cues(t: str, strength: int, label: int) -> _Cues:
+    refuses, finding = bool(REFUSES.search(t)), bool(FINDING.search(t))
+    return _Cues(
+        strength=min(strength, 3), cause=bool(CAUSE.search(t)), joins=bool(JOINS.search(t)), refuses=refuses, finding=finding,
+        explicit=label == 3 or bool(EXPLICIT.search(t)), remark=label == 1,
+        concludes=bool(CONCLUDES.search(t)) and (refuses or not (finding or strength)),
+        cites=bool(CLAUSE.search(t) or _r._CITES_CLAUSE.search(t)),
+    )
+
+
+def _is_other_business(t: str, c: _Cues) -> bool:
+    """Advice, thanks, contact details or the claim told back; a real cause or an explicit "the reason is" overrides that."""
+    if c.explicit:
+        return False
+    if (ADVICE.search(t) or _r._ADVICE.search(t)) and not (c.cause and c.refuses and not ADVICE.match(t)):
+        return True
+    found_that = bool(_FOUND_THAT.search(t)) and (c.finding or c.strength > 0)
+    if ROUTINE.search(t) and not (c.refuses and (c.cause or c.joins)) and not found_that:
+        return True
+    return bool(_CLAIM_MADE.search(t)) and not (c.refuses or c.cause or found_that)
+
+
+def _weigh(t: str, c: _Cues) -> Tuple[float, bool]:
+    """(score, gives a reason by itself) from the sentence alone."""
+    linked = c.cause or c.joins
+    score = c.strength * 0.5
+    gives_reason = c.explicit or c.remark or (linked and c.refuses) or (c.finding and not c.concludes)
+    score += 3 if c.explicit else 1 if c.remark else 0
+    score += 2.5 if linked and c.refuses else 0.75 if c.cause else 0
+    if c.finding:
+        score += 1.5 if THIS_CLAIM.search(t) else 1
+    elif c.strength and not c.cites:
+        score += 1
+        gives_reason = True
+    if c.concludes and not c.cause:
+        score, gives_reason = score - 2.5, False
+    if c.refuses and not (linked or c.finding or c.strength or c.explicit):
+        score, gives_reason = score - 1, False  # "Your claim is rejected." says nothing about why
+    if not (linked or c.explicit):
+        if c.cites:
+            score -= 1.75
+        elif _r._POINTER.search(t) or _r._RECITES_RULE.search(t):
+            score -= 0.75
+    score -= 2 if _r._recites_claim(t) else 0
+    score -= 1.5 if _NO_EXCUSE.search(t) and not c.refuses else 0
+    score -= 1 if _WHAT_WAS_ASKED.search(t) and not (c.refuses or c.finding) else 0
+    return score, gives_reason
+
+
+def _before_a_conclusion(i: int, texts: List[str], only_concludes: List[bool], c: _Cues) -> float:
+    """Extra weight when what follows is "Hence the claim is rejected.", also with a recital of the clause between them."""
+    if c.concludes:
+        return 0
+    worth = 1.5 if c.finding or c.strength else 0.5
+    if i + 1 < len(texts) and only_concludes[i + 1]:
+        return worth
+    if i + 2 < len(texts) and CLAUSE.search(texts[i + 1]) and only_concludes[i + 2]:
+        return worth * 0.75
+    return 0
 
 
 def ranked_sentences(original: str) -> List[RankedSentence]:
+    """The sentences that may state the insurer's reason, most likely first."""
     spans = _spans(original)
-    ruled_out = _r._disclaimed_kinds(original, [(a, b) for a, b, _ in spans])
     texts = [_BULLET.sub("", re.sub(r"\s+", " ", original[a:b]).strip()) for a, b, _ in spans]
+    ruled_out = _r._disclaimed_kinds(original, [(a, b) for a, b, _ in spans])
+    disclaims = [bool(_r._DISCLAIMS_GROUND.search(t)) for t in texts]
+    only_concludes = [bool(REFUSES.search(t) and CONCLUDES.search(t) and not CAUSE.search(t)) for t in texts]
     out: List[RankedSentence] = []
-    lone = [REFUSES.search(t) and CONCLUDES.search(t) and not (CAUSE.search(t)) for t in texts]
-    for i, (a, b, labelled) in enumerate(spans):
+    for i, (a, b, label) in enumerate(spans):
         t = texts[i]
-        if len(t) < 12 or len(_WORD.findall(t)) < 3 or _r._DISCLAIMS_GROUND.search(t) or t.endswith("?"):
+        if len(t) < 12 or len(_WORD.findall(t)) < 3 or t.endswith("?") or disclaims[i]:
+            continue
+        if i + 1 < len(texts) and disclaims[i + 1] and _POINTS_BACK.search(texts[i + 1]):
             continue
         strength, kind = _r._strength(t)
-        if kind in ruled_out:
+        alone = "\n" not in original[a:b].strip() and not original[max(0, a - 2) : a].strip() and not original[b : b + 2].strip()
+        if kind in ruled_out or (not label and _is_heading(t, alone)):
             continue
-        asked = i > 0 and texts[i - 1].endswith("?") and bool(_WHY.search(texts[i - 1]))
-        standing = "\n" not in original[a:b].strip() and not original[max(0, a - 2) : a].strip() and not original[b : b + 2].strip()
-        cause, joins, refuses = bool(CAUSE.search(t)), bool(JOINS.search(t)), bool(REFUSES.search(t))
-        finding, explicit = bool(FINDING.search(t)), bool(EXPLICIT.search(t)) or labelled
-        concludes = bool(CONCLUDES.search(t)) and (refuses or not (finding or strength))
-        cites = bool(CLAUSE.search(t) or _r._CITES_CLAUSE.search(t))
-        if _is_heading(t, standing) and not labelled:
+        cues = _cues(t, strength, label)
+        if _is_other_business(t, cues):
             continue
-        if (ADVICE.search(t) or _r._ADVICE.search(t)) and not explicit and not (cause and refuses and not ADVICE.match(t)):
-            continue
-        found_that = bool(_FOUND_THAT.search(t)) and (finding or bool(strength))
-        if ROUTINE.search(t) and not (refuses and (cause or joins)) and not explicit and not found_that:
-            continue
-        if _CLAIM_MADE.search(t) and not (refuses or cause or explicit or found_that):
-            continue
-        score = min(strength, 3) * 0.5
-        full = False
-        if explicit:
-            score += 3
-            full = True
-        if asked:
-            score += 2
-        if (cause or joins) and refuses:
-            score += 2.5
-            full = True
-        elif cause:
-            score += 0.75
-        if finding:
-            score += 1
-            full = full or not concludes
-            if THIS_CLAIM.search(t):
-                score += 0.5
-        elif strength and not cites:
-            score += 1
-            full = True
-        if not concludes:
-            # the next sentence that is not a recital of the clause draws the conclusion
-            for j in (i + 1, i + 2):
-                if j < len(texts) and lone[j]:
-                    score += (1.5 if finding or strength else 0.5) * (1 if j == i + 1 else 0.75)
-                    break
-                if j < len(texts) and not CLAUSE.search(texts[j]):
-                    break
-        if concludes and not cause:
-            score -= 2.5
-            full = False
-        if refuses and not (cause or joins or finding or strength or explicit):
-            score -= 1
-            full = False
-        if cites and not (cause or joins or explicit):
-            score -= 1.75
-        elif (_r._POINTER.search(t) or _r._RECITES_RULE.search(t)) and not (cause or joins or explicit):
-            score -= 0.75
-        if _r._recites_claim(t):
-            score -= 2
-        if _NO_EXCUSE.search(t) and not refuses:
-            score -= 1.5
-        if _WHAT_WAS_ASKED.search(t) and not refuses and not finding:
-            score -= 1
-        if score <= 0 and (finding or strength) and cites:
-            score, full = 0.1, False  # only cites or recites: offered, never named
+        score, gives_reason = _weigh(t, cues)
+        score += _before_a_conclusion(i, texts, only_concludes, cues)
+        if i > 0 and texts[i - 1].endswith("?") and _WHY.search(texts[i - 1]):
+            score += 2  # "Why was the full amount not paid?"
+        if score <= 0 and cues.cites and (cues.finding or strength):
+            score, gives_reason = 0.1, False  # only cites or recites: offered, never named
         if score > 0:
-            skip = _BULLET.match(original[a:b])
-            out.append(RankedSentence(score, a + (skip.end() if skip else 0), b, t, full))
+            bullet = _BULLET.match(original[a:b])
+            out.append(RankedSentence(score, a + (bullet.end() if bullet else 0), b, t, gives_reason))
     return sorted(out, key=lambda r: (-r.score, r.start))

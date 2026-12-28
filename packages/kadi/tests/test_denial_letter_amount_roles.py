@@ -359,7 +359,7 @@ def test_layouts_and_odd_figures(text, expected):
 
 @pytest.mark.parametrize(
     "piece",
-    ["Total ", "1,", "रु. 1,000 की ", "81,500 रुपये ", "रुपये दोन ", "Rs. 1,000\nAmount claimed\n", "Claimed  Deducted  Payable\nTotal  9  4  5\n", "- - ", "for a total of ", "O O ", "Rs. 1 for a and "],
+    ["Total ", "1,", "रु. 1,000 की ", "81,500 रुपये ", "रुपये दोन ", "Rs. 1,000\nAmount claimed\n", "Claimed  Deducted  Payable\nTotal  9  4  5\n", "- - ", "for a total of ", "O O ", "Rs. 1 for a and ", "  ", "\t ", "Rs.      "],
 )
 def test_more_odd_texts_are_read_quickly(piece):
     start = time.perf_counter()
