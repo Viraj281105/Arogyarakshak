@@ -96,7 +96,7 @@ class ClaimPackage(BaseModel):
 
 def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     """An information sheet (PDF) for the hospital's insurance desk. It is this project's own layout, not an official
-    form: an insurer's cashless request form (Part C) is several pages long and mostly filled in by the hospital."""
+    form. The full standard form (Part C) on our own paper is made by daavisetu.standard_form_pdf."""
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -176,22 +176,22 @@ def generate_preauth_pdf(claim_id: str, claim_input: ClaimData) -> bytes:
     # medical text such as "Hb < 5.0 mg/dL" renders as literal text, not a crash.
     table_data = [
         [
-            Text(FORM_SECTIONS["patient_name"], cell_label_style),
-            value(claim_input.patient_name),
-            Text(FORM_SECTIONS["policy_number"], cell_label_style),
-            value(claim_input.policy_number),
-        ],
-        [
             Text(FORM_SECTIONS["hospital_name"], cell_label_style),
             value(claim_input.hospital_name),
-            Text(FORM_SECTIONS["estimated_cost"], cell_label_style),
-            or_hospital("" if cost is None else f"INR {cost:,.2f}"),
+            Text(FORM_SECTIONS["patient_name"], cell_label_style),
+            value(claim_input.patient_name),
         ],
         [
+            Text(FORM_SECTIONS["policy_number"], cell_label_style),
+            value(claim_input.policy_number),
             Text(FORM_SECTIONS["diagnosis"], cell_label_style),
             or_hospital(claim_input.diagnosis),
+        ],
+        [
             Text(FORM_SECTIONS["treatment_plan"], cell_label_style),
             or_hospital(claim_input.treatment_plan),
+            Text(FORM_SECTIONS["estimated_cost"], cell_label_style),
+            or_hospital("" if cost is None else f"INR {cost:,.2f}"),
         ],
     ]
 

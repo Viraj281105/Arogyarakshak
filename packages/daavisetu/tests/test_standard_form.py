@@ -145,3 +145,11 @@ def test_the_family_is_never_asked_for_a_clinical_statement_a_cost_or_a_signatur
 def test_the_source_is_named_with_what_is_not_known():
     assert SOURCE.circular == "IRDA/HLT/REG/CIR/86/05/2019" and SOURCE.issued == "2019-05-27"
     assert "still in force" in SOURCE.not_known
+
+
+def test_the_information_sheet_uses_the_words_and_order_of_the_form():
+    from daavisetu.schema import FORM_SECTIONS
+
+    printed = [f.label for f in FIELDS] + list(QUESTIONS.values())
+    assert set(FORM_SECTIONS.values()) <= set(printed)
+    assert list(FORM_SECTIONS) == ["hospital_name", "patient_name", "policy_number", "diagnosis", "treatment_plan", "estimated_cost"]

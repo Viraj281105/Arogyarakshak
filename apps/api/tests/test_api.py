@@ -1020,8 +1020,8 @@ def test_daavisetu_pdf_contains_no_fabricated_values():
 
     # "Patient" appears in static labels, so assert on the value cell specifically:
     # the form must show the submitted name, not the placeholder.
-    assert "1. PATIENT FULL NAME Sunita Deshmukh" in text
-    assert "1. PATIENT FULL NAME Patient" not in text
+    assert "Name of the Patient: Sunita Deshmukh" in text
+    assert "Name of the Patient: Patient" not in text
 
 
 def test_daavisetu_estimated_cost_persisted_from_submission():
@@ -1122,7 +1122,7 @@ def test_claim_form_schema_endpoint_is_case_independent():
     res = client.get("/api/v1/daavisetu/claim-form-schema")
     assert res.status_code == 200
     schema = res.json()
-    assert schema["properties"]["patient_name"]["x-form-section"] == "1. PATIENT FULL NAME"
+    assert schema["properties"]["patient_name"]["x-form-section"] == "Name of the Patient:"
     assert schema["properties"]["sum_insured"]["x-form-group"] == "policy"
 
 
