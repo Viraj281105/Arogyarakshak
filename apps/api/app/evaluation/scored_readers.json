@@ -1,0 +1,256 @@
+{
+ "masking@99cb52c": {
+  "paths": ["packages/kadi/kadi/privacy"],
+  "files": {
+   "packages/kadi/kadi/privacy/__init__.py": "d2653da7effa",
+   "packages/kadi/kadi/privacy/addresses.py": "f79027c50c25",
+   "packages/kadi/kadi/privacy/differential_privacy.py": "813eedca27e2",
+   "packages/kadi/kadi/privacy/name_runs.py": "c773a1102ccb",
+   "packages/kadi/kadi/privacy/name_words.py": "fa9301062e9c",
+   "packages/kadi/kadi/privacy/names.py": "d983e21f5580",
+   "packages/kadi/kadi/privacy/record_numbers.py": "22796cda5cbe",
+   "packages/kadi/kadi/privacy/redaction.py": "8bf348a43da6"
+  }
+ },
+ "letter_reader@79e04f5": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "f2ff54a13544",
+   "packages/kadi/kadi/denial_letter/insurer.py": "7b71180f8889",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "218ac6ba8ef5"
+  }
+ },
+ "letter_reader@7ee007f": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "e470a1e3c9fe",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "d9133921bff7",
+   "packages/kadi/kadi/denial_letter/reason.py": "ffc2e2dffb65"
+  }
+ },
+ "letter_reader@3237e79": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "e470a1e3c9fe",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "d9133921bff7",
+   "packages/kadi/kadi/denial_letter/reason.py": "1e458a2a5329"
+  }
+ },
+ "letter_reader@7e5a64b": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "e470a1e3c9fe",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "d9133921bff7",
+   "packages/kadi/kadi/denial_letter/reason.py": "218ac6ba8ef5"
+  }
+ },
+ "letter_reader@97c8f22": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "64a2a52c93cb",
+   "packages/kadi/kadi/denial_letter/insurer.py": "7b71180f8889",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "218ac6ba8ef5"
+  }
+ },
+ "letter_reader@5060408": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "ae95f87e71e2",
+   "packages/kadi/kadi/denial_letter/insurer.py": "7b71180f8889",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "a1f031e8ba2b"
+  }
+ },
+ "letter_reader@a6abe23": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "ae95f87e71e2",
+   "packages/kadi/kadi/denial_letter/insurer.py": "7b71180f8889",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "737840379554"
+  }
+ },
+ "letter_reader@cfccb2c": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "ae95f87e71e2",
+   "packages/kadi/kadi/denial_letter/insurer.py": "7b71180f8889",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "fa1bc26e2a57"
+  }
+ },
+ "letter_reader@d087e43": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
+   "packages/kadi/kadi/denial_letter/fields.py": "c7426f98b1a9",
+   "packages/kadi/kadi/denial_letter/insurer.py": "7b71180f8889",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "175d805c4219",
+   "packages/kadi/kadi/denial_letter/models.py": "5e5786a710a3",
+   "packages/kadi/kadi/denial_letter/number_words.py": "1bca11e25b78",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "fa1bc26e2a57"
+  }
+ },
+ "letter_reader@5d5f1ab": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "74d291c8523e",
+   "packages/kadi/kadi/denial_letter/amount_units.py": "863da259bfe7",
+   "packages/kadi/kadi/denial_letter/answers.py": "c0ecf09032d8",
+   "packages/kadi/kadi/denial_letter/clause.py": "64de7e7bfbe5",
+   "packages/kadi/kadi/denial_letter/fields.py": "d3369fa7201a",
+   "packages/kadi/kadi/denial_letter/insurer.py": "32f642a0de3b",
+   "packages/kadi/kadi/denial_letter/letter_date.py": "f66863348723",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "888f6bf3ea44",
+   "packages/kadi/kadi/denial_letter/models.py": "0c6d99da68e3",
+   "packages/kadi/kadi/denial_letter/number_words.py": "1bca11e25b78",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "51910983789e",
+   "packages/kadi/kadi/denial_letter/reason_options.py": "cee17d81d914"
+  }
+ },
+ "letter_reader@60a02bd": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "74d291c8523e",
+   "packages/kadi/kadi/denial_letter/amount_figures.py": "09ca68f68b16",
+   "packages/kadi/kadi/denial_letter/amount_rows.py": "718712c83889",
+   "packages/kadi/kadi/denial_letter/amount_units.py": "863da259bfe7",
+   "packages/kadi/kadi/denial_letter/amounts.py": "eb8b123fe9df",
+   "packages/kadi/kadi/denial_letter/answers.py": "c0ecf09032d8",
+   "packages/kadi/kadi/denial_letter/clause.py": "ca960483ecce",
+   "packages/kadi/kadi/denial_letter/fields.py": "5c24c1749703",
+   "packages/kadi/kadi/denial_letter/insurer.py": "6c4b64079919",
+   "packages/kadi/kadi/denial_letter/letter_date.py": "670d09ff3b03",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "888f6bf3ea44",
+   "packages/kadi/kadi/denial_letter/models.py": "df83978be9df",
+   "packages/kadi/kadi/denial_letter/number_words.py": "269ac5f8175a",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "51910983789e",
+   "packages/kadi/kadi/denial_letter/reason_options.py": "cee17d81d914"
+  }
+ },
+ "letter_reader@55955a0": {
+  "paths": ["packages/kadi/kadi/denial_letter"],
+  "files": {
+   "packages/kadi/kadi/denial_letter/__init__.py": "74d291c8523e",
+   "packages/kadi/kadi/denial_letter/amount_figures.py": "7ac9db9bb01b",
+   "packages/kadi/kadi/denial_letter/amount_rows.py": "c2774d623380",
+   "packages/kadi/kadi/denial_letter/amount_units.py": "863da259bfe7",
+   "packages/kadi/kadi/denial_letter/amounts.py": "13a48919e2fe",
+   "packages/kadi/kadi/denial_letter/answers.py": "fc337e498d0d",
+   "packages/kadi/kadi/denial_letter/clause.py": "ca960483ecce",
+   "packages/kadi/kadi/denial_letter/fields.py": "5c24c1749703",
+   "packages/kadi/kadi/denial_letter/insurer.py": "6c4b64079919",
+   "packages/kadi/kadi/denial_letter/letter_date.py": "8f0ef87751dc",
+   "packages/kadi/kadi/denial_letter/model_pass.py": "888f6bf3ea44",
+   "packages/kadi/kadi/denial_letter/models.py": "df83978be9df",
+   "packages/kadi/kadi/denial_letter/number_words.py": "269ac5f8175a",
+   "packages/kadi/kadi/denial_letter/reader.py": "ef6ef6a3abf4",
+   "packages/kadi/kadi/denial_letter/reason.py": "7840aa0aee88",
+   "packages/kadi/kadi/denial_letter/reason_lexicon.py": "3be5bc70b631",
+   "packages/kadi/kadi/denial_letter/reason_options.py": "244db63bb7e4",
+   "packages/kadi/kadi/denial_letter/reason_rank.py": "2f0029edbfea"
+  }
+ },
+ "masking@cf99165": {
+  "paths": ["packages/kadi/kadi/privacy"],
+  "files": {
+   "packages/kadi/kadi/privacy/__init__.py": "d2653da7effa",
+   "packages/kadi/kadi/privacy/addresses.py": "f85bdf8d060d",
+   "packages/kadi/kadi/privacy/differential_privacy.py": "813eedca27e2",
+   "packages/kadi/kadi/privacy/name_runs.py": "27698ffd315f",
+   "packages/kadi/kadi/privacy/name_words.py": "ea20c7e506a4",
+   "packages/kadi/kadi/privacy/names.py": "88e0ec435171",
+   "packages/kadi/kadi/privacy/record_numbers.py": "20fd15a676d7",
+   "packages/kadi/kadi/privacy/redaction.py": "65796e490026"
+  }
+ },
+ "bill_reader@2a65ea4": {
+  "paths": ["packages/kadi/kadi/line_items.py", "packages/kadi/kadi/item_codes.py", "packages/kadi/kadi/layout.py", "packages/kadi/kadi/bill_words.py", "packages/kadi/kadi/pdf_text_quality.py", "packages/kadi/kadi/ocr"],
+  "files": {
+   "packages/kadi/kadi/bill_words.py": "d7fad48a0c3d",
+   "packages/kadi/kadi/layout.py": "9708a44ccd0c",
+   "packages/kadi/kadi/line_items.py": "4194b497bba1",
+   "packages/kadi/kadi/ocr/__init__.py": "b180d58cf9d3",
+   "packages/kadi/kadi/ocr/figures.py": "f538d4c17f10",
+   "packages/kadi/kadi/ocr/ocr_parser.py": "617ea84d8eed",
+   "packages/kadi/kadi/ocr/page_image.py": "2396febef343",
+   "packages/kadi/kadi/ocr/pdf_pictures.py": "5c23a0dd7c46",
+   "packages/kadi/kadi/pdf_text_quality.py": "7c501f06afbc"
+  }
+ },
+ "bill_reader@6517897": {
+  "paths": ["packages/kadi/kadi/line_items.py", "packages/kadi/kadi/item_codes.py", "packages/kadi/kadi/layout.py", "packages/kadi/kadi/bill_words.py", "packages/kadi/kadi/pdf_text_quality.py", "packages/kadi/kadi/ocr"],
+  "files": {
+   "packages/kadi/kadi/bill_words.py": "d7fad48a0c3d",
+   "packages/kadi/kadi/item_codes.py": "97912037ac11",
+   "packages/kadi/kadi/layout.py": "9708a44ccd0c",
+   "packages/kadi/kadi/line_items.py": "577be1a36126",
+   "packages/kadi/kadi/ocr/__init__.py": "b180d58cf9d3",
+   "packages/kadi/kadi/ocr/figures.py": "f538d4c17f10",
+   "packages/kadi/kadi/ocr/ocr_parser.py": "617ea84d8eed",
+   "packages/kadi/kadi/ocr/page_image.py": "2396febef343",
+   "packages/kadi/kadi/ocr/pdf_pictures.py": "5c23a0dd7c46",
+   "packages/kadi/kadi/pdf_text_quality.py": "7c501f06afbc"
+  }
+ },
+ "cghs_matcher@bfc29df": {
+  "paths": ["packages/billnyay/billnyay/full_list.py", "packages/billnyay/billnyay/matching.py", "packages/billnyay/billnyay/data/cghs_aliases.json", "packages/billnyay/billnyay/data/cghs_full_tier1.json", "packages/billnyay/billnyay/data/cghs_rates.json", "packages/billnyay/billnyay/data/matcher_synonyms.json"],
+  "files": {
+   "packages/billnyay/billnyay/data/cghs_aliases.json": "cfb95d8e483d",
+   "packages/billnyay/billnyay/data/cghs_full_tier1.json": "ec14d27efd39",
+   "packages/billnyay/billnyay/data/cghs_rates.json": "5f47087f8f40",
+   "packages/billnyay/billnyay/data/matcher_synonyms.json": "d15eed9e4d80",
+   "packages/billnyay/billnyay/full_list.py": "a97cb9c547cb",
+   "packages/billnyay/billnyay/matching.py": "f3088860e0e8"
+  }
+ },
+ "settlement_explainer@f621531": {
+  "paths": ["packages/bimanyay/bimanyay/settlement.py"],
+  "files": {
+   "packages/bimanyay/bimanyay/settlement.py": "a4cd3e675a8b"
+  }
+ },
+ "entity_matching@be4fa5a": {
+  "paths": ["packages/kadi/kadi/resolution"],
+  "files": {
+   "packages/kadi/kadi/resolution/__init__.py": "b287421b2721",
+   "packages/kadi/kadi/resolution/calibration.py": "fcab6924fbc9",
+   "packages/kadi/kadi/resolution/evaluation.py": "a6729db1adca",
+   "packages/kadi/kadi/resolution/phonetic.py": "07e7c0cd0e54",
+   "packages/kadi/kadi/resolution/resolver.py": "cfd1a3474c85",
+   "packages/kadi/kadi/resolution/semantic.py": "a15369138829",
+   "packages/kadi/kadi/resolution/similarity.py": "edafc60cccb9",
+   "packages/kadi/kadi/resolution/transliteration.py": "d71dcd57d489",
+   "packages/kadi/kadi/resolution/types.py": "b65a6058599e"
+  }
+ }
+}
