@@ -180,14 +180,18 @@ subject to the consent gate.
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/schemesetu/eligibility` | Provisional PMJAY & MJPJAY eligibility with cited official sources | `200 OK` |
+| `POST` | `/api/v1/schemesetu/household-check` | One answer per scheme with its reason or the one step that can decide it, the questions still open, what to carry, and what to do when refused (ADR-068) | `200 OK` |
 
 A deterministic rule set with no income threshold. Neither scheme defines an annual income ceiling
 in the cited official sources, so `income` is listed under `non_determinative_factors` and never
 decides a verdict. PMJAY is `eligible` when `has_member_aged_70_or_above` or
 `is_asha_or_anganwadi_family` is `true` (both optional booleans, also accepted by the reasoning,
 transition and case eligibility routes, and not stored in the income profile), and otherwise
-`ambiguous`, never ineligible, because the SECC-2011 or state beneficiary list is not checked.
-MJPJAY is `eligible` for a stated Maharashtra resident. Each
+`ambiguous`, because the SECC-2011 or state beneficiary list is not checked.
+MJPJAY is `eligible` for a stated Maharashtra resident. Two more optional answers (`yes`, `no`, `not_sure`)
+sharpen this: `on_pmjay_list`, what the official check said, and `maharashtra_ration_card`. Only with
+`on_pmjay_list: "no"` and a no to the other two can PMJAY be `ineligible`; with `maharashtra_ration_card`
+MJPJAY needs both the state and the card. Each
 result carries `criteria_provenance` and `sources` (URL, document, publisher, date). The former
 `confidence_score` field was removed. `category` and `medical_need` are accepted but do not
 influence the result.

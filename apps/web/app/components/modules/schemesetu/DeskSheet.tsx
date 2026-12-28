@@ -1,7 +1,7 @@
 import React from "react";
 import type { Translate } from "../../../i18n/format";
 import { answerWords, QUESTION_ORDER, type Household, type HouseholdCheckResult } from "./household";
-import { ASK, BECAUSE, CARRY, IN_WRITING, OUTCOME, QUESTIONS, SCHEME, STEP } from "./words";
+import { ASK, BECAUSE, CARRY, IN_WRITING, OUTCOME, QUESTIONS, SCHEME, STEP, TOLD_NOT_LISTED } from "./words";
 
 interface Props {
   household: Household;
@@ -26,6 +26,7 @@ export function DeskSheet({ household, check, date, rulesReadOn, tr }: Props) {
             <strong>{tr(SCHEME[s.key])}: {tr(OUTCOME[s.outcome].label)}</strong>
             <br />
             {tr(BECAUSE[s.because])}
+            {s.warning && ` ${tr(TOLD_NOT_LISTED)}`}
             {s.step && <> {tr(STEP[s.step])}{s.step_link && ` ${s.step_link.url}`}</>}
             <br />
             <small>{tr("Source:")} {s.sources.map((source) => source.url).join(" , ")}</small>

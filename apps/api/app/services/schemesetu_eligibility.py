@@ -8,10 +8,8 @@ case access and consent first.
 
 from typing import Any, List, Optional
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import KadiCase, KadiEntity
 from app.services.case_context import load_case_entities
 from schemesetu.agent import EligibilityRequest, SchemeResult, check_eligibility
 

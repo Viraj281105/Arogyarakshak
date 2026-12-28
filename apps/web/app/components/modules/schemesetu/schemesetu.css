@@ -7,6 +7,10 @@
   margin-bottom: var(--space-md);
 }
 
+/* The workspace gives every card the same edge; here its colour carries the result, beside the label. */
+.ss-answers .ss-scheme.is-ambiguous { border-left-color: var(--accent-gold); }
+.ss-answers .ss-scheme.is-ineligible { border-left-color: var(--chart-over); }
+
 .ss-question { font-size: 1.15rem; }
 .ss-question-state { max-width: 22rem; }
 .ss-step { margin-top: var(--space-xs); }

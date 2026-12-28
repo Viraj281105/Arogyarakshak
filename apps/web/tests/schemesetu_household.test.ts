@@ -68,6 +68,12 @@ describe('SchemeSetu household check: the page for the help desk', () => {
     }
   });
 
+  it("says so when two answers do not fit together", () => {
+    const check = { ...RESULT, schemes: [{ ...RESULT.schemes[1], warning: "TOLD_NOT_LISTED" as const }] };
+    const html = renderToStaticMarkup(createElement(DeskSheet, { household: NOTHING, check, date: "d", rulesReadOn: "r", tr: translator(undefined) }));
+    assert.ok(html.includes("Your answers do not fit together"));
+  });
+
   it('is in the language of the reader', () => {
     const html = sheet(translator(hi));
     assert.match(html, /गोवा/);
