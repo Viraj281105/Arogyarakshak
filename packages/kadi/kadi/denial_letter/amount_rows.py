@@ -56,6 +56,10 @@ _DENIED = _words(
     "deducted deduction deductions disallowed disallowance disallowances declined denied rejected refused repudiated withheld inadmissible notpaid"
     " कटौती अस्वीकृत नामंजूर अमान्य काटी रोकी घटाई अदेय कपात वजावट वजा नाकारलेली कापलेली कमी"
 )
+# "Total bill of hospital and medicines" is the whole bill; "Medicines bill" is one item of it.
+_AND = _words("and एवं और तथा व आणि")
+_MEDICINES = _words("medicine medicines pharmacy दवा दवाइयों दवाओं औषधे औषधांचे औषधांचा")
+_HOSPITAL = _words("hospital अस्पताल हॉस्पिटल हॉस्पिटलचे रुग्णालय रुग्णालयाचे")
 _WITH_DENIED = _words("less balance remaining शेष उर्वरित")
 _NOT_PAID = re.compile(r"(?:not|non)[ \-]+(?:payable|paid|admissible|allowed|approved|admitted)|गैर[ \-]*देय|देय नहीं")
 _BY_THE_PERSON = re.compile(r"by (?:you|the (?:patient|insured)|patient|insured)|(?:आपके|मरीज|रोगी) द्वारा")
@@ -80,6 +84,8 @@ def _role_of_words(label: str) -> Optional[str]:
     words = _words(re.sub(r"[.:/]", " ", _BY_THE_PERSON.sub("by", label)))
     denied, paid = words & _DENIED, words & _PAID
     claimed, weak = words & _CLAIMED, words & _CLAIMED_WEAK
+    if weak and words & _HOSPITAL and words & _AND and _TOTAL_WORD.search(label):
+        words -= _AND | _MEDICINES | _HOSPITAL
     if words - _FILLERS - denied - paid - claimed - weak - (_WITH_DENIED if denied else frozenset()):
         return None
     if denied:
@@ -105,7 +111,7 @@ _CURRENCY = r"(?:(?:Rs|INR)[ \t]?\.?|₹|रु(?:पये|पए)|रु[ \t]?
 _FIGURE = rf"{_D}+(?:[ \t]?,[ \t]?{_D}{{2,3}})*(?:\.[0-9]{{1,2}})?"
 _NIL = r"(?:Nil|NIL|nil|शून्य|निरंक)(?![A-Za-z\u0900-\u097F])"
 _ROW = re.compile(
-    rf"[ \t|,;*•>]*+(?:(?:[Ll]ess|LESS)[ \t]*:[ \t]*)?(?P<label>[^|:：—\t\n]{{2,70}}?)[ \t|:：—–ः\-]++"
+    rf"[ \t|,;*•>]*+(?:\(?[0-9]{{1,2}}[.)]{{0,2}}[ \t]*\|[ \t]*+)?(?:(?:[Ll]ess|LESS)[ \t]*:[ \t]*)?(?P<label>[^|:：—\t\n]{{2,70}}?)[ \t|:：—–ः\-]++"
     rf"(?:(?:{_CURRENCY}[ \t]*+)?(?P<nil>{_NIL})|(?P<cur>{_CURRENCY})[ \t]*+(?P<num>{_NUM})|(?P<bare>(?=[OolI]{{0,2}}[0-9]){_FIGURE}))",
 )
 _NEXT_CELL = re.compile(r"[,;|][ \t]|\||[ \t]{2,}")
@@ -177,7 +183,10 @@ def rows(text: str, read: ReadFigure) -> List[Reading]:
 
 # --------------------------------------------------------------------------------------------------------- tables
 
-_TOTAL_ROW = re.compile(r"[ \t|]*+(?:grand[ \t]+total|total(?:[ \t]+amount)?|कुल(?:[ \t]+(?:योग|राशि))?|योग|एकूण|बेरीज)(?=[ \t|:：])[ \t|:：]*", re.IGNORECASE)
+_TOTAL_ROW = re.compile(
+    r"[ \t|]*+(?:grand[ \t]+total|total(?:[ \t]+amount)?|कुल(?:[ \t]+(?:योग|राशि))?|योग|एकूण|बेरीज)(?=[ \t|:：(])[ \t]*+(?:\((?:in[ \t]+)?(?:rs|inr|₹|rupees|रु|रू|रुपये|रुपए|रुपयांत)[ \t]?\.?\))?[ \t|:：]*",
+    re.IGNORECASE,
+)
 _CELL = re.compile(rf"[ \t|]*+(?:{_CURRENCY}[ \t]*+)?(?P<v>{_FIGURE}|{_NIL}|[-—–](?=[ \t|]|$))(?:/-)?(?=[ \t|]|$)")
 _ROWS_ABOVE = 40
 
