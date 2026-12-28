@@ -28,6 +28,7 @@ were written by hand before any extractor existed, so no label was tuned to an e
 | `denial_letters_heldout8_synthetic.jsonl` | heldout8 | 12 | 4 | 4 | 4 |
 | `denial_letters_heldout9_synthetic.jsonl` | heldout9 | 36 | 12 | 12 | 12 |
 | `denial_letters_heldout10_synthetic.jsonl` | heldout10 | 36 | 12 | 12 | 12 |
+| `denial_letters_heldout11_synthetic.jsonl` | heldout11 | 36 | 12 | 12 | 12 |
 | Total | | 186 | 65 | 61 | 60 |
 
 The table above is the current list; the first two rows are the original 30 letters (ids `en-01`..`en-12`,
@@ -183,3 +184,7 @@ The second held-out set (`heldout2`) was scored once on 2026-12-13 with the read
 ## Tenth held-out set (`heldout10`)
 
 `denial_letters_heldout10_synthetic.jsonl`: 36 letters (`en-54`..`en-65`, `hi-50`..`hi-61`, `mr-50`..`mr-61`), written on 2026-12-27 by three model agents working apart, given only the letter mix and the label rules. They report opening nothing else of the project. Their starting context did hold the project's general instructions, recent commit titles and a list of note titles; these say that insurer name, date and clause were worked on and that amounts are the weak point, but no rule and no wording. SHA-256 prefix `02e7ce5ee50e576c`. Checked by script for format and for real company names, phone numbers and web addresses; not read before scoring. Labels the authors flagged as doubtful, noted before the score: insurer name `en-61`, `hi-56`, `mr-60`; clause `en-61`, `hi-51`, `hi-60`; reason `en-56`, `en-62`, `en-63`, `hi-51`, `hi-52`, `mr-59`. For a cashless request the amount requested or estimated is the claimed amount. Scored once the same day with the reader at `60a02bd`: see `docs/evaluation/denial-letters.md`. It is **spent**.
+
+## Eleventh held-out set (`heldout11`)
+
+`denial_letters_heldout11_synthetic.jsonl`: 36 letters (`en-66`..`en-77`, `hi-62`..`hi-73`, `mr-62`..`mr-73`), written on 2026-12-28 by three model agents working apart, from the same brief as `heldout10`. They report opening nothing of the project. Their starting context did hold the project's general instructions, recent commit titles and one-line note titles; these say how earlier sets scored and that the stated reason is the weak point, but give no rule and no wording. The writers marked these labels as doubtful: stated reason in `en-69`, `en-70`, `en-77`, `hi-62`, `hi-69`, `hi-70`, `mr-66`, `mr-69`, `mr-70`; clause in `hi-65`; paid amount in `hi-72`. The labels were not changed. Scored once: `docs/evaluation/denial-letters.md`.

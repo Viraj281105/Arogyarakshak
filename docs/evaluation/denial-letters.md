@@ -753,3 +753,18 @@ The labelled reason was among the options offered in 26 of 36 letters. Labels th
 **not** part of the score. One gap stays on purpose: "no amount is payable under this claim" is labelled 0 paid in this set and "not stated" in the development set, so it is not read.
 
 Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the stated reason, then an eleventh set.
+
+## Eleventh held-out set: the plan, written before the rules changed (2026-12-28, plan item K3c)
+
+**What changes.** How the stated reason is chosen, and which sentences are offered as options. Sets 1 to 10 are spent and serve as development letters.
+
+**The new letters.** 36 letters, written the same way as sets 9 and 10, with the brief of set 10 word for word: three model agents apart from each other, 12 letters each (4 per language). Format checked
+by script, not read before the score. The writers' starting context holds note titles that name the stated reason as the weak point, but no rule and no wording.
+
+**The score.** Once, with the reader frozen and committed, and the reader from before K3c on the same letters.
+
+**Pass mark**, unchanged: over all nine facts, recall 80% or more and wrong values 3% or less. Reported beside it, decided now: the stated reason alone, old reader against new; how often the labelled
+reason is among the options and how often it is first; the eight other facts. None of these replaces the pass mark.
+
+**Expected.** On set 10 the reason was right 9 times, wrong 12 and missed 15. The limit of 3% allows 9 wrong values in all 324. The other facts had 2 wrong. So the reader has to be more careful as well as
+better: about 20 right and at most 6 wrong would do. Which sentence states the reason is partly a matter of opinion (a finding, or the refusal that repeats it), and some wrong values will be of that kind.
