@@ -23,5 +23,7 @@ A wrong amount is worse than a missing one: once confirmed, it stops grounds and
 
 ## Consequences
 - Held-out set 10, scored once: amounts recall 86.2% (43.1% before), one wrong value in 108. The reader as a whole does not meet the pass mark, because of the stated reason.
+- **Added 2026-12-28 (K3d):** a second, weaker group of sentence rules for the claimed amount ("bills amounting to", a cashless request, an estimate). They count only when no other rule reads the figure, and never beside words for missing, returned, earlier
+  or requested bills, deposits or single items. "The whole claimed amount of X is refused" gives X for both the claimed and the refused amount, because the letter says both.
 - A label with one unknown word is missed. The word lists will need additions when real letters are seen.
 - The Hindi and Marathi word lists are unreviewed. Never tried on a real letter.
