@@ -20,7 +20,7 @@ DEV_REASON_TYPE = {
 }
 
 
-REASON_NOT_ASSERTED = {"en-03", "en-04", "en-06"}
+REASON_NOT_ASSERTED = {"en-03", "en-04", "en-06", "mr-02"}
 
 
 def test_each_supported_reason_in_three_languages():
@@ -138,8 +138,8 @@ def test_dev_letters_reasons_map_to_the_authors_reason_type():
             ok = got.state == "suggested" and got.category == expected
         if not ok:
             wrong.append((row["id"], expected, got.state, got.category, got.candidates))
-    # The reader does not assert a reason that only cites a clause or recites a rule, and the category is suggested
-    # from the reason it asserts, so on these three letters it says "none" (the person chooses). That is the
+    # The reader asserts no reason when two sentences are too close to call, and the category is suggested
+    # from the reason it asserts, so on these four letters it says "none" (the person chooses). That is the
     # price of not suggesting a category from a sentence the reader is guessing at; it is never a WRONG category.
     assert {w[0] for w in wrong} <= REASON_NOT_ASSERTED, wrong
     assert all(w[2] == "none" for w in wrong), wrong

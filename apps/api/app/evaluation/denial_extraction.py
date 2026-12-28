@@ -92,6 +92,8 @@ SPLIT_FILES = {
     # 36 letters, three times the size of the sets above. Scored once.
     "heldout9": "denial_letters_heldout9_synthetic.jsonl",
     "heldout10": "denial_letters_heldout10_synthetic.jsonl",
+    # Written 2026-12-28 blind, as heldout9 and heldout10, before the K3c change to the stated reason. Scored once.
+    "heldout11": "denial_letters_heldout11_synthetic.jsonl",
 }
 
 

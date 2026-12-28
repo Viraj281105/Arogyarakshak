@@ -20,8 +20,10 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-27, plan item K3b, amounts — branch `feat/kadi-letter-amounts`, on top of `feat/kadi-letter-reader-k3`):** claimed, paid and refused amounts are read from rows, tables and more sentences (ADR-063). Scored once on 36 unseen letters:
-  recall 82.1% (needs 80%, met), wrong values 4.3% (limit 3%, **not met**, 12 of 14 are the stated reason). Details in section 8. Next: K3c (stated reason, then an eleventh set), K5 (masking).
+- **Newest (2026-12-28, plan item K3c, stated reason — branch `feat/kadi-letter-reason`, on top of PR 274):** one ranking chooses the insurer's reason and orders the options (ADR-064). Scored once on 36 unseen letters:
+  recall 84.6% (needs 80%), wrong values 1.5% (limit 3%): **the pass mark is met for the first time**, on invented letters only. Details in section 8. Next: K5 (masking), K3d (claimed amount), I5.
+- **Before that (2026-12-27, plan item K3b, amounts — branch `feat/kadi-letter-amounts`, on top of `feat/kadi-letter-reader-k3`):** claimed, paid and refused amounts are read from rows, tables and more sentences (ADR-063). Scored once on 36 unseen letters:
+  recall 82.1% (needs 80%, met), wrong values 4.3% (limit 3%, **not met**, 12 of 14 are the stated reason). Details in section 8. Next then: K3c.
 - **Before that (2026-12-27, plan item K3, letter reader — branch `feat/kadi-letter-reader-k3`, on top of PR 273):** insurer name, letter date and clause are read in more forms. Scored once on 36 unseen letters: wrong values 2.8%
   (limit 3%, met), recall 68.8% (needs 80%, **not met**, mostly amounts). Details in section 8. Next then: K3b.
 - **Before that (2026-12-27, plan item I8, part payment from the policy's limits — PR 273, then branch `feat/bimanyay-more-policy-limits` on top of it):** the part-payment panel now works out what the limits in the policy
@@ -241,6 +243,13 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-28) — Letter reader: the stated reason (K3c, branch `feat/kadi-letter-reason`)
+- **Files:** `kadi/denial_letter/reason_rank.py` (the ranking), `reason_lexicon.py` (words and sentence shapes, moved out of `reason.py`; also used by `answers.py`), `reason.py` and `reason_options.py` (thin, both use the ranking).
+- **Rules (ADR-064):** a cause with a refusal, an explicit "the reason is" and a finding before a conclusion rank high; advice, tables, headings and the claim told back never compete; one is named only when clearly ahead.
+- **Measured** on `heldout11` (36 letters by three blind authors, plan and letters committed first): reason right 30, wrong 3, none 3 (before 11, 5, 20). All nine facts: recall 84.6%, wrong values 1.5%; the pass mark is met. Write-up: `docs/evaluation/denial-letters.md`.
+- **All eleven held-out sets are spent.** Small faults were fixed after the score; the reader as it stands now has no unseen score.
+- **Open:** the claimed amount was missed in 11 of 34 (K3d); never tried on real letters; Hindi and Marathi unreviewed.
 
 ### Task (2026-12-27) — Letter reader: claimed, paid and refused amounts (K3b, branch `feat/kadi-letter-amounts`)
 - **Files:** `kadi/denial_letter/amount_figures.py` (what a figure is worth), `amount_rows.py` (rows and table totals), `amounts.py` (sentences, and which reading counts); all moved out of `fields.py`. `fact_from` and `quote_from` are in `models.py`.

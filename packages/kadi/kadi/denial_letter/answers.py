@@ -12,7 +12,7 @@ The Hindi and Marathi words are machine-assembled and unreviewed.
 import re
 from typing import Dict, List, Set, Tuple
 
-from kadi.denial_letter import reason as _reason
+from kadi.denial_letter import reason_lexicon as _reason
 from kadi.denial_letter.amount_units import apply_unit
 from kadi.denial_letter.fields import _AMOUNT_RE, canonical_amount, normalise_digits
 from kadi.denial_letter.models import MAX_QUOTE_CHARS, LetterAnswers, LetterFact

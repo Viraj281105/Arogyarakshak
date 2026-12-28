@@ -12,7 +12,7 @@ LETTER = (
     "Claim No: SYN-CLM-9021\n"
     "Date: 12/03/2026\n"
     "Dear Policyholder,\n"
-    "Following review, the claim has been closed as the treatment is not payable under the plan.\n"
+    "Following review, this treatment sits outside the plan you chose for yourself and your family last year.\n"
     "This is governed by Clause 7.3 of the policy.\n"
 )
 
@@ -43,13 +43,13 @@ def test_no_callable_returns_the_rules_reading_unchanged():
 def test_a_quote_from_the_letter_fills_a_gap_and_is_labelled_model():
     model = _model({
         "insurer_name": "Sample Mutual Health Plan Company",
-        "stated_reason": "the claim has been closed as the treatment is not payable under the plan",
+        "stated_reason": "this treatment sits outside the plan you chose",
     })
     facts = fill_gaps(LETTER, _gaps(), model)
     assert facts.insurer_name.state is FactState.FOUND
     assert facts.insurer_name.value == "Sample Mutual Health Plan Company"
     assert facts.insurer_name.source == "model"
-    assert facts.stated_reason.value.startswith("the claim has been closed")
+    assert facts.stated_reason.value.startswith("this treatment sits")
     assert facts.stated_reason.source == "model"
 
 
@@ -75,19 +75,19 @@ def test_a_field_the_rules_found_is_never_overwritten():
 def test_an_unclear_field_is_left_for_the_person():
     unclear = LetterFact.unclear(["first", "second"])
     rules = _gaps().model_copy(update={"stated_reason": unclear})
-    model = _model({"stated_reason": "the claim has been closed as the treatment is not payable under the plan"})
+    model = _model({"stated_reason": "this treatment sits outside the plan you chose"})
     assert fill_gaps(LETTER, rules, model).stated_reason == unclear
 
 
 def test_wrong_shape_for_the_field_is_dropped():
     model = _model({
-        "insurer_name": "Following review, the claim has been closed as the treatment is not payable under the plan.",
+        "insurer_name": "Following review, this treatment sits outside the plan you chose for yourself and your family last year.",
         "stated_reason": None,
         "clause_cited": "the policy",
     })
-    rules = read_letter("Dear Policyholder,\nFollowing review, the claim has been closed as the treatment is not payable under the plan.\n")
+    rules = read_letter("Dear Policyholder,\nFollowing review, this treatment sits outside the plan you chose for yourself and your family last year.\n")
     facts = fill_gaps(
-        "Dear Policyholder,\nFollowing review, the claim has been closed as the treatment is not payable under the plan.\n"
+        "Dear Policyholder,\nFollowing review, this treatment sits outside the plan you chose for yourself and your family last year.\n"
         "the policy\n",
         rules,
         model,

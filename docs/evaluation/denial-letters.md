@@ -753,3 +753,54 @@ The labelled reason was among the options offered in 26 of 36 letters. Labels th
 **not** part of the score. One gap stays on purpose: "no amount is payable under this claim" is labelled 0 paid in this set and "not stated" in the development set, so it is not read.
 
 Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** Next: the stated reason, then an eleventh set.
+
+## Eleventh held-out set: the plan, written before the rules changed (2026-12-28, plan item K3c)
+
+**What changes.** How the stated reason is chosen, and which sentences are offered as options. Sets 1 to 10 are spent and serve as development letters.
+
+**The new letters.** 36 letters, written the same way as sets 9 and 10, with the brief of set 10 word for word: three model agents apart from each other, 12 letters each (4 per language). Format checked
+by script, not read before the score. The writers' starting context holds note titles that name the stated reason as the weak point, but no rule and no wording.
+
+**The score.** Once, with the reader frozen and committed, and the reader from before K3c on the same letters.
+
+**Pass mark**, unchanged: over all nine facts, recall 80% or more and wrong values 3% or less. Reported beside it, decided now: the stated reason alone, old reader against new; how often the labelled
+reason is among the options and how often it is first; the eight other facts. None of these replaces the pass mark.
+
+**Expected.** On set 10 the reason was right 9 times, wrong 12 and missed 15. The limit of 3% allows 9 wrong values in all 324. The other facts had 2 wrong. So the reader has to be more careful as well as
+better: about 20 right and at most 6 wrong would do. Which sentence states the reason is partly a matter of opinion (a finding, or the refusal that repeats it), and some wrong values will be of that kind.
+
+## Eleventh held-out set: the result (scored once, 2026-12-28, reader at `55955a0`)
+
+**The pass mark is met, for the first time.** Recall is 84.6% (needs 80%) and wrong values are 1.5% (limit 3%). Full output of both readers: `denial-letters-heldout11-result.json`.
+
+| Recall / wrong values, same 36 letters | Reader before K3c (`c38a6e1`) | Reader after K3c (`55955a0`) |
+|---|---|---|
+| **All nine facts (the pass mark)** | 77.2% / 2.2% | 84.6% / 1.5% |
+| Eight facts without the stated reason | 84.9% / 0.7% | 84.9% / 0.7% |
+
+| Correct / wrong / missed / rightly left empty | Before | After |
+|---|---|---|
+| **Stated reason** | 11/5/20/0 | 30/3/3/0 |
+| Claimed amount | 23/0/11/2 | the same |
+| Paid amount | 11/0/6/19 | the same |
+| Refused amount | 8/0/3/25 | the same |
+| Insurer name | 34/1/1/0 | the same |
+| Letter date | 32/0/3/1 | the same |
+| Clause | 20/1/1/14 | the same |
+| Policy number | 32/0/3/1 | the same |
+| Claim number | 25/0/4/7 | the same |
+
+The labelled reason was among the options in 34 of 36 letters (34 before) and first in 30 (25 before), with fewer options shown (68, before 103).
+
+**Reading it.**
+
+- **It is a pass on 36 invented letters, not proof about real ones.** The 95% interval for recall is 79.7% to 88.6% and for wrong values 0.7% to 3.6%, so another set could fall on the other side of either limit.
+- This set is milder for the reason than set 10: the old reader got 5 wrong here and 12 there. The gain on the same letters (11 to 30 right) is the fairer figure.
+- 2 of the 3 wrong reasons (`hi-69`, `mr-70`) are in letters whose author marked the label as doubtful: the reader named the finding, the author the rule. Nothing was relabelled.
+- **The claimed amount is now the weakest fact:** 11 of 34 missed, against 2 of 34 on set 10. Missing: a cashless request in lakh, a total row headed "TOTAL (Rs.)" in a wider table, "bills amounting to Rs.".
+- The letters come from the same kind of author as sets 9 and 10, and those were studied for these rules. The authors knew from note titles that the stated reason was the weak point.
+
+**After the score** I read the errors and fixed plain faults from invented lines, tests first: a label alone on its line ("Reason for deduction:"), rows that hold only a sum, a system footer in Hindi, "Remarks:" weighing as much as "Reason:",
+a sentence the letter sets aside, "सूचना की तिथि". That is **not** part of the score.
+
+Synthetic, model-written, unreviewed Hindi and Marathi, typed text: it says nothing about real insurer letters. **This set is now spent.** What would tell more is a few real letters with the owners' consent.

@@ -7,6 +7,7 @@ be filed under the wrong value by miscounting.
 """
 
 import re
+from bisect import bisect_left
 import unicodedata
 from typing import Dict, List, Optional, Tuple
 
@@ -138,15 +139,15 @@ _TOKEN = re.compile(r"[ऀ-ॿ]+")
 def words_before_rupees(text: str) -> List[Tuple[int, int, int]]:
     """(start, end, value) for each "<number words> रुपये [मात्र|फक्त]" on one line. The span includes the rupee word."""
     found: List[Tuple[int, int, int]] = []
+    tokens = [(t.start(), t.end(), t.group(0)) for t in _TOKEN.finditer(text)]
+    starts = [t[0] for t in tokens]
     for m in _RUPEES.finditer(text):
         line_start = text.rfind("\n", 0, m.start()) + 1
-        head = text[line_start : m.start()]
-        spans = [(t.start() + line_start, t.end() + line_start, t.group(0)) for t in _TOKEN.finditer(head)]
         taken: List[Tuple[int, int, str]] = []
-        for start, end, tok in reversed(spans):
-            if not is_number_word(tok):
+        for i in range(bisect_left(starts, m.start()) - 1, -1, -1):
+            if starts[i] < line_start or not is_number_word(tokens[i][2]):
                 break
-            taken.append((start, end, tok))
+            taken.append(tokens[i])
         taken.reverse()
         if not taken or text[taken[-1][1] : m.start()].strip(" \t"):
             continue
@@ -158,8 +159,8 @@ def words_before_rupees(text: str) -> List[Tuple[int, int, int]]:
         if value is None:
             continue
         end = m.end()
-        tail = re.match(r"[ \t]+([ऀ-ॿ]+)", text[end:])
+        tail = _NEXT_TOKEN.match(text, end)
         if tail and _norm(tail.group(1)) in _TRAILING_N:
-            end += tail.end()
+            end = tail.end()
         found.append((taken[0][0], end, value))
     return found

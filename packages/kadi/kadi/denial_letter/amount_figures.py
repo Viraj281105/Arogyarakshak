@@ -85,7 +85,8 @@ def canonical_amount(token: str) -> Optional[str]:
     return f"{whole}.{frac}" if frac else whole
 
 # "81,500 रुपये", "81,500 रुपयांची": the rupee word after the figure. The case ending is left: it says which amount this is.
-_RUPEES_AFTER = re.compile(r"[ \t]*(?:रुप(?:ये|ए|या(?:ं|ँ)?)(?=(?:चा|ची|चे|च्या)?(?![\u0900-\u097F]))|rupees(?![a-z]))", re.IGNORECASE)
+_RUPEE_WORD = re.compile(r"(?:रुप(?:ये|ए|या(?:ं|ँ)?)(?=(?:चा|ची|चे|च्या)?(?![\u0900-\u097F]))|rupees(?![a-z]))", re.IGNORECASE)
+_RUPEES_AFTER = re.compile(r"[ \t]*" + _RUPEE_WORD.pattern, re.IGNORECASE)
 _BARE = re.compile(rf"(?<![A-Za-z0-9.,/\-]){_NUM}")
 
 
@@ -118,7 +119,7 @@ def mentions(text: str) -> List[Tuple[int, int, str]]:
         sized = len(got[0].split(".")[0]) >= 4 or re.search(r"[, \t]", m.group(1))
         if sized and not any(a <= m.start(1) < b for a, b, _ in found[:with_currency]):
             found.append((m.start(1), got[1], got[0]))
-    if _RUPEES_AFTER.search(text):
+    if _RUPEE_WORD.search(text):  # without the leading spaces, which are slow to search for in a long run of them
         for m in _BARE.finditer(text):
             got = read_figure(text, m.group(1), m.end())
             rupees = _RUPEES_AFTER.match(text, got[1]) if got else None
