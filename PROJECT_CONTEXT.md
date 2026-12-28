@@ -20,8 +20,10 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-28, plan item K5, masking — branch `feat/kadi-masking-unlabelled`, on top of PR 275):** names, record numbers, phones and home addresses without a usual label are masked (ADR-065). Scored once on 36 unseen invented documents:
-  29.2% of personal details missed (69.6% before; limit 5%, **not met**), needed content lost 0.3% (limit 2%). Improved after the score, without a new unseen score. Details in section 8. Next: K3d (claimed amount), I5; K5b (a name-finding model) needs a decision.
+- **Newest (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
+  **No unseen score for this change.** Details in section 8. Next: I5 (the clause in the person's own policy); K5b needs a decision.
+- **Before that (2026-12-28, plan item K5, masking — branch `feat/kadi-masking-unlabelled`, on top of PR 275):** names, record numbers, phones and home addresses without a usual label are masked (ADR-065). Scored once on 36 unseen invented documents:
+  29.2% of personal details missed (69.6% before; limit 5%, **not met**), needed content lost 0.3% (limit 2%). Improved after the score, without a new unseen score. Details in section 8. Next then: K3d.
 - **Before that (2026-12-28, plan item K3c, stated reason — branch `feat/kadi-letter-reason`, on top of PR 274):** one ranking chooses the insurer's reason and orders the options (ADR-064). Scored once on 36 unseen letters:
   recall 84.6% (needs 80%), wrong values 1.5% (limit 3%): **the pass mark is met for the first time**, on invented letters only. Details in section 8. Next: K5 (masking), K3d (claimed amount), I5.
 - **Before that (2026-12-27, plan item K3b, amounts — branch `feat/kadi-letter-amounts`, on top of `feat/kadi-letter-reader-k3`):** claimed, paid and refused amounts are read from rows, tables and more sentences (ADR-063). Scored once on 36 unseen letters:
@@ -246,6 +248,12 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-28) — Letter reader: the claimed amount again (K3d, branch `feat/kadi-claimed-amount`)
+- **Files:** `kadi/denial_letter/amounts.py` (weaker sentence rules `_CLAIMED_ELSE_*`, the guards `_NOT_THIS_CLAIM_*`, `_WHOLE_CLAIM`) and `amount_rows.py` (numbered forms, "TOTAL (Rs.)", "total bill of hospital and medicines"). Tests: `test_denial_letter_claimed_amount.py`.
+- **Rules (note in ADR-063):** the weaker rules count only when nothing else reads the figure, and never beside words for missing, returned, earlier or requested bills, deposits or single items.
+- **Checked** on the 222 letters read so far: claimed amounts missed 11 before, 0 after; no new wrong value for any amount. These are the letters the rules were made from, so this is not a score. The last unseen figure is 23 of 34.
+- **Open:** no unseen score; never tried on real letters; Hindi and Marathi unreviewed.
+
 ### Task (2026-12-28) — Masking without labels (K5, branch `feat/kadi-masking-unlabelled`)
 - **Files:** `kadi/privacy/name_runs.py` and `name_words.py` (names by common words and by place), `record_numbers.py`, `addresses.py`; `names.py` and `redaction.py` use them. Scorer: `app/evaluation/masking.py`.
 - **Rules (ADR-065):** organisations, office addresses, dates, amounts, strengths and public references (also `DEN-` codes, which BillNyay reads) stay readable. Tests run every CGHS procedure name through the masking; run them after any change to a rule.
@@ -258,7 +266,7 @@ arogyarakshak/
 - **Rules (ADR-064):** a cause with a refusal, an explicit "the reason is" and a finding before a conclusion rank high; advice, tables, headings and the claim told back never compete; one is named only when clearly ahead.
 - **Measured** on `heldout11` (36 letters by three blind authors, plan and letters committed first): reason right 30, wrong 3, none 3 (before 11, 5, 20). All nine facts: recall 84.6%, wrong values 1.5%; the pass mark is met. Write-up: `docs/evaluation/denial-letters.md`.
 - **All eleven held-out sets are spent.** Small faults were fixed after the score; the reader as it stands now has no unseen score.
-- **Open:** the claimed amount was missed in 11 of 34 (K3d); never tried on real letters; Hindi and Marathi unreviewed.
+- **Open:** the claimed amount was missed in 11 of 34 (since fixed, K3d); never tried on real letters; Hindi and Marathi unreviewed.
 
 ### Task (2026-12-27) — Letter reader: claimed, paid and refused amounts (K3b, branch `feat/kadi-letter-amounts`)
 - **Files:** `kadi/denial_letter/amount_figures.py` (what a figure is worth), `amount_rows.py` (rows and table totals), `amounts.py` (sentences, and which reading counts); all moved out of `fields.py`. `fact_from` and `quote_from` are in `models.py`.
