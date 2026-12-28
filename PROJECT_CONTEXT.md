@@ -1001,8 +1001,8 @@ None. Ready for Product Phase 2 when directed by user.
 
 ## 9. Next Tasks
 
-### Proposed 2026-12-16: depth in every module
-`docs/planning/module-depth-plan.md` sets a twelve-point bar for BimaNyay, BillNyay, DawaCheck, SchemeSetu, DaaviSetu and Kadi, with work items and months. Items S1 and I7 are built (section 8); the rest is not yet accepted. If accepted it replaces the roadmap's claim-rejection-only rule; the roadmap's other decisions stand.
+### Accepted 2026-12-28 (proposed 2026-12-16): depth in every module
+`docs/planning/module-depth-plan.md` sets a twelve-point bar for BimaNyay, BillNyay, DawaCheck, SchemeSetu, DaaviSetu and Kadi, with work items and months. **Accepted in full on 2026-12-28; 20 of 55 items are built.** It replaces the roadmap's claim-rejection-only rule; the roadmap's other decisions stand.
 
 ### From 2026-12-13 (roadmap: `docs/planning/roadmap-2026-12.md`)
 **This week (14 to 20 December):** follow `docs/planning/week-2026-12-14.md`. Goal: upload an insurer's rejection letter, confirm the facts read from it, get a correct appeal, be reminded of deadlines. Found while planning, not yet fixed: the web form sends the policy number as the claim number and counts deadlines from today (`BimaNyayView.tsx`); no code reads denial letters; the app is on Expo SDK 58.1, so "SDK 52" elsewhere in this file and issue 193 are out of date.

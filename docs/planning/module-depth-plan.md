@@ -1,11 +1,13 @@
 # Module depth plan, December 2026 to July 2027
 
-**Written:** 2026-12-16, against `main` at `fe4b3b3`. **Status:** proposed. Nothing in it is built yet.
+**Written:** 2026-12-16, against `main` at `fe4b3b3`. **Status:** accepted in full by the maintainer on 2026-12-28.
+
+**Progress on 2026-12-28:** 20 of 55 items built (BillNyay 8 of 9, BimaNyay 6 of 10, Kadi 5 of 12, SchemeSetu 1 of 9, DawaCheck 0 of 8, DaaviSetu 0 of 7). "Built" is not "finished": most of it is tested on invented documents only, and K5 misses its limit.
 
 **Why:** the maintainer wants every module as deep and finished as possible, not only the claim-rejection flow.
 
 **What this changes:** [`roadmap-2026-12.md`](roadmap-2026-12.md) says to build only on claim rejections and park most
-other module work. If this plan is accepted, that rule is replaced for the five modules and Kadi. Everything else in the
+other module work. With this plan accepted, that rule is replaced for the five modules and Kadi. Everything else in the
 roadmap stands: no new modules, no company or government work before July 2027, the pilot gate, the award dates and the
 no-fabrication rule.
 
@@ -221,6 +223,9 @@ from any module in one list and calendar file.
 ---
 
 ## 6. Order and dates
+
+**Decided 2026-12-28:** DawaCheck, SchemeSetu and DaaviSetu are built in full, not only their core. Nothing is dropped in advance; the drop order below is only for when time runs out.
+The January and February module work is mostly done, so the March items (I5 first) start now. The table keeps the original target months.
 
 Months are targets. Scope is cut before dates are moved. Exam and college dates for Term II are not in the repository.
 
