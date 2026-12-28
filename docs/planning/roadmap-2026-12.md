@@ -26,6 +26,8 @@ before it is done.
   do.
 - The pilot gate (`docs/validation/pilot-plan.md`) is blocked on eight items, and none of them is code.
 
+**Changed 2026-12-28:** the maintainer accepted [`module-depth-plan.md`](module-depth-plan.md) in full, so all five modules and Kadi are deepened. "No new modules" still holds.
+
 **Rule for the build period:** build on the claim-rejection focus (BimaNyay with Kadi). No new modules.
 Code work fixes defects, deepens the claim-rejection flow, makes the app usable on a real phone, or links
 to public services. Every new capability is labelled with what is and is not measured; the no-fabrication

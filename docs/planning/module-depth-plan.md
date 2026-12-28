@@ -1,11 +1,13 @@
 # Module depth plan, December 2026 to July 2027
 
-**Written:** 2026-12-16, against `main` at `fe4b3b3`. **Status:** proposed. Nothing in it is built yet.
+**Written:** 2026-12-16, against `main` at `fe4b3b3`. **Status:** accepted in full by the maintainer on 2026-12-28.
+
+**Progress on 2026-12-28:** 20 of 55 items built (BillNyay 8 of 9, BimaNyay 6 of 10, Kadi 5 of 12, SchemeSetu 1 of 9, DawaCheck 0 of 8, DaaviSetu 0 of 7). "Built" is not "finished": most of it is tested on invented documents only, and K5 misses its limit.
 
 **Why:** the maintainer wants every module as deep and finished as possible, not only the claim-rejection flow.
 
 **What this changes:** [`roadmap-2026-12.md`](roadmap-2026-12.md) says to build only on claim rejections and park most
-other module work. If this plan is accepted, that rule is replaced for the five modules and Kadi. Everything else in the
+other module work. With this plan accepted, that rule is replaced for the five modules and Kadi. Everything else in the
 roadmap stands: no new modules, no company or government work before July 2027, the pilot gate, the award dates and the
 no-fabrication rule.
 
@@ -176,7 +178,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | K3 | Letter reader: clause, date, insurer name; fix on the development set, measure on a new held-out set | M | BimaNyay pass mark. **Measured 2026-12-27 on 36 new letters: not met.** Wrong values 2.8% (limit 3%), recall 68.8% (needs 80%). Clause, date and insurer name are done (recall 55.3% before, 87.2% after). |
 | K3b | Letter reader: claimed, paid and refused amounts (24 of 35 claimed amounts missed), then a tenth held-out set | M | BimaNyay pass mark. **Measured 2026-12-27 on 36 new letters: not met.** Recall 82.1% (needs 80%), wrong values 4.3% (limit 3%). The amounts are done (recall 43.1% before, 86.2% after); 12 of the 14 wrong values are the stated reason. |
 | K3c | Letter reader: choose the stated reason better (12 of 36 wrong), then an eleventh held-out set | M | BimaNyay pass mark. **Measured 2026-12-28 on 36 new letters: met.** Recall 84.6% (needs 80%), wrong values 1.5% (limit 3%). The reason is right in 30 of 36 (11 before). Invented letters only. |
-| K3d | Letter reader: the claimed amount again (11 of 34 missed on the eleventh set). No new set for this alone | S | The wording of the eleventh set is read, no new wrong values |
+| K3d | Letter reader: the claimed amount again (11 of 34 missed on the eleventh set). No new set for this alone | S | The wording of the eleventh set is read, no new wrong values. **Done 2026-12-28:** all 11 are read, no new wrong value on the 222 letters read so far. No unseen score for the change. |
 | K4 | Readers for policy documents, discharge summaries and prescriptions, with a confirm screen each | L | Recall and wrong-value rate per document type |
 | K5 | Identifier masking for unlabelled names and numbers (known issue 5) | M | Measured miss rate; server masking stays on. **Measured 2026-12-28 on 36 new documents: limit not met.** Missed 29.2% (limit 5%, 69.6% before), needed content lost 0.3% (limit 2%). The rules were improved after that; no unseen score for them yet. |
 | K5b | Names the rules cannot know: try a small name-finding model on our own server (needs approval of the download), with a new unseen set | M | Missed at most 5%, lost at most 2% |
@@ -221,6 +223,9 @@ from any module in one list and calendar file.
 ---
 
 ## 6. Order and dates
+
+**Decided 2026-12-28:** DawaCheck, SchemeSetu and DaaviSetu are built in full, not only their core. Nothing is dropped in advance; the drop order below is only for when time runs out.
+The January and February module work is mostly done, so the March items (I5 first) start now. The table keeps the original target months.
 
 Months are targets. Scope is cut before dates are moved. Exam and college dates for Term II are not in the repository.
 

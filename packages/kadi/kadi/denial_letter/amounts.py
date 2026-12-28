@@ -45,7 +45,7 @@ _DENIED_BEFORE = [
     r"(?:रोकी|घटाई)\s*गई\s*राशि",
 ]
 _CLAIMED_BEFORE = [
-    r"(?:claim(?:ed)?|bills?|reimbursement|invoice)\s*(?:amount)?\s*(?:for|of|:)?\s*(?:a\s+sum\s+of\s*)?",
+    r"(?:clai(?:m|rn)(?:ed)?|bills?|reimbursement|invoice)\s*(?:amount)?\s*(?:for|of|:)?\s*(?:a\s+sum\s+of\s*)?",
     r"submitted\s+for\s*",
     r"दावा\s*(?:की\s*गई[ंँ]?)?\s*राशि", r"क्लेम\s*राशि", r"दावा\s*रक्कम", r"दाव्याची\s*रक्कम", r"बिल\s*राशि",
     r"दावे\s*की\s*(?:रकम|राशि|रक्कम)", r"दावा\s*केलेली\s*रक्कम", r"अनुरोधित\s*राशि",
@@ -94,6 +94,35 @@ _CLAIMED_AFTER = [r"(?:के|का|की|चा|ची|चे|च्या)\s
     r"(?:की|के)\s*प्रतिपूर्ति\s*(?:की\s*(?:माँग|मांग)|का\s*(?:दावा|अनुरोध)|हेतु|के\s*लिए)",
     r"इतक्या\s*(?:रकमे|खर्चा)(?:ची\s*(?:मागणी|बिले)|च्या\s*(?:दाव्या|प्रतिपूर्ती)|चा\s*दावा)",
     r"(?:साठी|करिता)\s*(?:सादर\s*|दाखल\s*)?(?:केलेल्या\s*)?(?:दाव्या|दावा|क्लेम|बिला)",]
+
+# Weaker signs of the claimed amount, used only when nothing else says what an amount is.
+_CLAIMED_ELSE_BEFORE = [
+    r"(?:claim|bills?|expenses|invoices?|estimate)(?:\s+(?!polic|premium|cover|deposit|advance|limit|room|medicine|pharmacy|drug|lab|missing|unpaid|not\b)[a-z]+){0,4},?"
+    r"\s+(?:(?:amounting|aggregating|totall?ing|adding\s+up)\s+to|totall?ing|worth|valued\s+at)(?:\s+(?:a|an)\s+(?:total|sum|amount)\s+of)?",
+]
+_REQUEST = r"(?:कैशलेस|कॅशलेस|प्री-?\s?ऑथ(?:राइजेशन|रायझेशन)?|पूर्व-?\s?(?:स्वीकृति|अनुमोदन|मंजूरी|मंजुरी|मान्यता)|प्रतिपूर्ति|प्रतिपूर्ती)"
+_CLAIMED_ELSE_AFTER = [
+    rf"(?:का|की|के)\s*(?:{_REQUEST}\s*)?(?:का\s*|की\s*|हेतु\s*)?(?:अनुरोध|म[ांँ]+ग)(?!\s*(?:शुल्क|फॉर्म|पत्र))",
+    r"(?:का|की|के)\s*(?:अनुमानित\s*(?:खर्च|व्यय|राशि|लागत)|अनुमान)",
+    rf"(?:चा|ची|चे|च्या|इतक्या|इतकी)\s*{_REQUEST}(?:ची|चा)?\s*(?:विनंती|मागणी)",
+    r"(?:चा|चे|च्या|इतक्या|इतका)\s*अं?दाज(?:पत्रक|(?:ित|े)?\s*खर्चा?(?:ची|चा|च्या|चे)?|(?![\u0900-\u097F]))",
+    r"(?:चा|ची|च्या)\s*(?:(?:वैद्यकीय|औषधोपचार|रुग्णालयीन|हॉस्पिटल(?:च्या)?|रुग्णालयाच्या|उपचार(?:ां?च्या)?|एकूण)\s+){0,2}खर्चा(?:चा|ची|च्या)\s*(?:दावा|दाव्या|क्लेम)",
+]
+# Bills that are missing, asked for, or of another claim are not what was claimed.
+_NOT_THIS_CLAIM_AFTER = re.compile(
+    r"[^.,;।]{0,60}\b(?:not|missing|without|duplicate|illegible|unsigned|wanting|short|outside|excluded|revised|reduced|corrected|within|returned|personal|attendant|wrong)\b"
+    r"|[^.,;।]{0,60}(?:गलत|ग़लत|भेजें|भेजिए|भेज\s*दें|जमा\s*करें|संशोधित|निपटा|चुकीच|पाठवा|सादर\s*करा|सुधारित)", re.IGNORECASE)
+_NOT_THIS_CLAIM_BEFORE = re.compile(
+    r"\b(?:please|kindly|send|submit|provide|furnish|requested\s+to|original|duplicate|only|some|certain|other|previous|earlier|past|last|further|additional|pre-?hospitali[sz]ation|"
+    r"post-?hospitali[sz]ation|medicines?|pharmacy|chemist|drugs?|lab|laboratory|of\s+which|out\s+of|deposit|advance|against)\b"
+    r"|कृपया|पिछल|पहले\s*के|पुराने|मूल\s|केवल|सिर्फ|मागील|आधीच्या|फक्त|केवळ|मूळ\s", re.IGNORECASE)
+# "The entire claimed amount of Rs. X stands rejected": X is the claimed amount and the refused one.
+_WHOLE_CLAIM = re.compile(
+    r"(?:(?:entire|whole|full|total)\s+claim(?:ed)?\s+amount(?:\s+of)?|(?:दावे|दावा|क्लेम)\s*की\s*(?:पूरी|संपूर्ण|सम्पूर्ण|समस्त|कुल)\s*राशि"
+    r"|(?:दाव्याची|क्लेमची)\s*(?:संपूर्ण|पूर्ण|एकूण|सर्व)\s*रक्कम)[ \t:：\-–ः]*$",
+    re.IGNORECASE,
+)
+_ONE_ITEM_BILL = re.compile(r"(?:medicines?|pharmacy|chemist|drugs?|lab|laboratory|ambulance|room|food|canteen)(?:['’]?s)?\s+(?:total\s+)?(?:bills?|invoices?)[^.]{0,20}$", re.IGNORECASE)
 
 # Sums that are none of the three: the words right before them ("sum insured of Rs.", "you have paid Rs."), or a rate after them.
 _OTHER_BEFORE = re.compile(
@@ -176,6 +205,15 @@ def _classify(text: str, start: int, end: int, prev_end: int, next_start: int) -
         a = _roles_head(after, ap)
         if a is not None:
             hits.append((role, start, end + a))
+    whole = _WHOLE_CLAIM.search(before[-90:])
+    if whole and [h[0] for h in hits] == ["denied", "claimed"]:
+        hits.pop()  # ``_readings`` adds the claimed amount
+    if [h[0] for h in hits] == ["claimed"] and hits[0][1] < start and _ONE_ITEM_BILL.search(before[-60:]):
+        return None
+    if not hits and not _NOT_THIS_CLAIM_AFTER.match(after) and not _NOT_THIS_CLAIM_BEFORE.search(_SENTENCE_END.split(before)[-1]):
+        b, a = _roles_tail(before, _CLAIMED_ELSE_BEFORE), _roles_head(after, _CLAIMED_ELSE_AFTER)
+        if b is not None or a is not None:
+            hits.append(("claimed", start if b is None else base + b, end + (a or 0)))
     if not hits:
         ending = re.match(r"[ \t]*(?:/-)?[ \t]*(?:का|के|की|चा|चे|ची)\s*(?:है|हैं|था|थी|आहे|होता|होती)", after)
         if ending and re.search(r"दावा|दावे|क्लेम|claim", before[-160:], re.IGNORECASE):
@@ -223,6 +261,8 @@ def _readings(text: str) -> List[Reading]:
         if role == "claimed" and _NIL_RE.fullmatch(text[start:end]):
             continue
         rank = "item" if role == "denied" and in_span else "plain"
+        if role == "denied" and _WHOLE_CLAIM.search(text[max(prev_end, start - 90) : start].replace("\n", " ")):
+            out.append(Reading(start, end, value, "claimed", "plain", max(prev_end, text.rfind("\n", 0, start) + 1), q_end))
         if role == "denied" and i + 1 < len(found) and found[i + 1][0] == next_start and _MORE_PARTS.match(text[end:next_start]):
             rank = "item"
             out.append(Reading(*found[i + 1], None, "item", *found[i + 1][:2]))
