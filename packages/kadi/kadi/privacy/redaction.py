@@ -18,7 +18,9 @@ re-identifying in a small population. Documentation must not claim more than thi
 import re
 from typing import List, Optional, Pattern, Tuple
 
-from kadi.privacy.names import mask_address_blocks, mask_names
+from kadi.privacy.addresses import mask_home_addresses
+from kadi.privacy.names import all_names, mask_address_blocks, mask_names
+from kadi.privacy.record_numbers import find_record_numbers, mask_record_numbers
 
 REDACTION_MARK = "[REDACTED]"
 
@@ -134,8 +136,8 @@ _LABEL_END = r"[^\S\n]*(?:(?:no|number)\b\.?)?[^\S\n]*[:.#\-]?[^\S\n]*)"
 _LABELLED_VALUE_PATTERNS: List[Tuple[Pattern[str], str]] = [
     (
         re.compile(
-            r"(?P<label>(?<!\w)(?:d\.?o\.?b\.?|date[^\S\n]of[^\S\n]birth|birth[^\S\n]?date|"
-            r"जन्म[^\S\n]?(?:तारीख|तिथि|दिनांक))[^\S\n]*[:\-]?[^\S\n]*)" + _DATE_VALUE,
+            r"(?P<label>(?<![\w\u0900-\u0963])(?:d\.?o\.?b\.?|date[^\S\n]of[^\S\n]birth|birth[^\S\n]?date|born(?:[^\S\n]on)?|"
+            r"जन्म(?:[^\S\n]?(?:तारीख|तिथि|दिनांक|दि\.?))?|ज\.?[^\S\n]?(?:ता|दि)\.)[^\S\n]*[:\-]?[^\S\n]*)" + _DATE_VALUE,
             re.IGNORECASE,
         ),
         r"\g<label>" + REDACTION_MARK,
@@ -181,6 +183,17 @@ _FREE_IDENTIFIER_PATTERNS: List[Tuple[Pattern[str], str]] = [
         REDACTION_MARK,
     ),
     (re.compile(r"(?<![\d₹.,/\-])0\d{2,4}[ -]\d{6,8}\b(?![.,]?\d)"), REDACTION_MARK),
+    # A number already part-hidden by its sender ("XXXX XXXX 4821") still shows its last digits.
+    (re.compile(r"(?<![\w*])[Xx*](?:[ \-]?[Xx*]){1,20}[ \-]?\d{2,6}\b"), REDACTION_MARK),
+    # Beside a phone label anywhere on the line, however it is grouped. Toll-free lines are not personal.
+    (
+        re.compile(
+            r"(?P<label>(?<!\w)(?:mob(?:ile)?|ph(?:one)?|tel|cell|contact|whatsapp|मो|मोबाईल|मोबाइल|फोन|दूरध्वनी|भ्रमणध्वनी|संपर्क)\b\.?"
+            r"[^\S\n]*(?:no|number|नं|क्र|क्रमांक)?[.:\-]*[^\S\n]*)(?!1[89]00|1860)\+?\d(?:[ \-]?[\dOol]){7,13}(?![\d.,/])",
+            re.IGNORECASE,
+        ),
+        r"\g<label>" + REDACTION_MARK,
+    ),
     # UPI ID: like an email address, without the dot.
     (re.compile(r"(?<![\w.+-])[\w.+-]{2,}@[A-Za-z]{2,}\b(?!\.\w)"), REDACTION_MARK),
 ]
@@ -196,7 +209,9 @@ def redact_pii(text: str) -> str:
         return text or ""
 
     # Names first: the patterns below would remove the cues that show where a name is.
-    redacted = mask_names(mask_address_blocks(text, REDACTION_MARK), REDACTION_MARK)
+    names = all_names(text)
+    redacted = mask_home_addresses(mask_address_blocks(text, REDACTION_MARK), names, REDACTION_MARK)
+    redacted = mask_record_numbers(mask_names(redacted, names, REDACTION_MARK), REDACTION_MARK)
     for pattern, replacement in _LABELLED_VALUE_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     for pattern, replacement in _LABELLED_IDENTIFIER_PATTERNS:
@@ -233,4 +248,5 @@ def contains_direct_identifier(text: str) -> bool:
         for match in pattern.finditer(text):
             if REDACTION_MARK not in match.group(0):
                 return True
-    return any(pattern.search(text) for pattern, _ in _RECORD_NUMBER_PATTERNS + _FREE_IDENTIFIER_PATTERNS)
+    return bool(find_record_numbers(text)) or any(
+        pattern.search(text) for pattern, _ in _RECORD_NUMBER_PATTERNS + _FREE_IDENTIFIER_PATTERNS)
