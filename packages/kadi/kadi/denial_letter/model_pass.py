@@ -10,9 +10,9 @@ front of the person that the letter does not contain:
 * **Only a span of the letter.** The model is asked for an exact quote, never a value. The value is derived
   from the quote in code, and the quote must appear in the ORIGINAL letter (``quote_appears_in``). A quote
   that is paraphrased, invented, contains the redaction mark, or is the wrong shape for its field is dropped.
-* **Masked first.** The letter is passed through ``redact_pii`` before it leaves the process, so names,
-  policy and claim numbers and contact details are not sent. That is also why those fields are not in
-  ``MODEL_FIELDS``: the model cannot see them. Amounts and dates stay rule-only.
+* **Masked first.** The letter is passed through ``redact_pii`` before it leaves the process. Most names, policy
+  and claim numbers and contact details are gone then, but not all (``docs/evaluation/masking.md``). Those
+  fields are not in ``MODEL_FIELDS``. Amounts and dates stay rule-only.
 * **Never required.** No callable, a failed call, malformed output or an empty answer all return the facts
   exactly as the rules read them. Nothing is logged but counts.
 * **Labelled.** A filled fact carries ``source="model"`` so the screen can say so and ask for extra care.
@@ -34,8 +34,8 @@ logger = logging.getLogger("arogyarakshak.kadi.denial_letter")
 
 Complete = Callable[[str, str], str]
 
-# Fields a model may fill. Names, policy and claim numbers are masked before sending, so the model cannot
-# read them; amounts and dates are rule-only because their canonical value is computed, not quoted.
+# Fields a model may fill. Names, policy and claim numbers are masked before sending, so the model is not
+# asked for them; amounts and dates are rule-only because their canonical value is computed, not quoted.
 MODEL_FIELDS = ("insurer_name", "stated_reason", "clause_cited")
 
 MAX_LETTER_CHARS = 12_000

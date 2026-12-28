@@ -4,6 +4,8 @@ For the 10 December 2026 oral. Matches the "Known limitations" slide (slide 75 o
 `../presentations/ArogyaRakshak_BE_Exam_Backup_Slides.pptx`). Facts as recorded on 4-8 December 2026.
 "Next step" means proposed work, not work in progress.
 
+**Changed since the exam:** points 1 and 2 describe 8 December. Record numbers are now masked, the text sent to Groq is masked first, and the patient's name is read locally. Masking still misses details: 29% on 36 unseen invented documents (`docs/evaluation/masking.md`, 28 December 2026).
+
 Answer rule: state the limit first, then what does work, then the next step. If you do not know, say so.
 
 ## 1. Record numbers are not redacted

@@ -2,12 +2,15 @@
 Kadi: finding people's names in letters and bills so they can be masked.
 
 Rules, not a model: a name is recognised by what stands next to it (a title, a label such as "Member Name:",
-"Dear", "your wife", the address block under "To,"). A name that appears once with such a cue is then masked
-wherever else it appears. A name that never appears next to a cue is NOT found.
+"Dear", "your wife", the address block under "To,"). ``kadi.privacy.name_runs`` adds names that no such cue announces.
+A name found once is then masked wherever else it appears.
 """
 
 import re
-from typing import List, Set
+from typing import Collection, List, Set
+
+from kadi.privacy.addresses import ADDRESS_LINE as _ADDRESS_LINE, first_column
+from kadi.privacy.name_runs import ENDING, find_unlabelled_names, is_common_name, is_organisation_ahead
 
 _SPACE = r"[^\S\n]"
 # A name is up to five words. These words end it: they start the next field, or are not names.
@@ -40,7 +43,7 @@ _STOP_DEV = (
     rf"विमाधारक|बीमाधारक|आणि|और|व)(?![{_DEV}])"
 )
 _NAME_DEV = rf"(?P<name>(?!{_STOP_DEV}){_WORD_DEV}(?:{_SPACE}(?!{_STOP_DEV}){_WORD_DEV}){{0,3}})"
-_TITLE_DEV = r"(?:श्रीमती|श्री|सुश्री|कुमारी|कु\.|सौ)\.?"
+_TITLE_DEV = r"(?:श्रीमती|श्रीमति|श्रीमान|श्री|सुश्री|कुमारी|कु\.|सौ)\.?"
 _LABEL_DEV = (
     r"(?:बीमाधारक|विमाधारक|पॉलिसीधारक|बीमित(?:[^\S\n]व्यक्ति)?|दावेदार|दावाकर्ता|प्रस्तावक|रोगी|मरीज़?|रुग्ण)"
     r"(?:[^\S\n](?:का|के)[^\S\n]नाम|(?:ाचे|ाचें|चे)[^\S\n]नाव)?"
@@ -78,11 +81,6 @@ _NAME_LINE = re.compile(
     rf"^{_SPACE}*(?:(?i:{_PLAIN_TITLE}){_CAPITAL_WORD}(?:{_SPACE}{_CAPITAL_WORD}){{0,4}}|{_TITLE_DEV}{_SPACE}+{_WORD_DEV}"
     rf"(?:{_SPACE}{_WORD_DEV}){{0,3}}){_SPACE}*,?{_SPACE}*$"
 )
-_ADDRESS_LINE = re.compile(
-    r"\b(?:flat|house|plot|apartments?|society|colony|sector|road|rd|lane|street|marg|nagar|chowk|near|opp|dist(?:rict)?|"
-    r"taluka|village|post)\b[^\d]*(?:,|$)|\b[1-9]\d{5}\b(?![,.]?\d)|फ्लैट|फ्लॅट|मार्ग|रोड|रस्ता|गली|नगर|सोसायटी|कॉलनी|चौक|जिला|जिल्हा",
-    re.IGNORECASE,
-)
 _BLOCK_END = re.compile(
     r"^\s*(?:(?:dear|sub|subject|re|ref|date|policy|claim)\b|विषय|दिनांक|प्रिय|महोदय)", re.IGNORECASE)
 
@@ -96,7 +94,7 @@ _NOT_A_PERSON = re.compile(
     re.IGNORECASE,
 )
 _ORGANISATION_NEXT = re.compile(
-    rf"^{_SPACE}*(?:\w+{_SPACE}+)?(?:hospital|clinic|labs?|pathlabs|nursing|medical|institute)\b", re.IGNORECASE)
+    rf"^{_SPACE}?(?:\w+{_SPACE})?(?:hospital|clinic|labs?|pathlabs|nursing|medical|institute)\b", re.IGNORECASE)
 
 
 def find_names(text: str) -> Set[str]:
@@ -132,16 +130,38 @@ def mask_address_blocks(text: str, mark: str) -> str:
         for j in range(i + 1, min(i + 6, len(lines))):
             if not lines[j].strip() or _BLOCK_END.match(lines[j]) or not _ADDRESS_LINE.search(lines[j]):
                 break
-            lines[j] = mark
+            lines[j] = first_column(lines[j], mark)
     return "\n".join(lines)
 
 
-def mask_names(text: str, mark: str) -> str:
-    """``text`` with every found name masked wherever it appears, whole or as a part written the same way."""
-    names = find_names(text)
+# "श्री [REDACTED]": in text masked once already, only the title is left.
+_BARE_TITLES = frozenset("श्री श्रीमती श्रीमति श्रीमान सुश्री सौ कु कुमारी डॉ डा चि स्व कै".split())
+
+
+def all_names(text: str) -> Set[str]:
+    """Names beside a cue, and names shown by a common name word or by their place."""
+    found = find_names(text) | find_unlabelled_names(text)
+    return {name for name in found if name.strip(" .") not in _BARE_TITLES}
+
+
+def _spellings(part: str) -> Set[str]:
+    return {part, part.upper(), part.capitalize()} if part.isascii() else {part}
+
+
+def mask_names(text: str, names: Collection[str], mark: str) -> str:
+    """``text`` with every one of ``names`` masked wherever it appears, whole or as a part of it. A hospital or a
+    road that carries the same surname is kept."""
+
+    def unless_organisation(m: "re.Match[str]") -> str:
+        return m.group() if is_organisation_ahead(m.string, m.end()) else mark
+
     for name in sorted(names, key=len, reverse=True):
-        text = re.sub(rf"(?<![\w{_DEV}]){re.escape(name)}(?![\w{_DEV}])", mark, text, flags=re.IGNORECASE)
-    parts = {p.strip(".") for name in names for p in name.split() if len(p.strip(".")) > 3 and not p.islower()}
+        pattern = rf"(?<![\w{_DEV}]){re.escape(name)}{ENDING if not name.isascii() else ''}{'?' if not name.isascii() else ''}(?![\w{_DEV}])"
+        text = re.sub(pattern, mark if " " in name else unless_organisation, text, flags=re.IGNORECASE)
+    parts = {p.strip(".") for name in names for p in name.split() if not p.islower() or not p.isascii()}
+    parts = {p for p in parts if len(p) > 3 or (len(p) == 3 and is_common_name(p))}
     for part in sorted(parts, key=len, reverse=True):
-        text = re.sub(rf"(?<![\w{_DEV}]){re.escape(part)}(?![\w{_DEV}])", mark, text)
+        spelt = "|".join(re.escape(s) for s in sorted(_spellings(part)))
+        ending = "" if part.isascii() else f"{ENDING}?"
+        text = re.sub(rf"(?<![\w{_DEV}])(?:{spelt}){ending}(?![\w{_DEV}])", unless_organisation, text)
     return text
