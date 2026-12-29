@@ -48,6 +48,8 @@ def test_without_a_ration_card_the_certificate_the_order_names_is_listed():
 
 def test_someone_in_a_special_group_brings_the_card_of_the_institution():
     assert carry(location_state="Goa", has_maharashtra_ration_card=False, in_maharashtra_special_group=True) == ["INSTITUTION_CARD", "PHOTO_ID"]
+    # The card of the institution covers that person; the rest of the family still needs the certificate.
+    assert "DOMICILE_CERTIFICATE" in carry(location_state="Maharashtra", has_maharashtra_ration_card=False, in_maharashtra_special_group=True)
 
 
 def test_aadhaar_is_asked_for_only_from_the_member_of_70():

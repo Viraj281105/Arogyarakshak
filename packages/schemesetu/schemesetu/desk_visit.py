@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, List, Literal, Optional, Sequence
 from pydantic import BaseModel
 
 from schemesetu.official_check import OFFICIAL_LIST_CHECK
+from schemesetu.places import place_of
 from schemesetu.thresholds import (
     MJPJAY_AROGYAMITRA,
     MJPJAY_COMPLAINTS,
@@ -63,11 +64,13 @@ def carry_list(answers: "HouseholdAnswers", schemes: Sequence["SchemeAnswer"]) -
     card, senior = answers.has_maharashtra_ration_card, answers.has_member_aged_70_or_above
     because = {s.because for s in schemes}
     # The order's three ways to show who you are (page 3): the ration card, a certificate instead of it, the institution's card.
-    ways = bool(because & {"MAHARASHTRA_FAMILY", "RATION_CARD_NOT_KNOWN", "NO_RATION_CARD", "CARD_BUT_LIVES_ELSEWHERE"})
+    # Someone in a special group shows their own card; without a ration card the rest of the family still needs the certificate.
+    no_card = card is False and place_of(answers.location_state) == "MAHARASHTRA"
+    ways = no_card or bool(because & {"MAHARASHTRA_FAMILY", "RATION_CARD_NOT_KNOWN", "CARD_BUT_LIVES_ELSEWHERE"})
     special = answers.in_maharashtra_special_group is True
     listed: List[tuple[bool, CarryItem]] = [
         (card is True, CarryItem(key="RATION_CARD", source=MJPJAY_ORDER_2023)),
-        ("NO_RATION_CARD" in because, CarryItem(key="DOMICILE_CERTIFICATE", source=MJPJAY_PAPERS)),
+        (no_card, CarryItem(key="DOMICILE_CERTIFICATE", source=MJPJAY_PAPERS)),
         (special, CarryItem(key="INSTITUTION_CARD", source=MJPJAY_PAPERS)),
         (ways or special, CarryItem(key="PHOTO_ID", source=MJPJAY_PAPERS)),
         (ways, CarryItem(key="GOVERNMENT_EMPLOYEE_DECLARATION", source=MJPJAY_PAPERS)),

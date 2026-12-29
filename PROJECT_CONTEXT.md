@@ -20,7 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
+- **Newest (2026-12-29, plan items S2, S4 and the phone's scheme questions — local branch `feat/sprint-wave-1`, not pushed):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
+  and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-075, without 072) gets its entry when the wave is reviewed as a whole. Next: wave 1 in the running app, then the reviews.
+- **Before that (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
   **No unseen score for this change.** Details in section 8. Next: I5 (the clause in the person's own policy); K5b needs a decision.
 - **Before that (2026-12-28, plan item K5, masking — branch `feat/kadi-masking-unlabelled`, on top of PR 275):** names, record numbers, phones and home addresses without a usual label are masked (ADR-065). Scored once on 36 unseen invented documents:
   29.2% of personal details missed (69.6% before; limit 5%, **not met**), needed content lost 0.3% (limit 2%). Improved after the score, without a new unseen score. Details in section 8. Next then: K3d.
@@ -247,6 +249,13 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-29) — SchemeSetu: the Maharashtra order, its list of treatments, and the phone (S2, S4, local branch `feat/sprint-wave-1`)
+- **Rules** (`packages/schemesetu/schemesetu/rules.py`, `household.py`, `desk_visit.py`): ration card of any colour, certificate without one, special groups, one of the two schemes, no PM-JAY in West Bengal. Every rule was compared with the page image.
+- **Search** (`POST /schemesetu/treatment-search`, `TreatmentSearch.tsx`): 2,399 entries as printed; never says "covered"; nothing typed is stored or logged (checked in the running app).
+- **Phone** (`src/screens/schemesetu/`, `src/services/household.ts`): replaces the income form, its API call and its offline queue entry. Bundle 2,135,468 of 2,300,000 bytes.
+- **Checked:** scheme, API, web, phone and root tests; web page tried in a browser in English and in Marathi at phone width, with an invented family. **Not checked:** the phone app on a phone, the printed page on paper, any real scheme desk.
+- **Open:** Hindi and Marathi wording and the everyday search words are unreviewed; the October 2026 order reported by the press was not found; the list has no amounts. The retrieval set was labelled again (`docs/evaluation/retrieval.md`).
 
 ### Task (2026-12-28) — Letter reader: the claimed amount again (K3d, branch `feat/kadi-claimed-amount`)
 - **Files:** `kadi/denial_letter/amounts.py` (weaker sentence rules `_CLAIMED_ELSE_*`, the guards `_NOT_THIS_CLAIM_*`, `_WHOLE_CLAIM`) and `amount_rows.py` (numbered forms, "TOTAL (Rs.)", "total bill of hospital and medicines"). Tests: `test_denial_letter_claimed_amount.py`.

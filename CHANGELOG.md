@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **SchemeSetu follows the Maharashtra order itself** (ADR-073), read page by page. A ration card of any colour counts; without one it names the certificate to bring. It asks about the special groups, says that a family
+  is in one scheme only and is checked for PM-JAY first, and names the complaint committees after a refusal.
+- **Look for a treatment in Maharashtra's list** of 2,399 (web), in English, Hindi or Marathi. It shows the closest entries as printed, with number and page. An entry is not an approval, and the list has no amounts.
+- **The phone app asks the scheme questions one at a time**, gives the same answers as the web, and can share a page for the help desk.
+- API: `POST /schemesetu/treatment-search`; `in_maharashtra_special_group`, new steps, papers and places in the household check; `maharashtra_special_group` in `/eligibility`.
 - **BimaNyay works out a part payment from your policy's limits** (ADR-061), on web and phone. Write the room limit, the days and the co-payment, and it shows step by step what they would cut from your bill, next to
   what the insurer cut. Policies differ in which charges a room limit lowers, so each way is shown. The lines come sorted from BillNyay, and you can change a group.
 - The part-payment panel also works out a deductible, a limit on the claim, a limit on one item, and two rooms at different rates (ADR-062). Before, two rooms were added together, which could hide one above the limit.
