@@ -20,11 +20,10 @@ from dawacheck import matching
 from dawacheck.awareness_stats import record_benchmark_outcome
 from dawacheck.matching import MedicineMatch, match_medicine
 from dawacheck.medicine_name import read_medicine_name, strengths_only
-from dawacheck.reasons import SINGLE_ROW_NOTE, explain_match
+from dawacheck.medicine_words import SOLID_ORAL
+from dawacheck.reasons import SINGLE_ROW_NOTE, SPECIAL_PACK_NOTE, explain_match
 from dawacheck.reference_data import (
-    NPPA_REFERENCE_DATA,
     REFERENCE_SOURCE,
-    find_by_active_ingredient,
     max_price_with_gst,
     reference_is_outdated,
 )
@@ -54,11 +53,11 @@ class MedicineBenchmark(BaseModel):
     generic_substitute_store_info: str
     data_source: str = Field(
         REFERENCE_SOURCE,
-        description="Provenance of the ceiling price. The reference list is a subset, "
+        description="Provenance of the ceiling price. The list holds NPPA's general orders, "
         "so absence from it does not mean a medicine is uncontrolled.",
     )
     reference_entry_count: int = Field(
-        0, description="Number of formulations in the reference table used for this lookup."
+        0, description="Number of ceilings in the list used for this lookup."
     )
     match_method: str = Field(
         "exact_or_alias",
@@ -119,7 +118,15 @@ def _price_fields(comparison: PriceComparison) -> dict:
 def notification_text(entry: Mapping[str, Any]) -> Optional[str]:
     if not entry.get("so_number"):
         return None
-    return f"{entry['so_number']} of {entry.get('so_date')}, effective {entry.get('effective_from')}"
+    text = f"{entry['so_number']} of {entry.get('so_date')}"
+    if entry.get("serial"):
+        text += f", serial no. {entry['serial']}"
+    return f"{text}, effective {entry['effective_from']}" if entry.get("effective_from") else text
+
+
+def special_pack_order(row: ReferenceRow, table: ReferenceTable) -> Optional[str]:
+    """The order that sets a ceiling of its own for a pack with special features of this medicine."""
+    return table.special_pack_orders.get(frozenset(row.ingredients)) if "injection" in row.forms else None
 
 
 def data_source() -> str:
@@ -151,6 +158,9 @@ def _row_for_single_check(match: MedicineMatch) -> Optional[_SingleRow]:
         same_but_form = match.problem == matching.FACTS_DIFFER and match.differs == ("form",)
         return _SingleRow(row, problem_code="DOSAGE_FORM_MISMATCH", problem=explain_match(match)) if same_but_form else None
     asked = [code for code in match.missing if code not in _MAY_ASSUME]
+    our_brand = match.by_brand and "generic_info" in row.entry  # it stands for this one product, so its form is known
+    if matching.FORM in match.missing and not row.forms <= SOLID_ORAL and not our_brand:
+        asked.append(matching.FORM)  # an injection's ceiling says nothing about a tablet that the list does not have
     if match.name.once_daily and matching.RELEASE in match.missing:
         asked.append(matching.RELEASE)  # "OD" may be the dose or a slow-release product
     if asked:
@@ -162,6 +172,12 @@ def _row_for_single_check(match: MedicineMatch) -> Optional[_SingleRow]:
 def _strength_from_hint(brand_name: str, dosage_hint: Optional[str]) -> Optional[str]:
     """A strength recorded beside the name is used when the name itself prints none with a unit."""
     return None if read_medicine_name(brand_name).strengths else strengths_only(str(dosage_hint or "")) or None
+
+
+def _form_from_document(brand_name: str, price_facts: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """The one form printed on the document's line for this medicine, used when the name itself prints none."""
+    forms = list((price_facts or {}).get("forms") or ())
+    return forms[0] if len(forms) == 1 and forms[0] in SOLID_ORAL and not read_medicine_name(brand_name).forms else None
 
 
 def _milligrams(text: str) -> Optional[float]:
@@ -202,7 +218,7 @@ def _benchmark_medicine_unrecorded(
     logger.info("[DawaCheck] Benchmarking one medicine.")  # never the name: it is health information
     table = table or current_table()
     hint = _strength_from_hint(brand_name, dosage_hint)
-    match = match_medicine(brand_name, strength=hint, table=table)
+    match = match_medicine(brand_name, strength=hint, form=_form_from_document(brand_name, price_facts), table=table)
     found = _row_for_single_check(match)
     if found is None:
         # Absent from the list or not the same product; NOT evidence that the drug is uncontrolled.
@@ -227,6 +243,10 @@ def _benchmark_medicine_unrecorded(
             "problem": f"The ceiling is for one {row.unit}. Use the bill check, where the amount in each pack can be entered.",
         })
     comparison = compare_with_ceiling(billed, float(row.price), unit_form if unit_form in UNIT_NOUN else None)
+    notes = [SINGLE_ROW_NOTE[code] for code in found.assumed]
+    special = special_pack_order(row, table)
+    if comparison.is_overcharged and special:
+        notes.append(SPECIAL_PACK_NOTE.format(order=special))
 
     benchmark = MedicineBenchmark(
         brand_name=brand_name,
@@ -248,7 +268,7 @@ def _benchmark_medicine_unrecorded(
         match_method="fuzzy_phonetic" if match.suggestion else "exact_or_alias",
         reference_dosage_mg=round(float(sum(s.amount for s in row.strengths)), 4) if all(s.kind == "mg" for s in row.strengths) else None,
         queried_dosage_mg=_milligrams(brand_name) or _milligrams(hint or ""),
-        assumption_note=" ".join(SINGLE_ROW_NOTE[code] for code in found.assumed) or None,
+        assumption_note=" ".join(notes) or None,
     )
 
     logger.info(
@@ -293,6 +313,18 @@ def benchmark_medicine(
 benchmark_medicine.__doc__ = _benchmark_medicine_unrecorded.__doc__
 
 
+def row_for_recorded_generic(active_ingredient: str, table: Optional[ReferenceTable] = None) -> Optional[ReferenceRow]:
+    """Today's row for a generic recorded on an earlier case, or None when the text fits no single row, or a row
+    whose ceiling is not for one tablet, capsule or vial (the only units such a record was made with)."""
+    table = table or current_table()
+    same = [row for row in table.rows if row.label == active_ingredient]
+    row = same[0] if len(same) == 1 else None
+    if row is None:
+        found = _row_for_single_check(match_medicine(active_ingredient, table=table))
+        row = found.row if found and not found.problem and matching.SPELLING not in found.assumed else None
+    return row if row and row.comparable and not row.pack_condition and row.unit in ("tablet", "capsule", "vial") else None
+
+
 def benchmark_from_known_generic(
     brand_name: str,
     mrp: float,
@@ -322,7 +354,7 @@ def benchmark_from_known_generic(
     )
     # A learned mapping records no dosage form, so none is checked.
     comparison = compare_with_ceiling(billed, ceiling_price, None)
-    current = find_by_active_ingredient(active_ingredient)
+    current = row_for_recorded_generic(active_ingredient)
 
     return MedicineBenchmark(
         brand_name=brand_name,
@@ -330,7 +362,7 @@ def benchmark_from_known_generic(
         nppa_ceiling_price=round(ceiling_price, 2),
         max_price_with_gst=max_price_with_gst(ceiling_price),
         reference_outdated=reference_is_outdated(),
-        notification=notification_text(current[1]) if current else None,
+        notification=notification_text(current.entry) if current else None,
         **_price_fields(comparison),
         generic_substitute_available=False,
         generic_substitute_store_info=(
@@ -338,7 +370,7 @@ def benchmark_from_known_generic(
             "generic-availability note is attached to this entry."
         ),
         data_source="DawaCheck learned mapping",
-        reference_entry_count=len(NPPA_REFERENCE_DATA),
+        reference_entry_count=len(current_table().rows),
         match_method="learned_mapping",
         dosage_normalized=False,
         reference_dosage_mg=None,
@@ -346,13 +378,16 @@ def benchmark_from_known_generic(
     )
 
 
-def explain_refusal(brand_name: str, table: Optional[ReferenceTable] = None) -> Optional[str]:
+def explain_refusal(brand_name: str, table: Optional[ReferenceTable] = None, *, dosage_hint: Optional[str] = None) -> Optional[str]:
     """Why `benchmark_medicine` returned None for a medicine the list does know, or None when it does not
     know the name at all. Names the rows that exist, without their prices."""
-    match = match_medicine(brand_name, table=table)
+    match = match_medicine(brand_name, strength=_strength_from_hint(brand_name, dosage_hint), table=table)
     if match.row is not None or match.problem == matching.NOT_LISTED:
         return None
-    asked = tuple(code for code in match.missing if code not in _MAY_ASSUME) or match.missing
+    asked = tuple(code for code in match.missing if code not in _MAY_ASSUME)
+    if not asked and len(match.candidates) > 1:  # what tells the rows that fit apart
+        asked = (matching.FORM,) if len({row.forms for row in match.candidates}) > 1 else (matching.RELEASE,)
+    asked = tuple(code for code in asked if code in match.missing) or match.missing
     reason = explain_match(match._replace(missing=asked))
-    rows = "; ".join(f"{r.shown.name} {r.shown.strength} {r.shown.form}" for r in match.near_rows)
+    rows = "; ".join(dict.fromkeys(f"{r.shown.name} {r.shown.strength} {r.shown.form}" for r in match.near_rows))
     return f"{reason} In the list: {rows}." if rows else reason

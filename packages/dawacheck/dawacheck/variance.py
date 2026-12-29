@@ -22,7 +22,8 @@ from typing import Iterable, List, Optional, Sequence
 
 from pydantic import BaseModel, Field
 
-from dawacheck.reference_data import NPPA_REFERENCE_DATA, max_price_with_gst
+from dawacheck.reference_data import max_price_with_gst
+from dawacheck.reference_table import current_table
 
 
 def _validate_prices(prices: Iterable[float]) -> List[float]:
@@ -123,13 +124,13 @@ def price_variance_stats(
 
 
 def variance_for_formulation(reference_key: str, unit_prices: Sequence[float]) -> PriceVarianceStats:
-    """``price_variance_stats`` against the ceiling of a reference formulation.
+    """``price_variance_stats`` against the ceiling of one row of the list ("S.O. 1575(E) no. 569").
 
-    Raises KeyError for a key that is not in the NPPA reference table — a formulation
+    Raises KeyError for a key that is not in the list — a formulation
     with no notified ceiling is not compared with anything.
     """
-    entry = NPPA_REFERENCE_DATA[reference_key]
-    return price_variance_stats(unit_prices, ceiling_per_unit=entry["ceiling_price"], formulation=reference_key)
+    ceiling = {row.key: row.price for row in current_table().rows}[reference_key]
+    return price_variance_stats(unit_prices, ceiling_per_unit=float(ceiling), formulation=reference_key)
 
 
 class RunningPriceStats:

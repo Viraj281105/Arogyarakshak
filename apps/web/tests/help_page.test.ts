@@ -10,6 +10,7 @@ import { ROUTE_REDIRECTS } from '../next.config';
 // Six pages were merged into it, so these tests compare it with what was published before. The BimaNyay limitation and
 // sources in the fixture were corrected on 2026-12-27 (ADR-058): more rejections get a ground now. The SchemeSetu ones were
 // corrected on 2026-12-29 (ADR-073): the Maharashtra order has been read, and the list of treatments is new.
+// The DawaCheck ones were changed on 2026-12-29 (ADR-072): the full price list replaced the 11 products.
 const appDir = join(__dirname, '..', 'app');
 const read = (...p: string[]) => readFileSync(join(appDir, ...p), 'utf8');
 const before = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'published_statements_2026-12-26.json'), 'utf8'));

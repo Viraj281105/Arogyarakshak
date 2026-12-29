@@ -10,7 +10,7 @@ from dawacheck.awareness_stats import (
     AwarenessStats,
     record_benchmark_outcome,
 )
-from dawacheck.reference_data import NPPA_REFERENCE_DATA
+from dawacheck.price_list import BRANDS
 from kadi.privacy.differential_privacy import PrivacyBudget, PrivacyBudgetExceeded
 
 
@@ -42,15 +42,8 @@ def test_delivery_rate_is_none_before_any_match():
     assert s.delivery_rate() is None
 
 
-def _entry_with_generic():
-    for key, entry in NPPA_REFERENCE_DATA.items():
-        if entry.get("generic_info"):
-            return key, entry
-    pytest.skip("reference table records no generic alternative")
-
-
 def test_benchmark_medicine_records_a_generic_shown_event_without_brand_or_price(caplog):
-    key, entry = _entry_with_generic()
+    key = BRANDS[0].aliases[0]
     with caplog.at_level(logging.INFO, logger="DawaCheck.Awareness"):
         result = checker.benchmark_medicine(key, 999.0, price_basis="per_unit")
     assert result is not None and result.generic_substitute_available

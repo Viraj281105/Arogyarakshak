@@ -216,8 +216,8 @@ with `status` `FIRE` | `NO_CHANGE` | `INSUFFICIENT_EVIDENCE`, `schemes_applicabl
 | `GET` | `/api/v1/kadi/cases/{case_id}/claim-pack` | Claim Pack ZIP (ADR-015). Needs a signed-in owner of the case (ADR-029) and consent (403 otherwise; errors are `{detail, message}`). Read-only and in-memory: no LLM or network call, no row written, no original uploaded file. Files: `README.txt`, `01_documentation_checklist.txt`, `02_deadline_timeline.txt`, `03_bill_audit.txt`, `04_appeal_draft.txt`, `05_medicine_price_check.txt`, `06_insurer_dispute_letters.txt`, `07_letter_to_hospital.txt`, `preauth_form.pdf` (only if claim details were submitted), `manifest.txt`, `manifest.json`. A section with no data states "Not available for this case" and `included: false` in the manifest |
 | `GET` | `/api/v1/dawacheck/cases/{case_id}/benchmark` | The case's medicines: trust decision per medicine, then a per-unit price check (consent required) | `200 OK` |
 
-Backed by a small in-code ceiling-price table (11 formulations, S.O. 1575(E), effective 1 April 2026), not the full NPPA Schedule-I
-list. Unknown brands return `404`.
+Backed by the 913 ceilings of NPPA's general orders of March to November 2026 (ADR-072), not the orders for one company's product. A name that is
+unknown, fits several rows, or lacks its form returns `404` with the reason and the rows that exist. Brand names are known for 11 products.
 
 **Price basis (ADR-012).** NPPA ceilings are per tablet/capsule/vial. `/benchmark` accepts
 `price_basis` (`PER_UNIT` | `PER_STRIP` | `PER_PACK` | `LINE_TOTAL` | `UNKNOWN`),

@@ -278,7 +278,7 @@ export function dawacheckPlan(result: MedicineResult, price: PriceCheckView, tr:
       prepare: [tr("The strip or pack"), tr("The receipt")],
     });
   const uncertainties = [
-    tr("The reference list is a curated subset of NPPA Schedule-I ({count} entries).", { count: result.reference_entry_count }),
+    tr("The list holds {count} ceiling prices from NPPA's general orders, not the prices fixed for one company's product.", { count: result.reference_entry_count }),
     tr("The NPPA ceiling price is not the same thing as the printed MRP."),
   ];
   if (result.match_method === "fuzzy_phonetic") uncertainties.push(tr("The medicine was matched by spelling similarity. Confirm it is the same medicine."));

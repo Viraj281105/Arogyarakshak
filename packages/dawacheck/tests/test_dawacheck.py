@@ -1,5 +1,5 @@
 from dawacheck.checker import benchmark_medicine
-from dawacheck.reference_data import NPPA_REFERENCE_DATA
+from dawacheck.reference_table import current_table
 
 
 def test_benchmark_medicine_overcharged():
@@ -13,7 +13,7 @@ def test_benchmark_medicine_overcharged():
 
 
 def test_benchmark_medicine_not_overcharged():
-    result = benchmark_medicine(brand_name="amoxicillin 500mg", mrp=5.0)
+    result = benchmark_medicine(brand_name="amoxicillin 500mg capsule", mrp=5.0)
     
     assert result is not None
     assert result.is_overcharged is False
@@ -35,7 +35,7 @@ def test_benchmark_medicine_exact_match_reports_match_method():
 
 def test_benchmark_medicine_fuzzy_phonetic_spelling_variant():
     """OCR/spelling variants of a known ingredient (issue #72: Double Metaphone match)."""
-    result = benchmark_medicine(brand_name="Amoxycillin 500mg", mrp=6.0)
+    result = benchmark_medicine(brand_name="Amoxicilin 500mg capsule", mrp=6.0)
     assert result is not None
     assert result.match_method == "fuzzy_phonetic"
     assert result.active_ingredient == "Amoxicillin 500mg"
@@ -70,7 +70,8 @@ def test_benchmark_medicine_dosage_hint_used_when_brand_name_has_no_strength():
 
 def test_generic_note_states_no_price_or_saving_without_a_source():
     """No Jan Aushadhi price list is stored with a source and date, so none may be quoted."""
-    for key, entry in NPPA_REFERENCE_DATA.items():
-        note = entry["generic_info"]
+    notes = {row.key: row.entry["generic_info"] for row in current_table().rows if row.entry.get("generic_info")}
+    assert len(notes) == 11
+    for key, note in notes.items():
         assert "₹" not in note and "%" not in note, key
         assert "Jan Aushadhi" in note and "check" in note.lower(), key

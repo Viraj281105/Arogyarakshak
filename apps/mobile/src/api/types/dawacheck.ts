@@ -33,7 +33,7 @@ export interface DawaCheckBenchmarkResponse {
   comparison_note?: string | null;
   generic_substitute_available: boolean;
   generic_substitute_store_info: string;
-  /** Provenance of the ceiling price — the reference list is a curated subset. */
+  /** Which prices were used, with their dates. */
   data_source: string;
   reference_entry_count: number;
 }

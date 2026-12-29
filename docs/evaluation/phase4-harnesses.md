@@ -212,6 +212,8 @@ pass its output as `evaluate_ocr(rows, hypotheses={id: text})` against the fixtu
 (or add real references) — no OCR run is part of this PR.
 
 ## 6. DawaCheck price-mapping accuracy
+**Update 2026-12-29 (ADR-072):** the 52 names were labelled again from the full price list (913 rows). Known data, not a score on unseen names: accuracy 0.9231, F1 0.9333. The rest of this section describes the old short table.
+
 `benchmark_medicine` on 52 invented queries against the **7-formulation** curated NPPA
 subset in `reference_data.py` (so this measures matching behaviour on a tiny table, not
 coverage of the real NPPA schedule). Gold written from general pharmaceutical knowledge;

@@ -9,7 +9,8 @@ import {
   CGHS_TOTAL_ROWS,
   CGHS_VERSION,
   LAW_LIBRARY,
-  NPPA_REFERENCE_FORMULATIONS,
+  NPPA_CEILINGS,
+  NPPA_COMPARABLE_CEILINGS,
 } from '../app/lib/referenceSnapshot';
 import { ILLUSTRATIVE_LINES, composeBill } from '../app/lib/illustrativeBill';
 
@@ -63,10 +64,11 @@ describe('Landing-page reference figures match the shipped reference data', () =
     assert.deepStrictEqual(c, { billed: 11020, withinReference: 5020, aboveReference: 3000, bundled: 1800, notCompared: 1200 });
   });
 
-  it('NPPA reference formulation count', () => {
-    const src = readFileSync(join(repo, 'packages', 'dawacheck', 'dawacheck', 'reference_data.py'), 'utf-8');
-    const block = src.slice(src.indexOf('NPPA_REFERENCE_DATA'));
-    const body = block.slice(0, block.indexOf('\n}\n'));
-    assert.strictEqual((body.match(/^ {4}"[^"]+": \{/gm) ?? []).length, NPPA_REFERENCE_FORMULATIONS);
+  it('NPPA ceilings, and how many of them can be compared with a bill', () => {
+    const list = readJson('packages', 'dawacheck', 'dawacheck', 'data', 'nppa_ceilings.json');
+    assert.strictEqual(list.rows.length + list.hand_read.length, NPPA_CEILINGS);
+    // The scorecard is made from the same code that compares, and a test keeps it current.
+    const scorecard = readFileSync(join(repo, 'docs', 'evaluation', 'scorecard.md'), 'utf-8');
+    assert.match(scorecard, new RegExp(`\\| Of these, rows a bill can be compared with \\| ${NPPA_COMPARABLE_CEILINGS} \\|`));
   });
 });

@@ -342,8 +342,8 @@ def _medicine_section(data: ClaimPackInput) -> _Section:
         )
     lines = [
         "MEDICINE PRICE CHECK (DawaCheck, vs NPPA reference ceiling prices)",
-        "The reference list is a subset; a medicine missing from it is not necessarily uncontrolled.",
-        "Ceilings are NPPA values effective 1 April 2026 and exclude GST; NPPA revises them every April;",
+        "The list holds NPPA's general orders; a medicine missing from it is not necessarily uncontrolled.",
+        "Ceilings are NPPA values effective 1 April 2026, with later orders up to 2 November 2026, and exclude GST; NPPA revises them every April;",
         "confirm a price on NPPA's Pharma Sahi Daam before disputing it.",
         "A medicine whose name was unclear on the scan is listed but was NOT price-checked.",
         "",

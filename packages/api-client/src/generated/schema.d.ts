@@ -4476,8 +4476,8 @@ export interface components {
             comparison_status: components["schemas"]["ComparisonStatus"];
             /**
              * Data Source
-             * @description Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.
-             * @default NPPA ceiling prices effective 1 April 2026 (curated subset)
+             * @description Provenance of the ceiling price. The list holds NPPA's general orders, so absence from it does not mean a medicine is uncontrolled.
+             * @default NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026
              */
             data_source: string;
             /** Deviation Percentage */
@@ -4541,7 +4541,7 @@ export interface components {
             reference_dosage_mg?: number | null;
             /**
              * Reference Entry Count
-             * @description Number of formulations in the reference table used for this lookup.
+             * @description Number of ceilings in the list used for this lookup.
              * @default 0
              */
             reference_entry_count: number;
@@ -5346,8 +5346,8 @@ export interface components {
             comparison_status: components["schemas"]["ComparisonStatus"];
             /**
              * Data Source
-             * @description Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.
-             * @default NPPA ceiling prices effective 1 April 2026 (curated subset)
+             * @description Provenance of the ceiling price. The list holds NPPA's general orders, so absence from it does not mean a medicine is uncontrolled.
+             * @default NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026
              */
             data_source: string;
             /** Deviation Percentage */
@@ -5410,7 +5410,7 @@ export interface components {
             reference_dosage_mg?: number | null;
             /**
              * Reference Entry Count
-             * @description Number of formulations in the reference table used for this lookup.
+             * @description Number of ceilings in the list used for this lookup.
              * @default 0
              */
             reference_entry_count: number;
@@ -5589,6 +5589,11 @@ export interface components {
             reason?: string | null;
             /** Reason Code */
             reason_code?: string | null;
+            /**
+             * Special Pack Order
+             * @description Set when the line is above and this order gives packs with special features (a dual chamber bag) a ceiling of their own.
+             */
+            special_pack_order?: string | null;
             status: components["schemas"]["MedicineLineStatus"];
             /** Suggestion */
             suggestion?: string | null;

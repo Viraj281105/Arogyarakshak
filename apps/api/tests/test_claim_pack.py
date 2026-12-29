@@ -72,7 +72,7 @@ def test_case_with_data_includes_checklist_audit_and_medicines():
     # The rates are dated, and CGHS rates do not bind private patients.
     assert "effective 13 October 2025" in audit_text and "a Tier I city (assumed); NABH-accredited hospital (assumed)" in audit_text
     assert "do not cap what a private hospital may charge." in audit_text
-    assert "effective 1 April 2026 and exclude GST" in z.read("05_medicine_price_check.txt").decode()
+    assert "effective 1 April 2026, with later orders up to 2 November 2026, and exclude GST" in z.read("05_medicine_price_check.txt").decode()
     assert files["medicine_price_check"]["included"] is True
     assert "OCR_EXTRACTED" in files["medicine_price_check"]["provenance"]
     # No LLM work is triggered implicitly: no appeal exists unless the patient drafted one.

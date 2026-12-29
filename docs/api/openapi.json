@@ -4370,8 +4370,8 @@
             "default": "COMPARED"
           },
           "data_source": {
-            "default": "NPPA ceiling prices effective 1 April 2026 (curated subset)",
-            "description": "Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.",
+            "default": "NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026",
+            "description": "Provenance of the ceiling price. The list holds NPPA's general orders, so absence from it does not mean a medicine is uncontrolled.",
             "title": "Data Source",
             "type": "string"
           },
@@ -4490,7 +4490,7 @@
           },
           "reference_entry_count": {
             "default": 0,
-            "description": "Number of formulations in the reference table used for this lookup.",
+            "description": "Number of ceilings in the list used for this lookup.",
             "title": "Reference Entry Count",
             "type": "integer"
           },
@@ -6376,8 +6376,8 @@
             "default": "COMPARED"
           },
           "data_source": {
-            "default": "NPPA ceiling prices effective 1 April 2026 (curated subset)",
-            "description": "Provenance of the ceiling price. The reference list is a subset, so absence from it does not mean a medicine is uncontrolled.",
+            "default": "NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026",
+            "description": "Provenance of the ceiling price. The list holds NPPA's general orders, so absence from it does not mean a medicine is uncontrolled.",
             "title": "Data Source",
             "type": "string"
           },
@@ -6486,7 +6486,7 @@
           },
           "reference_entry_count": {
             "default": 0,
-            "description": "Number of formulations in the reference table used for this lookup.",
+            "description": "Number of ceilings in the list used for this lookup.",
             "title": "Reference Entry Count",
             "type": "integer"
           },
@@ -7131,6 +7131,18 @@
               }
             ],
             "title": "Reason Code"
+          },
+          "special_pack_order": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the line is above and this order gives packs with special features (a dual chamber bag) a ceiling of their own.",
+            "title": "Special Pack Order"
           },
           "status": {
             "$ref": "#/components/schemas/MedicineLineStatus"

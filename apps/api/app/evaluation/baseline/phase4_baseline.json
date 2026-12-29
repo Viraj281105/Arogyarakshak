@@ -78,12 +78,12 @@
       "tolerance": 0.0
     },
     "dawacheck.accuracy": {
-      "value": 0.9423076923076923,
+      "value": 0.9230769230769231,
       "direction": "higher",
       "tolerance": 0.0
     },
     "dawacheck.mapping.f1": {
-      "value": 0.9433962264150945,
+      "value": 0.9333333333333333,
       "direction": "higher",
       "tolerance": 0.0
     },

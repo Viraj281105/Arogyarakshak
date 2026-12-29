@@ -1636,7 +1636,7 @@ def test_dawacheck_unknown_medicine_does_not_claim_it_is_uncontrolled():
     # The old message asserted absence from the NPPA list outright.
     assert "not in ArogyaRakshak's reference price list" in msg
     assert "does NOT mean" in msg
-    assert "subset" in msg
+    assert "not the prices fixed for one company's product" in msg
     assert detail["data_source"]
 
 
@@ -1646,7 +1646,7 @@ def test_dawacheck_result_declares_its_provenance():
     )
     assert res.status_code == 200
     data = res.json()
-    assert data["data_source"] == "NPPA ceiling prices effective 1 April 2026 (curated subset)"
+    assert data["data_source"] == "NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026"
     assert data["reference_entry_count"] > 0
     # Availability must be derived from the reference entry, not asserted unconditionally.
     assert data["generic_substitute_available"] is True

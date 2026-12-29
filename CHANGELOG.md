@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On 21 unseen invented papers it read 78% of the values of policy schedules, 71% of discharge summaries and 93% of prescriptions. One medicine line was left out; that is fixed, and not measured again on unseen papers.
 - "Your claim details" can hold the days of the stay and the policy period, and says which paper a value came from.
 - API: `POST /kadi/cases/{case_id}/papers/read`; four new facts and two new sources for `/facts`. Migration `0009_facts_from_papers`.
+- **DawaCheck knows NPPA's full price list** (ADR-072), on web and phone: 913 ceilings from the general orders in force, 11 before. Each result names the order, its date and the serial number. 759 of them can be compared; for the rest it says why not.
+  When a name fits several products, such as amoxicillin 500 mg as a capsule and as an injection, it asks which one. Brand names are still known for 11 products only, so type the ingredient printed on the pack.
+- API: `special_pack_order` on a line of `POST /dawacheck/check-bill`; `/dawacheck/benchmark` asks for the form of anything that is not a tablet or capsule.
 - **BimaNyay follows the whole dispute** (ADR-076, web). After your first complaint, say what the insurer answered. You get one next step with its date, the letter for it and the papers to attach. A new reason is answered beside the first one.
 - **Can the Insurance Ombudsman take the case?** Each condition is shown with its rule, then your statement, the right office for your state from the official list, and a page of notes to print for the hearing. Nothing of this is saved.
 - API: `POST /bimanyay/dispute`. `/bimanyay/follow-up` stays and takes the new answer `ASKED_FOR_PAPERS`.
