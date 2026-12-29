@@ -28,6 +28,7 @@ import { NextStep } from './bimanyay/NextStep';
 import { NextQuestion } from './bimanyay/NextQuestion';
 import { FollowUpLetter } from './bimanyay/FollowUpLetter';
 import { DeductionMatch } from './bimanyay/DeductionMatch';
+import { PolicyClauseCheck } from './bimanyay/PolicyClauseCheck';
 import type { ConfirmedLetter } from '../services/confirmFacts';
 import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
@@ -495,6 +496,10 @@ export const BimaNyayScreen: React.FC = () => {
             maxLength={300}
             accessibilityHint={tr('Copy it as the letter writes it, for example Clause 4.2 or Code Excl02. It is printed in the letter to the insurer.')}
           />
+        )}
+
+        {clauseCited !== 'no' && clauseText.trim() !== '' && (
+          <PolicyClauseCheck key={caseId ?? ''} clause={clauseText} reason={denialReason} savedWithCase={Boolean(caseId)} onUse={setClauseText} />
         )}
 
         {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}

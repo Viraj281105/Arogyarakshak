@@ -25,6 +25,7 @@ export class LetterReadError extends Error {
     message: string,
     /** The HTTP status behind a "busy" answer: only 503 (the reader is occupied) is worth waiting for, not 429. */
     public readonly status: number | null = null,
+    public readonly vars: Record<string, string | number> = {},
   ) {
     super(message);
     this.name = 'LetterReadError';
@@ -65,8 +66,13 @@ export function letterErrorFor(statusCode: number | undefined): LetterReadError 
 /** Problems a second attempt can fix with the same photo. */
 export const RETRYABLE: readonly LetterProblemKind[] = ['busy', 'offline', 'other'];
 
+interface LetterFile {
+  uri: string;
+  mimeType?: string;
+}
+
 /** Uploads one photographed letter and returns what was read. Throws {@link LetterReadError}; never partial data. */
-export async function readDenialLetter(photo: { uri: string; mimeType?: string }): Promise<DenialLetterRead> {
+export async function readDenialLetter(photo: LetterFile): Promise<DenialLetterRead> {
   const form = new FormData();
   form.append('file', await filePart({ uri: photo.uri, name: `letter_${Date.now()}.jpg`, type: photo.mimeType || 'image/jpeg' }));
   try {
@@ -106,15 +112,16 @@ function aborted(): Error {
 
 /** {@link readDenialLetter}, but a 503 "busy" answer is waited out and tried again up to `retries` times. Any other
  *  problem (a rate limit, a refused file, a dropped connection, a server error) is thrown at once, as before. */
-export async function readDenialLetterPatiently(
-  photo: { uri: string; mimeType?: string },
-  options: PatientReadOptions = {},
-): Promise<DenialLetterRead> {
+export const readDenialLetterPatiently = (photo: LetterFile, options?: PatientReadOptions): Promise<DenialLetterRead> =>
+  patiently(() => readDenialLetter(photo), options);
+
+/** Waits out a busy reader for any one paper. */
+export async function patiently<T>(readOnce: () => Promise<T>, options: PatientReadOptions = {}): Promise<T> {
   const { retries = BUSY_RETRIES, sleep = realSleep, onWait, signal } = options;
   for (let attempt = 1; ; attempt++) {
     if (signal?.aborted) throw aborted();
     try {
-      return await readDenialLetter(photo);
+      return await readOnce();
     } catch (e) {
       const err = e instanceof LetterReadError ? e : new LetterReadError('other', SENTENCES.other);
       if (err.kind !== 'busy' || err.status !== 503 || attempt > retries) throw err;

@@ -88,7 +88,8 @@ export const CameraScanScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      <DocumentTypeTabs value={documentType} onChange={setDocumentType} />
+      {/* A photo handed back to the opener makes no case, so its kind is not asked here. */}
+      {!route.params?.captureOnly && <DocumentTypeTabs value={documentType} onChange={setDocumentType} />}
       <Viewfinder />
 
       {(isCapturing || uploadStatus || errorMessage) && (
