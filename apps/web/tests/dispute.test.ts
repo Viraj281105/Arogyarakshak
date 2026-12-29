@@ -115,6 +115,7 @@ test("a plan is only shown for the answers and the language it was made for", ()
   const panel = read("bimanyay", "DisputePath.tsx");
   assert.match(panel, /shown\?\.lang === currentLang && sameAnswers\(shown\.answers, form\) \? shown\.plan : null/);
   assert.match(panel, /setShown\(result && \{ plan: result, lang: currentLang, answers: now \}\)/);
+  assert.match(panel, /if \(missing\) return;[^;]*setShown\(\(old\) => old && \{ \.\.\.old, answers: now \}\);/); // no flicker while a reply is on its way
   const asked = refused();
   assert.ok(sameAnswers(asked, { ...asked, held: ["discharge summary"] as unknown as DisputeForm["held"] }), "a ticked paper keeps the plan");
   for (const change of [{ answer: "PART_PAID" }, { answerOn: "2026-12-11" }, { court: "yes" }, { state: "Goa" }] as Partial<DisputeForm>[]) {

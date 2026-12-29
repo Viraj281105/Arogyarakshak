@@ -132,6 +132,10 @@ export function disputeGap(base: FollowUpBase, f: DisputeForm, today: string): D
   return followUpGap({ ...base, needsFirstDate: false }, f.fraud, f.fraudFirst) ? 'FIRST_FRAUD' : null;
 }
 
+/** The same answers, whatever papers are ticked. */
+export const sameAnswers = (a: DisputeForm, b: DisputeForm): boolean =>
+  (Object.keys(a) as (keyof DisputeForm)[]).every((key) => key === "held" || a[key] === b[key]);
+
 /** The hearing notes as plain text, for the phone's share sheet. */
 export const hearingText = (notes: NonNullable<DisputePlan['hearing']>): string =>
   [notes.title, notes.about, ...notes.sections.map((s) => [s.heading, ...s.lines].join('\n')), notes.footer].join('\n\n');

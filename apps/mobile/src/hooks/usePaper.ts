@@ -76,7 +76,11 @@ export function usePaper<T>(send: (paper: Paper, options: PatientReadOptions) =>
 
   return {
     phase,
-    choose: () => void pickPaper().then((paper) => (paper ? read(paper) : undefined)),
+    choose: () =>
+      void pickPaper().then(
+        (paper) => (paper ? read(paper) : undefined),
+        () => setPhase({ name: 'error', error: paperError('other', sentences), canRetry: false }),
+      ),
     photograph: () => navigation.navigate('CameraScan', { documentType: 'general', captureOnly: true, onCaptured: (photo: { uri: string; mimeType: string }) => void read(photoPaper(photo)) }),
     retry: () => {
       if (held.current) void read(held.current);

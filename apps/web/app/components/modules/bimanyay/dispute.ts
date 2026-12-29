@@ -129,6 +129,10 @@ export function disputeGap(base: FollowUpBase, f: DisputeForm, today: string): D
   return followUpGap({ ...base, needsFirstDate: false }, f.fraud, f.fraudFirst) ? "FIRST_FRAUD" : null;
 }
 
+/** The same answers, whatever papers are ticked. */
+export const sameAnswers = (a: DisputeForm, b: DisputeForm): boolean =>
+  (Object.keys(a) as (keyof DisputeForm)[]).every((key) => key === "held" || a[key] === b[key]);
+
 /** The hearing notes as one plain page for the browser's own print dialog. */
 export function printableHearing(notes: NonNullable<DisputePlan["hearing"]>, lang: Language): string {
   const sections = notes.sections.map((s) => `<h2>${escapeHtml(s.heading)}</h2>${s.lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}`).join("");
@@ -138,7 +142,3 @@ export function printableHearing(notes: NonNullable<DisputePlan["hearing"]>, lan
     `<body><h1>${escapeHtml(notes.title)}</h1><p>${escapeHtml(notes.about)}</p>${sections}<h2></h2><p>${escapeHtml(notes.footer)}</p></body></html>`
   );
 }
-
-/** The same answers, whatever papers are ticked. */
-export const sameAnswers = (a: DisputeForm, b: DisputeForm): boolean =>
-  (Object.keys(a) as (keyof DisputeForm)[]).every((key) => key === "held" || a[key] === b[key]);

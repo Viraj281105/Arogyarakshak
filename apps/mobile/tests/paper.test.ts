@@ -64,4 +64,8 @@ describe('looking up the clause in the person\'s policy', () => {
     assert.match(view, /disabled=\{!checked \|\| used === value\} onPress=\{\(\) => onUse\(value\)\}/);
     assert.match(source('screens', 'BimaNyayScreen.tsx'), /<PolicyClauseCheck key=\{caseId \?\? ''\} clause=\{clauseText\} reason=\{denialReason\}[^>]*onUse=\{setClauseText\}/);
   });
+  it('a chooser that fails says so, and a value cannot be switched while it is being saved', () => {
+    assert.match(source('hooks', 'usePaper.ts'), /pickPaper\(\)\.then\(\s*\(paper\) => [^\n]*\n\s*\(\) => setPhase\(\{ name: 'error'/);
+    assert.match(source('screens', 'tracking', 'PaperReader.tsx'), /onPick=\{\(value\) => saving !== 'busy' && change\(/);
+  });
 });

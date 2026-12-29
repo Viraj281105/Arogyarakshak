@@ -119,7 +119,7 @@ const PaperCheck: React.FC<{ caseId: string; kind: PaperKind; read: PaperRead; o
             {several.length > 0 && (
               <>
                 <Small tone="plain">{tr('The paper gives more than one. Which one is right?')}</Small>
-                <Buttons options={several.map((value) => [value, show(value, row.field.kind)])} value={row.value} onPick={(value) => change(row.field.name, { value, ticked: true })} />
+                <Buttons options={several.map((value) => [value, show(value, row.field.kind)])} value={row.value} onPick={(value) => saving !== 'busy' && change(row.field.name, { value, ticked: true })} />
               </>
             )}
             {words(row)}

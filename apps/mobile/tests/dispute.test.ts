@@ -51,10 +51,11 @@ describe('the dispute screen', () => {
     assert.match(view, /plan\?\.questions\?\.\[0\]/);
     assert.match(view, /\(plan\.office\.offices \?\? \[\]\)\.map/);
   });
-  it('shows a plan only for the answers and the language it was made for', () => {
-    assert.match(view, /shown\?\.lang === language/);
-    assert.match(view, /if \(key !== 'held'\) \{\s*setShown\(null\);\s*turn\.current\+\+;/);
-    assert.match(view, /if \(mine !== turn\.current\) return;\s*setShown\(\{ plan: result, lang: language \}\)/);
+  it('shows a plan only for the answers and the language it was made for, and a failed request takes it away', () => {
+    assert.match(view, /shown\?\.lang === language && sameAnswers\(shown\.answers, form\) \? shown\.plan : null/);
+    assert.match(view, /if \(missing\) return;[^;]*setShown\(\(old\) => old && \{ \.\.\.old, answers: now \}\);/);
+    assert.match(view, /setShown\(\{ plan: result, lang: language, answers: now \}\)/);
+    assert.match(view, /catch \(e\) \{\s*setShown\(null\);\s*setError\(/);
   });
   it('keeps nothing of it on the phone and queues nothing', () => {
     assert.doesNotMatch(view + read('services', 'dispute.ts'), /AsyncStorage|SecureStore|enqueueAction|console\./);

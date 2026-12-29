@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, Linking, Share, StyleSheet, View } from 'react-native';
 import { api } from '../../api';
 import { Badge, Button, Card, Choice, Dot, Field, Notice, Quote, Small, Strong, TickRow } from '../../components';
-import { decided, disputeBody, hearingText, phoneGap, startForm, type Answer, type DisputeForm, type DisputeGap, type DisputePlan, type Question } from '../../services/dispute';
+import { decided, disputeBody, hearingText, phoneGap, sameAnswers, startForm, type Answer, type DisputeForm, type DisputeGap, type DisputePlan, type Question } from '../../services/dispute';
 import { rejectionTypeNames } from '../../services/rejectionWords';
 import { STATES } from '../../services/schemeWords';
 import { followUpBase, type AppealFacts, type ClaimFact } from '../../shared/api-client';
@@ -80,9 +80,7 @@ export const DisputePath: React.FC<Props> = ({ saved, checkedNow, sentOn, langua
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gap, setGap] = useState<DisputeGap | 'DATE' | null>(null);
-  const [shown, setShown] = useState<{ plan: DisputePlan; lang: string } | null>(null);
-  // Counts requests and changed answers, so a plan that arrives late is not shown for other answers.
-  const turn = useRef(0);
+  const [shown, setShown] = useState<{ plan: DisputePlan; lang: string; answers: DisputeForm } | null>(null);
   const [form, setForm] = useState<DisputeForm | null>(() => {
     const day = sentOn.trim();
     const sent = day > localToday() ? '' : day; // the form above also takes a day still to come
@@ -92,15 +90,11 @@ export const DisputePath: React.FC<Props> = ({ saved, checkedNow, sentOn, langua
   const base = form && followUpBase(saved, checkedNow, form.sentOn);
   if (!form || !base) return null;
 
-  const plan = shown?.lang === language ? shown.plan : null;
-  /** A changed answer takes the old result away; ticked papers only change what the letters list. */
+  // A changed answer hides the plan, also one that arrives after the change; ticked papers only change what the letters list.
+  const plan = shown?.lang === language && sameAnswers(shown.answers, form) ? shown.plan : null;
   const set = <K extends keyof DisputeForm>(key: K, value: DisputeForm[K]) => {
     setForm({ ...form, [key]: value });
     setGap(null);
-    if (key !== 'held') {
-      setShown(null);
-      turn.current++;
-    }
   };
   const again = decided(form.answer);
 
@@ -110,15 +104,16 @@ export const DisputePath: React.FC<Props> = ({ saved, checkedNow, sentOn, langua
     const missing = phoneGap(from, now, localToday());
     setGap(missing);
     if (missing) return;
-    const mine = ++turn.current;
+    // The plan in view stays, marked as busy, until the one for these answers is here.
+    setShown((old) => old && { ...old, answers: now });
     setBusy(true);
     setError(null);
     try {
       const result = await api.bimanyay.dispute(disputeBody(from, now), language);
-      if (mine !== turn.current) return;
-      setShown({ plan: result, lang: language });
+      setShown({ plan: result, lang: language, answers: now });
     } catch (e) {
-      if (mine === turn.current) setError((e as { message?: string })?.message || tr('Something went wrong'));
+      setShown(null);
+      setError((e as { message?: string })?.message || tr('Something went wrong'));
     } finally {
       setBusy(false);
     }

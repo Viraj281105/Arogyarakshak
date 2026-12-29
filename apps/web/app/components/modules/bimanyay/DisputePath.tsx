@@ -98,6 +98,8 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
     const missing = disputeGap(from, now, localToday());
     setGap(missing);
     if (missing) return;
+    // The plan in view stays, marked as busy, until the one for these answers is here.
+    setShown((old) => old && { ...old, answers: now });
     const result = await api.execute(`/api/v1/bimanyay/dispute?language=${currentLang}`, { headers: caseAuthHeaders(caseToken), body: disputeBody(from, now) });
     setShown(result && { plan: result, lang: currentLang, answers: now });
   };
