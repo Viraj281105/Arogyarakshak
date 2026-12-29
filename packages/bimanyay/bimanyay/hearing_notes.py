@@ -1,37 +1,20 @@
 """
 The words of the one-page hearing sheet (plan item I6, ADR-076): only facts the person checked, and a rule only when the audit
-found one. No promise and no advice. The API draws the page and reads it back (`app.services.hearing_sheet`).
+found one. No promise and no advice. The app shows the page and the browser prints it, so nothing is written to a file here.
 """
 
 from datetime import date
-from typing import List, NamedTuple, Optional, Tuple
+from typing import List
 
 from bimanyay import catalogue
 from bimanyay.clause_auditor import Finding, audit_claim_denial, category_key
-from bimanyay.dispute import papers_for, plan_dispute
 from bimanyay.dispute_letters import history, is_new_reason, newest_facts
-from bimanyay.dispute_models import DisputeInput
+from bimanyay.dispute_models import DisputeInput, HearingNotes, HearingSection
+from bimanyay.dispute_papers import papers_for
 from bimanyay.dispute_wording import say
 from bimanyay.hearing_wording import BY_TYPE, COMMON, HEADINGS, LINES, NEW_REASON, SILENT
-from bimanyay.tracker import india_today
 
 MAX_REASON = 420  # characters of a quoted reason on the page; the mark says that there is more
-
-
-class Section(NamedTuple):
-    heading: str
-    lines: Tuple[str, ...]
-
-
-class HearingNotes(NamedTuple):
-    title: str
-    about: str
-    sections: Tuple[Section, ...]
-    footer: str
-
-
-class NothingToPrepare(Exception):
-    """The case is not at a point where an Ombudsman could hear it."""
 
 
 def _quoted(reason: str, language: str) -> str:
@@ -64,11 +47,7 @@ def _questions(data: DisputeInput, language: str) -> List[str]:
     return asked + [COMMON["amount"][lang], COMMON["elsewhere"][lang]]
 
 
-def hearing_notes(data: DisputeInput, language: str = "en", today: Optional[date] = None) -> HearingNotes:
-    today = today or india_today()
-    step = plan_dispute(data, language, today).step.kind
-    if step not in ("ANSWER_NEW_REASON", "ANSWER_QUESTIONS", "OMBUDSMAN", "OMBUDSMAN_LATE"):
-        raise NothingToPrepare()
+def hearing_notes(data: DisputeInput, language: str, today: date) -> HearingNotes:
     facts = newest_facts(data)
 
     case = [say(LINES, "insurer", language, insurer=facts.insurer_name, policy=facts.policy_number)]
@@ -99,13 +78,13 @@ def hearing_notes(data: DisputeInput, language: str = "en", today: Optional[date
     if missing:
         paper_lines.append(say(HEADINGS, "missing", language, papers="; ".join(missing)))
 
-    def section(key: str, lines: List[str]) -> Section:
-        return Section(say(HEADINGS, key, language), tuple(lines))
+    def section(key: str, lines: List[str]) -> HearingSection:
+        return HearingSection(heading=say(HEADINGS, key, language), lines=lines)
 
     return HearingNotes(
         title=say(HEADINGS, "title", language),
         about=say(HEADINGS, "about", language, today=today.isoformat()),
-        sections=(
+        sections=[
             section("case", [" ".join(case)]),
             section("happened", [f"- {line}" for line in history(data, today, language)]),
             section("money", [" | ".join(money)]),
@@ -113,6 +92,6 @@ def hearing_notes(data: DisputeInput, language: str = "en", today: Optional[date
             section("answer", _answer(data, language)),
             section("papers", paper_lines),
             section("questions", [f"{n}. {q}" for n, q in enumerate(_questions(data, language), 1)]),
-        ),
+        ],
         footer=say(HEADINGS, "hearing", language),
     )

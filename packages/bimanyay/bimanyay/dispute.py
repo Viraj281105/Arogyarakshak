@@ -8,22 +8,23 @@ step, the step is to give that fact.
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from bimanyay import catalogue, evidence
+from bimanyay import catalogue
 from bimanyay.clause_auditor import audit_claim_denial, category_key
-from bimanyay.dispute_letters import follow_up, is_new_reason, newest_facts, ombudsman_statement, portal_text
+from bimanyay.dispute_letters import follow_up, newest_facts, ombudsman_statement, portal_text
 from bimanyay.dispute_models import (
     DisputeInput, DisputeLetter, DisputePlan, DisputeQuestion, DisputeStep, NewReason, OmbudsmanCheck, PaperItem, StepKind, reason_changed,
 )
-from bimanyay.dispute_wording import HOW_TO_GET, ON_MEANS, PAPERS, STEPS, WHOEVER_ISSUED, WHY, say
+from bimanyay.dispute_papers import papers_for
+from bimanyay.dispute_wording import ON_MEANS, STEPS, WHY, say
 from bimanyay.drafter import draft_gro_appeal_letter
+from bimanyay.follow_up import FollowUpResult
+from bimanyay.hearing_notes import hearing_notes
 from bimanyay.letter_facts import types_the_reason_names
-from bimanyay.models import GrievanceTrackerResponse
 from bimanyay.ombudsman_check import check_ombudsman
 from bimanyay.ombudsman_offices import office_for
-from bimanyay.tracker import GRO_DAYS, calculate_grievance_timeline, india_today
+from bimanyay.tracker import GRO_DAYS, india_today
 
-_AT_THE_OMBUDSMAN = ("ANSWER_QUESTIONS", "SEND_REPAYMENT_CLAIM", "OMBUDSMAN", "OMBUDSMAN_LATE")
-_TIER = {"BIMA_BHAROSA": "LEVEL_2_BIMA_BHAROSA", **{step: "LEVEL_3_OMBUDSMAN" for step in _AT_THE_OMBUDSMAN}}
+_AT_THE_OMBUDSMAN = ("ANSWER_NEW_REASON", "ANSWER_QUESTIONS", "SEND_REPAYMENT_CLAIM", "OMBUDSMAN", "OMBUDSMAN_LATE")
 
 Dated = Tuple[StepKind, Optional[str], Optional[str]]  # the step, its date, what the date is
 
@@ -79,56 +80,19 @@ def _questions(step: StepKind, data: DisputeInput, check: OmbudsmanCheck) -> Lis
     return found
 
 
-def papers_for(step: StepKind, data: DisputeInput, language: str = "en") -> List[PaperItem]:
-    """What goes with this step, in the order to put it in. `held` is only what the person said."""
-    answered = data.answer != "NOTHING_YET"
-    of_type = evidence.items_for(newest_facts(data).denial_category)
-    mine = [("my_complaint", "you"), ("proof_sent", "you")]
-    answer = [("insurer_answer", "you")] if answered else []
-    if step == "SEND_COMPLAINT":
-        pairs = of_type
-    elif step == "WAIT_FOR_INSURER":
-        pairs = mine
-    elif step == "BIMA_BHAROSA":
-        pairs = [("letter", "you"), *mine, ("policy", "insurer")]
-    elif step == "SEND_PAPERS":
-        pairs = [*answer, *(of_type if not data.papers_asked_for else [])]
-    elif step == "ANSWER_NEW_REASON":
-        pairs = [*answer, ("my_complaint", "you"), *of_type]
-    elif step in ("CHECK_PAYMENT", "OTHER_CASE_RUNNING"):
-        pairs = answer
-    else:
-        first = evidence.items_for(data.earlier.denial_category) if is_new_reason(data) else []
-        pairs = [("letter", "you"), *mine, *answer, *of_type, *first]
-
-    lang = catalogue.normalise_language(language)
-    held = set(data.papers_held)
-    papers = [
-        PaperItem(
-            key=key, what=PAPERS[key][lang] if key in PAPERS else evidence.item_text(key, lang), from_whom=evidence.WHO[who][lang],
-            how_to_get=say(HOW_TO_GET, who, lang), held=key in held,
-        )
-        for key, who in dict.fromkeys(pairs)
-    ]
-    if step == "SEND_PAPERS":
-        papers += [
-            PaperItem(key=f"asked:{name}", what=name, from_whom=WHOEVER_ISSUED[lang], how_to_get=say(HOW_TO_GET, "named_by_insurer", lang), held=f"asked:{name}" in held)
-            for name in data.papers_asked_for
-        ]
-    return papers
-
-
-def _letter(step: StepKind, data: DisputeInput, papers: List[PaperItem], back: Optional[str], today: date, language: str) -> Optional[DisputeLetter]:
+def _letters(step: StepKind, data: DisputeInput, papers: List[PaperItem], back: Optional[FollowUpResult], statement: bool, today: date, language: str) -> List[DisputeLetter]:
+    """The step's own letter first. The statement follows as soon as the Ombudsman could take the case, also beside a reply to a new reason."""
     if step == "SEND_COMPLAINT":
         facts = newest_facts(data)
-        return DisputeLetter(kind="COMPLAINT", text=draft_gro_appeal_letter(facts, audit_claim_denial(facts, language=language), language=language))
+        return [DisputeLetter(kind="COMPLAINT", text=draft_gro_appeal_letter(facts, audit_claim_denial(facts, language=language), language=language))]
+    reply = [DisputeLetter(kind="INSURER_REPLY", text=back.letter)] if back else []
     if step == "BIMA_BHAROSA":
-        return DisputeLetter(kind="BIMA_BHAROSA", text=portal_text(data, today, language))
-    if step in ("SEND_PAPERS", "ANSWER_NEW_REASON") and back:
-        return DisputeLetter(kind="INSURER_REPLY", text=back)
-    if step in ("OMBUDSMAN", "OMBUDSMAN_LATE"):
-        return DisputeLetter(kind="OMBUDSMAN_STATEMENT", text=ombudsman_statement(data, papers, today, step == "OMBUDSMAN_LATE", language))
-    return None
+        return [DisputeLetter(kind="BIMA_BHAROSA", text=portal_text(data, today, language)), *reply]
+    if not statement:
+        return reply
+    late = step == "OMBUDSMAN_LATE"
+    to_the_office = DisputeLetter(kind="OMBUDSMAN_STATEMENT", text=ombudsman_statement(data, papers_for("OMBUDSMAN", data, language), today, late, language))
+    return [*reply, to_the_office] if step == "ANSWER_NEW_REASON" else [to_the_office, *reply]
 
 
 def _new_reason(data: DisputeInput, language: str) -> Optional[NewReason]:
@@ -136,18 +100,6 @@ def _new_reason(data: DisputeInput, language: str) -> Optional[NewReason]:
         return None
     types = types_the_reason_names(data.now, category_key(data.now.denial_category))
     return NewReason(first=data.earlier.denial_reason_raw, now=data.now.denial_reason_raw, looks_like=[catalogue.type_names([one], language) for one in types])
-
-
-def timeline_for(data: DisputeInput, step: StepKind, today: date, language: str = "en") -> Optional[GrievanceTrackerResponse]:
-    """The deadlines of the tracker, counted from the insurer's answer once there is one that refuses."""
-    if data.complaint_sent_on is None or step in ("CHECK_PAYMENT", "OTHER_CASE_RUNNING"):
-        return None
-    refused = data.answer in ("REFUSED", "PART_PAID")
-    return calculate_grievance_timeline(
-        insurer_name=data.now.insurer_name, date_initiated=data.complaint_sent_on, claim_number=newest_facts(data).claim_number or data.earlier.claim_number,
-        current_tier=_TIER.get(step, "LEVEL_1_GRO"), insurer_reply_date=data.answer_on if refused else data.earlier.insurer_letter_date,
-        language=language, today=today,
-    )
 
 
 def plan_dispute(data: DisputeInput, language: str = "en", today: Optional[date] = None) -> DisputePlan:
@@ -158,17 +110,19 @@ def plan_dispute(data: DisputeInput, language: str = "en", today: Optional[date]
     # Nothing to answer before the complaint, after full payment or beside another case; a reason not yet settled comes first.
     can_write = data.complaint_sent_on is not None and step not in ("CHECK_PAYMENT", "OTHER_CASE_RUNNING", "SAY_IF_REASON_IS_NEW", "WAIT_FOR_INSURER")
     back = follow_up(data, papers, language) if can_write else None
+    can_file = check.verdict in ("CONDITIONS_MET", "LATE") and step != "SAY_IF_REASON_IS_NEW"
     return DisputePlan(
         step=DisputeStep(
             kind=step, title=say(STEPS, step, language), why=say(WHY, step, language),
             on=on, on_means=say(ON_MEANS, on_means, language) if on and on_means else None,
         ),
         questions=_questions(step, data, check),
-        letter=_letter(step, data, papers, back.letter if back else None, today, language),
+        letters=_letters(step, data, papers, back, can_file, today, language),
         new_reason=_new_reason(data, language),
-        follow_up=back,
+        changes=back.changes if back else [],
+        no_longer_relied_on=back.no_longer_relied_on if back else [],
         papers=papers,
         ombudsman=check,
         office=office_for(data.state, language),
-        timeline=timeline_for(data, step, today, language),
+        hearing=hearing_notes(data, language, today) if can_file else None,
     )

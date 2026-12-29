@@ -4,7 +4,7 @@ The letters of a dispute that already has a history (plan item I6). They are the
 """
 
 from datetime import date
-from typing import List, Optional, Sequence
+from typing import List, Sequence
 
 from bimanyay import catalogue
 from bimanyay.clause_auditor import audit_claim_denial
@@ -69,10 +69,17 @@ def portal_text(data: DisputeInput, today: date, language: str) -> str:
 def ombudsman_statement(data: DisputeInput, papers: Sequence[PaperItem], today: date, late: bool, language: str) -> str:
     """The statement of facts, with what rule 14(2) asks for: the facts, the insurer's office, the papers and the relief."""
     facts = newest_facts(data)
-    parts: List[Optional[str]] = [draft_ombudsman_statement(facts, audit_claim_denial(facts, language=language), language=language).rstrip("\n")]
+    finding = audit_claim_denial(facts, language=language)
+    parts = [draft_ombudsman_statement(facts, finding, language=language).rstrip("\n")]
     reasons = [say(STATEMENT, "first_reason", language, reason=data.earlier.denial_reason_raw)]
     if is_new_reason(data):
         reasons.append(say(STATEMENT, "new_reason", language, reason=data.now.denial_reason_raw))
+        used = {v.clause_reference for v in finding.violations}
+        first = audit_claim_denial(data.earlier, language=language).violations
+        reasons += [
+            say(STATEMENT, "first_ground", language, rule=f"{v.clause_reference} ({v.statute_or_circular}): {v.violation_summary}")
+            for v in first if v.clause_reference not in used
+        ]
     elif data.answer != "NOTHING_YET":
         reasons = [f'"{facts.denial_reason_raw}"']
     if facts.policy_clause_text:
@@ -88,4 +95,4 @@ def ombudsman_statement(data: DisputeInput, papers: Sequence[PaperItem], today: 
     if held:
         parts.append(say(STATEMENT, "enclosed", language) + "\n" + "\n".join(f"{n}. {what}" for n, what in enumerate(held, 1)))
     parts.append(say(STATEMENT, "sign", language))
-    return "\n\n".join(p for p in parts if p) + "\n"
+    return "\n\n".join(parts) + "\n"

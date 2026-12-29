@@ -75,9 +75,9 @@ _ITEMS: Dict[str, Dict[str, str]] = {
         "mr": "सही केलेली टिप्पणी, त्यांच्या स्वतःच्या शब्दांत, की दाखल होणे का आवश्यक होते",
     },
     "tariff": {
-        "en": "The hospital's room tariff for the room you stayed in",
-        "hi": "जिस कमरे में आप रहे उसका अस्पताल का कमरा-शुल्क पत्रक",
-        "mr": "तुम्ही ज्या खोलीत राहिलात तिचे रुग्णालयाचे खोली-शुल्क पत्रक",
+        "en": "The hospital's room tariff for the room that was used",
+        "hi": "इस्तेमाल किए गए कमरे का अस्पताल का कमरा-शुल्क पत्रक",
+        "mr": "वापरलेल्या खोलीचे रुग्णालयाचे खोली-शुल्क पत्रक",
     },
     "deduction_calc": {
         "en": "The insurer's working showing how each deduction was calculated",
@@ -130,9 +130,9 @@ _ITEMS: Dict[str, Dict[str, str]] = {
         "mr": "विमा कंपनीची लेखी कारणे आणि तिच्या पुनरावलोकनकर्त्याने ज्या नोंदींवर अवलंबून राहिले त्या",
     },
     "earlier_policies": {
-        "en": "Earlier policies and renewal receipts that show how long you were covered without a break",
-        "hi": "पहले की पॉलिसियाँ और नवीनीकरण की रसीदें, जो दिखाएँ कि आप बिना रुकावट कितने समय से बीमित थे",
-        "mr": "आधीच्या पॉलिसी आणि नूतनीकरणाच्या पावत्या, ज्यावरून खंड न पडता तुमचे संरक्षण किती काळ होते ते दिसते",
+        "en": "Earlier policies and renewal receipts that show how long the cover ran without a break",
+        "hi": "पहले की पॉलिसियाँ और नवीनीकरण की रसीदें, जो दिखाएँ कि बीमा बिना रुकावट कितने समय से चल रहा था",
+        "mr": "आधीच्या पॉलिसी आणि नूतनीकरणाच्या पावत्या, ज्यावरून खंड न पडता विमा संरक्षण किती काळ होते ते दिसते",
     },
     "accident_note": {
         "en": "If it was an accident: the casualty note or police report that records it",
@@ -145,9 +145,9 @@ _ITEMS: Dict[str, Dict[str, str]] = {
         "mr": "विमा कंपनीच्या मते न मिळालेल्या कागदपत्रांची तिची लेखी यादी",
     },
     "submission_proof": {
-        "en": "Proof of what you sent and when (email, courier receipt, upload message)",
-        "hi": "इसका प्रमाण कि आपने क्या और कब भेजा (ईमेल, कूरियर की रसीद, अपलोड का संदेश)",
-        "mr": "तुम्ही काय आणि कधी पाठवले याचा पुरावा (ईमेल, कुरिअरची पावती, अपलोडचा संदेश)",
+        "en": "Proof of what was sent and when (email, courier receipt, upload message)",
+        "hi": "इसका प्रमाण कि क्या और कब भेजा गया (ईमेल, कूरियर की रसीद, अपलोड का संदेश)",
+        "mr": "काय आणि कधी पाठवले याचा पुरावा (ईमेल, कुरिअरची पावती, अपलोडचा संदेश)",
     },
     "hospital_copies": {
         "en": "Copies of the missing papers that the hospital holds",

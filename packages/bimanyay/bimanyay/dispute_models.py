@@ -10,8 +10,7 @@ from typing import Annotated, List, Literal, Optional
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 
-from bimanyay.follow_up import FollowUpResult
-from bimanyay.models import ClaimDenialInput, GrievanceTrackerResponse
+from bimanyay.models import ClaimDenialInput
 from bimanyay.tracker import india_today
 
 InsurerAnswer = Literal["NOTHING_YET", "REFUSED", "PART_PAID", "PAID", "ASKED_FOR_PAPERS"]
@@ -164,15 +163,16 @@ class OmbudsmanCheck(BaseModel):
     source: str
 
 
-OfficeStatus = Literal["NO_OFFICIAL_LIST", "STATE_NOT_GIVEN", "ONE_OFFICE", "SPLIT", "NOT_ON_LIST"]
+OfficeStatus = Literal["STATE_NOT_GIVEN", "ONE_OFFICE", "SPLIT", "NOT_ON_LIST"]
 
 
 class OmbudsmanOffice(BaseModel):
     centre: str
-    part_of_state: Optional[str] = Field(None, description="The districts or area, when the office covers only part of the state.")
-    address: Optional[str] = None
-    phone: Optional[str] = None
-    email: Optional[str] = None
+    part_of_state: Optional[str] = Field(None, description="The part of the state it covers, in the words of the official list. Null: all of it.")
+    address: str
+    phone: str
+    email: str
+    area_list_url: Optional[str] = Field(None, description="The official list of wards and areas, where there is one.")
     source_url: str
     read_on: str
 
@@ -182,16 +182,34 @@ class OfficeAnswer(BaseModel):
     text: str
     offices: List[OmbudsmanOffice] = Field(default_factory=list)
     official_page: str
+    read_on: str = Field(..., description="The day the official page was read (YYYY-MM-DD). Offices move: check the page.")
+
+
+class HearingSection(BaseModel):
+    heading: str
+    lines: List[str]
+
+
+class HearingNotes(BaseModel):
+    """One page for the person's own use: facts they checked, and questions they may be asked. No advice and no promise."""
+    title: str
+    about: str
+    sections: List[HearingSection]
+    footer: str
 
 
 class DisputePlan(BaseModel):
     """One next step, its letter and papers, and whether the Ombudsman can take the case."""
     step: DisputeStep
     questions: List[DisputeQuestion] = Field(default_factory=list, description="What the person still has to say, first one first.")
-    letter: Optional[DisputeLetter] = Field(None, description="The letter of this step. Null when none is due, or a question comes first.")
+    letters: List[DisputeLetter] = Field(
+        default_factory=list,
+        description="The letter of this step first, then any other that is already possible. Empty when none is due, or a question comes first.",
+    )
     new_reason: Optional[NewReason] = None
-    follow_up: Optional[FollowUpResult] = Field(None, description="The reply to the insurer, with what changed. Null before the complaint and after full payment.")
+    changes: List[str] = Field(default_factory=list, description="What differs from the first complaint, from the facts only.")
+    no_longer_relied_on: List[str] = Field(default_factory=list, description="Provisions the first complaint used that the newest facts no longer support.")
     papers: List[PaperItem]
     ombudsman: OmbudsmanCheck
     office: OfficeAnswer
-    timeline: Optional[GrievanceTrackerResponse] = Field(None, description="The deadlines, counted again from the insurer's answer. Null without a complaint date.")
+    hearing: Optional[HearingNotes] = Field(None, description="Notes for a hearing, to print. Null while the Ombudsman cannot take the case, or a question is open.")

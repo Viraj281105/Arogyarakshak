@@ -12,6 +12,7 @@ from typing import List, NamedTuple, Optional
 
 from bimanyay.clause_auditor import category_key
 from bimanyay.dispute_models import ConditionState, DisputeInput, OmbudsmanCheck, OmbudsmanCondition, Verdict
+from bimanyay.dispute_letters import newest_facts
 from bimanyay.dispute_wording import CONDITIONS, SAFER, SUMMARY, say
 from bimanyay.tracker import OMBUDSMAN_SOURCE, OMBUDSMAN_YEAR_DAYS
 
@@ -67,7 +68,8 @@ def _verdict(conditions: List[OmbudsmanCondition], paid: bool) -> Verdict:
 
 def check_ombudsman(data: DisputeInput, today: date, language: str = "en") -> OmbudsmanCheck:
     times = clock(data)
-    denied = data.now.denied_or_deducted_amount
+    facts = newest_facts(data)
+    denied = facts.denied_or_deducted_amount
     conditions: List[OmbudsmanCondition] = []
 
     def add(key: str, state: ConditionState, text: str, rule: str, **params: object) -> None:
@@ -99,9 +101,9 @@ def check_ombudsman(data: DisputeInput, today: date, language: str = "en") -> Om
     court: ConditionState = "unknown" if data.court_case is None else "not_met" if data.court_case else "met"
     add("court", court, f"court_{court}", "14(5)")
 
-    if category_key(data.now.denial_category) != "CASHLESS_REFUSED" or data.now.repayment_claim_sent:
+    if category_key(facts.denial_category) != "CASHLESS_REFUSED" or facts.repayment_claim_sent:
         add("kind", "met", "kind_met", "13(1)(b)")
-    elif data.now.repayment_claim_sent is None:
+    elif facts.repayment_claim_sent is None:
         add("kind", "unknown", "kind_unknown", "13(1)(b)")
     else:
         add("kind", "not_met", "kind_note", "13(1)(b)")

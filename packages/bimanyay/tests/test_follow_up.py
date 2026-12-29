@@ -139,3 +139,13 @@ def test_a_reason_ending_in_a_full_stop_does_not_read_quote_stop_quote_stop():
     r = draft_follow_up(follow({"denial_reason_raw": "Declined for a waiting period."}))
     line = next(c for c in r.changes if "Declined for a waiting period" in c)
     assert '."."' not in line and '.".' not in line
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+def test_a_reply_to_a_request_for_papers_lists_what_is_enclosed_and_what_is_not_and_asks_for_a_decision(language):
+    letter = draft_follow_up(follow(kind="ASKED_FOR_PAPERS", papers_enclosed=["Bill 7"], papers_to_follow=["Indoor papers"]), language=language).letter
+    assert letter.index("Bill 7") < letter.index("Indoor papers")
+    without = draft_follow_up(follow(kind="ASKED_FOR_PAPERS", papers_enclosed=["Bill 7"]), language=language).letter
+    assert "Indoor papers" not in without and len(without) < len(letter)
+    # Papers belong to this kind of answer only.
+    assert "Bill 7" not in draft_follow_up(follow(kind="REJECTED_AGAIN", papers_enclosed=["Bill 7"]), language=language).letter

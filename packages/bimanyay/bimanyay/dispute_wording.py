@@ -316,19 +316,19 @@ SAFER: Texts = {
 # Papers that come from the dispute itself. The others are in bimanyay.evidence.
 PAPERS: Texts = {
     "my_complaint": {
-        "en": "A copy of your complaint to the insurer",
-        "hi": "बीमा कंपनी को भेजी आपकी शिकायत की प्रति",
-        "mr": "विमा कंपनीला पाठवलेल्या तुमच्या तक्रारीची प्रत",
+        "en": "A copy of the complaint to the insurer",
+        "hi": "बीमा कंपनी को भेजी गई शिकायत की प्रति",
+        "mr": "विमा कंपनीला पाठवलेल्या तक्रारीची प्रत",
     },
     "proof_sent": {
-        "en": "Proof of the day you sent it (email, postal receipt or complaint number)",
+        "en": "Proof of the day it was sent (email, postal receipt or complaint number)",
         "hi": "भेजने के दिन का प्रमाण (ईमेल, डाक की रसीद या शिकायत संख्या)",
         "mr": "पाठवल्याच्या दिवसाचा पुरावा (ईमेल, टपालाची पावती किंवा तक्रार क्रमांक)",
     },
     "insurer_answer": {
-        "en": "The insurer's answer to your complaint",
-        "hi": "आपकी शिकायत पर बीमा कंपनी का उत्तर",
-        "mr": "तुमच्या तक्रारीवरील विमा कंपनीचे उत्तर",
+        "en": "The insurer's answer to the complaint",
+        "hi": "शिकायत पर बीमा कंपनी का उत्तर",
+        "mr": "तक्रारीवरील विमा कंपनीचे उत्तर",
     },
 }
 
@@ -363,11 +363,6 @@ HOW_TO_GET: Texts = {
 WHOEVER_ISSUED: Dict[str, str] = {"en": "Whoever issued it", "hi": "जिसने जारी किया", "mr": "ज्यांनी दिले ते"}
 
 OFFICE: Texts = {
-    "NO_OFFICIAL_LIST": {
-        "en": "We have not saved the official list of offices, so we name none. Look up your state on the Council for Insurance Ombudsmen's page.",
-        "hi": "हमारे पास कार्यालयों की आधिकारिक सूची सहेजी हुई नहीं है, इसलिए हम कोई नाम नहीं देते। काउंसिल फ़ॉर इंश्योरेंस ओम्बड्समेन के पेज पर अपना राज्य देखें।",
-        "mr": "कार्यालयांची अधिकृत यादी आमच्याकडे जतन केलेली नाही, म्हणून आम्ही कोणतेही नाव देत नाही. कौन्सिल फॉर इन्शुरन्स ओम्बड्समेनच्या पानावर तुमचे राज्य पाहा.",
-    },
     "STATE_NOT_GIVEN": {
         "en": "Choose the state or union territory you live in.",
         "hi": "वह राज्य या केंद्र शासित प्रदेश चुनें जहाँ आप रहते हैं।",
@@ -393,6 +388,11 @@ OFFICE: Texts = {
         "hi": "बीमा कंपनी की शाखा जहाँ है, वहाँ का कार्यालय भी शिकायत ले सकता है (नियम 14(1))।",
         "mr": "विमा कंपनीची शाखा जिथे आहे तिथले कार्यालयही तक्रार घेऊ शकते (नियम 14(1)).",
     },
+    "how_to_send": {
+        "en": "You can send the signed complaint by post, or send it by email or online on the Council's website (rule 14(2)).",
+        "hi": "आप हस्ताक्षर की हुई शिकायत डाक से, या ईमेल से या काउंसिल की वेबसाइट पर ऑनलाइन भेज सकते हैं (नियम 14(2))।",
+        "mr": "तुम्ही सही केलेली तक्रार टपालाने, किंवा ईमेलने किंवा कौन्सिलच्या संकेतस्थळावर ऑनलाइन पाठवू शकता (नियम 14(2)).",
+    },
 }
 
 # Added to the drafts of bimanyay.drafter once the dispute has a history.
@@ -412,6 +412,7 @@ STATEMENT: Texts = {
     "reasons": {"en": "10. Reason given by the insurer:", "hi": "१०. बीमाकर्ता का दिया कारण:", "mr": "१०. विमा कंपनीने दिलेले कारण:"},
     "first_reason": {"en": "In its first letter: \"{reason}\"", "hi": "पहले पत्र में: \"{reason}\"", "mr": "पहिल्या पत्रात: \"{reason}\""},
     "new_reason": {"en": "In its answer to my complaint, a new reason: \"{reason}\"", "hi": "मेरी शिकायत के उत्तर में, नया कारण: \"{reason}\"", "mr": "माझ्या तक्रारीच्या उत्तरात, नवीन कारण: \"{reason}\""},
+    "first_ground": {"en": "To the first reason: {rule}", "hi": "पहले कारण पर: {rule}", "mr": "पहिल्या कारणाबाबत: {rule}"},
     "history": {"en": "11. What happened, in date order:", "hi": "११. घटनाक्रम, तारीख़ के अनुसार:", "mr": "११. घडलेल्या गोष्टी, तारखेनुसार:"},
     "places": {
         "en": "12. Address of the complainant: [YOUR ADDRESS]\n13. Branch or office of the insurer: [BRANCH OR OFFICE OF THE INSURER]",
