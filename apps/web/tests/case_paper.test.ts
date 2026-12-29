@@ -97,6 +97,11 @@ describe('the check screen', () => {
     const lines = [line('Tab A 5 mg', { name: 'A 5 mg + B 10 mg' })];
     assert.match(show('prescription', answer('prescription', [], lines)), /<th scope="row" style="text-transform:none[^"]*">A 5 mg \+ B 10 mg</);
   });
+  it('shows the limits of a policy, and then does not call them missing', () => {
+    const limits = [line('Cataract limit : Rs. 40,000 per eye', { kind: 'sub_limit', name: 'Cataract limit', limit: 'Rs. 40,000 per eye' })];
+    const html = show('policy_schedule', answer('policy_schedule', POLICY, limits));
+    assert.ok(html.includes('<li>Cataract limit: Rs. 40,000 per eye</li>') && !html.includes('co-payment), Limits'));
+  });
   it('names what does not match and calls neither side wrong', () => {
     const disagreements = [
       { kind: 'differs_from_case', field: 'policy_number', document_value: 'AB/12', other_value: 'AB/13' },
