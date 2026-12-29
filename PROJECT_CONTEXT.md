@@ -20,13 +20,15 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-29, plan item K4, papers of a case — local branch `feat/kadi-document-readers`, with `main` up to PR 281, not pushed):** Kadi reads a policy schedule, a discharge summary or a printed prescription, and the
+- **Newest (2026-12-29, the phone's missing screens — local branch `feat/mobile-missing-screens`, on top of PR 282, not pushed):** the phone has the whole medicine bill, the policy clause, the dispute path and the
+  papers of a case, and takes files as well as photos. **Uploads failed on every phone since the Expo SDK 58 upgrade (1.0.0-rc.3 to 1.2.0); fixed here, so phones need a new release.** Details in section 8. Next: M4.
+- **Before that (2026-12-29, plan item K4, papers of a case — branch `feat/kadi-document-readers`, PR 282):** Kadi reads a policy schedule, a discharge summary or a printed prescription, and the
   person ticks each value before it is kept (ADR-077). Second unseen invented set: recall 77.6%, 71.1% and 92.9%, wrong values 0%, 4.8% and 0%. Changed since, no new score, no real paper. Details in section 8.
-  Next: the phone's missing screens (whole medicine bill, policy clause, dispute path, papers), then M4.
+  Next then: the phone's missing screens.
 - **Before that (2026-12-29, plan item M1, the full NPPA price list — merged as PR 281):** DawaCheck compares with the 913 ceilings of NPPA's general orders, 11 before (ADR-072). Details in section 8.
   Next then: K4 (readers for policy, discharge summary and prescription).
 - **Before that (2026-12-29, plan item I6, the whole dispute — merged as PR 280):** after the first complaint the web gives one next step, its letters and papers,
-  the Ombudsman's conditions with their rules, the office for the state, and hearing notes (ADR-076). Details in section 8. Hindi, Marathi and the legal steps are unreviewed; the phone has only the follow-up letter. Next then: M1.
+  the Ombudsman's conditions with their rules, the office for the state, and hearing notes (ADR-076). Details in section 8. Hindi, Marathi and the legal steps are unreviewed. Next then: M1.
 - **Before that (2026-12-29, plan items S2, S4 and the phone's scheme questions — merged as PR 279):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
   and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-071, ADR-074) was tried in the running app and reviewed on 29 December; see section 8.
 - **Before that (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
@@ -257,13 +259,22 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-29) — Kadi: policy schedule, discharge summary and prescription (K4, local branch `feat/kadi-document-readers`)
+### Task (2026-12-29) — Phone: the four missing screens, and uploads (local branch `feat/mobile-missing-screens`)
+- **Uploads:** Expo SDK 58 replaces the phone's `fetch` with its own, which refuses React Native's `{ uri, name, type }` form part. Every upload now goes through `src/api/filePart.ts`. `tests/file_uploads.test.ts` runs the forms through Expo's own code. See `docs/development/troubleshooting.md`.
+- **Screens:** `dawacheck/BillCheck.tsx`, `bimanyay/PolicyClauseCheck.tsx`, `bimanyay/DisputePath.tsx` (replaces `FollowUpLetter`), `tracking/PaperReader.tsx`. `hooks/usePaper.ts` with `components/PaperSource.tsx` chooses or photographs a paper, sends it and lets it go. The letter reader uses them too.
+- **Twin files:** the rules in `medicineBill.ts`, `policyClause.ts`, `dispute.ts` and `casePaper.ts` are copies of the web's. `tests/web_twins.test.ts` fails when one side changes alone.
+- **Privacy:** a paper goes up as `paper.pdf`, never under its own name. Our photo and the copy iOS makes are deleted once read. On Android the person's own file is only read; the system chooser gives the app a lasting right to read that one file, and Expo has no call to give it back.
+- **Also fixed:** the phone checks a denial only with the eight details the web needs; the web's dispute path refuses an unreadable amount. On web and phone a plan is shown only for the answers it was made for.
+- **Tried in the app's browser build** at 390 px with invented papers, in English and Hindi: all four screens, a refused file type, a failed request, a split state, hearing notes. The server's log held nothing that was typed.
+- **Not checked:** a real phone (camera, file chooser, share sheet), a screen reader, Marathi on screen, the language itself. The treatment search (S4) and the 92-field form are still web only. Android bundle 2,267,272 B of 2,300,000 B.
+
+### Task (2026-12-29) — Kadi: policy schedule, discharge summary and prescription (K4, branch `feat/kadi-document-readers`, PR 282)
 - **Readers** in `packages/kadi/kadi/case_documents/` (rules only): one file per paper, `slots.py` and `values.py` for labels and values, `places.py` for names, `agreement.py` for what does not match. **Facts:** four dates and two sources in `kadi/claim_facts.py`, migration `0009`.
 - **API:** `POST /api/v1/kadi/cases/{case_id}/papers/read` (`endpoints/kadi/papers.py`, `services/case_papers.py`), stores nothing. `app/api/uploads.py` now holds the upload checks for this route and BimaNyay's. **Web:** `workspace/PaperReader.tsx` (loaded when needed) and `lib/casePaper.ts` on the case page.
 - **Score:** `docs/evaluation/case-documents.md`. Two sets of 21 invented papers, each scored once, written by the readers' author. The present readers have no unseen score.
 - **Tried in the browser** in Hindi and English, on a narrow screen, with text files and one photo: read, choose, tick, save, earlier value kept, differences named. The server's log held only counts.
 - **Rule to keep:** a line of a prescription is never left out, and a medicine to stop, avoid or hold is always `unread`.
-- **Open:** the phone has no screen; no module uses the new dates in a rule; confirmed medicine names are not handed to DawaCheck; handwriting; an independent test set; language review.
+- **Open:** no module uses the new dates in a rule; confirmed medicine names are not handed to DawaCheck; handwriting; an independent test set; language review.
 
 ### Task (2026-12-29) — DawaCheck: the full NPPA price list (M1, merged as PR 281)
 - **Data:** `scripts/import_nppa_prices.py` (reads the orders, checks hashes), `nppa_readings.py` (what a person decided), `nppa_table_check.py` (compares with NPPA's own table) write `dawacheck/data/nppa_ceilings.json` and `docs/evaluation/nppa-price-list.md`.

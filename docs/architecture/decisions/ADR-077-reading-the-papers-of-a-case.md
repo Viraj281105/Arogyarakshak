@@ -34,6 +34,6 @@ stand on papers the family already holds. A date typed or read wrongly can chang
   line left out. The rules were changed after it and have no new score. No real paper was read. Handwriting is not read.
 - No module uses the four new dates in a rule yet. They are shown, and compared with other papers.
 - The case holds no patient name (ADR-041), so the person must see for themselves that a paper is theirs.
-- An older phone app shows a saved date of the stay without its name. The phone has no screen for reading a paper yet.
+- An older phone app shows a saved date of the stay without its name. Since 29 December 2026 the phone reads a paper too, in BimaNyay.
 - Going back to migration `0008` keeps the values but forgets which paper they came from.
 - Hindi and Marathi texts and labels are unreviewed.

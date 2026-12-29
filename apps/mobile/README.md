@@ -121,7 +121,7 @@ EXPO_NO_TELEMETRY=1 npm run web
 `npm run web` serves the app through Expo web + Metro (`react-native-web`) at `http://localhost:47110`, so the shell
 can be looked at without a device. Use a phone-sized window (e.g. 375x812). It is **not device-faithful**: no
 haptics, animations run on the JS thread, no native screens/stack behaviour, fonts load via `@font-face`,
-SecureStore/FileSystem have no web backend (do not use it for the camera/upload flow), and browser text metrics
+SecureStore/FileSystem have no web backend (choosing and uploading a file works there, the camera does not), and browser text metrics
 differ from Android/iOS. The web packages are not part of the native bundles.
 
 #### 3.4.2 Shell and typography

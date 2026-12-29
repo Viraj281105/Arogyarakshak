@@ -10,7 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Read your policy schedule, discharge summary or printed prescription** (ADR-077, web, on the case page). Each value is shown beside the words of the paper, and is saved with your case only after you tick it. What does not match your case is
+- **The phone has the four screens it was missing.** Check a whole medicine bill in DawaCheck; find the cited clause in your own policy; follow the whole dispute up to the Ombudsman and the hearing; and read a policy schedule, discharge summary or printed prescription.
+  They ask the same questions and give the same answers as the web. Not yet tried on a real phone; the Hindi and Marathi wording is unreviewed.
+- **On the phone, a rejection letter, policy or paper can be a file** (PDF, photo or text), not only a photo of one page.
+- **Read your policy schedule, discharge summary or printed prescription** (ADR-077, on the case page of the web and in BimaNyay on the phone). Each value is shown beside the words of the paper, and is saved with your case only after you tick it. What does not match your case is
   named, for example a policy of another year. Medicines are copied as printed; a line that cannot be read, or a medicine to stop, is shown apart. Handwriting is not read, and the paper is not stored.
 - On 21 unseen invented papers it read 78% of the values of policy schedules, 71% of discharge summaries and 93% of prescriptions. One medicine line was left out; that is fixed, and not measured again on unseen papers.
 - "Your claim details" can hold the days of the stay and the policy period, and says which paper a value came from.
@@ -18,12 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **DawaCheck knows NPPA's full price list** (ADR-072), on web and phone: 913 ceilings from the general orders in force, 11 before. Each result names the order, its date and the serial number. 759 of them can be compared; for the rest it says why not.
   When a name fits several products, such as amoxicillin 500 mg as a capsule and as an injection, it asks which one. Brand names are still known for 11 products only, so type the ingredient printed on the pack.
 - API: `special_pack_order` on a line of `POST /dawacheck/check-bill`; `/dawacheck/benchmark` asks for the form of anything that is not a tablet or capsule.
-- **BimaNyay follows the whole dispute** (ADR-076, web). After your first complaint, say what the insurer answered. You get one next step with its date, the letter for it and the papers to attach. A new reason is answered beside the first one.
+- **BimaNyay follows the whole dispute** (ADR-076). After your first complaint, say what the insurer answered. You get one next step with its date, the letter for it and the papers to attach. A new reason is answered beside the first one.
 - **Can the Insurance Ombudsman take the case?** Each condition is shown with its rule, then your statement, the right office for your state from the official list, and a page of notes to print for the hearing. Nothing of this is saved.
 - API: `POST /bimanyay/dispute`. `/bimanyay/follow-up` stays and takes the new answer `ASKED_FOR_PAPERS`.
-- **BimaNyay finds the cited clause in your own policy** (ADR-066, web). Give it the policy as a PDF, photo or text, and it shows the clause word for word with its page, beside what the insurer wrote. If the number
+- **BimaNyay finds the cited clause in your own policy** (ADR-066). Give it the policy as a PDF, photo or text, and it shows the clause word for word with its page, beside what the insurer wrote. If the number
   stands in several places, or number and title do not belong together, it shows that and picks nothing. The policy is not stored.
-- **DawaCheck checks a whole medicine bill** (ADR-067, web). Type the lines or take them from your documents, confirm them, and see the sum paid above the price ceilings, with every line that was not compared and why.
+- **DawaCheck checks a whole medicine bill** (ADR-067). Type the lines or take them from your documents, confirm them, and see the sum paid above the price ceilings, with every line that was not compared and why.
 - **DaaviSetu shows where each value comes from and waits for your yes** (ADR-069), on web and phone. It says what is still missing, and the diagnosis, treatment and cost can be left for the hospital.
 - **The full standard cashless form** with all 92 fields (ADR-074, web), on our own paper. You fill only the family's part. The 2019 version is used; we could not confirm that it is still in force.
 - **After the cashless request** (ADR-069), on web and phone: a draft reply when the insurer asks a question, and a refused request goes to BimaNyay with the details you confirmed.
@@ -58,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `data/legal_sources/`: for every BimaNyay rule and deadline, the official text, its link, the clause and the page.
 
 ### Changed
+- On the phone, the dispute path replaces the old follow-up letter. `POST /bimanyay/follow-up` stays for phones with an older version.
 - **DaaviSetu no longer fills empty boxes by itself** (ADR-069). `POST /daavisetu/cases/{id}/claim` refuses a sheet with a value nobody confirmed. **Release the server and the phone app together:** phones with an older version
   get a refusal for the cashless sheet. Sheets made before must be checked once more before they can be downloaded.
 - **Every DaaviSetu PDF is read back before you get it.** If a value came out wrong, cut off or not at all, there is no file, and the message names the box.
@@ -71,6 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A BimaNyay check without a case keeps one saved record for each policy number, not one for every check.
 
 ### Fixed
+- **Uploads from the phone app work again.** Scanning a document and reading a rejection letter failed on every phone since 1.0.0-rc.3, 1.2.0 included: the app's network code refused the file before anything was sent. Phones need a new version of the app.
+- The phone app checks a denial only when the eight details the web asks for are there, and names what is empty. Before, a missing policy age was sent as 0 years, and a missing reason or treatment left a gap in the letter.
+- In the dispute path on the web, an amount that cannot be read is refused instead of the earlier amount being sent silently, and a plan is shown only for the answers it was made for.
 - The name of a medicine that is not in the price list was written to the server log. The log now keeps only the route and the status.
 - A refused form on the web showed raw code instead of the sentence for the person.
 - On the phone, an amount typed with commas ("1,20,000") was sent as 1. It is now read whole, and text that is not an amount is refused with a message.

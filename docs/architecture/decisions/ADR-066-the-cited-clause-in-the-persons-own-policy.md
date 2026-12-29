@@ -38,4 +38,4 @@ in cross references, and often starts numbering again in each section. A wrong c
   pages are read by OCR (the existing limit of 6), and OCR errors are quoted as they were read.
 - Only invented policies were tried. There is no accuracy figure for real ones.
 - The Hindi and Marathi words for clauses, and the panel's Hindi and Marathi text, are unreviewed.
-- The mobile app has the generated types but no panel. The web panel has no box for pasted text; the route takes it.
+- The phone has the panel since 29 December 2026 (`PolicyClauseCheck.tsx`), with a file or one photo. No panel has a box for pasted text; the route takes it.
