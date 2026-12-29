@@ -20,7 +20,7 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-29, the phone's missing screens — local branch `feat/mobile-missing-screens`, with `main` up to PR 282, not pushed):** the phone has the whole medicine bill, the policy clause, the dispute path and the
+- **Newest (2026-12-29, the phone's missing screens — branch `feat/mobile-missing-screens`, opened as a pull request):** the phone has the whole medicine bill, the policy clause, the dispute path and the
   papers of a case, and takes files as well as photos. **Uploads failed on every phone since the Expo SDK 58 upgrade (1.0.0-rc.3 to 1.2.0); fixed here, so phones need a new release.** Details in section 8. Next: M4.
 - **Before that (2026-12-29, plan item K4, papers of a case — branch `feat/kadi-document-readers`, merged as PR 282):** Kadi reads a policy schedule, a discharge summary or a printed prescription, and the
   person ticks each value before it is kept (ADR-077). Second unseen invented set: recall 77.6%, 71.1% and 92.9%, wrong values 0%, 4.8% and 0%. Changed since, no new score, no real paper. Details in section 8.
@@ -259,7 +259,7 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-29) — Phone: the four missing screens, and uploads (local branch `feat/mobile-missing-screens`)
+### Task (2026-12-29) — Phone: the four missing screens, and uploads (branch `feat/mobile-missing-screens`)
 - **Uploads:** Expo SDK 58 replaces the phone's `fetch` with its own, which refuses React Native's `{ uri, name, type }` form part. Every upload now goes through `src/api/filePart.ts`. `tests/file_uploads.test.ts` runs the forms through Expo's own code. See `docs/development/troubleshooting.md`.
 - **Screens:** `dawacheck/BillCheck.tsx`, `bimanyay/PolicyClauseCheck.tsx`, `bimanyay/DisputePath.tsx` (replaces `FollowUpLetter`), `tracking/PaperReader.tsx`. `hooks/usePaper.ts` with `components/PaperSource.tsx` chooses or photographs a paper, sends it and lets it go. The letter reader uses them too.
 - **Twin files:** the rules in `medicineBill.ts`, `policyClause.ts`, `dispute.ts` and `casePaper.ts` are copies of the web's. `tests/web_twins.test.ts` fails when one side changes alone.
