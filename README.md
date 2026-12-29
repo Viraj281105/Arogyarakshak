@@ -141,7 +141,7 @@ Domain packages are pure Python and DB-agnostic; persistence lives in `apps/api`
 |---|---|---|
 | **Kadi** (`packages/kadi`) | Transient OCR (EasyOCR/PyMuPDF), rule-based or Groq extraction, cross-script entity resolution, OCR-uncertainty plan, medicine trust gate, clinical-review domain, case timeline | — |
 | **BillNyay** | Line-by-line bill audit, clinical plausibility (not necessity), 5-agent appeal letter, signed PDF | CGHS rate subset (curated JSON) |
-| **DawaCheck** | Medicine price vs NPPA ceiling **per tablet/capsule/vial**, with an explicit price basis; generic suggestions | 11 formulations, NPPA ceilings of 1 April 2026 |
+| **DawaCheck** | Medicine price vs NPPA ceiling **per tablet/capsule/vial**, with an explicit price basis; generic suggestions | 913 ceilings from NPPA's orders of March to November 2026 (759 can be compared); brand names for 11 products |
 | **DaaviSetu** | Pre-authorization documentation readiness (never approval odds), institution playbooks, information sheet for the hospital desk (not an official form) | Generic checklist + private playbooks |
 | **BimaNyay** | Denial clause audit, 3-tier appeals (GRO → Bima Bharosa → Ombudsman), SLA tracker, part-payment line matching | IRDAI Master Circular 2024 (cited clauses) |
 | **SchemeSetu** | Provisional PM-JAY / MJPJAY eligibility with sources (income is non-determinative) | Cited official criteria |
@@ -246,7 +246,7 @@ Scripts: [demo/scenarios/](demo/scenarios/). Each is also an automated test.
 
 ## Limitations, said out loud
 
-- Reference data are **curated subsets** (11 NPPA formulations at the April 2026 ceilings, a 6-code plausibility table). The CGHS list has 1,998 rows (October 2025) with rates for every city tier and hospital type; what the person does not say is assumed. Absence from any of them proves nothing, and many bill lines are still not compared.
+- Reference data are **curated subsets** (such as a 6-code plausibility table). DawaCheck has the 913 ceilings of NPPA's general orders, not those for one company's product. The CGHS list has 1,998 rows (October 2025) with rates for every city tier and hospital type; what the person does not say is assumed. Absence from any of them proves nothing, and many bill lines are still not compared.
 - BimaNyay states a ground in only a few situations (the five-year moratorium, no policy term named, a waiting period that is over or does not apply, or papers the hospital keeps) and otherwise says what it still needs to know. **No insurance-law practitioner has reviewed the rules.**
 - **Hindi and Marathi** text is machine-written and needs native-speaker review.
 - A **confidently misread** OCR word cannot be detected; only low-confidence readings go to humans.

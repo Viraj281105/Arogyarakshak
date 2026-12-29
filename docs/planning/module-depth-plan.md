@@ -123,7 +123,7 @@ to ask about a cheaper generic.
 
 | ID | Work | Size | Done when |
 |---|---|---|---|
-| M1 | Full NPPA ceiling list in force. Pull request 150 has 748 rows and a script, but its prices cite 2024 orders, older than the April 2026 ones the app uses: reuse the structure, load current prices. Pull request 150, issue 184 | L | Every row has its order number and date |
+| M1 | Full NPPA ceiling list in force. Pull request 150 has 748 rows and a script, but its prices cite 2024 orders, older than the April 2026 ones the app uses: reuse the structure, load current prices. Pull request 150, issue 184 | L | Every row has its order number and date. **Done 29 December 2026** (ADR-072), 913 rows |
 | M2 | Brand names to ingredients, from a source whose terms allow it; unknown brands ask for the composition printed on the pack | L | Source and licence recorded |
 | M3 | Combinations, strengths, release forms, injections per vial, syrups per ml | M | No price is ever scaled from another strength |
 | M4 | Strip and prescription photo reading, with a confirm screen. Issue 24; review pull request 145, which includes an archive and debug files that should not be merged | L | Name, strength and price confirmed by the person before comparison |

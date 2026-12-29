@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **DawaCheck knows NPPA's full price list** (ADR-072), on web and phone: 913 ceilings from the general orders in force, 11 before. Each result names the order, its date and the serial number. 759 of them can be compared; for the rest it says why not.
+  When a name fits several products, such as amoxicillin 500 mg as a capsule and as an injection, it asks which one. Brand names are still known for 11 products only, so type the ingredient printed on the pack.
+- API: `special_pack_order` on a line of `POST /dawacheck/check-bill`; `/dawacheck/benchmark` asks for the form of anything that is not a tablet or capsule.
 - **BimaNyay finds the cited clause in your own policy** (ADR-066, web). Give it the policy as a PDF, photo or text, and it shows the clause word for word with its page, beside what the insurer wrote. If the number
   stands in several places, or number and title do not belong together, it shows that and picks nothing. The policy is not stored.
 - **DawaCheck checks a whole medicine bill** (ADR-067, web). Type the lines or take them from your documents, confirm them, and see the sum paid above the price ceilings, with every line that was not compared and why.

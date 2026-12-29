@@ -8,7 +8,7 @@ This directory contains public government rate schedules, policy circulars, test
 
 In accordance with project rules, every record and benchmark must cite an authentic public source document:
 - **CGHS Rate Schedules**: Public notifications issued by the Ministry of Health and Family Welfare (MoHFW), Government of India.
-- **NPPA Ceiling Prices**: Gazette notifications and DPCO Price Orders issued by the National Pharmaceutical Pricing Authority.
+- **NPPA Ceiling Prices**: Gazette notifications and DPCO Price Orders issued by the National Pharmaceutical Pricing Authority. Read by `scripts/import_nppa_prices.py` from the files named in `official_downloads/README.md`; differences from NPPA's own table are in `docs/evaluation/nppa-price-list.md` (ADR-072).
 - **PMJAY / MJPJAY Parameters**: Official scheme operational guidelines and empanelled hospital lists published by the National Health Authority (NHA) and State Health Assurance Society (SHAS), Maharashtra.
 - **IRDAI Regulations**: Circulars and master directions issued by the Insurance Regulatory and Development Authority of India.
 

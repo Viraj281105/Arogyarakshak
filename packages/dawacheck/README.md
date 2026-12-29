@@ -6,16 +6,17 @@
 
 ## Capabilities & Architecture
 
-DawaCheck compares a medicine price with a small in-code list of ceiling prices:
+DawaCheck compares a medicine price with the ceiling prices of NPPA's general orders:
 
-> **Reference data (updated 2026-11-25, ADR-032).** `reference_data.py` holds 11 formulations with the NPPA
-> ceilings of S.O. 1575(E), effective 1 April 2026, read from NPPA's Ceiling Prices dashboard. Ceilings exclude GST:
+> **Reference data (updated 2026-12-29, ADR-072).** `data/nppa_ceilings.json` holds 913 ceilings and 22 for packs with
+> special features, read from the orders of March to November 2026 by `scripts/import_nppa_prices.py`, each with its order,
+> serial number and page. Never edit it by hand. 759 rows can be compared. Source: National Pharmaceutical Pricing Authority. Ceilings exclude GST:
 > a price is flagged only above the ceiling plus 5 percent. Each strength has its own row and none is scaled;
 > plain and slow-release products are never matched with each other. Results say when the next April revision is due.
 
 - **NPPA Schedule-I Price Auditing (`dawacheck/checker.py`)**:
   - Benchmarks the Maximum Retail Price (MRP) printed on drug packaging against ceiling prices established by the **National Pharmaceutical Pricing Authority (NPPA)** under the Drugs (Prices Control) Order (DPCO).
-  - Reports a per-unit price above the listed ceiling for the 11 listed formulations only; it is not a legal finding.
+  - Reports a per-unit price above the listed ceiling for the listed products only; it is not a legal finding.
 - **Exact matching (`matching.py`, ADR-067)**: ingredients, the strength of each, dosage form and release form must all agree with one row. A different fact gives no price and names the rows that exist; a missing one is asked for.
 - **Whole-bill check (`bill_check.py`)**: `check_bill(lines)` returns per line at or under, above (by how much) or not compared (why), and a total that is the exact sum of the lines.
 - **Brand-to-Generic Formulation Mapping**:
@@ -37,7 +38,9 @@ packages/dawacheck/
 │   ├── price_basis.py       # What an amount paid for, and units bought
 │   ├── reasons.py           # The sentence for every reason code
 │   ├── reference_table.py   # Indexed table; loads rows from records
-│   ├── reference_data.py    # The official prices
+│   ├── price_list.py        # Loads the list; the brand names we know
+│   ├── reference_data.py    # Source, next revision date, GST
+│   ├── data/nppa_ceilings.json  # The official prices, made by the import script
 │   └── __init__.py
 ├── tests/
 │   └── test_*.py            # invented_table.py holds invented rows, not prices

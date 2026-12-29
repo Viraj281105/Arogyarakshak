@@ -235,7 +235,7 @@ The Groq transport uses the standard library only, with a plain client name and 
 | `packages/billnyay/billnyay/data/cghs_aliases.json` | Spellings and phrases for the full list; not clinically reviewed | BillNyay matching |
 | `packages/billnyay/billnyay/data/law_library.json` | Legal references for letters | BillNyay, BimaNyay |
 | `packages/billnyay/billnyay/data/matcher_synonyms.json` | Bill-line synonyms | BillNyay matching |
-| `packages/dawacheck/...` | 11 NPPA formulations plus generic mappings | DawaCheck |
+| `packages/dawacheck/...` | 913 NPPA ceilings (`data/nppa_ceilings.json`), brand names for 11 products | DawaCheck |
 | `data/raw/cghs_rates.pdf` (6.4 MB), `data/raw/devanagari_public_docs/` | Source documents | ingestion and OCR baselines |
 | `data/evaluation/*.jsonl` (14 files) | **Synthetic** evaluation sets: price extraction, bill mapping, cross-lingual matching, OCR error rate, retrieval (corpus, queries, held-out), injection red team, letter grounding, anomaly, context reuse, Devanagari OCR | Evaluation harnesses |
 | `demo/documents/` | Synthetic demo documents, every one labelled SYNTHETIC | Demo scenarios A to E |
