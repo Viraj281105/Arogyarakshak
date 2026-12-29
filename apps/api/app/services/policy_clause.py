@@ -8,6 +8,7 @@ carries the file name, its text, the reference or a quote; the log records the o
 """
 
 import logging
+from dataclasses import dataclass
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -67,23 +68,36 @@ async def find_in_text(policy_text: str, reference: str) -> PolicyClauseResponse
         return await _search(pages, reference, total=len(pages), read=len(pages))
 
 
+@dataclass(frozen=True)
+class FilePages:
+    pages: List[PolicyPage]
+    total: int
+    read: int
+    low_quality: bool = False
+
+
+async def pages_of_file(file_bytes: bytes, filename: str) -> FilePages:
+    """The text of an uploaded paper, page by page; no pages when it could not be read. Nothing is kept."""
+    parsed = await run_in_threadpool(parse_document, file_bytes=file_bytes, filename=filename)
+    total = int(parsed.get("pages_total") or 0)
+    if not parsed.get("extraction_ok"):
+        if parsed.get("extraction_error") == OCR_BUSY_MESSAGE:
+            raise OcrBusy
+        return FilePages([], total, 0)
+    texts = parsed.get("page_texts") or []
+    if texts:
+        pages, read = [PolicyPage(number, text) for number, text in enumerate(texts, start=1)], int(parsed.get("pages_read") or 0)
+    else:
+        pages = pages_from_text(parsed.get("full_text_content") or "")
+        total = read = len(pages)
+    confidence = _mean_confidence(parsed.get("ocr_segments"))
+    return FilePages(pages, total, read, confidence is not None and confidence < LOW_QUALITY_CONFIDENCE)
+
+
 async def find_in_file(file_bytes: bytes, filename: str, reference: str) -> PolicyClauseResponse:
-    source = _source(filename)
-    with flow.flow_span("bimanyay.policy_clause.find", source=source):
-        parsed = await run_in_threadpool(parse_document, file_bytes=file_bytes, filename=filename)
-        total = int(parsed.get("pages_total") or 0)
-        if not parsed.get("extraction_ok"):
-            if parsed.get("extraction_error") == OCR_BUSY_MESSAGE:
-                raise OcrBusy
+    with flow.flow_span("bimanyay.policy_clause.find", source=_source(filename)):
+        found = await pages_of_file(file_bytes, filename)
+        if not found.pages:
             logger.info("policy clause: status=unreadable")
-            return PolicyClauseResponse(status="unreadable", pages_total=total)
-        texts = parsed.get("page_texts") or []
-        if texts:
-            pages = [PolicyPage(number, text) for number, text in enumerate(texts, start=1)]
-        else:
-            pages = pages_from_text(parsed.get("full_text_content") or "")
-            total = len(pages)
-        confidence = _mean_confidence(parsed.get("ocr_segments"))
-        return await _search(
-            pages, reference, total=total, read=int(parsed.get("pages_read") or 0) if texts else total,
-            low_quality=confidence is not None and confidence < LOW_QUALITY_CONFIDENCE)
+            return PolicyClauseResponse(status="unreadable", pages_total=found.total)
+        return await _search(found.pages, reference, total=found.total, read=found.read, low_quality=found.low_quality)

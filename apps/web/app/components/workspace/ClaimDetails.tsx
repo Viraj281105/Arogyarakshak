@@ -39,6 +39,17 @@ const LABEL: Record<FactKey, string> = {
   policy_limit_value: msg("Limit in the policy (rupees for a sub-limit, percent for a co-payment)"),
   limit_is_only_reason: msg("The limit is the only reason for the deduction"),
   repayment_claim_sent: msg("Claim for repayment sent"),
+  admission_date: msg("Admitted on"),
+  discharge_date: msg("Discharged on"),
+  policy_start: msg("Policy starts on"),
+  policy_end: msg("Policy ends on"),
+};
+const DATES: ReadonlySet<FactKey> = new Set<FactKey>(["letter_date", "admission_date", "discharge_date", "policy_start", "policy_end"]);
+const FROM_PAPER: Record<ClaimFact["source"], string> = {
+  typed: msg("Entered by you on {date}"),
+  insurer_letter: msg("From the insurer's letter, confirmed by you on {date}"),
+  policy_schedule: msg("From your policy schedule, confirmed by you on {date}"),
+  discharge_summary: msg("From the discharge summary, confirmed by you on {date}"),
 };
 const HOSPITAL_FIELD: Partial<Record<FactKey, keyof HospitalForm>> = { hospital_city: "city", hospital_accreditation: "accreditation", ward_type: "ward" };
 const AMOUNTS: ReadonlySet<FactKey> = new Set<FactKey>(["claimed_amount", "paid_amount", "denied_amount", "sum_insured"]);
@@ -80,7 +91,7 @@ export function ClaimDetails({ caseId }: { caseId: string }) {
       ) : facts === null ? (
         <LoadingState label={tr("Loading your claim details…")} minHeight="4rem" />
       ) : facts.length === 0 ? (
-        <p className="ws-muted">{tr("Nothing saved yet. Details are saved when you confirm them from a letter, check a denial, fill in the pre-authorisation form or answer the questions about the hospital.")}</p>
+        <p className="ws-muted">{tr("Nothing saved yet. Details are saved when you confirm them from a letter or another paper, check a denial, fill in the pre-authorisation form or answer the questions about the hospital.")}</p>
       ) : (
         <ul className="ws-actions">
           {facts.map((fact) => (
@@ -111,8 +122,8 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
     if (hospitalField) return hospitalAnswerText(value, tr);
     if (question) return rejectionAnswerText(value, tr);
     if (AMOUNTS.has(fact.key)) return `₹${Number(value).toLocaleString("en-IN")}`;
-    // A date on a letter is a calendar day: midday keeps it the same day in every time zone.
-    return fact.key === "letter_date" ? day(`${value}T12:00:00`) : value;
+    // A date on a paper is a calendar day: midday keeps it the same day in every time zone.
+    return DATES.has(fact.key) ? day(`${value}T12:00:00`) : value;
   };
   const label = tr(LABEL[fact.key]);
 
@@ -153,9 +164,7 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
             <p className="ws-muted">{label}</p>
             <p className="ws-action-title">{shown(fact.value)}</p>
             <p className="ws-muted">
-              {fact.source === "insurer_letter"
-                ? tr("From the insurer's letter, confirmed by you on {date}", { date: day(fact.confirmed_at) })
-                : tr("Entered by you on {date}", { date: day(fact.confirmed_at) })}
+              {tr(FROM_PAPER[fact.source], { date: day(fact.confirmed_at) })}
             </p>
             {fact.quote && <blockquote className="bm-fact-quote">{fact.quote}</blockquote>}
             {fact.earlier.length > 0 && (
@@ -190,7 +199,7 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
               <input
                 {...control}
                 className="input-field"
-                type={fact.key === "letter_date" ? "date" : "text"}
+                type={DATES.has(fact.key) ? "date" : "text"}
                 inputMode={AMOUNTS.has(fact.key) || fact.key === "policy_age_years" || question ? "decimal" : undefined}
                 onChange={(e) => setDraft(e.target.value)}
               />

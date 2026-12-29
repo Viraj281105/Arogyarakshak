@@ -6,7 +6,6 @@ and multi-tier IRDAI grievance timeline tracking.
 """
 
 import logging
-import os
 import uuid
 from datetime import date, datetime
 from typing import Literal, Optional
@@ -16,16 +15,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete, select
 
 from app.account_auth import require_principal
+from app.api.uploads import checked_upload, reader_busy
 from app.case_auth import authorize_case, require_case_access
 from app.clinical.serializers import annex_dict, statement_view
 from app.clinical.service import current_statements_for_case, list_case_reviews
-from app.config import settings
 from app.consent import require_case_consent
 from app.database import get_db
 from app.models import BimaNyayCase, BimaNyayGrievance, BimaNyayTimelineEvent, KadiCase
 from app.services.accounts import Principal
 from app.telemetry import claim_flow_metrics as flow
-from app.services.denial_letter import ALLOWED_LETTER_EXTENSIONS, DenialLetterReadResponse, OcrBusy, read_denial_letter
+from app.services.denial_letter import DenialLetterReadResponse, OcrBusy, read_denial_letter
 from app.services.policy_clause import MAX_REFERENCE_CHARS, MAX_TYPED_POLICY_CHARS, PolicyClauseResponse, find_in_file, find_in_text
 from kadi.clinical_review.annex import NO_HUMAN_STATEMENT_NOTICE, render_annex
 from bimanyay import (
@@ -237,33 +236,6 @@ async def match_deductions_route(
     return result
 
 
-async def _checked_upload(file: UploadFile) -> bytes:
-    """The bytes of a letter or a policy, once its type and size are allowed."""
-    extension = os.path.splitext(file.filename or "")[1].lower()
-    if extension not in ALLOWED_LETTER_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Unsupported document type. Allowed: " + ", ".join(sorted(ALLOWED_LETTER_EXTENSIONS)),
-        )
-    file_bytes = await file.read(settings.max_upload_bytes + 1)
-    if not file_bytes:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty document uploaded")
-    if len(file_bytes) > settings.max_upload_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=f"Document exceeds the {settings.max_upload_bytes // (1024 * 1024)} MB upload limit.",
-        )
-    return file_bytes
-
-
-def _reader_busy() -> HTTPException:
-    return HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="The document reader is busy. Please try again in a moment.",
-        headers={"Retry-After": "10"},
-    )
-
-
 @router.post("/denial-letter/read", response_model=DenialLetterReadResponse, status_code=status.HTTP_200_OK)
 async def read_denial_letter_route(
     response: Response,
@@ -275,11 +247,11 @@ async def read_denial_letter_route(
     exact words it came from. Nothing is stored: the file, its text and the result exist only
     for this request. The person must confirm every value before it is used.
     """
-    file_bytes = await _checked_upload(file)
+    file_bytes = await checked_upload(file)
     try:
         result = await read_denial_letter(file_bytes, file.filename or "")
     except OcrBusy:
-        raise _reader_busy() from None
+        raise reader_busy() from None
     # The result quotes the person's letter: keep it out of any shared cache.
     response.headers["Cache-Control"] = "no-store"
     return result
@@ -303,11 +275,11 @@ async def find_policy_clause_route(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Send the policy as a file or as text, one of the two.")
     try:
         if file is not None:
-            result = await find_in_file(await _checked_upload(file), file.filename or "", clause_reference)
+            result = await find_in_file(await checked_upload(file), file.filename or "", clause_reference)
         else:
             result = await find_in_text(typed, clause_reference)
     except OcrBusy:
-        raise _reader_busy() from None
+        raise reader_busy() from None
     # The result quotes the person's policy: keep it out of any shared cache.
     response.headers["Cache-Control"] = "no-store"
     return result

@@ -1343,6 +1343,45 @@
         "title": "Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post",
         "type": "object"
       },
+      "Body_read_case_paper_api_v1_kadi_cases__case_id__papers_read_post": {
+        "properties": {
+          "document_type": {
+            "$ref": "#/components/schemas/DocumentType",
+            "description": "Which paper it is. The person says so; it is not guessed."
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper: PDF, photo or text. Send this or paper_text.",
+            "title": "File"
+          },
+          "paper_text": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper's words, pasted. Send this or file.",
+            "title": "Paper Text"
+          }
+        },
+        "required": [
+          "document_type"
+        ],
+        "title": "Body_read_case_paper_api_v1_kadi_cases__case_id__papers_read_post",
+        "type": "object"
+      },
       "Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post": {
         "properties": {
           "file": {
@@ -2632,7 +2671,7 @@
             "items": {
               "$ref": "#/components/schemas/ClaimFactInput"
             },
-            "maxItems": 25,
+            "maxItems": 29,
             "minItems": 1,
             "title": "Facts",
             "type": "array"
@@ -3343,6 +3382,65 @@
         "title": "Detail",
         "type": "object"
       },
+      "Disagreement": {
+        "properties": {
+          "document_value": {
+            "title": "Document Value",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "insurer_name",
+              "policy_number",
+              "period_start",
+              "period_end",
+              "first_inception_date",
+              "continuous_cover_years",
+              "sum_insured",
+              "room_rent_limit",
+              "co_payment",
+              "waiting_initial",
+              "waiting_specific",
+              "waiting_pre_existing",
+              "hospital_name",
+              "admission_date",
+              "discharge_date",
+              "diagnosis",
+              "procedure",
+              "treating_doctor",
+              "prescription_date",
+              "prescriber"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "differs_from_case",
+              "ends_before_it_starts",
+              "stay_outside_policy_period",
+              "letter_before_policy_period",
+              "letter_before_admission",
+              "outside_the_stay"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "other_value": {
+            "description": "What the case holds, or for ends_before_it_starts the other date of the paper.",
+            "title": "Other Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "field",
+          "document_value",
+          "other_value"
+        ],
+        "title": "Disagreement",
+        "type": "object"
+      },
       "DisputeAuditResult": {
         "description": "What the rules say about a claim decision. No score: there is no outcome data (#90).",
         "properties": {
@@ -3765,6 +3863,123 @@
         ],
         "title": "DisputeStep",
         "type": "object"
+      },
+      "DocumentField": {
+        "properties": {
+          "fact": {
+            "$ref": "#/components/schemas/LetterFact"
+          },
+          "fact_key": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactKey"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where a confirmed value is kept with the case. Null: the case has no place for it."
+          },
+          "kind": {
+            "default": "text",
+            "enum": [
+              "text",
+              "date",
+              "amount",
+              "years"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "insurer_name",
+              "policy_number",
+              "period_start",
+              "period_end",
+              "first_inception_date",
+              "continuous_cover_years",
+              "sum_insured",
+              "room_rent_limit",
+              "co_payment",
+              "waiting_initial",
+              "waiting_specific",
+              "waiting_pre_existing",
+              "hospital_name",
+              "admission_date",
+              "discharge_date",
+              "diagnosis",
+              "procedure",
+              "treating_doctor",
+              "prescription_date",
+              "prescriber"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Page of the file the words stand on, counted from 1. Null when there are no pages.",
+            "title": "Page"
+          }
+        },
+        "required": [
+          "name",
+          "fact"
+        ],
+        "title": "DocumentField",
+        "type": "object"
+      },
+      "DocumentReading": {
+        "description": "Every field of the document type is there, found or not, so that nothing can go missing without a word.",
+        "properties": {
+          "document_type": {
+            "$ref": "#/components/schemas/DocumentType"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "lines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PrintedLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "more_lines": {
+            "default": 0,
+            "description": "Lines beyond the limit that are not listed.",
+            "title": "More Lines",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_type",
+          "fields"
+        ],
+        "title": "DocumentReading",
+        "type": "object"
+      },
+      "DocumentType": {
+        "enum": [
+          "policy_schedule",
+          "discharge_summary",
+          "prescription"
+        ],
+        "title": "DocumentType",
+        "type": "string"
       },
       "EarlierFactValue": {
         "properties": {
@@ -4468,7 +4683,11 @@
           "policy_limit_kind",
           "policy_limit_value",
           "limit_is_only_reason",
-          "repayment_claim_sent"
+          "repayment_claim_sent",
+          "admission_date",
+          "discharge_date",
+          "policy_start",
+          "policy_end"
         ],
         "title": "FactKey",
         "type": "string"
@@ -4476,7 +4695,9 @@
       "FactSource": {
         "enum": [
           "typed",
-          "insurer_letter"
+          "insurer_letter",
+          "policy_schedule",
+          "discharge_summary"
         ],
         "title": "FactSource",
         "type": "string"
@@ -7806,6 +8027,81 @@
         "title": "PaperItem",
         "type": "object"
       },
+      "PaperReadResponse": {
+        "properties": {
+          "disagreements": {
+            "default": [],
+            "description": "Where the paper contradicts itself or the confirmed facts of the case. Neither side is called wrong.",
+            "items": {
+              "$ref": "#/components/schemas/Disagreement"
+            },
+            "title": "Disagreements",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "partial",
+                  "low_quality"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "notice": {
+            "default": "These are words of the paper you gave us. Compare each one with your paper; nothing is kept until you confirm it.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "pages_read": {
+            "default": 0,
+            "title": "Pages Read",
+            "type": "integer"
+          },
+          "pages_total": {
+            "default": 0,
+            "title": "Pages Total",
+            "type": "integer"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentReading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the paper was unreadable."
+          },
+          "requires_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "How much of the paper was read. With partly_read, a value that was not found may stand on a part that was not read.",
+            "enum": [
+              "read",
+              "partly_read",
+              "unreadable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "PaperReadResponse",
+        "type": "object"
+      },
       "PlaceToGo": {
         "properties": {
           "key": {
@@ -8406,6 +8702,98 @@
         ],
         "title": "PriceBasis",
         "type": "string"
+      },
+      "PrintedLine": {
+        "description": "One line of a list. ``text`` is the line as printed; the parts are slices of it, and null when the line does not print them.",
+        "properties": {
+          "dose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a medicine: the instruction as printed. It is not explained.",
+            "title": "Dose"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "kind": {
+            "enum": [
+              "sub_limit",
+              "medicine",
+              "unread"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a sub-limit: the limit as printed.",
+            "title": "Limit"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "PrintedLine",
+        "type": "object"
       },
       "Proposal": {
         "properties": {
@@ -15075,6 +15463,69 @@
           }
         },
         "summary": "Case Insights",
+        "tags": [
+          "Kadi (Shared Layer)"
+        ]
+      }
+    },
+    "/api/v1/kadi/cases/{case_id}/papers/read": {
+      "post": {
+        "description": "Reads one paper and proposes its values, each with the words it came from, and lists what does not match the confirmed facts of the\ncase. Medical words are copied, not explained. A line of a prescription that cannot be read comes back as it is printed, marked unread.\nNothing is stored: the paper and the result exist only for this request. To keep a value, the person confirms it and it is saved\nwith the case's facts.",
+        "operationId": "read_case_paper_api_v1_kadi_cases__case_id__papers_read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_case_paper_api_v1_kadi_cases__case_id__papers_read_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperReadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Read Case Paper",
         "tags": [
           "Kadi (Shared Layer)"
         ]
