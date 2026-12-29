@@ -24,6 +24,8 @@ SPLIT_FILES = {
     "dev": "case_documents_dev_synthetic.jsonl",
     # Written 2026-12-29 by the author of the readers after they were frozen, and scored once. The author knew the rules.
     "test1": "case_documents_test_synthetic.jsonl",
+    # Written the same day by the same author, after what test1 showed was fixed and the readers were frozen again. Scored once.
+    "test2": "case_documents_test2_synthetic.jsonl",
 }
 OUTCOMES = ("correct", "wrong", "spurious", "missed", "abstained")
 _LINE_PARTS = ("name", "limit", "strength", "form", "dose")
