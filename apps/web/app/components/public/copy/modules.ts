@@ -2,7 +2,7 @@
 // against the code named in `references[].location` or in the comment above it (2026-11-24).
 // Worked examples are SYNTHETIC: made-up documents run through the real rules by hand; the
 // reference figures they quote are the real rows in the repository's data files.
-import { CGHS_FULL_LIST_ROWS, CGHS_TOTAL_ROWS, CGHS_VERSION, LAW_LIBRARY, NPPA_REFERENCE_FORMULATIONS } from "../../../lib/referenceSnapshot";
+import { CGHS_FULL_LIST_ROWS, CGHS_TOTAL_ROWS, CGHS_VERSION, LAW_LIBRARY, NPPA_CEILINGS, NPPA_COMPARABLE_CEILINGS } from "../../../lib/referenceSnapshot";
 import { ILLUSTRATIVE_LINES, composeBill, formatINR } from "../../../lib/illustrativeBill";
 import { WORKSPACE_PATH, moduleHref } from "../../../shell/nav";
 import type { PublicModuleId } from "../publicNav";
@@ -246,7 +246,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     role: "Medicine ceiling prices",
     against: "NPPA ceiling prices",
     does: [
-      `Resolves a brand name to a formulation in its curated subset of ${NPPA_REFERENCE_FORMULATIONS} NPPA Schedule-I formulations, using aliases and spelling matching; each strength has its own ceiling.`,
+      `Finds the one row of its ${NPPA_CEILINGS} NPPA ceiling prices that is the same medicine, strength and form; each strength has its own ceiling, and none is worked out from another.`,
       "Establishes the price basis (per unit, per strip, per pack or line total) from your declaration or from what the document states, and converts to a price per unit only when the number of units is stated.",
       "Otherwise reports \"cannot compare\" with a plain reason.",
       "Checks a whole medicine bill at once: it adds up what was paid above the ceilings, and lists every line it could not compare and why.",
@@ -266,13 +266,13 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       conclusion: "Compared per tablet, the price is within the ceiling. Compared per strip, it would have looked fifteen times too high.",
     },
     limitations: [
-      `The reference list has ${NPPA_REFERENCE_FORMULATIONS} formulations. A medicine missing from it is not necessarily uncontrolled.`,
-      "Ceilings are those effective 1 April 2026 and exclude GST. NPPA revises them every April.",
-      "Generic alternatives come from notes in the same curated data, not from a live Jan Aushadhi catalogue.",
+      `The list has ${NPPA_CEILINGS} ceiling prices, of which ${NPPA_COMPARABLE_CEILINGS} can be compared with a bill. A medicine missing from it is not necessarily uncontrolled.`,
+      "Ceilings are those effective 1 April 2026, with later orders up to 2 November 2026, and exclude GST. NPPA revises them every April.",
+      "Generic alternatives are noted for 11 products only, not taken from a live Jan Aushadhi catalogue.",
       "Shorthand expansion covers a small fixed set of abbreviations; anything else is left as written.",
     ],
     references: [
-      { name: "NPPA ceiling prices (curated subset)", detail: `${NPPA_REFERENCE_FORMULATIONS} formulations with per-unit ceiling prices and brand aliases`, date: "S.O. 1575(E), effective 1 April 2026; read on 25 November 2026", location: "packages/dawacheck/dawacheck/reference_data.py" },
+      { name: "NPPA ceiling prices, general orders", detail: `${NPPA_CEILINGS} ceiling prices, each with its order, serial number and page; brand names of 11 products`, date: "Orders of 25 March 2026, effective 1 April 2026, and later ones up to 2 November 2026; read on 29 December 2026", location: "packages/dawacheck/dawacheck/data/nppa_ceilings.json" },
       { name: "Price basis rules", detail: "Per unit, strip, pack and line-total conversion; refuses to guess", date: "Not a dataset (ADR-012)", location: "packages/dawacheck/dawacheck/price_basis.py" },
     ],
     cta: { label: "Check a medicine", href: moduleHref("dawacheck") },

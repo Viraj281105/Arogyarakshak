@@ -30,7 +30,7 @@ interface MedicineBenchmarkResponse extends PriceCheck {
   brand_name: string;
   generic_substitute_available: boolean;
   generic_substitute_store_info: string;
-  /** Provenance — the reference list is a curated subset of NPPA Schedule-I. */
+  /** Which prices were used, with their dates. */
   data_source: string;
   /** "Why am I seeing this?" trail (ADR-017). */
   explanation?: Explanation | null;

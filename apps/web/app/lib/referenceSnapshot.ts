@@ -52,8 +52,9 @@ export const CGHS_EXAMPLE_RATES: Record<"ward" | "bloodTest" | "xray" | "nursing
 /** law_library.json: provisions the appeal drafts may cite, by verification status. */
 export const LAW_LIBRARY = { total: 5, verified: 1 } as const;
 
-/** dawacheck/reference_data.py: NPPA_REFERENCE_DATA entries (a curated subset). */
-export const NPPA_REFERENCE_FORMULATIONS = 11;
+/** dawacheck/data/nppa_ceilings.json: one ceiling for each strength and form, and how many of them a bill can be compared with. */
+export const NPPA_CEILINGS = 913;
+export const NPPA_COMPARABLE_CEILINGS = 759;
 
 /** SchemeSetu evaluates these two schemes' published rules. */
 export const SCHEMES = ["PM-JAY", "MJPJAY"] as const;
