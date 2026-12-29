@@ -20,7 +20,11 @@ from kadi.case_documents.models import FIELDS
 from kadi.policy_document import pages_from_text
 
 DATA_DIR = Path(__file__).resolve().parents[4] / "data" / "evaluation"
-SPLIT_FILES = {"dev": "case_documents_dev_synthetic.jsonl"}
+SPLIT_FILES = {
+    "dev": "case_documents_dev_synthetic.jsonl",
+    # Written 2026-12-29 by the author of the readers after they were frozen, and scored once. The author knew the rules.
+    "test1": "case_documents_test_synthetic.jsonl",
+}
 OUTCOMES = ("correct", "wrong", "spurious", "missed", "abstained")
 _LINE_PARTS = ("name", "limit", "strength", "form", "dose")
 
