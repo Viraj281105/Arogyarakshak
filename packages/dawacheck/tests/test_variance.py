@@ -3,7 +3,8 @@ import statistics
 
 import pytest
 
-from dawacheck.reference_data import NPPA_REFERENCE_DATA, max_price_with_gst
+from dawacheck.reference_data import max_price_with_gst
+from dawacheck.reference_table import current_table
 from dawacheck.variance import RunningPriceStats, price_variance_stats, variance_for_formulation
 
 
@@ -45,8 +46,8 @@ def test_invalid_inputs_raise_instead_of_being_dropped(bad):
 
 
 def test_variance_for_formulation_reads_the_reference_ceiling():
-    key = next(iter(NPPA_REFERENCE_DATA))
-    ceiling = NPPA_REFERENCE_DATA[key]["ceiling_price"]
+    row = current_table().rows[0]
+    key, ceiling = row.key, float(row.price)
     s = variance_for_formulation(key, [ceiling, ceiling * 2])
     assert s.formulation == key
     assert s.ceiling_per_unit == pytest.approx(ceiling, abs=1e-4)

@@ -45,6 +45,9 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
                     <span className="dc-med-name">{l.line}. {l.name}</span>
                     {l.listed_as && <span className="bn-fine">{tr("Listed as: {row}", { row: `${l.listed_as.name}, ${l.listed_as.strength}, ${l.listed_as.form}` })}</span>}
                     {l.notification && <span className="bn-fine">{l.notification}</span>}
+                    {l.special_pack_order && (
+                      <span className="bn-fine">{tr("Some packs of this medicine with special features, for example a dual chamber bag, have a higher ceiling of their own ({order}). It is not used here, so check the pack.", { order: l.special_pack_order })}</span>
+                    )}
                     <span className={TONE_CLASS[l.status === "ABOVE" ? "danger" : "success"]}>{l.status === "ABOVE" ? tr("Above ceiling") : tr("At or under the ceiling")}</span>
                   </th>
                   <td>{rupeeText(l.amount_paid)}</td>
@@ -79,7 +82,7 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
                   <div className="bn-fine">
                     {tr("In the list:")}
                     <ul>
-                      {(l.official_rows ?? []).map((r) => <li key={`${r.name}|${r.strength}|${r.form}|${r.unit}`}>{r.name}, {r.strength}, {r.form}</li>)}
+                      {(l.official_rows ?? []).map((r) => <li key={`${r.name}|${r.strength}|${r.form}|${r.unit}`}>{[r.name, r.strength, r.form, r.unit].filter(Boolean).join(", ")}</li>)}
                     </ul>
                   </div>
                 )}
@@ -90,7 +93,7 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
       )}
 
       {result.reference_outdated && <p className="bn-notice is-warning">{tr("The price list used here is out of date. NPPA has probably published newer ceilings.")}</p>}
-      <p className="bn-fine">{tr("The ceilings are those effective 1 April 2026, for {count} products. A bill from before that date had other ceilings. They do not include tax, so a line is called above only when it is more than the ceiling plus 5%.", { count: result.reference_entry_count })}</p>
+      <p className="bn-fine">{tr("The list has {count} ceilings: those effective 1 April 2026, a few of them changed by later orders up to 2 November 2026. An older bill had other ceilings. They do not include tax, so a line is called above only when it is more than the ceiling plus 5%.", { count: result.reference_entry_count })}</p>
       <p className="bn-fine">{tr("Above the ceiling is a difference in price, not a finding of wrongdoing. Check the price on Pharma Sahi Daam and ask the seller to explain it first.")}</p>
     </section>
   );

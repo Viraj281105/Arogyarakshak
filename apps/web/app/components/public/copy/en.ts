@@ -1,7 +1,7 @@
 // English copy for the public site (Wave 3 M3). Source language. Every factual statement was
 // checked against the code or ADR named next to it (2026-11-24); the `source` strings on the
 // security page are those references. No testimonials, user counts, savings or accuracy figures.
-import { CGHS_FULL_LIST_ROWS, NPPA_REFERENCE_FORMULATIONS } from "../../../lib/referenceSnapshot";
+import { CGHS_FULL_LIST_ROWS, NPPA_CEILINGS, NPPA_COMPARABLE_CEILINGS } from "../../../lib/referenceSnapshot";
 import { REVIEW_PATH, WORKSPACE_PATH } from "../../../shell/nav";
 import { PUBLIC_ROUTES } from "../publicNav";
 import { MODULES_EN } from "./modules";
@@ -143,7 +143,7 @@ const FAQ_EN: FaqItem[] = [
     id: "medicine-missing",
     topic: "modules",
     question: "Why doesn't DawaCheck know my medicine?",
-    answer: [`Its reference list is a curated subset of ${NPPA_REFERENCE_FORMULATIONS} NPPA Schedule-I formulations. A medicine missing from it may still be price-controlled. DawaCheck also refuses to compare when it cannot tell what the amount bought (a tablet, a strip, a pack).`],
+    answer: [`Its list holds ${NPPA_CEILINGS} ceiling prices from NPPA's general orders, but only a few brand names. Try the ingredient printed on the pack. A medicine missing from the list may still be price-controlled. DawaCheck also refuses to compare when it cannot tell the strength, the form or what the amount bought (a tablet, a strip, a pack).`],
     keywords: "dawacheck nppa ceiling medicine not found",
   },
   {
@@ -254,7 +254,7 @@ export const PUBLIC_EN: PublicCopy = {
         { id: "bimanyay", paper: "Rejection letter", title: "Do the rules support the insurer's reason?", limit: "The rules have not been reviewed by an insurance lawyer." },
         { id: "billnyay", paper: "Hospital bill", title: "Which lines sit above the public rate?", limit: "A CGHS rate is a public reference point, not proof that a private hospital's charge is unlawful." },
         { id: "daavisetu", paper: "Planned admission", title: "What is missing before you ask for cashless?", limit: "Nothing is sent to an insurer or TPA. There is no insurer integration." },
-        { id: "dawacheck", paper: "Medicine receipt", title: "Was each tablet priced above the ceiling?", limit: `The reference list has ${NPPA_REFERENCE_FORMULATIONS} formulations. A medicine missing from it is not necessarily uncontrolled.` },
+        { id: "dawacheck", paper: "Medicine receipt", title: "Was each tablet priced above the ceiling?", limit: `The list has ${NPPA_CEILINGS} ceiling prices, of which ${NPPA_COMPARABLE_CEILINGS} can be compared with a bill. A medicine missing from it is not necessarily uncontrolled.` },
         { id: "schemesetu", paper: "No insurance", title: "Which government scheme could cover you?", limit: "Every result is provisional. It is not an official eligibility decision." },
       ],
       bimanyay: { reasonLabel: "The insurer's reason", reason: "Pre-existing disease", rule: "Covered 6 years, no fraud alleged", result: "Three drafts and their dates" },
@@ -347,7 +347,7 @@ export const PUBLIC_EN: PublicCopy = {
       { title: "Readiness, not approval", body: "The system says whether paperwork looks complete. It never predicts or promises approval, and never says something was submitted." },
       { title: "Your documents are yours", body: "Bring your own document; it is read and discarded. Cases expire; deletion is one action." },
       { title: "People decide clinical facts", body: "Software never confirms a clinical fact. Named reviewers do, in a separate workspace." },
-      { title: "Honest coverage", body: "The reference data is small and curated, and the product says so, with counts taken from the data files." },
+      { title: "Honest coverage", body: "The product says what its reference data covers and what it does not, with counts taken from the data files." },
     ],
     isNot: {
       heading: "What it is not",
@@ -447,7 +447,7 @@ export const PUBLIC_EN: PublicCopy = {
       { title: "Language-model normalised", body: "Structured by a language model from the document text." },
       { title: "Human reviewed", body: "Confirmed by a named clinical reviewer." },
       { title: "You entered", body: "Typed or confirmed by you." },
-      { title: "Reference data", body: "A row from a curated public dataset." },
+      { title: "Reference data", body: "A row from a public dataset." },
       { title: "Rule computed", body: "Calculated by a deterministic rule." },
       { title: "Not recorded", body: "The system did not record it, and says so instead of filling a gap." },
     ],

@@ -23,9 +23,10 @@ from dawacheck.medicine_words import (
     SAME_INGREDIENT,
     SCHEDULE_RE,
     SOLD_BY_WEIGHT,
+    WATER_FOR_INJECTION,
 )
 from dawacheck.price_basis import QUANTITY_PATTERNS
-from dawacheck.strength import NUMBER, STRENGTH_RE, Strength, expand_shared_units, finish, number, printed_strength
+from dawacheck.strength import NUMBER, STRENGTH_RE, Strength, finish, number, one_way_of_writing, printed_strength
 
 # No medicine name on a bill is longer; a longer text is a paragraph, not a name.
 MAX_LENGTH = 300
@@ -88,7 +89,7 @@ def read_medicine_name(text: str) -> MedicineName:
     if len(text or "") > MAX_LENGTH:
         return MedicineName(unreadable=True)
     rest = unicodedata.normalize("NFKC", text or "").lower().replace(_MARK, " ").replace("×", "x")
-    rest = expand_shared_units(rest)
+    rest = WATER_FOR_INJECTION[0].sub(WATER_FOR_INJECTION[1], one_way_of_writing(rest))
     printed: List = []
     bad_strength = False
 
@@ -158,5 +159,5 @@ def strengths_only(text: str) -> str:
     """The strengths in a free text such as "500 mg twice daily", without the dosing words."""
     if len(text or "") > MAX_LENGTH:
         return ""
-    found = STRENGTH_RE.finditer(expand_shared_units(unicodedata.normalize("NFKC", text or "").lower()))
+    found = STRENGTH_RE.finditer(one_way_of_writing(unicodedata.normalize("NFKC", text or "").lower()))
     return " + ".join(m.group(0) for m in found)

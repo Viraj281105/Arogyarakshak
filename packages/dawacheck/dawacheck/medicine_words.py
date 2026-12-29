@@ -97,6 +97,13 @@ ONCE_DAILY = "od"
 # One ingredient printed under several names. Only names this repository's own table already pairs.
 SAME_INGREDIENT: Tuple[Tuple[Pattern[str], str], ...] = (
     (_words(r"potassium clavulanate|clavulanate potassium|clavulanate"), "clavulanic"),
+    # A figure or a single letter that belongs to the name is not a strength and not a filler word.
+    (_words(r"5[ -]?fluoro[ -]?uracil"), "fluorouracil"),
+    (_words(r"6[ -]?mercapto[ -]?purine"), "mercaptopurine"),
+    (_words(r"5[ -]?amino[ -]?salicylic"), "mesalazine"),
+    (_words(r"vitamin[ -]?a"), "vitamina"),
 )
+# Read before the forms: "water for injection" is the product itself.
+WATER_FOR_INJECTION = (_words(r"(?:sterile )?water for injections?"), "waterforinjection")
 # "Clavulanic 125 mg" is clavulanic acid; the word alone never tells two ingredients apart.
 OPTIONAL_WORD = "acid"

@@ -18,10 +18,11 @@ from dawacheck.checker import (
     MedicineBenchmark,
     benchmark_from_known_generic,
     benchmark_medicine,
+    explain_refusal,
+    row_for_recorded_generic,
 )
 from dawacheck.bill_check import MedicineLine, line_from_document
 from dawacheck.matching import NOT_LISTED, match_medicine
-from dawacheck.reference_data import find_by_active_ingredient
 from dawacheck.explain import explain_medicine
 from kadi.clinical_review.medicine_trust import (
     PendingTask,
@@ -198,23 +199,25 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
             learned = await _lookup_generic_mapping(db, norm_brand) if unknown else None
             # The mapping remembers which generic a brand is. Its stored price is never reused:
             # only the current notified ceiling for that generic is, and only if one exists.
-            current = find_by_active_ingredient(learned.generic_name) if learned else None
+            current = row_for_recorded_generic(learned.generic_name) if learned else None
             if current:
                 benchmark = benchmark_from_known_generic(
                     brand_name=brand_name,
                     mrp=cost,
                     active_ingredient=learned.generic_name,
-                    ceiling_price=current[1]["ceiling_price"],
+                    ceiling_price=float(current.price),
                     dosage_hint=dosage_hint,
                     **price_kwargs,
                 )
 
         if benchmark is None:
+            # A medicine the list knows but could not tell apart gets that reason, not "not in the list".
+            refusal = explain_refusal(brand_name, dosage_hint=dosage_hint)
             results.append(
                 CaseMedicineBenchmark(
                     entity_id=entity.id,
                     brand_name=brand_name,
-                    note=(
+                    note=refusal or (
                         f"'{brand_name}' is not in ArogyaRakshak's reference price list. "
                         "This does NOT mean the medicine is exempt from price control."
                     ),
@@ -223,7 +226,7 @@ async def build_case_medicine_benchmarks(case_id: str, db: AsyncSession) -> List
                     bill_line=bill_line,
                     explanation=_explain(
                         brand_name,
-                        note="Not found in the curated reference price list; this does NOT mean the medicine is exempt from price control.",
+                        note=refusal or "Not found in the reference price list; this does NOT mean the medicine is exempt from price control.",
                     ),
                 )
             )

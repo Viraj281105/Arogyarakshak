@@ -3,7 +3,7 @@ dosage rule (Wave 2 / F)."""
 
 import pytest
 
-from dawacheck.checker import benchmark_medicine
+from dawacheck.checker import benchmark_medicine, explain_refusal
 
 
 @pytest.mark.parametrize("name", [
@@ -21,14 +21,14 @@ def test_combination_without_a_combination_entry_is_refused(name):
 def test_amoxicillin_clavulanate_maps_to_the_combination_entry_not_plain_amoxicillin():
     r = benchmark_medicine("Amoxicillin Clavulanate 625", 25.0)
     assert r is not None
-    assert r.active_ingredient == "Amoxicillin (500mg) + Clavulanic Acid (125mg)"
+    assert r.active_ingredient == "Amoxicillin 500mg + Clavulanic acid 125mg"
     assert r.nppa_ceiling_price == 18.74
 
 
 def test_amoxicillin_plus_clavulanate_maps_to_the_combination_entry():
     r = benchmark_medicine("Amoxicillin + Clavulanate 625", 25.0)
     assert r is not None
-    assert r.active_ingredient.startswith("Amoxicillin (500mg) + Clavulanic")
+    assert r.active_ingredient.startswith("Amoxicillin 500mg + Clavulanic")
 
 
 def test_combination_never_maps_to_a_single_ingredient_ceiling():
@@ -85,12 +85,12 @@ def test_reference_combination_strength_forms_still_map():
 
 def test_a_combination_named_by_its_ingredients_is_not_called_a_spelling_match():
     assert benchmark_medicine("Amoxicillin Clavulanate 625", 25.0).match_method == "exact_or_alias"
-    assert benchmark_medicine("Amoxycillin Clavulanate 625", 25.0).match_method == "fuzzy_phonetic"
+    assert benchmark_medicine("Amoxicilin Clavulanate 625", 25.0).match_method == "fuzzy_phonetic"
 
 
-def test_a_combination_without_a_strength_is_shown_but_not_compared():
-    r = benchmark_medicine("Amoxicillin and Clavulanate", 25.0)
-    assert (r.comparison_status.value, r.comparison_reason_code, r.is_overcharged) == ("CANNOT_COMPARE", "STRENGTH_MISSING", None)
+def test_a_combination_without_a_strength_is_not_compared_and_the_strength_is_asked_for():
+    assert benchmark_medicine("Amoxicillin and Clavulanate", 25.0) is None
+    assert "strength is not stated" in explain_refusal("Amoxicillin and Clavulanate")
 
 
 # --- combinations written without a marker ---------------------------------------------
@@ -120,7 +120,7 @@ def test_an_unstated_or_unlisted_strength_is_not_compared(name):
 
 # --- false refusals / intended refusals, pinned ----------------------------------------
 @pytest.mark.parametrize("name", [
-    "Metformin 500mg with meals", "Paracetamol 650mg tablet with food", "Amoxicillin and Clavulanate",
+    "Metformin 500mg with meals", "Paracetamol 650mg tablet with food", "Amoxicillin and Clavulanate 625",
 ])
 def test_dosing_instruction_words_do_not_make_a_single_drug_a_combination(name):
     assert benchmark_medicine(name, 5.0) is not None

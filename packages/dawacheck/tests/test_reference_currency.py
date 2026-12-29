@@ -8,8 +8,8 @@ from datetime import date
 
 import pytest
 
-from dawacheck.checker import benchmark_medicine
-from dawacheck.reference_data import NPPA_REFERENCE_DATA, reference_is_outdated
+from dawacheck.checker import benchmark_medicine, explain_refusal
+from dawacheck.reference_data import reference_is_outdated
 
 OFFICIAL = {
     "paracetamol 650mg": ("tablet", 2.05), "paracetamol 500mg": ("tablet", 0.93),
@@ -21,19 +21,19 @@ OFFICIAL = {
 }
 
 
-def test_the_table_holds_exactly_the_verified_formulations():
-    assert {k: (v["unit_form"], v["ceiling_price"]) for k, v in NPPA_REFERENCE_DATA.items()} == OFFICIAL
-
-
-@pytest.mark.parametrize("key", sorted(OFFICIAL))
-def test_every_row_cites_its_notification(key):
-    row = NPPA_REFERENCE_DATA[key]
-    assert (row["so_number"], row["so_date"], row["effective_from"]) == ("S.O. 1575(E)", "2026-03-25", "2026-04-01")
+@pytest.mark.parametrize("name", sorted(OFFICIAL))
+def test_the_values_read_from_the_dashboard_are_in_the_list(name):
+    form, price = OFFICIAL[name]
+    kind = "conventional " if name == "metformin 1000mg" else ""  # the list also has a slow-release 1000 mg
+    result = benchmark_medicine(f"{name} {kind}{form}", 1.0)
+    # NPPA's dashboard prints one paisa less than its order for meropenem 500 mg; the order counts.
+    assert result.nppa_ceiling_price == {740.37: 740.38}.get(price, price)
+    assert result.notification.startswith("S.O. 1575(E) of 2026-03-25, serial no. ") and result.notification.endswith("effective 2026-04-01")
 
 
 @pytest.mark.parametrize("name,ceiling", [
-    ("Dolo 500", 0.93), ("Paracetamol 500mg", 0.93), ("Amoxicillin 250mg", 2.50),
-    ("Azithromycin 250mg", 11.95), ("Metformin 1000mg", 3.57), ("Meropenem 500mg", 740.37),
+    ("Dolo 500", 0.93), ("Paracetamol 500mg", 0.93), ("Amoxicillin 250mg capsule", 2.50),
+    ("Azithromycin 250mg tablet", 11.95), ("Metformin 1000mg conventional tablet", 3.57), ("Meropenem 500mg", 740.38),
 ])
 def test_another_strength_uses_its_own_notified_ceiling_not_a_scaled_one(name, ceiling):
     result = benchmark_medicine(name, 1.0)
@@ -44,10 +44,34 @@ def test_another_strength_uses_its_own_notified_ceiling_not_a_scaled_one(name, c
     "Paracetamol 325mg", "Dolo 1000", "Azithromycin 100mg", "Metformin 850mg",   # no notified row here
     "Paracetamol",                                                              # several strengths, none stated
     "Metformin 500mg SR", "Glycomet SR 500", "Metformin 500mg XR",              # modified release is another product
-    "Pantoprazole 40mg", "Pan 40",                                              # no oral ceiling in the 2026 list
+    "Pan 40",                                              # no oral ceiling in the 2026 list
 ])
 def test_a_product_without_its_own_notified_ceiling_is_not_compared(name):
     assert benchmark_medicine(name, 5.0) is None
+
+
+@pytest.mark.parametrize("name", ["Pantoprazole 40mg", "Meropenem 500mg", "Ceftriaxone 1g"])
+def test_the_ceiling_of_an_injection_is_not_used_when_no_form_is_stated(name):
+    # The list has pantoprazole 40 mg as an injection only. The price may be of a tablet.
+    result = benchmark_medicine(name, 5.0)
+    assert (result.comparison_status.value, result.comparison_reason_code, result.is_overcharged) == ("CANNOT_COMPARE", "FORM_MISSING", None)
+
+
+@pytest.mark.parametrize("name", ["Amoxicillin 500mg", "Azithromycin 500mg", "Metformin 1000mg"])
+def test_a_strength_listed_in_several_forms_is_asked_about(name):
+    assert benchmark_medicine(name, 5.0) is None
+    assert "In the list:" in explain_refusal(name)
+
+
+def test_a_refusal_asks_for_what_tells_the_rows_apart_and_shows_each_once():
+    assert "SR, ER" in explain_refusal("Metformin 1000mg") and "dosage form" not in explain_refusal("Metformin 1000mg")
+    assert "dosage form is not stated" in explain_refusal("Amoxicillin 500mg")
+    assert explain_refusal("Sodium chloride 0.9% injection").count("Sodium Chloride 0.9%") == 1
+
+
+def test_the_form_printed_on_the_document_s_line_settles_it():
+    facts = {"basis": "PER_UNIT", "forms": ["capsule"]}
+    assert benchmark_medicine("Amoxicillin 500mg", 7.0, price_facts=facts).nppa_ceiling_price == 7.54
 
 
 def test_gst_allowed_on_top_of_the_ceiling_is_not_called_overcharging():

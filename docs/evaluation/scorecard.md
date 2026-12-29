@@ -116,17 +116,17 @@ How to read a figure:
 
 | What | Count | Counted from | Remark |
 |---|---|---|---|
-| Medicines with an NPPA ceiling | 11 | `dawacheck.reference_table.current_table` | one row for each strength and form |
-| Of these, rows a bill can be compared with | 11 | `dawacheck.reference_table.current_table` | the others are shown, never compared |
-| Different ingredients | 6 | `dawacheck.reference_table.current_table` |  |
-| Forms (tablet, capsule, ...) | 3 | `dawacheck.reference_table.current_table` |  |
+| Medicines with an NPPA ceiling | 913 | `dawacheck.reference_table.current_table` | one row for each strength and form |
+| Of these, rows a bill can be compared with | 759 | `dawacheck.reference_table.current_table` | the others are shown, never compared |
+| Different ingredients | 368 | `dawacheck.reference_table.current_table` |  |
+| Forms (tablet, capsule, ...) | 22 | `dawacheck.reference_table.current_table` |  |
 | Prescription short forms explained | 16 | `dawacheck.prescription_translator.SHORTHAND_REFERENCE` |  |
 
 **What was measured**
 
 | What | Figure | Data | Scored | Version scored | Pass mark | Result file | Remark |
 |---|---|---|---|---|---|---|---|
-| Medicine name to NPPA ceiling | **known data, not an unseen score**: right 94.2% | 52 names, invented (`dawacheck_mapping_synthetic.jsonl`) | on every pull request | the present code | - | `phase4_baseline.json` | A floor: below it the check fails, and the code may do better. The names were written for the few medicines in the table, so this does not say how many common medicines are found. |
+| Medicine name to NPPA ceiling | **known data, not an unseen score**: right 92.3% | 52 names, invented (`dawacheck_mapping_synthetic.jsonl`) | on every pull request | the present code | - | `phase4_baseline.json` | A floor: below it the check fails, and the code may do better. The names were written for the few medicines in the table, so this does not say how many common medicines are found. |
 | Scheduled medicines from an unseen list | **not measured** | - | - | - | - | - | There is no unseen list yet (M8). |
 | Photos of strips and prescriptions | **not measured** | - | - | - | - | - | There is no measured photo reader (M4). |
 
@@ -180,7 +180,8 @@ Every list the app relies on. No source read so far names an end date, so each "
 | IRDAI rules with their dates | Circulars, guidelines and regulations of IRDAI, listed in data/legal_sources/README.md | each row has its own | 9 | 9 (circular and clause) | not stated | 2027-03-27 | Our own choice: 90 days after the text was read. News articles of 2026 speak of a newer health circular that nobody here has found (ADR-042) | nobody yet | 3 of them are replaced and kept for older letters |
 | Periods for a complaint | IRDAI circular 117/9/2024, IRDAI's page for policyholders, Insurance Ombudsman Rules 2017 | each row has its own | 3 | 3 (clause, rule or page) | not stated | 2027-03-27 | Our own choice: 90 days after the text was read. News articles of 2026 speak of a newer health circular that nobody here has found (ADR-042) | nobody yet |  |
 | Offices of the Insurance Ombudsman | Page of the Council for Insurance Ombudsmen, copied by hand | undated page, read on 2026-12-29 | 18 | 18 (page) | not stated | 2027-03-29 | Our own choice: 90 days after the page was read. Offices move without notice | nobody yet |  |
-| NPPA ceiling prices | NPPA ceiling prices effective 1 April 2026 (curated subset) | 2026-04-01 | 11 | 11 (order number and date) | not stated | 2027-04-01 | Our own date: NPPA revises the ceilings every 1 April | nobody yet |  |
+| NPPA ceiling prices | Orders of NPPA in the Gazette, 2026-03-25 to 2026-11-02 | 2026-04-01; the later orders name no start date | 913 | 913 (order, serial number and page) | not stated | 2027-04-01 | Our own date: NPPA revises the ceilings every 1 April | nobody yet | Compared with NPPA's own table inside the team: no row missing; 42 prices differ by 1 or 2 paise, and the order's price is used |
+| Brand names of listed medicines | The team's own list; no outside source | not applicable | 32 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person | nobody yet |  |
 | Highest GST on medicines | Reports of the 56th GST Council meeting, not the notification itself | 2025-09-22 | 1 | 0 (none) | not stated | 2027-04-01 | Our own date: checked again together with the NPPA ceilings | nobody yet |  |
 | Prescription short forms | Usual medical short forms; no document is recorded | not applicable | 16 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person | nobody yet |  |
 | Who can use a scheme | Government pages, each with its link | each row has its own | 2 | 2 (link to the page) | not stated | 2027-03-12 | Our own choice: 180 days after the pages were read | nobody yet | 1 scheme has an open gap: its order does not say whether a family living in another state is covered |

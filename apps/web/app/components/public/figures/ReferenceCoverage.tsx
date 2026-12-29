@@ -5,7 +5,7 @@ import {
   CGHS_TOTAL_ROWS,
   CGHS_VERSION,
   LAW_LIBRARY,
-  NPPA_REFERENCE_FORMULATIONS,
+  NPPA_CEILINGS,
   SCHEMES,
 } from "../../../lib/referenceSnapshot";
 import { serverT } from "../../../i18n/server";
@@ -22,9 +22,9 @@ export async function ReferenceCoverage() {
   <section className="lp-section lp-coverage" aria-labelledby="lp-coverage-title">
     <header className="lp-section-head">
       <p className="lp-kicker">{tr("What it checks against")}</p>
-      <h2 id="lp-coverage-title" className="lp-heading">{tr("A small, honest reference set — counted, not claimed.")}</h2>
+      <h2 id="lp-coverage-title" className="lp-heading">{tr("What the reference data covers: counted, not claimed.")}</h2>
       <p className="lp-section-lede">
-        {tr("These are the reference tables in this build. The bill check also reads the full CGHS list of {count} rows and asks you when several could fit. The medicine table is a small curated subset. A line or medicine outside them is reported as not checked.", { count: CGHS_FULL_LIST_ROWS.toLocaleString("en-IN") })}
+        {tr("These are the reference tables in this build. The bill check also reads the full CGHS list of {count} rows and asks you when several could fit. The medicine table holds the ceiling prices of NPPA's general orders. A line or medicine outside them is reported as not checked.", { count: CGHS_FULL_LIST_ROWS.toLocaleString("en-IN") })}
       </p>
     </header>
 
@@ -76,8 +76,8 @@ export async function ReferenceCoverage() {
 
         <div className="lp-coverage-pair">
           <figure className="lp-coverage-card lp-coverage-mini">
-            <span className="lp-big-number code-tabular">{NPPA_REFERENCE_FORMULATIONS}</span>
-            <figcaption>{tr("NPPA Schedule-I formulations in DawaCheck's curated subset")}</figcaption>
+            <span className="lp-big-number code-tabular">{NPPA_CEILINGS}</span>
+            <figcaption>{tr("NPPA ceiling prices in DawaCheck, one for each strength and form")}</figcaption>
           </figure>
           <figure className="lp-coverage-card lp-coverage-mini">
             <span className="lp-big-number code-tabular">{SCHEMES.length}</span>

@@ -35,9 +35,20 @@ def test_bad_requests_are_refused_without_repeating_the_medicine():
 def test_a_known_medicine_that_is_not_the_listed_product_says_why():
     res = client.post("/api/v1/dawacheck/benchmark", json={"brand_name": "Paracetamol 1000mg tablet", "mrp": 5})
     message = res.json()["detail"]["message"]
-    assert res.status_code == 404 and "the strength differs" in message and "Paracetamol 650mg tablet" in message
+    assert res.status_code == 404 and "the strength differs" in message and "Paracetamol 650mg Tablet" in message
     asked = client.post("/api/v1/dawacheck/benchmark", json={"brand_name": "Paracetamol", "mrp": 5}).json()["detail"]["message"]
     assert asked.startswith("The strength is not stated.")
+
+
+def test_a_case_says_why_a_listed_medicine_was_not_compared(monkeypatch):
+    text = "SYNTHETIC PHARMACY BILL\nAmoxicillin 500mg 90.00\nZzbrand 40 25.00"
+    rows = _bench(_upload(monkeypatch, text, [
+        {"name": "Amoxicillin", "dosage": "500mg", "cost": 90.0}, {"name": "Zzbrand 40", "cost": 25.0},
+    ]))
+    listed, unknown = rows["Amoxicillin"], rows["Zzbrand 40"]
+    assert listed["benchmark"] is None and listed["note"].startswith("The dosage form is not stated")
+    assert "Amoxicillin 500mg Capsule" in listed["note"]
+    assert unknown["benchmark"] is None and "not in ArogyaRakshak's reference price list" in unknown["note"]
 
 
 def test_a_case_offers_its_medicines_as_lines_to_confirm(monkeypatch):

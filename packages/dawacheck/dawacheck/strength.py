@@ -36,7 +36,14 @@ def number(text: str) -> Fraction:
     return Fraction(text.replace(",", ""))
 
 
-def expand_shared_units(text: str) -> str:
+# "2% w/v": how the percentage was measured is printed on the pack and never tells two rows of the list apart.
+_PER_CENT_REMARK_RE = re.compile(r"(?<=%)\s{0,3}\(?[wv]\s?/\s?[wv]\)?(?![a-z])")
+# "12 lac units", "6 lakh IU". Plain "units" stay unread: they are not always international units.
+_LAC_RE = re.compile(rf"(?<![\d.,])(?P<amount>{NUMBER})\s{{0,3}}(?:lacs?|lakhs?)\s{{0,3}}(?:units?|iu|i\.u\.)(?![a-z])")
+
+
+def one_way_of_writing(text: str) -> str:
+    text = _LAC_RE.sub(lambda m: f"{float(number(m['amount']) * 100000):.0f} iu", _PER_CENT_REMARK_RE.sub("", text))
     return _SHARED_UNIT_RE.sub(lambda m: f"{m['a']}{m['unit']} + {m['b']}{m['unit']}", text)
 
 

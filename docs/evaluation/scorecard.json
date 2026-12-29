@@ -802,25 +802,25 @@
    "coverage": [
     {
      "what": "Medicines with an NPPA ceiling",
-     "count": 11,
+     "count": 913,
      "counted_from": "dawacheck.reference_table.current_table",
      "note": "one row for each strength and form"
     },
     {
      "what": "Of these, rows a bill can be compared with",
-     "count": 11,
+     "count": 759,
      "counted_from": "dawacheck.reference_table.current_table",
      "note": "the others are shown, never compared"
     },
     {
      "what": "Different ingredients",
-     "count": 6,
+     "count": 368,
      "counted_from": "dawacheck.reference_table.current_table",
      "note": ""
     },
     {
      "what": "Forms (tablet, capsule, ...)",
-     "count": 3,
+     "count": 22,
      "counted_from": "dawacheck.reference_table.current_table",
      "note": ""
     },
@@ -837,7 +837,7 @@
      "what": "Medicine name to NPPA ceiling",
      "standing": "known data, not an unseen score",
      "figures": [
-      "right 94.2%"
+      "right 92.3%"
      ],
      "items": "52 names",
      "origin": "invented",
@@ -1154,14 +1154,30 @@
    "key": "nppa_ceilings",
    "module": "dawacheck",
    "name": "NPPA ceiling prices",
-   "source": "NPPA ceiling prices effective 1 April 2026 (curated subset)",
-   "effective": "2026-04-01",
-   "rows": 11,
-   "rows_with_place": 11,
-   "place": "order number and date",
+   "source": "Orders of NPPA in the Gazette, 2026-03-25 to 2026-11-02",
+   "effective": "2026-04-01; the later orders name no start date",
+   "rows": 913,
+   "rows_with_place": 913,
+   "place": "order, serial number and page",
    "expires_on": null,
    "review_by": "2027-04-01",
    "review_reason": "Our own date: NPPA revises the ceilings every 1 April",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": "Compared with NPPA's own table inside the team: no row missing; 42 prices differ by 1 or 2 paise, and the order's price is used"
+  },
+  {
+   "key": "medicine_brands",
+   "module": "dawacheck",
+   "name": "Brand names of listed medicines",
+   "source": "The team's own list; no outside source",
+   "effective": "not applicable",
+   "rows": 32,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The list waits for a review by a qualified person",
    "due": "2027-04-01",
    "reviewed_by": "nobody yet",
    "note": ""

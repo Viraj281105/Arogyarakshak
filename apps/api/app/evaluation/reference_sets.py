@@ -130,17 +130,22 @@ def _bimanyay() -> List[ReferenceSet]:
 
 def _others() -> List[ReferenceSet]:
     from daavisetu import readiness, schema, standard_form
-    from dawacheck import prescription_translator, reference_data
+    from dawacheck import prescription_translator, price_list, reference_data
     from schemesetu import thresholds, treatments
 
-    medicines = list(reference_data.NPPA_REFERENCE_DATA.values())
+    prices, medicines = price_list.price_list(), price_list.ceiling_records()
+    order_days = sorted(order["date"] for order in prices["orders"])
     schemes = thresholds.SCHEME_CRITERIA
     pages = [page for scheme in schemes for page in scheme.citations]
     treatment_rows, treatment_words = treatments.load_treatments(), read_data("schemesetu", "treatment_words")
     return [
-        ReferenceSet("nppa_ceilings", "dawacheck", "NPPA ceiling prices", reference_data.REFERENCE_SOURCE, ", ".join(sorted({row["effective_from"] for row in medicines})), len(medicines),
-                     sum(bool(row.get("so_number") and row.get("so_date")) for row in medicines), "order number and date", reference_data.NEXT_REVISION,
-                     "Our own date: NPPA revises the ceilings every 1 April"),
+        ReferenceSet("nppa_ceilings", "dawacheck", "NPPA ceiling prices", f"Orders of NPPA in the Gazette, {order_days[0]} to {order_days[-1]}",
+                     "2026-04-01; the later orders name no start date", len(medicines), sum(bool(row["so_number"] and row["so_date"] and row["serial"] and row["page"]) for row in medicines),
+                     "order, serial number and page", reference_data.NEXT_REVISION, "Our own date: NPPA revises the ceilings every 1 April",
+                     note="Compared with NPPA's own table inside the team: no row missing; 42 prices differ by 1 or 2 paise, and the order's price is used",
+                     files=(_data_path("dawacheck", "nppa_ceilings"),)),
+        ReferenceSet("medicine_brands", "dawacheck", "Brand names of listed medicines", _OWN_LIST, "not applicable", sum(len(brand.aliases) for brand in price_list.BRANDS), 0, "none",
+                     YEARLY_CHECK, _WAITS),
         ReferenceSet("medicine_gst", "dawacheck", "Highest GST on medicines", "Reports of the 56th GST Council meeting, not the notification itself", "2025-09-22", 1, 0, "none",
                      reference_data.NEXT_REVISION, "Our own date: checked again together with the NPPA ceilings"),
         ReferenceSet("prescription_words", "dawacheck", "Prescription short forms", "Usual medical short forms; no document is recorded", "not applicable",

@@ -29,6 +29,9 @@ _MISSING = {
 _PROBLEM = {
     m.NOT_LISTED: "This medicine is not in the price list used here. That does not mean it has no ceiling price.",
     m.UNREADABLE: "The name could not be read as a medicine name.",
+    m.NAME_INCOMPLETE: "The list has this word only as part of a longer name. Copy the full name from the pack.",
+    m.SEVERAL_KINDS: "The list has more than one kind of this medicine, each with its own ceiling. Copy the full name from the pack. "
+                     "If it is the ordinary kind, write “conventional” after the name.",
     m.INGREDIENTS_DIFFER: "The list has no row with exactly these ingredients.",
     m.FACTS_CONFLICT: "The name says one thing and the strength or form says another. Correct the one that is wrong.",
     m.STRENGTH_KIND: "The list gives this strength in another way, for example mg per ml. Copy the strength from the pack in that way.",
@@ -45,6 +48,10 @@ _QUANTITY = {
     "PACK_SIZE_CONFLICT": "The name gives one pack size and the line gives another. Correct the one that is wrong.",
 }
 _UNIT_TEXT = {"g": "gram"}
+SPECIAL_PACK_NOTE = (
+    "Some packs of this medicine with special features, for example a dual chamber bag, have a higher ceiling of their own "
+    "({order}). It is not used here, so check the pack."
+)
 
 
 def match_code(match: MedicineMatch) -> str:

@@ -1,15 +1,14 @@
 """
 DawaCheck price-mapping accuracy.
 
-Does a medicine name resolve to the right entry of DawaCheck's curated NPPA reference subset
+Does a medicine name resolve to the right entry of DawaCheck's NPPA price list
 (and so to the right per-unit ceiling price)? Scored on ``benchmark_medicine`` with a
-SYNTHETIC dataset (``data/evaluation/dawacheck_mapping_synthetic.jsonl``). The reference
-table has only 7 formulations, so most of what this measures is matching behaviour on that
-tiny table — never coverage of the real NPPA schedule.
+SYNTHETIC dataset (``data/evaluation/dawacheck_mapping_synthetic.jsonl``). It measures
+matching behaviour on 52 hand-written names, never how many medicines of a real bill are found.
 
 - ``correct``      mapped to the expected formulation, or correctly left unmapped
 - ``wrong_drug``   mapped to a different formulation than expected (a wrong ceiling applies)
-- ``false_match``  expected unmapped (not in subset) but a formulation was returned
+- ``false_match``  expected unmapped (no row, or more than one form fits) but a formulation was returned
 - ``missed``       expected a formulation, got None (safe: nothing is asserted)
 - ``ceiling_accuracy``  among correctly mapped rows with a gold ceiling, share whose
                         returned per-unit ceiling is within ₹0.01 of the gold value

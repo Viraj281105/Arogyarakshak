@@ -20,8 +20,10 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-29, plan item I6, the whole dispute — local branch `feat/bimanyay-whole-dispute`, on top of `main` after PR 279, not pushed):** after the first complaint the web gives one next step, its letters and papers,
-  the Ombudsman's conditions with their rules, the office for the state, and hearing notes (ADR-076). Details in section 8. Hindi, Marathi and the legal steps are unreviewed; the phone has only the follow-up letter. Next: M1 (full NPPA price list), then K4.
+- **Newest (2026-12-29, plan item M1, the full NPPA price list — branch `feat/dawacheck-full-price-list`):** DawaCheck compares with the 913 ceilings of NPPA's general orders, 11 before (ADR-072). Details in section 8.
+  Next: K4 (readers for policy, discharge summary and prescription).
+- **Before that (2026-12-29, plan item I6, the whole dispute — merged as PR 280):** after the first complaint the web gives one next step, its letters and papers,
+  the Ombudsman's conditions with their rules, the office for the state, and hearing notes (ADR-076). Details in section 8. Hindi, Marathi and the legal steps are unreviewed; the phone has only the follow-up letter. Next then: M1.
 - **Before that (2026-12-29, plan items S2, S4 and the phone's scheme questions — merged as PR 279):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
   and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-071, ADR-074) was tried in the running app and reviewed on 29 December; see section 8.
 - **Before that (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
@@ -251,6 +253,14 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-29) — DawaCheck: the full NPPA price list (M1, branch `feat/dawacheck-full-price-list`)
+- **Data:** `scripts/import_nppa_prices.py` (reads the orders, checks hashes), `nppa_readings.py` (what a person decided), `nppa_table_check.py` (compares with NPPA's own table) write `dawacheck/data/nppa_ceilings.json` and `docs/evaluation/nppa-price-list.md`.
+  No row is missing on either side; 42 prices differ by one or two paise from NPPA's table, and the order's price is used. To update: put the new orders in the download folder, add their hashes, run the script with `--write`, read the differences.
+- **Code:** `price_list.py`, `reference_table.py`, `matching.py` (`NAME_INCOMPLETE`, `SEVERAL_KINDS`), `checker.py` (the form is assumed only for a tablet or capsule). `NPPA_REFERENCE_DATA` and `find_by_active_ingredient` are gone.
+- **Found on the way and fixed, each with a test:** a tablet priced as the listed injection; ordinary amphotericin B's ceiling used without asking although a liposomal kind is listed at another price; near rows shown twice.
+- **Checked:** see ADR-072 and the scorecard; both checks tried in the running app, in English and in Hindi at phone width, with invented purchases. **Not checked:** a real bill, the phone app on a phone.
+- **Open:** brands (M2) and salt names; 154 rows that are never compared; seven orders not read (single companies, cancer medicines); Hindi and Marathi wording unreviewed. The next revision is due in April 2027 (M7).
 
 ### Task (2026-12-29) — BimaNyay: the whole dispute (I6, branch `feat/bimanyay-whole-dispute`)
 - **Rules** in `packages/bimanyay/bimanyay/`: `dispute.py` (next step), `ombudsman_check.py` (conditions), `ombudsman_offices.py` (18 offices), `dispute_papers.py`, `dispute_letters.py`, `hearing_notes.py`; wording in `dispute_wording.py` and `hearing_wording.py`.
