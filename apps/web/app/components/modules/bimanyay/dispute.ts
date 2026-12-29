@@ -1,0 +1,138 @@
+import {
+  answersFromFields, followUpGap, rejectionFields, rupees, stillInForce,
+  type AppealFacts, type components, type FollowUpBase, type RejectionAnswers,
+} from "../../../shared/api-client";
+import type { Language } from "../../../shared/i18n/types";
+import { escapeHtml } from "../../../lib/letterExport";
+
+type Schemas = components["schemas"];
+export type DisputePlan = Schemas["DisputePlan"];
+export type Question = NonNullable<DisputePlan["questions"]>[number];
+export type Answer = NonNullable<Schemas["DisputeInput"]["answer"]>;
+
+/** What the person says after the first complaint, as the fields hold it (ADR-076). "" is not answered yet. Nothing of it is saved. */
+export interface DisputeForm {
+  sentOn: string;
+  answer: Answer;
+  answerOn: string;
+  reason: "" | "same" | "new";
+  reasonText: string;
+  category: string;
+  /** The answers only some types need; the ones the chosen type does not ask are not sent. */
+  rejection: RejectionAnswers;
+  letterDate: string;
+  /** "yes" | "no" | "unknown", as the main form's questions. */
+  fraud: string;
+  fraudFirst: string;
+  clause: string;
+  denied: string;
+  /** One paper on each line, as the insurer names them. */
+  papers: string;
+  wantedBy: string;
+  held: string[];
+  court: string;
+  repayment: string;
+  state: string;
+}
+
+const yesNo = (value: string): boolean | null => (value === "yes" ? true : value === "no" ? false : null);
+const orNull = (value: string): string | null => value.trim() || null;
+const answered = (v: boolean | null) => (v === true ? "yes" : v === false ? "no" : "unknown");
+/** Whether the insurer decided again: only then can its reason or its amount have changed. */
+export const decided = (answer: Answer) => answer === "REFUSED" || answer === "PART_PAID";
+
+export function startForm(earlier: AppealFacts, current: AppealFacts, sentOn: string): DisputeForm {
+  return {
+    sentOn,
+    answer: "NOTHING_YET",
+    answerOn: "",
+    reason: "",
+    reasonText: current.denial_reason_raw === earlier.denial_reason_raw ? "" : current.denial_reason_raw,
+    category: current.denial_category,
+    rejection: answersFromFields(current),
+    letterDate: "",
+    fraud: answered(current.fraud_alleged),
+    fraudFirst: "unknown",
+    clause: answered(current.policy_clause_cited),
+    denied: String(current.denied_or_deducted_amount),
+    papers: "",
+    wantedBy: "",
+    held: [],
+    court: "",
+    repayment: "",
+    state: "",
+  };
+}
+
+export function paperNames(text: string): string[] {
+  return [...new Set(text.split("\n").map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean))];
+}
+
+function newest(current: AppealFacts, f: DisputeForm): AppealFacts {
+  const denied = rupees(f.denied) ?? current.denied_or_deducted_amount;
+  const letter = { denied_or_deducted_amount: denied, insurer_letter_date: orNull(f.letterDate) };
+  if (f.reason !== "new") {
+    return { ...current, ...letter, ...stillInForce(current, { denied, reason: current.denial_reason_raw, clauseCited: current.policy_clause_cited }) };
+  }
+  const clauseCited = yesNo(f.clause);
+  return {
+    ...current,
+    ...letter,
+    denial_category: f.category,
+    denial_reason_raw: f.reasonText.trim(),
+    fraud_alleged: yesNo(f.fraud),
+    policy_clause_cited: clauseCited,
+    ...stillInForce(current, { denied, reason: f.reasonText, clauseCited }),
+    ...rejectionFields(f.category, f.rejection),
+  };
+}
+
+const asksFirstFraud = (base: FollowUpBase, f: DisputeForm) => base.fromSaved && decided(f.answer) && f.reason === "new" && f.fraud === "yes";
+
+/** The request body. A fact that belongs to another answer is left out, also when its field was filled in before. */
+export function disputeBody(base: FollowUpBase, f: DisputeForm) {
+  const repaid = (facts: AppealFacts): AppealFacts =>
+    facts.denial_category === "CASHLESS_REFUSED" && f.repayment ? { ...facts, repayment_claim_sent: f.repayment === "yes" } : facts;
+  // Until a complaint is sent there is no older letter to compare with: it is written from the newest facts.
+  const first = f.sentOn ? base.earlier : base.current;
+  const earlier = repaid(asksFirstFraud(base, f) && f.fraudFirst !== "unknown" ? { ...first, fraud_alleged: f.fraudFirst === "yes" } : first);
+  const asked = f.answer === "ASKED_FOR_PAPERS";
+  return {
+    earlier,
+    now: decided(f.answer) ? repaid(newest(base.current, f)) : earlier,
+    complaint_sent_on: orNull(f.sentOn),
+    answer: f.answer,
+    answer_on: f.answer === "NOTHING_YET" ? null : orNull(f.answerOn),
+    new_reason: decided(f.answer) && f.reason ? f.reason === "new" : null,
+    papers_asked_for: asked ? paperNames(f.papers) : [],
+    papers_wanted_by: asked ? orNull(f.wantedBy) : null,
+    papers_held: f.held,
+    court_case: yesNo(f.court),
+    state: orNull(f.state),
+  };
+}
+
+export type DisputeGap = "SENT" | "SENT_LATER" | "ANSWERED" | "ANSWER_LATER" | "ANSWER_TOO_EARLY" | "REASON" | "FIRST_FRAUD";
+
+/** What the person still has to say, or what does not fit, before the plan can be asked for. Dates are YYYY-MM-DD. */
+export function disputeGap(base: FollowUpBase, f: DisputeForm, today: string): DisputeGap | null {
+  if (f.sentOn > today) return "SENT_LATER";
+  if (f.answer === "NOTHING_YET") return null;
+  if (!f.sentOn) return "SENT";
+  if (!f.answerOn) return "ANSWERED";
+  if (f.answerOn > today) return "ANSWER_LATER";
+  if (f.answerOn < f.sentOn) return "ANSWER_TOO_EARLY";
+  if (!decided(f.answer) || f.reason !== "new") return null;
+  if (!f.reasonText.trim()) return "REASON";
+  return followUpGap({ ...base, needsFirstDate: false }, f.fraud, f.fraudFirst) ? "FIRST_FRAUD" : null;
+}
+
+/** The hearing notes as one plain page for the browser's own print dialog. */
+export function printableHearing(notes: NonNullable<DisputePlan["hearing"]>, lang: Language): string {
+  const sections = notes.sections.map((s) => `<h2>${escapeHtml(s.heading)}</h2>${s.lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}`).join("");
+  return (
+    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${escapeHtml(notes.title)}</title>` +
+    `<style>@page{margin:14mm}body{font:10.5pt/1.4 sans-serif;color:#000;background:#fff}h1{font-size:15pt;margin:0}h2{font-size:11.5pt;margin:9pt 0 2pt}p{margin:0 0 2pt;overflow-wrap:anywhere}</style></head>` +
+    `<body><h1>${escapeHtml(notes.title)}</h1><p>${escapeHtml(notes.about)}</p>${sections}<h2></h2><p>${escapeHtml(notes.footer)}</p></body></html>`
+  );
+}

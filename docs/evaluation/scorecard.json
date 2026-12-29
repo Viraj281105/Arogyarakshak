@@ -1135,6 +1135,22 @@
    "note": ""
   },
   {
+   "key": "ombudsman_offices",
+   "module": "bimanyay",
+   "name": "Offices of the Insurance Ombudsman",
+   "source": "Page of the Council for Insurance Ombudsmen, copied by hand",
+   "effective": "undated page, read on 2026-12-29",
+   "rows": 18,
+   "rows_with_place": 18,
+   "place": "page",
+   "expires_on": null,
+   "review_by": "2027-03-29",
+   "review_reason": "Our own choice: 90 days after the page was read. Offices move without notice",
+   "due": "2027-03-29",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
    "key": "nppa_ceilings",
    "module": "dawacheck",
    "name": "NPPA ceiling prices",

@@ -34,10 +34,14 @@ _SRC_BIMA_BHAROSA = (
 )
 _SRC_OMBUDSMAN = "Insurance Ombudsman Rules, 2017, rule 14(3)(b) (Council for Insurance Ombudsmen, text as amended to 09.11.2023, read 2026-12-27)"
 
+GRO_DAYS = 14
+OMBUDSMAN_YEAR_DAYS = 365
+OMBUDSMAN_SOURCE = _SRC_OMBUDSMAN
+
 _TIER_RULES = {
-    "LEVEL_1_GRO": ("Insurer GRO must resolve within 14 days", 14, _SRC_GRO),
+    "LEVEL_1_GRO": ("Insurer GRO must resolve within 14 days", GRO_DAYS, _SRC_GRO),
     "LEVEL_2_BIMA_BHAROSA": ("Insurer must answer a Bima Bharosa complaint within 14 days; counted here from the end of the GRO window", 14, _SRC_BIMA_BHAROSA),
-    "LEVEL_3_OMBUDSMAN": ("Ombudsman complaint limitation of one year (365 days)", 365, _SRC_OMBUDSMAN),
+    "LEVEL_3_OMBUDSMAN": ("Ombudsman complaint limitation of one year (365 days)", OMBUDSMAN_YEAR_DAYS, _SRC_OMBUDSMAN),
 }
 
 
@@ -186,10 +190,10 @@ def calculate_grievance_timeline(
             reply_date = None  # unreadable: fall back to the start date, and say so
 
     # Deadlines
-    gro_deadline = init_date + timedelta(days=14)
+    gro_deadline = init_date + timedelta(days=GRO_DAYS)
     bima_deadline = gro_deadline + timedelta(days=14)
     # Audit 2026-12-11 (REG-01): rule 14(3)(b) counts from the insurer's reply.
-    ombudsman_deadline = (reply_date or init_date) + timedelta(days=365)
+    ombudsman_deadline = (reply_date or init_date) + timedelta(days=OMBUDSMAN_YEAR_DAYS)
 
     def determine_status(deadline: date, tier_name: str) -> str:
         # A limitation period that has run out is overdue whatever stage the dispute is at.

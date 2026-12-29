@@ -22,6 +22,8 @@ from bimanyay.drafter import (
     draft_ombudsman_statement,
 )
 from bimanyay.tracker import calculate_grievance_timeline
+from bimanyay.dispute import plan_dispute
+from bimanyay.dispute_models import DisputeInput, DisputePlan
 from bimanyay.follow_up import FollowUpInput, FollowUpResult, draft_follow_up
 from bimanyay.deductions import DeductionMatchInput, DeductionMatchResult, match_deduction
 
@@ -68,6 +70,9 @@ __all__ = [
     "FollowUpInput",
     "FollowUpResult",
     "draft_follow_up",
+    "DisputeInput",
+    "DisputePlan",
+    "plan_dispute",
     "ClinicalReviewTrigger",
     "assess_clinical_review_need",
 ]

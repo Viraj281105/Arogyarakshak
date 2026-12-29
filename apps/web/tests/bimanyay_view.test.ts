@@ -100,7 +100,7 @@ describe('web BimaNyay does not preselect a rejection type', () => {
   });
 
   it('the follow-up form can show every type the first form offers', () => {
-    for (const src of [form, read('bimanyay', 'FollowUpLetter.tsx')]) assert.match(src, /<RejectionTypeOptions \/>/);
+    for (const src of [form, read('bimanyay', 'DisputePath.tsx')]) assert.match(src, /<RejectionTypeOptions \/>/);
   });
 
   it('every type with rules has a name, and both forms ask the questions its rules need', () => {
@@ -108,7 +108,7 @@ describe('web BimaNyay does not preselect a rejection type', () => {
     assert.deepStrictEqual(Object.keys(names).sort(), [...REJECTION_TYPES, 'OTHER'].sort());
     assert.equal(new Set(Object.values(names)).size, Object.keys(names).length);
     assert.match(form, /<RejectionQuestions [^>]*type=\{denialCategory\}/);
-    assert.match(read('bimanyay', 'FollowUpLetter.tsx'), /<RejectionQuestions [^>]*type=\{edits\.category\}/);
+    assert.match(read('bimanyay', 'DisputePath.tsx'), /<RejectionQuestions [^>]*type=\{form\.category\}/);
     assert.match(form, /\.\.\.rejectionFields\(denialCategory, rejection\)/);
     assert.match(form, /answerChanges\(saved, denialCategory, rejection\)/);
   });

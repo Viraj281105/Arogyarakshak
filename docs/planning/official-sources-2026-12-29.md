@@ -49,7 +49,7 @@ G = https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/
 | 8d | Tesseract hin, mar: https://github.com/tesseract-ocr/tessdata_best | 11.9 + 13.4 MB | K1 baseline | Apache 2.0; no scores found |
 | 8e | Surya 2.5: https://huggingface.co/datalab-to/surya-ocr-2.5 | 1.38 GB | K1 | Weights restricted (free under $5M funding/revenue). Hindi about 68-70%; Marathi not listed |
 | 8f | Indic doc parser: https://huggingface.co/spark-ux/indic-doc-parser | 1.9 GB | K1 | Own printed test: Hindi ~96, Marathi ~94. **Licence contradictory** |
-| 9a | Ombudsman offices: https://www.cioins.co.in/ombudsman | HTML, 18 centres, undated | I6 | Two linked Mumbai/Thane area annexes not opened |
+| 9a | Ombudsman offices: https://www.cioins.co.in/ombudsman | HTML, 18 centres, undated | I6 | Used (ADR-076). The two Mumbai/Thane area annexes are linked, not read in full |
 | 9b | IRDAI circulars: https://irdai.gov.in/circulars | All 31 pages checked | I1 | **No health master circular newer than 29 May 2024** (documentId 4942918) |
 | 9c | IRDAI circular on insurers' notes to the Ombudsman: https://irdai.gov.in/document-detail?documentId=9681522 | 241 KB, 23 July 2026 | I6 | On the current list |
 

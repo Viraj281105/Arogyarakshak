@@ -40,10 +40,11 @@ Rejected-claim flow (`app/telemetry/claim_flow_metrics.py`, v1.2). Every label i
 | `arogya_denial_letter_ocr_confidence` | none | histogram of the mean OCR confidence; 0.55 asks for a retake, 0.35 with nothing found refuses |
 | `arogya_deduction_matches_total`, `arogya_deduction_bill_lines` | `outcome` | `one_match`, `several_matches`, `no_match`, `too_many`; bill size histogram |
 | `arogya_followup_letters_total` | `reply_kind`, `outcome` | follow-up letters by what the insurer did |
+| `arogya_dispute_plans_total` | `step` | the next step given after the first complaint (ADR-076) |
 | `arogya_appeal_analyses_total` | `category`, `outcome`, `language` | denial analyses |
 | `arogya_deadline_timelines_total` | `language`, `tier` | timelines calculated, by current tier |
 
-The steps also open spans named `bimanyay.denial_letter.read`, `bimanyay.follow_up`, `bimanyay.deduction_match` and
+The steps also open spans named `bimanyay.denial_letter.read`, `bimanyay.follow_up`, `bimanyay.dispute`, `bimanyay.deduction_match` and
 `bimanyay.analyze` (attributes `arogya.*`: vocabulary words and counts only; the in-process scrubber and the collector
 still strip anything else).
 

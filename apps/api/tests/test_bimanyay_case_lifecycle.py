@@ -9,6 +9,7 @@ caller chooses to link to a case, not a breaking change to the existing feature.
 """
 
 import asyncio
+import logging
 import re
 
 import pytest
@@ -290,3 +291,43 @@ def test_checking_again_without_a_case_keeps_one_record_for_the_policy():
     assert len(kept("POL-AGAIN-2")) == 1
     linked = _with_session(lambda s: s.execute(select(BimaNyayCase).where(BimaNyayCase.case_id == case_id))).scalars().all()
     assert len(linked) == 1
+
+
+def test_a_dispute_is_planned_and_nothing_of_it_is_stored_or_logged(caplog):
+    """ADR-076: the state, the dates and the papers exist only for the call."""
+    from app.models import BimaNyayGrievance
+
+    facts = {
+        "policy_number": "SYN-DP-1", "insurer_name": "Synthetic Insurer", "policy_age_years": 6, "claimed_amount": 100000,
+        "denied_or_deducted_amount": 60000, "denial_category": "PED_NON_DISCLOSURE",
+        "denial_reason_raw": "Pre-existing disease not disclosed.", "diagnosis": "synthetic condition",
+        "fraud_alleged": False, "policy_clause_cited": True, "insurer_letter_date": "2026-10-04",
+    }
+    body = {
+        "earlier": facts, "now": facts, "complaint_sent_on": "2026-10-10", "answer": "REFUSED", "answer_on": "2026-11-20",
+        "court_case": False, "state": "Maharashtra", "papers_held": ["my_complaint"],
+    }
+
+    def rows():
+        return [len(_with_session(lambda s: s.execute(select(t.id))).scalars().all()) for t in (BimaNyayCase, BimaNyayGrievance)]
+
+    before = rows()
+    with caplog.at_level(logging.DEBUG):
+        res = client.post("/api/v1/bimanyay/dispute?language=mr", json=body)
+    assert res.status_code == 200, res.text
+    plan = res.json()
+    assert plan["office"]["status"] == "SPLIT" and len(plan["office"]["offices"]) == 3
+    assert [one["kind"] for one in plan["letters"]] == ["OMBUDSMAN_STATEMENT", "INSURER_REPLY"] and plan["hearing"]["sections"]
+    assert res.headers["cache-control"] == "no-store"
+    assert rows() == before
+    for private in ("SYN-DP-1", "Maharashtra", "2026-11-20", "synthetic condition"):
+        assert private not in caplog.text
+
+
+def test_a_dispute_that_does_not_fit_together_is_refused_with_the_reason():
+    facts = {
+        "policy_number": "SYN-DP-2", "insurer_name": "Synthetic Insurer", "policy_age_years": 1, "claimed_amount": 10, "denied_or_deducted_amount": 10,
+        "denial_category": "EXCLUSION_CLAUSE", "denial_reason_raw": "Excluded.", "diagnosis": "synthetic condition",
+    }
+    res = client.post("/api/v1/bimanyay/dispute", json={"earlier": facts, "now": facts, "answer": "REFUSED"})
+    assert res.status_code == 422 and "date you sent your complaint" in res.text
