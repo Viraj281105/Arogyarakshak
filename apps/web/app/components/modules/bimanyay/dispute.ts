@@ -138,3 +138,7 @@ export function printableHearing(notes: NonNullable<DisputePlan["hearing"]>, lan
     `<body><h1>${escapeHtml(notes.title)}</h1><p>${escapeHtml(notes.about)}</p>${sections}<h2></h2><p>${escapeHtml(notes.footer)}</p></body></html>`
   );
 }
+
+/** The same answers, whatever papers are ticked. */
+export const sameAnswers = (a: DisputeForm, b: DisputeForm): boolean =>
+  (Object.keys(a) as (keyof DisputeForm)[]).every((key) => key === "held" || a[key] === b[key]);

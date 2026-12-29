@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { disputeBody, disputeGap, paperNames, printableHearing, startForm, type DisputeForm } from "../app/components/modules/bimanyay/dispute";
+import { disputeBody, disputeGap, paperNames, printableHearing, sameAnswers, startForm, type DisputeForm } from "../app/components/modules/bimanyay/dispute";
 import type { AppealFacts, FollowUpBase } from "../app/shared/api-client";
 
 const FACTS: AppealFacts = {
@@ -113,7 +113,11 @@ test("a complaint that is not sent yet is written from the newest facts, not fro
 
 test("a plan is only shown for the answers and the language it was made for", () => {
   const panel = read("bimanyay", "DisputePath.tsx");
-  assert.match(panel, /shown\?\.lang === currentLang/);
-  assert.match(panel, /if \(key !== "held"\) \{\s*setShown\(null\);\s*turn\.current\+\+;/);
-  assert.match(panel, /if \(mine === turn\.current\) setShown\(result && \{ plan: result, lang: currentLang \}\)/);
+  assert.match(panel, /shown\?\.lang === currentLang && sameAnswers\(shown\.answers, form\) \? shown\.plan : null/);
+  assert.match(panel, /setShown\(result && \{ plan: result, lang: currentLang, answers: now \}\)/);
+  const asked = refused();
+  assert.ok(sameAnswers(asked, { ...asked, held: ["discharge summary"] as unknown as DisputeForm["held"] }), "a ticked paper keeps the plan");
+  for (const change of [{ answer: "PART_PAID" }, { answerOn: "2026-12-11" }, { court: "yes" }, { state: "Goa" }] as Partial<DisputeForm>[]) {
+    assert.ok(!sameAnswers(asked, { ...asked, ...change }), JSON.stringify(change));
+  }
 });

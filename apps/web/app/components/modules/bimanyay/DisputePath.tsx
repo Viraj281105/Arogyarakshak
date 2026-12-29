@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useRef, useState } from "react";
+import React, { useId, useState } from "react";
 import { Language, translations } from "../../../translations";
 import { useT } from "../../../i18n/useT";
 import { msg } from "../../../i18n/format";
@@ -12,7 +12,7 @@ import { STATES } from "../schemesetu/states";
 import { LetterActions } from "./LetterActions";
 import { RejectionQuestions, RejectionTypeOptions } from "./RejectionQuestions";
 import { formatDate, localToday } from "./SlaTimeline";
-import { decided, disputeBody, disputeGap, printableHearing, startForm, type Answer, type DisputeForm, type DisputeGap, type DisputePlan, type Question } from "./dispute";
+import { decided, disputeBody, disputeGap, printableHearing, sameAnswers, startForm, type Answer, type DisputeForm, type DisputeGap, type DisputePlan, type Question } from "./dispute";
 
 const ANSWERS: { id: Answer; label: string }[] = [
   { id: "NOTHING_YET", label: msg("No answer yet") },
@@ -72,9 +72,7 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
   const id = useId();
   const api = useApi<DisputePlan>();
   const [open, setOpen] = useState(false);
-  const [shown, setShown] = useState<{ plan: DisputePlan; lang: Language } | null>(null);
-  // Counts requests and changed answers, so a plan that arrives late is not shown for other answers.
-  const turn = useRef(0);
+  const [shown, setShown] = useState<{ plan: DisputePlan; lang: Language; answers: DisputeForm } | null>(null);
   const [gap, setGap] = useState<DisputeGap | null>(null);
   const [printBlocked, setPrintBlocked] = useState(false);
   const [form, setForm] = useState<DisputeForm | null>(() => {
@@ -85,15 +83,11 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
   const base = form && followUpBase(saved, checkedNow, form.sentOn);
   if (!form || !base) return null;
 
-  const plan = shown?.lang === currentLang ? shown.plan : null;
-  /** A changed answer takes the old result away; ticked papers only change what the letters list. */
+  // A changed answer hides the plan, also one that arrives after the change; ticked papers only change what the letters list.
+  const plan = shown?.lang === currentLang && sameAnswers(shown.answers, form) ? shown.plan : null;
   const set = <K extends keyof DisputeForm>(key: K, value: DisputeForm[K]) => {
     setForm({ ...form, [key]: value });
     setGap(null);
-    if (key !== "held") {
-      setShown(null);
-      turn.current++;
-    }
   };
   const again = decided(form.answer);
   const isNew = again && form.reason === "new";
@@ -104,9 +98,8 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
     const missing = disputeGap(from, now, localToday());
     setGap(missing);
     if (missing) return;
-    const mine = ++turn.current;
     const result = await api.execute(`/api/v1/bimanyay/dispute?language=${currentLang}`, { headers: caseAuthHeaders(caseToken), body: disputeBody(from, now) });
-    if (mine === turn.current) setShown(result && { plan: result, lang: currentLang });
+    setShown(result && { plan: result, lang: currentLang, answers: now });
   };
   /** An answer to a question goes into the form and asks for the plan again. */
   const reply = (key: (typeof QUESTION)[keyof typeof QUESTION]["field"], value: string) => {
