@@ -112,7 +112,7 @@ export function disputeBody(base: FollowUpBase, f: DisputeForm) {
   };
 }
 
-export type DisputeGap = "SENT" | "SENT_LATER" | "ANSWERED" | "ANSWER_LATER" | "ANSWER_TOO_EARLY" | "REASON" | "FIRST_FRAUD";
+export type DisputeGap = "SENT" | "SENT_LATER" | "ANSWERED" | "ANSWER_LATER" | "ANSWER_TOO_EARLY" | "AMOUNT" | "REASON" | "FIRST_FRAUD";
 
 /** What the person still has to say, or what does not fit, before the plan can be asked for. Dates are YYYY-MM-DD. */
 export function disputeGap(base: FollowUpBase, f: DisputeForm, today: string): DisputeGap | null {
@@ -122,7 +122,9 @@ export function disputeGap(base: FollowUpBase, f: DisputeForm, today: string): D
   if (!f.answerOn) return "ANSWERED";
   if (f.answerOn > today) return "ANSWER_LATER";
   if (f.answerOn < f.sentOn) return "ANSWER_TOO_EARLY";
-  if (!decided(f.answer) || f.reason !== "new") return null;
+  if (!decided(f.answer)) return null;
+  if (f.denied.trim() && rupees(f.denied) === null) return "AMOUNT";
+  if (f.reason !== "new") return null;
   if (!f.reasonText.trim()) return "REASON";
   return followUpGap({ ...base, needsFirstDate: false }, f.fraud, f.fraudFirst) ? "FIRST_FRAUD" : null;
 }

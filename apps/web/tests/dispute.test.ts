@@ -68,6 +68,8 @@ test("what is missing is said before anything is sent", () => {
   assert.equal(disputeGap(BASE, refused({ answerOn: "" }), TODAY), "ANSWERED");
   assert.equal(disputeGap(BASE, refused({ answerOn: "2026-11-09" }), TODAY), "ANSWER_TOO_EARLY");
   assert.equal(disputeGap(BASE, refused({ answerOn: "2026-12-30" }), TODAY), "ANSWER_LATER");
+  assert.equal(disputeGap(BASE, refused({ denied: "abc" }), TODAY), "AMOUNT");
+  assert.equal(disputeGap(BASE, refused({ denied: "" }), TODAY), null);
   assert.equal(disputeGap(BASE, refused({ reason: "new", reasonText: " " }), TODAY), "REASON");
   assert.equal(disputeGap(BASE, refused({ reason: "new", reasonText: "x" }), TODAY), null);
   const saved = { ...BASE, fromSaved: true };
@@ -112,6 +114,6 @@ test("a complaint that is not sent yet is written from the newest facts, not fro
 test("a plan is only shown for the answers and the language it was made for", () => {
   const panel = read("bimanyay", "DisputePath.tsx");
   assert.match(panel, /shown\?\.lang === currentLang/);
-  assert.match(panel, /if \(key !== "held"\) setShown\(null\)/);
-  assert.match(panel, /setShown\(result && \{ plan: result, lang: currentLang \}\)/);
+  assert.match(panel, /if \(key !== "held"\) \{\s*setShown\(null\);\s*turn\.current\+\+;/);
+  assert.match(panel, /if \(mine === turn\.current\) setShown\(result && \{ plan: result, lang: currentLang \}\)/);
 });

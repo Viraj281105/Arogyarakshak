@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import { Language, translations } from "../../../translations";
 import { useT } from "../../../i18n/useT";
 import { msg } from "../../../i18n/format";
@@ -28,6 +28,7 @@ const GAP: Record<DisputeGap, string> = {
   ANSWERED: msg("Enter the date you received the insurer's answer."),
   ANSWER_LATER: msg("The date of the insurer's answer is in the future. Check it."),
   ANSWER_TOO_EARLY: msg("The insurer's answer is dated before your complaint. Its first letter is not an answer to your complaint."),
+  AMOUNT: msg("Enter the amount as a number, for example 125000."),
   REASON: msg("Type the insurer's new reason, in the insurer's own words."),
   FIRST_FRAUD: msg("Say whether the insurer's first letter alleged fraud too, so the letter does not call it new when it is not."),
 };
@@ -72,6 +73,8 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
   const api = useApi<DisputePlan>();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState<{ plan: DisputePlan; lang: Language } | null>(null);
+  // Counts requests and changed answers, so a plan that arrives late is not shown for other answers.
+  const turn = useRef(0);
   const [gap, setGap] = useState<DisputeGap | null>(null);
   const [printBlocked, setPrintBlocked] = useState(false);
   const [form, setForm] = useState<DisputeForm | null>(() => {
@@ -87,7 +90,10 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
   const set = <K extends keyof DisputeForm>(key: K, value: DisputeForm[K]) => {
     setForm({ ...form, [key]: value });
     setGap(null);
-    if (key !== "held") setShown(null);
+    if (key !== "held") {
+      setShown(null);
+      turn.current++;
+    }
   };
   const again = decided(form.answer);
   const isNew = again && form.reason === "new";
@@ -98,8 +104,9 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
     const missing = disputeGap(from, now, localToday());
     setGap(missing);
     if (missing) return;
+    const mine = ++turn.current;
     const result = await api.execute(`/api/v1/bimanyay/dispute?language=${currentLang}`, { headers: caseAuthHeaders(caseToken), body: disputeBody(from, now) });
-    setShown(result && { plan: result, lang: currentLang });
+    if (mine === turn.current) setShown(result && { plan: result, lang: currentLang });
   };
   /** An answer to a question goes into the form and asks for the plan again. */
   const reply = (key: (typeof QUESTION)[keyof typeof QUESTION]["field"], value: string) => {

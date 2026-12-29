@@ -115,7 +115,7 @@ describe('mobile BimaNyay asks what the rules for a rejection type need', () => 
   it('both forms show the questions, and the answers are sent and kept', () => {
     const form = read('BimaNyayScreen.tsx');
     assert.match(form, /<RejectionQuestions [^>]*type=\{denialCategory\}/);
-    assert.match(read('bimanyay', 'FollowUpLetter.tsx'), /<RejectionQuestions [^>]*type=\{edits\.category\}/);
+    assert.match(read('bimanyay', 'DisputePath.tsx'), /<RejectionQuestions [^>]*type=\{form\.category\}/);
     assert.match(form, /\.\.\.rejectionFields\(denialCategory, rejection\)/);
     assert.match(form, /answerChanges\(saved, denialCategory, rejection\)/);
   });

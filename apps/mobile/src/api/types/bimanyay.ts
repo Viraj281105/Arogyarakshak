@@ -83,17 +83,6 @@ export interface BimaNyayTimelineResponse {
   timeline_events: GrievanceTimelineEvent[];
 }
 
-/** The reply to the insurer's answer to a first appeal (POST /api/v1/bimanyay/follow-up). */
-export interface FollowUpResult {
-  outcome: DisputeOutcome;
-  changes: string[];
-  grounds_now: string;
-  no_longer_relied_on: string[];
-  information_needed: string[];
-  questions_for_insurer: string[];
-  letter: string;
-}
-
 /** Part payment (POST /api/v1/bimanyay/deductions/match): arithmetic on the person's own bill lines and policy facts. */
 export interface DeductionMatchRequest {
   deducted_amount: number;

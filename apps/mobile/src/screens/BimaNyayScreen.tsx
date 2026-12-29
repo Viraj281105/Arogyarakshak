@@ -26,7 +26,7 @@ import { LetterReader } from './bimanyay/LetterReader';
 import { ActionTracker } from './tracking/ActionTracker';
 import { NextStep } from './bimanyay/NextStep';
 import { NextQuestion } from './bimanyay/NextQuestion';
-import { FollowUpLetter } from './bimanyay/FollowUpLetter';
+import { DisputePath } from './bimanyay/DisputePath';
 import { DeductionMatch } from './bimanyay/DeductionMatch';
 import { PolicyClauseCheck } from './bimanyay/PolicyClauseCheck';
 import type { ConfirmedLetter } from '../services/confirmFacts';
@@ -34,7 +34,7 @@ import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
 import {
   afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields, rupees,
-  type Asked, type AskedFacts, type ClaimFactInput, type QuestionKey, type RejectionAnswers,
+  type Asked, type AppealFacts, type AskedFacts, type ClaimFactInput, type QuestionKey, type RejectionAnswers,
 } from '../shared/api-client';
 import { rejectionTypeNames } from '../services/rejectionWords';
 import { Choice, RejectionQuestions } from './bimanyay/RejectionQuestions';
@@ -686,10 +686,11 @@ export const BimaNyayScreen: React.FC = () => {
       )}
       {/* Also without a check on this visit: the insurer's reply usually comes days later. */}
       {((result && analysedFacts) || appealFacts(saved)) && (
-        <FollowUpLetter
+        <DisputePath
           key={`${caseId ?? ''}:${result ? JSON.stringify(analysedFacts) : ''}`}
           saved={saved}
-          checkedNow={result ? analysedFacts : null}
+          checkedNow={result ? (analysedFacts as AppealFacts) : null}
+          sentOn={startDate}
           language={language}
         />
       )}

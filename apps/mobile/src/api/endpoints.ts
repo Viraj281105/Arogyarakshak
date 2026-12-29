@@ -4,9 +4,9 @@ import { billLinePaths, type components, type DeductionResult } from '../shared/
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
 import type { BillCheckResult, BillLinePayload } from '../services/medicineBill';
+import type { DisputeBody, DisputePlan } from '../services/dispute';
 import type { ClaimBody } from '../services/sheetFields';
 import {
-  FollowUpResult,
   CaseResponse,
   CaseCreatedResponse,
   UploadResponse,
@@ -198,8 +198,9 @@ export const api = {
       apiClient.get<{ human_clinical_statement_attached: boolean; annex_text: string }>(
         `/api/v1/bimanyay/cases/${enc(caseId)}/clinical-statements`
       ),
-    followUp: (data: unknown, language: string = 'en') =>
-      apiClient.post<FollowUpResult>(`/api/v1/bimanyay/follow-up?language=${encodeURIComponent(language)}`, data),
+    /** After the first complaint: the next step, its letters and papers. The API stores nothing (ADR-076). */
+    dispute: (data: DisputeBody, language: string = 'en') =>
+      apiClient.post<DisputePlan>(`/api/v1/bimanyay/dispute?language=${encodeURIComponent(language)}`, data),
     // Part payment: arithmetic on the lines the person sends; the API stores nothing.
     matchDeduction: (data: DeductionMatchRequest) =>
       apiClient.post<DeductionResult>('/api/v1/bimanyay/deductions/match', data),

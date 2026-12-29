@@ -4,17 +4,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Rules with sentences in them cannot live in the shared packages, so the phone holds a copy of the web's file.
- *  Everything from the start named here on must be the same (or that one block); the quotes may differ. */
+ *  The part named here must be the same; the quotes may differ. */
 const TWINS = [
-  ['lib/medicineBill.ts', 'services/medicineBill.ts', /^export /m],
+  ['lib/medicineBill.ts', 'services/medicineBill.ts', /^export [^]*/m],
   ['lib/policyClause.ts', 'services/policyClause.ts', /^const PROBLEMS[^]*?^};/m],
-  ['lib/policyClause.ts', 'services/policyClause.ts', /^const FOUND/m],
+  ['lib/policyClause.ts', 'services/policyClause.ts', /^const FOUND[^]*/m],
+  ['components/modules/bimanyay/dispute.ts', 'services/dispute.ts', /^export type DisputePlan[^]*?(?=\n\/\*\* The hearing notes)/m],
 ] as const;
 
 const body = (path: string, part: RegExp) => {
   const text = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-  const [found] = text.match(part) ?? [''];
-  return (found.endsWith('};') ? found : text.slice(text.search(part))).replace(/"/g, "'");
+  return (text.match(part)?.[0] ?? '').replace(/"/g, "'");
 };
 
 for (const [web, phone, part] of TWINS) {
