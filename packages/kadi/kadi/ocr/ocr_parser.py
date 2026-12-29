@@ -434,6 +434,7 @@ def _result(
     skipped_reasons: Optional[Dict[str, int]] = None,
     partial_reason: Optional[str] = None,
     second_pass: Optional[str] = None,
+    page_texts: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Builds the parser result, deriving line items only from real extracted text."""
     cleaned = (text or "").strip()
@@ -450,6 +451,8 @@ def _result(
         # uncertainty). Used to route low-confidence readings to human transcription.
         "ocr_segments": ocr_segments or [],
         "full_text_content": cleaned,
+        # The text page by page for a PDF, "" for a page that was not read; empty for a photo or a text file.
+        "page_texts": list(page_texts or []),
         # Line-item parsing lives in kadi.line_items so this parser and the heuristic
         # extraction fallback cannot produce conflicting rows for the same source line.
         "line_items": parse_line_items(cleaned) if extraction_ok else [],
@@ -868,4 +871,4 @@ def _parse_pdf(file_bytes: bytes, filename: str, file_type: str) -> Dict[str, An
             error = f"No text could be extracted. {reason_text}"
         info["pages_read"] = 0
         return _result("", filename, False, error, **info)
-    return _result(text, filename, True, ocr_segments=segments, **info)
+    return _result(text, filename, True, ocr_segments=segments, page_texts=[t or "" for t in page_texts], **info)

@@ -1,13 +1,11 @@
-"""DaaviSetu claim routes: pre-authorisation form generation, PDF and ZIP package
+"""DaaviSetu claim routes: the pre-authorisation information sheet and what the case proposes for it, PDF and ZIP package
 downloads, the claim-form schema, and insurer template inspection/filling."""
 
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, NoReturn, Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 
 from app.api.contract import file_response
 from app import daavisetu_playbooks as playbooks
@@ -17,16 +15,17 @@ from app.clinical.context import load_entity_records
 from app.config import settings
 from app.consent import require_case_consent
 from app.database import get_db
-from app.models import DaaviSetuClaim, KadiCase, KadiEntity
+from app.models import DaaviSetuClaim, KadiCase
+from app.services import daavisetu_claims as sheets
 from app.services.case_context import load_case_entities
-from app.services.daavisetu_claims import _claim_data_from_record
 from daavisetu.readiness import render_readiness_text
 # Import daavisetu packages
-from daavisetu.generator import generate_claim_package, generate_preauth_pdf, ClaimData, ClaimPackage
+from daavisetu.generator import ClaimPackage
 from daavisetu.package_assembler import build_claim_package_zip
 from daavisetu.schema import get_claim_form_json_schema
 from daavisetu.form_filler import fill_pdf_form, list_form_fields, FormFieldInfo, MalformedPdfError
 from daavisetu.fill_validation import validate_filled_pdf
+from daavisetu.sheet_progress import HOSPITAL_FIELDS, HospitalField, SheetProgress
 
 logger = logging.getLogger("arogyarakshak.api.daavisetu")
 router = APIRouter()
@@ -34,38 +33,54 @@ router = APIRouter()
 
 # --- Pydantic Schemas ---------------------------------------------------------
 class PreAuthFormRequest(BaseModel):
-    """Pre-authorization intake.
+    """What the person typed or said yes to. Nothing else reaches the sheet (ADR-069).
 
-    Optional fields fall back to entities extracted from the case, never to invented
-    values. If a field resolves to nothing the request is rejected with 422.
+    A field that is left out is never filled in from the case: the request is refused with 422, which names the fields
+    the case has an unconfirmed value for and the fields that are missing.
     """
 
-    policy_number: str = Field(..., min_length=1, description="Insurance policy ID")
-    patient_name: str = Field(..., min_length=1, description="Full name of the patient")
-    hospital_name: Optional[str] = Field(None, description="Network hospital name")
-    diagnosis: Optional[str] = Field(None, description="Clinical diagnosis or ICD-10 code")
-    treatment_plan: Optional[str] = Field(None, description="Proposed surgical/medical procedure")
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    policy_number: str = Field(..., min_length=1, max_length=60, description="Insurance policy ID")
+    patient_name: str = Field(..., min_length=1, max_length=200, description="Full name of the patient")
+    hospital_name: Optional[str] = Field(None, max_length=300, description="Network hospital name")
+    diagnosis: Optional[str] = Field(None, max_length=600, description="Clinical diagnosis or ICD-10 code")
+    treatment_plan: Optional[str] = Field(None, max_length=600, description="Proposed surgical/medical procedure")
     estimated_cost: Optional[float] = Field(
-        None, ge=0, description="Estimated treatment cost; defaults to the audited case total"
+        None, ge=0, le=1_000_000_000, allow_inf_nan=False, description="Estimated treatment cost in rupees"
     )
     sum_insured: Optional[float] = Field(
         None,
         ge=0,
+        le=1_000_000_000,
+        allow_inf_nan=False,
         description="Policy's maximum sum insured, as declared by the policyholder. "
         "Policy-limit validation (#84) is skipped when omitted.",
     )
+    left_for_hospital: List[HospitalField] = Field(
+        default_factory=list, max_length=len(HOSPITAL_FIELDS),
+        description="Fields the person leaves for the hospital on purpose. The sheet says so in the box.",
+    )
 
 
-def _first_entity(entities, entity_type: str) -> Optional[str]:
-    """Returns the first extracted entity name of a given type, if any."""
-    for entity in entities:
-        if entity.type == entity_type and entity.name:
-            return entity.name
-    return None
+def _refuse(message: str, **fields: Any) -> NoReturn:
+    raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"message": message, **fields})
 
+
+def _refuse_failed(failed: sheets.SheetCheckFailed) -> NoReturn:
+    _refuse(sheets.failed_message(failed.problems), failed_fields=[p.model_dump() for p in failed.problems])
 
 
 # --- Route Implementations ----------------------------------------------------
+
+@router.get("/cases/{case_id}/claim/progress", response_model=SheetProgress)
+async def sheet_progress(
+    case_id: str, case: KadiCase = Depends(require_case_access), db: AsyncSession = Depends(get_db)
+):
+    """What is on the sheet, what the case proposes and waits for a yes, and what is missing. Proposals are not values."""
+    require_case_consent(case)
+    return await sheets.progress_of(db, case)
+
 
 @router.post("/cases/{case_id}/claim", response_model=ClaimPackage, status_code=status.HTTP_200_OK)
 async def generate_pre_auth_form(
@@ -74,119 +89,41 @@ async def generate_pre_auth_form(
     case: KadiCase = Depends(require_case_access),
     db: AsyncSession = Depends(get_db),
 ):
-    """Pre-populates a cashless pre-authorization form based on user input and case entities."""
-    case = require_case_consent(case)
-
-    # 2. Gather entities extracted from this case's uploaded documents.
-    entities = await load_case_entities(db, case_id, module="daavisetu", context="entities")
-    
-    # Resolve each field: caller-supplied value, else an entity actually extracted from
-    # the uploaded document. There is no third tier — a pre-authorization form is filed
-    # with an insurer, so an invented hospital, diagnosis, treatment or cost is worse than
-    # refusing to generate the form.
-    hospital = req.hospital_name or _first_entity(entities, "hospital")
-    diagnosis = req.diagnosis or _first_entity(entities, "diagnosis")
-    treatment = req.treatment_plan or _first_entity(entities, "procedure")
-
-    estimated_cost = req.estimated_cost
-    if estimated_cost is None and case.total_charged > 0:
-        estimated_cost = case.total_charged
-
-    missing = [
-        name
-        for name, value in (
-            ("hospital_name", hospital),
-            ("diagnosis", diagnosis),
-            ("treatment_plan", treatment),
-            ("estimated_cost", estimated_cost),
-        )
-        if not value
-    ]
-    if missing:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail={
-                "message": (
-                    "Cannot generate a pre-authorization form: these fields were neither "
-                    "supplied nor found in the uploaded document. Provide them explicitly "
-                    "rather than accepting a default."
-                ),
-                "missing_fields": missing,
-            },
-        )
-
-    # 3. Create input and execute daavisetu claim generation
-    claim_input = ClaimData(
-        policy_number=req.policy_number,
-        patient_name=req.patient_name,
-        hospital_name=hospital,
-        diagnosis=diagnosis,
-        estimated_cost=estimated_cost,
-        treatment_plan=treatment,
-        sum_insured=req.sum_insured,
-    )
-
-    package = generate_claim_package(case_id=case_id, claim_input=claim_input)
-
-    # 4. Persist the submitted form. This is what the PDF download renders, so the
-    #    document the patient signs matches exactly what they submitted here.
-    def _apply(record: DaaviSetuClaim) -> None:
-        record.policy_number = claim_input.policy_number
-        record.patient_name = claim_input.patient_name
-        record.hospital_name = claim_input.hospital_name
-        record.diagnosis = claim_input.diagnosis
-        record.estimated_cost = claim_input.estimated_cost
-        record.treatment_plan = claim_input.treatment_plan
-        record.sum_insured = claim_input.sum_insured
-        record.status = package.status
-
-    async def _existing() -> Optional[DaaviSetuClaim]:
-        found = await db.execute(select(DaaviSetuClaim).where(DaaviSetuClaim.case_id == case_id))
-        return found.scalar_one_or_none()
-
-    claim_record = await _existing()
-    if claim_record is None:
-        claim_record = DaaviSetuClaim(id=package.claim_id, case_id=case_id)
-        db.add(claim_record)
-    _apply(claim_record)
-
+    """Makes the information sheet from the values sent, reads it back, and stores it. A value the case only proposes is
+    never used: leave a field out and the request is refused."""
+    require_case_consent(case)
     try:
-        await db.commit()
-    except IntegrityError:
-        # Two submissions of the same form raced (a double tap, a retry): the other one inserted the row first
-        # (unique case_id). Found by the load run. Keep the later submission's values on that row.
-        await db.rollback()
-        claim_record = await _existing()
-        if claim_record is None:
-            raise
-        _apply(claim_record)
-        await db.commit()
-
-    logger.info(
-        "[DaaviSetu] Persisted claim %s for case %s", claim_record.id, case_id
-    )
-    return package
+        return await sheets.submit_sheet(
+            db, case, req.model_dump(exclude={"left_for_hospital", "sum_insured"}), req.left_for_hospital, req.sum_insured
+        )
+    except sheets.SheetNotComplete as open_fields:
+        _refuse(open_fields.message, missing_fields=open_fields.missing, unconfirmed_fields=open_fields.unconfirmed)
+    except sheets.SheetCheckFailed as failed:
+        _refuse_failed(failed)
 
 
 async def _load_submitted_claim(case_id: str, db: AsyncSession) -> DaaviSetuClaim:
-    """Fetches the case's submitted claim, or raises 409 rather than guessing.
-
-    Shared by the PDF and ZIP-package downloads (#81): both must render strictly from
-    what was actually submitted via POST .../claim, never from a reconstructed default.
-    """
-    claim_result = await db.execute(
-        select(DaaviSetuClaim).where(DaaviSetuClaim.case_id == case_id)
-    )
-    claim_record = claim_result.scalar_one_or_none()
-    if claim_record is None:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=(
-                "No pre-authorization claim has been submitted for this case. "
-                f"POST /api/v1/daavisetu/cases/{case_id}/claim first."
-            ),
+    """The case's confirmed sheet, or 409: a download never starts from a reconstructed default."""
+    try:
+        return await sheets.sheet_to_print(db, case_id)
+    except sheets.NoSheet:
+        detail = (
+            "No pre-authorization claim has been submitted for this case. "
+            f"POST /api/v1/daavisetu/cases/{case_id}/claim first."
         )
-    return claim_record
+    except sheets.SheetNotConfirmed:
+        detail = (
+            "This sheet was made before every value had to be confirmed. Open DaaviSetu, check each value "
+            "and make the sheet again."
+        )
+    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+
+
+def _checked_pdf(record: DaaviSetuClaim) -> bytes:
+    try:
+        return sheets.sheet_pdf(record)
+    except sheets.SheetCheckFailed as failed:
+        _refuse_failed(failed)
 
 
 @router.get("/cases/{case_id}/claim/pdf", response_class=Response, responses=file_response("application/pdf"))
@@ -197,18 +134,13 @@ async def download_preauth_pdf(
 ):
     """Downloads the pre-authorisation information sheet (PDF), which is not an official form.
 
-    Renders strictly from the claim submitted via POST .../claim. Nothing on this form is
-    invented: a pre-authorization form is signed and filed with an insurer, so a
-    fabricated policy number or a placeholder patient name would be worse than no form.
-    If no claim has been submitted yet, this returns 409 rather than guessing.
+    Renders strictly from the claim submitted via POST .../claim, and reads the finished file back first (#82): if a
+    value is not found whole in its box, no file is returned and the answer (422) names the field.
     """
     require_case_consent(case)
     claim_record = await _load_submitted_claim(case_id, db)
-    claim_input = _claim_data_from_record(claim_record)
-
-    pdf_bytes = generate_preauth_pdf(claim_id=claim_record.id, claim_input=claim_input)
     return Response(
-        content=pdf_bytes,
+        content=_checked_pdf(claim_record),
         media_type="application/pdf",
         headers={"Content-Disposition": f"attachment; filename=preauth_{case_id}.pdf"},
     )
@@ -227,8 +159,7 @@ async def download_claim_package(
     """
     require_case_consent(case)
     claim_record = await _load_submitted_claim(case_id, db)
-    claim_input = _claim_data_from_record(claim_record)
-    pdf_bytes = generate_preauth_pdf(claim_id=claim_record.id, claim_input=claim_input)
+    pdf_bytes = _checked_pdf(claim_record)
 
     text_entities = await load_case_entities(
         db, case_id, ["document_text"], module="daavisetu", context="entities"
@@ -305,10 +236,13 @@ async def fill_claim_template(
     fields (#80). The template's AcroForm field names must match DaaviSetu's canonical
     names (patient_name, policy_number, hospital_name, diagnosis, treatment_plan,
     estimated_cost) — use POST /claim-template/inspect first to check a template's
-    actual field names before relying on this to fill it correctly."""
+    actual field names before relying on this to fill it correctly.
+
+    The filled file is read back (#82). If a value is wrong, cut off or not printable, or no field has a matching name,
+    no file is returned and the answer (422) names the fields. X-Fill-Check names the values the template has no field for."""
     require_case_consent(case)
     claim_record = await _load_submitted_claim(case_id, db)
-    claim_input = _claim_data_from_record(claim_record)
+    claim_input = sheets.claim_data_from_record(claim_record)
 
     template_bytes = await _read_template_upload(template)
     field_values = {
@@ -317,8 +251,10 @@ async def fill_claim_template(
         "hospital_name": claim_input.hospital_name,
         "diagnosis": claim_input.diagnosis,
         "treatment_plan": claim_input.treatment_plan,
-        "estimated_cost": f"{claim_input.estimated_cost:,.2f}",
+        "estimated_cost": "" if claim_input.estimated_cost is None else f"{claim_input.estimated_cost:,.2f}",
     }
+    # A box left for the hospital stays as it is on the template.
+    field_values = {name: value for name, value in field_values.items() if value}
     try:
         filled_bytes = fill_pdf_form(template_bytes, field_values)
         # #82: read the filled file back and check each value landed intact and printable.
@@ -326,6 +262,14 @@ async def fill_claim_template(
     except MalformedPdfError as e:
         # SEC-12: a corrupted/non-PDF upload is a client error, not a server crash.
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
+
+    if fill_check.nothing_filled:
+        _refuse("No field on this form has a name we can fill in, so no file was made.")
+    if fill_check.unfit_fields:
+        _refuse(
+            "The form was not filled in: some values would be wrong, cut off or unreadable on paper.",
+            failed_fields=[{"field": c.field_name, "reason": c.status} for c in fill_check.unfit_fields],
+        )
 
     return Response(
         content=filled_bytes,

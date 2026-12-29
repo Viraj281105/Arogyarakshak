@@ -2,6 +2,7 @@ import { apiClient } from './client';
 import { billLinePaths, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
+import type { ClaimBody } from '../services/sheetFields';
 import {
   FollowUpResult,
   CaseResponse,
@@ -9,7 +10,11 @@ import {
   UploadResponse,
   BillNyayAuditResponse,
   BillNyayAppealResponse,
-  DaaviSetuClaimRequest,
+  DaaviSetuSheetProgress,
+  InsurerQuestionRequest,
+  InsurerQuestionReply,
+  RefusedRequest,
+  RefusalHandedOver,
   DaaviSetuClaimResponse,
   BimaNyayAnalysisRequest,
   BimaNyayAnalysisResponse,
@@ -161,8 +166,17 @@ export const api = {
 
   // DaaviSetu Cashless Pre-Auth & Claims
   daavisetu: {
-    submitClaim: (caseId: string, data: DaaviSetuClaimRequest) =>
-      apiClient.post<DaaviSetuClaimResponse>(`/api/v1/daavisetu/cases/${caseId}/claim`, data),
+    // What the case can propose for each box. A proposal is not a value: only a yes puts it on the sheet (ADR-069).
+    sheetProgress: (caseId: string) =>
+      apiClient.get<DaaviSetuSheetProgress>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim/progress`),
+    submitClaim: (caseId: string, data: ClaimBody) =>
+      apiClient.post<DaaviSetuClaimResponse>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim`, data),
+    // Drafts a reply for the hospital desk. The question is not stored, and nothing is sent to the insurer.
+    answerInsurer: (caseId: string, data: InsurerQuestionRequest) =>
+      apiClient.post<InsurerQuestionReply>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim/question`, data),
+    // Puts the confirmed details of a refused request into the case, where BimaNyay reads them.
+    requestRefused: (caseId: string, data: RefusedRequest) =>
+      apiClient.post<RefusalHandedOver>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim/refused`, data),
 
     // ADR-011: documentation completeness — never an approval prediction.
     readiness: (caseId: string) =>

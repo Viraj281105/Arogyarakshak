@@ -125,7 +125,7 @@ def _bimanyay() -> List[ReferenceSet]:
 
 
 def _others() -> List[ReferenceSet]:
-    from daavisetu import readiness, schema
+    from daavisetu import readiness, schema, standard_form
     from dawacheck import prescription_translator, reference_data
     from schemesetu import thresholds, treatments
 
@@ -155,6 +155,9 @@ def _others() -> List[ReferenceSet]:
                      YEARLY_CHECK, _WAITS, note="Marked in the file as not clinically reviewed", files=(_data_path("schemesetu", "treatment_words"),)),
         ReferenceSet("preauth_sheet", "daavisetu", "Fields and checklist before admission", _OWN_LIST, "not applicable", len(schema.FORM_SECTIONS) + len(readiness.BASELINE_ITEMS), 0, "none",
                      YEARLY_CHECK, _WAITS + " (a hospital billing desk)"),
+        ReferenceSet("standard_cashless_form", "daavisetu", "Fields of the standard cashless form", f"IRDAI circular {standard_form.SOURCE.circular}, Part C", standard_form.SOURCE.issued,
+                     len(standard_form.FIELDS), sum(field.page > 0 for field in standard_form.FIELDS), "page of the circular",
+                     YEARLY_CHECK, "Our own yearly check. " + standard_form.SOURCE.not_known),
     ]
 
 

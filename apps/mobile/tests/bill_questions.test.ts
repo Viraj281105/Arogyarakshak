@@ -30,8 +30,10 @@ describe('mobile: what is worth asking the hospital', () => {
   });
 
   it('gives each tick box a name and a state', () => {
-    assert.match(view, /accessibilityRole="checkbox"/);
-    assert.match(view, /accessibilityState=\{\{ checked/);
+    const tickRow = readFileSync(join(process.cwd(), 'src', 'components', 'TickRow.tsx'), 'utf-8');
+    assert.match(view, /<TickRow/);
+    assert.match(tickRow, /accessibilityRole="checkbox"/);
+    assert.match(tickRow, /accessibilityState=\{\{ checked/);
   });
 
   it('writes the letter with the ticked points only, and drops it when a tick changes', () => {

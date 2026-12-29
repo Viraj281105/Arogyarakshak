@@ -24,6 +24,7 @@ export const Choice: React.FC<ChoiceProps> = ({ options, value, onPick }) => {
           title={name}
           size="sm"
           variant={value === option ? 'primary' : 'secondary'}
+          accessibilityState={{ selected: value === option }}
           onPress={() => onPick(option)}
           style={{ marginRight: spacing.xs, marginBottom: spacing.xs }}
         />

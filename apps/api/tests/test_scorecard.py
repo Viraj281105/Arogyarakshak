@@ -199,13 +199,19 @@ def test_coverage_is_counted_for_every_module():
 
 
 def test_coverage_follows_the_code(monkeypatch):
-    from dawacheck import reference_data
+    from dawacheck import reference_table
 
     before = {c.what: c.count for c in coverage()["dawacheck"]}
-    more = dict(reference_data.NPPA_REFERENCE_DATA, invented={**next(iter(reference_data.NPPA_REFERENCE_DATA.values())), "ingredient_base": "invented"})
-    monkeypatch.setattr(reference_data, "NPPA_REFERENCE_DATA", more)
+    table = reference_table.current_table()
+    invented = reference_table.row_from_record({"name": "Inventedol", "strength": "5 mg", "form": "Tablet", "unit": "1 Tablet", "price": "1.00"})
+    unreadable = reference_table.row_from_record({"name": "Unreadol", "strength": "", "form": "Tablet", "unit": "1 Tablet", "price": "1.00"})
+    more = reference_table.ReferenceTable((*table.rows, invented, unreadable))
+    monkeypatch.setattr(reference_table, "current_table", lambda: more)
     after = {c.what: c.count for c in coverage()["dawacheck"]}
-    assert sum(after.values()) > sum(before.values())
+    assert {what: after[what] - before[what] for what in before} == {
+        "Medicines with an NPPA ceiling": 2, "Of these, rows a bill can be compared with": 1, "Different ingredients": 2,
+        "Forms (tablet, capsule, ...)": 0, "Prescription short forms explained": 0,
+    }
 
 
 # --- Reference data (F2) ---------------------------------------------------------------------------------------------

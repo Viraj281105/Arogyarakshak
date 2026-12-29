@@ -625,7 +625,7 @@
      "data_set": null,
      "scored": "2026-12-26",
      "reader": "6517897",
-     "changed_since_score": false,
+     "changed_since_score": true,
      "pass_mark": "none fixed before the run",
      "met": null,
      "result_file": "docs/evaluation/bill-reading-codes-result.json",
@@ -803,19 +803,25 @@
     {
      "what": "Medicines with an NPPA ceiling",
      "count": 11,
-     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "counted_from": "dawacheck.reference_table.current_table",
      "note": "one row for each strength and form"
+    },
+    {
+     "what": "Of these, rows a bill can be compared with",
+     "count": 11,
+     "counted_from": "dawacheck.reference_table.current_table",
+     "note": "the others are shown, never compared"
     },
     {
      "what": "Different ingredients",
      "count": 6,
-     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "counted_from": "dawacheck.reference_table.current_table",
      "note": ""
     },
     {
      "what": "Forms (tablet, capsule, ...)",
      "count": 3,
-     "counted_from": "dawacheck.reference_data.NPPA_REFERENCE_DATA",
+     "counted_from": "dawacheck.reference_table.current_table",
      "note": ""
     },
     {
@@ -937,6 +943,12 @@
      "count": 6,
      "counted_from": "daavisetu.schema.FORM_SECTIONS",
      "note": "our own layout, not an insurer's form"
+    },
+    {
+     "what": "Fields of the standard cashless form",
+     "count": 92,
+     "counted_from": "daavisetu.standard_form.FIELDS",
+     "note": "20 for the family, the others stay empty for the doctor and the hospital"
     },
     {
      "what": "Insurers' forms in the package",
@@ -1192,6 +1204,22 @@
    "expires_on": null,
    "review_by": "2027-04-01",
    "review_reason": "Our own yearly check. The list waits for a review by a qualified person (a hospital billing desk)",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "standard_cashless_form",
+   "module": "daavisetu",
+   "name": "Fields of the standard cashless form",
+   "source": "IRDAI circular IRDA/HLT/REG/CIR/86/05/2019, Part C",
+   "effective": "2019-05-27",
+   "rows": 92,
+   "rows_with_place": 92,
+   "place": "page of the circular",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. We have not found a statement that this version is still in force. Your hospital or insurer may use another one.",
    "due": "2027-04-01",
    "reviewed_by": "nobody yet",
    "note": ""

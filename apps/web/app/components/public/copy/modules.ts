@@ -118,6 +118,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "Builds a readiness checklist of the kinds of documentation commonly requested, and marks each found or missing from the case's own evidence.",
       "Keeps every clinical fact at \"needs clinical confirmation\" until a named reviewer confirms it. Software never marks a clinical fact as satisfied.",
       "Puts the case and the policy details you enter on an information sheet (PDF) for the hospital's insurance desk. It is not an official form.",
+      "Prints the full standard cashless form on our own paper: you fill your part, and the boxes of the doctor and the hospital stay empty. It is not an official form, and you sign on the hospital's own.",
       "Compares the estimated cost with the sum insured you declare, and says nothing about the limit if you declare none.",
       "Fills your insurer's own fillable PDF if you supply it, and builds a ZIP with a manifest that lists what is not included.",
       "Lets you password-protect the PDF or ZIP in your browser before saving it.",
@@ -160,6 +161,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     does: [
       "Says one of three things: grounds to contest found, more information needed, or that these rules do not cover this kind of rejection. It gives a ground only where a published IRDAI rule that was in force on the date of the letter supports it.",
       "Lists the facts that would change the answer and the questions to ask the insurer in writing.",
+      "Can look for the clause the insurer names in your own policy, and shows its exact words and page beside the insurer's. It says so when the clause is not found or fits more than one place.",
       "Drafts a letter to the insurer's Grievance Redressal Officer, a summary of up to 2,000 characters for the Bima Bharosa portal, and an Ombudsman statement. These are templates, not language-model output.",
       "Writes the drafts in English, Hindi or Marathi.",
       "Computes the deadlines: 14 days for the grievance officer, 14 more for the insurer to answer on Bima Bharosa, and one year for an Ombudsman complaint, in calendar days.",
@@ -245,6 +247,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       `Resolves a brand name to a formulation in its curated subset of ${NPPA_REFERENCE_FORMULATIONS} NPPA Schedule-I formulations, using aliases and spelling matching; each strength has its own ceiling.`,
       "Establishes the price basis (per unit, per strip, per pack or line total) from your declaration or from what the document states, and converts to a price per unit only when the number of units is stated.",
       "Otherwise reports \"cannot compare\" with a plain reason.",
+      "Checks a whole medicine bill at once: it adds up what was paid above the ceilings, and lists every line it could not compare and why.",
       "Checks the medicines Kadi extracted from a case, or one you type in, and expands prescription shorthand (TDS, BD, HS) into plain language.",
     ],
     evidence: ["external", "rule-engine", "user-provided", "unevaluated"],

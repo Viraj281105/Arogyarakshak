@@ -237,11 +237,13 @@ def test_daavisetu_claim():
     upload_res = client.post(f"/api/v1/kadi/cases/{case_id}/upload", files=files)
     assert upload_res.status_code == 202
 
-    # 3. Call DaaviSetu claim endpoint. Clinical fields must be supplied explicitly —
-    #    the endpoint no longer invents a diagnosis or treatment plan.
+    # 3. Call DaaviSetu claim endpoint. Every value is typed or confirmed by the
+    #    person; nothing is taken from the document without a yes (ADR-069).
     payload = {
         "policy_number": "POL-DAAVI-7766",
         "patient_name": "Rekha Nair",
+        "hospital_name": "Apollo Hospital",
+        "estimated_cost": 45000,
         "diagnosis": "Acute Appendicitis (K35.8)",
         "treatment_plan": "Laparoscopic Appendectomy",
     }
@@ -251,7 +253,7 @@ def test_daavisetu_claim():
     assert data["claim_id"].startswith("CLAIM-")
     assert data["status"] == "ready_for_review"
 
-    # Every field must round-trip verbatim; hospital comes from the uploaded document.
+    # Every field must round-trip verbatim.
     form = data["form_data"]
     assert form["policy_number"] == "POL-DAAVI-7766"
     assert form["patient_name"] == "Rekha Nair"
@@ -315,6 +317,8 @@ def test_daavisetu_pdf_download():
         "policy_number": "POL-STAR-774411",
         "patient_name": "Viraj Jadhao",
         "hospital_name": "Apollo Hospital",
+        "diagnosis": "Appendicitis",
+        "estimated_cost": 45000,
         "treatment_plan": "Laparoscopic Appendectomy",
     }
     claim_res = client.post(f"/api/v1/daavisetu/cases/{case_id}/claim", json=claim_payload)
@@ -960,6 +964,7 @@ SUBMITTED_CLAIM = {
     "hospital_name": "Ruby Hall Clinic",
     "diagnosis": "Acute Appendicitis (K35.8)",
     "treatment_plan": "Laparoscopic Appendectomy",
+    "estimated_cost": 19400.0,
 }
 
 
@@ -1016,15 +1021,15 @@ def test_daavisetu_pdf_contains_no_fabricated_values():
 
     # "Patient" appears in static labels, so assert on the value cell specifically:
     # the form must show the submitted name, not the placeholder.
-    assert "1. PATIENT FULL NAME Sunita Deshmukh" in text
-    assert "1. PATIENT FULL NAME Patient" not in text
+    assert "Name of the Patient: Sunita Deshmukh" in text
+    assert "Name of the Patient: Patient" not in text
 
 
 def test_daavisetu_estimated_cost_persisted_from_submission():
     """Cost shown on the form is the one captured at submission time."""
     case_id, package = _case_with_submitted_claim()
     expected = package["form_data"]["estimated_cost"]
-    assert expected == 19400.0  # 900 + 18500 from CLAIM_DOC
+    assert expected == 19400.0
 
     text = _pdf_text(client.get(f"/api/v1/daavisetu/cases/{case_id}/claim/pdf").content)
     assert "INR 19,400.00" in text
@@ -1056,7 +1061,7 @@ def test_daavisetu_claim_is_persisted_not_just_echoed():
     assert row.hospital_name == SUBMITTED_CLAIM["hospital_name"]
     assert row.diagnosis == SUBMITTED_CLAIM["diagnosis"]
     assert row.treatment_plan == SUBMITTED_CLAIM["treatment_plan"]
-    assert row.status == "ready_for_review"
+    assert row.status == "confirmed"
 
 
 def test_daavisetu_pdf_requires_a_submitted_claim():
@@ -1118,7 +1123,7 @@ def test_claim_form_schema_endpoint_is_case_independent():
     res = client.get("/api/v1/daavisetu/claim-form-schema")
     assert res.status_code == 200
     schema = res.json()
-    assert schema["properties"]["patient_name"]["x-form-section"] == "1. PATIENT FULL NAME"
+    assert schema["properties"]["patient_name"]["x-form-section"] == "Name of the Patient:"
     assert schema["properties"]["sum_insured"]["x-form-group"] == "policy"
 
 
@@ -1586,8 +1591,9 @@ def test_claim_partial_gaps_are_named_precisely():
         json={"policy_number": "POL-2", "patient_name": "Asha Rao"},
     )
     assert res.status_code == 422
-    # hospital and cost resolved from the document; only the clinical fields are missing.
     assert set(res.json()["detail"]["missing_fields"]) == {"diagnosis", "treatment_plan"}
+    # The document has a hospital and a total, but nobody said yes to them (ADR-069).
+    assert set(res.json()["detail"]["unconfirmed_fields"]) == {"hospital_name", "estimated_cost"}
 
 
 def test_generated_pdf_contains_no_fabricated_placeholder_text():
@@ -1961,13 +1967,16 @@ def test_end_to_end_document_drives_every_module_consistently():
     reasons = {i["item_name"]: i["not_benchmarked_reason"] for i in audit["audit_items"] if not i["benchmarked"]}
     assert "per day" in reasons["ICU"] and "per visit" in reasons["OPD Consultation"]
 
-    # 4. DaaviSetu: hospital/diagnosis/cost flow from Kadi without being re-invented
+    # 4. DaaviSetu: hospital, diagnosis and cost are proposed from Kadi, and go on the sheet once the person says yes
+    fields = client.get(f"/api/v1/daavisetu/cases/{case_id}/claim/progress").json()["fields"]
+    proposed = {f["field"]: f["proposals"][0]["value"] for f in fields if f["state"] == "waiting"}
     claim = client.post(
         f"/api/v1/daavisetu/cases/{case_id}/claim",
         json={
             "policy_number": "POL-INT-4242",
             "patient_name": "Meera Iyer",
             "treatment_plan": "Laparoscopic Cholecystectomy",
+            **{name: proposed[name] for name in ("hospital_name", "diagnosis", "estimated_cost")},
         },
     )
     assert claim.status_code == 200, claim.text

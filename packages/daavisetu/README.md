@@ -8,12 +8,14 @@
 
 DaaviSetu bridges the gap between patient hospital records and private insurer paperwork:
 - **Pre-Authorization Form Generation (`daavisetu/generator.py`)**:
-  - Ingests patient context, estimated procedural costs, hospital details, and treating doctor diagnosis from **Kadi**.
-  - Maps fields directly into standardized insurer cashless pre-authorization request schemas.
+  - Makes a one-page information sheet for the hospital's insurance desk. It is not an official or insurer form.
+  - Holds only values the person typed or said yes to (`sheet_progress.py`), and is read back before it is handed over (`sheet_readback.py`, ADR-069).
+- **Questions from the insurer (`insurer_questions.py`)**:
+  - Lists the confirmed details and papers that answer a question and drafts a reply. It makes no medical statement.
 - **Reimbursement Claim Packaging**:
   - Assembles itemized bill summaries, diagnostic reports, and patient identification into a submission-ready PDF package for manual upload to insurer portals.
 - **Explicit Boundary**:
-  - DaaviSetu governs the **pre-claim submission** phase. If an insurer repudiates or deducts from the claim, the dispute is handed off to **BimaNyay**.
+  - DaaviSetu governs the **pre-claim submission** phase. If an insurer repudiates or deducts from the claim, the confirmed details are handed to **BimaNyay** through the shared claim record.
 
 ---
 

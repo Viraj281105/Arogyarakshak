@@ -489,6 +489,11 @@ Marathi to `src/translations/ui.ts`. A component that renders `tr()` text must c
 `useTranslation()`. If the string is not user-facing, add it to the scanner's exclusions with a
 reason rather than wrapping it.
 
+### The phone build stops with "is left out of the release build"
+The file named asks for a part of React Native that the build removes to save room (ADR-070). Delete that name from the list in
+`apps/mobile/scripts/leave-out-parts.js`, start Metro once with `--clear`, and measure the bundle again: `FlatList` costs about 51 KB.
+"Name the parts of react-native" means the file takes the whole module; import the parts by name instead.
+
 ### A Dependabot group update proposes a new `react-native` or `expo` version
 Do not merge it. Every `expo-*` package and `react-native` move together with the Expo SDK. Take the
 safe updates by hand (`npm update <name>` in the app) and close the rest.

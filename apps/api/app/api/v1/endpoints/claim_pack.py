@@ -32,9 +32,8 @@ from app.models import (
 )
 from app.services.case_context import load_case_entities
 from app.services.billnyay_audit import build_case_audit
-from app.services.daavisetu_claims import claim_data_from_record
+from app.services.daavisetu_claims import CONFIRMED, SheetCheckFailed, sheet_pdf
 from app.services.dawacheck_benchmarks import build_case_medicine_benchmarks
-from daavisetu.generator import generate_preauth_pdf
 from daavisetu.readiness import render_readiness_text
 
 logger = logging.getLogger("arogyarakshak.api.claim_pack")
@@ -148,9 +147,13 @@ async def download_claim_pack(
     claim = (
         await db.execute(select(DaaviSetuClaim).where(DaaviSetuClaim.case_id == case_id))
     ).scalar_one_or_none()
-    preauth_pdf = (
-        generate_preauth_pdf(claim_id=claim.id, claim_input=claim_data_from_record(claim)) if claim else None
-    )
+    # Only a sheet the person confirmed and that reads back (ADR-069); otherwise the pack says why it is not there.
+    preauth_pdf = None
+    if claim and claim.status == CONFIRMED:
+        try:
+            preauth_pdf = sheet_pdf(claim)
+        except SheetCheckFailed:
+            pass
 
     zip_bytes = build_claim_pack_zip(
         ClaimPackInput(
