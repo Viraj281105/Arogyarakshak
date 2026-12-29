@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from schemesetu import rules
 from schemesetu.dialect_normalizer import normalize_state_name
-from schemesetu.places import place_of
+from schemesetu.places import place_of, takes_part_in_pmjay
 from schemesetu.thresholds import MJPJAY, PMJAY, Citation, format_inr
 
 logger = logging.getLogger("SchemeSetu.Agent")
@@ -33,9 +33,12 @@ class EligibilityRequest(BaseModel):
     is_asha_or_anganwadi_family: Optional[bool] = Field(
         None, description="A family member is an ASHA, Anganwadi Worker or Anganwadi Helper"
     )
-    # Asked by the household check (ADR-068). None = the app did not ask, and the result is what it was before.
+    # Asked by the household check (ADR-068). None = the app did not ask, which counts the same as "not sure" (ADR-073).
     on_pmjay_list: Optional[ThreeWay] = Field(None, description="What the official PM-JAY check or a help desk said about the family")
     maharashtra_ration_card: Optional[ThreeWay] = Field(None, description="The family has a ration card issued by Maharashtra")
+    maharashtra_special_group: Optional[ThreeWay] = Field(
+        None, description="Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)"
+    )
 
 
 # Inputs the API accepts that influence no verdict. `category` and `medical_need` are not
@@ -90,8 +93,12 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
     senior = request.has_member_aged_70_or_above
     worker = request.is_asha_or_anganwadi_family
     listed = _KNOWN.get(request.on_pmjay_list)
-    outcomes = {rules.pmjay_family(worker, listed).outcome, rules.pmjay_aged_70(senior).outcome}
-    outcome = next(o for o in ("QUALIFIES", "ONE_STEP", "DOES_NOT_QUALIFY") if o in outcomes)
+    takes_part = takes_part_in_pmjay(request.location_state)
+    rulings = [
+        rules.pmjay_where_it_runs(ruling, takes_part) for ruling in (rules.pmjay_family(worker, listed), rules.pmjay_aged_70(senior))
+    ]
+    outcome = next(o for o in ("QUALIFIES", "ONE_STEP", "DOES_NOT_QUALIFY") if o in {r.outcome for r in rulings})
+    because = {r.because for r in rulings}
     listing, worker_criterion, age_criterion = PMJAY.criteria_not_evaluated
 
     decided: List[str] = []
@@ -126,6 +133,17 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
             "and nobody is an ASHA, Anganwadi Worker or Anganwadi Helper. The cited sources name no other way to qualify. "
             f"If you think the list is wrong, ask a help desk to check it again. {income_note}"
         )
+    elif "STATE_NOT_TAKING_PART" in because:
+        decided = []
+        reason = (
+            f"{' '.join(grounds)} But the National Health Authority wrote in its 2026 FAQ (page 5) that West Bengal has not "
+            f"participated in PM-JAY thus far and that a card cannot be made there as of now. Ask on 14555 whether that has changed. {income_note}"
+        )
+    elif "PMJAY_STATE_NOT_KNOWN" in because:
+        decided = []
+        reason = (
+            f"{' '.join(grounds)} But one state does not take part in PM-JAY, and the place you gave is not clearly one state. {income_note}"
+        )
     elif listed is None:
         unanswered = " A question not answered here could still decide it." if None in (senior, worker) else ""
         reason = (
@@ -150,36 +168,64 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
     )
 
 
+_ORDER = "The Maharashtra order of 28 July 2023"
 _MJPJAY_REASONS = {
-    "MAHARASHTRA_FAMILY": f"You live in Maharashtra and have a ration card from there. {MJPJAY.official_basis}",
-    "LIVES_ELSEWHERE": "The scheme covers families in Maharashtra. You live in another state and have no ration card from Maharashtra.",
+    "MAHARASHTRA_FAMILY": f"You live in Maharashtra and have a ration card from there. {_ORDER} covers every such family, whatever the colour of the card.",
+    "MAHARASHTRA_SPECIAL_GROUP": (
+        f"Someone belongs to a special group that {_ORDER[0].lower()}{_ORDER[1:]} names (page 3). For journalists and registered "
+        "construction workers it names the family too; for the others only the person."
+    ),
+    "LIVES_ELSEWHERE": (
+        "The scheme covers families in Maharashtra. You live in another state, have no ration card from Maharashtra and belong to "
+        "none of its special groups. If you have a domicile certificate from Maharashtra, ask the Arogyamitra. "
+        "People hurt in a road accident in the border area of Maharashtra are covered up to Rs 1 lakh, wherever they live."
+    ),
     "STATE_NOT_KNOWN": "The scheme covers families in Maharashtra. The place you gave is not clearly one state.",
     "RATION_CARD_NOT_KNOWN": (
-        "You live in Maharashtra. One cited page describes the people covered as all families, another as ration card "
-        "holders, so whether your family has a ration card can decide it."
+        f"You live in Maharashtra. {_ORDER} covers families with a ration card, and families without one who show a domicile "
+        "certificate or a certificate from the tahsildar. Find out which of these your family has."
     ),
     "NO_RATION_CARD": (
-        "You live in Maharashtra without a ration card from there. One cited page describes the people covered as all "
-        "families, another as ration card holders, so ask the Arogyamitra which proof is accepted."
+        f"You live in Maharashtra without a ration card from there. {_ORDER} covers such families too, when they show a domicile "
+        "certificate or a certificate from the tahsildar, and a photo identity card."
     ),
     "CARD_STATE_NOT_KNOWN": "The scheme covers families in Maharashtra. A ration card issued by Maharashtra could still matter.",
     "CARD_BUT_LIVES_ELSEWHERE": (
-        "You have a ration card from Maharashtra but live in another state. The cited pages do not say whether that is "
-        "covered, so ask the Arogyamitra."
+        f"You have a ration card from Maharashtra but live in another state. {_ORDER} speaks of families in the state and does not "
+        "say whether you are covered, so ask the Arogyamitra."
+    ),
+    "SPECIAL_GROUP_NOT_KNOWN": (
+        "The scheme covers families in Maharashtra, and a few special groups wherever they live, for example construction workers "
+        "registered with the Maharashtra welfare board. You did not say whether someone belongs to one."
     ),
 }
 
 
-def _mjpjay_result_with_ration_card(request: EligibilityRequest, income_note: str) -> SchemeResult:
-    """MJPJAY when the person was asked about the ration card (ADR-068)."""
-    ruling = rules.mjpjay_family(place_of(request.location_state), _KNOWN.get(request.maharashtra_ration_card))
-    certain = ruling.outcome != "ONE_STEP"
+def _how_the_place_was_read(typed: str) -> str:
+    """A city, a Devanagari name or a misspelling that was taken for Maharashtra is said back to the person."""
+    read = normalize_state_name(typed)
+    if not read.was_normalized:
+        return ""
+    known = read.normalization_basis == "devanagari_or_spelling_variant"
+    return f' (Interpreted "{read.original_input}" as Maharashtra, from {"a known spelling" if known else "the city name you entered"}.)'
+
+
+def _mjpjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult:
+    """MJPJAY by the same rule as the household check. A fact the app did not ask about counts as not known (ADR-073)."""
+    place = place_of(request.location_state)
+    ruling = rules.mjpjay_family(place, _KNOWN.get(request.maharashtra_ration_card), _KNOWN.get(request.maharashtra_special_group))
+    decided = {
+        "MAHARASHTRA_FAMILY": ["state_of_residence", "maharashtra_ration_card"],
+        "MAHARASHTRA_SPECIAL_GROUP": ["maharashtra_special_group"],
+        "LIVES_ELSEWHERE": ["state_of_residence", "maharashtra_ration_card", "maharashtra_special_group"],
+    }
+    note = _how_the_place_was_read(request.location_state) if place == "MAHARASHTRA" else ""
     return SchemeResult(
         scheme_name=MJPJAY.scheme_name,
         estimated_eligibility=_VERDICT[ruling.outcome],
-        reason=f"{_MJPJAY_REASONS[ruling.because]} Your answers were not verified against documents. {income_note}",
+        reason=f"{_MJPJAY_REASONS[ruling.because]}{note} Your answers were not verified against documents. {income_note}",
         claim_guide_steps=[] if ruling.outcome == "DOES_NOT_QUALIFY" else list(MJPJAY.verification_steps),
-        criteria_evaluated=["state_of_residence", "maharashtra_ration_card"] if certain else [],
+        criteria_evaluated=decided.get(ruling.because, []),
         criteria_not_evaluated=MJPJAY.criteria_not_evaluated + UNUSED_INPUTS,
         criteria_provenance=MJPJAY.provenance,
         sources=MJPJAY.citations,
@@ -187,46 +233,7 @@ def _mjpjay_result_with_ration_card(request: EligibilityRequest, income_note: st
 
 
 def check_eligibility(request: EligibilityRequest) -> List[SchemeResult]:
-    """Check eligibility across PMJAY and MJPJAY based on intake data."""
-    logger.info(f"[SchemeSetu] Assessing eligibility for state: {request.location_state}")
+    """Both schemes, by the same rules as the household check."""
+    logger.info("[SchemeSetu] Assessing eligibility")
     income_note = _income_note(request.income)
-
-    # MJPJAY's state check is an exact match against {"maharashtra", "mh"}. Without
-    # normalization, a Devanagari ("महाराष्ट्र"), misspelled ("Maharastra"), or
-    # city-name ("Mumbai") input silently fails the check with no explanation — MJPJAY
-    # just does not appear, indistinguishable from genuinely not qualifying. See
-    # dialect_normalizer.py for what this table does and does not cover.
-    state_normalization = normalize_state_name(request.location_state)
-    matching_state = state_normalization.normalized or request.location_state
-
-    # PMJAY (national): the official list, a member aged 70+ or an ASHA/Anganwadi family decides it.
-    results = [_pmjay_result(request, income_note)]
-
-    if request.maharashtra_ration_card is not None:
-        return results + [_mjpjay_result_with_ration_card(request, income_note)]
-
-    # MJPJAY (Maharashtra) for an app that does not ask about the ration card: stated residence decides, as before.
-    if MJPJAY.applies_to_state(matching_state):
-        normalization_note = ""
-        if state_normalization.was_normalized:
-            normalization_note = (
-                f' (interpreted "{state_normalization.original_input}" as Maharashtra'
-                f" based on {'a known spelling/Devanagari variant' if state_normalization.normalization_basis == 'devanagari_or_spelling_variant' else 'the city name you entered'})"
-            )
-        results.append(
-            SchemeResult(
-                scheme_name=MJPJAY.scheme_name,
-                estimated_eligibility="eligible",
-                reason=(
-                    f"Stated residence is Maharashtra{normalization_note}. {MJPJAY.official_basis} "
-                    f"Residence was not verified against documents. {income_note}"
-                ),
-                claim_guide_steps=list(MJPJAY.verification_steps),
-                criteria_evaluated=["state_of_residence"],
-                criteria_not_evaluated=MJPJAY.criteria_not_evaluated + UNUSED_INPUTS,
-                criteria_provenance=MJPJAY.provenance,
-                sources=MJPJAY.citations,
-            )
-        )
-
-    return results
+    return [_pmjay_result(request, income_note), _mjpjay_result(request, income_note)]

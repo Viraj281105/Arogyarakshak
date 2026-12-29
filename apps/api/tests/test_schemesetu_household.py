@@ -30,7 +30,9 @@ def test_a_full_set_of_answers_gives_results_a_list_and_a_path_when_refused():
         "PMJAY_FAMILY": "DOES_NOT_QUALIFY", "PMJAY_AGED_70": "QUALIFIES", "MJPJAY_FAMILY": "QUALIFIES",
     }
     assert body["open_questions"] == []
-    assert [i["key"] for i in body["carry"]] == ["RATION_CARD", "PMJAY_CARD_AGED_70"]
+    assert [i["key"] for i in body["carry"]] == [
+        "RATION_CARD", "PHOTO_ID", "GOVERNMENT_EMPLOYEE_DECLARATION", "AADHAAR_AGED_70", "PMJAY_CARD_AGED_70",
+    ]
     assert [r["scheme"] for r in body["if_refused"]["rules_to_show"]] == ["PMJAY_AGED_70", "MJPJAY_FAMILY"]
 
 
@@ -52,8 +54,16 @@ def verdicts(**extra):
     return {r["scheme_name"].split(" ")[0]: r["estimated_eligibility"] for r in body}
 
 
-def test_a_client_that_does_not_know_the_new_questions_gets_what_it_got_before():
-    assert verdicts() == {"PMJAY": "ambiguous", "MJPJAY": "eligible"}
+def test_a_client_that_does_not_ask_about_the_card_gets_the_same_open_answer_as_the_household_check():
+    """Until ADR-073 this route said "eligible" where the household check said "one step"."""
+    assert verdicts() == {"PMJAY": "ambiguous", "MJPJAY": "ambiguous"}
+    household = client.post(URL, json={"location_state": "Maharashtra"}).json()["schemes"]
+    assert {s["key"]: s["outcome"] for s in household}["MJPJAY_FAMILY"] == "ONE_STEP"
+
+
+def test_the_older_route_uses_the_special_group_answer():
+    assert verdicts(location_state="Goa", maharashtra_ration_card="no", maharashtra_special_group="yes")["MJPJAY"] == "eligible"
+    assert verdicts(location_state="Goa", maharashtra_ration_card="no", maharashtra_special_group="no")["MJPJAY"] == "ineligible"
 
 
 @pytest.mark.parametrize("card,expected", [("yes", "eligible"), ("no", "ambiguous"), ("not_sure", "ambiguous")])

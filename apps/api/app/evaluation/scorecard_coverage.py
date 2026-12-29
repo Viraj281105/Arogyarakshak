@@ -87,12 +87,13 @@ def _dawacheck() -> List[Count]:
 
 
 def _schemesetu() -> List[Count]:
-    from schemesetu import thresholds
+    from schemesetu import thresholds, treatments
 
     schemes = thresholds.SCHEME_CRITERIA
     return [
         Count("Schemes", len(schemes), "schemesetu.thresholds.SCHEME_CRITERIA", ", ".join(scheme.short_name for scheme in schemes)),
         Count("Official pages cited", sum(len(scheme.citations) for scheme in schemes), "schemesetu.thresholds.SCHEME_CRITERIA"),
+        Count("Treatments in the Maharashtra list", len(treatments.load_treatments()), "schemesetu.treatments"),
         Count("Schemes with an open gap in the sources", sum(bool(scheme.verification_gaps) for scheme in schemes), "schemesetu.thresholds.SCHEME_CRITERIA"),
     ]
 

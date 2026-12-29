@@ -76,7 +76,7 @@ IndicXlit or IndicSBERT in production, or any user study. None of these exist ye
 | DawaCheck | accuracy / ceiling accuracy | 0.942 / 1.000 | 52 rows |
 | Appeal completeness | mean score (justification 0.107) | 0.551 | 75 letters |
 | Grounding detector | precision / recall | 1.000 / 0.882 | 18 letters |
-| Retrieval | MRR / abstention | 0.607 / 0.952 | 63 queries |
+| Retrieval | MRR / abstention | 0.615 / 0.952 | 63 queries |
 | Context reuse | modelled DPR | 0.842 | 5 scenarios, 22 reads |
 
 Report the weak results (CRMA, appeal justification, OCR WER) as weaknesses. Hiding them is

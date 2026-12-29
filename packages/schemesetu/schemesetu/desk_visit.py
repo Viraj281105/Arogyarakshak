@@ -1,5 +1,5 @@
 """
-What to carry to the hospital desk, what to ask there, and what to do when refused (plan item S7, ADR-068).
+What to carry to the hospital desk, what to ask there, and what to do when refused (plan item S7, ADR-068, ADR-073).
 
 Only papers, places and rules that a source recorded in this repository names. A paper without such a source is not listed
 as one to carry; the person is told to ask the desk for the rest. What is left out, and why, is in `source_gaps`.
@@ -10,7 +10,15 @@ from typing import TYPE_CHECKING, List, Literal, Optional, Sequence
 from pydantic import BaseModel
 
 from schemesetu.official_check import OFFICIAL_LIST_CHECK
-from schemesetu.thresholds import MJPJAY, PMJAY, Citation
+from schemesetu.thresholds import (
+    MJPJAY_AROGYAMITRA,
+    MJPJAY_COMPLAINTS,
+    MJPJAY_ORDER_2023,
+    MJPJAY_PAPERS,
+    PMJAY,
+    PMJAY_HELPLINE,
+    Citation,
+)
 
 if TYPE_CHECKING:
     from schemesetu.household import HouseholdAnswers, SchemeAnswer
@@ -23,12 +31,15 @@ WrittenRequest = Literal["REASON", "RULE_OR_LIST_USED", "WHAT_IS_MISSING", "WHER
 
 
 class CarryItem(BaseModel):
-    key: Literal["RATION_CARD", "PMJAY_CARD_AGED_70", "LIST_RESULT"]
+    key: Literal[
+        "RATION_CARD", "DOMICILE_CERTIFICATE", "INSTITUTION_CARD", "PHOTO_ID", "GOVERNMENT_EMPLOYEE_DECLARATION",
+        "AADHAAR_AGED_70", "PMJAY_CARD_AGED_70", "LIST_RESULT",
+    ]
     source: Citation
 
 
 class PlaceToGo(BaseModel):
-    key: Literal["OFFICIAL_LIST", "PMJAY_HELP_DESK", "AROGYAMITRA"]
+    key: Literal["OFFICIAL_LIST", "PMJAY_HELP_DESK", "PMJAY_HELPLINE", "AROGYAMITRA", "DISTRICT_COMMITTEE", "STATE_COMMITTEE"]
     link: Optional[Citation] = None
 
 
@@ -48,16 +59,23 @@ def _still_possible(schemes: Sequence["SchemeAnswer"], prefix: str = "") -> bool
 
 
 def carry_list(answers: "HouseholdAnswers", schemes: Sequence["SchemeAnswer"]) -> List[CarryItem]:
-    listing_source, aged_70_source = PMJAY.citations
-    _, ration_card_source = MJPJAY.citations
-    items: List[CarryItem] = []
-    if answers.has_maharashtra_ration_card and _still_possible(schemes, "MJPJAY"):
-        items.append(CarryItem(key="RATION_CARD", source=ration_card_source))
-    if answers.has_member_aged_70_or_above:
-        items.append(CarryItem(key="PMJAY_CARD_AGED_70", source=aged_70_source))
-    if answers.on_pmjay_list:
-        items.append(CarryItem(key="LIST_RESULT", source=listing_source))
-    return items
+    listing_source, aged_70_source, senior_card_faq = PMJAY.citations
+    card, senior = answers.has_maharashtra_ration_card, answers.has_member_aged_70_or_above
+    because = {s.because for s in schemes}
+    # The order's three ways to show who you are (page 3): the ration card, a certificate instead of it, the institution's card.
+    ways = bool(because & {"MAHARASHTRA_FAMILY", "RATION_CARD_NOT_KNOWN", "NO_RATION_CARD", "CARD_BUT_LIVES_ELSEWHERE"})
+    special = answers.in_maharashtra_special_group is True
+    listed: List[tuple[bool, CarryItem]] = [
+        (card is True, CarryItem(key="RATION_CARD", source=MJPJAY_ORDER_2023)),
+        ("NO_RATION_CARD" in because, CarryItem(key="DOMICILE_CERTIFICATE", source=MJPJAY_PAPERS)),
+        (special, CarryItem(key="INSTITUTION_CARD", source=MJPJAY_PAPERS)),
+        (ways or special, CarryItem(key="PHOTO_ID", source=MJPJAY_PAPERS)),
+        (ways, CarryItem(key="GOVERNMENT_EMPLOYEE_DECLARATION", source=MJPJAY_PAPERS)),
+        (senior is True, CarryItem(key="AADHAAR_AGED_70", source=senior_card_faq)),
+        (senior is True, CarryItem(key="PMJAY_CARD_AGED_70", source=aged_70_source)),
+        (answers.on_pmjay_list is True, CarryItem(key="LIST_RESULT", source=listing_source)),
+    ]
+    return [item for applies, item in listed if applies]
 
 
 def desk_questions(answers: "HouseholdAnswers", schemes: Sequence["SchemeAnswer"]) -> List[DeskQuestion]:
@@ -80,8 +98,14 @@ def desk_questions(answers: "HouseholdAnswers", schemes: Sequence["SchemeAnswer"
 def if_refused(schemes: Sequence["SchemeAnswer"]) -> IfRefused:
     # The official list and a second help desk stay useful after "not on the list": the first answer can be a mistake.
     places = [PlaceToGo(key="OFFICIAL_LIST", link=OFFICIAL_LIST_CHECK), PlaceToGo(key="PMJAY_HELP_DESK")]
+    if _still_possible(schemes, "PMJAY"):
+        places.append(PlaceToGo(key="PMJAY_HELPLINE", link=PMJAY_HELPLINE))
     if _still_possible(schemes, "MJPJAY"):
-        places.append(PlaceToGo(key="AROGYAMITRA"))
+        places += [
+            PlaceToGo(key="AROGYAMITRA", link=MJPJAY_AROGYAMITRA),
+            PlaceToGo(key="DISTRICT_COMMITTEE", link=MJPJAY_COMPLAINTS),
+            PlaceToGo(key="STATE_COMMITTEE", link=MJPJAY_COMPLAINTS),
+        ]
     return IfRefused(
         ask_in_writing=["REASON", "RULE_OR_LIST_USED", "WHAT_IS_MISSING", "WHERE_TO_COMPLAIN", "DATE"],
         rules_to_show=[RuleToShow(scheme=s.key, source=s.sources[0]) for s in schemes if s.outcome == "QUALIFIES"],

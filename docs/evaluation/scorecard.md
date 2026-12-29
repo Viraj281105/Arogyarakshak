@@ -104,7 +104,7 @@ How to read a figure:
 | Matching two names of one thing (no language model) | **known data, not an unseen score**: merges that were right 100.0%; true pairs merged 72.9%; false merges 0 | 100 pairs, invented (`entity_pairs_curated_synthetic.jsonl`) | 2026-09-13 | be4fa5a; **changed since** | - | `entity-resolution.md` | The matcher was built on these pairs. |
 | Bill lines in plain text, without a language model | **known data, not an unseen score**: lines F1 100.0% | 28 bills, invented (`pea_synthetic.jsonl`) | on every pull request | the present code | - | `phase4_baseline.json` | A floor: below it the check fails, and the code may do better. |
 | Finding the right passage | **known data, not an unseen score**: right passage among the first three 61.9% | 63 questions, invented (`retrieval_queries_synthetic.jsonl`) | on every pull request | the present code | - | `phase4_baseline.json` | A floor: below it the check fails, and the code may do better. The limits of the search were chosen on these questions. |
-| Finding the right passage, questions not used for tuning | **known data, not an unseen score**: right passage among the first three 69.2%; rightly no answer 71.4% | 20 questions, 7 of them without an answer, invented (`retrieval_heldout_synthetic.jsonl`) | at every change of the search | the present code | - | `retrieval_results.json` | Unseen at the first run only; run again since. One author wrote the questions and the search. |
+| Finding the right passage, questions not used for tuning | **known data, not an unseen score**: right passage among the first three 61.5%; rightly no answer 71.4% | 20 questions, 7 of them without an answer, invented (`retrieval_heldout_synthetic.jsonl`) | at every change of the search | the present code | - | `retrieval_results.json` | Unseen at the first run only; run again since. One author wrote the questions and the search. |
 | Rejection letter reader on real letters | **not measured** | - | - | - | - | - | No real letter has been read. Needs letters with the owners' consent (I10, issue 186). |
 | Hospital bill reader on real bills | **not measured** | - | - | - | - | - | No real bill has been tried. |
 | Hospital bill reader on Hindi and Marathi bills | **not measured** | - | - | - | - | - | All measured bills are in English. |
@@ -137,7 +137,8 @@ How to read a figure:
 | What | Count | Counted from | Remark |
 |---|---|---|---|
 | Schemes | 2 | `schemesetu.thresholds.SCHEME_CRITERIA` | PMJAY, MJPJAY |
-| Official pages cited | 4 | `schemesetu.thresholds.SCHEME_CRITERIA` |  |
+| Official pages cited | 6 | `schemesetu.thresholds.SCHEME_CRITERIA` |  |
+| Treatments in the Maharashtra list | 2,399 | `schemesetu.treatments` |  |
 | Schemes with an open gap in the sources | 1 | `schemesetu.thresholds.SCHEME_CRITERIA` |  |
 
 **What was measured**
@@ -181,7 +182,9 @@ Every list the app relies on. No source read so far names an end date, so each "
 | NPPA ceiling prices | NPPA ceiling prices effective 1 April 2026 (curated subset) | 2026-04-01 | 11 | 11 (order number and date) | not stated | 2027-04-01 | Our own date: NPPA revises the ceilings every 1 April | nobody yet |  |
 | Highest GST on medicines | Reports of the 56th GST Council meeting, not the notification itself | 2025-09-22 | 1 | 0 (none) | not stated | 2027-04-01 | Our own date: checked again together with the NPPA ceilings | nobody yet |  |
 | Prescription short forms | Usual medical short forms; no document is recorded | not applicable | 16 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person | nobody yet |  |
-| Who can use a scheme | Government pages, each with its link | each row has its own | 2 | 2 (link to the page) | not stated | 2027-03-12 | Our own choice: 180 days after the pages were read | nobody yet | 1 scheme has an open gap: the order itself was not read |
+| Who can use a scheme | Government pages, each with its link | each row has its own | 2 | 2 (link to the page) | not stated | 2027-03-12 | Our own choice: 180 days after the pages were read | nobody yet | 1 scheme has an open gap: its order does not say whether a family living in another state is covered |
+| Treatments in the Maharashtra scheme | Government of Maharashtra order (GR) No. MaPhuYo-2025/E-1044494/MJPJAY & AB-PMJAY (in Marathi) | 2025-11-04, the date of the order; it names no start date | 2,399 | 2,399 (serial number and page) | not stated | 2027-06-27 | Our own choice: 180 days after the order was read | nobody yet | 156 rows were compared with the page inside the team: no error. The press reported a newer order in October 2026 that nobody here has found |
+| Everyday words for the treatments | The team's own list; no outside source | not applicable | 266 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person | nobody yet | Marked in the file as not clinically reviewed |
 | Fields and checklist before admission | The team's own list; no outside source | not applicable | 13 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person (a hospital billing desk) | nobody yet |  |
 | Fields of the standard cashless form | IRDAI circular IRDA/HLT/REG/CIR/86/05/2019, Part C | 2019-05-27 | 92 | 92 (page of the circular) | not stated | 2027-04-01 | Our own yearly check. We have not found a statement that this version is still in force. Your hospital or insurer may use another one. | nobody yet |  |
 
