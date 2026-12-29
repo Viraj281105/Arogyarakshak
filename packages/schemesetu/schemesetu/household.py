@@ -66,10 +66,10 @@ class SchemeAnswer(BaseModel):
     because: rules.Because
     step: Optional[Step] = Field(None, description="The one step that can decide it. Set exactly when the outcome is ONE_STEP")
     step_link: Optional[Citation] = Field(None, description="The official check for that step, where a source for it is recorded")
-    warning: Optional[Literal["TOLD_NOT_LISTED", "CHOOSE_ONE_SCHEME"]] = Field(
+    warning: Optional[Literal["TOLD_NOT_LISTED", "CHOOSE_ONE_SCHEME", "PMJAY_CHECKED_FIRST"]] = Field(
         None,
         description="TOLD_NOT_LISTED: two of the answers do not fit together. CHOOSE_ONE_SCHEME: who has another government health "
-        "scheme must give one up, for good",
+        "scheme must give one up, for good. PMJAY_CHECKED_FIRST: the family fits both schemes, but is only ever in one of them",
     )
     sources: List[Citation]
 
@@ -111,7 +111,11 @@ def _scheme_answers(answers: HouseholdAnswers) -> List[SchemeAnswer]:
     mjpjay = rules.mjpjay_family(
         place_of(answers.location_state), answers.has_maharashtra_ration_card, answers.in_maharashtra_special_group
     )
-    found.append(_answer("MJPJAY_FAMILY", MJPJAY.scheme_name, mjpjay, list(MJPJAY.citations)))
+    state_scheme = _answer("MJPJAY_FAMILY", MJPJAY.scheme_name, mjpjay, list(MJPJAY.citations))
+    # The order: a family is checked for AB PM-JAY first (page 3, note 2) and is never in both schemes (page 4, clause 3).
+    if family.outcome == "QUALIFIES" and mjpjay.outcome != "DOES_NOT_QUALIFY":
+        state_scheme.warning = "PMJAY_CHECKED_FIRST"
+    found.append(state_scheme)
     return found
 
 

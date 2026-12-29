@@ -18,6 +18,10 @@ const HouseholdCheck = dynamic(() => import("./schemesetu/HouseholdCheck").then(
   loading: () => <LazyPanel minHeight="14rem" />,
 });
 
+const TreatmentSearch = dynamic(() => import("./schemesetu/TreatmentSearch").then((m) => m.TreatmentSearch), {
+  loading: () => <LazyPanel minHeight="10rem" />,
+});
+
 // POST /api/v1/schemesetu/eligibility/reasoning -> schemesetu.reasoning_agent.EligibilityReasoning.
 interface ReasoningStep {
   criterion: string;
@@ -79,11 +83,11 @@ interface SchemeSetuViewProps {
   caseToken?: string;
 }
 
-// What is checked, from schemesetu/thresholds.py (sources retrieved 2026-09-13).
+// What is checked, from schemesetu/thresholds.py (PIB pages read 2026-09-13, the Maharashtra orders 2026-12-29).
 const SCHEMES_CHECKED = [
   {
     name: "AB PM-JAY (Ayushman Bharat)",
-    where: msg("All states"),
+    where: msg("Every state that takes part"),
     basis:
       msg("Families listed under SECC-2011 or a state-verified database, ASHA / Anganwadi families, and everyone aged 70 or above. No income ceiling."),
     decided: msg("Decided by three facts: someone aged 70 or above, an ASHA or Anganwadi worker or helper in the family, or what the official list says. We cannot look at the list for you."),
@@ -92,9 +96,9 @@ const SCHEMES_CHECKED = [
   {
     name: "MJPJAY (Mahatma Jyotirao Phule Jan Arogya Yojana)",
     where: msg("Maharashtra"),
-    basis: msg("All families in Maharashtra since the integrated scheme of 1 July 2024, with ₹5 lakh cover per family per year."),
-    decided: msg("Decided by the state you live in and a ration card from Maharashtra. Neither is checked against documents."),
-    source: msg("Government of Maharashtra district portals restating the GR of 28 July 2023"),
+    basis: msg("Families in Maharashtra with a ration card of any colour or a domicile certificate, with ₹5 lakh cover per family per year."),
+    decided: msg("Decided by the state you live in, a ration card from Maharashtra and a few special groups. Nothing is checked against documents."),
+    source: msg("Maharashtra order (GR) of 28 July 2023"),
   },
 ];
 
@@ -123,12 +127,14 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   const [healthWorker, setHealthWorker] = useState<Answer>("unknown");
   const [onList, setOnList] = useState<Answer>("unknown");
   const [rationCard, setRationCard] = useState<Answer>("unknown");
+  const [specialGroup, setSpecialGroup] = useState<Answer>("unknown");
   const pmjayAnswers = {
     ...(senior === "unknown" ? {} : { has_member_aged_70_or_above: senior === "yes" }),
     ...(healthWorker === "unknown" ? {} : { is_asha_or_anganwadi_family: healthWorker === "yes" }),
-    // These two are always sent, so this check and the questions above it never disagree (ADR-068).
+    // These three are always sent, so this check and the questions above it never disagree (ADR-068).
     on_pmjay_list: onList === "unknown" ? "not_sure" : onList,
     maharashtra_ration_card: rationCard === "unknown" ? "not_sure" : rationCard,
+    maharashtra_special_group: specialGroup === "unknown" ? "not_sure" : specialGroup,
   };
   const [hasChecked, setHasChecked] = useState(false);
   // Opt-in, unchecked by default: income is stored against a case only when the patient asks.
@@ -152,6 +158,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   const household: Household = {
     location_state: state,
     has_maharashtra_ration_card: rationCard,
+    in_maharashtra_special_group: specialGroup,
     has_member_aged_70_or_above: senior,
     is_asha_or_anganwadi_family: healthWorker,
     on_pmjay_list: onList,
@@ -162,6 +169,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
     reasoningApi.reset();
     if (key === "location_state") setState(value);
     if (key === "has_maharashtra_ration_card") setRationCard(value as Answer);
+    if (key === "in_maharashtra_special_group") setSpecialGroup(value as Answer);
     if (key === "has_member_aged_70_or_above") setSenior(value as Answer);
     if (key === "is_asha_or_anganwadi_family") setHealthWorker(value as Answer);
     if (key === "on_pmjay_list") setOnList(value as Answer);
@@ -213,13 +221,15 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
 
       <HouseholdCheck currentLang={currentLang} household={household} onAnswer={changeAnswer} onStart={() => setHasChecked(true)} />
 
+      <TreatmentSearch currentLang={currentLang} />
+
       <details className="ws-fields">
         <summary className="ws-fields-summary">
           <span>{tr("Check with income, see every rule, or save to a case")}</span>
         </summary>
       <section className="case-panel bn-card" aria-labelledby="ss-form-title">
         <h3 id="ss-form-title">{tr("Your details")}</h3>
-        <p className="bn-fine">{tr("Your state and the four questions with “can decide” can change the result; they are the same answers as above. Income is recorded but never decides eligibility, because neither scheme sets an official income ceiling. Category and medical need are optional and not used to decide.")}</p>
+        <p className="bn-fine">{tr("Your state and the five questions with “can decide” can change the result; they are the same answers as above. Income is recorded but never decides eligibility, because neither scheme sets an official income ceiling. Category and medical need are optional and not used to decide.")}</p>
         <div className="ds-grid">
           <div className="ds-field">
             <label className="input-label" htmlFor="ss-income">
@@ -293,6 +303,20 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
                 </option>
               ))}
             </select>
+          </div>
+          <div className="ds-field">
+            <label className="input-label" htmlFor="ss-special-group">
+              {tr("Is someone in your family in one of these Maharashtra groups?")}
+              <span className="ds-optional">{tr("optional · can decide MJPJAY")}</span>
+            </label>
+            <select id="ss-special-group" className="select-field" value={specialGroup} aria-describedby="ss-special-group-hint" onChange={(e) => changeAnswer("in_maharashtra_special_group", e.target.value)}>
+              {ANSWERS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {tr(label)}
+                </option>
+              ))}
+            </select>
+            <p id="ss-special-group-hint" className="bn-fine">{tr("Someone living in an ashram school, orphanage, women's home or old-age home that the government runs or recognises; a journalist recognised by the state information office; or a construction worker registered with the state welfare board.")}</p>
           </div>
           <div className="ds-field">
             <label className="input-label" htmlFor="ss-category">

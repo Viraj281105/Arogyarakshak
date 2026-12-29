@@ -4,7 +4,7 @@ import React from "react";
 import { useT } from "../../../i18n/useT";
 import type { SchemeAnswer } from "./household";
 import { SourceLink } from "./SourceLink";
-import { BECAUSE, OUTCOME, SCHEME, STEP, TOLD_NOT_LISTED } from "./words";
+import { BECAUSE, OUTCOME, SCHEME, STEP, WARNING } from "./words";
 
 /** One card for each scheme: the answer, why, and for an open one the single step that can decide it. */
 export function SchemeAnswers({ schemes }: { schemes: SchemeAnswer[] }) {
@@ -20,7 +20,7 @@ export function SchemeAnswers({ schemes }: { schemes: SchemeAnswer[] }) {
               <span className={`badge ${badge}`}>{tr(label)}</span>
             </div>
             <p>{tr(BECAUSE[s.because])}</p>
-            {s.warning && <p className="bn-notice is-warning">{tr(TOLD_NOT_LISTED)}</p>}
+            {s.warning && <p className="bn-notice is-warning">{tr(WARNING[s.warning])}</p>}
             {s.step && (
               <p className="ss-step">
                 <strong>{tr("Do this next:")}</strong> {tr(STEP[s.step])}

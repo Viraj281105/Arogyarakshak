@@ -207,6 +207,7 @@ MJPJAY = SchemeCriteria(
     verification_steps=[
         "Show the Arogyamitra at an MJPJAY network hospital your ration card and a photo identity card. "
         "Without a ration card, show a domicile certificate or a certificate from the tahsildar.",
+        "The family is checked for AB PM-JAY first. A family is in one of the two schemes, never in both.",
         "Treatment is cashless at government and private network hospitals in Maharashtra.",
     ],
     provenance="OFFICIAL_SOURCE_CITED",

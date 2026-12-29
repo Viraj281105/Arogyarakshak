@@ -10,13 +10,14 @@ export type YesNo = "unknown" | "yes" | "no";
 export interface Household {
   location_state: string;
   has_maharashtra_ration_card: YesNo;
+  in_maharashtra_special_group: YesNo;
   has_member_aged_70_or_above: YesNo;
   is_asha_or_anganwadi_family: YesNo;
   on_pmjay_list: YesNo;
 }
 
 export const QUESTION_ORDER: readonly QuestionKey[] = [
-  "location_state", "has_maharashtra_ration_card", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
+  "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
 ];
 
 export const isKnown = (household: Household, key: QuestionKey): boolean =>

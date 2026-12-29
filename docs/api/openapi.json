@@ -1487,6 +1487,11 @@
           "key": {
             "enum": [
               "RATION_CARD",
+              "DOMICILE_CERTIFICATE",
+              "INSTITUTION_CARD",
+              "PHOTO_ID",
+              "GOVERNMENT_EMPLOYEE_DECLARATION",
+              "AADHAAR_AGED_70",
               "PMJAY_CARD_AGED_70",
               "LIST_RESULT"
             ],
@@ -1835,8 +1840,25 @@
                 "type": "null"
               }
             ],
-            "description": "The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together",
+            "description": "The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain",
             "title": "Maharashtra Ration Card"
+          },
+          "maharashtra_special_group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)",
+            "title": "Maharashtra Special Group"
           },
           "medical_need": {
             "anyOf": [
@@ -2155,6 +2177,18 @@
           "document": {
             "title": "Document",
             "type": "string"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Page of the PDF, where the source is one",
+            "title": "Pages"
           },
           "publisher": {
             "title": "Publisher",
@@ -4789,6 +4823,18 @@
             "description": "A family member is aged 70 or above",
             "title": "Has Member Aged 70 Or Above"
           },
+          "in_maharashtra_special_group": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Someone lives in a Maharashtra ashram school, orphanage, women's home or old-age home that the government runs or recognises, is a journalist recognised by the state information office, or is a construction worker registered there",
+            "title": "In Maharashtra Special Group"
+          },
           "is_asha_or_anganwadi_family": {
             "anyOf": [
               {
@@ -4866,6 +4912,7 @@
               "enum": [
                 "location_state",
                 "has_maharashtra_ration_card",
+                "in_maharashtra_special_group",
                 "has_member_aged_70_or_above",
                 "is_asha_or_anganwadi_family",
                 "on_pmjay_list"
@@ -4877,7 +4924,7 @@
           },
           "rules_read_on": {
             "default": "2026-09-13",
-            "description": "Day the official sources were read",
+            "description": "Earliest day on which one of the official sources was read",
             "title": "Rules Read On",
             "type": "string"
           },
@@ -5234,8 +5281,25 @@
                 "type": "null"
               }
             ],
-            "description": "The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together",
+            "description": "The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain",
             "title": "Maharashtra Ration Card"
+          },
+          "maharashtra_special_group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)",
+            "title": "Maharashtra Special Group"
           },
           "medical_need": {
             "description": "Medical procedure or diagnosis",
@@ -7054,7 +7118,10 @@
             "enum": [
               "OFFICIAL_LIST",
               "PMJAY_HELP_DESK",
-              "AROGYAMITRA"
+              "PMJAY_HELPLINE",
+              "AROGYAMITRA",
+              "DISTRICT_COMMITTEE",
+              "STATE_COMMITTEE"
             ],
             "title": "Key",
             "type": "string"
@@ -7762,6 +7829,28 @@
           "draft"
         ],
         "title": "QuestionReply",
+        "type": "object"
+      },
+      "ReadAs": {
+        "properties": {
+          "searched": {
+            "description": "The words of the list that were looked for instead",
+            "items": {
+              "type": "string"
+            },
+            "title": "Searched",
+            "type": "array"
+          },
+          "typed": {
+            "title": "Typed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "typed",
+          "searched"
+        ],
+        "title": "ReadAs",
         "type": "object"
       },
       "ReadinessRequest": {
@@ -8675,13 +8764,17 @@
               "MEMBER_AGED_70",
               "NO_MEMBER_AGED_70",
               "AGE_NOT_KNOWN",
+              "PMJAY_STATE_NOT_KNOWN",
+              "STATE_NOT_TAKING_PART",
               "MAHARASHTRA_FAMILY",
+              "MAHARASHTRA_SPECIAL_GROUP",
               "LIVES_ELSEWHERE",
               "STATE_NOT_KNOWN",
               "RATION_CARD_NOT_KNOWN",
               "CARD_STATE_NOT_KNOWN",
               "NO_RATION_CARD",
-              "CARD_BUT_LIVES_ELSEWHERE"
+              "CARD_BUT_LIVES_ELSEWHERE",
+              "SPECIAL_GROUP_NOT_KNOWN"
             ],
             "title": "Because",
             "type": "string"
@@ -8725,8 +8818,10 @@
                   "SAY_STATE",
                   "LOOK_FOR_RATION_CARD",
                   "LOOK_AT_CARD_STATE",
-                  "ASK_WITHOUT_RATION_CARD",
-                  "ASK_LIVING_ELSEWHERE"
+                  "BRING_DOMICILE_CERTIFICATE",
+                  "ASK_LIVING_ELSEWHERE",
+                  "ASK_ABOUT_SPECIAL_GROUP",
+                  "ASK_WHETHER_STATE_TAKES_PART"
                 ],
                 "type": "string"
               },
@@ -8751,14 +8846,18 @@
           "warning": {
             "anyOf": [
               {
-                "const": "TOLD_NOT_LISTED",
+                "enum": [
+                  "TOLD_NOT_LISTED",
+                  "CHOOSE_ONE_SCHEME",
+                  "PMJAY_CHECKED_FIRST"
+                ],
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Two of the answers do not fit together",
+            "description": "TOLD_NOT_LISTED: two of the answers do not fit together. CHOOSE_ONE_SCHEME: who has another government health scheme must give one up, for good. PMJAY_CHECKED_FIRST: the family fits both schemes, but is only ever in one of them",
             "title": "Warning"
           }
         },
@@ -9488,6 +9587,143 @@
           "recognized"
         ],
         "title": "TranslatedInstruction",
+        "type": "object"
+      },
+      "TreatmentEntry": {
+        "properties": {
+          "government_only": {
+            "description": "Annexure 2 of the order keeps this treatment for government hospitals",
+            "title": "Government Only",
+            "type": "boolean"
+          },
+          "number": {
+            "description": "Serial number in Annexure 1 of the order",
+            "title": "Number",
+            "type": "integer"
+          },
+          "package": {
+            "description": "Package name as printed",
+            "title": "Package",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page of the PDF of the order",
+            "title": "Page",
+            "type": "integer"
+          },
+          "procedure": {
+            "description": "Procedure name as printed",
+            "title": "Procedure",
+            "type": "string"
+          },
+          "speciality": {
+            "title": "Speciality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "speciality",
+          "package",
+          "procedure",
+          "page",
+          "government_only"
+        ],
+        "title": "TreatmentEntry",
+        "type": "object"
+      },
+      "TreatmentList": {
+        "description": "Which list was searched. The order names no day on which it starts to apply.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "document": {
+            "title": "Document",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "order_date": {
+            "title": "Order Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_date",
+          "document",
+          "link",
+          "count"
+        ],
+        "title": "TreatmentList",
+        "type": "object"
+      },
+      "TreatmentQuestion": {
+        "properties": {
+          "text": {
+            "description": "A treatment as the person says it, in English, Hindi or Marathi",
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TreatmentQuestion",
+        "type": "object"
+      },
+      "TreatmentSearch": {
+        "properties": {
+          "all_words": {
+            "description": "Every entry has all the words that were typed. False: they have only some of them",
+            "title": "All Words",
+            "type": "boolean"
+          },
+          "entries": {
+            "description": "Closest entries, for the person to choose from. None of them is an answer",
+            "items": {
+              "$ref": "#/components/schemas/TreatmentEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "more": {
+            "description": "How many other entries also fit",
+            "title": "More",
+            "type": "integer"
+          },
+          "not_found": {
+            "description": "Typed words that no entry has",
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Found",
+            "type": "array"
+          },
+          "read_as": {
+            "items": {
+              "$ref": "#/components/schemas/ReadAs"
+            },
+            "title": "Read As",
+            "type": "array"
+          },
+          "searched_list": {
+            "$ref": "#/components/schemas/TreatmentList"
+          }
+        },
+        "required": [
+          "entries",
+          "more",
+          "read_as",
+          "all_words",
+          "not_found",
+          "searched_list"
+        ],
+        "title": "TreatmentSearch",
         "type": "object"
       },
       "TrendEligibilityRequest": {
@@ -17964,6 +18200,58 @@
           }
         },
         "summary": "Household Check",
+        "tags": [
+          "SchemeSetu (Eligibilities)"
+        ]
+      }
+    },
+    "/api/v1/schemesetu/treatment-search": {
+      "post": {
+        "description": "The entries of the Maharashtra list of treatments that are closest to what was typed, as printed, with their page\n(ADR-073). It never says that a treatment is covered: the person picks the entry, and an entry is not an approval. The\ntext is sent in the body, so it stays out of addresses and access logs, and it is neither stored nor logged.",
+        "operationId": "treatment_search_api_v1_schemesetu_treatment_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentSearch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Treatment Search",
         "tags": [
           "SchemeSetu (Eligibilities)"
         ]

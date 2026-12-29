@@ -227,3 +227,17 @@ def test_the_rule_trace_shows_which_answers_were_asked():
     new = trace(on_pmjay_list="no", maharashtra_ration_card="not_sure")
     assert new["beneficiary_identification"] == ("No", False)
     assert new["maharashtra_ration_card"] == ("Not sure", None)
+
+
+def test_a_family_in_both_schemes_hears_that_pmjay_is_checked_first():
+    """Order of 28 July 2023, page 3, note 2: a family is checked for AB PM-JAY first; page 4, clause 3: never in both."""
+    for a in every_household():
+        found = {s.key: s for s in answers_of(a)}
+        both = found[FAMILY].outcome == "QUALIFIES" and found[STATE_SCHEME].outcome != "DOES_NOT_QUALIFY"
+        assert (found[STATE_SCHEME].warning == "PMJAY_CHECKED_FIRST") == both, a
+
+
+def test_the_detailed_check_says_it_too():
+    results = check_eligibility(EligibilityRequest(income=1, location_state="Maharashtra", medical_need="", maharashtra_ration_card="yes"))
+    steps = next(r for r in results if r.scheme_name.startswith("MJPJAY")).claim_guide_steps
+    assert any("AB PM-JAY first" in step for step in steps)
