@@ -27,7 +27,7 @@ export function SchemeAnswers({ schemes }: { schemes: SchemeAnswer[] }) {
                 {s.step_link && <> <SourceLink source={s.step_link} /></>}
               </p>
             )}
-            <p className="bn-fine">{tr("Source:")} {s.sources.map((source, i) => <React.Fragment key={source.url}>{i > 0 && ", "}<SourceLink source={source} /></React.Fragment>)}</p>
+            <p className="bn-fine">{tr("Source:")} {s.sources.map((source, i) => <React.Fragment key={`${source.url} ${source.pages ?? ""}`}>{i > 0 && ", "}<SourceLink source={source} /></React.Fragment>)}</p>
           </article>
         );
       })}

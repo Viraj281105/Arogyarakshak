@@ -11,12 +11,11 @@ async function send({ type, payload }: QueuedAction): Promise<unknown> {
   switch (type) {
     case 'BENCHMARK_MEDICINE':
       return api.dawacheck.benchmark(payload);
-    case 'CHECK_SCHEME':
-      return api.schemesetu.checkEligibility(payload);
     case CASHLESS_SHEET:
       return payload?.caseId ? api.daavisetu.submitClaim(payload.caseId, payload.claimData) : undefined;
     case 'ANALYZE_DENIAL':
       return api.bimanyay.analyze(payload.data, payload.language);
+    // Also CHECK_SCHEME from an older version of the app: it held an income, and no screen shows its answer now, so it is dropped unsent.
     default:
       return undefined;
   }

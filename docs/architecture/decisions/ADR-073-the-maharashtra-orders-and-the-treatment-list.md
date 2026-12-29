@@ -40,6 +40,8 @@ names. Page 93 was compared with its image by eye. The search is not scored: its
 - **Keep the state alone for apps that do not ask.** Rejected: it said yes to families the order wants a paper from.
 
 ## Consequences
-- The phone app must ask for the ration card, or it can no longer say "eligible" for MJPJAY.
+- The phone app asks the same six questions as the web and shows the same answers. An older installed phone app still works, but says "needs verification" for MJPJAY.
+- The treatment search is on the web only.
+- A scheme check that waited offline in an older phone app is dropped without being sent, because it held an income and no screen shows its answer now.
 - The retrieval evaluation set was labelled again, because the passages changed (`docs/evaluation/retrieval.md`).
 - Hindi and Marathi wording is unreviewed. Nobody at a scheme desk has seen the page. Tested on invented households only.
