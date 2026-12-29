@@ -28,7 +28,7 @@ LABELS: Dict[str, "Pattern[str]"] = {
     "period_start": v.label(
         r"(?:Policy |Cover(?:age)? |Risk |Period )?(?:Start(?:ing)?|Commencement|Effective) Date", r"Date of Commencement(?: of (?:Policy|Risk|Cover))?",
         r"(?:Policy |Insurance )?Period (?:From|Start)", r"(?:Policy )?(?:Valid|Effective|Cover(?:age)?) From", "From", rf"(?:पॉलिसी |बीमा )?(?:प्रारंभ|आरंभ|शुरू होने)(?: की)? {_DATE_HI}",
-        rf"(?:पॉलिसी |विमा )?(?:सुरुवात|प्रारंभ|सुरू होण्याची|सुरू होण्याचा)(?:ीची|ीचा)? {_DATE_HI}"),
+        rf"(?:पॉलिसी |विमा )?(?:सुरुवात|प्रारंभ|सुरू|सुरू होण्याची|सुरू होण्याचा)(?:ीची|ीचा)? {_DATE_HI}"),
     "period_end": v.label(
         r"(?:Policy |Cover(?:age)? |Risk |Period )?(?:End|Expiry|Expiration) Date", r"Date of Expiry(?: of (?:Policy|Risk|Cover))?",
         r"(?:Policy |Insurance )?Period (?:To|End)", r"(?:Policy )?(?:Valid|Cover(?:age)?) (?:Up ?to|Till|Until|To)", "To", rf"(?:पॉलिसी |बीमा )?(?:समाप्ति|समाप्त होने)(?: की)? {_DATE_HI}",
@@ -43,8 +43,8 @@ LABELS: Dict[str, "Pattern[str]"] = {
         r"Continuous Years(?: of (?:Cover(?:age)?|Insurance))?", r"Continuously (?:Insured|Covered) for", r"(?:निरंतर|लगातार) (?:कवर|बीमा)(?: के)?(?: पूर्ण)? वर्ष",
         r"(?:सलग|अखंड) (?:विमा|संरक्षण)(?:ाची)?(?: पूर्ण)? वर्षे?"),
     "sum_insured": v.label(
-        r"(?:Basic |Base |Total |Annual |Policy |Individual |Floater |Family Floater )?Sum (?:Insured|Assured)(?: per (?:person|member|family))?",
-        r"(?:कुल |मूल )?(?:बीमा|बीमित|बीमाकृत) (?:राशि|रकम)", r"(?:एकूण |मूळ )?(?:विमा|विम्याची|विमित|विमाकृत) (?:रक्कम|राशी)"),
+        r"(?:Basic |Base |Total |Annual |Policy |Individual |Floater |Family Floater )?Sum (?:Insured|Assured)(?: per (?:person|member|family)| opted)?", r"SI(?= ?[:：])",
+        r"(?:कुल |मूल )?(?:बीमा|बीमित|बीमाकृत) (?:राशि|रकम|धन)", r"(?:एकूण |मूळ )?(?:विमा|विम्याची|विमित|विमाकृत) (?:रक्कम|राशी)"),
     "room": v.label(
         r"Room Rent (?:is )?(?:restricted|limited|capped) (?:to|at)",
         r"Room Rent(?:,? ?(?:\/|and|&)? ?Boarding(?: ?(?:,|and|&) ?Nursing)?)?(?: (?:Limits?|Cap(?:ping)?|Eligibility|Entitlement|Sub-?limit))?(?: per day)?",
@@ -74,6 +74,7 @@ _ONE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9/\-.]{2,39}")
 _DURATION = r"(?<![0-9])[0-9]{1,3}[ \t]*(?:days?|months?|years?|yrs?|दिन|दिवस|माह|महीने|महिने|वर्षे?|साल)(?![A-Za-z\u0900-\u097F])"
 _NONE = r"^\W*(?:nil|none|no\b|not applicable|n\.?a\.?|waived|शून्य|नहीं|नाही|लागू नहीं|लागू नाही)"
 _LIMIT_WORDS = (r"[0-9]", _NONE, r"actuals?|unlimited|any room|single|private|shar(?:ed|ing)|twin|general|deluxe|कोई सीमा नहीं|मर्यादा नाही|वास्तविक|निजी|खाजगी|सामान्य")
+_SHORT_VALUE = re.compile(rf"{_DURATION}|[0-9]{{1,3}}[ \t]*%|No|Nil|None|(?:Single|Twin|Shared|General|Private|Any)(?:[ \t]+[A-Za-z/]+){{0,4}}", re.IGNORECASE)
 _NIL = re.compile(r"^\W*nil", re.IGNORECASE)
 _TITLE = re.compile(r"schedule|certificate|wording|policy|proposal|अनुसूची|प्रमाणपत्र|पॉलिसी|परिशिष्ट|योजना", re.IGNORECASE)
 _COMPANY = re.compile(r"Ltd|Limited|Compan|Corporation|लिमिटेड|लि\.|कंपनी|कम्पनी|निगम|मर्यादित", re.IGNORECASE)
@@ -175,9 +176,13 @@ def _merged(text: str, original: str) -> str:
 
 def _insurer(original: str) -> LetterFact:
     lines = [ln for ln in original.split("\n") if not _TITLE.search(ln) or _COMPANY.search(ln)]
-    fact = read_insurer_name("\n".join(lines))
+    fact = read_insurer_name("\n".join(lines).replace("|", "\n"))
     name = _ISSUED_BY.sub("", fact.value or "")
     return LetterFact.found(name, fact.quote) if name and fact.quote else fact
+
+
+def _starts_its_line(text: str, slot: Slot) -> bool:
+    return not text[text.rfind("\n", 0, slot.label_start) + 1 : slot.label_start].strip(" \t-•*|")
 
 
 def _sub_limits(text: str, original: str) -> List[PrintedLine]:
@@ -228,7 +233,9 @@ def read_policy_schedule(text: str, original: str) -> Tuple[Dict[str, LetterFact
         got = []
         for slot in slots(text, LABELS[name], EVERY_LABEL):
             limited = re.search(r"(?:to|at)$", slot.label, re.IGNORECASE)  # "Room rent restricted to Rs. 4,000 per day"
-            value = v.text_that(*needed)(text, replace(slot, marked=True) if limited else slot)
+            # "Co-payment No" with one space between is a row of a form; "Co-payment of 20% applies when ..." is a sentence.
+            short = _starts_its_line(text, slot) and _SHORT_VALUE.fullmatch(text[slot.start : slot.end].strip())
+            value = v.text_that(*needed)(text, replace(slot, marked=True) if limited or short else slot)
             if value and name == "waiting_pre_existing" and _NIL.match(value[0]) and not re.search("waiting|प्रतीक्षा", slot.label, re.IGNORECASE):
                 continue  # a column of the diseases each person has, not of the time to wait
             if value:

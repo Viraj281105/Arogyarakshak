@@ -17,11 +17,11 @@ _PLACE = re.compile(
     r"(?<![A-Za-z])(?:hospitals?|nursing[ \t]+home|clinic|polyclinic|medical[ \t]+(?:cent(?:re|er)|college)|health[ \t]?care|institute|maternity[ \t]+home|(?<!call )(?<!service )cent(?:re|er))(?![A-Za-z])"
     r"|अस्पताल|चिकित्सालय|रुग्णालय|हॉस्पिटल|नर्सिंग[ \t]+होम|क्लिनिक|दवाखाना", re.IGNORECASE)
 _NOT_A_PLACE = re.compile(
-    r"summary|discharge|course|stay|history|department|referred|\bbill\b|charges|report|insurance|prescription|\bto\b|\bthis\b|\bwas\b|सारांश|बीमा|विमा|डिस्चार्ज|[:：]|@|www\.|[0-9]{3,}", re.IGNORECASE)
+    r"\bunit of\b|\bLLP\b|summary|discharge|course|stay|history|department|referred|\bbill\b|charges|report|insurance|prescription|\bto\b|\bthis\b|\bwas\b|सारांश|बीमा|विमा|डिस्चार्ज|[:：]|@|www\.|[0-9]{3,}", re.IGNORECASE)
 
 _DR = r"(?:(?-i:(?:Dr|DR|dr)(?![a-z]))\.?|डॉ\.?|डॉक्टर)"
 _NAME_WORD = r"(?:[^\W\d_]|[\u0900-\u097F]|['’\-])+\.?"
-DOCTOR_NAME = re.compile(rf"{_DR}[ \t]*(?:{_NAME_WORD}[ \t]*){{1,5}}(?:\([^()\n]{{1,30}}\))?", re.IGNORECASE)
+DOCTOR_NAME = re.compile(rf"{_DR}[ \t]*(?:{_NAME_WORD}[ \t]*){{1,5}}", re.IGNORECASE)
 _DEGREE = re.compile(
     r"[ \t,(\-–]+(?:M\.?B\.?B\.?S|M\.?D(?![a-z])|M\.?S(?![a-z])|D\.?N\.?B|D\.?M(?![a-z])|M\.?[Cc][Hh](?![a-z])|F\.?R\.?C\.?S|M\.?R\.?C\.?P|D\.?G\.?O|D\.?C\.?H|B\.?A\.?M\.?S|B\.?H\.?M\.?S|D\.?Ortho"
     r"|Reg\b|Regn|MMC|Consultant|Physician|Surgeon|Cardiologist|Ph\b|Mob).*$")
@@ -78,6 +78,7 @@ def only_doctor(text: str, original: str) -> LetterFact:
     found = []
     for row in rows(text):
         words = original[row.start : row.end].strip()
+        words = re.sub(r"^(?:M\.?O\.?|R\.?M\.?O\.?|Sd/?-?)[ \t]*[:.\-]?[ \t]+", "", words)
         if DOCTOR_NAME.match(words):
             found += [(name, words) for name in doctor_names(words)]
     fact = v.written(found)

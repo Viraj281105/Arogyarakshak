@@ -19,11 +19,12 @@ from kadi.denial_letter.letter_date import date_at, letter_date
 from kadi.denial_letter.models import FactState, LetterFact, fact_from
 
 _DOCTOR = v.label(r"(?:Doctor|Consultant|Physician|Prescribed by|Prescriber)(?:'s Name| Name)?", r"(?:डॉक्टर|चिकित्सक)(?: का नाम|ांचे नाव)?")
-_EVERY_LABEL = v.union([_DOCTOR, v.label(r"(?:Patient|Name|Age|Sex|Gender|Date|Reg|Address|Weight|Diagnosis|नाम|नाव|आयु|उम्र|वय|दिनांक|पता)[A-Za-z\x20]{0,20}")])
+_VISIT = v.label(r"(?:Visit|Prescription|Consultation|OPD) Date", r"Date of (?:Visit|Prescription|Consultation)")
+_EVERY_LABEL = v.union([_DOCTOR, _VISIT, v.label(r"(?:Patient|Name|Age|Sex|Gender|Date|Reg|Address|Weight|Diagnosis|नाम|नाव|आयु|उम्र|वय|दिनांक|पता)[A-Za-z\x20]{0,20}")])
 
 _NOT_A_LETTER = r"(?![A-Za-z\u0900-\u097F])"
 _FORM = (
-    r"(?:Tab(?:let)?s?|Cap(?:sule)?s?|Syrups?|Syp|Syr|Inj(?:ection)?s?|Susp(?:ension)?|(?:Eye|Ear|Nasal|Oral)[ \t]+(?:Drops?|Ointment)|Drops?|Ointment|Oint|Cream|Gel|Lotion|"
+    r"(?:Tab(?:let)?s?|Cap(?:sule)?s?|Syrups?|Syp|Syr|Inj(?:ection)?s?|Susp(?:ension)?|(?:Eye|Ear|Nasal|Oral)[ \t]+(?:Drops?|Ointment)|E/[DO]|Drops?|Ointment|Oint|Cream|Gel|Lotion|"
     r"(?:Metered[ \t]+Dose[ \t]+)?Inhaler|Rotacaps?|Respules?|Sachets?|Powder|Pdr|Spray|Suppository|Solution|Soln|Patch|Vial|Amp(?:oule)?|"
     r"टैबलेट|टेबलेट|गोली|गोलियाँ|कैप्सूल|सिरप|इंजेक्शन|मरहम|क्रीम|टॅबलेट|गोळी|गोळ्या|कॅप्सूल|मलम|थेंब|ड्रॉप्स|इनहेलर)" + _NOT_A_LETTER)
 _NUMBER = r"[0-9]+(?:[.,][0-9]+)*"
@@ -33,9 +34,9 @@ _STRENGTH = re.compile(
 _DOSE = re.compile(
     rf"(?<![0-9A-Za-z./]) (?:"
     rf"[0-9½¼](?:/[0-9])?[ \t]*[-–—][ \t]*[0-9½¼](?:/[0-9])?(?:[ \t]*[-–—][ \t]*[0-9½¼](?:/[0-9])?){{1,2}}(?![0-9])"
-    rf"|(?:O\.?D|B\.?I?\.?D|T\.?D\.?S|T\.?I\.?D|Q\.?I\.?D|Q\.?D\.?S|H\.?S|S\.?O\.?S|P\.?R\.?N|STAT|q[ \t]?[0-9]{{1,2}}[ \t]?h(?:rly|ourly)?)\.?{_NOT_A_LETTER}"
-    rf"|(?:once|twice|thrice|daily|weekly|every|at[ \t]+(?:bed[ \t]?time|night)|before|after|with[ \t]+(?:food|meals?)|as[ \t]+(?:needed|required|directed)|when[ \t]+(?:needed|required)|if[ \t]+(?:needed|pain|fever)|apply|take|instil+|inhale|in[ \t]+the[ \t]+(?:morning|evening|night)|morning|night|for){_NOT_A_LETTER}"
-    rf"|(?:one|two|half|[0-9½]{{1,2}})[ \t]+(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|drops?|tsp|teaspoons?|times?|ml|मिली|मि\.ली\.?|sachets?|गोली|गोलियाँ|गोळी|गोळ्या|बूँद|थेंब|चम्मच|चमचा|चमचे|बार|वेळा){_NOT_A_LETTER}"
+    rf"|(?:[1-4½][ \t]+)?(?:O\.?D|B\.?I?\.?D|T\.?D\.?S|T\.?I\.?D|Q\.?I\.?D|Q\.?D\.?S|H\.?S|S\.?O\.?S|P\.?R\.?N|STAT|q[ \t]?[0-9]{{1,2}}[ \t]?h(?:rly|ourly)?)\.?{_NOT_A_LETTER}"
+    rf"|(?:once|twice|thrice|daily|weekly|every|at[ \t]+(?:bed[ \t]?time|night)|before|after|with[ \t]+(?:food|meals?)|as[ \t]+(?:needed|required|directed)|when[ \t]+(?:needed|required)|if[ \t]+(?:needed|pain|fever)|apply|take|instil+|inhale|in[ \t]+the[ \t]+(?:morning|evening|night)|morning|night|for|to|till|until|continue|S/C|I/?M|I/?V|L/A){_NOT_A_LETTER}"
+    rf"|(?:one|two|half|[0-9½]{{1,2}}(?:\.[0-9]{{1,2}})?)[ \t]+(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|drops?|tsp|teaspoons?|times?|ml|मिली|मि\.ली\.?|sachets?|गोली|गोलियाँ|गोळी|गोळ्या|बूँद|थेंब|चम्मच|चमचा|चमचे|बार|वेळा){_NOT_A_LETTER}"
     rf"|[x×][ \t]*[0-9]{{1,3}}|[0-9]{{1,3}}[ \t]*(?:days?|weeks?|months?|दिन|दिवस|हफ़्ते|हफ्ते|आठवडे|महीने|महिने)(?![A-Za-z])"
     rf"|(?:दिन[ \t]+में|दिवसातून|रोज|रोज़|सुबह|शाम|रात|सकाळी|दुपारी|संध्याकाळी|रात्री|दोपहर|एक|दो|दोन|तीन|खाने|जेवण\S*|भोजन|ज़रूरत|जरूरत|गरज\S*|आवश्यकता|सोते|झोपताना)(?![\u0900-\u097F])"
     r")".replace(" (?:", "(?:", 1), re.IGNORECASE)
@@ -58,7 +59,7 @@ _ONLY_A_VOLUME = re.compile(rf"{_NUMBER}[ \t]*(?:ml|मिली|मि\.?ली
 _ONLY_A_NUMBER = re.compile(r"^[ \t]*\(?[0-9]{1,2}[.):]?[ \t]*$")
 _JOINED = re.compile(r"[ \t]*(?:[+&]|and(?![a-z])|और|एवं|आणि|व(?![\u0900-\u097F]))[ \t]*(?=[^\W\d_])", re.IGNORECASE)
 _STOP = re.compile(
-    r"(?<![A-Za-z])(?:stop(?:ped)?|discontinue[ds]?|do[ \t]+not|don'?t|avoid|withh[eo]ld|omit|allerg(?:y|ic|ies)|not[ \t]+to[ \t]+(?:be|take)|contra-?indicated)(?![A-Za-z])"
+    r"(?<![A-Za-z])(?:stop(?:ped)?|discontinue[ds]?|do[ \t]+not|don'?t|avoid|withh[eo]ld|(?:on[ \t]+)?hold|omit|allerg(?:y|ic|ies)|not[ \t]+to[ \t]+(?:be|take)|contra-?indicated)(?![A-Za-z])"
     r"|(?<![\u0900-\u097F])(?:बंद|न[ \t]+लें|मत|ना[ \t]+लें|नका|टाळा|थांबवा|एलर्जी|ॲलर्जी|अॅलर्जी)(?![\u0900-\u097F])", re.IGNORECASE)
 # Without a form, a strength or a number before it, a line is a medicine only when it says how often: "Repeat X-ray after 5 days" does not.
 _HOW_OFTEN = re.compile(
@@ -230,13 +231,14 @@ def medicine_lines(text: str, original: str) -> List[PrintedLine]:
         first = next((k for k, row in enumerate(lines) if _looks_like_a_medicine(text, row)), len(lines))
     out: List[PrintedLine] = []
     columns: Optional[List[str]] = None
-    inside, number = False, ""
+    started, inside, number = False, False, ""
 
     def unread(printed: str) -> None:
         out.append(PrintedLine(kind="unread", text=printed))
 
     for k, row in enumerate(lines):
-        inside = inside or k == first
+        if k == first:
+            started = inside = True
         line = text[row.start : min(row.end, row.start + _MAX_LINE)]
         rx = _RX_FIRST.match(line) if inside else None
         start = row.start + (rx.end() if rx else 0)
@@ -251,9 +253,9 @@ def medicine_lines(text: str, original: str) -> List[PrintedLine]:
             columns = _columns(text, row)
             continue
         if _END.match(line) and not _looks_like_a_medicine(text, row):
-            inside, first = False, -1
+            inside = False
         if not inside:
-            if first == -1 and _looks_like_a_medicine(text, row):
+            if started and _looks_like_a_medicine(text, row):
                 inside = True  # the advice was between two medicines
             else:
                 if names_one:
@@ -324,7 +326,9 @@ def _date_at_the_top(text: str, original: str) -> LetterFact:
 
 
 def read_prescription(text: str, original: str) -> Tuple[Dict[str, LetterFact], List[PrintedLine]]:
-    dated = letter_date(text, original)
+    dated = fact_from(v.read_slots(text, original, _VISIT, _EVERY_LABEL, v.one_date))
+    if dated.state is FactState.NOT_FOUND:
+        dated = letter_date(text, original)
     labelled = doctors_after(text, original, _DOCTOR, _EVERY_LABEL)
     return {
         "prescription_date": dated if dated.state is not FactState.NOT_FOUND else _date_at_the_top(text, original),

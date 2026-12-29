@@ -10,7 +10,7 @@ from typing import Dict, List, Optional, Pattern, Tuple
 from kadi.case_documents import values as v
 from kadi.case_documents.models import PrintedLine
 from kadi.case_documents.places import HOSPITAL, doctors_after, is_a_place, only_doctor, place_name
-from kadi.case_documents.slots import Slot, rows, slots
+from kadi.case_documents.slots import Row, Slot, rows, slots
 from kadi.denial_letter.models import LetterFact, fact_from, quote_from
 
 _DATE_HI = r"(?:तिथि|तारीख|दिनांक)"
@@ -20,20 +20,20 @@ LABELS: Dict[str, "Pattern[str]"] = {
         r"(?:Date of )?Admission(?: Date)? ?(?:\/|&|and|to|-) ?(?:Date of )?Discharge(?: Dates?)?", r"(?:Period|Duration|Dates) of (?:Stay|Hospitali[sz]ation|Admission)", r"DOA ?(?:\/|&|-) ?DOD",
         r"(?:भर्ती|दाखल) ?(?:\/|व|और|आणि) ?(?:छुट्टी|डिस्चार्ज)(?: की| चा)?(?: (?:तिथि|दिनांक))?"),
     "admission": v.label(
-        r"(?:Date|Time|Date (?:&|and|\/) Time) of (?:Admission|Adm\.?)", r"Admission Date(?: ?(?:&|and|\/) ?Time)?", r"Admission(?= ?[:：])", r"Admitted(?: on)?", r"Adm\.? (?:Date|Dt\.?)", r"D\.?O\.?A\.?",
+        r"(?:Date|Time|Date (?:&|and|\/) Time) of (?:Admission|Adm\.?)", r"Admission Date(?: ?(?:&|and|\/) ?Time)?", r"Admission(?= ?[:：])", r"Admitted(?: on)?", r"Date of Adm(?:n|it)\.?", r"Adm\.? (?:Date|Dt\.?)", r"D\.?O\.?A\.?",
         rf"(?:भर्ती|प्रवेश|दाखिला)(?: होने)?(?: की)? {_DATE_HI}", rf"(?:दाखल|प्रवेश|भरती)(?: केल्याचा| झाल्याचा| केल्याची| झाल्याची| होण्याचा)? {_DATE_HI}"),
     "discharge": v.label(
-        r"(?:Date|Time|Date (?:&|and|\/) Time) of Discharge", r"Discharge Date(?: ?(?:&|and|\/) ?Time)?", r"Discharge(?= ?[:：])", r"Discharged(?: on)?", r"Disch\.? (?:Date|Dt\.?)", r"D\.?O\.?D\.?",
-        rf"(?:छुट्टी|डिस्चार्ज)(?: होने| मिलने)?(?: की)? {_DATE_HI}", rf"(?:डिस्चार्ज|सुट्टी|घरी सोडल्याचा|घरी सोडल्याची)(?: दिल्याचा| दिल्याची|चा|ची)? {_DATE_HI}"),
+        r"(?:Date|Time|Date (?:&|and|\/) Time) of Discharge", r"Discharge Date(?: ?(?:&|and|\/) ?Time)?", r"Discharge(?= ?[:：])", r"Discharged(?: on)?", r"Date of Disch\.?", r"Disch\.? (?:Date|Dt\.?)", r"D\.?O\.?D\.?",
+        rf"(?:छुट्टी|डिस्चार्ज)(?: होने| मिलने)?(?: की)? {_DATE_HI}", rf"(?:डिस्चार्ज|सुट्टी|(?:घरी )?सोडल्याचा|(?:घरी )?सोडल्याची)(?: दिल्याचा| दिल्याची|चा|ची)? {_DATE_HI}"),
     "final_diagnosis": v.label(
         r"(?:Final|Principal|Primary|Main|Discharge|Confirmed) (?:Diagnos[ie]s|Dx)", r"Diagnos[ie]s (?:at|on) Discharge", r"(?:अंतिम|मुख्य) निदान"),
-    "diagnosis": v.label(r"Diagnos[ie]s", "Dx", "निदान", "(?:रोग|रोगाचे|आजाराचे) निदान"),
+    "diagnosis": v.label(r"Diagnos[ie]s", "Dx", "निदान", "(?:रोग|रोग का|रोगाचे|आजाराचे) निदान"),
     "procedure": v.label(
         r"(?:Operative )?(?:Procedures?|Operations?|Surger(?:y|ies))(?: ?\/ ?(?:Procedures?|Operations?|Surger(?:y|ies)))?(?: (?:Performed|Done|Undertaken|Details))?", r"(?:Name|Details) of (?:the )?(?:Procedure|Operation|Surgery)(?: ?\/ ?(?:Procedure|Operation|Surgery))?(?: Performed| Done)?",
         r"Surgical Procedures?(?: Performed| Done)?", r"(?:की गई |की गयी )?(?:प्रक्रिया|सर्जरी|शल्यक्रिया|शल्य क्रिया|ऑपरेशन)", r"(?:केलेली |केलेले )?(?:शस्त्रक्रिया|प्रक्रिया|ऑपरेशन)"),
     "doctor": v.label(
         r"(?:Treating|Attending|Admitting|Primary) (?:Doctor|Consultant|Physician|Surgeon)(?:'s Name| Name)?", r"Consultant(?: ?(?:In-?[ ]?charge|Name|Doctor|Surgeon|Physician))?", r"(?:Doctor|Dr\.?|Physician)(?: |-)In-?[ ]?charge", r"Under (?:the )?Care of", r"Doctor(?: Name|'s Name)?",
-        r"(?:उपचार करने वाले |इलाज करने वाले |उपचारक |प्रभारी )?(?:डॉक्टर|चिकित्सक)(?: का नाम)?", r"(?:उपचार करणारे |उपचार करणाऱ्या |प्रभारी )(?:डॉक्टर|डॉक्टरांचे|चिकित्सक)(?: नाव)?", "डॉक्टरांचे नाव"),
+        r"(?:उपचार करने वाले |इलाज करने वाले |उपचारक |प्रभारी )?(?:डॉक्टर|चिकित्सक)(?: का नाम)?", r"(?:उपचार करणारे |उपचार करणाऱ्या |तज्ज्ञ |प्रभारी )(?:डॉक्टर|डॉक्टरांचे|चिकित्सक)(?: नाव)?", "डॉक्टरांचे नाव"),
     "surgeon": v.label(r"(?:Operating |Chief )?Surgeon(?:'s Name| Name)?", r"सर्जन(?: का नाम|चे नाव)?", "शल्यचिकित्सक"),
 }
 # Headings and rows that end the text above them.
@@ -87,6 +87,12 @@ def _stay(text: str, original: str) -> Dict[str, LetterFact]:
     return {"admission_date": fact_from(came), "discharge_date": fact_from(left)}
 
 
+def _is_under(text: str, slot: Slot, row: Row, line: str) -> bool:
+    """A second line of a cell: it starts where the value above it starts, and nothing stands before it."""
+    column = slot.start - (text.rfind("\n", 0, slot.start) + 1)
+    return column >= 8 and abs(len(line) - len(line.lstrip()) - column) <= 2
+
+
 def _dates_with_a_slash(text: str, slot: Slot) -> Optional[Tuple[str, str, int]]:
     """"12-03-2026 / 15-03-2026" and "12/03/2026  15/03/2026"."""
     first = v.date_from(text, slot.start)
@@ -118,7 +124,7 @@ def printed_text(text: str, original: str, wanted: "Pattern[str]") -> LetterFact
             goes_on = _GOES_ON.search(parts[-1]) or words[:1].islower()
             if goes_on and not item:
                 parts[-1] = f"{parts[-1]} {original[row.start : row.end].strip()}"
-            elif (item and listed) or (under and not item):
+            elif (item and listed) or (not item and (under or _is_under(text, slot, row, line))):
                 parts.append(original[row.start : row.end].strip())
             else:
                 break

@@ -134,6 +134,13 @@ def test_a_marathi_period_and_a_room_limit_in_words():
     assert (reading.fact("period_end").value, reading.fact("sum_insured").value, reading.fact("room_rent_limit").value) == ("2027-03-19", "500000", "Rs.4,000 per day")
 
 
+def test_a_form_with_one_space_between_label_and_value():
+    text = "Policy Number KHI/IND/0091822\nCo-payment No\nWaiting Period for Pre-existing Diseases 2 years\nRoom Rent Eligibility Single Private AC Room"
+    reading = read(POLICY, text)
+    assert [reading.fact(n).value for n in ("co_payment", "waiting_pre_existing", "room_rent_limit")] == ["No", "2 years", "Single Private AC Room"]
+    assert value(POLICY, "Co-payment of 20% applies for treatment in zone A", "co_payment") is None
+
+
 # ---- discharge summary
 
 def test_a_certificate_in_sentences():
@@ -167,6 +174,16 @@ def test_an_earlier_stay_is_left_out_and_two_dates_are_not_chosen_between():
     assert read(STAY, "Date of Admission: 03/04/2026\nDate of Admission: 04/03/2026").fact("admission_date").state is FactState.UNCLEAR
 
 
+def test_a_second_line_of_the_same_cell_belongs_to_the_diagnosis():
+    text = "Discharge Diagnosis : Acute ischaemic stroke\n                      Atrial fibrillation\nProcedures   : MRI brain"
+    assert value(STAY, text, "diagnosis") == "Acute ischaemic stroke; Atrial fibrillation"
+
+
+def test_a_speciality_in_brackets_and_an_owner_are_not_names():
+    text = "Mangalmurti Hospital\n(A unit of Mangalmurti Healthcare LLP)\nPrimary Consultant : Dr. Rohit Nair (Neurology)"
+    assert value(STAY, text, "hospital_name") == "Mangalmurti Hospital" and value(STAY, text, "treating_doctor") == "Dr. Rohit Nair"
+
+
 # ---- prescription
 
 def test_a_combination_is_never_shortened_to_its_first_medicine():
@@ -191,7 +208,7 @@ def test_two_medicines_on_one_line_are_two_medicines():
 
 
 @pytest.mark.parametrize("line", [
-    "Stop Tab Atenolol 50 mg", "Do not take Aspirin 75 mg", "Tab Ibuprofen 400 mg - discontinued", "Allergic to Penicillin 500 mg", "Tab Atenolol 50 mg OD (stop after 2 days?)",
+    "Stop Tab Atenolol 50 mg", "Tab Metformin 1 g - on hold", "Do not take Aspirin 75 mg", "Tab Ibuprofen 400 mg - discontinued", "Allergic to Penicillin 500 mg", "Tab Atenolol 50 mg OD (stop after 2 days?)",
     "टैबलेट एटेनोलोल 50 मिग्रा बंद करें", "टॅबलेट ॲटेनोलोल 50 मिग्रा घेऊ नका"])
 def test_a_medicine_to_stop_or_avoid_is_shown_but_not_taken_as_prescribed(line):
     text = f"Rx\nTab Paracetamol 500 mg OD\n{line}"
@@ -231,6 +248,18 @@ def test_the_head_gives_the_doctor_and_the_date():
 def test_an_order_for_a_test_is_shown_and_not_taken_for_a_medicine():
     text = "Rx\nTab Paracetamol 500 mg OD\nRepeat S. creatinine after 5 days"
     assert medicines(text) == [("Paracetamol", "500 mg", "Tab", "OD")] and unread(text) == ["Repeat S. creatinine after 5 days"]
+
+
+@pytest.mark.parametrize("line", ["Amoxyclav 625 1 BD 5 days", "Repeat all medicines as before", "Two white tablets from the ward", "~~ smudge ~~", "Folic acid"])
+def test_no_line_between_two_medicines_is_ever_dropped(line):
+    reading = read(RX, f"Dr. A. Rao\nDate 04.03.2026\nRx\n{line}\nTab Paracetamol 500 mg OD\n{line}\nTab Cetirizine 10 mg HS")
+    assert [item.text for item in reading.lines] == [line, "Tab Paracetamol 500 mg OD", line, "Tab Cetirizine 10 mg HS"]
+
+
+def test_words_after_the_name_are_not_part_of_the_name():
+    assert medicines("Rx\nTab. Ecosprin 75 to restart after 2 weeks\nPovidone iodine ointment L/A BD\nE/D Nepafenac 0.1% TDS\nAmoxyclav 625 1 BD\nInj. Enoxaparin 0.6 ml S/C - once daily") == [
+        ("Ecosprin 75", None, "Tab", "to restart after 2 weeks"), ("Povidone iodine", None, "ointment", "L/A BD"),
+        ("Nepafenac", "0.1%", "E/D", "TDS"), ("Amoxyclav 625", None, None, "1 BD"), ("Enoxaparin", None, "Inj", "0.6 ml S/C - once daily")]
 
 
 # ---- the paper against the case
