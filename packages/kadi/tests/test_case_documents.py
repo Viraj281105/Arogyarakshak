@@ -288,3 +288,18 @@ def test_names_in_two_scripts_are_not_called_different():
 
 def test_the_reader_needs_no_clock():
     assert date.fromisoformat(value(RX, "Date : 16/03/2026\nRx\nTab Paracetamol 500 mg OD", "prescription_date"))
+
+
+@pytest.mark.parametrize("line, name, limit", [
+    ("Cataract limit : Rs. 40,000 per eye", "Cataract limit", "Rs. 40,000 per eye"),
+    ("Joint replacement surgery capping : Rs. 1,50,000", "Joint replacement surgery capping", "Rs. 1,50,000"),
+    ("Maternity limit      Rs. 50,000", "Maternity limit", "Rs. 50,000"),
+])
+def test_a_limit_named_after_its_treatment_is_a_limit(line, name, limit):
+    lines = read_document(DocumentType.POLICY_SCHEDULE, pages_from_text(f"Policy No. : AB/1234\n{line}\nCo-payment : 10%")).lines
+    assert [(x.kind, x.name, x.limit) for x in lines] == [("sub_limit", name, limit)]
+
+
+def test_the_other_limits_of_a_policy_are_not_limits_of_a_treatment():
+    text = "Policy No. : AB/1234\nRoom Rent Limit : 1% of the sum insured\nLimit of indemnity : Rs. 5,00,000\nAge limit : 65 years"
+    assert read_document(DocumentType.POLICY_SCHEDULE, pages_from_text(text)).lines == []

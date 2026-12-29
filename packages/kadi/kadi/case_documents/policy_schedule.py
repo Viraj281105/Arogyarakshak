@@ -83,7 +83,8 @@ _ISSUED_BY = re.compile(r"^(?:(?:issued|underwritten|insured|provided)[ \t]+(?:b
 
 _SUB_LIMIT = r"Sub-?[ ]?limits?|उप-?[ ]?सीमा(?:एँ|एं)?|उप-?[ ]?मर्यादा"
 _SUB_LIMIT_HEADING = re.compile(rf"\W*(?:[0-9A-Za-z]{{1,3}}[.)][ \t]*)?(?:(?:Disease|Treatment|Procedure|Illness)[ \-]?(?:wise)?[ \t]+)?(?:{_SUB_LIMIT})(?:[ \t]*\([^()\n]{{0,60}}\)|[ \t]+(?:applicable|under the policy|on treatments?|लागू))?[ \t]*[:：]?\W*", re.IGNORECASE)
-_NAMED_SUB_LIMIT = re.compile(rf"(?:(?:{_SUB_LIMIT})[ \t]*(?:for|on|[-–:(]|के लिए)[ \t]*[^:：|\n]{{3,60}}|[^:：|\n]{{3,60}}?[ \t]+(?:{_SUB_LIMIT}))$", re.IGNORECASE)
+_TREATMENT = r"(?:Cataract|Hernia|Hysterectomy|(?:Joint|Knee|Hip)[ \t]+Replacement|Maternity|Dialysis|Chemotherapy|Angioplasty|(?:Kidney|Gall[ ]?bladder)[ ]Stones?|Piles|AYUSH|Modern[ \t]+Treatments?|Ambulance)"
+_NAMED_SUB_LIMIT = re.compile(rf"(?:^(?:\W*[0-9A-Za-z]{{1,2}}[.)])?\W*{_TREATMENT}\b[^:：|\n]{{0,40}}[ \t](?:limit|capping|cap)|(?:{_SUB_LIMIT})[ \t]*(?:for|on|[-–:(]|के लिए)[ \t]*[^:：|\n]{{3,60}}|[^:：|\n]{{3,60}}?[ \t]+(?:{_SUB_LIMIT}))$", re.IGNORECASE)
 _BULLET = re.compile(r"^(?:\(?[0-9A-Za-z]{1,2}[.)]|[-•*·▪●►])[ \t]*")
 _MAX_LINES = 30
 

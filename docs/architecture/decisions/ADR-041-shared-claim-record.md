@@ -86,7 +86,7 @@ Each step can be merged alone. Step 1 has no visible effect. If time is short, s
 ## As built
 - Rules: `packages/kadi/kadi/claim_facts.py` and `packages/api-client/src/claimFacts.ts` (shared by web and phone).
   Service: `app/services/claim_facts.py`. Routes: `GET`, `PUT` and `DELETE /api/v1/kadi/cases/{id}/facts`. Migration `0007_case_facts`.
-- A source is `typed` or `insurer_letter`. BimaNyay reads the letter without adding it to the case, so there is no document number to give.
+- A source is `typed` or `insurer_letter` (since ADR-077 also `policy_schedule` and `discharge_summary`). BimaNyay reads the letter without adding it to the case, so there is no document number to give.
 - Names found in the reason, the clause and the diagnosis are masked before saving, so a filled-in reason can show
   `[REDACTED]`; the form says so. Masking finds most names, not every one.
 - Emptying the claim number or the letter date, or answering "No" about policy terms, removes the saved fact at the next check.
@@ -111,6 +111,6 @@ All three recommendations were approved on 2026-12-20.
 `treatment_after_accident`, `condition_declared` and `missing_papers_from_hospital` (ADR-045).
 
 **Addition, 2026-12-24:** four more facts hold the answers about a policy limit or a refused cashless request: `policy_limit_kind`,
-`policy_limit_value`, `limit_is_only_reason` and `repayment_claim_sent` (ADR-046).
+`policy_limit_value`, `limit_is_only_reason` and `repayment_claim_sent` (ADR-046). ADR-077 adds `admission_date`, `discharge_date`, `policy_start` and `policy_end`.
 
 **Addition, 2026-12-23:** three more facts say which CGHS rates apply: `hospital_city`, `hospital_accreditation` and `ward_type` (ADR-044).

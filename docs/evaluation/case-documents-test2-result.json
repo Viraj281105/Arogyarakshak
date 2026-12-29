@@ -1,0 +1,548 @@
+{
+ "set": "data/evaluation/case_documents_test2_synthetic.jsonl",
+ "scored_on": "2026-12-29",
+ "reader_commit": "486ea01",
+ "result": {
+  "policy_schedule": {
+   "documents": 7,
+   "stated": 49,
+   "counts": {
+    "correct": 38,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 11,
+    "abstained": 35
+   },
+   "recall": 0.7755,
+   "wrong_value_rate": 0.0,
+   "lines": {
+    "gold": 0,
+    "right": 0,
+    "extra": 0,
+    "dropped": 0,
+    "right_rate": null
+   },
+   "misses": [
+    {
+     "id": "u-ps-1",
+     "field": "co_payment",
+     "outcome": "missed",
+     "gold": "15%",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-2",
+     "field": "room_rent_limit",
+     "outcome": "missed",
+     "gold": "Single Private AC Room",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-2",
+     "field": "co_payment",
+     "outcome": "missed",
+     "gold": "No",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-2",
+     "field": "waiting_specific",
+     "outcome": "missed",
+     "gold": "1 year",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-2",
+     "field": "waiting_pre_existing",
+     "outcome": "missed",
+     "gold": "2 years",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-3",
+     "field": "insurer_name",
+     "outcome": "missed",
+     "gold": "ARAVALI GENERAL INSURANCE LTD",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-3",
+     "field": "policy_number",
+     "outcome": "missed",
+     "gold": "AGI-AS-556120",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-3",
+     "field": "sum_insured",
+     "outcome": "missed",
+     "gold": "300000",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-5",
+     "field": "sum_insured",
+     "outcome": "missed",
+     "gold": "400000",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-6",
+     "field": "sum_insured",
+     "outcome": "missed",
+     "gold": "400000",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ps-7",
+     "field": "period_start",
+     "outcome": "missed",
+     "gold": "2026-04-05",
+     "read": null,
+     "state": "not_found"
+    }
+   ]
+  },
+  "discharge_summary": {
+   "documents": 7,
+   "stated": 38,
+   "counts": {
+    "correct": 27,
+    "wrong": 2,
+    "spurious": 0,
+    "missed": 9,
+    "abstained": 4
+   },
+   "recall": 0.7105,
+   "wrong_value_rate": 0.0476,
+   "lines": {
+    "gold": 0,
+    "right": 0,
+    "extra": 0,
+    "dropped": 0,
+    "right_rate": null
+   },
+   "misses": [
+    {
+     "id": "u-ds-1",
+     "field": "hospital_name",
+     "outcome": "missed",
+     "gold": "Mangalmurti Superspeciality Hospital",
+     "read": null,
+     "state": "unclear"
+    },
+    {
+     "id": "u-ds-1",
+     "field": "diagnosis",
+     "outcome": "wrong",
+     "gold": "Acute ischaemic stroke, left MCA territory; Atrial fibrillation",
+     "read": "Acute ischaemic stroke, left MCA territory",
+     "state": "found"
+    },
+    {
+     "id": "u-ds-1",
+     "field": "treating_doctor",
+     "outcome": "wrong",
+     "gold": "Dr. Rohit Nair",
+     "read": "Dr. Rohit Nair (Neurology)",
+     "state": "found"
+    },
+    {
+     "id": "u-ds-3",
+     "field": "admission_date",
+     "outcome": "missed",
+     "gold": "2026-10-07",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-3",
+     "field": "diagnosis",
+     "outcome": "missed",
+     "gold": "Right eye senile cataract",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-4",
+     "field": "admission_date",
+     "outcome": "missed",
+     "gold": "2026-03-01",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-4",
+     "field": "discharge_date",
+     "outcome": "missed",
+     "gold": "2026-03-04",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-4",
+     "field": "treating_doctor",
+     "outcome": "missed",
+     "gold": "Dr. Vaishali Pawar",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-6",
+     "field": "diagnosis",
+     "outcome": "missed",
+     "gold": "उच्च रक्तचाप और सीने में दर्द",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-7",
+     "field": "discharge_date",
+     "outcome": "missed",
+     "gold": "2026-05-28",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-ds-7",
+     "field": "treating_doctor",
+     "outcome": "missed",
+     "gold": "डॉ. महेश साळुंखे",
+     "read": null,
+     "state": "not_found"
+    }
+   ]
+  },
+  "prescription": {
+   "documents": 7,
+   "stated": 14,
+   "counts": {
+    "correct": 13,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 0
+   },
+   "recall": 0.9286,
+   "wrong_value_rate": 0.0,
+   "lines": {
+    "gold": 29,
+    "right": 20,
+    "extra": 0,
+    "dropped": 1,
+    "right_rate": 0.6897
+   },
+   "misses": [
+    {
+     "id": "u-rx-1",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Enoxaparin",
+      "strength": null,
+      "form": "Inj",
+      "dose": "0.6 ml S/C - once daily - 3 days"
+     },
+     "read": [
+      {
+       "kind": "unread",
+       "text": "4. Inj. Enoxaparin 0.6 ml S/C - once daily - 3 days"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-2",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Moxifloxacin",
+      "strength": "0.5%",
+      "form": "E/D",
+      "dose": "QID 1 wk"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "E/D Moxifloxacin 0.5%  QID  1 wk",
+       "name": "E/D Moxifloxacin",
+       "strength": "0.5%",
+       "dose": "QID 1 wk"
+      },
+      {
+       "kind": "medicine",
+       "text": "E/D Prednisolone 1%  6 times/day, taper weekly",
+       "name": "E/D Prednisolone",
+       "strength": "1%",
+       "dose": "6 times/day, taper weekly"
+      },
+      {
+       "kind": "medicine",
+       "text": "E/D Nepafenac 0.1%  TDS  4 wks",
+       "name": "E/D Nepafenac",
+       "strength": "0.1%",
+       "dose": "TDS 4 wks"
+      },
+      {
+       "kind": "medicine",
+       "text": "Tab Acetazolamide 250 mg  1 stat",
+       "name": "Acetazolamide",
+       "strength": "250 mg",
+       "form": "Tab",
+       "dose": "1 stat"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-2",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Prednisolone",
+      "strength": "1%",
+      "form": "E/D",
+      "dose": "6 times/day, taper weekly"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "E/D Moxifloxacin 0.5%  QID  1 wk",
+       "name": "E/D Moxifloxacin",
+       "strength": "0.5%",
+       "dose": "QID 1 wk"
+      },
+      {
+       "kind": "medicine",
+       "text": "E/D Prednisolone 1%  6 times/day, taper weekly",
+       "name": "E/D Prednisolone",
+       "strength": "1%",
+       "dose": "6 times/day, taper weekly"
+      },
+      {
+       "kind": "medicine",
+       "text": "E/D Nepafenac 0.1%  TDS  4 wks",
+       "name": "E/D Nepafenac",
+       "strength": "0.1%",
+       "dose": "TDS 4 wks"
+      },
+      {
+       "kind": "medicine",
+       "text": "Tab Acetazolamide 250 mg  1 stat",
+       "name": "Acetazolamide",
+       "strength": "250 mg",
+       "form": "Tab",
+       "dose": "1 stat"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-2",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Nepafenac",
+      "strength": "0.1%",
+      "form": "E/D",
+      "dose": "TDS 4 wks"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "E/D Moxifloxacin 0.5%  QID  1 wk",
+       "name": "E/D Moxifloxacin",
+       "strength": "0.5%",
+       "dose": "QID 1 wk"
+      },
+      {
+       "kind": "medicine",
+       "text": "E/D Prednisolone 1%  6 times/day, taper weekly",
+       "name": "E/D Prednisolone",
+       "strength": "1%",
+       "dose": "6 times/day, taper weekly"
+      },
+      {
+       "kind": "medicine",
+       "text": "E/D Nepafenac 0.1%  TDS  4 wks",
+       "name": "E/D Nepafenac",
+       "strength": "0.1%",
+       "dose": "TDS 4 wks"
+      },
+      {
+       "kind": "medicine",
+       "text": "Tab Acetazolamide 250 mg  1 stat",
+       "name": "Acetazolamide",
+       "strength": "250 mg",
+       "form": "Tab",
+       "dose": "1 stat"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-3",
+     "field": "prescription_date",
+     "outcome": "missed",
+     "gold": "2026-08-13",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "u-rx-3",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "unread",
+      "text": "| 4 | Metformin 1 g | On hold | - | - |"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "| 4 | Metformin 1 g | On hold | - | - |",
+       "name": "Metformin",
+       "strength": "1 g",
+       "dose": "On hold"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-4",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Tamsulosin",
+      "strength": "0.4",
+      "form": "Tab",
+      "dose": "HS x 30"
+     },
+     "read": [
+      {
+       "kind": "unread",
+       "text": "Tab Tamsulosin 0.4 HS x 30"
+      },
+      {
+       "kind": "medicine",
+       "text": "Syp Alkasol 2 tsp TDS in 1 glass water",
+       "name": "Alkasol",
+       "form": "Syp",
+       "dose": "2 tsp TDS in 1 glass water"
+      },
+      {
+       "kind": "medicine",
+       "text": "Cap Pregabalin 75mg + Methylcobalamin 750mcg HS",
+       "name": "Pregabalin 75mg + Methylcobalamin 750mcg",
+       "form": "Cap",
+       "dose": "HS"
+      },
+      {
+       "kind": "medicine",
+       "text": "Tab. Ecosprin 75 to restart after 2 weeks",
+       "name": "Ecosprin 75 to restart",
+       "form": "Tab",
+       "dose": "after 2 weeks"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-4",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Ecosprin 75",
+      "strength": null,
+      "form": "Tab",
+      "dose": "to restart after 2 weeks"
+     },
+     "read": [
+      {
+       "kind": "unread",
+       "text": "Tab Tamsulosin 0.4 HS x 30"
+      },
+      {
+       "kind": "medicine",
+       "text": "Tab. Ecosprin 75 to restart after 2 weeks",
+       "name": "Ecosprin 75 to restart",
+       "form": "Tab",
+       "dose": "after 2 weeks"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-5",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Amoxyclav 625",
+      "strength": null,
+      "form": null,
+      "dose": "1 BD 5 days"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "Paracetamol 500mg 1 TDS 3 days",
+       "name": "Paracetamol",
+       "strength": "500mg",
+       "dose": "1 TDS 3 days"
+      },
+      {
+       "kind": "medicine",
+       "text": "Chlorpheniramine 4mg 1 HS 3 days",
+       "name": "Chlorpheniramine",
+       "strength": "4mg",
+       "dose": "1 HS 3 days"
+      },
+      {
+       "kind": "medicine",
+       "text": "Povidone iodine ointment L/A BD",
+       "name": "Povidone iodine ointment L/A",
+       "dose": "BD"
+      },
+      {
+       "kind": "unread",
+       "text": "T.T. 0.5 ml IM stat"
+      }
+     ]
+    },
+    {
+     "id": "u-rx-5",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Povidone iodine",
+      "strength": null,
+      "form": "ointment",
+      "dose": "L/A BD"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "Povidone iodine ointment L/A BD",
+       "name": "Povidone iodine ointment L/A",
+       "dose": "BD"
+      },
+      {
+       "kind": "unread",
+       "text": "T.T. 0.5 ml IM stat"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

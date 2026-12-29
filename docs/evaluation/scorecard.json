@@ -312,7 +312,7 @@
     },
     {
      "what": "Facts a case can keep once confirmed",
-     "count": 25,
+     "count": 29,
      "counted_from": "kadi.claim_facts.FactKey",
      "note": ""
     },
@@ -574,6 +574,124 @@
      "note": "The rules were changed on these letters. Not repeated with the present reader."
     },
     {
+     "key": "papers_policy_schedule_test2",
+     "what": "Reader of policy schedules, second set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 77.6%",
+      "wrong values 0.0%"
+     ],
+     "items": "7 papers, 84 fields",
+     "origin": "invented",
+     "data_set": "data/evaluation/case_documents_test2_synthetic.jsonl",
+     "scored": "2026-12-29",
+     "reader": "486ea01",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/case-documents-test2-result.json",
+     "note": "The writer of the papers also wrote the reader. The rules were changed after this score."
+    },
+    {
+     "key": "papers_discharge_summary_test2",
+     "what": "Reader of discharge summaries, second set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 71.1%",
+      "wrong values 4.8%"
+     ],
+     "items": "7 papers, 42 fields",
+     "origin": "invented",
+     "data_set": "data/evaluation/case_documents_test2_synthetic.jsonl",
+     "scored": "2026-12-29",
+     "reader": "486ea01",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/case-documents-test2-result.json",
+     "note": "The writer of the papers also wrote the reader. The rules were changed after this score."
+    },
+    {
+     "key": "papers_prescription_test2",
+     "what": "Reader of printed prescriptions, second set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 92.9%",
+      "wrong values 0.0%",
+      "medicine lines right 69.0%",
+      "lines left out 1"
+     ],
+     "items": "7 papers, 14 fields, 29 lines",
+     "origin": "invented",
+     "data_set": "data/evaluation/case_documents_test2_synthetic.jsonl",
+     "scored": "2026-12-29",
+     "reader": "486ea01",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/case-documents-test2-result.json",
+     "note": "The writer of the papers also wrote the reader. The rules were changed after this score."
+    },
+    {
+     "key": "papers_policy_schedule_test1",
+     "what": "Reader of policy schedules, first set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 80.4%",
+      "wrong values 3.6%"
+     ],
+     "items": "7 papers, 84 fields, 3 lines",
+     "origin": "invented",
+     "data_set": "data/evaluation/case_documents_test_synthetic.jsonl",
+     "scored": "2026-12-29",
+     "reader": "cfcdaea",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/case-documents-test1-result.json",
+     "note": "The writer of the papers also wrote the reader. The rules were changed after this score."
+    },
+    {
+     "key": "papers_discharge_summary_test1",
+     "what": "Reader of discharge summaries, first set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 68.4%",
+      "wrong values 0.0%"
+     ],
+     "items": "7 papers, 42 fields",
+     "origin": "invented",
+     "data_set": "data/evaluation/case_documents_test_synthetic.jsonl",
+     "scored": "2026-12-29",
+     "reader": "cfcdaea",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/case-documents-test1-result.json",
+     "note": "The writer of the papers also wrote the reader. The rules were changed after this score."
+    },
+    {
+     "key": "papers_prescription_test1",
+     "what": "Reader of printed prescriptions, first set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 85.7%",
+      "wrong values 0.0%",
+      "medicine lines right 92.9%",
+      "lines left out 0"
+     ],
+     "items": "7 papers, 14 fields, 28 lines",
+     "origin": "invented",
+     "data_set": "data/evaluation/case_documents_test_synthetic.jsonl",
+     "scored": "2026-12-29",
+     "reader": "cfcdaea",
+     "changed_since_score": true,
+     "pass_mark": "none fixed before the run",
+     "met": null,
+     "result_file": "docs/evaluation/case-documents-test1-result.json",
+     "note": "The writer of the papers also wrote the reader. The rules were changed after this score."
+    },
+    {
      "key": "masking",
      "what": "Masking of personal details",
      "standing": "unseen, scored once",
@@ -775,8 +893,8 @@
      "note": "All measured bills are in English."
     },
     {
-     "key": "other_documents",
-     "what": "Policy documents, discharge summaries and prescriptions",
+     "key": "papers_photographed",
+     "what": "Policy schedules, discharge summaries and prescriptions as scans or photos",
      "standing": "not measured",
      "figures": [],
      "items": "",
@@ -788,7 +906,7 @@
      "pass_mark": null,
      "met": null,
      "result_file": null,
-     "note": "No score for any of them (K4)."
+     "note": "Only typed text was scored. Handwriting is not read."
     }
    ]
   },

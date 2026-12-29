@@ -58,67 +58,69 @@ export function PaperReader({ caseId, keepsDetails, onKept }: { caseId: string; 
       <p className="ws-section-lede">
         {tr("Choose a policy schedule, a discharge summary or a printed prescription. We show what we can read, with the words it came from, and you check each value. Handwriting is not read.")}
       </p>
-      <div className="ds-field">
-        <label className="input-label" htmlFor="ws-paper-kind">{tr("Which paper is it?")}</label>
-        <select
-          id="ws-paper-kind"
-          className="select-field"
-          value={kind}
-          disabled={reading}
-          onChange={(e) => {
-            setKind(e.target.value as PaperKind | "");
-            if (phase.name === "done") setPhase({ name: "idle" });
-          }}
-        >
-          <option value="">{tr("Choose the paper")}</option>
-          {PAPER_KINDS.map((k) => <option key={k.value} value={k.value}>{tr(k.label)}</option>)}
-        </select>
-      </div>
-      <div className="ds-field">
-        <label className="input-label" htmlFor="ws-paper-file">{tr("The paper (PDF, photo or text file)")}</label>
-        <input
-          id="ws-paper-file"
-          type="file"
-          className="input-field"
-          accept={LETTER_EXTENSIONS.join(",")}
-          disabled={reading}
-          aria-describedby="ws-paper-keep"
-          onChange={(e) => choose(e.target.files?.[0] ?? null)}
-        />
-        <p id="ws-paper-keep" className="ws-muted">{tr("We do not keep your paper. It is read and then discarded.")}</p>
-      </div>
-      <div className="ds-form-actions">
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={start}
-          disabled={!file || !kind || reading || (phase.name === "error" && !RETRYABLE.includes(phase.error.kind))}
-        >
-          {reading ? (<><span className="spinner" aria-hidden="true" />{tr("Reading your paper…")}</>) : tr("Read this paper")}
-        </button>
-      </div>
-      <div aria-live="polite">
-        {reading && <StatePanel kind="loading">{tr("Reading your paper. A long file or a photo can take a minute.")}</StatePanel>}
-        {phase.name === "error" && (
-          <StatePanel kind="error" onRetry={RETRYABLE.includes(phase.error.kind) && kind ? start : undefined} retryLabel={tr("Try again")}>
-            {tr(phase.error.message, phase.error.vars)}
-          </StatePanel>
+      <div className="bm-group">
+        <div className="ds-field">
+          <label className="input-label" htmlFor="ws-paper-kind">{tr("Which paper is it?")}</label>
+          <select
+            id="ws-paper-kind"
+            className="select-field"
+            value={kind}
+            disabled={reading}
+            onChange={(e) => {
+              setKind(e.target.value as PaperKind | "");
+              if (phase.name === "done") setPhase({ name: "idle" });
+            }}
+          >
+            <option value="">{tr("Choose the paper")}</option>
+            {PAPER_KINDS.map((k) => <option key={k.value} value={k.value}>{tr(k.label)}</option>)}
+          </select>
+        </div>
+        <div className="ds-field">
+          <label className="input-label" htmlFor="ws-paper-file">{tr("The paper (PDF, photo or text file)")}</label>
+          <input
+            id="ws-paper-file"
+            type="file"
+            className="input-field"
+            accept={LETTER_EXTENSIONS.join(",")}
+            disabled={reading}
+            aria-describedby="ws-paper-keep"
+            onChange={(e) => choose(e.target.files?.[0] ?? null)}
+          />
+          <p id="ws-paper-keep" className="ws-muted">{tr("We do not keep your paper. It is read and then discarded.")}</p>
+        </div>
+        <div className="ds-form-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={start}
+            disabled={!file || !kind || reading || (phase.name === "error" && !RETRYABLE.includes(phase.error.kind))}
+          >
+            {reading ? (<><span className="spinner" aria-hidden="true" />{tr("Reading your paper…")}</>) : tr("Read this paper")}
+          </button>
+        </div>
+        <div aria-live="polite">
+          {reading && <StatePanel kind="loading">{tr("Reading your paper. A long file or a photo can take a minute.")}</StatePanel>}
+          {phase.name === "error" && (
+            <StatePanel kind="error" onRetry={RETRYABLE.includes(phase.error.kind) && kind ? start : undefined} retryLabel={tr("Try again")}>
+              {tr(phase.error.message, phase.error.vars)}
+            </StatePanel>
+          )}
+        </div>
+        {phase.name === "done" && (
+          <>
+            <h3 ref={headingRef} tabIndex={-1} className="ws-subtitle">{tr("What we read. Check it against your paper")}</h3>
+            <PaperCheck
+              kind={phase.kind}
+              read={phase.read}
+              keepsDetails={keepsDetails}
+              onKeep={async (facts) => {
+                await saveClaimFacts(caseId, facts);
+                onKept();
+              }}
+            />
+          </>
         )}
       </div>
-      {phase.name === "done" && (
-        <>
-          <h3 ref={headingRef} tabIndex={-1} className="ws-subtitle">{tr("What we read. Check it against your paper")}</h3>
-          <PaperCheck
-            kind={phase.kind}
-            read={phase.read}
-            keepsDetails={keepsDetails}
-            onKeep={async (facts) => {
-              await saveClaimFacts(caseId, facts);
-              onKept();
-            }}
-          />
-        </>
-      )}
     </section>
   );
 }
@@ -149,9 +151,10 @@ export function PaperCheck({ kind, read, keepsDetails, onKeep }: CheckProps) {
   };
   const keepable = keepsDetails ? rows.filter(canBeKept) : [];
   const only = rows.filter((row) => !keepable.includes(row));
-  const missing = notFound(read);
   const facts = paperFacts(kind, keepable);
   const lines = read.reading.lines ?? [];
+  const missing = notFound(read).map((field) => tr(FIELD_LABEL[field.name]));
+  if (kind === "policy_schedule" && lines.length === 0) missing.push(tr("Limits for single treatments"));
   const keep = async () => {
     setSaving("busy");
     setError(null);
@@ -166,7 +169,7 @@ export function PaperCheck({ kind, read, keepsDetails, onKeep }: CheckProps) {
 
   const words = (row: PaperRow) => (
     <>
-      {row.field.fact.quote && <blockquote className="bm-fact-quote">{row.field.fact.quote}</blockquote>}
+      {row.field.fact.quote && row.field.fact.quote !== row.value && <blockquote className="bm-fact-quote">{row.field.fact.quote}</blockquote>}
       {row.field.page != null && <p className="ws-muted">{tr("Page {page} of the file", { page: row.field.page })}</p>}
     </>
   );
@@ -202,15 +205,15 @@ export function PaperCheck({ kind, read, keepsDetails, onKeep }: CheckProps) {
                   <p className="ws-muted">{label}</p>
                   {row.value && <p className="ws-action-title">{show(row.value, row.field.kind)}</p>}
                   {several.length > 0 && (
-                    <fieldset>
-                      <legend>{tr("The paper gives more than one. Which one is right?")}</legend>
+                    <div role="radiogroup" aria-label={`${label}: ${tr("The paper gives more than one. Which one is right?")}`} className="bm-fact-choices">
+                      <p>{tr("The paper gives more than one. Which one is right?")}</p>
                       {several.map((value) => (
-                        <label key={value} className="bm-fact-tick">
+                        <label key={value} className="bm-fact-choice">
                           <input type="radio" name={`ws-paper-${row.field.name}`} checked={row.value === value} onChange={() => change(row.field.name, { value, ticked: true })} />
                           <span>{show(value, row.field.kind)}</span>
                         </label>
                       ))}
-                    </fieldset>
+                    </div>
                   )}
                   {words(row)}
                   {several.length === 0 && (
@@ -255,10 +258,13 @@ export function PaperCheck({ kind, read, keepsDetails, onKeep }: CheckProps) {
         </>
       )}
       <Lines kind={kind} lines={lines} more={read.reading.more_lines ?? 0} />
-      {missing.length > 0 && <p className="ws-muted">{tr("Not found on this paper: {names}. That does not mean that it is missing; look yourself.", { names: missing.map((f) => tr(FIELD_LABEL[f.name])).join(", ") })}</p>}
+      {missing.length > 0 && <p className="ws-muted">{tr("Not found on this paper: {names}. That does not mean that it is missing; look yourself.", { names: missing.join(", ") })}</p>}
     </>
   );
 }
+
+/** The table's row headings are set in capitals; a medicine is shown as the paper has it. */
+const AS_PRINTED = { textTransform: "none", letterSpacing: "normal" } as const;
 
 function Lines({ kind, lines, more }: { kind: PaperKind; lines: readonly PaperLine[]; more: number }) {
   const tr = useT();
@@ -278,7 +284,7 @@ function Lines({ kind, lines, more }: { kind: PaperKind; lines: readonly PaperLi
         <>
           <h4>{tr("Medicines, as printed")}</h4>
           <p className="ws-muted">{tr("We only copy the paper. Ask your doctor or pharmacist what to take and how.")}</p>
-          <div className="ws-table-scroll" tabIndex={0} role="region" aria-label={tr("Medicines, as printed")}>
+          <div className="ws-table-scroll" style={{ minWidth: 0 }} tabIndex={0} role="region" aria-label={tr("Medicines, as printed")}>
             <table className="ws-table">
               <thead>
                 <tr>
@@ -291,7 +297,7 @@ function Lines({ kind, lines, more }: { kind: PaperKind; lines: readonly PaperLi
               <tbody>
                 {medicines.map((line, i) => (
                   <tr key={i}>
-                    <th scope="row">{line.name}</th>
+                    <th scope="row" style={AS_PRINTED}>{line.name}</th>
                     <td>{line.strength ?? "–"}</td>
                     <td>{line.form ?? "–"}</td>
                     <td>{line.dose ?? "–"}</td>

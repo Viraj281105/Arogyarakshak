@@ -70,7 +70,7 @@ describe('what is kept', () => {
 describe('the check screen', () => {
   it('shows each value with its words and page, unticked, and the button off', () => {
     const html = show('policy_schedule', answer('policy_schedule', POLICY));
-    for (const text of ['AB/12', 'As printed: AB/12', 'Page 2 of the file', '31 Mar 2027', '1% of the sum insured', 'Not found on this paper: Share you pay (co-payment)']) {
+    for (const text of ['AB/12', 'As printed: AB/12', 'Page 2 of the file', '31 Mar 2027', '1% of the sum insured', 'Not found on this paper: Share you pay (co-payment), Limits for single treatments.']) {
       assert.ok(html.includes(text), text);
     }
     assert.ok(!/checked=""/.test(html));
@@ -92,6 +92,10 @@ describe('the check screen', () => {
     const [table, rest] = [html.slice(html.indexOf('<table'), html.indexOf('</table>')), html.slice(html.indexOf('</table>'))];
     assert.ok(table.includes('5 mg') && table.includes('1-0-1') && !table.includes('Stop B'));
     assert.ok(rest.includes('Stop B') && rest.includes('4 more lines') && html.includes('Nothing of a prescription is saved.'));
+  });
+  it('shows a medicine in the letters of the paper, not in the capitals of the table', () => {
+    const lines = [line('Tab A 5 mg', { name: 'A 5 mg + B 10 mg' })];
+    assert.match(show('prescription', answer('prescription', [], lines)), /<th scope="row" style="text-transform:none[^"]*">A 5 mg \+ B 10 mg</);
   });
   it('names what does not match and calls neither side wrong', () => {
     const disagreements = [

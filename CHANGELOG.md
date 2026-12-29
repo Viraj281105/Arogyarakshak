@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Read your policy schedule, discharge summary or printed prescription** (ADR-077, web, on the case page). Each value is shown beside the words of the paper, and is saved with your case only after you tick it. What does not match your case is
+  named, for example a policy of another year. Medicines are copied as printed; a line that cannot be read, or a medicine to stop, is shown apart. Handwriting is not read, and the paper is not stored.
+- On 21 unseen invented papers it read 78% of the values of policy schedules, 71% of discharge summaries and 93% of prescriptions. One medicine line was left out; that is fixed, and not measured again on unseen papers.
+- "Your claim details" can hold the days of the stay and the policy period, and says which paper a value came from.
+- API: `POST /kadi/cases/{case_id}/papers/read`; four new facts and two new sources for `/facts`. Migration `0009_facts_from_papers`.
 - **BimaNyay follows the whole dispute** (ADR-076, web). After your first complaint, say what the insurer answered. You get one next step with its date, the letter for it and the papers to attach. A new reason is answered beside the first one.
 - **Can the Insurance Ombudsman take the case?** Each condition is shown with its rule, then your statement, the right office for your state from the official list, and a page of notes to print for the hearing. Nothing of this is saved.
 - API: `POST /bimanyay/dispute`. `/bimanyay/follow-up` stays and takes the new answer `ASKED_FOR_PAPERS`.

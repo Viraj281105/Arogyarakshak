@@ -252,5 +252,35 @@
    "packages/kadi/kadi/resolution/transliteration.py": "d71dcd57d489",
    "packages/kadi/kadi/resolution/types.py": "b65a6058599e"
   }
+ },
+ "case_papers@486ea01": {
+  "paths": ["packages/kadi/kadi/case_documents"],
+  "files": {
+   "packages/kadi/kadi/case_documents/__init__.py": "44bcf8c9b4b6",
+   "packages/kadi/kadi/case_documents/agreement.py": "09fa8bb8383b",
+   "packages/kadi/kadi/case_documents/discharge_summary.py": "1ea43f1d10cb",
+   "packages/kadi/kadi/case_documents/models.py": "b2dbc86e11a4",
+   "packages/kadi/kadi/case_documents/places.py": "3aef1aefd64b",
+   "packages/kadi/kadi/case_documents/policy_schedule.py": "4df8188c07dd",
+   "packages/kadi/kadi/case_documents/prescription.py": "f895ca77dda0",
+   "packages/kadi/kadi/case_documents/reader.py": "61a3faef8e3d",
+   "packages/kadi/kadi/case_documents/slots.py": "5c0acda7ece0",
+   "packages/kadi/kadi/case_documents/values.py": "27d471efe661"
+  }
+ },
+ "case_papers@cfcdaea": {
+  "paths": ["packages/kadi/kadi/case_documents"],
+  "files": {
+   "packages/kadi/kadi/case_documents/__init__.py": "44bcf8c9b4b6",
+   "packages/kadi/kadi/case_documents/agreement.py": "09fa8bb8383b",
+   "packages/kadi/kadi/case_documents/discharge_summary.py": "32882b74d31d",
+   "packages/kadi/kadi/case_documents/models.py": "b2dbc86e11a4",
+   "packages/kadi/kadi/case_documents/places.py": "24e1a7c2a03c",
+   "packages/kadi/kadi/case_documents/policy_schedule.py": "8199e306224c",
+   "packages/kadi/kadi/case_documents/prescription.py": "d420c49b3f6d",
+   "packages/kadi/kadi/case_documents/reader.py": "61a3faef8e3d",
+   "packages/kadi/kadi/case_documents/slots.py": "9d989a8179c1",
+   "packages/kadi/kadi/case_documents/values.py": "b19d679cc471"
+  }
  }
 }

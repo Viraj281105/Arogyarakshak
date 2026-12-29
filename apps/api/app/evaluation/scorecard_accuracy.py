@@ -162,6 +162,30 @@ def _photographed_letters() -> List[Measurement]:
     ]
 
 
+_PAPERS: Tuple[Tuple[str, str], ...] = (("policy_schedule", "policy schedules"), ("discharge_summary", "discharge summaries"), ("prescription", "printed prescriptions"))
+
+
+def _case_papers() -> List[Measurement]:
+    """The second set first: it met the readers after the first set had shown their faults."""
+    out = []
+    for name, number in (("test2", "second"), ("test1", "first")):
+        file = f"{_DOCS}case-documents-{name}-result.json"
+        saved = _read(file)
+        for kind, what in _PAPERS:
+            result = saved["result"][kind]
+            counts, lines = result["counts"], result["lines"]
+            figures = [f"recall {_pct(counts['correct'] / result['stated'])}", f"wrong values {_pct((counts['wrong'] + counts['spurious']) / sum(counts.values()))}"]
+            if kind == "prescription":
+                figures += [f"medicine lines right {_pct(lines['right'] / lines['gold'])}", f"lines left out {lines['dropped']}"]
+            out.append(Measurement(
+                key=f"papers_{kind}_{name}", module="kadi", what=f"Reader of {what}, {number} set (typed text)", standing=UNSEEN_ONCE, figures=tuple(figures),
+                items=f"{result['documents']} papers, {sum(counts.values())} fields" + (f", {lines['gold']} lines" if lines["gold"] else ""), origin="invented",
+                data_set=saved["set"], scored=saved["scored_on"], reader=saved["reader_commit"], reader_key=f"case_papers@{saved['reader_commit']}", result_file=file,
+                note="The writer of the papers also wrote the reader. The rules were changed after this score.",
+            ))
+    return out
+
+
 def _masking() -> Measurement:
     file = _DOCS + "masking-heldout-result.json"
     saved = _read(file)
@@ -228,7 +252,7 @@ def _held_back_questions() -> Measurement:
 def _kadi() -> List[Measurement]:
     page = _DOCS + "entity-resolution.md"
     return [
-        *_letter_sets(), *_photographed_letters(), _masking(), _masking_after_the_score(),
+        *_letter_sets(), *_photographed_letters(), *_case_papers(), _masking(), _masking_after_the_score(),
         _bill_reading("codes", "2026-12-26", "6517897", _DOCS + "bill-reading-codes-result.json", "second set (item codes)"),
         _bill_reading("first", "2026-12-26", "2a65ea4", _DOCS + "bill-reading-result.json", "first set (scans, columns, photos)"),
         Measurement(
@@ -244,7 +268,7 @@ def _kadi() -> List[Measurement]:
         _missing("letters_real", "kadi", "Rejection letter reader on real letters", "No real letter has been read. Needs letters with the owners' consent (I10, issue 186)."),
         _missing("bills_real", "kadi", "Hospital bill reader on real bills", "No real bill has been tried."),
         _missing("bills_hi_mr", "kadi", "Hospital bill reader on Hindi and Marathi bills", "All measured bills are in English."),
-        _missing("other_documents", "kadi", "Policy documents, discharge summaries and prescriptions", "No score for any of them (K4)."),
+        _missing("papers_photographed", "kadi", "Policy schedules, discharge summaries and prescriptions as scans or photos", "Only typed text was scored. Handwriting is not read."),
     ]
 
 

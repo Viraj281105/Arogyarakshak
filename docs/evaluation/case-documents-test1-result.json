@@ -1,0 +1,330 @@
+{
+ "set": "data/evaluation/case_documents_test_synthetic.jsonl",
+ "scored_on": "2026-12-29",
+ "reader_commit": "cfcdaea",
+ "result": {
+  "policy_schedule": {
+   "documents": 7,
+   "stated": 56,
+   "counts": {
+    "correct": 45,
+    "wrong": 1,
+    "spurious": 2,
+    "missed": 10,
+    "abstained": 26
+   },
+   "recall": 0.8036,
+   "wrong_value_rate": 0.0357,
+   "lines": {
+    "gold": 3,
+    "right": 3,
+    "extra": 0,
+    "dropped": 0,
+    "right_rate": 1.0
+   },
+   "misses": [
+    {
+     "id": "t-ps-2",
+     "field": "policy_number",
+     "outcome": "missed",
+     "gold": "163200/48/2026/5512",
+     "read": null,
+     "state": "unclear"
+    },
+    {
+     "id": "t-ps-2",
+     "field": "sum_insured",
+     "outcome": "missed",
+     "gold": "300000",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-2",
+     "field": "waiting_pre_existing",
+     "outcome": "spurious",
+     "gold": null,
+     "read": "NIL",
+     "state": "found"
+    },
+    {
+     "id": "t-ps-3",
+     "field": "insurer_name",
+     "outcome": "wrong",
+     "gold": "Navjeevan Health Insurance Limited",
+     "read": "Thank you for choosing Navjeevan Health Insurance Limited",
+     "state": "found"
+    },
+    {
+     "id": "t-ps-3",
+     "field": "room_rent_limit",
+     "outcome": "missed",
+     "gold": "Any room except suite",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-3",
+     "field": "waiting_pre_existing",
+     "outcome": "missed",
+     "gold": "24 months",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-4",
+     "field": "period_start",
+     "outcome": "missed",
+     "gold": "2026-04-01",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-4",
+     "field": "period_end",
+     "outcome": "missed",
+     "gold": "2027-03-31",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-4",
+     "field": "first_inception_date",
+     "outcome": "spurious",
+     "gold": null,
+     "read": "2024-07-01",
+     "state": "found"
+    },
+    {
+     "id": "t-ps-5",
+     "field": "room_rent_limit",
+     "outcome": "missed",
+     "gold": "Rs.4,000 per day",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-7",
+     "field": "period_start",
+     "outcome": "missed",
+     "gold": "2026-03-20",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-7",
+     "field": "period_end",
+     "outcome": "missed",
+     "gold": "2027-03-19",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ps-7",
+     "field": "sum_insured",
+     "outcome": "missed",
+     "gold": "500000",
+     "read": null,
+     "state": "not_found"
+    }
+   ]
+  },
+  "discharge_summary": {
+   "documents": 7,
+   "stated": 38,
+   "counts": {
+    "correct": 26,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 12,
+    "abstained": 4
+   },
+   "recall": 0.6842,
+   "wrong_value_rate": 0.0,
+   "lines": {
+    "gold": 0,
+    "right": 0,
+    "extra": 0,
+    "dropped": 0,
+    "right_rate": null
+   },
+   "misses": [
+    {
+     "id": "t-ds-1",
+     "field": "procedure",
+     "outcome": "missed",
+     "gold": "Laparoscopic appendicectomy done on 04-Nov-2026 under GA",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-2",
+     "field": "diagnosis",
+     "outcome": "missed",
+     "gold": "Scrub typhus with acute kidney injury",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-3",
+     "field": "admission_date",
+     "outcome": "missed",
+     "gold": "2026-06-11",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-3",
+     "field": "discharge_date",
+     "outcome": "missed",
+     "gold": "2026-06-14",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-4",
+     "field": "hospital_name",
+     "outcome": "missed",
+     "gold": "Yashoda Nursing Home",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-4",
+     "field": "admission_date",
+     "outcome": "missed",
+     "gold": "2026-07-08",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-4",
+     "field": "discharge_date",
+     "outcome": "missed",
+     "gold": "2026-07-12",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-4",
+     "field": "diagnosis",
+     "outcome": "missed",
+     "gold": "right lower limb cellulitis",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-4",
+     "field": "treating_doctor",
+     "outcome": "missed",
+     "gold": "Dr. Kiran Bhosale",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-5",
+     "field": "hospital_name",
+     "outcome": "missed",
+     "gold": "Orchid Orthopaedic Centre",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-7",
+     "field": "diagnosis",
+     "outcome": "missed",
+     "gold": "न्यूमोनिया",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-ds-7",
+     "field": "treating_doctor",
+     "outcome": "missed",
+     "gold": "डॉ. स्मिता कदम",
+     "read": null,
+     "state": "not_found"
+    }
+   ]
+  },
+  "prescription": {
+   "documents": 7,
+   "stated": 14,
+   "counts": {
+    "correct": 12,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 2,
+    "abstained": 0
+   },
+   "recall": 0.8571,
+   "wrong_value_rate": 0.0,
+   "lines": {
+    "gold": 28,
+    "right": 26,
+    "extra": 1,
+    "dropped": 0,
+    "right_rate": 0.9286
+   },
+   "misses": [
+    {
+     "id": "t-rx-2",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "medicine",
+      "name": "Lactation",
+      "strength": null,
+      "form": "powder",
+      "dose": "2 tsp in milk"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "Lactation powder - 2 tsp in milk",
+       "name": "Lactation powder",
+       "dose": "2 tsp in milk"
+      },
+      {
+       "kind": "unread",
+       "text": "Do not take aspirin."
+      }
+     ]
+    },
+    {
+     "id": "t-rx-3",
+     "field": "prescriber",
+     "outcome": "missed",
+     "gold": "Dr. Nikhil Agarwal",
+     "read": null,
+     "state": "unclear"
+    },
+    {
+     "id": "t-rx-4",
+     "field": "prescription_date",
+     "outcome": "missed",
+     "gold": "2026-09-24",
+     "read": null,
+     "state": "not_found"
+    },
+    {
+     "id": "t-rx-4",
+     "field": "line",
+     "outcome": "not the same",
+     "gold": {
+      "kind": "unread",
+      "text": "Repeat S. creatinine after 5 days"
+     },
+     "read": [
+      {
+       "kind": "medicine",
+       "text": "Repeat S. creatinine after 5 days",
+       "name": "Repeat S. creatinine",
+       "dose": "after 5 days"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
