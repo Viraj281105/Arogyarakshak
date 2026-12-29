@@ -1,11 +1,11 @@
-"""Invented households against the cited rules (plan item S3, ADR-068). No answer may be wrongly certain."""
+"""Invented households against the cited rules (plan item S3, ADR-068; the orders read for ADR-073). No answer may be wrongly certain."""
 
 from itertools import product
 
 import pytest
 
 from schemesetu.agent import EligibilityRequest, check_eligibility
-from schemesetu.household import HouseholdAnswers, check_household
+from schemesetu.household import HouseholdAnswers, _scheme_answers, check_household
 from schemesetu.reasoning_agent import reason_about_eligibility
 
 FAMILY, SENIOR, STATE_SCHEME = "PMJAY_FAMILY", "PMJAY_AGED_70", "MJPJAY_FAMILY"
@@ -36,6 +36,9 @@ PROFILES = [
     ("lives in Maharashtra, does not know about a card", "Maharashtra", None, False, False, False, "N", "-", "S"),
     ("lives in Delhi, does not know which state gave the card", "Delhi", None, False, False, False, "N", "-", "S"),
     ("a state nobody can read", "Baramati side", True, False, False, False, "N", "-", "S"),
+    ("grandmother of 74 in West Bengal, which has no PM-JAY", "West Bengal", False, True, False, False, "N", "S", "N"),
+    ("told it is listed, lives in West Bengal", "West Bengal", False, False, False, True, "S", "-", "N"),
+    ("grandmother of 74, state not said", None, None, True, False, False, "N", "S", "S"),
     ("everything yes", "Maharashtra", True, True, True, True, "Q", "Q", "Q"),
 ]
 LETTER = {"QUALIFIES": "Q", "DOES_NOT_QUALIFY": "N", "ONE_STEP": "S"}
@@ -45,53 +48,65 @@ LETTER = {"QUALIFIES": "Q", "DOES_NOT_QUALIFY": "N", "ONE_STEP": "S"}
 def test_each_household_gets_the_answer_the_rules_give(name, state, card, senior, worker, listed, family, aged, mjpjay):
     found = outcomes(
         location_state=state, has_maharashtra_ration_card=card, has_member_aged_70_or_above=senior,
-        is_asha_or_anganwadi_family=worker, on_pmjay_list=listed,
+        is_asha_or_anganwadi_family=worker, on_pmjay_list=listed, in_maharashtra_special_group=False,
     )
     shown = {key: LETTER[found[key][0]] if key in found else "-" for key in (FAMILY, SENIOR, STATE_SCHEME)}
     assert shown == {FAMILY: family, SENIOR: aged, STATE_SCHEME: mjpjay}
 
 
+STATES = ("Maharashtra", "Goa", "West Bengal")
+
+
 def every_household():
-    for state, card, senior, worker, listed in product(("Maharashtra", "Goa", None), *[YES_NO_UNKNOWN] * 4):
+    for state, card, special, senior, worker, listed in product((*STATES, None), *[YES_NO_UNKNOWN] * 5):
         yield HouseholdAnswers(
-            location_state=state, has_maharashtra_ration_card=card, has_member_aged_70_or_above=senior,
-            is_asha_or_anganwadi_family=worker, on_pmjay_list=listed,
+            location_state=state, has_maharashtra_ration_card=card, in_maharashtra_special_group=special,
+            has_member_aged_70_or_above=senior, is_asha_or_anganwadi_family=worker, on_pmjay_list=listed,
         )
 
 
+def answers_of(a):
+    """The results only: the questions, which run the rules many times over, have their own tests."""
+    return _scheme_answers(a)
+
+
 def test_no_household_is_told_something_the_cited_rules_do_not_say():
-    """The rules written out a second time, straight from the citations, for all 243 households."""
+    """The rules written out a second time, straight from the citations, for all 972 households."""
     for a in every_household():
-        got = {s.key: s.outcome for s in check_household(a).schemes}
+        got = {s.key: s.outcome for s in answers_of(a)}
         covered = a.is_asha_or_anganwadi_family is True or a.on_pmjay_list is True
         ruled_out = a.is_asha_or_anganwadi_family is False and a.on_pmjay_list is False
-        assert (got[FAMILY] == "QUALIFIES") == covered, a
+        runs = a.location_state in ("Maharashtra", "Goa")  # West Bengal has no PM-JAY, and an unknown state may be West Bengal
+        assert (got[FAMILY] == "QUALIFIES") == (covered and runs), a
         assert (got[FAMILY] == "DOES_NOT_QUALIFY") == ruled_out, a
-        assert (got.get(SENIOR) == "QUALIFIES") == (a.has_member_aged_70_or_above is True), a
+        assert (got.get(SENIOR) == "QUALIFIES") == (a.has_member_aged_70_or_above is True and runs), a
         both = a.location_state == "Maharashtra" and a.has_maharashtra_ration_card is True
-        neither = a.location_state == "Goa" and a.has_maharashtra_ration_card is False
-        assert (got[STATE_SCHEME] == "QUALIFIES") == both, a
+        special = a.in_maharashtra_special_group
+        neither = a.location_state in ("Goa", "West Bengal") and a.has_maharashtra_ration_card is False and special is False
+        assert (got[STATE_SCHEME] == "QUALIFIES") == (both or special is True), a
         assert (got[STATE_SCHEME] == "DOES_NOT_QUALIFY") == neither, a
 
 
-FACTS = ("location_state", "has_maharashtra_ration_card", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list")
+FACTS = (
+    "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
+)
 
 
 def test_an_unknown_answer_never_counts_for_or_against():
     """What is certain while a fact is unknown stays the same whichever answer that fact turns out to have."""
     for a in every_household():
-        sure = {s.key: s.outcome for s in check_household(a).schemes if s.outcome != "ONE_STEP"}
+        sure = {s.key: s.outcome for s in answers_of(a) if s.outcome != "ONE_STEP"}
         for fact in FACTS:
             if getattr(a, fact) is not None:
                 continue
-            for answer in ("Maharashtra", "Goa") if fact == "location_state" else (True, False):
-                later = {s.key: s.outcome for s in check_household(a.model_copy(update={fact: answer})).schemes}
+            for answer in STATES if fact == "location_state" else (True, False):
+                later = {s.key: s.outcome for s in answers_of(a.model_copy(update={fact: answer}))}
                 assert {key: later[key] for key in sure} == sure, (a, fact, answer)
 
 
 def test_every_unclear_answer_names_its_step_and_only_those_do():
     for a in every_household():
-        for s in check_household(a).schemes:
+        for s in answers_of(a):
             assert (s.step is not None) == (s.outcome == "ONE_STEP"), (a, s)
             assert s.because and s.sources, (a, s)
 
@@ -108,7 +123,7 @@ def test_income_category_and_illness_are_not_even_accepted():
 
 def test_a_health_worker_family_told_it_is_not_listed_keeps_its_answer_and_is_warned():
     family = next(
-        s for s in check_household(HouseholdAnswers(is_asha_or_anganwadi_family=True, on_pmjay_list=False)).schemes
+        s for s in check_household(HouseholdAnswers(location_state="Bihar", is_asha_or_anganwadi_family=True, on_pmjay_list=False)).schemes
         if s.key == FAMILY
     )
     assert (family.outcome, family.because) == ("QUALIFIES", "HEALTH_WORKER_FAMILY")
@@ -132,7 +147,7 @@ def test_the_detailed_rule_check_never_contradicts_the_household_check():
     said = {"eligible": "QUALIFIES", "ineligible": "DOES_NOT_QUALIFY", "ambiguous": "ONE_STEP"}
     word = {True: "yes", False: "no", None: "not_sure"}
     for a in every_household():
-        new = {s.key: s.outcome for s in check_household(a).schemes}
+        new = {s.key: s.outcome for s in answers_of(a)}
         old = {
             r.scheme_name.split(" ")[0]: said[r.estimated_eligibility]
             for r in check_eligibility(EligibilityRequest(
@@ -140,6 +155,7 @@ def test_the_detailed_rule_check_never_contradicts_the_household_check():
                 has_member_aged_70_or_above=a.has_member_aged_70_or_above,
                 is_asha_or_anganwadi_family=a.is_asha_or_anganwadi_family,
                 maharashtra_ration_card=word[a.has_maharashtra_ration_card],
+                maharashtra_special_group=word[a.in_maharashtra_special_group],
             ))
         }
         assert old["MJPJAY"] == new[STATE_SCHEME], a
@@ -147,15 +163,48 @@ def test_the_detailed_rule_check_never_contradicts_the_household_check():
         assert old["PMJAY"] == next(o for o in ("QUALIFIES", "ONE_STEP", "DOES_NOT_QUALIFY") if o in pmjay), a
 
 
-def test_without_the_new_answers_the_older_check_says_what_it_said_before():
-    """The phone app does not ask the two new questions yet."""
-    def old(state):
-        return [
-            (r.scheme_name.split(" ")[0], r.estimated_eligibility)
+def test_an_app_that_does_not_ask_about_the_card_never_hears_a_yes_the_household_check_would_not_give():
+    """The phone app and the background run on a case send no answer about the card. Until ADR-073 they were told "eligible"."""
+    def older(state):
+        return {
+            r.scheme_name.split(" ")[0]: (r.estimated_eligibility, r.reason)
             for r in check_eligibility(EligibilityRequest(income=1, location_state=state, medical_need=""))
-        ]
-    assert old("Maharashtra") == [("PMJAY", "ambiguous"), ("MJPJAY", "eligible")]
-    assert old("Goa") == [("PMJAY", "ambiguous")]
+        }
+    for state in ("Maharashtra", "Mumbai", "Goa", "somewhere"):
+        assert older(state)["MJPJAY"][0] == "ambiguous"
+    assert "domicile certificate" in older("Maharashtra")["MJPJAY"][1]
+
+
+@pytest.mark.parametrize("state", [None, "Karnataka", "Maharashtra"])
+def test_a_registered_construction_worker_is_covered_wherever_the_family_lives(state):
+    assert outcomes(location_state=state, has_maharashtra_ration_card=False, in_maharashtra_special_group=True)[STATE_SCHEME] == (
+        "QUALIFIES", "MAHARASHTRA_SPECIAL_GROUP"
+    )
+
+
+def test_a_family_without_a_ration_card_is_told_the_paper_that_decides_it():
+    answer = next(
+        s for s in check_household(HouseholdAnswers(
+            location_state="Maharashtra", has_maharashtra_ration_card=False, in_maharashtra_special_group=False,
+        )).schemes if s.key == STATE_SCHEME
+    )
+    assert (answer.outcome, answer.step) == ("ONE_STEP", "BRING_DOMICILE_CERTIFICATE")
+
+
+def test_where_the_state_takes_no_part_the_step_carries_the_page_that_says_so():
+    senior = next(
+        s for s in check_household(HouseholdAnswers(location_state=" west  bengal ", has_member_aged_70_or_above=True)).schemes
+        if s.key == SENIOR
+    )
+    assert (senior.outcome, senior.because, senior.step_link.pages) == ("ONE_STEP", "STATE_NOT_TAKING_PART", "5")
+    assert senior.warning is None
+
+
+def test_a_member_of_70_is_warned_that_giving_up_another_government_scheme_is_for_good():
+    senior = next(
+        s for s in check_household(HouseholdAnswers(location_state="Goa", has_member_aged_70_or_above=True)).schemes if s.key == SENIOR
+    )
+    assert (senior.outcome, senior.warning) == ("QUALIFIES", "CHOOSE_ONE_SCHEME")
 
 
 def test_not_on_the_list_and_no_other_route_reads_as_a_reasoned_no():
@@ -168,12 +217,27 @@ def test_not_on_the_list_and_no_other_route_reads_as_a_reasoned_no():
     assert result.sources
 
 
-def test_the_rule_trace_shows_the_two_new_answers_only_when_they_were_asked():
+def test_the_rule_trace_shows_which_answers_were_asked():
     def trace(**facts):
         request = EligibilityRequest(income=1, location_state="Maharashtra", medical_need="", **facts)
         return {s.criterion: (s.applicant_value, s.satisfied) for s in reason_about_eligibility(request).reasoning_trace}
     old = trace()
-    assert old["beneficiary_identification"] == ("not collected", None) and "maharashtra_ration_card" not in old
+    assert old["beneficiary_identification"] == ("not collected", None) and old["maharashtra_ration_card"] == ("not asked", None)
+    assert "maharashtra_special_group" not in old
     new = trace(on_pmjay_list="no", maharashtra_ration_card="not_sure")
     assert new["beneficiary_identification"] == ("No", False)
     assert new["maharashtra_ration_card"] == ("Not sure", None)
+
+
+def test_a_family_in_both_schemes_hears_that_pmjay_is_checked_first():
+    """Order of 28 July 2023, page 3, note 2: a family is checked for AB PM-JAY first; page 4, clause 3: never in both."""
+    for a in every_household():
+        found = {s.key: s for s in answers_of(a)}
+        both = found[FAMILY].outcome == "QUALIFIES" and found[STATE_SCHEME].outcome != "DOES_NOT_QUALIFY"
+        assert (found[STATE_SCHEME].warning == "PMJAY_CHECKED_FIRST") == both, a
+
+
+def test_the_detailed_check_says_it_too():
+    results = check_eligibility(EligibilityRequest(income=1, location_state="Maharashtra", medical_need="", maharashtra_ration_card="yes"))
+    steps = next(r for r in results if r.scheme_name.startswith("MJPJAY")).claim_guide_steps
+    assert any("AB PM-JAY first" in step for step in steps)

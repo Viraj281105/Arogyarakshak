@@ -38,12 +38,12 @@
       "tolerance": 0.0
     },
     "anomaly.line_level.f1": {
-      "value": 0.9523809523809523,
+      "value": 0.9565217391304348,
       "direction": "higher",
       "tolerance": 0.0
     },
     "anomaly.bill_level.f1": {
-      "value": 0.9473684210526316,
+      "value": 0.9523809523809523,
       "direction": "higher",
       "tolerance": 0.0
     },
@@ -93,7 +93,7 @@
       "tolerance": 0.0
     },
     "appeal.mean_score": {
-      "value": 0.5633333333333335,
+      "value": 0.6080952380952382,
       "direction": "higher",
       "tolerance": 0.0
     },
@@ -133,22 +133,22 @@
       "tolerance": 0.0
     },
     "retrieval.mrr": {
-      "value": 0.6071428571428571,
+      "value": 0.6150793650793651,
       "direction": "higher",
       "tolerance": 0.0
     },
     "retrieval.recall_at_k": {
-      "value": 0.4984126984126983,
+      "value": 0.5242063492063491,
       "direction": "higher",
       "tolerance": 0.0
     },
     "retrieval.pcra": {
-      "value": 0.43373493975903615,
+      "value": 0.4457831325301205,
       "direction": "higher",
       "tolerance": 0.0
     },
     "retrieval.precision": {
-      "value": 0.7659574468085106,
+      "value": 0.7551020408163265,
       "direction": "higher",
       "tolerance": 0.0
     },
@@ -158,7 +158,7 @@
       "tolerance": 0.0
     },
     "retrieval.at_k.3.hit_rate": {
-      "value": 0.6190476190476191,
+      "value": 0.6428571428571429,
       "direction": "higher",
       "tolerance": 0.0
     },

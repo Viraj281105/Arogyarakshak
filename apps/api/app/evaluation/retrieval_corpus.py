@@ -89,7 +89,7 @@ def build_corpus_rows() -> List[Dict[str, Any]]:
         (T, 4, "\n\n".join(th.PMJAY.verification_steps)),
         (T, 5, th.MJPJAY.official_basis),
         (T, 6, cite(th.MJPJAY.citations[0])),
-        (T, 7, cite(th.MJPJAY.citations[1])),
+        (T, 7, cite(th.MJPJAY_PAPERS)),
         (T, 8, "\n\n".join(th.MJPJAY.verification_steps)),
         (T, 9, th.MJPJAY.verification_gaps[0]),
         (T, 10, _para(doc, "Income is a NON-DETERMINATIVE")),

@@ -23,4 +23,8 @@ describe('DawaCheck view', () => {
   it('the manual result shows where the price basis came from', () => {
     assert.ok(/price\.basisNote/.test(view));
   });
+
+  it('starts the whole-bill check anew for another case, so no line of the case before stays', () => {
+    assert.match(view, /<BillCheckPanel key=\{caseId \?\? ""\}/);
+  });
 });

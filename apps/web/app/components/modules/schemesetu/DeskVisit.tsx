@@ -41,7 +41,7 @@ export function DeskVisit({ check }: { check: HouseholdCheckResult }) {
         )}
         <p>{tr("Then:")}</p>
         <ul className="ss-ask">{where_to_go.map((p) => <li key={p.key}>{tr(PLACE[p.key])}{p.link && <> <SourceLink source={p.link} /></>}</li>)}</ul>
-        <p className="bn-fine">{tr("We name no complaint office here, because we have not yet read an official source for it. The desk should tell you.")}</p>
+        <p className="bn-fine">{tr("The official sources we read give no time limit for a complaint, so ask the desk.")}</p>
       </details>
     </>
   );

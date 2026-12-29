@@ -40,7 +40,11 @@
   padding-left: 1.25rem;
 }
 
-.ss-carry span { display: block; }
+.ss-carry span:not(.badge) { display: block; }
+
+.ss-treatment-text { flex: 1 1 16rem; }
+.ss-treatments-status:empty { display: none; }
+.ss-treatments-status { margin: var(--space-md) 0 var(--space-xs); font-weight: 700; overflow-wrap: anywhere; }
 
 .ss-print-only { display: none; }
 

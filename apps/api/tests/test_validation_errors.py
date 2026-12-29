@@ -42,3 +42,12 @@ def test_binary_input_in_a_validation_error_is_serialised(client):
         "/api/v1/dawacheck/translate-instructions", content=b"\xff\xfe\x00binary", headers={"Content-Type": "text/plain"}
     )
     assert response.status_code == 422
+
+
+def test_an_error_that_names_the_medicine_does_not_put_it_in_the_log(client, caplog):
+    """A medicine name is health information. The person sees it in the answer; the log keeps the status and the route."""
+    caplog.set_level("DEBUG")
+    response = client.post("/api/v1/dawacheck/benchmark", json={"brand_name": "Zqxmedicine 5 mg", "mrp": 10})
+    assert response.status_code == 404 and "Zqxmedicine" in response.json()["detail"]["message"]
+    assert "HTTP 404 error on /api/v1/dawacheck/benchmark" in caplog.text
+    assert "Zqxmedicine" not in caplog.text

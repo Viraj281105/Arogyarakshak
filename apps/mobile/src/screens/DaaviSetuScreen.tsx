@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CardTitle, Notice } from '../components/Notice';
 import { humanizeEnum } from '../services/labels';
-import { View, Text, StyleSheet, ScrollView, TextInput, Alert } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { AccessibilityInfo, View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { useNavigation, useRoute, RouteProp, type CompositeNavigationProp } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
@@ -15,12 +16,18 @@ import { useOfflineQueue } from '../hooks/useOfflineQueue';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
+import { useCashlessSheet } from '../hooks/useCashlessSheet';
 import { clearActiveCase, resolveCaseId } from '../services/activeCase';
+import { saveClaimFacts } from '../services/claimFacts';
+import { CASHLESS_SHEET, mayWait, sheetsOf, type QueuedAction } from '../services/offlineQueue';
+import { FAILED_BECAUSE, SHEET_FIELDS, claimBody, enteredFrom, fieldState, refusedFields, sheetCounts, type RefusedFields, type SheetField } from '../services/sheetFields';
 import { tr } from '../translations/tr';
-import { useClaimFacts } from '../hooks/useClaimFacts';
-import { factValue, type ClaimFactInput } from '../shared/api-client';
+import type { ClaimFactInput } from '../shared/api-client';
+import { AfterRequest } from './daavisetu/AfterRequest';
+import { SheetBox } from './daavisetu/SheetBox';
+import { WaitingSheets } from './daavisetu/WaitingSheets';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type NavigationProp = CompositeNavigationProp<BottomTabNavigationProp<BottomTabParamList, 'DaaviSetu'>, NativeStackNavigationProp<RootStackParamList>>;
 type DaaviSetuRouteProp = RouteProp<BottomTabParamList, 'DaaviSetu'>;
 
 export const DaaviSetuScreen: React.FC = () => {
@@ -28,17 +35,8 @@ export const DaaviSetuScreen: React.FC = () => {
   const route = useRoute<DaaviSetuRouteProp>();
   const { colors, spacing, typography } = useTheme();
   const { t } = useLanguage();
-  const { enqueueAction } = useOfflineQueue();
   const { isOnline } = useNetworkStatus();
   const m = t.modules.daavisetu;
-
-  // Form state
-  // Empty by default: pre-filled values were submitted verbatim by users who did not
-  // edit them, producing determinations about a fabricated person.
-  const [patientName, setPatientName] = useState('');
-  const [policyId, setPolicyId] = useState('');
-  const [hospitalName, setHospitalName] = useState('');
-  const [treatmentPlan, setTreatmentPlan] = useState('');
 
   // Case & Result state
   // The scan that brought the patient here, else the case scanned in another tab (a
@@ -51,72 +49,112 @@ export const DaaviSetuScreen: React.FC = () => {
   // case-derived cards wait for it instead of reading a half-built case.
   const proc = useCaseProcessing(caseId);
   const processing = !proc.ready;
+  const sheet = useCashlessSheet(caseId, proc.ready);
+  const { entered, left, proposalsFor } = sheet;
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<DaaviSetuClaimResponse | null>(null);
+  // With its case, so a sheet of the case before is never shown for this one.
+  const [made, setMade] = useState<{ caseId: string; response: DaaviSetuClaimResponse } | null>(null);
+  const result = made && made.caseId === caseId ? made.response : null;
   const [error, setError] = useState<string | null>(null);
-  const [offlineQueued, setOfflineQueued] = useState(false);
+  const [refused, setRefused] = useState<RefusedFields | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
 
-  // What the person confirmed for this case before (ADR-041); the patient's name is never among it.
-  const { saveState, keep } = useClaimFacts(caseId, (facts, replace) => {
-    setPolicyId((typed) => (replace || !typed ? factValue(facts, 'policy_number') ?? '' : typed));
-    setHospitalName((typed) => (replace || !typed ? factValue(facts, 'hospital_name') ?? '' : typed));
-    if (replace) {
-      setPatientName('');
-      setTreatmentPlan('');
-      setResult(null);
-    }
+  const showMade = (forCase: string, response: DaaviSetuClaimResponse) => {
+    setMade({ caseId: forCase, response });
+    setError(null);
+    AccessibilityInfo.announceForAccessibility(m.generatedTitle);
+  };
+  // A sheet that waited for the connection was made while this screen is open.
+  const { queue, enqueueAction, dequeueAction, dropSheets } = useOfflineQueue((action, response) => {
+    if (action.type === CASHLESS_SHEET && action.payload?.caseId === caseId && response) showMade(action.payload.caseId, response as DaaviSetuClaimResponse);
   });
 
+  // The case open now, for answers that arrive after the person opened another one.
+  const openCase = useRef(caseId);
+  useEffect(() => {
+    openCase.current = caseId;
+    setError(null);
+    setRefused(null);
+    setSaveFailed(false);
+  }, [caseId]);
+
+  const counts = sheetCounts(entered, left, proposalsFor);
+  const allDone = counts.waiting + counts.missing === 0;
+  const label: Record<SheetField, string> = {
+    patient_name: m.patientName,
+    policy_number: m.policyId,
+    hospital_name: m.hospitalName,
+    treatment_plan: m.treatmentPlan,
+    diagnosis: tr('Diagnosis'),
+    estimated_cost: tr('Estimated cost (₹)'),
+  };
+  const names = (fields: SheetField[]) => fields.map((f) => label[f]).join(', ');
+
+  const keep = async (facts: ClaimFactInput[]) => {
+    if (!caseId || facts.length === 0) return;
+    const failed = await saveClaimFacts(caseId, facts).then(() => false, () => true);
+    if (openCase.current === caseId) setSaveFailed(failed);
+  };
+
   const handleGenerate = async () => {
+    if (!caseId) {
+      // A case is only ever created from the scan flow, where consent is captured.
+      // Creating one here would grant consent the patient never gave.
+      setError(t.scanner.scanFirst);
+      return;
+    }
     const typed: ClaimFactInput[] = [
-      { key: 'policy_number', value: policyId.trim(), source: 'typed' },
-      { key: 'hospital_name', value: hospitalName.trim(), source: 'typed' },
+      { key: 'policy_number', value: entered.policy_number.trim(), source: 'typed' },
+      { key: 'hospital_name', value: entered.hospital_name.trim(), source: 'typed' },
+      { key: 'diagnosis', value: entered.diagnosis.trim(), source: 'typed' },
     ];
     void keep(typed.filter((f) => f.value));
     setLoading(true);
     setError(null);
-    setOfflineQueued(false);
-
-    let activeCaseId: string | null = caseId;
-    const claimData = {
-      policy_number: policyId,
-      patient_name: patientName,
-      hospital_name: hospitalName,
-      treatment_plan: treatmentPlan,
-    };
+    setRefused(null);
+    const claimData = claimBody(entered, left);
 
     try {
-      if (!activeCaseId) {
-        // A case is only ever created from the scan flow, where consent is captured.
-        // Creating one here would grant consent the patient never gave.
-        throw new Error(t.scanner.scanFirst);
-      }
-
-      // Generate pre-auth package with comprehensive form details
-      const claimRes = await api.daavisetu.submitClaim(activeCaseId, claimData);
-      setResult(claimRes);
+      // This sheet takes the place of one that still waits, whose older values must not be sent after it.
+      await dropSheets(caseId);
+      const response = await api.daavisetu.submitClaim(caseId, claimData);
+      showMade(caseId, response);
     } catch (err) {
       const apiErr = err as ApiError;
-      let queuedId: string | null = null;
-      if (activeCaseId) {
-        queuedId = await enqueueAction('SUBMIT_PREAUTH', {
-          caseId: activeCaseId,
-          claimData,
-        });
-        setOfflineQueued(!!queuedId);
+      if (!mayWait(apiErr.statusCode)) {
+        // The server will not take this sheet as it is: say which boxes, and never queue it.
+        if (openCase.current !== caseId) return;
+        const fields = refusedFields(apiErr);
+        setRefused(fields);
+        setError(fields ? null : apiErr.detail || tr('Failed to generate pre-auth package.'));
+        sheet.reload();
+        return;
       }
-      if (activeCaseId && !queuedId) {
+      const queuedId = await enqueueAction('SUBMIT_PREAUTH', { caseId, claimData });
+      if (openCase.current !== caseId) return;
+      if (!queuedId) {
         setError(tr('Could not save this for offline retry — please try again when back online.'));
       } else {
         setError(
-          !isOnline
+          !isOnline || !apiErr.statusCode
             ? tr('Device is offline. Pre-authorization request queued; will sync automatically when reconnected.')
-            : `${apiErr.message || tr('Failed to generate pre-auth package.')}${queuedId ? tr(' (Queued for offline retry)') : ''}`
+            : `${apiErr.message || tr('Failed to generate pre-auth package.')}${tr(' (Queued for offline retry)')}`
         );
       }
     } finally {
       setLoading(false);
     }
+  };
+
+  /** The values of a sheet that waited go back into the empty boxes, where the person can check them. */
+  const putBack = (waited: QueuedAction) => {
+    sheet.putBack(enteredFrom(waited.payload?.claimData));
+    void dequeueAction(waited.id);
+  };
+
+  /** BimaNyay reads the details from the case, so it is told that they are new. */
+  const openBimaNyay = () => {
+    if (caseId) navigation.navigate('BimaNyay', { caseId, handedOver: Date.now() });
   };
 
   const download = async (path: string, filename: string) => {
@@ -152,7 +190,8 @@ export const DaaviSetuScreen: React.FC = () => {
               await api.kadi.deleteCase(caseId);
               setDeletedCaseId(caseId);
               clearActiveCase(caseId);
-              setResult(null);
+              sheet.clear();
+              void dropSheets(caseId);
               setError(null);
             } catch (err) {
               const apiErr = err as ApiError;
@@ -173,57 +212,59 @@ export const DaaviSetuScreen: React.FC = () => {
 
       <ProcessingStatusCard proc={proc} />
 
+      <WaitingSheets sheets={sheetsOf(queue)} caseId={caseId} onUse={putBack} onRemove={(waited) => void dequeueAction(waited.id)} />
+
       {/* Input Form */}
       <Card style={{ marginBottom: spacing.md }}>
-        <Text style={[styles.cardTitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
-          {m.cardTitle}
+        <CardTitle>{m.cardTitle}</CardTitle>
+        <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, lineHeight: 20, marginBottom: spacing.md }}>
+          {tr('Type each value, or say yes to what we found in your case. Nothing goes on the form without your yes. The hospital can fill in the diagnosis, the treatment and the cost.')}
         </Text>
 
-        <TextInput
-          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
-          placeholder={m.patientName}
-          placeholderTextColor={colors.textMuted}
-          value={patientName}
-          onChangeText={setPatientName}
-        />
-        <TextInput
-          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
-          placeholder={m.policyId}
-          placeholderTextColor={colors.textMuted}
-          value={policyId}
-          onChangeText={setPolicyId}
-        />
-        <TextInput
-          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
-          placeholder={m.hospitalName}
-          placeholderTextColor={colors.textMuted}
-          value={hospitalName}
-          onChangeText={setHospitalName}
-        />
-        <TextInput
-          style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
-          placeholder={m.treatmentPlan}
-          placeholderTextColor={colors.textMuted}
-          value={treatmentPlan}
-          onChangeText={setTreatmentPlan}
-        />
+        {SHEET_FIELDS.map((field) => (
+          <SheetBox
+            key={field}
+            field={field}
+            label={label[field]}
+            value={entered[field]}
+            state={fieldState(field, entered, left, proposalsFor(field))}
+            proposals={proposalsFor(field)}
+            onChange={(value) => sheet.enter(field, value)}
+            onLeave={(on) => sheet.leave(field, on)}
+          />
+        ))}
 
-        {saveState && (
-          <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginTop: spacing.xs }} accessibilityLiveRegion="polite">
-            {saveState === 'saved'
-              ? tr('These details are saved with your case.')
-              : tr('These details could not be saved with your case. You may have to type them again next time.')}
-          </Text>
+        <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginBottom: spacing.xs }} accessibilityLiveRegion="polite">
+          {tr('{filled} filled · {waiting} waiting for your yes · {missing} missing · {hospital} left for the hospital', {
+            filled: counts.filled, waiting: counts.waiting, missing: counts.missing, hospital: counts.left_for_hospital,
+          })}
+        </Text>
+        {sheet.failed && <Notice>{tr('Could not load what your case already says. You can type every value.')}</Notice>}
+        {saveFailed && <Notice>{tr('These details could not be saved with your case. You may have to type them again next time.')}</Notice>}
+        {refused && (
+          <Notice tone="danger">
+            {[
+              tr('The sheet was not made.'),
+              ...(refused.unconfirmed.length > 0 ? [tr('Found in your case but not confirmed by you: {fields}. Say yes or type each one.', { fields: names(refused.unconfirmed) })] : []),
+              ...(refused.missing.length > 0 ? [tr('Missing: {fields}. Type each one. The hospital can tell you the diagnosis, the treatment and the cost.', { fields: names(refused.missing) })] : []),
+              ...refused.failed.map(({ field, reason }) => tr(FAILED_BECAUSE[reason] ?? FAILED_BECAUSE.not_found, { field: label[field] })),
+            ].join('\n')}
+          </Notice>
         )}
-        {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
+        {error && <Notice tone="danger">{error}</Notice>}
 
         <View style={{ gap: spacing.xs, marginTop: spacing.xs }}>
           <Button
             title={loading ? m.generating : m.generateBtn}
             onPress={handleGenerate}
             variant="primary"
-            disabled={loading}
+            disabled={loading || !allDone}
           />
+          {!allDone && (
+            <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm }}>
+              {tr('Say yes, type a value, or leave it for the hospital. Then the form can be made.')}
+            </Text>
+          )}
 
           <Button
             title={tr('Scan Admission / Policy Slip')}
@@ -241,30 +282,19 @@ export const DaaviSetuScreen: React.FC = () => {
             <Badge label={result.claim_id} variant="info" />
           </View>
 
-          <View style={styles.fieldRow}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.patient}</Text>
-            <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.patient_name}</Text>
-          </View>
-          <View style={styles.fieldRow}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.policy}</Text>
-            <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.policy_number}</Text>
-          </View>
-          <View style={styles.fieldRow}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.hospital}</Text>
-            <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.hospital_name}</Text>
-          </View>
-          <View style={styles.fieldRow}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.diagnosis}</Text>
-            <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.diagnosis}</Text>
-          </View>
-          <View style={styles.fieldRow}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.treatment}</Text>
-            <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{result.form_data.treatment_plan}</Text>
-          </View>
-          <View style={styles.fieldRow}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{m.cost}</Text>
-            <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>₹{result.form_data.estimated_cost.toLocaleString('en-IN')}</Text>
-          </View>
+          {[
+            [m.patient, result.form_data.patient_name],
+            [m.policy, result.form_data.policy_number],
+            [m.hospital, result.form_data.hospital_name],
+            [m.diagnosis, result.form_data.diagnosis],
+            [m.treatment, result.form_data.treatment_plan],
+            [m.cost, result.form_data.estimated_cost ? `₹${result.form_data.estimated_cost.toLocaleString('en-IN')}` : ''],
+          ].map(([name, value]) => (
+            <View key={name} style={styles.fieldRow}>
+              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{name}</Text>
+              <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{value || tr('Left for the hospital')}</Text>
+            </View>
+          ))}
 
           <View style={[styles.statusBar, { borderColor: colors.statusSuccess }]}>
             <Text style={{ color: colors.statusSuccess, fontSize: 13 }}>
@@ -300,6 +330,7 @@ export const DaaviSetuScreen: React.FC = () => {
         </View>
       )}
 
+      {caseId && <AfterRequest key={caseId} caseId={caseId} onHandedOver={openBimaNyay} />}
       <ResolutionReviewCard caseId={proc.ready ? caseId : null} refreshToken={proc.ready} />
       <ReadinessCard caseId={caseId} processing={processing} />
     </ScrollView>
@@ -309,12 +340,7 @@ export const DaaviSetuScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { paddingBottom: 40 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  title: { fontWeight: '700', flex: 1 },
-  desc: { lineHeight: 22 },
-  cardTitle: { fontWeight: '600', fontSize: 16 },
-  input: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' },
   fieldRow: { flexDirection: 'row', paddingVertical: 4 },
   fieldLabel: { fontSize: 13, width: 80 },
   fieldValue: { fontSize: 13, fontWeight: '600', flex: 1 },

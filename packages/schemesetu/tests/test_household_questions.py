@@ -4,9 +4,12 @@ from itertools import product
 
 import pytest
 
-from schemesetu.household import HouseholdAnswers, check_household
+from schemesetu.household import HouseholdAnswers, _scheme_answers, check_household
 
-ALL = ["location_state", "has_maharashtra_ration_card", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list"]
+ALL = [
+    "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above",
+    "is_asha_or_anganwadi_family", "on_pmjay_list",
+]
 
 
 def asked(**answers):
@@ -34,9 +37,14 @@ def test_an_unreadable_state_is_asked_again():
     assert asked(location_state="Baramati side")[0] == "location_state"
 
 
-@pytest.mark.parametrize("state", ["Maharashtra", "Goa", None])
+def test_a_family_in_maharashtra_with_a_card_is_not_asked_about_special_groups():
+    assert "in_maharashtra_special_group" not in asked(location_state="Maharashtra", has_maharashtra_ration_card=True)
+    assert "in_maharashtra_special_group" in asked(location_state="Goa", has_maharashtra_ration_card=False)
+
+
+@pytest.mark.parametrize("state", ["Maharashtra", "Goa", "West Bengal", None])
 def test_a_question_whose_answer_changes_a_result_is_always_open(state):
-    for values in product((True, False, None), repeat=4):
+    for values in product((True, False, None), repeat=5):
         a = HouseholdAnswers(location_state=state, **dict(zip(ALL[1:], values)))
         check = check_household(a)
         now = [(s.key, s.outcome) for s in check.schemes]
@@ -44,23 +52,26 @@ def test_a_question_whose_answer_changes_a_result_is_always_open(state):
             if getattr(a, fact) is not None:
                 assert fact not in check.open_questions
                 continue
-            answers = ("Maharashtra", "Goa") if fact == "location_state" else (True, False)
+            answers = ("Maharashtra", "Goa", "West Bengal") if fact == "location_state" else (True, False)
             changes = any(
-                [(s.key, s.outcome) for s in check_household(a.model_copy(update={fact: x})).schemes] != now for x in answers
+                [(s.key, s.outcome) for s in _scheme_answers(a.model_copy(update={fact: x}))] != now for x in answers
             )
             if changes:
                 assert fact in check.open_questions, (a, fact)
 
 
+STEPS_OUTSIDE_THE_APP = ("NO_RATION_CARD", "CARD_BUT_LIVES_ELSEWHERE", "STATE_NOT_TAKING_PART")
+
+
 def test_every_way_through_ends_and_at_the_end_nothing_is_left_unasked():
-    """Each next question is answered in every way; there are never more than five."""
+    """Each next question is answered in every way; there are never more than six."""
     def walk(answers, depth):
         check = check_household(HouseholdAnswers(**answers))
         if not check.open_questions:
-            assert all(s.outcome != "ONE_STEP" or s.because in ("NO_RATION_CARD", "CARD_BUT_LIVES_ELSEWHERE") for s in check.schemes)
+            assert all(s.outcome != "ONE_STEP" or s.because in STEPS_OUTSIDE_THE_APP for s in check.schemes)
             return
-        assert depth < 5
+        assert depth < 6
         key = check.open_questions[0]
-        for x in ("Maharashtra", "Goa") if key == "location_state" else (True, False):
+        for x in ("Maharashtra", "Goa", "West Bengal") if key == "location_state" else (True, False):
             walk({**answers, key: x}, depth + 1)
     walk({}, 0)

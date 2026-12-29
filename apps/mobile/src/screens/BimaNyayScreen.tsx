@@ -98,10 +98,10 @@ export const BimaNyayScreen: React.FC = () => {
   // What the person confirmed for this case before (ADR-041). What they typed here first wins, unless another
   // case was open on this screen: then none of its values may stay.
   const [filledFromCase, setFilledFromCase] = useState(false);
-  const { saved, setSaved, saveState, keep } = useClaimFacts(caseId, (facts, replace) => {
+  const { saved, setSaved, saveState, keep } = useClaimFacts(caseId, (facts, replace, isNew) => {
     const form = formFromFacts(facts);
     const put = (set: React.Dispatch<React.SetStateAction<string>>, value: string | undefined) =>
-      set((typed) => (replace || !typed ? value ?? '' : typed));
+      set((typed) => (replace || !typed || (isNew && value) ? value ?? '' : typed));
     put(setPolicyNumber, form.policyNumber);
     put(setInsurerName, form.insurerName);
     put(setPolicyAge, form.policyAgeYears);
@@ -120,13 +120,16 @@ export const BimaNyayScreen: React.FC = () => {
     if (replace) {
       setFraudAlleged('unknown');
       setStartDate('');
+    }
+    // A result from before the new facts is about other facts.
+    if (replace || isNew) {
       setResult(null);
       setTimeline(null);
       setAnalysedFacts(null);
       setAsked(NOTHING_ASKED);
       setCheckAgainError(null);
     }
-  });
+  }, route.params?.handedOver);
 
   // Result state
   const [loading, setLoading] = useState(false);

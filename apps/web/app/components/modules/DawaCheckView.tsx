@@ -166,7 +166,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
 
       {billOpened && (
         <div className="dc-mode" hidden={!wholeBill}>
-          <BillCheckPanel caseId={caseId} caseToken={caseToken} />
+          <BillCheckPanel key={caseId ?? ""} caseId={caseId} caseToken={caseToken} />
         </div>
       )}
 

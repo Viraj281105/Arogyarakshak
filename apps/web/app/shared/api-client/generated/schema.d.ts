@@ -547,6 +547,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/daavisetu/cases/{case_id}/claim/standard-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Standard Form
+         * @description All fields of the official form, who fills each one, and what this case holds for the family's part.
+         */
+        get: operations["standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_get"];
+        put?: never;
+        /**
+         * Make Standard Form
+         * @description The full form as a PDF on our own paper, read back first. The doctor's, the hospital's and the declaration fields are empty,
+         *     and an answer for one of them is refused (422). The answers are used for this file only and are not stored.
+         */
+        post: operations["make_standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/daavisetu/cases/{case_id}/readiness": {
         parameters: {
             query?: never;
@@ -2551,6 +2576,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schemesetu/treatment-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Treatment Search
+         * @description The entries of the Maharashtra list of treatments that are closest to what was typed, as printed, with their page
+         *     (ADR-073). It never says that a treatment is covered: the person picks the entry, and an entry is not an approval. The
+         *     text is sent in the body, so it stays out of addresses and access logs, and it is neither stored nor logged.
+         */
+        post: operations["treatment_search_api_v1_schemesetu_treatment_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -3207,7 +3254,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "RATION_CARD" | "PMJAY_CARD_AGED_70" | "LIST_RESULT";
+            key: "RATION_CARD" | "DOMICILE_CERTIFICATE" | "INSTITUTION_CARD" | "PHOTO_ID" | "GOVERNMENT_EMPLOYEE_DECLARATION" | "AADHAAR_AGED_70" | "PMJAY_CARD_AGED_70" | "LIST_RESULT";
             source: components["schemas"]["Citation"];
         };
         /** CaseAction */
@@ -3338,9 +3385,14 @@ export interface components {
             location_state: string;
             /**
              * Maharashtra Ration Card
-             * @description The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together
+             * @description The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain
              */
             maharashtra_ration_card?: ("yes" | "no" | "not_sure") | null;
+            /**
+             * Maharashtra Special Group
+             * @description Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)
+             */
+            maharashtra_special_group?: ("yes" | "no" | "not_sure") | null;
             /**
              * Medical Need
              * @description Medical procedure or diagnosis. When omitted, resolved from the case's diagnosis/procedure entities as extracted by Kadi from BillNyay/DawaCheck uploads.
@@ -3451,6 +3503,11 @@ export interface components {
             date: string | null;
             /** Document */
             document: string;
+            /**
+             * Pages
+             * @description Page of the PDF, where the source is one
+             */
+            pages?: string | null;
             /** Publisher */
             publisher: string;
             /**
@@ -4422,6 +4479,65 @@ export interface components {
             /** Questions For Insurer */
             questions_for_insurer?: string[];
         };
+        /** FormField */
+        FormField: {
+            /**
+             * Hint
+             * @description What the form prints beside the empty space.
+             * @default
+             */
+            hint: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "date" | "time" | "month_year" | "days" | "age" | "yes_no" | "choice" | "boxes" | "tick" | "amount" | "seal" | "signature";
+            /**
+             * Label
+             * @description As printed on the form.
+             */
+            label: string;
+            /**
+             * Only If Yes
+             * @description Has a meaning only when this field is answered with yes.
+             */
+            only_if_yes?: string | null;
+            /**
+             * Options
+             * @description The boxes printed on the form, in their order.
+             * @default []
+             */
+            options: string[];
+            /**
+             * Page
+             * @description Page of the circular.
+             */
+            page: number;
+            /** Part */
+            part: number;
+            /**
+             * Ref
+             * @description Part and the letters printed on the form, for example 2.J.i. Lines without a letter have a word.
+             */
+            ref: string;
+            /**
+             * Same As
+             * @description The form asks for this again; this is the field that asked first. No line has room for several entries.
+             */
+            same_as?: string | null;
+            /**
+             * Under
+             * @description The line of QUESTIONS that this one belongs to.
+             */
+            under?: string | null;
+            /**
+             * Who
+             * @enum {string}
+             */
+            who: "family" | "doctor" | "hospital" | "declaration";
+        };
         /** FormFieldInfo */
         FormFieldInfo: {
             /**
@@ -4433,6 +4549,32 @@ export interface components {
             field_name: string;
             /** Field Type */
             field_type: string;
+        };
+        /** FormPart */
+        FormPart: {
+            /**
+             * Heading
+             * @description As printed on the form.
+             */
+            heading: string;
+            /**
+             * Number
+             * @description Our own number. The form does not number its parts.
+             */
+            number: number;
+        };
+        /** FormSource */
+        FormSource: {
+            /** Circular */
+            circular: string;
+            /** Issued */
+            issued: string;
+            /** Not Known */
+            not_known: string;
+            /** Pages */
+            pages: string;
+            /** Title */
+            title: string;
         };
         /** GraphEdge */
         GraphEdge: {
@@ -4555,6 +4697,11 @@ export interface components {
              */
             has_member_aged_70_or_above?: boolean | null;
             /**
+             * In Maharashtra Special Group
+             * @description Someone lives in a Maharashtra ashram school, orphanage, women's home or old-age home that the government runs or recognises, is a journalist recognised by the state information office, or is a construction worker registered there
+             */
+            in_maharashtra_special_group?: boolean | null;
+            /**
              * Is Asha Or Anganwadi Family
              * @description A family member is an ASHA, Anganwadi Worker or Anganwadi Helper
              */
@@ -4581,10 +4728,10 @@ export interface components {
              * Open Questions
              * @description Questions whose answer can still change a result, first one first
              */
-            open_questions: ("location_state" | "has_maharashtra_ration_card" | "has_member_aged_70_or_above" | "is_asha_or_anganwadi_family" | "on_pmjay_list")[];
+            open_questions: ("location_state" | "has_maharashtra_ration_card" | "in_maharashtra_special_group" | "has_member_aged_70_or_above" | "is_asha_or_anganwadi_family" | "on_pmjay_list")[];
             /**
              * Rules Read On
-             * @description Day the official sources were read
+             * @description Earliest day on which one of the official sources was read
              * @default 2026-09-13
              */
             rules_read_on: string;
@@ -4733,9 +4880,14 @@ export interface components {
             location_state: string;
             /**
              * Maharashtra Ration Card
-             * @description The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together
+             * @description The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain
              */
             maharashtra_ration_card?: ("yes" | "no" | "not_sure") | null;
+            /**
+             * Maharashtra Special Group
+             * @description Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)
+             */
+            maharashtra_special_group?: ("yes" | "no" | "not_sure") | null;
             /**
              * Medical Need
              * @description Medical procedure or diagnosis
@@ -5373,7 +5525,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "OFFICIAL_LIST" | "PMJAY_HELP_DESK" | "AROGYAMITRA";
+            key: "OFFICIAL_LIST" | "PMJAY_HELP_DESK" | "PMJAY_HELPLINE" | "AROGYAMITRA" | "DISTRICT_COMMITTEE" | "STATE_COMMITTEE";
             link?: components["schemas"]["Citation"] | null;
         };
         /** PlaybookWrite */
@@ -5680,6 +5832,16 @@ export interface components {
             draft: string;
             /** Topics */
             topics: ("policy" | "hospital" | "diagnosis" | "why_treatment" | "history" | "reports" | "cost")[];
+        };
+        /** ReadAs */
+        ReadAs: {
+            /**
+             * Searched
+             * @description The words of the list that were looked for instead
+             */
+            searched: string[];
+            /** Typed */
+            typed: string;
         };
         /** ReadinessRequest */
         ReadinessRequest: {
@@ -6004,7 +6166,7 @@ export interface components {
              * Because
              * @enum {string}
              */
-            because: "ON_OFFICIAL_LIST" | "HEALTH_WORKER_FAMILY" | "NO_ROUTE_FOR_FAMILY" | "LIST_NOT_CHECKED" | "HEALTH_WORKER_NOT_KNOWN" | "MEMBER_AGED_70" | "NO_MEMBER_AGED_70" | "AGE_NOT_KNOWN" | "MAHARASHTRA_FAMILY" | "LIVES_ELSEWHERE" | "STATE_NOT_KNOWN" | "RATION_CARD_NOT_KNOWN" | "CARD_STATE_NOT_KNOWN" | "NO_RATION_CARD" | "CARD_BUT_LIVES_ELSEWHERE";
+            because: "ON_OFFICIAL_LIST" | "HEALTH_WORKER_FAMILY" | "NO_ROUTE_FOR_FAMILY" | "LIST_NOT_CHECKED" | "HEALTH_WORKER_NOT_KNOWN" | "MEMBER_AGED_70" | "NO_MEMBER_AGED_70" | "AGE_NOT_KNOWN" | "PMJAY_STATE_NOT_KNOWN" | "STATE_NOT_TAKING_PART" | "MAHARASHTRA_FAMILY" | "MAHARASHTRA_SPECIAL_GROUP" | "LIVES_ELSEWHERE" | "STATE_NOT_KNOWN" | "RATION_CARD_NOT_KNOWN" | "CARD_STATE_NOT_KNOWN" | "NO_RATION_CARD" | "CARD_BUT_LIVES_ELSEWHERE" | "SPECIAL_GROUP_NOT_KNOWN";
             /**
              * Key
              * @enum {string}
@@ -6023,14 +6185,14 @@ export interface components {
              * Step
              * @description The one step that can decide it. Set exactly when the outcome is ONE_STEP
              */
-            step?: ("CHECK_OFFICIAL_LIST" | "ASK_ABOUT_HEALTH_WORKER" | "FIND_OUT_AGE" | "SAY_STATE" | "LOOK_FOR_RATION_CARD" | "LOOK_AT_CARD_STATE" | "ASK_WITHOUT_RATION_CARD" | "ASK_LIVING_ELSEWHERE") | null;
+            step?: ("CHECK_OFFICIAL_LIST" | "ASK_ABOUT_HEALTH_WORKER" | "FIND_OUT_AGE" | "SAY_STATE" | "LOOK_FOR_RATION_CARD" | "LOOK_AT_CARD_STATE" | "BRING_DOMICILE_CERTIFICATE" | "ASK_LIVING_ELSEWHERE" | "ASK_ABOUT_SPECIAL_GROUP" | "ASK_WHETHER_STATE_TAKES_PART") | null;
             /** @description The official check for that step, where a source for it is recorded */
             step_link?: components["schemas"]["Citation"] | null;
             /**
              * Warning
-             * @description Two of the answers do not fit together
+             * @description TOLD_NOT_LISTED: two of the answers do not fit together. CHOOSE_ONE_SCHEME: who has another government health scheme must give one up, for good. PMJAY_CHECKED_FIRST: the family fits both schemes, but is only ever in one of them
              */
-            warning?: "TOLD_NOT_LISTED" | null;
+            warning?: ("TOLD_NOT_LISTED" | "CHOOSE_ONE_SCHEME" | "PMJAY_CHECKED_FIRST") | null;
         };
         /** SchemeMatch */
         SchemeMatch: {
@@ -6132,6 +6294,51 @@ export interface components {
          * @enum {string}
          */
         SourceModule: "billnyay" | "bimanyay" | "daavisetu" | "dawacheck" | "kadi";
+        /** StandardForm */
+        StandardForm: {
+            /**
+             * Fields
+             * @description All fields, in the order of the official form.
+             */
+            fields: components["schemas"]["FormField"][];
+            /**
+             * From Sheet
+             * @description The values taken from the confirmed information sheet. Null: there is no confirmed sheet yet, so no form can be made.
+             */
+            from_sheet?: {
+                [key: string]: string;
+            } | null;
+            /** Parts */
+            parts: components["schemas"]["FormPart"][];
+            /**
+             * Proposals
+             * @description What the case holds for a field. It waits for the person's yes.
+             */
+            proposals: {
+                [key: string]: components["schemas"]["Proposal"][];
+            };
+            /**
+             * Questions
+             * @description Lines that only introduce the fields whose `under` names them.
+             */
+            questions: {
+                [key: string]: string;
+            };
+            source: components["schemas"]["FormSource"];
+        };
+        /**
+         * StandardFormAnswers
+         * @description What the person typed or said yes to. A field that is left out stays empty on the paper; nothing is filled in for it.
+         */
+        StandardFormAnswers: {
+            /**
+             * Answers
+             * @description Field id to answer, for the fields whose `who` is `family`. Boxes: one of the field's `options`. Date of birth: YYYY-MM-DD. Age: years, or years/months. Not stored.
+             */
+            answers?: {
+                [key: string]: string;
+            };
+        };
         /** StatementWrite */
         StatementWrite: {
             /** Evidence Reviewed */
@@ -6329,6 +6536,84 @@ export interface components {
              * @default
              */
             translated: string;
+        };
+        /** TreatmentEntry */
+        TreatmentEntry: {
+            /**
+             * Government Only
+             * @description Annexure 2 of the order keeps this treatment for government hospitals
+             */
+            government_only: boolean;
+            /**
+             * Number
+             * @description Serial number in Annexure 1 of the order
+             */
+            number: number;
+            /**
+             * Package
+             * @description Package name as printed
+             */
+            package: string;
+            /**
+             * Page
+             * @description Page of the PDF of the order
+             */
+            page: number;
+            /**
+             * Procedure
+             * @description Procedure name as printed
+             */
+            procedure: string;
+            /** Speciality */
+            speciality: string;
+        };
+        /**
+         * TreatmentList
+         * @description Which list was searched. The order names no day on which it starts to apply.
+         */
+        TreatmentList: {
+            /** Count */
+            count: number;
+            /** Document */
+            document: string;
+            /** Link */
+            link: string;
+            /** Order Date */
+            order_date: string;
+        };
+        /** TreatmentQuestion */
+        TreatmentQuestion: {
+            /**
+             * Text
+             * @description A treatment as the person says it, in English, Hindi or Marathi
+             */
+            text: string;
+        };
+        /** TreatmentSearch */
+        TreatmentSearch: {
+            /**
+             * All Words
+             * @description Every entry has all the words that were typed. False: they have only some of them
+             */
+            all_words: boolean;
+            /**
+             * Entries
+             * @description Closest entries, for the person to choose from. None of them is an answer
+             */
+            entries: components["schemas"]["TreatmentEntry"][];
+            /**
+             * More
+             * @description How many other entries also fit
+             */
+            more: number;
+            /**
+             * Not Found
+             * @description Typed words that no entry has
+             */
+            not_found: string[];
+            /** Read As */
+            read_as: components["schemas"]["ReadAs"][];
+            searched_list: components["schemas"]["TreatmentList"];
         };
         /** TrendEligibilityRequest */
         TrendEligibilityRequest: {
@@ -7474,6 +7759,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefusalHandedOver"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardForm"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    make_standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandardFormAnswers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */
@@ -12104,6 +12473,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HouseholdCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    treatment_search_api_v1_schemesetu_treatment_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreatmentQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentSearch"];
                 };
             };
             /** @description Validation Error */

@@ -82,6 +82,7 @@ def test_schemesetu_eligibility():
         "location_state": "Maharashtra",
         "category": "General",
         "medical_need": "Heart bypass surgery",
+        "maharashtra_ration_card": "yes",
     }
     response = client.post("/api/v1/schemesetu/eligibility", json=payload)
     assert response.status_code == 200
@@ -91,7 +92,7 @@ def test_schemesetu_eligibility():
     assert set(by_scheme) == {"PMJAY", "MJPJAY"}, "Maharashtra must yield both schemes"
 
     # No official income ceiling exists for either scheme. PM-JAY rests on SECC-2011 listing,
-    # ASHA/AWW/AWH status or age 70+ (none collected); MJPJAY covers all Maharashtra families.
+    # ASHA/AWW/AWH status or age 70+ (none collected); MJPJAY covers every Maharashtra family with a ration card.
     assert by_scheme["PMJAY"]["estimated_eligibility"] == "ambiguous"
     assert by_scheme["PMJAY"]["claim_guide_steps"], "ambiguous schemes must say how to verify"
     assert by_scheme["MJPJAY"]["estimated_eligibility"] == "eligible"
@@ -1020,8 +1021,8 @@ def test_daavisetu_pdf_contains_no_fabricated_values():
 
     # "Patient" appears in static labels, so assert on the value cell specifically:
     # the form must show the submitted name, not the placeholder.
-    assert "1. PATIENT FULL NAME Sunita Deshmukh" in text
-    assert "1. PATIENT FULL NAME Patient" not in text
+    assert "Name of the Patient: Sunita Deshmukh" in text
+    assert "Name of the Patient: Patient" not in text
 
 
 def test_daavisetu_estimated_cost_persisted_from_submission():
@@ -1122,7 +1123,7 @@ def test_claim_form_schema_endpoint_is_case_independent():
     res = client.get("/api/v1/daavisetu/claim-form-schema")
     assert res.status_code == 200
     schema = res.json()
-    assert schema["properties"]["patient_name"]["x-form-section"] == "1. PATIENT FULL NAME"
+    assert schema["properties"]["patient_name"]["x-form-section"] == "Name of the Patient:"
     assert schema["properties"]["sum_insured"]["x-form-group"] == "policy"
 
 
@@ -2139,8 +2140,8 @@ def test_eligibility_reasoning_returns_verdict_and_trace():
     assert res.status_code == 200
     data = res.json()
     assert len(data["scheme_results"]) == 2
-    # Maharashtra: PMJAY identification, age 70+, ASHA/Anganwadi and income + MJPJAY state and income = 6 steps.
-    assert len(data["reasoning_trace"]) == 6
+    # PMJAY identification, age 70+, ASHA/Anganwadi and income + MJPJAY state, ration card and income = 7 steps.
+    assert len(data["reasoning_trace"]) == 7
     assert data["criteria_considered"]
     assert data["criteria_not_considered"]
 

@@ -5,7 +5,8 @@ export type BottomTabParamList = {
   Home: undefined;
   BillNyay: { caseId?: string; scanCompleted?: boolean } | undefined;
   DaaviSetu: { caseId?: string; scanCompleted?: boolean } | undefined;
-  BimaNyay: { caseId?: string; scanCompleted?: boolean } | undefined;
+  /** `handedOver`: when DaaviSetu put the details of a refused request into the case, so they are read again. */
+  BimaNyay: { caseId?: string; scanCompleted?: boolean; handedOver?: number } | undefined;
   SchemeSetu: undefined;
   DawaCheck: { caseId?: string; scanCompleted?: boolean } | undefined;
 };

@@ -164,24 +164,6 @@ export interface MobileTranslations {
       desc: string;
       statutory: string;
       cta: string;
-      cardTitle: string;
-      income: string;
-      state: string;
-      category: string;
-      medicalNeed: string;
-      checkBtn: string;
-      checking: string;
-      provisionallyEligible: string;
-      needsVerification: string;
-      notEligible: string;
-      howToClaim: string;
-      howToVerify: string;
-      nonDeterminative: string;
-      officialSources: string;
-      noMatches: string;
-      criteriaEvaluated: string;
-      criteriaNotEvaluated: string;
-      provisionalNotice: string;
     };
     dawacheck: {
       title: string;
@@ -322,7 +304,7 @@ export const translations: Record<Language, MobileTranslations> = {
       },
       daavisetu: {
         title: 'DaaviSetu',
-        desc: 'Automate cashless pre-authorization and reimbursement claim application forms.',
+        desc: "Checks which documents an insurer usually asks for, then puts your details on an information sheet for the hospital's insurance desk. It is not an official form, and it does not predict approval.",
         statutory: 'Not an official form',
         cta: 'Prepare Claim Form',
         cardTitle: 'Details for the hospital desk',
@@ -330,8 +312,8 @@ export const translations: Record<Language, MobileTranslations> = {
         policyId: 'Health Policy / TPA Card ID',
         hospitalName: 'Network Hospital Name',
         treatmentPlan: 'Planned Clinical Treatment / Procedure',
-        generating: 'Generating IRDAI Pre-Auth Package...',
-        generateBtn: 'Auto-Fill Pre-Authorization Form',
+        generating: 'Filling the form…',
+        generateBtn: 'Fill the pre-authorisation form',
         scanFirstPrompt: 'Tip: Scan your admission slip or policy first for instant extraction.',
         generatedTitle: '✓ Generated Pre-Auth Package',
         patient: 'Patient:',
@@ -374,17 +356,6 @@ export const translations: Record<Language, MobileTranslations> = {
         desc: 'Assess eligibility for PMJAY (National) and MJPJAY (Maharashtra) welfare schemes.',
         statutory: 'AB-PMJAY & MJPJAY 2024 Rules',
         cta: 'Check Scheme Eligibility',
-        cardTitle: 'Government Welfare Eligibility Assessment',
-        income: 'Annual Family Income (₹)',
-        state: 'State of Residence',
-        category: 'Social Category (General / SC / ST / OBC)',
-        medicalNeed: 'Required Medical Procedure / Specialty',
-        checkBtn: 'Check Government Health Schemes',
-        checking: 'Assessing Scheme Guidelines...',
-        needsVerification: 'Verification needed',
-        notEligible: 'Not Eligible',
-        howToClaim: 'How to Claim at Empaneled Hospital:',
-        noMatches: 'No government health scheme matches found for the given criteria.',
       },
       dawacheck: {
         ...sharedCommon.en.modules.dawacheck,
@@ -521,7 +492,7 @@ export const translations: Record<Language, MobileTranslations> = {
       },
       daavisetu: {
         title: 'दावेसेतू',
-        desc: 'कैशलेस पूर्व-प्राधिकरण और प्रतिपूर्ति दावा आवेदन प्रपत्र स्वतः तैयार करें।',
+        desc: "देखता है कि बीमाकर्ता आम तौर पर कौन से दस्तावेज़ माँगते हैं, फिर आपका विवरण अस्पताल के बीमा डेस्क के लिए एक जानकारी पत्र पर रखता है। यह सरकारी या बीमाकर्ता का फ़ॉर्म नहीं है, और मंज़ूरी का अनुमान नहीं लगाता।",
         statutory: 'आधिकारिक फ़ॉर्म नहीं',
         cta: 'दावा प्रपत्र तैयार करें',
         cardTitle: 'अस्पताल डेस्क के लिए विवरण',
@@ -529,8 +500,8 @@ export const translations: Record<Language, MobileTranslations> = {
         policyId: 'स्वास्थ्य बीमा / टीपीए कार्ड संख्या',
         hospitalName: 'अस्पताल का नाम',
         treatmentPlan: 'प्रस्तावित उपचार या सर्जरी',
-        generating: 'इरडा मानक प्रपत्र तैयार हो रहा है...',
-        generateBtn: 'पूर्व-प्राधिकरण प्रपत्र स्वतः भरें',
+        generating: 'फ़ॉर्म भरा जा रहा है…',
+        generateBtn: 'पूर्व-प्राधिकरण प्रपत्र भरें',
         scanFirstPrompt: 'सुझाव: त्वरित विवरण निष्कर्षण के लिए पहले प्रवेश पर्ची स्कैन करें।',
         generatedTitle: '✓ तैयार पूर्व-प्राधिकरण पैकेज',
         patient: 'मरीज़:',
@@ -573,17 +544,6 @@ export const translations: Record<Language, MobileTranslations> = {
         desc: 'पीएमजेएवाई (राष्ट्रीय) और महात्मा फुले (महाराष्ट्र) योजनाओं की पात्रता जांचें।',
         statutory: 'आयुष्मान भारत एवं एमजेपीजेएवाई नियम',
         cta: 'योजना पात्रता जांचें',
-        cardTitle: 'सरकारी स्वास्थ्य योजना पात्रता मूल्यांकन',
-        income: 'वार्षिक पारिवारिक आय (₹)',
-        state: 'निवास का राज्य',
-        category: 'सामाजिक श्रेणी (सामान्य / अजा / अजजा / अपिव)',
-        medicalNeed: 'आवश्यक चिकित्सा उपचार / विशेषज्ञता',
-        checkBtn: 'स्वास्थ्य योजना पात्रता जांचें',
-        checking: 'योजना नियमों की समीक्षा हो रही है...',
-        needsVerification: 'पुष्टि आवश्यक',
-        notEligible: 'पात्र नहीं',
-        howToClaim: 'अस्पताल में लाभ कैसे प्राप्त करें:',
-        noMatches: 'दी गई जानकारी के आधार पर कोई योजना मेल नहीं खाई।',
       },
       dawacheck: {
         ...sharedCommon.hi.modules.dawacheck,
@@ -720,7 +680,7 @@ export const translations: Record<Language, MobileTranslations> = {
       },
       daavisetu: {
         title: 'दावेसेतू',
-        desc: 'कॅशलेस पूर्व-अधिकृतता आणि प्रतिपूर्ती दावा अर्ज आपोआप तयार करा.',
+        desc: "विमा कंपन्या सहसा कोणती कागदपत्रे मागतात ते तपासते, मग तुमचा तपशील रुग्णालयाच्या विमा डेस्कसाठी माहिती पत्रकावर ठेवते. हा सरकारी किंवा विमा कंपनीचा फॉर्म नाही, आणि मंजुरीचा अंदाज देत नाही.",
         statutory: 'अधिकृत अर्ज नाही',
         cta: 'दावा अर्ज तयार करा',
         cardTitle: 'रुग्णालय डेस्कसाठी तपशील',
@@ -728,8 +688,8 @@ export const translations: Record<Language, MobileTranslations> = {
         policyId: 'आरोग्य विमा / टीपीए कार्ड क्रमांक',
         hospitalName: 'रुग्णालयाचे नाव',
         treatmentPlan: 'नियोजित उपचार किंवा शस्त्रक्रिया',
-        generating: 'आयआरडीएआय दावा अर्ज तयार होत आहे...',
-        generateBtn: 'पूर्व-अधिकृतता अर्ज आपोआप भरा',
+        generating: 'फॉर्म भरला जात आहे…',
+        generateBtn: 'पूर्व-अधिकृतता अर्ज भरा',
         scanFirstPrompt: 'टीप: जलद तपशील मिळवण्यासाठी प्रथम ॲडमिशन पावती स्कॅन करा.',
         generatedTitle: '✓ तयार पूर्व-अधिकृतता पॅकेज',
         patient: 'रुग्ण:',
@@ -772,17 +732,6 @@ export const translations: Record<Language, MobileTranslations> = {
         desc: 'पीएमजेएवाय (राष्ट्रीय) आणि महात्मा फुले (महाराष्ट्र) आरोग्य योजनांची पात्रता तपासा.',
         statutory: 'आयुष्मान भारत व एमजेपीजेएवाय नियमावली',
         cta: 'योजना पात्रता तपासा',
-        cardTitle: 'शासकीय आरोग्य योजना पात्रता चाचणी',
-        income: 'वार्षिक कौटुंबिक उत्पन्न (₹)',
-        state: 'राज्य',
-        category: 'सामाजिक प्रवर्ग (खुला / अनु. जाती / अनु. जमाती / इमाव)',
-        medicalNeed: 'आवश्यक वैद्यकीय उपचार / शस्त्रक्रिया',
-        checkBtn: 'शासकीय योजना पात्रता तपासा',
-        checking: 'योजनेच्या अटी तपासल्या जात आहेत...',
-        needsVerification: 'पडताळणी आवश्यक',
-        notEligible: 'अपात्र',
-        howToClaim: 'रुग्णालयात लाभ कसा मिळवावा:',
-        noMatches: 'दिलेल्या माहितीनुसार कोणतीही शासकीय योजना आढळली नाही.',
       },
       dawacheck: {
         ...sharedCommon.mr.modules.dawacheck,
