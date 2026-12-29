@@ -16,7 +16,8 @@ retrieval system exists where none does.
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
-from schemesetu.agent import EligibilityRequest, SchemeResult, check_eligibility
+from schemesetu.agent import EligibilityRequest, SchemeResult, ThreeWay, check_eligibility
+from schemesetu.places import place_of
 from schemesetu.thresholds import MJPJAY, PMJAY, format_inr
 
 
@@ -48,8 +49,9 @@ class EligibilityReasoning(BaseModel):
     )
 
 
-def _is_maharashtra(req: EligibilityRequest) -> bool:
-    return MJPJAY.applies_to_state(req.location_state)
+def _is_maharashtra(req: EligibilityRequest) -> Optional[bool]:
+    place = place_of(req.location_state)
+    return None if place is None else place == "MAHARASHTRA"
 
 
 def _income(req: EligibilityRequest) -> str:
@@ -58,6 +60,13 @@ def _income(req: EligibilityRequest) -> str:
 
 def _answer(value: Optional[bool]) -> str:
     return "not answered" if value is None else ("Yes" if value else "No")
+
+
+_KNOWN = {"yes": True, "no": False}
+
+
+def _three_way(value: Optional[ThreeWay], not_asked: str) -> str:
+    return {"yes": "Yes", "no": "No", "not_sure": "Not sure"}.get(value or "", not_asked)
 
 
 _NO_INCOME_CEILING = "No income ceiling in the cited official criteria; recorded, not used to decide"
@@ -72,8 +81,8 @@ _CRITERIA_INDEX: List[dict] = [
         "criterion": "beneficiary_identification",
         "rule": PMJAY.official_basis,
         "determinative": True,
-        "value": lambda req: "not collected",
-        "check": lambda req: None,
+        "value": lambda req: _three_way(req.on_pmjay_list, "not collected"),
+        "check": lambda req: _KNOWN.get(req.on_pmjay_list),
         "applies": lambda req: True,
     },
     {
@@ -114,13 +123,30 @@ _CRITERIA_INDEX: List[dict] = [
     },
     {
         "scheme": MJPJAY.scheme_name,
+        "criterion": "maharashtra_ration_card",
+        "rule": "Every family in the state with a ration card of any colour; without one, a domicile certificate or a certificate from the tahsildar",
+        "determinative": True,
+        "value": lambda req: _three_way(req.maharashtra_ration_card, "not asked"),
+        "check": lambda req: _KNOWN.get(req.maharashtra_ration_card),
+        "applies": lambda req: True,
+    },
+    {
+        "scheme": MJPJAY.scheme_name,
+        "criterion": "maharashtra_special_group",
+        "rule": "People in some institutions, journalists and registered construction workers, wherever they live (order of 28 July 2023, page 3)",
+        "determinative": True,
+        "value": lambda req: _three_way(req.maharashtra_special_group, "not asked"),
+        "check": lambda req: _KNOWN.get(req.maharashtra_special_group),
+        "applies": lambda req: req.maharashtra_special_group is not None,
+    },
+    {
+        "scheme": MJPJAY.scheme_name,
         "criterion": "annual_income",
         "rule": _NO_INCOME_CEILING,
         "determinative": False,
         "value": _income,
         "check": lambda req: None,
-        # schemesetu.agent only assesses MJPJAY for Maharashtra residents.
-        "applies": _is_maharashtra,
+        "applies": lambda req: True,
     },
 ]
 

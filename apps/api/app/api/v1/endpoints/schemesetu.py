@@ -23,7 +23,9 @@ from app.services.schemesetu_eligibility import (  # noqa: F401 — re-exported 
     case_medical_need,
 )
 # Import schemesetu packages
-from schemesetu.agent import check_eligibility, EligibilityRequest, SchemeResult
+from schemesetu.agent import check_eligibility, EligibilityRequest, SchemeResult, ThreeWay
+from schemesetu.household import HouseholdAnswers, HouseholdCheck, check_household
+from schemesetu.treatments import MAX_TEXT, TreatmentSearch, search_treatments
 from schemesetu.triggers import IncomeProfile, IncomeTriggerDecision, evaluate_income_trigger
 from schemesetu.reasoning_agent import reason_about_eligibility, EligibilityReasoning
 from schemesetu.trend_estimator import (
@@ -37,23 +39,35 @@ router = APIRouter()
 
 
 # --- Pydantic Schemas ---------------------------------------------------------
-class PmjayQuestions(BaseModel):
-    """The two yes/no facts that can decide PM-JAY. Omit (or null) when not answered. Not stored."""
+class DecidingAnswers(BaseModel):
+    """The facts that can decide a scheme. Omit (or null) when not asked. Not stored."""
 
     has_member_aged_70_or_above: Optional[bool] = Field(None, description="A family member is aged 70 or above")
     is_asha_or_anganwadi_family: Optional[bool] = Field(
         None, description="A family member is an ASHA, Anganwadi Worker or Anganwadi Helper"
     )
+    on_pmjay_list: Optional[ThreeWay] = Field(
+        None, description="What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not"
+    )
+    maharashtra_ration_card: Optional[ThreeWay] = Field(
+        None, description="The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain"
+    )
+    maharashtra_special_group: Optional[ThreeWay] = Field(
+        None, description="Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)"
+    )
+
+    def deciding_answers(self) -> dict:
+        return {name: getattr(self, name) for name in DecidingAnswers.model_fields}
 
 
-class IntakeEligibilityRequest(PmjayQuestions):
+class IntakeEligibilityRequest(DecidingAnswers):
     income: Number = Field(..., description="Annual family income in INR", json_schema_extra={"example": 120000.0})
     location_state: str = Field(..., description="State of residence", json_schema_extra={"example": "Maharashtra"})
     category: str = Field(default="General", description="Social category", json_schema_extra={"example": "OBC"})
     medical_need: str = Field(..., description="Medical procedure or diagnosis", json_schema_extra={"example": "Heart bypass"})
 
 
-class CaseIntakeEligibilityRequest(PmjayQuestions):
+class CaseIntakeEligibilityRequest(DecidingAnswers):
     """Intake for /cases/{case_id}/eligibility (#23).
 
     income, location_state and category are never derivable from a hospital bill, so
@@ -84,8 +98,7 @@ async def check_scheme_eligibility(intake: IntakeEligibilityRequest):
         location_state=intake.location_state,
         category=intake.category,
         medical_need=intake.medical_need,
-        has_member_aged_70_or_above=intake.has_member_aged_70_or_above,
-        is_asha_or_anganwadi_family=intake.is_asha_or_anganwadi_family,
+        **intake.deciding_answers(),
     )
 
     results = check_eligibility(req)
@@ -115,8 +128,7 @@ async def check_case_scheme_eligibility(
             location_state=intake.location_state,
             category=intake.category,
             medical_need=intake.medical_need,
-            has_member_aged_70_or_above=intake.has_member_aged_70_or_above,
-            is_asha_or_anganwadi_family=intake.is_asha_or_anganwadi_family,
+            **intake.deciding_answers(),
             db=db,
         )
     except CaseMedicalNeedMissing:
@@ -130,6 +142,26 @@ async def check_case_scheme_eligibility(
                 ),
             },
         )
+
+
+@router.post("/household-check", response_model=HouseholdCheck, status_code=status.HTTP_200_OK)
+async def household_check(answers: HouseholdAnswers):
+    """A few answers in, one clear answer for each scheme out: qualifies, does not, or the one step that can decide it. Also
+    the questions still worth asking, what to carry, and what to do when refused (ADR-068). Nothing is stored; every field
+    may be left out, and an unknown answer counts neither for nor against the person."""
+    return check_household(answers)
+
+
+class TreatmentQuestion(BaseModel):
+    text: str = Field(..., max_length=MAX_TEXT, description="A treatment as the person says it, in English, Hindi or Marathi")
+
+
+@router.post("/treatment-search", response_model=TreatmentSearch, status_code=status.HTTP_200_OK)
+async def treatment_search(question: TreatmentQuestion):
+    """The entries of the Maharashtra list of treatments that are closest to what was typed, as printed, with their page
+    (ADR-073). It never says that a treatment is covered: the person picks the entry, and an entry is not an approval. The
+    text is sent in the body, so it stays out of addresses and access logs, and it is neither stored nor logged."""
+    return search_treatments(question.text)
 
 
 # --- Consent-bounded income profile & recommendation trigger (#92) ------------
@@ -266,8 +298,7 @@ async def eligibility_reasoning(intake: IntakeEligibilityRequest):
         location_state=intake.location_state,
         category=intake.category,
         medical_need=intake.medical_need,
-        has_member_aged_70_or_above=intake.has_member_aged_70_or_above,
-        is_asha_or_anganwadi_family=intake.is_asha_or_anganwadi_family,
+        **intake.deciding_answers(),
     )
     return reason_about_eligibility(req)
 
@@ -315,15 +346,13 @@ async def eligibility_transition(intake: TransitionEligibilityRequest):
         location_state=intake.previous.location_state,
         category=intake.previous.category,
         medical_need=intake.previous.medical_need,
-        has_member_aged_70_or_above=intake.previous.has_member_aged_70_or_above,
-        is_asha_or_anganwadi_family=intake.previous.is_asha_or_anganwadi_family,
+        **intake.previous.deciding_answers(),
     )
     current_req = EligibilityRequest(
         income=intake.current.income,
         location_state=intake.current.location_state,
         category=intake.current.category,
         medical_need=intake.current.medical_need,
-        has_member_aged_70_or_above=intake.current.has_member_aged_70_or_above,
-        is_asha_or_anganwadi_family=intake.current.is_asha_or_anganwadi_family,
+        **intake.current.deciding_answers(),
     )
     return advise_transition(previous_req, current_req)

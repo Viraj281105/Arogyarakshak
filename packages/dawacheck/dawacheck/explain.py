@@ -26,10 +26,7 @@ from dawacheck.reference_data import MEDICINE_GST_BASIS
 logger = logging.getLogger("arogyarakshak.dawacheck.explain")
 
 _MATCH_METHOD_TEXT = {
-    "exact_or_alias": "Direct match on the reference name or a listed brand alias.",
-    "ingredient_dosage_variant": (
-        "Same active ingredient as the entry first matched; the ceiling notified for your strength was used."
-    ),
+    "exact_or_alias": "Direct match on the ingredients, or on a listed brand of them.",
     "fuzzy_phonetic": (
         "Spelling/sound-alike match (lowest confidence) — a suggestion, not a certain identification."
     ),
@@ -184,6 +181,8 @@ def explain_medicine(
             f"ceiling plus GST ({_money(b.max_price_with_gst)})."
         )
 
+    if b.assumption_note:
+        undetermined.append(Undetermined(code="NOT_STATED_BY_YOU", reason=b.assumption_note))
     if b.match_method == "fuzzy_phonetic":
         undetermined.append(
             Undetermined(

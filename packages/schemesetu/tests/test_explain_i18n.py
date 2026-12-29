@@ -20,8 +20,10 @@ from schemesetu.reasoning_agent import reason_about_eligibility
 _DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 
 
-def _reasoning(state="Maharashtra"):
-    return reason_about_eligibility(EligibilityRequest(income=120000.0, location_state=state, medical_need="surgery"))
+def _reasoning(state="Maharashtra", card="yes"):
+    return reason_about_eligibility(
+        EligibilityRequest(income=120000.0, location_state=state, medical_need="surgery", maharashtra_ration_card=card)
+    )
 
 
 @pytest.mark.parametrize("lang", ["hi", "mr"])
@@ -62,13 +64,13 @@ def test_hindi_figures_are_the_cited_ones():
     assert "70" in joined and "5 लाख" in joined
 
 
-def test_non_maharashtra_has_no_mjpjay_sentence_and_nothing_omitted():
-    expl = explain_eligibility(_reasoning("Karnataka"), "hi")
-    assert not any("MJPJAY" in s.text for s in expl.sentences)
-    assert any("PMJAY" in s.text for s in expl.sentences)
+@pytest.mark.parametrize("lang", ["hi", "mr"])
+@pytest.mark.parametrize("state,card", [("Karnataka", None), ("Maharashtra", "no"), ("Maharashtra", None)])
+def test_an_mjpjay_answer_that_is_not_certain_names_the_two_papers_and_not_a_yes(lang, state, card):
+    expl = explain_eligibility(_reasoning(state, card), lang)
     keys = {s.citation_key for s in expl.sentences}
-    assert "PMJAY:TRACE:annual_income" in keys and "MJPJAY:TRACE:annual_income" not in keys
-    assert expl.omitted_schemes == []
+    assert "MJPJAY:TRACE:maharashtra_ration_card" in keys and "MJPJAY:TRACE:state_of_residence" not in keys
+    assert expl.omitted_schemes == [] and expl.dropped_citation_keys == []
 
 
 def test_income_trace_sentence_exists_for_each_applicable_scheme():

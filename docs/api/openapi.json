@@ -1287,6 +1287,48 @@
         "title": "Body_fill_claim_template_api_v1_daavisetu_cases__case_id__claim_fill_template_post",
         "type": "object"
       },
+      "Body_find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post": {
+        "properties": {
+          "clause_reference": {
+            "description": "The clause as the insurer's letter writes it.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Clause Reference",
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's policy: PDF, photo or text. Send this or policy_text.",
+            "title": "File"
+          },
+          "policy_text": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The policy's words, pasted. Send this or file.",
+            "title": "Policy Text"
+          }
+        },
+        "required": [
+          "clause_reference"
+        ],
+        "title": "Body_find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post",
+        "type": "object"
+      },
       "Body_inspect_claim_template_api_v1_daavisetu_claim_template_inspect_post": {
         "properties": {
           "template": {
@@ -1438,6 +1480,33 @@
           "reasons"
         ],
         "title": "CalibrationAttempt",
+        "type": "object"
+      },
+      "CarryItem": {
+        "properties": {
+          "key": {
+            "enum": [
+              "RATION_CARD",
+              "DOMICILE_CERTIFICATE",
+              "INSTITUTION_CARD",
+              "PHOTO_ID",
+              "GOVERNMENT_EMPLOYEE_DECLARATION",
+              "AADHAAR_AGED_70",
+              "PMJAY_CARD_AGED_70",
+              "LIST_RESULT"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Citation"
+          }
+        },
+        "required": [
+          "key",
+          "source"
+        ],
+        "title": "CarryItem",
         "type": "object"
       },
       "CaseAction": {
@@ -1757,6 +1826,40 @@
             "title": "Location State",
             "type": "string"
           },
+          "maharashtra_ration_card": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain",
+            "title": "Maharashtra Ration Card"
+          },
+          "maharashtra_special_group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)",
+            "title": "Maharashtra Special Group"
+          },
           "medical_need": {
             "anyOf": [
               {
@@ -1768,6 +1871,23 @@
             ],
             "description": "Medical procedure or diagnosis. When omitted, resolved from the case's diagnosis/procedure entities as extracted by Kadi from BillNyay/DawaCheck uploads.",
             "title": "Medical Need"
+          },
+          "on_pmjay_list": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not",
+            "title": "On Pmjay List"
           }
         },
         "required": [
@@ -1788,6 +1908,17 @@
                 "type": "null"
               }
             ]
+          },
+          "bill_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MedicineLine-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This medicine as an editable line of the bill check (ADR-067). Absent while its reading is not settled."
           },
           "brand_name": {
             "title": "Brand Name",
@@ -2011,6 +2142,25 @@
         "title": "ChangePasswordRequest",
         "type": "object"
       },
+      "CheckBillRequest": {
+        "properties": {
+          "lines": {
+            "description": "The medicine lines, each confirmed by the person.",
+            "items": {
+              "$ref": "#/components/schemas/MedicineLine-Input"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "CheckBillRequest",
+        "type": "object"
+      },
       "Citation": {
         "properties": {
           "date": {
@@ -2027,6 +2177,18 @@
           "document": {
             "title": "Document",
             "type": "string"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Page of the PDF, where the source is one",
+            "title": "Pages"
           },
           "publisher": {
             "title": "Publisher",
@@ -2059,14 +2221,21 @@
       "ClaimData": {
         "properties": {
           "diagnosis": {
-            "description": "ICD-10 clinical diagnosis code or description",
+            "description": "ICD-10 clinical diagnosis code or description; empty when left for the hospital",
             "title": "Diagnosis",
             "type": "string"
           },
           "estimated_cost": {
-            "description": "Estimated treatment cost",
-            "title": "Estimated Cost",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimated treatment cost; null when left for the hospital",
+            "title": "Estimated Cost"
           },
           "hospital_name": {
             "description": "Name of the hospital",
@@ -2096,7 +2265,7 @@
             "title": "Sum Insured"
           },
           "treatment_plan": {
-            "description": "Summary of medical procedure or treatment plan",
+            "description": "Summary of medical procedure or treatment plan; empty when left for the hospital",
             "title": "Treatment Plan",
             "type": "string"
           }
@@ -2553,6 +2722,32 @@
           "claimed"
         ],
         "title": "ClaimResponse",
+        "type": "object"
+      },
+      "ClausePassage": {
+        "description": "An unbroken piece of one page. A clause that runs over a page has one for each page.",
+        "properties": {
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Page of the file, counted from 1. Null when the text came without pages.",
+            "title": "Page"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ClausePassage",
         "type": "object"
       },
       "ClinicalConfirmationRequest": {
@@ -3125,6 +3320,29 @@
         "title": "DenialLetterReadResponse",
         "type": "object"
       },
+      "Detail": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "value"
+        ],
+        "title": "Detail",
+        "type": "object"
+      },
       "DisputeAuditResult": {
         "description": "What the rules say about a claim decision. No score: there is no outcome data (#90).",
         "properties": {
@@ -3529,6 +3747,18 @@
             "title": "Active Ingredient",
             "type": "string"
           },
+          "assumption_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person did not state and the comparison took from the only row that fits.",
+            "title": "Assumption Note"
+          },
           "basis_evidence": {
             "anyOf": [
               {
@@ -3609,7 +3839,7 @@
           },
           "dosage_normalized": {
             "default": false,
-            "description": "True when the ceiling price was scaled from a different reference strength to match the queried dosage, rather than read directly from the table.",
+            "description": "Always false: a ceiling is never scaled from another strength. Kept for older clients.",
             "title": "Dosage Normalized",
             "type": "boolean"
           },
@@ -3644,7 +3874,7 @@
           },
           "match_method": {
             "default": "exact_or_alias",
-            "description": "How the brand name was resolved to a reference entry: 'exact_or_alias' (direct name/alias match), 'ingredient_dosage_variant' (same active ingredient, different strength than the reference entry — price scaled proportionally), or 'fuzzy_phonetic' (Double Metaphone spelling/OCR-variant match — lowest confidence, should be shown to the user as a suggestion, not asserted as certain).",
+            "description": "How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case).",
             "title": "Match Method",
             "type": "string"
           },
@@ -3926,6 +4156,66 @@
         "title": "FactState",
         "type": "string"
       },
+      "FieldProgress": {
+        "properties": {
+          "field": {
+            "enum": [
+              "patient_name",
+              "policy_number",
+              "hospital_name",
+              "diagnosis",
+              "treatment_plan",
+              "estimated_cost"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/Proposal"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "filled",
+              "waiting",
+              "missing",
+              "left_for_hospital"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only a value the person typed or said yes to.",
+            "title": "Value"
+          },
+          "who_fills": {
+            "enum": [
+              "you",
+              "hospital"
+            ],
+            "title": "Who Fills",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "state",
+          "who_fills"
+        ],
+        "title": "FieldProgress",
+        "type": "object"
+      },
       "FindingLine": {
         "properties": {
           "charged": {
@@ -4088,6 +4378,124 @@
         "title": "FollowUpResult",
         "type": "object"
       },
+      "FormField": {
+        "properties": {
+          "hint": {
+            "default": "",
+            "description": "What the form prints beside the empty space.",
+            "title": "Hint",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "date",
+              "time",
+              "month_year",
+              "days",
+              "age",
+              "yes_no",
+              "choice",
+              "boxes",
+              "tick",
+              "amount",
+              "seal",
+              "signature"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "As printed on the form.",
+            "title": "Label",
+            "type": "string"
+          },
+          "only_if_yes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Has a meaning only when this field is answered with yes.",
+            "title": "Only If Yes"
+          },
+          "options": {
+            "default": [],
+            "description": "The boxes printed on the form, in their order.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "page": {
+            "description": "Page of the circular.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "part": {
+            "title": "Part",
+            "type": "integer"
+          },
+          "ref": {
+            "description": "Part and the letters printed on the form, for example 2.J.i. Lines without a letter have a word.",
+            "title": "Ref",
+            "type": "string"
+          },
+          "same_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The form asks for this again; this is the field that asked first. No line has room for several entries.",
+            "title": "Same As"
+          },
+          "under": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line of QUESTIONS that this one belongs to.",
+            "title": "Under"
+          },
+          "who": {
+            "enum": [
+              "family",
+              "doctor",
+              "hospital",
+              "declaration"
+            ],
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "part",
+          "page",
+          "ref",
+          "label",
+          "kind",
+          "who"
+        ],
+        "title": "FormField",
+        "type": "object"
+      },
       "FormFieldInfo": {
         "properties": {
           "current_value": {
@@ -4109,6 +4517,59 @@
           "field_type"
         ],
         "title": "FormFieldInfo",
+        "type": "object"
+      },
+      "FormPart": {
+        "properties": {
+          "heading": {
+            "description": "As printed on the form.",
+            "title": "Heading",
+            "type": "string"
+          },
+          "number": {
+            "description": "Our own number. The form does not number its parts.",
+            "title": "Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "heading"
+        ],
+        "title": "FormPart",
+        "type": "object"
+      },
+      "FormSource": {
+        "properties": {
+          "circular": {
+            "title": "Circular",
+            "type": "string"
+          },
+          "issued": {
+            "title": "Issued",
+            "type": "string"
+          },
+          "not_known": {
+            "title": "Not Known",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "circular",
+          "issued",
+          "pages",
+          "not_known"
+        ],
+        "title": "FormSource",
         "type": "object"
       },
       "GraphEdge": {
@@ -4335,6 +4796,156 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HouseholdAnswers": {
+        "description": "What the person said. None means \"I don't know\" or \"not asked yet\"; both are treated the same way.",
+        "properties": {
+          "has_maharashtra_ration_card": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family has a ration card issued by Maharashtra",
+            "title": "Has Maharashtra Ration Card"
+          },
+          "has_member_aged_70_or_above": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is aged 70 or above",
+            "title": "Has Member Aged 70 Or Above"
+          },
+          "in_maharashtra_special_group": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Someone lives in a Maharashtra ashram school, orphanage, women's home or old-age home that the government runs or recognises, is a journalist recognised by the state information office, or is a construction worker registered there",
+            "title": "In Maharashtra Special Group"
+          },
+          "is_asha_or_anganwadi_family": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A family member is an ASHA, Anganwadi Worker or Anganwadi Helper",
+            "title": "Is Asha Or Anganwadi Family"
+          },
+          "location_state": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "State the family lives in",
+            "title": "Location State"
+          },
+          "on_pmjay_list": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not",
+            "title": "On Pmjay List"
+          }
+        },
+        "title": "HouseholdAnswers",
+        "type": "object"
+      },
+      "HouseholdCheck": {
+        "properties": {
+          "ask_at_desk": {
+            "items": {
+              "enum": [
+                "ARE_WE_LISTED",
+                "CHECK_LIST_AGAIN",
+                "WHY_NOT_LISTED",
+                "HEALTH_WORKER_PROOF",
+                "CARD_AGED_70",
+                "WITHOUT_RATION_CARD",
+                "CARD_FROM_MAHARASHTRA",
+                "OTHER_PAPERS",
+                "TREATMENT_COVERED"
+              ],
+              "type": "string"
+            },
+            "title": "Ask At Desk",
+            "type": "array"
+          },
+          "carry": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItem"
+            },
+            "title": "Carry",
+            "type": "array"
+          },
+          "if_refused": {
+            "$ref": "#/components/schemas/IfRefused"
+          },
+          "open_questions": {
+            "description": "Questions whose answer can still change a result, first one first",
+            "items": {
+              "enum": [
+                "location_state",
+                "has_maharashtra_ration_card",
+                "in_maharashtra_special_group",
+                "has_member_aged_70_or_above",
+                "is_asha_or_anganwadi_family",
+                "on_pmjay_list"
+              ],
+              "type": "string"
+            },
+            "title": "Open Questions",
+            "type": "array"
+          },
+          "rules_read_on": {
+            "default": "2026-09-13",
+            "description": "Earliest day on which one of the official sources was read",
+            "title": "Rules Read On",
+            "type": "string"
+          },
+          "schemes": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeAnswer"
+            },
+            "title": "Schemes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemes",
+          "open_questions",
+          "carry",
+          "ask_at_desk",
+          "if_refused"
+        ],
+        "title": "HouseholdCheck",
+        "type": "object"
+      },
       "ICDProcedureAuditItem": {
         "properties": {
           "conflicting_procedures": {
@@ -4384,6 +4995,45 @@
           "reference_entry_count"
         ],
         "title": "ICDProcedureAuditItem",
+        "type": "object"
+      },
+      "IfRefused": {
+        "properties": {
+          "ask_in_writing": {
+            "items": {
+              "enum": [
+                "REASON",
+                "RULE_OR_LIST_USED",
+                "WHAT_IS_MISSING",
+                "WHERE_TO_COMPLAIN",
+                "DATE"
+              ],
+              "type": "string"
+            },
+            "title": "Ask In Writing",
+            "type": "array"
+          },
+          "rules_to_show": {
+            "items": {
+              "$ref": "#/components/schemas/RuleToShow"
+            },
+            "title": "Rules To Show",
+            "type": "array"
+          },
+          "where_to_go": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceToGo"
+            },
+            "title": "Where To Go",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ask_in_writing",
+          "rules_to_show",
+          "where_to_go"
+        ],
+        "title": "IfRefused",
         "type": "object"
       },
       "IncomeDataPoint": {
@@ -4533,6 +5183,45 @@
         "title": "InstitutionRegistration",
         "type": "object"
       },
+      "InsurerQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "default": "",
+            "description": "What the insurer or TPA asked, in its own words. Not stored.",
+            "maxLength": 2000,
+            "title": "Question",
+            "type": "string"
+          },
+          "topics": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "policy",
+                    "hospital",
+                    "diagnosis",
+                    "why_treatment",
+                    "history",
+                    "reports",
+                    "cost"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 7,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person says it is about. Without it the words of the question decide.",
+            "title": "Topics"
+          }
+        },
+        "title": "InsurerQuestion",
+        "type": "object"
+      },
       "IntakeEligibilityRequest": {
         "properties": {
           "category": {
@@ -4578,11 +5267,62 @@
             "title": "Location State",
             "type": "string"
           },
+          "maharashtra_ration_card": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain",
+            "title": "Maharashtra Ration Card"
+          },
+          "maharashtra_special_group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)",
+            "title": "Maharashtra Special Group"
+          },
           "medical_need": {
             "description": "Medical procedure or diagnosis",
             "example": "Heart bypass",
             "title": "Medical Need",
             "type": "string"
+          },
+          "on_pmjay_list": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not",
+            "title": "On Pmjay List"
           }
         },
         "required": [
@@ -4933,6 +5673,18 @@
             "title": "Active Ingredient",
             "type": "string"
           },
+          "assumption_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person did not state and the comparison took from the only row that fits.",
+            "title": "Assumption Note"
+          },
           "basis_evidence": {
             "anyOf": [
               {
@@ -5013,7 +5765,7 @@
           },
           "dosage_normalized": {
             "default": false,
-            "description": "True when the ceiling price was scaled from a different reference strength to match the queried dosage, rather than read directly from the table.",
+            "description": "Always false: a ceiling is never scaled from another strength. Kept for older clients.",
             "title": "Dosage Normalized",
             "type": "boolean"
           },
@@ -5038,7 +5790,7 @@
           },
           "match_method": {
             "default": "exact_or_alias",
-            "description": "How the brand name was resolved to a reference entry: 'exact_or_alias' (direct name/alias match), 'ingredient_dosage_variant' (same active ingredient, different strength than the reference entry — price scaled proportionally), or 'fuzzy_phonetic' (Double Metaphone spelling/OCR-variant match — lowest confidence, should be shown to the user as a suggestion, not asserted as certain).",
+            "description": "How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case).",
             "title": "Match Method",
             "type": "string"
           },
@@ -5134,6 +5886,677 @@
         "title": "MedicineBenchmark",
         "type": "object"
       },
+      "MedicineBillCheck": {
+        "properties": {
+          "data_source": {
+            "title": "Data Source",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MedicineLineResult"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lines_above": {
+            "title": "Lines Above",
+            "type": "integer"
+          },
+          "lines_at_or_under": {
+            "title": "Lines At Or Under",
+            "type": "integer"
+          },
+          "lines_not_compared": {
+            "title": "Lines Not Compared",
+            "type": "integer"
+          },
+          "reference_entry_count": {
+            "title": "Reference Entry Count",
+            "type": "integer"
+          },
+          "reference_outdated": {
+            "title": "Reference Outdated",
+            "type": "boolean"
+          },
+          "tax_note": {
+            "default": "The listed ceiling does not include tax. A line is called above the ceiling only when the amount paid is more than the ceiling plus 5 percent. This is an allowance for GST, not an NPPA rule: NPPA ceilings exclude tax, and since 22 September 2025 most medicines carry GST of up to 5 percent (some are exempt). The rate comes from the 56th GST Council decision (3 September 2025) and has not been checked against the notification itself.",
+            "title": "Tax Note",
+            "type": "string"
+          },
+          "total_above": {
+            "description": "The sum of `above_by` over the lines.",
+            "title": "Total Above",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "total_above",
+          "lines_above",
+          "lines_at_or_under",
+          "lines_not_compared",
+          "data_source",
+          "reference_outdated",
+          "reference_entry_count"
+        ],
+        "title": "MedicineBillCheck",
+        "type": "object"
+      },
+      "MedicineLine-Input": {
+        "additionalProperties": false,
+        "description": "One medicine as printed on the bill. Whatever is left out is asked for, never assumed.",
+        "properties": {
+          "amount_paid": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "decimal_places": 2,
+                "ge": 0,
+                "max_digits": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The amount paid for the whole line, in rupees, with tax.",
+            "title": "Amount Paid"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "injection",
+                  "liquid",
+                  "drops",
+                  "eye drops",
+                  "ear drops",
+                  "nasal drops",
+                  "oral drops",
+                  "cream",
+                  "ointment",
+                  "eye ointment",
+                  "gel",
+                  "lotion",
+                  "solution",
+                  "powder",
+                  "sachet",
+                  "suppository",
+                  "pessary",
+                  "inhaler",
+                  "metered dose inhaler",
+                  "dry powder inhaler",
+                  "nebuliser solution",
+                  "nasal spray",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "name": {
+            "description": "The medicine as printed: ingredient names, or a brand.",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "pack_size": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much one strip, pack, bottle, vial, tube or inhaler holds.",
+            "title": "Pack Size"
+          },
+          "pack_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Unit"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many of `quantity_unit` the amount paid covers.",
+            "title": "Quantity"
+          },
+          "quantity_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge",
+                  "strip",
+                  "pack",
+                  "bottle",
+                  "tube",
+                  "inhaler"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Unit"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PLAIN",
+                  "SR",
+                  "ER",
+                  "MR",
+                  "CR",
+                  "PR",
+                  "DR",
+                  "EC",
+                  "ODT",
+                  "DT",
+                  "EFFERVESCENT",
+                  "CHEWABLE",
+                  "LA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PLAIN, or the release form printed on the pack.",
+            "title": "Release"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.",
+            "title": "Strength"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MedicineLine",
+        "type": "object"
+      },
+      "MedicineLine-Output": {
+        "additionalProperties": false,
+        "description": "One medicine as printed on the bill. Whatever is left out is asked for, never assumed.",
+        "properties": {
+          "amount_paid": {
+            "anyOf": [
+              {
+                "decimal_places": 2,
+                "ge": 0,
+                "max_digits": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The amount paid for the whole line, in rupees, with tax.",
+            "title": "Amount Paid"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "injection",
+                  "liquid",
+                  "drops",
+                  "eye drops",
+                  "ear drops",
+                  "nasal drops",
+                  "oral drops",
+                  "cream",
+                  "ointment",
+                  "eye ointment",
+                  "gel",
+                  "lotion",
+                  "solution",
+                  "powder",
+                  "sachet",
+                  "suppository",
+                  "pessary",
+                  "inhaler",
+                  "metered dose inhaler",
+                  "dry powder inhaler",
+                  "nebuliser solution",
+                  "nasal spray",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "name": {
+            "description": "The medicine as printed: ingredient names, or a brand.",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "pack_size": {
+            "anyOf": [
+              {
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much one strip, pack, bottle, vial, tube or inhaler holds.",
+            "title": "Pack Size"
+          },
+          "pack_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Unit"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "decimal_places": 3,
+                "ge": 0,
+                "max_digits": 9,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many of `quantity_unit` the amount paid covers.",
+            "title": "Quantity"
+          },
+          "quantity_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "tablet",
+                  "capsule",
+                  "vial",
+                  "ampoule",
+                  "ml",
+                  "g",
+                  "dose",
+                  "suppository",
+                  "pessary",
+                  "sachet",
+                  "patch",
+                  "lozenge",
+                  "strip",
+                  "pack",
+                  "bottle",
+                  "tube",
+                  "inhaler"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Unit"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PLAIN",
+                  "SR",
+                  "ER",
+                  "MR",
+                  "CR",
+                  "PR",
+                  "DR",
+                  "EC",
+                  "ODT",
+                  "DT",
+                  "EFFERVESCENT",
+                  "CHEWABLE",
+                  "LA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PLAIN, or the release form printed on the pack.",
+            "title": "Release"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As printed: '500 mg', '500 mg + 125 mg', '250 mg/5 ml', '2%'.",
+            "title": "Strength"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MedicineLine",
+        "type": "object"
+      },
+      "MedicineLineResult": {
+        "properties": {
+          "above_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Amount paid minus `allowed_with_tax`, when above; 0 when not.",
+            "title": "Above By"
+          },
+          "allowed_with_tax": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same with the GST allowance; only more than this is above.",
+            "title": "Allowed With Tax"
+          },
+          "amount_paid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paid"
+          },
+          "ceiling_for_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ceiling for all the units, before tax.",
+            "title": "Ceiling For Line"
+          },
+          "ceiling_per_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ceiling Per Unit"
+          },
+          "ceiling_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ceiling Unit"
+          },
+          "differs": {
+            "description": "Which facts differ from the list: name, strength, form, release.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Differs",
+            "type": "array"
+          },
+          "line": {
+            "description": "The position of the line in the request, from 1.",
+            "title": "Line",
+            "type": "integer"
+          },
+          "listed_as": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfficialRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "description": "Codes of the facts to ask for.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notification"
+          },
+          "official_rows": {
+            "description": "Rows of the list with this medicine. No prices: none is this product.",
+            "items": {
+              "$ref": "#/components/schemas/OfficialRow"
+            },
+            "title": "Official Rows",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MedicineLineStatus"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          },
+          "unknown_word": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Word"
+          }
+        },
+        "required": [
+          "line",
+          "name",
+          "status"
+        ],
+        "title": "MedicineLineResult",
+        "type": "object"
+      },
+      "MedicineLineStatus": {
+        "enum": [
+          "AT_OR_UNDER",
+          "ABOVE",
+          "NOT_COMPARED"
+        ],
+        "title": "MedicineLineStatus",
+        "type": "string"
+      },
       "NotChecked": {
         "properties": {
           "check": {
@@ -5172,6 +6595,35 @@
           "reason"
         ],
         "title": "NotChecked",
+        "type": "object"
+      },
+      "OfficialRow": {
+        "description": "How one row of the list reads, for the person. Never its price: it is not their medicine.",
+        "properties": {
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "strength",
+          "form",
+          "unit"
+        ],
+        "title": "OfficialRow",
         "type": "object"
       },
       "OpenQuestion": {
@@ -5641,6 +7093,56 @@
         "title": "PackageView",
         "type": "object"
       },
+      "Paper": {
+        "properties": {
+          "found": {
+            "description": "A word for it is in what the app kept of the uploaded documents. Not proof that the paper is there.",
+            "title": "Found",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "found"
+        ],
+        "title": "Paper",
+        "type": "object"
+      },
+      "PlaceToGo": {
+        "properties": {
+          "key": {
+            "enum": [
+              "OFFICIAL_LIST",
+              "PMJAY_HELP_DESK",
+              "PMJAY_HELPLINE",
+              "AROGYAMITRA",
+              "DISTRICT_COMMITTEE",
+              "STATE_COMMITTEE"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Citation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "PlaceToGo",
+        "type": "object"
+      },
       "PlaybookWrite": {
         "properties": {
           "commonly_requested_evidence": {
@@ -5743,6 +7245,206 @@
           "review_due_date"
         ],
         "title": "PlaybookWrite",
+        "type": "object"
+      },
+      "PolicyClause": {
+        "properties": {
+          "cut_short": {
+            "default": false,
+            "description": "The clause is longer than what is returned here.",
+            "title": "Cut Short",
+            "type": "boolean"
+          },
+          "end_unsure": {
+            "default": false,
+            "description": "The clause may go on after the last passage.",
+            "title": "End Unsure",
+            "type": "boolean"
+          },
+          "heading": {
+            "description": "The start of the clause as the policy prints it: number and title.",
+            "title": "Heading",
+            "type": "string"
+          },
+          "matched_by": {
+            "items": {
+              "enum": [
+                "number",
+                "title",
+                "code"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Matched By",
+            "type": "array"
+          },
+          "number": {
+            "description": "The number or code of the clause, written in plain digits.",
+            "title": "Number",
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/ClausePassage"
+            },
+            "minItems": 1,
+            "title": "Passages",
+            "type": "array"
+          },
+          "under": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Heading of the section or clause this one stands in.",
+            "title": "Under"
+          }
+        },
+        "required": [
+          "number",
+          "heading",
+          "passages",
+          "matched_by"
+        ],
+        "title": "PolicyClause",
+        "type": "object"
+      },
+      "PolicyClauseResponse": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "partial",
+                  "low_quality"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "notice": {
+            "default": "These are words of the policy you gave us. Compare them with your own copy before you use them; nothing is used until you confirm it.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "pages_read": {
+            "default": 0,
+            "title": "Pages Read",
+            "type": "integer"
+          },
+          "pages_total": {
+            "default": 0,
+            "title": "Pages Total",
+            "type": "integer"
+          },
+          "requires_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyClauseResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the policy was unreadable."
+          },
+          "status": {
+            "description": "How much of the policy was read. With partly_read, a clause that was not found may stand on a page that was not read.",
+            "enum": [
+              "read",
+              "partly_read",
+              "unreadable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "PolicyClauseResponse",
+        "type": "object"
+      },
+      "PolicyClauseResult": {
+        "properties": {
+          "clauses": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PolicyClause"
+            },
+            "title": "Clauses",
+            "type": "array"
+          },
+          "mentioned_on": {
+            "default": [],
+            "description": "Pages worth reading by hand: the number is written there, or the page could not be read in order.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Mentioned On",
+            "type": "array"
+          },
+          "more": {
+            "default": 0,
+            "description": "Further places that fit and are not listed.",
+            "title": "More",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "reference_not_understood",
+                  "not_there",
+                  "only_mentioned",
+                  "part_not_found",
+                  "columns_mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why nothing was found; null otherwise.",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "several",
+              "mismatch",
+              "not_found"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title_not_compared": {
+            "default": false,
+            "description": "The letter gives a title that could not be compared with the policy's, for example in another language.",
+            "title": "Title Not Compared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "PolicyClauseResult",
         "type": "object"
       },
       "PolicyCuts": {
@@ -5856,11 +7558,12 @@
         "type": "object"
       },
       "PreAuthFormRequest": {
-        "description": "Pre-authorization intake.\n\nOptional fields fall back to entities extracted from the case, never to invented\nvalues. If a field resolves to nothing the request is rejected with 422.",
+        "description": "What the person typed or said yes to. Nothing else reaches the sheet (ADR-069).\n\nA field that is left out is never filled in from the case: the request is refused with 422, which names the fields\nthe case has an unconfirmed value for and the fields that are missing.",
         "properties": {
           "diagnosis": {
             "anyOf": [
               {
+                "maxLength": 600,
                 "type": "string"
               },
               {
@@ -5873,6 +7576,7 @@
           "estimated_cost": {
             "anyOf": [
               {
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -5880,12 +7584,13 @@
                 "type": "null"
               }
             ],
-            "description": "Estimated treatment cost; defaults to the audited case total",
+            "description": "Estimated treatment cost in rupees",
             "title": "Estimated Cost"
           },
           "hospital_name": {
             "anyOf": [
               {
+                "maxLength": 300,
                 "type": "string"
               },
               {
@@ -5895,14 +7600,30 @@
             "description": "Network hospital name",
             "title": "Hospital Name"
           },
+          "left_for_hospital": {
+            "description": "Fields the person leaves for the hospital on purpose. The sheet says so in the box.",
+            "items": {
+              "enum": [
+                "diagnosis",
+                "treatment_plan",
+                "estimated_cost"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Left For Hospital",
+            "type": "array"
+          },
           "patient_name": {
             "description": "Full name of the patient",
+            "maxLength": 200,
             "minLength": 1,
             "title": "Patient Name",
             "type": "string"
           },
           "policy_number": {
             "description": "Insurance policy ID",
+            "maxLength": 60,
             "minLength": 1,
             "title": "Policy Number",
             "type": "string"
@@ -5910,6 +7631,7 @@
           "sum_insured": {
             "anyOf": [
               {
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -5923,6 +7645,7 @@
           "treatment_plan": {
             "anyOf": [
               {
+                "maxLength": 600,
                 "type": "string"
               },
               {
@@ -5990,6 +7713,42 @@
         "title": "PriceBasis",
         "type": "string"
       },
+      "Proposal": {
+        "properties": {
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which document, when the case recorded it.",
+            "title": "Document"
+          },
+          "source": {
+            "description": "case_fact: confirmed for this case before. document: read from an uploaded document. bill_total: the sum of the lines read from the bill.",
+            "enum": [
+              "case_fact",
+              "document",
+              "bill_total"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "source"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "ProvenanceClass": {
         "description": "Where a piece of evidence came from. Only what the system actually knows.",
         "enum": [
@@ -6032,6 +7791,66 @@
           "timestamp"
         ],
         "title": "PublicLatencySample",
+        "type": "object"
+      },
+      "QuestionReply": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/TopicAnswer"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "draft": {
+            "title": "Draft",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "enum": [
+                "policy",
+                "hospital",
+                "diagnosis",
+                "why_treatment",
+                "history",
+                "reports",
+                "cost"
+              ],
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics",
+          "answers",
+          "draft"
+        ],
+        "title": "QuestionReply",
+        "type": "object"
+      },
+      "ReadAs": {
+        "properties": {
+          "searched": {
+            "description": "The words of the list that were looked for instead",
+            "items": {
+              "type": "string"
+            },
+            "title": "Searched",
+            "type": "array"
+          },
+          "typed": {
+            "title": "Typed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "typed",
+          "searched"
+        ],
+        "title": "ReadAs",
         "type": "object"
       },
       "ReadinessRequest": {
@@ -6160,6 +7979,95 @@
           "satisfied"
         ],
         "title": "ReasoningStep",
+        "type": "object"
+      },
+      "RefusalHandedOver": {
+        "properties": {
+          "carried": {
+            "description": "Details now in the case's claim record, where BimaNyay reads them.",
+            "items": {
+              "$ref": "#/components/schemas/FactKey"
+            },
+            "title": "Carried",
+            "type": "array"
+          },
+          "next_module": {
+            "const": "bimanyay",
+            "default": "bimanyay",
+            "title": "Next Module",
+            "type": "string"
+          },
+          "still_needed": {
+            "description": "Details the BimaNyay check still has to ask the person for.",
+            "items": {
+              "$ref": "#/components/schemas/FactKey"
+            },
+            "title": "Still Needed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "carried",
+          "still_needed"
+        ],
+        "title": "RefusalHandedOver",
+        "type": "object"
+      },
+      "RefusedRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "insurer_name": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurer Name"
+          },
+          "letter_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The date of the refusal.",
+            "title": "Letter Date"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the insurer or TPA gave, in its own words.",
+            "title": "Reason"
+          },
+          "whole_amount_refused": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the person is not sure.",
+            "title": "Whole Amount Refused"
+          }
+        },
+        "title": "RefusedRequest",
         "type": "object"
       },
       "RegisterRequest": {
@@ -6653,6 +8561,28 @@
         "title": "RuleDecision",
         "type": "object"
       },
+      "RuleToShow": {
+        "properties": {
+          "scheme": {
+            "enum": [
+              "PMJAY_FAMILY",
+              "PMJAY_AGED_70",
+              "MJPJAY_FAMILY"
+            ],
+            "title": "Scheme",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Citation"
+          }
+        },
+        "required": [
+          "scheme",
+          "source"
+        ],
+        "title": "RuleToShow",
+        "type": "object"
+      },
       "RuleUsed": {
         "description": "The exact rule or reference row applied.",
         "properties": {
@@ -6822,6 +8752,125 @@
         "title": "RuleWrite",
         "type": "object"
       },
+      "SchemeAnswer": {
+        "properties": {
+          "because": {
+            "enum": [
+              "ON_OFFICIAL_LIST",
+              "HEALTH_WORKER_FAMILY",
+              "NO_ROUTE_FOR_FAMILY",
+              "LIST_NOT_CHECKED",
+              "HEALTH_WORKER_NOT_KNOWN",
+              "MEMBER_AGED_70",
+              "NO_MEMBER_AGED_70",
+              "AGE_NOT_KNOWN",
+              "PMJAY_STATE_NOT_KNOWN",
+              "STATE_NOT_TAKING_PART",
+              "MAHARASHTRA_FAMILY",
+              "MAHARASHTRA_SPECIAL_GROUP",
+              "LIVES_ELSEWHERE",
+              "STATE_NOT_KNOWN",
+              "RATION_CARD_NOT_KNOWN",
+              "CARD_STATE_NOT_KNOWN",
+              "NO_RATION_CARD",
+              "CARD_BUT_LIVES_ELSEWHERE",
+              "SPECIAL_GROUP_NOT_KNOWN"
+            ],
+            "title": "Because",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "PMJAY_FAMILY",
+              "PMJAY_AGED_70",
+              "MJPJAY_FAMILY"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "QUALIFIES",
+              "DOES_NOT_QUALIFY",
+              "ONE_STEP"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "scheme_name": {
+            "title": "Scheme Name",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CHECK_OFFICIAL_LIST",
+                  "ASK_ABOUT_HEALTH_WORKER",
+                  "FIND_OUT_AGE",
+                  "SAY_STATE",
+                  "LOOK_FOR_RATION_CARD",
+                  "LOOK_AT_CARD_STATE",
+                  "BRING_DOMICILE_CERTIFICATE",
+                  "ASK_LIVING_ELSEWHERE",
+                  "ASK_ABOUT_SPECIAL_GROUP",
+                  "ASK_WHETHER_STATE_TAKES_PART"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one step that can decide it. Set exactly when the outcome is ONE_STEP",
+            "title": "Step"
+          },
+          "step_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Citation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The official check for that step, where a source for it is recorded"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "enum": [
+                  "TOLD_NOT_LISTED",
+                  "CHOOSE_ONE_SCHEME",
+                  "PMJAY_CHECKED_FIRST"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "TOLD_NOT_LISTED: two of the answers do not fit together. CHOOSE_ONE_SCHEME: who has another government health scheme must give one up, for good. PMJAY_CHECKED_FIRST: the family fits both schemes, but is only ever in one of them",
+            "title": "Warning"
+          }
+        },
+        "required": [
+          "key",
+          "scheme_name",
+          "outcome",
+          "because",
+          "sources"
+        ],
+        "title": "SchemeAnswer",
+        "type": "object"
+      },
       "SchemeMatch": {
         "properties": {
           "provenance": {
@@ -6980,6 +9029,43 @@
         "title": "SessionResponse",
         "type": "object"
       },
+      "SheetProgress": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldProgress"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "filled": {
+            "title": "Filled",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "ready": {
+            "description": "Every field is filled in or left for the hospital on purpose.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fields",
+          "filled",
+          "waiting",
+          "missing",
+          "ready"
+        ],
+        "title": "SheetProgress",
+        "type": "object"
+      },
       "SourceModule": {
         "enum": [
           "billnyay",
@@ -6990,6 +9076,88 @@
         ],
         "title": "SourceModule",
         "type": "string"
+      },
+      "StandardForm": {
+        "properties": {
+          "fields": {
+            "description": "All fields, in the order of the official form.",
+            "items": {
+              "$ref": "#/components/schemas/FormField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "from_sheet": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The values taken from the confirmed information sheet. Null: there is no confirmed sheet yet, so no form can be made.",
+            "title": "From Sheet"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/FormPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "proposals": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Proposal"
+              },
+              "type": "array"
+            },
+            "description": "What the case holds for a field. It waits for the person's yes.",
+            "title": "Proposals",
+            "type": "object"
+          },
+          "questions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Lines that only introduce the fields whose `under` names them.",
+            "title": "Questions",
+            "type": "object"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FormSource"
+          }
+        },
+        "required": [
+          "source",
+          "parts",
+          "questions",
+          "fields",
+          "proposals"
+        ],
+        "title": "StandardForm",
+        "type": "object"
+      },
+      "StandardFormAnswers": {
+        "additionalProperties": false,
+        "description": "What the person typed or said yes to. A field that is left out stays empty on the paper; nothing is filled in for it.",
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Field id to answer, for the fields whose `who` is `family`. Boxes: one of the field's `options`. Date of birth: YYYY-MM-DD. Age: years, or years/months. Not stored.",
+            "maxProperties": 20,
+            "title": "Answers",
+            "type": "object"
+          }
+        },
+        "title": "StandardFormAnswers",
+        "type": "object"
       },
       "StatementWrite": {
         "properties": {
@@ -7234,6 +9402,69 @@
         "title": "TokenRequest",
         "type": "object"
       },
+      "TopicAnswer": {
+        "properties": {
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/Detail"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "doctor_must_answer": {
+            "title": "Doctor Must Answer",
+            "type": "boolean"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/Paper"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "hospital_must_add": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Must Add"
+          },
+          "missing": {
+            "description": "Details that would answer this and were never confirmed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "topic": {
+            "enum": [
+              "policy",
+              "hospital",
+              "diagnosis",
+              "why_treatment",
+              "history",
+              "reports",
+              "cost"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "details",
+          "missing",
+          "documents",
+          "doctor_must_answer"
+        ],
+        "title": "TopicAnswer",
+        "type": "object"
+      },
       "TranscriptionAssign": {
         "properties": {
           "reviewer_id": {
@@ -7356,6 +9587,143 @@
           "recognized"
         ],
         "title": "TranslatedInstruction",
+        "type": "object"
+      },
+      "TreatmentEntry": {
+        "properties": {
+          "government_only": {
+            "description": "Annexure 2 of the order keeps this treatment for government hospitals",
+            "title": "Government Only",
+            "type": "boolean"
+          },
+          "number": {
+            "description": "Serial number in Annexure 1 of the order",
+            "title": "Number",
+            "type": "integer"
+          },
+          "package": {
+            "description": "Package name as printed",
+            "title": "Package",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page of the PDF of the order",
+            "title": "Page",
+            "type": "integer"
+          },
+          "procedure": {
+            "description": "Procedure name as printed",
+            "title": "Procedure",
+            "type": "string"
+          },
+          "speciality": {
+            "title": "Speciality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "speciality",
+          "package",
+          "procedure",
+          "page",
+          "government_only"
+        ],
+        "title": "TreatmentEntry",
+        "type": "object"
+      },
+      "TreatmentList": {
+        "description": "Which list was searched. The order names no day on which it starts to apply.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "document": {
+            "title": "Document",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "order_date": {
+            "title": "Order Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_date",
+          "document",
+          "link",
+          "count"
+        ],
+        "title": "TreatmentList",
+        "type": "object"
+      },
+      "TreatmentQuestion": {
+        "properties": {
+          "text": {
+            "description": "A treatment as the person says it, in English, Hindi or Marathi",
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TreatmentQuestion",
+        "type": "object"
+      },
+      "TreatmentSearch": {
+        "properties": {
+          "all_words": {
+            "description": "Every entry has all the words that were typed. False: they have only some of them",
+            "title": "All Words",
+            "type": "boolean"
+          },
+          "entries": {
+            "description": "Closest entries, for the person to choose from. None of them is an answer",
+            "items": {
+              "$ref": "#/components/schemas/TreatmentEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "more": {
+            "description": "How many other entries also fit",
+            "title": "More",
+            "type": "integer"
+          },
+          "not_found": {
+            "description": "Typed words that no entry has",
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Found",
+            "type": "array"
+          },
+          "read_as": {
+            "items": {
+              "$ref": "#/components/schemas/ReadAs"
+            },
+            "title": "Read As",
+            "type": "array"
+          },
+          "searched_list": {
+            "$ref": "#/components/schemas/TreatmentList"
+          }
+        },
+        "required": [
+          "entries",
+          "more",
+          "read_as",
+          "all_words",
+          "not_found",
+          "searched_list"
+        ],
+        "title": "TreatmentSearch",
         "type": "object"
       },
       "TrendEligibilityRequest": {
@@ -8570,6 +10938,58 @@
         ]
       }
     },
+    "/api/v1/bimanyay/policy-clause/find": {
+      "post": {
+        "description": "Finds the clause an insurer cites in the person's own policy. Every returned text is an exact quote from the policy, with\nits page. When the clause is not there, stands in several places, or its number and title do not belong together, the\nanswer says so and nothing is chosen. Nothing is stored: the policy and the result exist only for this request.",
+        "operationId": "find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_find_policy_clause_route_api_v1_bimanyay_policy_clause_find_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyClauseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Find Policy Clause Route",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
     "/api/v1/bimanyay/timeline": {
       "post": {
         "description": "Calculates statutory milestone deadlines and SLA tracking for dispute escalation.",
@@ -8644,7 +11064,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim": {
       "post": {
-        "description": "Pre-populates a cashless pre-authorization form based on user input and case entities.",
+        "description": "Makes the information sheet from the values sent, reads it back, and stores it. A value the case only proposes is\nnever used: leave a field out and the request is refused.",
         "operationId": "generate_pre_auth_form_api_v1_daavisetu_cases__case_id__claim_post",
         "parameters": [
           {
@@ -8707,7 +11127,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim/fill-template": {
       "post": {
-        "description": "Fills a caller-supplied fillable PDF template with this case's submitted claim\nfields (#80). The template's AcroForm field names must match DaaviSetu's canonical\nnames (patient_name, policy_number, hospital_name, diagnosis, treatment_plan,\nestimated_cost) — use POST /claim-template/inspect first to check a template's\nactual field names before relying on this to fill it correctly.",
+        "description": "Fills a caller-supplied fillable PDF template with this case's submitted claim\nfields (#80). The template's AcroForm field names must match DaaviSetu's canonical\nnames (patient_name, policy_number, hospital_name, diagnosis, treatment_plan,\nestimated_cost) — use POST /claim-template/inspect first to check a template's\nactual field names before relying on this to fill it correctly.\n\nThe filled file is read back (#82). If a value is wrong, cut off or not printable, or no field has a matching name,\nno file is returned and the answer (422) names the fields. X-Fill-Check names the values the template has no field for.",
         "operationId": "fill_claim_template_api_v1_daavisetu_cases__case_id__claim_fill_template_post",
         "parameters": [
           {
@@ -8815,7 +11235,7 @@
     },
     "/api/v1/daavisetu/cases/{case_id}/claim/pdf": {
       "get": {
-        "description": "Downloads the pre-authorisation information sheet (PDF), which is not an official form.\n\nRenders strictly from the claim submitted via POST .../claim. Nothing on this form is\ninvented: a pre-authorization form is signed and filed with an insurer, so a\nfabricated policy number or a placeholder patient name would be worse than no form.\nIf no claim has been submitted yet, this returns 409 rather than guessing.",
+        "description": "Downloads the pre-authorisation information sheet (PDF), which is not an official form.\n\nRenders strictly from the claim submitted via POST .../claim, and reads the finished file back first (#82): if a\nvalue is not found whole in its box, no file is returned and the answer (422) names the field.",
         "operationId": "download_preauth_pdf_api_v1_daavisetu_cases__case_id__claim_pdf_get",
         "parameters": [
           {
@@ -8857,6 +11277,295 @@
           }
         },
         "summary": "Download Preauth Pdf",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/progress": {
+      "get": {
+        "description": "What is on the sheet, what the case proposes and waits for a yes, and what is missing. Proposals are not values.",
+        "operationId": "sheet_progress_api_v1_daavisetu_cases__case_id__claim_progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Sheet Progress",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/question": {
+      "post": {
+        "description": "Drafts a reply for the hospital desk from confirmed details. Makes no medical statement, and sends nothing.",
+        "operationId": "answer_insurer_question_api_v1_daavisetu_cases__case_id__claim_question_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsurerQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionReply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Answer Insurer Question",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/refused": {
+      "post": {
+        "description": "The cashless request was refused: carries the confirmed details over, so the BimaNyay check starts with them.",
+        "operationId": "hand_refusal_to_bimanyay_api_v1_daavisetu_cases__case_id__claim_refused_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefusedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalHandedOver"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Hand Refusal To Bimanyay",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/cases/{case_id}/claim/standard-form": {
+      "get": {
+        "description": "All fields of the official form, who fills each one, and what this case holds for the family's part.",
+        "operationId": "standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardForm"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Standard Form",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      },
+      "post": {
+        "description": "The full form as a PDF on our own paper, read back first. The doctor's, the hospital's and the declaration fields are empty,\nand an answer for one of them is refused (422). The answers are used for this file only and are not stored.",
+        "operationId": "make_standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardFormAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Make Standard Form",
         "tags": [
           "DaaviSetu (Claim Forms)"
         ]
@@ -9720,6 +12429,58 @@
           }
         },
         "summary": "Benchmark Case Medicines",
+        "tags": [
+          "DawaCheck (Medicine Pricing)"
+        ]
+      }
+    },
+    "/api/v1/dawacheck/check-bill": {
+      "post": {
+        "description": "Checks every medicine line of a bill at once and adds up what was paid above the ceilings (ADR-067).\n\nRequest-body-only, like `/benchmark`: it reads no case and stores nothing. A line is compared only\nwhen its ingredients, strengths, dosage form, release form and quantity are all stated and agree with\none row of the list; any other line says what is missing or different. Amounts are decimal strings,\nand `total_above` is the sum of `above_by` over the lines.",
+        "operationId": "check_medicine_bill_api_v1_dawacheck_check_bill_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckBillRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicineBillCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Check Medicine Bill",
         "tags": [
           "DawaCheck (Medicine Pricing)"
         ]
@@ -15387,6 +18148,110 @@
           }
         },
         "summary": "Eligibility Trend",
+        "tags": [
+          "SchemeSetu (Eligibilities)"
+        ]
+      }
+    },
+    "/api/v1/schemesetu/household-check": {
+      "post": {
+        "description": "A few answers in, one clear answer for each scheme out: qualifies, does not, or the one step that can decide it. Also\nthe questions still worth asking, what to carry, and what to do when refused (ADR-068). Nothing is stored; every field\nmay be left out, and an unknown answer counts neither for nor against the person.",
+        "operationId": "household_check_api_v1_schemesetu_household_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HouseholdAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Household Check",
+        "tags": [
+          "SchemeSetu (Eligibilities)"
+        ]
+      }
+    },
+    "/api/v1/schemesetu/treatment-search": {
+      "post": {
+        "description": "The entries of the Maharashtra list of treatments that are closest to what was typed, as printed, with their page\n(ADR-073). It never says that a treatment is covered: the person picks the entry, and an entry is not an approval. The\ntext is sent in the body, so it stays out of addresses and access logs, and it is neither stored nor logged.",
+        "operationId": "treatment_search_api_v1_schemesetu_treatment_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentSearch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Treatment Search",
         "tags": [
           "SchemeSetu (Eligibilities)"
         ]

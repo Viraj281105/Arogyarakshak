@@ -1,7 +1,8 @@
 import { apiClient } from './client';
-import { billLinePaths, type DeductionResult } from '../shared/api-client';
+import { billLinePaths, type components, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
+import type { ClaimBody } from '../services/sheetFields';
 import {
   FollowUpResult,
   CaseResponse,
@@ -9,15 +10,17 @@ import {
   UploadResponse,
   BillNyayAuditResponse,
   BillNyayAppealResponse,
-  DaaviSetuClaimRequest,
+  DaaviSetuSheetProgress,
+  InsurerQuestionRequest,
+  InsurerQuestionReply,
+  RefusedRequest,
+  RefusalHandedOver,
   DaaviSetuClaimResponse,
   BimaNyayAnalysisRequest,
   BimaNyayAnalysisResponse,
   BimaNyayTimelineRequest,
   BimaNyayTimelineResponse,
   DeductionMatchRequest,
-  SchemeSetuEligibilityRequest,
-  SchemeResult,
   DawaCheckBenchmarkRequest,
   DawaCheckBenchmarkResponse,
   CaseMedicineBenchmark,
@@ -161,8 +164,17 @@ export const api = {
 
   // DaaviSetu Cashless Pre-Auth & Claims
   daavisetu: {
-    submitClaim: (caseId: string, data: DaaviSetuClaimRequest) =>
-      apiClient.post<DaaviSetuClaimResponse>(`/api/v1/daavisetu/cases/${caseId}/claim`, data),
+    // What the case can propose for each box. A proposal is not a value: only a yes puts it on the sheet (ADR-069).
+    sheetProgress: (caseId: string) =>
+      apiClient.get<DaaviSetuSheetProgress>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim/progress`),
+    submitClaim: (caseId: string, data: ClaimBody) =>
+      apiClient.post<DaaviSetuClaimResponse>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim`, data),
+    // Drafts a reply for the hospital desk. The question is not stored, and nothing is sent to the insurer.
+    answerInsurer: (caseId: string, data: InsurerQuestionRequest) =>
+      apiClient.post<InsurerQuestionReply>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim/question`, data),
+    // Puts the confirmed details of a refused request into the case, where BimaNyay reads them.
+    requestRefused: (caseId: string, data: RefusedRequest) =>
+      apiClient.post<RefusalHandedOver>(`/api/v1/daavisetu/cases/${enc(caseId)}/claim/refused`, data),
 
     // ADR-011: documentation completeness — never an approval prediction.
     readiness: (caseId: string) =>
@@ -204,8 +216,9 @@ export const api = {
 
   // SchemeSetu Welfare Eligibility
   schemesetu: {
-    checkEligibility: (data: SchemeSetuEligibilityRequest) =>
-      apiClient.post<SchemeResult[]>('/api/v1/schemesetu/eligibility', data),
+    // Sends only what was answered; the server keeps nothing (ADR-068).
+    householdCheck: (answers: components['schemas']['HouseholdAnswers']) =>
+      apiClient.post<components['schemas']['HouseholdCheck']>('/api/v1/schemesetu/household-check', answers),
 
     // Consent-bounded: the API refuses (403) unless the case was created with consent (#92).
     saveIncomeProfile: (caseId: string, data: IncomeProfileRequest) =>

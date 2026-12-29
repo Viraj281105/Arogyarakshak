@@ -11,8 +11,8 @@ produces today.
 today; any other insurer form layout added later) maps from, so a client never has to
 hardcode DaaviSetu's field names to know what a claim form needs. It is not a claim
 that this already covers every insurer's proprietary form — ArogyaRakshak has no
-verified source for those, so this schema models only the standardized IRDAI form it
-actually generates.
+verified source for those. All fields of the standard cashless form (IRDAI circular of
+27 May 2019) are in `daavisetu.standard_form`.
 """
 
 from typing import Any, Dict, List
@@ -21,14 +21,18 @@ from typing import Any, Dict, List
 # (packages/daavisetu/daavisetu/generator.py). This is the single source of truth for
 # those labels — the PDF generator imports them from here rather than duplicating the
 # strings, so the schema and the rendered form cannot drift apart.
+# The words and their order are those of the standard cashless form (daavisetu.standard_form, ADR-074).
 FORM_SECTIONS: Dict[str, str] = {
-    "patient_name": "1. PATIENT FULL NAME",
-    "policy_number": "2. HEALTH INSURANCE POLICY ID",
-    "hospital_name": "3. NETWORK HOSPITAL NAME",
-    "estimated_cost": "4. ESTIMATED ADMISSION EXPENSES",
-    "diagnosis": "5. PROVISIONAL / CLINICAL DIAGNOSIS",
-    "treatment_plan": "6. PROPOSED MEDICAL PROCEDURE",
+    "hospital_name": "Name of Hospital:",
+    "patient_name": "Name of the Patient:",
+    "policy_number": "Policy number/Name of Corporate:",
+    "diagnosis": "Provisional diagnosis:",
+    "treatment_plan": "Proposed line of treatment:",
+    "estimated_cost": "Sum Total expected cost of hospitalization",
 }
+
+# Printed in a box the person left for the hospital on purpose. Never printed for a value that is only missing.
+LEFT_FOR_HOSPITAL_TEXT = "To be filled in by the hospital"
 
 # Groups fields the way a claim is actually assembled: who is claiming, under what
 # policy, where/for what clinical reason, and at what cost. `sum_insured` (#84) has no

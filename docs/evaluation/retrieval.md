@@ -81,30 +81,34 @@ comparable with the earlier figures.
 **2026-12-27:** three BimaNyay passages changed (late claims, Bima Bharosa days, Ombudsman source; ADR-058). Labels were re-checked and kept.
 The figures at the defaults are the same; only rows of the sensitivity tables moved.
 
+**2026-12-29:** nine SchemeSetu passages changed when the Maharashtra order was read (ADR-073). Nine queries (HLD-003, HLD-005, HLD-006, RET-003,
+RET-004, RET-005, RET-010, RET-014, RET-044) were labelled again by what each passage says now, without looking at what the retriever returns for them. The held-out labels
+were touched, so the held-out set is weaker evidence than before. Tuning MRR went from 0.607 to 0.615 and held-out MRR fell from 0.692 to 0.615.
+
 **Tuning set** (n=63: 42 answerable, 21 without an answer; **floors were chosen on this set: optimistic**)
 
 | Metric | Value |
 |---|---|
-| MRR | 0.607 |
-| hit_rate@1 / @3 / @5 | 0.595 / 0.619 / 0.619 |
-| recall@3 | 0.498 |
-| PCRA@3 (= micro recall) | 0.434 |
-| precision@3 (micro) | 0.766 |
+| MRR | 0.615 |
+| hit_rate@1 / @3 / @5 | 0.595 / 0.643 / 0.643 |
+| recall@3 | 0.524 |
+| PCRA@3 (= micro recall) | 0.446 |
+| precision@3 (micro) | 0.755 |
 | abstention_rate | 0.952 |
 
 **Held-out slice** (n=20: 13 answerable, 7 without an answer; synthetic; small)
 
 | Metric | Value |
 |---|---|
-| MRR | 0.692 |
-| hit_rate@1 / @3 / @5 | 0.692 / 0.692 / 0.692 |
-| recall@3 | 0.564 |
-| PCRA@3 (= micro recall) | 0.429 |
-| precision@3 (micro) | 0.600 |
+| MRR | 0.615 |
+| hit_rate@1 / @3 / @5 | 0.615 / 0.615 / 0.615 |
+| recall@3 | 0.500 |
+| PCRA@3 (= micro recall) | 0.417 |
+| precision@3 (micro) | 0.667 |
 | abstention_rate | 0.714 |
 
-Failures (all in `retrieval_results.json`): tuning 16 misses (15 of them returned nothing, i.e. the retriever abstained) and
-1 answer(s) to a query with no answer; held-out 4 misses (4 returned nothing) and 2 such answer(s). The
+Failures (all in `retrieval_results.json`): tuning 15 misses (14 of them returned nothing, i.e. the retriever abstained) and
+1 answer(s) to a query with no answer; held-out 5 misses (5 returned nothing) and 2 such answer(s). The
 wrong answers are queries sharing several words with a passage, which a lexical retriever cannot tell apart. Precision is the
 micro-average over every returned passage in the top 3, so it falls when a query has fewer relevant passages than returned ones.
 
@@ -112,26 +116,26 @@ micro-average over every returned passage in the top 3, so it falls when a query
 
 | min_coverage | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | 0.786 | 0.810 | 0.578 | 0.571 | 0.667 | 0.846 | 0.846 | 0.619 | 0.481 | 0.429 |
-| 0.34 | 0.762 | 0.786 | 0.542 | 0.682 | 0.810 | 0.846 | 0.846 | 0.619 | 0.565 | 0.714 |
-| 0.5 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.67 | 0.345 | 0.357 | 0.229 | 0.905 | 0.952 | 0.154 | 0.154 | 0.095 | 0.667 | 0.857 |
-| 1.0 | 0.131 | 0.143 | 0.084 | 0.875 | 1.000 | 0.154 | 0.154 | 0.095 | 1.000 | 1.000 |
+| 0.0 | 0.752 | 0.786 | 0.554 | 0.517 | 0.667 | 0.846 | 0.846 | 0.625 | 0.517 | 0.429 |
+| 0.34 | 0.728 | 0.762 | 0.518 | 0.632 | 0.857 | 0.769 | 0.769 | 0.583 | 0.609 | 0.714 |
+| 0.5 (default) | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 0.67 | 0.345 | 0.357 | 0.229 | 0.905 | 0.952 | 0.154 | 0.154 | 0.167 | 0.800 | 0.857 |
+| 1.0 | 0.131 | 0.143 | 0.084 | 0.875 | 1.000 | 0.077 | 0.077 | 0.042 | 1.000 | 1.000 |
 
 | min_score_ratio | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.1 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.25 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.5 | 0.560 | 0.571 | 0.373 | 0.912 | 0.952 | 0.462 | 0.462 | 0.286 | 0.667 | 0.714 |
-| 0.75 | 0.298 | 0.310 | 0.181 | 0.882 | 0.952 | 0.154 | 0.154 | 0.095 | 1.000 | 1.000 |
+| 0.0 | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 0.1 | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 0.25 (default) | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 0.5 | 0.536 | 0.548 | 0.349 | 0.906 | 0.952 | 0.385 | 0.385 | 0.292 | 0.778 | 0.714 |
+| 0.75 | 0.321 | 0.333 | 0.205 | 0.895 | 0.952 | 0.077 | 0.077 | 0.042 | 1.000 | 1.000 |
 
 | min_score | tuning MRR | tuning hit@3 | tuning PCRA@3 | tuning precision@3 | tuning abstention | held-out MRR | held-out hit@3 | held-out PCRA@3 | held-out precision@3 | held-out abstention |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 (default) | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 0.5 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 1.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
-| 2.0 | 0.607 | 0.619 | 0.434 | 0.766 | 0.952 | 0.692 | 0.692 | 0.429 | 0.600 | 0.714 |
+| 0.0 (default) | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 0.5 | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 1.0 | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
+| 2.0 | 0.615 | 0.643 | 0.446 | 0.755 | 0.952 | 0.615 | 0.615 | 0.417 | 0.667 | 0.714 |
 
 Reading the first table: loosening the coverage floor raises hit rate and PCRA but lowers abstention and precision (the PAN-card
 and similar out-of-corpus queries start to match); tightening it does the reverse and collapses recall. The 0.5 default was

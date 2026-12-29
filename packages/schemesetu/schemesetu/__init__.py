@@ -9,6 +9,7 @@ from .reasoning_agent import reason_about_eligibility, EligibilityReasoning, Rea
 from .trend_estimator import project_future_eligibility, EligibilityTrendResult, IncomeDataPoint
 from .transition_adviser import advise_transition, TransitionAdvice
 from .dialect_normalizer import normalize_state_name, NormalizedState
+from .household import HouseholdAnswers, HouseholdCheck, check_household
 
 __all__ = [
     "check_eligibility",
@@ -24,5 +25,8 @@ __all__ = [
     "TransitionAdvice",
     "normalize_state_name",
     "NormalizedState",
+    "HouseholdAnswers",
+    "HouseholdCheck",
+    "check_household",
 ]
 

@@ -24,6 +24,8 @@ dependencies = [
     "pydantic>=2.0.0",
     "reportlab>=4.4.0",
     "pypdf>=4.0.0",
+    # daavisetu.sheet_readback measures shaped Devanagari text.
+    "uharfbuzz>=0.50.0",
 ]
 
 [project.urls]

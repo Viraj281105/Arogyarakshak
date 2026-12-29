@@ -40,13 +40,15 @@ class DaaviSetuClaim(Base):
     patient_name = Column(String, nullable=False)
     hospital_name = Column(String, nullable=False)
     diagnosis = Column(String, nullable=False)
-    estimated_cost = Column(Float, default=0.0)
+    # No default: a cost left for the hospital must stay empty, not become 0 (None would pick the default up).
+    estimated_cost = Column(Float)
     treatment_plan = Column(String, nullable=False)
     # Policyholder-declared sum insured (#84). Nullable: policy-limit validation is
     # skipped, never assumed, when the policyholder hasn't supplied a limit.
     sum_insured = Column(Float, nullable=True)
 
-    status = Column(String, default="ready_for_review")  # ready_for_review, completed
+    # "confirmed": the person typed or said yes to every value (ADR-069). Older rows say ready_for_review and are not printed.
+    status = Column(String, default="ready_for_review")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

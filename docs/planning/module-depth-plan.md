@@ -1,11 +1,13 @@
 # Module depth plan, December 2026 to July 2027
 
-**Written:** 2026-12-16, against `main` at `fe4b3b3`. **Status:** proposed. Nothing in it is built yet.
+**Written:** 2026-12-16, against `main` at `fe4b3b3`. **Status:** accepted in full by the maintainer on 2026-12-28.
+
+**Progress on 2026-12-28:** 20 of 55 items built (BillNyay 8 of 9, BimaNyay 6 of 10, Kadi 5 of 12, SchemeSetu 1 of 9, DawaCheck 0 of 8, DaaviSetu 0 of 7). "Built" is not "finished": most of it is tested on invented documents only, and K5 misses its limit.
 
 **Why:** the maintainer wants every module as deep and finished as possible, not only the claim-rejection flow.
 
 **What this changes:** [`roadmap-2026-12.md`](roadmap-2026-12.md) says to build only on claim rejections and park most
-other module work. If this plan is accepted, that rule is replaced for the five modules and Kadi. Everything else in the
+other module work. With this plan accepted, that rule is replaced for the five modules and Kadi. Everything else in the
 roadmap stands: no new modules, no company or government work before July 2027, the pilot gate, the award dates and the
 no-fabrication rule.
 
@@ -140,9 +142,9 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | ID | Work | Size | Done when |
 |---|---|---|---|
 | S1 | **Built 2026-12-17, not merged.** **Ask age and ASHA/Anganwadi membership.** The cited sources already make people aged 70 or above and these workers' families eligible for PM-JAY; the form asks neither | S | Those two cases answer "eligible", with the source |
-| S2 | Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
+| S2 | **Built 2026-12-29 (ADR-073), not released.** Three open points are restated with a reason. Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
 | S3 | Ask ration-card type and other deciding facts; keep "unclear" where only an official database can decide, and link to the official check | M | Every "unclear" names the step that resolves it |
-| S4 | Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
+| S4 | **Search built 2026-12-29 (ADR-073), web only, not released.** The official list prints no amounts, so there are none. Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
 | S5 | Network hospital finder for the person's district. Issue 14 | L | Official data with a retrieval date, or a link only |
 | S6 | More schemes, each only with an official source (candidates to check: other state and central health schemes) | L | Added one at a time, each cited |
 | S7 | A document checklist, a printable page for the help desk, a path when refused | M | Person knows what to carry |
@@ -221,6 +223,9 @@ from any module in one list and calendar file.
 ---
 
 ## 6. Order and dates
+
+**Decided 2026-12-28:** DawaCheck, SchemeSetu and DaaviSetu are built in full, not only their core. Nothing is dropped in advance; the drop order below is only for when time runs out.
+The January and February module work is mostly done, so the March items (I5 first) start now. The table keeps the original target months.
 
 Months are targets. Scope is cut before dates are moved. Exam and college dates for Term II are not in the repository.
 

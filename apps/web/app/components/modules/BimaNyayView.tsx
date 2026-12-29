@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Language, translations } from "../../translations";
 import { useApi, caseAuthHeaders } from "../../hooks/useApi";
 import { StatePanel } from "../clinical/StatePanel";
+import { LazyPanel } from "../LazyPanel";
 import { LazyModulePlan } from "../actions/LazyModulePlan";
 import { AppealDrafts } from "./bimanyay/AppealDrafts";
 import { ClinicalSection } from "./bimanyay/ClinicalSection";
@@ -29,6 +31,11 @@ import {
   type Asked, type AskedFacts, type ClaimFact, type ClaimFactInput, type FactKey, type QuestionKey, type RejectionAnswers,
 } from "../../shared/api-client";
 import { rejectionTypeNames } from "../../lib/rejectionWords";
+
+// Only for a letter that names a clause, so it is not part of the first load.
+const PolicyClauseCheck = dynamic(() => import("./bimanyay/PolicyClauseCheck").then((m) => m.PolicyClauseCheck), {
+  loading: () => <LazyPanel minHeight="12rem" />,
+});
 
 interface BimaNyayViewProps {
   currentLang: Language;
@@ -499,6 +506,10 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
             <textarea id="bm-reason" className="textarea-field" rows={3} value={denialReason} onChange={(e) => setDenialReason(e.target.value)} />
           </div>
         </fieldset>
+
+        {!letterRead && clauseCited !== "no" && clauseText.trim() !== "" && (
+          <PolicyClauseCheck key={caseId ?? ""} clause={clauseText} reason={denialReason} savedWithCase={Boolean(caseId)} onUse={setClauseText} />
+        )}
 
         <div className="ds-form-actions">
           <button

@@ -98,12 +98,8 @@ describe('Mobile Screen & Navigation Flow Architecture', () => {
       assert.ok(m.bimanyay.auditBtn, `Missing bimanyay.auditBtn in ${lang}`);
       assert.ok(m.bimanyay.timelineTitle, `Missing bimanyay.timelineTitle in ${lang}`);
 
-      // 4. SchemeSetu
-      assert.ok(m.schemesetu.cardTitle, `Missing schemesetu.cardTitle in ${lang}`);
-      assert.ok(m.schemesetu.income, `Missing schemesetu.income in ${lang}`);
-      assert.ok(m.schemesetu.state, `Missing schemesetu.state in ${lang}`);
-      assert.ok(m.schemesetu.category, `Missing schemesetu.category in ${lang}`);
-      assert.ok(m.schemesetu.checkBtn, `Missing schemesetu.checkBtn in ${lang}`);
+      // 4. SchemeSetu: its form is the household check, worded in translations/ui.ts
+      assert.ok(m.schemesetu.title && m.schemesetu.desc, `Missing schemesetu title in ${lang}`);
 
       // 5. DawaCheck
       assert.ok(m.dawacheck.cardTitle, `Missing dawacheck.cardTitle in ${lang}`);
@@ -165,7 +161,7 @@ describe('Mobile Offline Action Queue Invariants', () => {
   });
 
   it('should support enqueuing all 4 statutory mobile action types', () => {
-    const supportedTypes = ['BENCHMARK_MEDICINE', 'CHECK_SCHEME', 'SUBMIT_PREAUTH', 'ANALYZE_DENIAL'];
+    const supportedTypes = ['BENCHMARK_MEDICINE', 'CASHLESS_SHEET', 'SUBMIT_PREAUTH', 'ANALYZE_DENIAL'];
     const mockQueue: any[] = [];
     supportedTypes.forEach((type, idx) => {
       mockQueue.push({
@@ -224,16 +220,8 @@ describe('Mobile BillNyay Audit Result Contract', () => {
     });
   });
 
-  it('should localize the SchemeSetu provisional-result and DawaCheck provenance disclosures in all 3 languages', () => {
+  it('should localize the DawaCheck provenance disclosure in all 3 languages', () => {
     languages.forEach((lang) => {
-      const schemesetu = translations[lang].modules.schemesetu;
-      assert.ok(schemesetu.criteriaEvaluated?.trim().length > 0, `criteriaEvaluated missing in ${lang}`);
-      assert.ok(schemesetu.criteriaNotEvaluated?.trim().length > 0, `criteriaNotEvaluated missing in ${lang}`);
-      assert.ok(schemesetu.provisionalNotice?.trim().length > 0, `provisionalNotice missing in ${lang}`);
-      for (const key of ['provisionallyEligible', 'needsVerification', 'howToVerify', 'nonDeterminative', 'officialSources'] as const) {
-        assert.ok(schemesetu[key]?.trim().length > 0, `${key} missing in ${lang}`);
-      }
-
       const dawacheck = translations[lang].modules.dawacheck;
       assert.ok(dawacheck.dataSourceNotice?.trim().length > 0, `dataSourceNotice missing in ${lang}`);
       assert.ok(dawacheck.dataSourceNotice.includes('{count}'), `dataSourceNotice lost {count} in ${lang}`);
@@ -278,16 +266,6 @@ describe('Mobile Screens Must Not Pre-Fill Fabricated Data', () => {
         });
       });
     });
-  });
-
-  it('SchemeSetuScreen renders the provisional-result disclosure, not just types it', () => {
-    // Regression: is_provisional/criteria_evaluated/criteria_not_evaluated were declared
-    // on the SchemeResult type but never referenced in JSX, so the backend's honesty
-    // disclosure never reached the user.
-    const src = readFileSync(join(screenDir, 'SchemeSetuScreen.tsx'), 'utf-8');
-    assert.ok(/scheme\.is_provisional/.test(src), 'is_provisional must gate a rendered notice');
-    assert.ok(/scheme\.criteria_not_evaluated/.test(src), 'criteria_not_evaluated must be rendered');
-    assert.ok(/scheme\.criteria_evaluated/.test(src), 'criteria_evaluated must be rendered');
   });
 
   it('DawaCheckScreen renders the dataset provenance disclosure, not just types it', () => {
@@ -335,14 +313,13 @@ describe('Mobile Screens Must Not Fabricate Offline-Queue Success', () => {
   const screenDir = join(process.cwd(), 'src', 'screens');
 
   // useOfflineQueue's own string | null contract is covered by the "Offline Queue
-  // Honesty (P2)" suite in byod_and_api.test.ts. This suite only covers the 4 screens
+  // Honesty (P2)" suite in byod_and_api.test.ts. This suite only covers the 3 screens
   // that were left as a wiring follow-up there.
 
   const screens = [
     { file: 'BimaNyayScreen', action: 'ANALYZE_DENIAL' },
     { file: 'DaaviSetuScreen', action: 'SUBMIT_PREAUTH' },
     { file: 'DawaCheckScreen', action: 'BENCHMARK_MEDICINE' },
-    { file: 'SchemeSetuScreen', action: 'CHECK_SCHEME' },
   ];
 
   screens.forEach(({ file, action }) => {

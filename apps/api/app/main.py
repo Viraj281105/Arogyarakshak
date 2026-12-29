@@ -331,7 +331,9 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
             status_code=status.HTTP_507_INSUFFICIENT_STORAGE,
             content={"detail": STORAGE_FULL_DETAIL, "message": STORAGE_FULL_DETAIL},
         )
-    logger.warning("HTTP %d error on %s: %s", exc.status_code, route_template(request), exc.detail)
+    # A structured detail can repeat what the person typed (a medicine name), so only the names of its parts are logged.
+    logged = exc.detail if isinstance(exc.detail, str) else sorted(exc.detail) if isinstance(exc.detail, dict) else type(exc.detail).__name__
+    logger.warning("HTTP %d error on %s: %s", exc.status_code, route_template(request), logged)
     content = {"detail": exc.detail}
     if isinstance(exc.detail, str):
         content["message"] = exc.detail
