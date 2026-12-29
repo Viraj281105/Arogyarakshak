@@ -89,6 +89,7 @@ def test_every_brand_name_finds_its_own_row():
             result = benchmark_medicine(alias, 1.0)
             assert result is not None and result.active_ingredient.split()[0].lower() == brand.name.split()[0].lower(), alias
             assert result.generic_substitute_available, alias
+            assert result.comparison_status == "COMPARED", alias  # a known brand settles the form, an injection too
 
 
 # --- names ---------------------------------------------------------------------------------------
@@ -169,6 +170,28 @@ def test_a_look_alike_gets_no_verdict(name):
 def test_a_ceiling_that_is_not_certain_is_not_used(name, facts, problem):
     match = match_medicine(name, **facts)
     assert match.row is None and match.problem == problem and match.near_rows
+
+
+@pytest.mark.parametrize("name, plain, special, special_name", [
+    ("Amphotericin B 50 mg injection", "232.86", "6807.87", "Amphotericin B liposomal 50 mg injection"),
+    ("Insulin glargine 100 IU/ml injection", "208.34", "250.00", "Insulin glargine disposable pen 100 IU/ml injection"),
+])
+def test_a_medicine_that_also_has_a_dearer_kind_is_asked_about(name, plain, special, special_name):
+    asked = match_medicine(name)
+    assert (asked.row, asked.problem) == (None, "SEVERAL_KINDS")
+    assert {str(r.price) for r in asked.near_rows} >= {plain, special}
+    assert match_medicine(f"{name} conventional").row.price == Decimal(plain)
+    assert match_medicine(special_name).row.price == Decimal(special)
+    assert benchmark_medicine(name, 6000.0) is None and "more than one kind" in explain_refusal(name)
+
+
+def test_only_our_own_brands_settle_the_form():
+    # "Dextrose" is a second name printed in the list, not a brand of one product.
+    second_names = [r for r in current_table().rows if r.aliases and "generic_info" not in r.entry and r.comparable and not r.forms <= {"tablet", "capsule"}]
+    assert second_names
+    for row in second_names:
+        result = benchmark_medicine(row.aliases[0], 5.0)
+        assert result is None or result.is_overcharged is None, row.key
 
 
 def test_an_amount_above_the_ceiling_mentions_a_special_pack_with_its_own_ceiling():

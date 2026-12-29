@@ -160,6 +160,7 @@ export const REASON: Record<string, string> = {
   FACTS_DIFFER: msg("The list has this medicine, but not this product: {parts} differs. A price is never taken from another strength or form."),
   NAME_UNREADABLE: msg("The name could not be read as a medicine name."),
   NAME_INCOMPLETE: msg("The list has this word only as part of a longer name. Copy the full name from the pack."),
+  SEVERAL_KINDS: msg("The list has more than one kind of this medicine, each with its own ceiling. Copy the full name from the pack. If it is the ordinary kind, write “conventional” after the name."),
   INGREDIENTS_DIFFER: msg("The list has no row with exactly these ingredients."),
   FACTS_CONFLICT: msg("The name says one thing and the strength or form says another. Correct the one that is wrong."),
   STRENGTH_KIND_DIFFERS: msg("The list gives this strength in another way, for example mg per ml. Copy the strength from the pack in that way."),

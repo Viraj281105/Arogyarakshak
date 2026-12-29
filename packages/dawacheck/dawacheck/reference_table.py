@@ -198,6 +198,16 @@ class ReferenceTable:
             for word in words:
                 self.brands_by_word.setdefault(word, []).append(brand)
 
+    def special_kinds(self, row: ReferenceRow) -> Tuple[ReferenceRow, ...]:
+        """Rows with a longer name that are otherwise this product and have another ceiling: liposomal, or in a pen."""
+        words = [set(i.split()) for i in row.ingredients]
+        return tuple(
+            r for r in self.by_word.get(row.ingredients[0].split()[0], ())
+            if len(r.ingredients) == len(words) and r.price != row.price and r.forms & row.forms
+            and set(r.all_strengths) & set(row.all_strengths)
+            and all(w <= set(i.split()) for w, i in zip(words, r.ingredients)) and r.ingredients != row.ingredients
+        )
+
     @property
     def unread_rows(self) -> List[ReferenceRow]:
         """Rows that can be shown but never compared: whoever loads a list must look at these."""

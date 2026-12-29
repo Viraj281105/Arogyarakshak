@@ -750,6 +750,7 @@ const mr: Record<string, string> = {
   "The word “{word}” in the name is not in the price list. It may mean a different product, so no price was compared.": "नावातील “{word}” हा शब्द किंमत यादीत नाही. त्याचा अर्थ वेगळे उत्पादन असू शकतो, म्हणून किमतीची तुलना केली नाही.",
   "The list has this medicine, but not this product: {parts} differs. A price is never taken from another strength or form.": "यादीत हे औषध आहे, पण हे उत्पादन नाही. फरक: {parts}. दुसऱ्या ताकदीची किंवा प्रकाराची किंमत कधीही घेतली जात नाही.",
   "The name could not be read as a medicine name.": "हे नाव औषधाचे नाव म्हणून वाचता आले नाही.",
+  "The list has more than one kind of this medicine, each with its own ceiling. Copy the full name from the pack. If it is the ordinary kind, write “conventional” after the name.": "यादीत या औषधाचे एकापेक्षा जास्त प्रकार आहेत, प्रत्येकाची स्वतःची कमाल किंमत आहे. पूर्ण नाव पॅकवरून लिहा. साधा प्रकार असेल तर नावानंतर “conventional” लिहा.",
   "The list has no row with exactly these ingredients.": "यादीत नेमक्या याच घटकांची ओळ नाही.",
   "The list has this word only as part of a longer name. Copy the full name from the pack.": "यादीत हा शब्द फक्त मोठ्या नावाचा भाग आहे. पूर्ण नाव पॅकवरून लिहा.",
   "Some packs of this medicine with special features, for example a dual chamber bag, have a higher ceiling of their own ({order}). It is not used here, so check the pack.": "या औषधाच्या विशेष सोयी असलेल्या काही पॅकना, उदाहरणार्थ दोन कप्प्यांच्या पिशवीला, स्वतःची जास्त कमाल किंमत आहे ({order}). ती येथे वापरलेली नाही, म्हणून पॅक पाहा.",

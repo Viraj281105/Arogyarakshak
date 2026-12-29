@@ -28,6 +28,7 @@ SPELLING = "SPELLING_UNCONFIRMED"
 # Why no row can be the product, whatever else is said.
 NOT_LISTED, UNKNOWN_WORD, INGREDIENTS_DIFFER = "NOT_LISTED", "UNKNOWN_WORD", "INGREDIENTS_DIFFER"
 NAME_INCOMPLETE = "NAME_INCOMPLETE"  # "insulin", where the list has several insulins
+SEVERAL_KINDS = "SEVERAL_KINDS"  # amphotericin B, where the list also has a liposomal one of the same strength and form
 FACTS_DIFFER, FACTS_CONFLICT, UNREADABLE = "FACTS_DIFFER", "FACTS_CONFLICT", "NAME_UNREADABLE"
 SEVERAL_ROWS, PACK_CONDITION, ROW_UNREAD = "SEVERAL_ROWS", "PACK_CONDITION", "ROW_NOT_COMPARABLE"
 
@@ -341,6 +342,10 @@ def _match_facts(read: MedicineName, strength: Optional[str], form: Optional[str
         return MedicineMatch(problem=PACK_CONDITION, near_rows=_unique(candidates))
     if len({(r.price, r.unit) for r in candidates}) > 1 or not all(r.comparable for r in candidates):
         return MedicineMatch(problem=SEVERAL_ROWS if len(candidates) > 1 else ROW_UNREAD, near_rows=_unique(candidates))
+    if PLAIN not in releases:
+        kinds = table.special_kinds(candidates[0])
+        if kinds:
+            return MedicineMatch(problem=SEVERAL_KINDS, near_rows=_unique(candidates + kinds))
     return MedicineMatch(row=candidates[0], candidates=candidates)
 
 

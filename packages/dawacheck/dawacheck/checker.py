@@ -158,7 +158,8 @@ def _row_for_single_check(match: MedicineMatch) -> Optional[_SingleRow]:
         same_but_form = match.problem == matching.FACTS_DIFFER and match.differs == ("form",)
         return _SingleRow(row, problem_code="DOSAGE_FORM_MISMATCH", problem=explain_match(match)) if same_but_form else None
     asked = [code for code in match.missing if code not in _MAY_ASSUME]
-    if matching.FORM in match.missing and not row.forms <= SOLID_ORAL:
+    our_brand = match.by_brand and "generic_info" in row.entry  # it stands for this one product, so its form is known
+    if matching.FORM in match.missing and not row.forms <= SOLID_ORAL and not our_brand:
         asked.append(matching.FORM)  # an injection's ceiling says nothing about a tablet that the list does not have
     if match.name.once_daily and matching.RELEASE in match.missing:
         asked.append(matching.RELEASE)  # "OD" may be the dose or a slow-release product

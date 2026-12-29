@@ -30,6 +30,8 @@ _PROBLEM = {
     m.NOT_LISTED: "This medicine is not in the price list used here. That does not mean it has no ceiling price.",
     m.UNREADABLE: "The name could not be read as a medicine name.",
     m.NAME_INCOMPLETE: "The list has this word only as part of a longer name. Copy the full name from the pack.",
+    m.SEVERAL_KINDS: "The list has more than one kind of this medicine, each with its own ceiling. Copy the full name from the pack. "
+                     "If it is the ordinary kind, write “conventional” after the name.",
     m.INGREDIENTS_DIFFER: "The list has no row with exactly these ingredients.",
     m.FACTS_CONFLICT: "The name says one thing and the strength or form says another. Correct the one that is wrong.",
     m.STRENGTH_KIND: "The list gives this strength in another way, for example mg per ml. Copy the strength from the pack in that way.",
