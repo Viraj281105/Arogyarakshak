@@ -17,6 +17,7 @@ import { resolveCaseId } from '../services/activeCase';
 import { createRequestGuard } from '../services/caseProcessing';
 import { BASIS_OPTIONS, PriceBasis, buildBenchmarkRequest, describePriceCheck } from '../services/priceCheck';
 import { tr, msg } from '../translations/tr';
+import { BillCheck } from './dawacheck/BillCheck';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -310,6 +311,8 @@ export const DawaCheckScreen: React.FC = () => {
           </Text>
         </Card>
       )}
+
+      <BillCheck key={caseId ?? 'no-case'} caseId={caseId} ready={proc.ready} />
 
       {/* Prescription Shorthand Translator (#97) */}
       <Card style={{ marginBottom: spacing.md }}>

@@ -1,10 +1,13 @@
+import { filePart } from './filePart';
+import { UPLOAD_TIMEOUT_MS, type PhoneFile } from './phoneFile';
 import { apiClient } from './client';
 import { billLinePaths, type components, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
+import type { BillCheckResult, BillLinePayload } from '../services/medicineBill';
+import type { DisputeBody, DisputePlan } from '../services/dispute';
 import type { ClaimBody } from '../services/sheetFields';
 import {
-  FollowUpResult,
   CaseResponse,
   CaseCreatedResponse,
   UploadResponse,
@@ -59,15 +62,11 @@ export const api = {
 
     uploadDocument: async (
       caseId: string,
-      fileBlobOrUri: Blob | { uri: string; name: string; type: string }
+      file: Blob | PhoneFile
     ) => {
       const formData = new FormData();
-      if ('uri' in fileBlobOrUri) {
-        formData.append('file', fileBlobOrUri as any);
-      } else {
-        formData.append('file', fileBlobOrUri);
-      }
-      return apiClient.post<UploadResponse>(`/api/v1/kadi/cases/${caseId}/upload`, formData);
+      formData.append('file', 'uri' in file ? await filePart(file) : file);
+      return apiClient.post<UploadResponse>(`/api/v1/kadi/cases/${caseId}/upload`, formData, { timeoutMs: UPLOAD_TIMEOUT_MS });
     },
 
     getCase: (caseId: string) =>
@@ -200,8 +199,9 @@ export const api = {
       apiClient.get<{ human_clinical_statement_attached: boolean; annex_text: string }>(
         `/api/v1/bimanyay/cases/${enc(caseId)}/clinical-statements`
       ),
-    followUp: (data: unknown, language: string = 'en') =>
-      apiClient.post<FollowUpResult>(`/api/v1/bimanyay/follow-up?language=${encodeURIComponent(language)}`, data),
+    /** After the first complaint: the next step, its letters and papers. The API stores nothing (ADR-076). */
+    dispute: (data: DisputeBody, language: string = 'en') =>
+      apiClient.post<DisputePlan>(`/api/v1/bimanyay/dispute?language=${encodeURIComponent(language)}`, data),
     // Part payment: arithmetic on the lines the person sends; the API stores nothing.
     matchDeduction: (data: DeductionMatchRequest) =>
       apiClient.post<DeductionResult>('/api/v1/bimanyay/deductions/match', data),
@@ -234,6 +234,8 @@ export const api = {
       apiClient.post<DawaCheckBenchmarkResponse>('/api/v1/dawacheck/benchmark', data),
     translateInstructions: (data: TranslateInstructionsRequest) =>
       apiClient.post<PrescriptionTranslationResponse>('/api/v1/dawacheck/translate-instructions', data),
+    /** A whole medicine bill (ADR-067): each line against its own ceiling, or why it was not compared. */
+    checkBill: (lines: BillLinePayload[]) => apiClient.post<BillCheckResult>('/api/v1/dawacheck/check-bill', { lines }),
     /** The case's own medicines; unsettled OCR readings come back NOT benchmarked. */
     caseBenchmark: (caseId: string) =>
       apiClient.get<CaseMedicineBenchmark[]>(`/api/v1/dawacheck/cases/${encodeURIComponent(caseId)}/benchmark`),

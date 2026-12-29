@@ -115,7 +115,7 @@ describe('mobile BimaNyay asks what the rules for a rejection type need', () => 
   it('both forms show the questions, and the answers are sent and kept', () => {
     const form = read('BimaNyayScreen.tsx');
     assert.match(form, /<RejectionQuestions [^>]*type=\{denialCategory\}/);
-    assert.match(read('bimanyay', 'FollowUpLetter.tsx'), /<RejectionQuestions [^>]*type=\{edits\.category\}/);
+    assert.match(read('bimanyay', 'DisputePath.tsx'), /<RejectionQuestions [^>]*type=\{form\.category\}/);
     assert.match(form, /\.\.\.rejectionFields\(denialCategory, rejection\)/);
     assert.match(form, /answerChanges\(saved, denialCategory, rejection\)/);
   });
@@ -129,6 +129,14 @@ describe('mobile BimaNyay does not preselect a rejection type', () => {
     assert.match(screen, /\[denialCategory, setDenialCategory\] = useState\(''\)/);
     const handler = screen.slice(screen.indexOf('const runCheck'), screen.indexOf('const analysisPayload'));
     assert.match(handler, /if \(!denialCategory\) \{[^}]*Choose the type of rejection[^}]*return;/);
+  });
+  // Left empty they reached the letter as "for the treatment of ." and an unknown policy age was sent as 0 years.
+  it('names the other details the web asks for too, before anything is sent or queued', () => {
+    const handler = screen.slice(screen.indexOf('const runCheck'), screen.indexOf('const analysisPayload'));
+    for (const field of ['policyNumber', 'insurerName', 'policyAge', 'claimedAmount', 'deniedAmount', 'denialReason', 'diagnosis']) {
+      assert.match(handler, new RegExp(`\\[m\\.${field}, ${field}\\]`), field);
+    }
+    assert.match(handler, /if \(empty\.length > 0\) \{[^}]*Still empty: \{names\}[\s\S]*?return;/);
   });
 });
 

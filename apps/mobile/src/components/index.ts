@@ -15,3 +15,6 @@ export * from './CaseMedicinesCard';
 export * from './ExplainToggle';
 export * from './Notice';
 export * from './TickRow';
+export * from './Words';
+export * from './Choice';
+export * from './PaperSource';

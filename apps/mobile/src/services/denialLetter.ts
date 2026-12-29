@@ -1,5 +1,7 @@
 import type { components } from '../shared/api-client';
 import { apiClient } from '../api/client';
+import { filePart } from '../api/filePart';
+import { UPLOAD_TIMEOUT_MS } from '../api/phoneFile';
 import { msg } from '../translations/tr';
 
 /**
@@ -24,6 +26,7 @@ export class LetterReadError extends Error {
     message: string,
     /** The HTTP status behind a "busy" answer: only 503 (the reader is occupied) is worth waiting for, not 429. */
     public readonly status: number | null = null,
+    public readonly vars: Record<string, string | number> = {},
   ) {
     super(message);
     this.name = 'LetterReadError';
@@ -33,9 +36,9 @@ export class LetterReadError extends Error {
 export const SENTENCES = {
   type: msg('This file type cannot be read. Use a PDF, a photo (JPG, PNG, WEBP, BMP) or a text file.'),
   empty: msg('This file is empty. Choose the letter again.'),
-  tooLarge: msg('This photo is too large. Take it again a little further from the page.'),
+  too_large: msg('This file is larger than {limit} MB. Try a smaller photo or a PDF with fewer pages.'),
   busy: msg('The letter reader is busy. Please try again in a moment.'),
-  signedOut: msg('Please sign in again to read your letter.'),
+  signed_out: msg('Please sign in again to read your letter.'),
   offline: msg('Could not reach the server. Check your connection and try again.'),
   other: msg('We could not read this letter. You can type the details below instead.'),
 } as const;
@@ -48,9 +51,9 @@ export function letterErrorFor(statusCode: number | undefined): LetterReadError 
     case 400:
       return new LetterReadError('empty', SENTENCES.empty);
     case 401:
-      return new LetterReadError('signed_out', SENTENCES.signedOut);
+      return new LetterReadError('signed_out', SENTENCES.signed_out);
     case 413:
-      return new LetterReadError('too_large', SENTENCES.tooLarge);
+      return new LetterReadError('too_large', SENTENCES.too_large, null, { limit: 10 });
     case 415:
       return new LetterReadError('type', SENTENCES.type);
     case 429:
@@ -64,12 +67,19 @@ export function letterErrorFor(statusCode: number | undefined): LetterReadError 
 /** Problems a second attempt can fix with the same photo. */
 export const RETRYABLE: readonly LetterProblemKind[] = ['busy', 'offline', 'other'];
 
-/** Uploads one photographed letter and returns what was read. Throws {@link LetterReadError}; never partial data. */
-export async function readDenialLetter(photo: { uri: string; mimeType?: string }): Promise<DenialLetterRead> {
+interface LetterFile {
+  uri: string;
+  mimeType?: string;
+  /** Left out for a photo. */
+  name?: string;
+}
+
+/** Uploads one letter and returns what was read. Throws {@link LetterReadError}; never partial data. */
+export async function readDenialLetter(photo: LetterFile): Promise<DenialLetterRead> {
   const form = new FormData();
-  form.append('file', { uri: photo.uri, name: `letter_${Date.now()}.jpg`, type: photo.mimeType || 'image/jpeg' } as any);
+  form.append('file', await filePart({ uri: photo.uri, name: photo.name ?? `letter_${Date.now()}.jpg`, type: photo.mimeType || 'image/jpeg' }));
   try {
-    return await apiClient.post<DenialLetterRead>(LETTER_PATH, form);
+    return await apiClient.post<DenialLetterRead>(LETTER_PATH, form, { timeoutMs: UPLOAD_TIMEOUT_MS });
   } catch (e) {
     throw letterErrorFor((e as { statusCode?: number }).statusCode);
   }
@@ -105,15 +115,16 @@ function aborted(): Error {
 
 /** {@link readDenialLetter}, but a 503 "busy" answer is waited out and tried again up to `retries` times. Any other
  *  problem (a rate limit, a refused file, a dropped connection, a server error) is thrown at once, as before. */
-export async function readDenialLetterPatiently(
-  photo: { uri: string; mimeType?: string },
-  options: PatientReadOptions = {},
-): Promise<DenialLetterRead> {
+export const readDenialLetterPatiently = (photo: LetterFile, options?: PatientReadOptions): Promise<DenialLetterRead> =>
+  patiently(() => readDenialLetter(photo), options);
+
+/** Waits out a busy reader for any one paper. */
+export async function patiently<T>(readOnce: () => Promise<T>, options: PatientReadOptions = {}): Promise<T> {
   const { retries = BUSY_RETRIES, sleep = realSleep, onWait, signal } = options;
   for (let attempt = 1; ; attempt++) {
     if (signal?.aborted) throw aborted();
     try {
-      return await readDenialLetter(photo);
+      return await readOnce();
     } catch (e) {
       const err = e instanceof LetterReadError ? e : new LetterReadError('other', SENTENCES.other);
       if (err.kind !== 'busy' || err.status !== 503 || attempt > retries) throw err;

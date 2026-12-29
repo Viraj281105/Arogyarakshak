@@ -26,14 +26,16 @@ import { LetterReader } from './bimanyay/LetterReader';
 import { ActionTracker } from './tracking/ActionTracker';
 import { NextStep } from './bimanyay/NextStep';
 import { NextQuestion } from './bimanyay/NextQuestion';
-import { FollowUpLetter } from './bimanyay/FollowUpLetter';
+import { DisputePath } from './bimanyay/DisputePath';
 import { DeductionMatch } from './bimanyay/DeductionMatch';
+import { PolicyClauseCheck } from './bimanyay/PolicyClauseCheck';
 import type { ConfirmedLetter } from '../services/confirmFacts';
 import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
+import { PaperReader } from './tracking/PaperReader';
 import {
   afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields, rupees,
-  type Asked, type AskedFacts, type ClaimFactInput, type QuestionKey, type RejectionAnswers,
+  type Asked, type AppealFacts, type AskedFacts, type ClaimFact, type ClaimFactInput, type QuestionKey, type RejectionAnswers,
 } from '../shared/api-client';
 import { rejectionTypeNames } from '../services/rejectionWords';
 import { Choice, RejectionQuestions } from './bimanyay/RejectionQuestions';
@@ -98,7 +100,7 @@ export const BimaNyayScreen: React.FC = () => {
   // What the person confirmed for this case before (ADR-041). What they typed here first wins, unless another
   // case was open on this screen: then none of its values may stay.
   const [filledFromCase, setFilledFromCase] = useState(false);
-  const { saved, setSaved, saveState, keep } = useClaimFacts(caseId, (facts, replace, isNew) => {
+  const fillForm = (facts: ClaimFact[], replace: boolean, isNew: boolean) => {
     const form = formFromFacts(facts);
     const put = (set: React.Dispatch<React.SetStateAction<string>>, value: string | undefined) =>
       set((typed) => (replace || !typed || (isNew && value) ? value ?? '' : typed));
@@ -129,7 +131,14 @@ export const BimaNyayScreen: React.FC = () => {
       setAsked(NOTHING_ASKED);
       setCheckAgainError(null);
     }
-  }, route.params?.handedOver);
+  };
+  const { saved, setSaved, saveState, keep } = useClaimFacts(caseId, fillForm, route.params?.handedOver);
+  /** What was just ticked on a paper replaces what the form had, or the next check would save the old value again. */
+  const paperKept = (now: ClaimFact[], ticked: ClaimFactInput[]) => {
+    setSaved(now);
+    const kept = now.filter((fact) => ticked.some((t) => t.key === fact.key));
+    if (Object.keys(formFromFacts(kept)).length > 0) fillForm(kept, false, true);
+  };
 
   // Result state
   const [loading, setLoading] = useState(false);
@@ -185,6 +194,14 @@ export const BimaNyayScreen: React.FC = () => {
     // Checked before anything is sent or queued: the type decides which rule runs, so it is never assumed.
     if (!denialCategory) {
       refuse(tr('Choose the type of rejection'));
+      return;
+    }
+    const empty = [
+      [m.policyNumber, policyNumber], [m.insurerName, insurerName], [m.policyAge, policyAge], [m.claimedAmount, claimedAmount],
+      [m.deniedAmount, deniedAmount], [m.denialReason, denialReason], [m.diagnosis, diagnosis],
+    ].filter(([, typed]) => !typed.trim());
+    if (empty.length > 0) {
+      refuse(tr('Still empty: {names}', { names: empty.map(([name]) => name).join(', ') }));
       return;
     }
     // An amount that cannot be read is never sent as 0, or as the part before its first comma.
@@ -497,6 +514,10 @@ export const BimaNyayScreen: React.FC = () => {
           />
         )}
 
+        {clauseCited !== 'no' && clauseText.trim() !== '' && (
+          <PolicyClauseCheck key={caseId ?? ''} clause={clauseText} reason={denialReason} savedWithCase={Boolean(caseId)} onUse={setClauseText} />
+        )}
+
         {error && <Text style={{ color: colors.statusDanger, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
 
         <Button
@@ -681,13 +702,15 @@ export const BimaNyayScreen: React.FC = () => {
       )}
       {/* Also without a check on this visit: the insurer's reply usually comes days later. */}
       {((result && analysedFacts) || appealFacts(saved)) && (
-        <FollowUpLetter
+        <DisputePath
           key={`${caseId ?? ''}:${result ? JSON.stringify(analysedFacts) : ''}`}
           saved={saved}
-          checkedNow={result ? analysedFacts : null}
+          checkedNow={result ? (analysedFacts as AppealFacts) : null}
+          sentOn={startDate}
           language={language}
         />
       )}
+      {caseId && <PaperReader key={`paper-${caseId}`} caseId={caseId} onKept={paperKept} />}
       {caseId && <ClaimDetailsCard caseId={caseId} facts={saved} categoryLabels={categoryLabels} onChange={setSaved} />}
       {caseId && <ActionTracker caseId={caseId} module="bimanyay" />}
       {result && (

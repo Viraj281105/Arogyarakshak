@@ -23,6 +23,8 @@ const NOT_TRANSLATED = new Set([
   'CGHS 2025', 'IRDAI 2024', 'PMJAY / MJPJAY', 'EN', 'MJPJAY', 'PM-JAY', 'Rule v', '· Rule v', 'ID', 'OCR',
   // Programmer errors and the development-only gallery menu.
   'useToast must be used inside <ToastProvider>', 'Primitives gallery',
+  // Codes sent to the server; the words shown for them stand beside them.
+  'metered dose inhaler|', 'dry powder inhaler|',
   // HTTP details, not prose.
   'HTTP {…}', 'Bearer {…}', 'Content-Type',
 ]);

@@ -265,8 +265,8 @@ describe('the mobile screens keep the letter safe', () => {
   });
 
   it('the photo is deleted after the upload, and a capture-only photo is never uploaded as a case or faked', () => {
-    assert.match(reader, /deleteAsync\(uri, \{ idempotent: true \}\)/);
-    assert.match(reader, /await deletePhoto\(photo\.uri\)/);
+    assert.match(reader, /usePaper<DenialLetterRead>\(/); // which deletes it: paper.test.ts
+    assert.doesNotMatch(reader, /uri/);
     // capture-only returns before any case is created, and a missing camera never sends a stand-in image
     assert.ok(upload.indexOf('captureOnly') < upload.indexOf('performUpload(doc)'));
     assert.match(upload, /The camera is not available on this device\./);

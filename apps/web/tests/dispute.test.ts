@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { disputeBody, disputeGap, paperNames, printableHearing, startForm, type DisputeForm } from "../app/components/modules/bimanyay/dispute";
+import { disputeBody, disputeGap, paperNames, printableHearing, sameAnswers, startForm, type DisputeForm } from "../app/components/modules/bimanyay/dispute";
 import type { AppealFacts, FollowUpBase } from "../app/shared/api-client";
 
 const FACTS: AppealFacts = {
@@ -68,6 +68,8 @@ test("what is missing is said before anything is sent", () => {
   assert.equal(disputeGap(BASE, refused({ answerOn: "" }), TODAY), "ANSWERED");
   assert.equal(disputeGap(BASE, refused({ answerOn: "2026-11-09" }), TODAY), "ANSWER_TOO_EARLY");
   assert.equal(disputeGap(BASE, refused({ answerOn: "2026-12-30" }), TODAY), "ANSWER_LATER");
+  assert.equal(disputeGap(BASE, refused({ denied: "abc" }), TODAY), "AMOUNT");
+  assert.equal(disputeGap(BASE, refused({ denied: "" }), TODAY), null);
   assert.equal(disputeGap(BASE, refused({ reason: "new", reasonText: " " }), TODAY), "REASON");
   assert.equal(disputeGap(BASE, refused({ reason: "new", reasonText: "x" }), TODAY), null);
   const saved = { ...BASE, fromSaved: true };
@@ -111,7 +113,12 @@ test("a complaint that is not sent yet is written from the newest facts, not fro
 
 test("a plan is only shown for the answers and the language it was made for", () => {
   const panel = read("bimanyay", "DisputePath.tsx");
-  assert.match(panel, /shown\?\.lang === currentLang/);
-  assert.match(panel, /if \(key !== "held"\) setShown\(null\)/);
-  assert.match(panel, /setShown\(result && \{ plan: result, lang: currentLang \}\)/);
+  assert.match(panel, /shown\?\.lang === currentLang && sameAnswers\(shown\.answers, form\) \? shown\.plan : null/);
+  assert.match(panel, /setShown\(result && \{ plan: result, lang: currentLang, answers: now \}\)/);
+  assert.match(panel, /if \(missing\) return;[^;]*setShown\(\(old\) => old && \{ \.\.\.old, answers: now \}\);/); // no flicker while a reply is on its way
+  const asked = refused();
+  assert.ok(sameAnswers(asked, { ...asked, held: ["discharge summary"] as unknown as DisputeForm["held"] }), "a ticked paper keeps the plan");
+  for (const change of [{ answer: "PART_PAID" }, { answerOn: "2026-12-11" }, { court: "yes" }, { state: "Goa" }] as Partial<DisputeForm>[]) {
+    assert.ok(!sameAnswers(asked, { ...asked, ...change }), JSON.stringify(change));
+  }
 });
