@@ -2571,7 +2571,7 @@ const hi: Record<string, string> = {
   "Which state or union territory do you live in?": "आप किस राज्य या केंद्र शासित प्रदेश में रहते हैं?",
   "Your complaint to the insurer": "बीमा कंपनी को आपकी शिकायत",
   "Text for the Bima Bharosa portal": "बीमा भरोसा पोर्टल के लिए लेख",
-  "Your reply to the insurer": "बीमा कंपनी को आपका जवाब",
+  "Your letter to the insurer": "बीमा कंपनी को आपका पत्र",
   "Your statement for the Insurance Ombudsman": "बीमा लोकपाल के लिए आपका विवरण",
   "Met": "पूरी है",
   "Your answer is missing": "आपका उत्तर बाकी है",

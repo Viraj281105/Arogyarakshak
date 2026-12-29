@@ -93,7 +93,9 @@ const asksFirstFraud = (base: FollowUpBase, f: DisputeForm) => base.fromSaved &&
 export function disputeBody(base: FollowUpBase, f: DisputeForm) {
   const repaid = (facts: AppealFacts): AppealFacts =>
     facts.denial_category === "CASHLESS_REFUSED" && f.repayment ? { ...facts, repayment_claim_sent: f.repayment === "yes" } : facts;
-  const earlier = repaid(asksFirstFraud(base, f) && f.fraudFirst !== "unknown" ? { ...base.earlier, fraud_alleged: f.fraudFirst === "yes" } : base.earlier);
+  // Until a complaint is sent there is no older letter to compare with: it is written from the newest facts.
+  const first = f.sentOn ? base.earlier : base.current;
+  const earlier = repaid(asksFirstFraud(base, f) && f.fraudFirst !== "unknown" ? { ...first, fraud_alleged: f.fraudFirst === "yes" } : first);
   const asked = f.answer === "ASKED_FOR_PAPERS";
   return {
     earlier,

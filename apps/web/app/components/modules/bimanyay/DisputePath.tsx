@@ -43,7 +43,7 @@ const LATER = ["repayment_claim_sent", "court_case", "state"] as const;
 const LETTER: Record<DisputePlan["letters"] extends (infer L)[] | undefined ? (L extends { kind: infer K } ? K & string : never) : never, { title: string; step: LetterStep }> = {
   COMPLAINT: { title: msg("Your complaint to the insurer"), step: "gro" },
   BIMA_BHAROSA: { title: msg("Text for the Bima Bharosa portal"), step: "bimabharosa" },
-  INSURER_REPLY: { title: msg("Your reply to the insurer"), step: "reply" },
+  INSURER_REPLY: { title: msg("Your letter to the insurer"), step: "reply" },
   OMBUDSMAN_STATEMENT: { title: msg("Your statement for the Insurance Ombudsman"), step: "ombudsman" },
 };
 
@@ -71,17 +71,24 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
   const id = useId();
   const api = useApi<DisputePlan>();
   const [open, setOpen] = useState(false);
-  const [plan, setPlan] = useState<DisputePlan | null>(null);
+  const [shown, setShown] = useState<{ plan: DisputePlan; lang: Language } | null>(null);
   const [gap, setGap] = useState<DisputeGap | null>(null);
   const [printBlocked, setPrintBlocked] = useState(false);
   const [form, setForm] = useState<DisputeForm | null>(() => {
-    const start = followUpBase(saved, checkedNow, sentOn);
-    return start && startForm(start.earlier, start.current, sentOn);
+    const sent = sentOn > localToday() ? "" : sentOn; // the form above also takes a day still to come
+    const start = followUpBase(saved, checkedNow, sent);
+    return start && startForm(start.earlier, start.current, sent);
   });
   const base = form && followUpBase(saved, checkedNow, form.sentOn);
   if (!form || !base) return null;
 
-  const set = <K extends keyof DisputeForm>(key: K, value: DisputeForm[K]) => setForm({ ...form, [key]: value });
+  const plan = shown?.lang === currentLang ? shown.plan : null;
+  /** A changed answer takes the old result away; ticked papers only change what the letters list. */
+  const set = <K extends keyof DisputeForm>(key: K, value: DisputeForm[K]) => {
+    setForm({ ...form, [key]: value });
+    setGap(null);
+    if (key !== "held") setShown(null);
+  };
   const again = decided(form.answer);
   const isNew = again && form.reason === "new";
 
@@ -92,7 +99,7 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
     setGap(missing);
     if (missing) return;
     const result = await api.execute(`/api/v1/bimanyay/dispute?language=${currentLang}`, { headers: caseAuthHeaders(caseToken), body: disputeBody(from, now) });
-    if (result) setPlan(result);
+    setShown(result && { plan: result, lang: currentLang });
   };
   /** An answer to a question goes into the form and asks for the plan again. */
   const reply = (key: (typeof QUESTION)[keyof typeof QUESTION]["field"], value: string) => {

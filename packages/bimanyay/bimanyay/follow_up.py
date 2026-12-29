@@ -96,6 +96,7 @@ _T = {
         "decide": "Please decide the claim in writing on these papers. If you still need another one, please name it and say why.",
         "to": "TO:\nThe Grievance Redressal Officer (GRO)",
         "subject": "SUBJECT: Reply to your response about the claim under Policy No. {policy}",
+        "subject_no_reply": "SUBJECT: Reminder: no reply yet about the claim under Policy No. {policy}",
         "claim_ref": "Claim No: {claim}",
         "claim_placeholder": "[CLAIM NUMBER]",
         "earlier_ref": "My earlier letter: {date}",
@@ -135,6 +136,7 @@ _T = {
         "decide": "कृपया इन कागज़ों के आधार पर दावे का लिखित निर्णय दें। यदि कोई और कागज़ चाहिए, तो कृपया उसका नाम और कारण बताएँ।",
         "to": "प्रति:\nशिकायत निवारण अधिकारी (GRO)",
         "subject": "विषय: पॉलिसी संख्या {policy} के अंतर्गत दावे पर आपके उत्तर का जवाब",
+        "subject_no_reply": "विषय: स्मरण: पॉलिसी संख्या {policy} के अंतर्गत दावे पर अब तक उत्तर नहीं मिला",
         "claim_ref": "दावा संख्या: {claim}",
         "claim_placeholder": "[दावा संख्या]",
         "earlier_ref": "मेरा पिछला पत्र: {date}",
@@ -174,6 +176,7 @@ _T = {
         "decide": "कृपया या कागदपत्रांच्या आधारे दाव्याचा लेखी निर्णय द्यावा. आणखी कोणते कागदपत्र हवे असल्यास कृपया त्याचे नाव आणि कारण सांगावे.",
         "to": "प्रति:\nतक्रार निवारण अधिकारी (GRO)",
         "subject": "विषय: पॉलिसी क्र. {policy} अंतर्गत दाव्यावरील तुमच्या उत्तराला प्रतिसाद",
+        "subject_no_reply": "विषय: स्मरणपत्र: पॉलिसी क्र. {policy} अंतर्गत दाव्यावर अजून उत्तर मिळालेले नाही",
         "claim_ref": "दावा क्रमांक: {claim}",
         "claim_placeholder": "[दावा क्रमांक]",
         "earlier_ref": "माझे आधीचे पत्र: {date}",
@@ -291,7 +294,7 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
     v = dict(policy=b.policy_number, diagnosis=b.diagnosis, denied=_money(b.denied_or_deducted_amount))
     parts = [
         t["to"] + "\n" + b.insurer_name,
-        t["subject"].format(**v),
+        t["subject_no_reply" if data.reply_kind == "NO_REPLY" else "subject"].format(**v),
         "\n".join(refs),
         t["hello"],
         t["intro"].format(diagnosis=b.diagnosis, kind=t[f"kind_{data.reply_kind}"].format(when=when)),

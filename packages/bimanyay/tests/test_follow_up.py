@@ -102,6 +102,16 @@ def test_with_no_reply_nothing_is_said_to_have_changed_and_no_deadline_is_called
         assert word not in r.letter.lower().replace("relate", "").replace("latest", ""), word
 
 
+@pytest.mark.parametrize("language, reminder, reply", [("en", "Reminder", "Reply"), ("hi", "स्मरण", "जवाब"), ("mr", "स्मरणपत्र", "प्रतिसाद")])
+def test_a_letter_after_silence_is_a_reminder_and_not_a_reply(language, reminder, reply):
+    def subject(kind):
+        letter = draft_follow_up(follow(kind=kind), language=language).letter
+        return next(line for line in letter.splitlines() if line.startswith(("SUBJECT:", "विषय:")))
+
+    assert reminder in subject("NO_REPLY") and reply not in subject("NO_REPLY")
+    assert reply in subject("REJECTED_AGAIN")
+
+
 def test_the_claim_number_is_a_placeholder_when_never_given():
     e = {k: v for k, v in BASE.items() if k != "claim_number"}
     r = draft_follow_up(FollowUpInput(earlier=e, now=e, reply_kind="NO_REPLY"))

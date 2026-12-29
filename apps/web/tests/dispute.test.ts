@@ -101,3 +101,17 @@ test("one question at a time, and no office is chosen for a split state", () => 
 test("the state is never saved in the browser or put in an address", () => {
   assert.doesNotMatch(panel + read("bimanyay", "dispute.ts"), /localStorage|sessionStorage|document\.cookie|[?&]state=/);
 });
+
+test("a complaint that is not sent yet is written from the newest facts, not from corrected ones", () => {
+  const old = { ...FACTS, denied_or_deducted_amount: 50000 };
+  const body = disputeBody({ earlier: old, current: FACTS, needsFirstDate: true, fromSaved: true }, startForm(old, FACTS, ""));
+  assert.equal(body.earlier, FACTS);
+  assert.equal(body.now, FACTS);
+});
+
+test("a plan is only shown for the answers and the language it was made for", () => {
+  const panel = read("bimanyay", "DisputePath.tsx");
+  assert.match(panel, /shown\?\.lang === currentLang/);
+  assert.match(panel, /if \(key !== "held"\) setShown\(null\)/);
+  assert.match(panel, /setShown\(result && \{ plan: result, lang: currentLang \}\)/);
+});
