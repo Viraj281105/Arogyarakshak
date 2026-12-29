@@ -144,6 +144,9 @@ def test_the_figures_are_those_of_the_evaluation_pages(measured):
     by_key = {m.key: m for m in measured}
     assert by_key["letters_heldout11"].figures == ("recall 84.6%", "wrong values 1.5%")
     assert by_key["letters_heldout10"].figures == ("recall 82.1%", "wrong values 4.3%")
+    assert by_key["papers_policy_schedule_test2"].figures == ("recall 77.6%", "wrong values 0.0%")
+    assert by_key["papers_discharge_summary_test2"].figures == ("recall 71.1%", "wrong values 4.8%")
+    assert by_key["papers_prescription_test2"].figures == ("recall 92.9%", "wrong values 0.0%", "medicine lines right 69.0%", "lines left out 1")
     assert by_key["masking"].figures == ("missed 29.2%", "needed content lost 0.3%")
     assert "lines read 76.5% (771 of 1008)" in by_key["bill_reading_codes"].figures
 

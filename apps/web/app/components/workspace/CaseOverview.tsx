@@ -29,6 +29,9 @@ const EntityResolutionReview = dynamic(() => import("../EntityResolutionReview")
 const ClaimDetails = dynamic(() => import("./ClaimDetails").then((m) => m.ClaimDetails), {
   loading: () => <LazyPanel minHeight="10rem" />,
 });
+const PaperReader = dynamic(() => import("./PaperReader").then((m) => m.PaperReader), {
+  loading: () => <LazyPanel minHeight="16rem" />,
+});
 const TimelineExplorer = dynamic(() => import("./TimelineExplorer").then((m) => m.TimelineExplorer), {
   loading: () => <LazyPanel minHeight="12rem" />,
 });
@@ -81,6 +84,8 @@ export function CaseOverview({
   const [lang] = useLanguage();
   const c = { ...caseCopy[lang], ...overviewCopy[lang] };
   const cs = useCase();
+  // Bumped when the person saves values of a paper, so that "Your claim details" shows them.
+  const [kept, setKept] = useState(0);
 
   if (!cs.hydrated || (cs.ref && cs.detailLoading && !cs.detail)) return <LoadingState label={c.common.loading} />;
   if (!cs.ref)
@@ -127,7 +132,8 @@ export function CaseOverview({
       <InsightsAndActions key={`ins-${ref.id}-${cs.version}`} c={c} lang={lang} consent={consent} />
       <EntityResolutionReview key={`res-${ref.id}-${cs.version}`} caseId={ref.id} caseToken={token} currentLang={lang} />
       <LazyActionTracker key={`act-${ref.id}`} caseId={ref.id} />
-      {consent && <ClaimDetails key={`claim-${ref.id}`} caseId={ref.id} />}
+      <PaperReader key={`paper-${ref.id}`} caseId={ref.id} keepsDetails={consent} onKept={() => setKept((n) => n + 1)} />
+      {consent && <ClaimDetails key={`claim-${ref.id}-${kept}`} caseId={ref.id} />}
       {cs.detail && <DocumentsKept c={c} lang={lang} entities={cs.detail.entities} emptyArt={docsEmptyArt} />}
       <TimelineExplorer key={`tl-${ref.id}`} refreshKey={cs.version} />
       <EvidenceGraph key={`graph-${ref.id}-${cs.version}`} />

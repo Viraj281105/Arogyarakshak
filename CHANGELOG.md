@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Read your policy schedule, discharge summary or printed prescription** (ADR-077, web, on the case page). Each value is shown beside the words of the paper, and is saved with your case only after you tick it. What does not match your case is
+  named, for example a policy of another year. Medicines are copied as printed; a line that cannot be read, or a medicine to stop, is shown apart. Handwriting is not read, and the paper is not stored.
+- On 21 unseen invented papers it read 78% of the values of policy schedules, 71% of discharge summaries and 93% of prescriptions. One medicine line was left out; that is fixed, and not measured again on unseen papers.
+- "Your claim details" can hold the days of the stay and the policy period, and says which paper a value came from.
+- API: `POST /kadi/cases/{case_id}/papers/read`; four new facts and two new sources for `/facts`. Migration `0009_facts_from_papers`.
 - **DawaCheck knows NPPA's full price list** (ADR-072), on web and phone: 913 ceilings from the general orders in force, 11 before. Each result names the order, its date and the serial number. 759 of them can be compared; for the rest it says why not.
   When a name fits several products, such as amoxicillin 500 mg as a capsule and as an injection, it asks which one. Brand names are still known for 11 products only, so type the ingredient printed on the pack.
 - API: `special_pack_order` on a line of `POST /dawacheck/check-bill`; `/dawacheck/benchmark` asks for the form of anything that is not a tablet or capsule.

@@ -51,6 +51,10 @@ export const FACT_LABEL: Record<FactKey, string> = {
   policy_limit_value: msg('Limit in the policy (rupees for a sub-limit, percent for a co-payment)'),
   limit_is_only_reason: msg('The limit is the only reason for the deduction'),
   repayment_claim_sent: msg('Claim for repayment sent'),
+  admission_date: msg('Admitted on'),
+  discharge_date: msg('Discharged on'),
+  policy_start: msg('Policy starts on'),
+  policy_end: msg('Policy ends on'),
 };
 
 const HOSPITAL_ANSWERS: ReadonlySet<FactKey> = new Set<FactKey>(['hospital_city', 'hospital_accreditation', 'ward_type']);

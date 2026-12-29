@@ -20,8 +20,11 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-29, plan item M1, the full NPPA price list — branch `feat/dawacheck-full-price-list`):** DawaCheck compares with the 913 ceilings of NPPA's general orders, 11 before (ADR-072). Details in section 8.
-  Next: K4 (readers for policy, discharge summary and prescription).
+- **Newest (2026-12-29, plan item K4, papers of a case — local branch `feat/kadi-document-readers`, with `main` up to PR 281, not pushed):** Kadi reads a policy schedule, a discharge summary or a printed prescription, and the
+  person ticks each value before it is kept (ADR-077). Second unseen invented set: recall 77.6%, 71.1% and 92.9%, wrong values 0%, 4.8% and 0%. Changed since, no new score, no real paper. Details in section 8.
+  Next: the phone's missing screens (whole medicine bill, policy clause, dispute path, papers), then M4.
+- **Before that (2026-12-29, plan item M1, the full NPPA price list — merged as PR 281):** DawaCheck compares with the 913 ceilings of NPPA's general orders, 11 before (ADR-072). Details in section 8.
+  Next then: K4 (readers for policy, discharge summary and prescription).
 - **Before that (2026-12-29, plan item I6, the whole dispute — merged as PR 280):** after the first complaint the web gives one next step, its letters and papers,
   the Ombudsman's conditions with their rules, the office for the state, and hearing notes (ADR-076). Details in section 8. Hindi, Marathi and the legal steps are unreviewed; the phone has only the follow-up letter. Next then: M1.
 - **Before that (2026-12-29, plan items S2, S4 and the phone's scheme questions — merged as PR 279):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
@@ -254,7 +257,15 @@ arogyarakshak/
 
 ## 8. Current Work
 
-### Task (2026-12-29) — DawaCheck: the full NPPA price list (M1, branch `feat/dawacheck-full-price-list`)
+### Task (2026-12-29) — Kadi: policy schedule, discharge summary and prescription (K4, local branch `feat/kadi-document-readers`)
+- **Readers** in `packages/kadi/kadi/case_documents/` (rules only): one file per paper, `slots.py` and `values.py` for labels and values, `places.py` for names, `agreement.py` for what does not match. **Facts:** four dates and two sources in `kadi/claim_facts.py`, migration `0009`.
+- **API:** `POST /api/v1/kadi/cases/{case_id}/papers/read` (`endpoints/kadi/papers.py`, `services/case_papers.py`), stores nothing. `app/api/uploads.py` now holds the upload checks for this route and BimaNyay's. **Web:** `workspace/PaperReader.tsx` (loaded when needed) and `lib/casePaper.ts` on the case page.
+- **Score:** `docs/evaluation/case-documents.md`. Two sets of 21 invented papers, each scored once, written by the readers' author. The present readers have no unseen score.
+- **Tried in the browser** in Hindi and English, on a narrow screen, with text files and one photo: read, choose, tick, save, earlier value kept, differences named. The server's log held only counts.
+- **Rule to keep:** a line of a prescription is never left out, and a medicine to stop, avoid or hold is always `unread`.
+- **Open:** the phone has no screen; no module uses the new dates in a rule; confirmed medicine names are not handed to DawaCheck; handwriting; an independent test set; language review.
+
+### Task (2026-12-29) — DawaCheck: the full NPPA price list (M1, merged as PR 281)
 - **Data:** `scripts/import_nppa_prices.py` (reads the orders, checks hashes), `nppa_readings.py` (what a person decided), `nppa_table_check.py` (compares with NPPA's own table) write `dawacheck/data/nppa_ceilings.json` and `docs/evaluation/nppa-price-list.md`.
   No row is missing on either side; 42 prices differ by one or two paise from NPPA's table, and the order's price is used. To update: put the new orders in the download folder, add their hashes, run the script with `--write`, read the differences.
 - **Code:** `price_list.py`, `reference_table.py`, `matching.py` (`NAME_INCOMPLETE`, `SEVERAL_KINDS`), `checker.py` (the form is assumed only for a tablet or capsule). `NPPA_REFERENCE_DATA` and `find_by_active_ingredient` are gone.

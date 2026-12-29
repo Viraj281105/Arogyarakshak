@@ -1485,6 +1485,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kadi/cases/{case_id}/papers/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Case Paper
+         * @description Reads one paper and proposes its values, each with the words it came from, and lists what does not match the confirmed facts of the
+         *     case. Medical words are copied, not explained. A line of a prescription that cannot be read comes back as it is printed, marked unread.
+         *     Nothing is stored: the paper and the result exist only for this request. To keep a value, the person confirms it and it is saved
+         *     with the case's facts.
+         */
+        post: operations["read_case_paper_api_v1_kadi_cases__case_id__papers_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kadi/cases/{case_id}/resolutions": {
         parameters: {
             query?: never;
@@ -3204,6 +3227,21 @@ export interface components {
             /** Template */
             template: string;
         };
+        /** Body_read_case_paper_api_v1_kadi_cases__case_id__papers_read_post */
+        Body_read_case_paper_api_v1_kadi_cases__case_id__papers_read_post: {
+            /** @description Which paper it is. The person says so; it is not guessed. */
+            document_type: components["schemas"]["DocumentType"];
+            /**
+             * File
+             * @description The paper: PDF, photo or text. Send this or paper_text.
+             */
+            file?: string | null;
+            /**
+             * Paper Text
+             * @description The paper's words, pasted. Send this or file.
+             */
+            paper_text?: string | null;
+        };
         /** Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post */
         Body_read_denial_letter_route_api_v1_bimanyay_denial_letter_read_post: {
             /**
@@ -4050,6 +4088,26 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** Disagreement */
+        Disagreement: {
+            /** Document Value */
+            document_value: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "insurer_name" | "policy_number" | "period_start" | "period_end" | "first_inception_date" | "continuous_cover_years" | "sum_insured" | "room_rent_limit" | "co_payment" | "waiting_initial" | "waiting_specific" | "waiting_pre_existing" | "hospital_name" | "admission_date" | "discharge_date" | "diagnosis" | "procedure" | "treating_doctor" | "prescription_date" | "prescriber";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "differs_from_case" | "ends_before_it_starts" | "stay_outside_policy_period" | "letter_before_policy_period" | "letter_before_admission" | "outside_the_stay";
+            /**
+             * Other Value
+             * @description What the case holds, or for ends_before_it_starts the other date of the paper.
+             */
+            other_value: string;
+        };
         /**
          * DisputeAuditResult
          * @description What the rules say about a claim decision. No score: there is no outcome data (#90).
@@ -4215,6 +4273,53 @@ export interface components {
             /** Why */
             why: string;
         };
+        /** DocumentField */
+        DocumentField: {
+            fact: components["schemas"]["LetterFact"];
+            /** @description Where a confirmed value is kept with the case. Null: the case has no place for it. */
+            fact_key?: components["schemas"]["FactKey"] | null;
+            /**
+             * Kind
+             * @default text
+             * @enum {string}
+             */
+            kind: "text" | "date" | "amount" | "years";
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "insurer_name" | "policy_number" | "period_start" | "period_end" | "first_inception_date" | "continuous_cover_years" | "sum_insured" | "room_rent_limit" | "co_payment" | "waiting_initial" | "waiting_specific" | "waiting_pre_existing" | "hospital_name" | "admission_date" | "discharge_date" | "diagnosis" | "procedure" | "treating_doctor" | "prescription_date" | "prescriber";
+            /**
+             * Page
+             * @description Page of the file the words stand on, counted from 1. Null when there are no pages.
+             */
+            page?: number | null;
+        };
+        /**
+         * DocumentReading
+         * @description Every field of the document type is there, found or not, so that nothing can go missing without a word.
+         */
+        DocumentReading: {
+            document_type: components["schemas"]["DocumentType"];
+            /** Fields */
+            fields: components["schemas"]["DocumentField"][];
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["PrintedLine"][];
+            /**
+             * More Lines
+             * @description Lines beyond the limit that are not listed.
+             * @default 0
+             */
+            more_lines: number;
+        };
+        /**
+         * DocumentType
+         * @enum {string}
+         */
+        DocumentType: "policy_schedule" | "discharge_summary" | "prescription";
         /** EarlierFactValue */
         EarlierFactValue: {
             /** Confirmed At */
@@ -4512,12 +4617,12 @@ export interface components {
          * FactKey
          * @enum {string}
          */
-        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital" | "policy_limit_kind" | "policy_limit_value" | "limit_is_only_reason" | "repayment_claim_sent";
+        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital" | "policy_limit_kind" | "policy_limit_value" | "limit_is_only_reason" | "repayment_claim_sent" | "admission_date" | "discharge_date" | "policy_start" | "policy_end";
         /**
          * FactSource
          * @enum {string}
          */
-        FactSource: "typed" | "insurer_letter";
+        FactSource: "typed" | "insurer_letter" | "policy_schedule" | "discharge_summary";
         /**
          * FactState
          * @enum {string}
@@ -5818,6 +5923,46 @@ export interface components {
             /** What */
             what: string;
         };
+        /** PaperReadResponse */
+        PaperReadResponse: {
+            /**
+             * Disagreements
+             * @description Where the paper contradicts itself or the confirmed facts of the case. Neither side is called wrong.
+             * @default []
+             */
+            disagreements: components["schemas"]["Disagreement"][];
+            /** Note */
+            note?: ("partial" | "low_quality") | null;
+            /**
+             * Notice
+             * @default These are words of the paper you gave us. Compare each one with your paper; nothing is kept until you confirm it.
+             */
+            notice: string;
+            /**
+             * Pages Read
+             * @default 0
+             */
+            pages_read: number;
+            /**
+             * Pages Total
+             * @default 0
+             */
+            pages_total: number;
+            /** @description Null when the paper was unreadable. */
+            reading?: components["schemas"]["DocumentReading"] | null;
+            /**
+             * Requires Confirmation
+             * @default true
+             * @constant
+             */
+            requires_confirmation: true;
+            /**
+             * Status
+             * @description How much of the paper was read. With partly_read, a value that was not found may stand on a part that was not read.
+             * @enum {string}
+             */
+            status: "read" | "partly_read" | "unreadable";
+        };
         /** PlaceToGo */
         PlaceToGo: {
             /**
@@ -6084,6 +6229,37 @@ export interface components {
          * @enum {string}
          */
         PriceBasis: "PER_UNIT" | "PER_STRIP" | "PER_PACK" | "LINE_TOTAL" | "UNKNOWN";
+        /**
+         * PrintedLine
+         * @description One line of a list. ``text`` is the line as printed; the parts are slices of it, and null when the line does not print them.
+         */
+        PrintedLine: {
+            /**
+             * Dose
+             * @description For a medicine: the instruction as printed. It is not explained.
+             */
+            dose?: string | null;
+            /** Form */
+            form?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sub_limit" | "medicine" | "unread";
+            /**
+             * Limit
+             * @description For a sub-limit: the limit as printed.
+             */
+            limit?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Page */
+            page?: number | null;
+            /** Strength */
+            strength?: string | null;
+            /** Text */
+            text: string;
+        };
         /** Proposal */
         Proposal: {
             /**
@@ -10214,6 +10390,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_case_paper_api_v1_kadi_cases__case_id__papers_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_case_paper_api_v1_kadi_cases__case_id__papers_read_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperReadResponse"];
                 };
             };
             /** @description Validation Error */
