@@ -1,5 +1,6 @@
 /** DawaCheck: NPPA benchmark and prescription translation types. Mirrors the FastAPI schemas in apps/api. */
 import type { Explanation } from '../../services/explanation';
+import type { BillLinePayload } from '../../services/medicineBill';
 import type { Provenance } from './clinical';
 
 // --- DawaCheck ---
@@ -49,6 +50,8 @@ export interface CaseMedicineBenchmark {
   transcription_status: string | null;
   trust: { state?: string; label?: string; benchmarkable?: boolean; reasons?: string[] };
   explanation?: Explanation | null;
+  /** This medicine as a line of a whole bill. Missing while its reading is not settled. */
+  bill_line?: BillLinePayload | null;
 }
 
 export interface TranslateInstructionsRequest {

@@ -3,6 +3,7 @@ import { apiClient } from './client';
 import { billLinePaths, type components, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
+import type { BillCheckResult, BillLinePayload } from '../services/medicineBill';
 import type { ClaimBody } from '../services/sheetFields';
 import {
   FollowUpResult,
@@ -231,6 +232,8 @@ export const api = {
       apiClient.post<DawaCheckBenchmarkResponse>('/api/v1/dawacheck/benchmark', data),
     translateInstructions: (data: TranslateInstructionsRequest) =>
       apiClient.post<PrescriptionTranslationResponse>('/api/v1/dawacheck/translate-instructions', data),
+    /** A whole medicine bill (ADR-067): each line against its own ceiling, or why it was not compared. */
+    checkBill: (lines: BillLinePayload[]) => apiClient.post<BillCheckResult>('/api/v1/dawacheck/check-bill', { lines }),
     /** The case's own medicines; unsettled OCR readings come back NOT benchmarked. */
     caseBenchmark: (caseId: string) =>
       apiClient.get<CaseMedicineBenchmark[]>(`/api/v1/dawacheck/cases/${encodeURIComponent(caseId)}/benchmark`),
