@@ -108,10 +108,48 @@ def test_words_before_the_insurers_name_are_not_part_of_it():
 
 
 def test_a_waiting_period_that_is_waived_is_told():
-    assert value(POLICY, "Pre-existing diseases: Covered from day one", "waiting_pre_existing") == "Covered from day one"
+    for text in ("Pre-existing diseases: Covered from day one", "| Pre-existing diseases | Covered from day one |"):
+        assert value(POLICY, text, "waiting_pre_existing") == "Covered from day one"
+
+
+def test_a_column_of_diseases_is_not_a_waiting_period():
+    text = "NAME       SUM INSURED    PRE-EXISTING DISEASE\nA. More    3,00,000       NIL\nB. More    3,00,000       NIL"
+    assert value(POLICY, text, "sum_insured") == "300000" and value(POLICY, text, "waiting_pre_existing") is None
+    assert value(POLICY, "PED waiting period: Nil", "waiting_pre_existing") == "Nil"
+
+
+def test_the_day_somebody_joined_the_firm_is_not_the_day_the_cover_began():
+    text = "| Date of joining | 01.07.2024 |\n| Cover from | 01.04.2026 |\n| Cover to | 31.03.2027 |"
+    reading = read(POLICY, text)
+    assert (reading.fact("first_inception_date").value, reading.fact("period_start").value, reading.fact("period_end").value) == (None, "2026-04-01", "2027-03-31")
+
+
+def test_the_previous_policy_number_on_the_same_row_is_left_out():
+    assert value(POLICY, "POLICY NO : 163200/48/5512       PREV. POLICY NO : 163200/48/4410", "policy_number") == "163200/48/5512"
+
+
+def test_a_marathi_period_and_a_room_limit_in_words():
+    text = "विम्याचा कालावधी: २०/०३/२०२६ पासून १९/०३/२०२७ पर्यंत\nविम्याची रक्कम: ₹ ५,००,०००\nRoom rent restricted to Rs.4,000 per day"
+    reading = read(POLICY, text)
+    assert (reading.fact("period_end").value, reading.fact("sum_insured").value, reading.fact("room_rent_limit").value) == ("2027-03-19", "500000", "Rs.4,000 per day")
 
 
 # ---- discharge summary
+
+def test_a_certificate_in_sentences():
+    text = "Shri B. Gaikwad was admitted in Yashoda Nursing Home, Latur from 08/07/2026 to 12/07/2026 under my care.\nDr. Kiran Bhosale\nMBBS MD"
+    reading = read(STAY, text)
+    assert [reading.fact(n).value for n in ("hospital_name", "admission_date", "discharge_date", "treating_doctor")] == ["Yashoda Nursing Home", "2026-07-08", "2026-07-12", "Dr. Kiran Bhosale"]
+    earlier = "He was previously admitted in Asha Hospital from 01/02/2025 to 03/02/2025."
+    assert read(STAY, earlier).count(FactState.NOT_FOUND) == len(FIELDS[STAY])
+
+
+def test_short_labels_of_a_card():
+    text = "Admission: 11 June 2026\nDischarge: 14 June 2026\nProvisional Dx : PUO\nFinal Dx : Scrub typhus\nOperative procedure: Nil"
+    reading = read(STAY, text)
+    assert [reading.fact(n).value for n in ("admission_date", "discharge_date", "diagnosis", "procedure")] == ["2026-06-11", "2026-06-14", "Scrub typhus", "Nil"]
+
+
 
 def test_every_line_under_a_diagnosis_heading_is_kept():
     assert value(STAY, "Diagnosis:\nPneumonia, right lower lobe\nCOPD\nTreatment: Oxygen", "diagnosis") == "Pneumonia, right lower lobe; COPD"
@@ -182,6 +220,17 @@ def test_a_medicine_after_the_advice_or_before_the_heading_is_not_lost():
 
 def test_the_words_of_a_line_are_kept_in_their_own_digits():
     assert medicines("औषधे\n१. टॅबलेट डायक्लोफेनॅक ५० मिग्रा दिवसातून दोन वेळा") == [("डायक्लोफेनॅक", "५० मिग्रा", "टॅबलेट", "दिवसातून दोन वेळा")]
+
+
+def test_the_head_gives_the_doctor_and_the_date():
+    text = "Dr. A. B. Deshpande MD (Med)\nOPD  24.09.2026   Nasreen Pathan 46 F\nRx\nS.No  Drug Name    Form\n1     Rivaroxaban  Tab\nDr. A. B. Deshpande"
+    assert value(RX, text, "prescription_date") == "2026-09-24" and value(RX, text, "prescriber") == "Dr. A. B. Deshpande"
+    assert value(RX, "Name  Drug Name\nDrug Name: Rivaroxaban", "prescriber") is None
+
+
+def test_an_order_for_a_test_is_shown_and_not_taken_for_a_medicine():
+    text = "Rx\nTab Paracetamol 500 mg OD\nRepeat S. creatinine after 5 days"
+    assert medicines(text) == [("Paracetamol", "500 mg", "Tab", "OD")] and unread(text) == ["Repeat S. creatinine after 5 days"]
 
 
 # ---- the paper against the case

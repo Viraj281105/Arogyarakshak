@@ -15,8 +15,8 @@ from kadi.case_documents.models import PrintedLine
 from kadi.case_documents.places import doctor_at_the_top, doctors_after
 from kadi.case_documents.slots import Row, cells, rows
 from kadi.denial_letter.fields import normalise_digits
-from kadi.denial_letter.letter_date import letter_date
-from kadi.denial_letter.models import FactState, LetterFact
+from kadi.denial_letter.letter_date import date_at, letter_date
+from kadi.denial_letter.models import FactState, LetterFact, fact_from
 
 _DOCTOR = v.label(r"(?:Doctor|Consultant|Physician|Prescribed by|Prescriber)(?:'s Name| Name)?", r"(?:डॉक्टर|चिकित्सक)(?: का नाम|ांचे नाव)?")
 _EVERY_LABEL = v.union([_DOCTOR, v.label(r"(?:Patient|Name|Age|Sex|Gender|Date|Reg|Address|Weight|Diagnosis|नाम|नाव|आयु|उम्र|वय|दिनांक|पता)[A-Za-z\x20]{0,20}")])
@@ -60,7 +60,12 @@ _JOINED = re.compile(r"[ \t]*(?:[+&]|and(?![a-z])|और|एवं|आणि|व
 _STOP = re.compile(
     r"(?<![A-Za-z])(?:stop(?:ped)?|discontinue[ds]?|do[ \t]+not|don'?t|avoid|withh[eo]ld|omit|allerg(?:y|ic|ies)|not[ \t]+to[ \t]+(?:be|take)|contra-?indicated)(?![A-Za-z])"
     r"|(?<![\u0900-\u097F])(?:बंद|न[ \t]+लें|मत|ना[ \t]+लें|नका|टाळा|थांबवा|एलर्जी|ॲलर्जी|अॅलर्जी)(?![\u0900-\u097F])", re.IGNORECASE)
+# Without a form, a strength or a number before it, a line is a medicine only when it says how often: "Repeat X-ray after 5 days" does not.
+_HOW_OFTEN = re.compile(
+    r"[0-9½¼][ \t]*[-–—][ \t]*[0-9½¼]|(?<![A-Za-z])(?:O\.?D|B\.?I?\.?D|T\.?D\.?S|T\.?I\.?D|Q\.?I\.?D|H\.?S|S\.?O\.?S|P\.?R\.?N|once|twice|thrice|daily|weekly|times)(?![A-Za-z])"
+    r"|दिन[ \t]+में|दिवसातून|रोज|सुबह|शाम|रात|सकाळी|संध्याकाळी|रात्री", re.IGNORECASE)
 _MAX_CONTINUED = 3
+_OPENING_ROWS = 8
 _MAX_LINE = 300
 
 
@@ -125,7 +130,7 @@ def _from_a_line(line: str, printed: Optional[str] = None) -> Optional[_Parts]:
         name_end = min([m.start() for m in (strength, dose) if m], default=len(body))
         words = body[at:name_end]
         if not form:  # "Paracetamol tablet 650 mg", "Paracetamol 650 mg tablet 1-0-1"
-            inside = re.search(rf"(?<=[ \t(])({_FORM})\)?[ \t.]*$", words, re.IGNORECASE)
+            inside = re.search(rf"(?<=[ \t(])({_FORM})\)?[ \t.:\-–]*$", words, re.IGNORECASE)
             if inside:
                 form, words = inside.group(1), words[: inside.start()].rstrip(" (")
         name = _tidy(original[at : at + len(words)])
@@ -138,7 +143,7 @@ def _from_a_line(line: str, printed: Optional[str] = None) -> Optional[_Parts]:
         if beside:
             form = beside.group(1)
             after += beside.end()
-    if not (form or strength or dose or whole):
+    if not (form or strength or whole or skipped) and not (dose and _HOW_OFTEN.search(body)):
         return None
     rest = _tidy(original[after:])
     if rest and not dose and not re.search(r"[0-9]", rest) and len(rest) < 3:
@@ -307,9 +312,21 @@ def _looks_like_a_medicine(text: str, row: Row) -> bool:
     return bool(parts and (parts.strength or parts.combined) and (parts.dose or numbered))
 
 
+def _date_at_the_top(text: str, original: str) -> LetterFact:
+    """"OPD  24.09.2026   Name": a date that is a cell of its own in the head."""
+    found = []
+    for row in rows(text)[:_OPENING_ROWS]:
+        for a, b in cells(text, row):
+            got = date_at(text, a)
+            if got and got[1] >= b:
+                found.append((got[0], original[a:b]))
+    return fact_from(found)
+
+
 def read_prescription(text: str, original: str) -> Tuple[Dict[str, LetterFact], List[PrintedLine]]:
+    dated = letter_date(text, original)
     labelled = doctors_after(text, original, _DOCTOR, _EVERY_LABEL)
     return {
-        "prescription_date": letter_date(text, original),
+        "prescription_date": dated if dated.state is not FactState.NOT_FOUND else _date_at_the_top(text, original),
         "prescriber": labelled if labelled.state is not FactState.NOT_FOUND else doctor_at_the_top(text, original),
     }, medicine_lines(text, original)

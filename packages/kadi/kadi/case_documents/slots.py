@@ -93,7 +93,7 @@ def slots(text: str, label: "re.Pattern[str]", any_label: "re.Pattern[str]") -> 
 
             if text[at:end].strip():
                 at += len(text[at:end]) - len(text[at:end].lstrip())
-                if not separator and gap and any_label.match(text, at):
+                if not separator and gap and (any_label.match(text, at) or _is_a_heading_row(text, lines, index)):
                     yield from (slot(a, b, True) for a, b in _below(text, lines, index, m.start()))
                     continue
                 if not separator and not gap and text[after : after + 1] not in (" ", "\t"):
@@ -101,6 +101,16 @@ def slots(text: str, label: "re.Pattern[str]", any_label: "re.Pattern[str]") -> 
                 yield slot(at, _cell_end(text, at, end), bool(separator or gap))
             elif separator or not text[after:end].strip():
                 yield from (slot(a, b, True) for a, b in _below(text, lines, index, m.start()))
+
+
+def _is_a_heading_row(text: str, lines: List[Row], index: int) -> bool:
+    """Three or more words side by side without a figure, over a row of as many cells with one."""
+    row = lines[index]
+    if index + 1 >= len(lines) or re.search(r"[0-9:：]", text[row.start : row.end]):
+        return False
+    below = lines[index + 1]
+    here = len(cells(text, row))
+    return here >= 3 and len(cells(text, below)) == here and bool(re.search(r"[0-9]", text[below.start : below.end]))
 
 
 def _cell_end(text: str, at: int, end: int) -> int:

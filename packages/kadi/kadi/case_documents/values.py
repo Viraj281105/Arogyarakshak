@@ -64,7 +64,7 @@ def quote(original: str, slot: Slot, end: int) -> str:
 _TIME = r"(?:[0-2]?[0-9][:.][0-5][0-9](?::[0-5][0-9])?(?![.:/\-]?[0-9])[ \t]*(?:hrs?\.?|hours|a\.?m\.?|p\.?m\.?)?)"  # not the start of 05.02.2026
 _BEFORE_A_DATE = re.compile(
     rf"(?:(?:{_TIME}|from|w\.?e\.?f\.?|on|of|the|midnight|hrs?\.?|hours|दि\.|दिनांक)(?![A-Za-z\u0900-\u097F])[ \t,:\-–]*){{0,6}}", re.IGNORECASE)
-_JOINS = re.compile(r"(?<![A-Za-z])(?:to|till|until|upto|through)(?![A-Za-z])|[\-–—]|से|तक|ते|पर्यंत|\n", re.IGNORECASE)
+_JOINS = re.compile(r"(?<![A-Za-z])(?:to|till|until|upto|through)(?![A-Za-z])|[\-–—]|से|तक|ते|पासून|पर्यंत|\n", re.IGNORECASE)
 _MAX_BETWEEN = 80
 
 
