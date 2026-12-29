@@ -37,7 +37,7 @@ FIELDS = frozenset({"insurer_name", "policy_number", "claim_number", "letter_dat
 FACT_STATES = frozenset({"found", "unclear", "not_found"})
 QUALITIES = frozenset({"clear", "low", "refused", "not_ocr"})
 MATCH_OUTCOMES = frozenset({"one_match", "several_matches", "no_match", "too_many"})
-REPLY_KINDS = frozenset({"REJECTED_AGAIN", "NEW_REASON", "PART_PAID", "NO_REPLY"})
+REPLY_KINDS = frozenset({"REJECTED_AGAIN", "NEW_REASON", "PART_PAID", "NO_REPLY", "ASKED_FOR_PAPERS"})
 FOLLOWUP_OUTCOMES = frozenset({"GROUNDS_FOUND", "NEEDS_MORE_INFORMATION", "NO_GROUNDS_FOUND"})
 CATEGORIES = frozenset({"PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATION_ONLY", "DELAYED_INTIMATION", "EXCLUSION_CLAUSE", "NOT_MEDICALLY_NECESSARY",
                         "WAITING_PERIOD", "MISSING_DOCUMENTS", "NON_PAYABLE_ITEMS", "REASONABLE_CHARGES", "CASHLESS_REFUSED",

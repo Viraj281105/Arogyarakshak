@@ -186,8 +186,8 @@ def draft_gro_appeal_letter(input_data: ClaimDenialInput, finding: Finding, lang
 _PORTAL_LIMIT = 2000  # characters accepted by the Bima Bharosa web form
 
 
-def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, language: str = "en") -> str:
-    """Short text within the 2,000-character limit of the Bima Bharosa web form."""
+def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, language: str = "en", happened: str = "") -> str:
+    """Short text within the 2,000-character limit of the Bima Bharosa web form. `happened`: what followed the first letter."""
     t = _text(input_data, language)
     values = _values(input_data)
     tail = []
@@ -195,6 +195,8 @@ def draft_bimabharosa_summary(input_data: ClaimDenialInput, finding: Finding, la
         tail.append(t["portal_claim"].format(claim=input_data.claim_number))
     if input_data.insurer_letter_date:
         tail.append(t["portal_date"].format(date=input_data.insurer_letter_date))
+    if happened:
+        tail.append(happened)
     if finding.outcome == "GROUNDS_FOUND":
         tail.append(t["portal_grounds"].format(grounds=finding.grounds))
     tail.append(t["portal_ask"])

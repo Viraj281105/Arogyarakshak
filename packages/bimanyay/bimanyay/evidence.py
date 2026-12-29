@@ -227,3 +227,12 @@ def checklist_for(category: str, language: str = "en") -> List[AppealEvidenceIte
     lang = normalise_language(language)
     pairs = _COMMON + _EXTRA.get(_key(category), [])
     return [AppealEvidenceItem(what=_ITEMS[item][lang], from_whom=WHO[who][lang]) for item, who in pairs]
+
+
+def items_for(category: str) -> List[Tuple[str, str]]:
+    """The same checklist as keys: (item, who supplies it)."""
+    return _COMMON + _EXTRA.get(_key(category), [])
+
+
+def item_text(item: str, language: str = "en") -> str:
+    return _ITEMS[item][normalise_language(language)]

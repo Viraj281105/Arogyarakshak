@@ -15,16 +15,18 @@ written and has not been reviewed by a native speaker.
 """
 
 from datetime import date
-from typing import List, Literal, Optional, Tuple
+from typing import Annotated, List, Literal, Optional, Tuple
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 
 from bimanyay import catalogue
 from bimanyay.clause_auditor import Finding, audit_claim_denial
 from bimanyay.letter_facts import names_policy_terms
 from bimanyay.models import ClaimDenialInput, DenialOutcome
+from bimanyay.tracker import india_today
 
-ReplyKind = Literal["REJECTED_AGAIN", "NEW_REASON", "PART_PAID", "NO_REPLY"]
+ReplyKind = Literal["REJECTED_AGAIN", "NEW_REASON", "PART_PAID", "NO_REPLY", "ASKED_FOR_PAPERS"]
+PaperName = Annotated[str, StringConstraints(max_length=300)]
 
 
 class FollowUpInput(BaseModel):
@@ -35,6 +37,10 @@ class FollowUpInput(BaseModel):
     reply_kind: ReplyKind = Field(..., description="What the insurer did since the first appeal.")
     first_appeal_date: Optional[str] = Field(None, description="Date the first appeal was sent (YYYY-MM-DD). Optional.")
     reply_date: Optional[str] = Field(None, description="Date of the insurer's reply (YYYY-MM-DD). Optional.")
+    papers_enclosed: List[PaperName] = Field(
+        default_factory=list, max_length=30, description="ASKED_FOR_PAPERS: the papers sent with this letter, only those the person says they have."
+    )
+    papers_to_follow: List[PaperName] = Field(default_factory=list, max_length=30, description="ASKED_FOR_PAPERS: asked for, and not there yet.")
 
     @field_validator("first_appeal_date", "reply_date", mode="before")
     @classmethod
@@ -52,7 +58,7 @@ class FollowUpInput(BaseModel):
             raise ValueError("Use a real calendar date in the form YYYY-MM-DD.") from None
         if parsed.isoformat() != value:
             raise ValueError("Use a real calendar date in the form YYYY-MM-DD.")
-        if parsed > date.today():
+        if parsed > india_today():
             raise ValueError("A date in the past, please: this letter records what already happened.")
         return value
 
@@ -83,6 +89,11 @@ _T = {
         "kind_NEW_REASON": "You replied{when} and gave a different reason.",
         "kind_PART_PAID": "You replied{when} and paid part of the claim.",
         "kind_NO_REPLY": "I have not received a reply to that letter.",
+        "kind_ASKED_FOR_PAPERS": "You replied{when} and asked for more papers.",
+        "enclosed": "PAPERS ENCLOSED:",
+        "to_follow": "PAPERS I AM STILL TRYING TO GET:",
+        "from_hospital": "If the hospital holds any of these, please collect them from the hospital.",
+        "decide": "Please decide the claim in writing on these papers. If you still need another one, please name it and say why.",
         "to": "TO:\nThe Grievance Redressal Officer (GRO)",
         "subject": "SUBJECT: Reply to your response about the claim under Policy No. {policy}",
         "claim_ref": "Claim No: {claim}",
@@ -117,6 +128,11 @@ _T = {
         "kind_NEW_REASON": "आपने{when} उत्तर दिया और एक अलग कारण बताया।",
         "kind_PART_PAID": "आपने{when} उत्तर दिया और दावे का कुछ भाग चुकाया।",
         "kind_NO_REPLY": "मुझे उस पत्र का कोई उत्तर नहीं मिला है।",
+        "kind_ASKED_FOR_PAPERS": "आपने{when} उत्तर दिया और कुछ और कागज़ माँगे।",
+        "enclosed": "संलग्न कागज़:",
+        "to_follow": "जो कागज़ मैं अभी जुटा रहा/रही हूँ:",
+        "from_hospital": "यदि इनमें से कोई अस्पताल के पास है, तो कृपया उसे अस्पताल से लें।",
+        "decide": "कृपया इन कागज़ों के आधार पर दावे का लिखित निर्णय दें। यदि कोई और कागज़ चाहिए, तो कृपया उसका नाम और कारण बताएँ।",
         "to": "प्रति:\nशिकायत निवारण अधिकारी (GRO)",
         "subject": "विषय: पॉलिसी संख्या {policy} के अंतर्गत दावे पर आपके उत्तर का जवाब",
         "claim_ref": "दावा संख्या: {claim}",
@@ -151,6 +167,11 @@ _T = {
         "kind_NEW_REASON": "तुम्ही{when} उत्तर दिले आणि वेगळे कारण दिले.",
         "kind_PART_PAID": "तुम्ही{when} उत्तर दिले आणि दाव्याचा काही भाग दिला.",
         "kind_NO_REPLY": "मला त्या पत्राचे कोणतेही उत्तर मिळालेले नाही.",
+        "kind_ASKED_FOR_PAPERS": "तुम्ही{when} उत्तर दिले आणि आणखी कागदपत्रे मागितली.",
+        "enclosed": "सोबत जोडलेली कागदपत्रे:",
+        "to_follow": "मी अजून मिळवत असलेली कागदपत्रे:",
+        "from_hospital": "यापैकी काही रुग्णालयाकडे असल्यास कृपया ती रुग्णालयाकडून घ्यावीत.",
+        "decide": "कृपया या कागदपत्रांच्या आधारे दाव्याचा लेखी निर्णय द्यावा. आणखी कोणते कागदपत्र हवे असल्यास कृपया त्याचे नाव आणि कारण सांगावे.",
         "to": "प्रति:\nतक्रार निवारण अधिकारी (GRO)",
         "subject": "विषय: पॉलिसी क्र. {policy} अंतर्गत दाव्यावरील तुमच्या उत्तराला प्रतिसाद",
         "claim_ref": "दावा क्रमांक: {claim}",
@@ -278,6 +299,12 @@ def draft_follow_up(data: FollowUpInput, language: str = "en") -> FollowUpResult
     ]
     if not changes:
         parts[-1] += "\n" + t["reason_same"].format(now=_quote(b.denial_reason_raw))
+    if data.reply_kind == "ASKED_FOR_PAPERS":
+        if data.papers_enclosed:
+            parts.append(t["enclosed"] + "\n" + "\n".join(f"- {p}" for p in data.papers_enclosed))
+        if data.papers_to_follow:
+            parts.append(t["to_follow"] + "\n" + "\n".join(f"- {p}" for p in data.papers_to_follow) + "\n" + t["from_hospital"])
+        parts.append(t["decide"])
     if now.outcome == "GROUNDS_FOUND":
         parts.append(f'{t["grounds"]}\n{now.grounds}')
         rules = "\n".join(f"- {r.clause_reference} ({r.statute_or_circular}): {r.violation_summary}" for r in now.violations)
