@@ -1,6 +1,6 @@
 # ADR-067: Matching a medicine by separate facts, and checking a whole bill
 
-- **Status:** Proposed (2026-12-29). Plan items M3 and M5.
+- **Status:** Accepted (2026-12-29). Plan items M3 and M5.
 - **Date:** 2026-12-29
 - **Builds on:** ADR-012 (price basis), ADR-032 (dated prices, never scaled), ADR-011 (trust gate), ADR-018 (layers)
 

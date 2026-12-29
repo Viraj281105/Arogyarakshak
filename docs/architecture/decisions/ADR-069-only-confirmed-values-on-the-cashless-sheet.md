@@ -1,6 +1,6 @@
 # ADR-069: Only confirmed values on the cashless sheet, each file read back, and what follows the request
 
-- **Status:** Proposed (2026-12-29). Plan items P2, P4 and P7.
+- **Status:** Accepted (2026-12-29). Plan items P2, P4 and P7.
 - **Date:** 2026-12-29
 - **Builds on:** ADR-011 (readiness), ADR-018 (services), ADR-041 (claim record), ADR-046 (refused cashless requests)
 
@@ -34,7 +34,7 @@ asked a question or refused, the app had no next step.
 
 ## Consequences
 - **The phone app must change before its next release.** It has no box for diagnosis or cost and relied on the automatic filling, so its request
-  is refused until it has a confirm step.
+  is refused until it has a confirm step. *Done on 29 December 2026; a phone with an older version still gets the refusal, so server and app go out together.*
 - The server cannot see a click. It treats a value that is sent as confirmed; each app must ask.
 - `FactSource` has no value for "read from a document, then confirmed", so such values are kept as `typed`.
 - The sheet is still not an official form. The official one is plan item P1.

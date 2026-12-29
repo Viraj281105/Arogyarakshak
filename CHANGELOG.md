@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BimaNyay finds the cited clause in your own policy** (ADR-066, web). Give it the policy as a PDF, photo or text, and it shows the clause word for word with its page, beside what the insurer wrote. If the number
+  stands in several places, or number and title do not belong together, it shows that and picks nothing. The policy is not stored.
+- **DawaCheck checks a whole medicine bill** (ADR-067, web). Type the lines or take them from your documents, confirm them, and see the sum paid above the price ceilings, with every line that was not compared and why.
+- **DaaviSetu shows where each value comes from and waits for your yes** (ADR-069), on web and phone. It says what is still missing, and the diagnosis, treatment and cost can be left for the hospital.
+- **The full standard cashless form** with all 92 fields (ADR-074, web), on our own paper. You fill only the family's part. The 2019 version is used; we could not confirm that it is still in force.
+- **After the cashless request** (ADR-069), on web and phone: a draft reply when the insurer asks a question, and a refused request goes to BimaNyay with the details you confirmed.
+- **SchemeSetu asks one question at a time** (ADR-068) and gives one clear answer for each scheme: you qualify, you do not, or the one step that decides it. It adds what to carry, what to ask, a page to print, and what to do when refused.
+- **A scorecard for every module** (ADR-071), `docs/evaluation/scorecard.md`: what is covered, what was measured, and how old each reference list is. A release stops when a list is past the date for another look.
+- API: `POST /bimanyay/policy-clause/find`, `POST /dawacheck/check-bill`, `POST /schemesetu/household-check`; under `/daavisetu/cases/{id}/claim`: `/progress`, `/question`, `/refused`, `/standard-form`.
 - **SchemeSetu follows the Maharashtra order itself** (ADR-073), read page by page. A ration card of any colour counts; without one it names the certificate to bring. It asks about the special groups, says that a family
   is in one scheme only and is checked for PM-JAY first, and names the complaint committees after a refusal.
 - **Look for a treatment in Maharashtra's list** of 2,399 (web), in English, Hindi or Marathi. It shows the closest entries as printed, with number and page. An entry is not an approval, and the list has no amounts.
@@ -38,6 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `data/legal_sources/`: for every BimaNyay rule and deadline, the official text, its link, the clause and the page.
 
 ### Changed
+- **DaaviSetu no longer fills empty boxes by itself** (ADR-069). `POST /daavisetu/cases/{id}/claim` refuses a sheet with a value nobody confirmed. **Release the server and the phone app together:** phones with an older version
+  get a refusal for the cashless sheet. Sheets made before must be checked once more before they can be downloaded.
+- **Every DaaviSetu PDF is read back before you get it.** If a value came out wrong, cut off or not at all, there is no file, and the message names the box.
+- **DawaCheck gives a price only when ingredients, strength, form and release form all agree** (ADR-067). A combination is no longer priced as one of its parts, so more medicines are asked about or not compared.
+- On the phone all requests that wait for a connection share one queue. A cashless sheet the server refuses is shown, not dropped, and its values can be put back. The Android bundle is about 216 KB smaller (ADR-070).
 - **Every number in an AI-drafted letter must have a source** (ADR-056). Before, only numbers next to a known word such as Rs, days or Section were checked. An attachment that does not
   exist, an unnamed study and an unnamed guideline now also stop a draft. The person then gets the standard letter.
 - **The letter to the hospital is compared with the audit line by line** (ADR-056). If a figure differs, no letter is handed over.
@@ -46,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A BimaNyay check without a case keeps one saved record for each policy number, not one for every check.
 
 ### Fixed
+- The name of a medicine that is not in the price list was written to the server log. The log now keeps only the route and the status.
+- A refused form on the web showed raw code instead of the sentence for the person.
 - On the phone, an amount typed with commas ("1,20,000") was sent as 1. It is now read whole, and text that is not an amount is refused with a message.
 - **Letters about a late claim quoted a circular that was replaced in 2024.** It is now used only for letters from before 5 September 2024.
 - The Bima Bharosa date was counted with 15 days, which no source supports. IRDAI gives the insurer two weeks, so it is 14 days, and the text no longer calls it a review by IRDAI. The web page also showed 15 days for the grievance officer until a date was entered; that is 14 too.

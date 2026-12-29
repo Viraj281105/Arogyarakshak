@@ -21,7 +21,7 @@
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
 - **Newest (2026-12-29, plan items S2, S4 and the phone's scheme questions — local branch `feat/sprint-wave-1`, not pushed):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
-  and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-071, ADR-074) gets its entry when the wave is reviewed as a whole. Next: wave 1 in the running app, then the reviews.
+  and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-071, ADR-074) was tried in the running app and reviewed on 29 December; see section 8. Next: push and pull request (needs the maintainer), then I6.
 - **Before that (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
   **No unseen score for this change.** Details in section 8. Next: I5 (the clause in the person's own policy); K5b needs a decision.
 - **Before that (2026-12-28, plan item K5, masking — branch `feat/kadi-masking-unlabelled`, on top of PR 275):** names, record numbers, phones and home addresses without a usual label are masked (ADR-065). Scored once on 36 unseen invented documents:
@@ -249,6 +249,16 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-29) — Wave 1 as a whole: tried in the running app and reviewed (local branch `feat/sprint-wave-1`)
+- **What is on the branch:** I5 the cited clause in the person's policy (ADR-066), M3 and M5 exact medicine matching and the whole bill (ADR-067), S3 and S7 scheme questions and desk visit (ADR-068), P2, P4 and P7 confirmed cashless sheet and what
+  follows it (ADR-069), P1 the 92-field standard form (ADR-074), room in the phone bundle (ADR-070), F2 and F4 scorecard and dated data (ADR-071), S2 and S4 (ADR-073, entry below). New routes are in `CHANGELOG.md`.
+- **Found by the review and fixed, each with a test that failed first:** a policy repeating one heading many times took minutes (`kadi/policy_document`: parents are worked out in one pass, items are followed one at a time; 3,000 random policies gave the
+  same answers before and after); the name of an unlisted medicine reached the log (`app/main.py`, older than this branch); a refused form showed raw code on the web (`lib/apiFetch.ts`); medicine lines stayed when the person opened another case.
+- **Evaluation gate:** the baseline was made again, because the scheme passages and their labels changed with the order (`docs/evaluation/phase4-harnesses.md`). The search code did not change.
+- **Checked:** all API, package, web, phone and root tests, both size budgets, import contracts; DawaCheck, DaaviSetu and BimaNyay in a browser with invented documents, English and Marathi at phone width; every new route refuses a visitor who is not
+  signed in; no typed text in the log or the database. **Not checked:** the phone app on a phone, a real policy, bill, form desk or scheme desk.
+- **Watch out:** release server and phone app together (older phones get their cashless sheet refused). Hindi and Marathi wording is unreviewed. Server messages are in English (issue 189). A scanned policy is read for its first 6 pages.
 
 ### Task (2026-12-29) — SchemeSetu: the Maharashtra order, its list of treatments, and the phone (S2, S4, local branch `feat/sprint-wave-1`)
 - **Rules** (`packages/schemesetu/schemesetu/rules.py`, `household.py`, `desk_visit.py`): ration card of any colour, certificate without one, special groups, one of the two schemes, no PM-JAY in West Bengal. Every rule was compared with the page image.

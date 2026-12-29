@@ -1,6 +1,6 @@
 # ADR-074: The full standard cashless form, on our own paper
 
-- **Status:** Proposed (2026-12-29). Plan item P1.
+- **Status:** Accepted (2026-12-29). Plan item P1.
 - **Date:** 2026-12-29
 - **Builds on:** ADR-069 (only confirmed values, each file read back)
 
