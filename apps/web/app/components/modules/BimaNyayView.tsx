@@ -17,8 +17,6 @@ import { RejectionQuestions, RejectionTypeOptions } from "./bimanyay/RejectionQu
 import { SlaTimeline } from "./bimanyay/SlaTimeline";
 import { NextStep } from "./bimanyay/NextStep";
 import { NextQuestion } from "./bimanyay/NextQuestion";
-import { FollowUpLetter } from "./bimanyay/FollowUpLetter";
-import type { AnalyzedFacts } from "./bimanyay/followUp";
 import type { DisputeAuditResult, GrievanceTrackerResponse } from "./bimanyay/types";
 import { InsuranceShieldIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
@@ -28,12 +26,17 @@ import { confirmedTotal, type ConfirmedLetter } from "../../lib/confirmFacts";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
 import {
   afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, isFromCase, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields,
-  type Asked, type AskedFacts, type ClaimFact, type ClaimFactInput, type FactKey, type QuestionKey, type RejectionAnswers,
+  type AppealFacts, type Asked, type AskedFacts, type ClaimFact, type ClaimFactInput, type FactKey, type QuestionKey, type RejectionAnswers,
 } from "../../shared/api-client";
 import { rejectionTypeNames } from "../../lib/rejectionWords";
 
 // Only for a letter that names a clause, so it is not part of the first load.
 const PolicyClauseCheck = dynamic(() => import("./bimanyay/PolicyClauseCheck").then((m) => m.PolicyClauseCheck), {
+  loading: () => <LazyPanel minHeight="12rem" />,
+});
+
+// Used once the first complaint is out, which is usually another visit.
+const DisputePath = dynamic(() => import("./bimanyay/DisputePath").then((m) => m.DisputePath), {
   loading: () => <LazyPanel minHeight="12rem" />,
 });
 
@@ -92,8 +95,8 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
   // restarts the upload step when the person walks away from the check screen.
   const [lettersApplied, setLettersApplied] = useState<number | null>(null);
   const [uploadKey, setUploadKey] = useState(0);
-  // Exactly what the first analysis was sent with: the follow-up letter compares the insurer's newest letter to it.
-  const [analyzedFacts, setAnalyzedFacts] = useState<AnalyzedFacts | null>(null);
+  // Exactly what the first analysis was sent with: what follows the first complaint is compared with it.
+  const [analyzedFacts, setAnalyzedFacts] = useState<AppealFacts | null>(null);
   // One question at a time after a check (ADR-060): what was asked since the last full check, the result those questions
   // came from (it stays on screen while the check runs again), and which question started the check that is running.
   const [asked, setAsked] = useState<Asked>(NOTHING_ASKED);
@@ -215,7 +218,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     if (!bimaNyayFormComplete) return;
     const { denialCategory, replyDate, policyAgeYears, fraudAlleged, clauseCited, rejection } = now;
     setLastAnswer(answered);
-    const facts: AnalyzedFacts = {
+    const facts: AppealFacts = {
       policy_number: policyNumber,
       insurer_name: insurerName,
       policy_age_years: parseFloat(policyAgeYears) || 0,
@@ -545,10 +548,11 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
 
       {/* Also without a check on this visit: the insurer's reply usually comes days later. */}
       {((result && analyzedFacts) || appealFacts(saved)) && (
-        <FollowUpLetter
+        <DisputePath
           key={`${caseId ?? ""}:${result ? JSON.stringify(analyzedFacts) : ""}`}
           saved={saved}
           checkedNow={result ? analyzedFacts : null}
+          sentOn={startDate}
           currentLang={currentLang}
           caseToken={caseToken}
         />
