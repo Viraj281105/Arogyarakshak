@@ -4,7 +4,7 @@ import random
 import time
 from datetime import date
 
-import pymupdf
+import fitz
 import pytest
 
 from daavisetu import standard_form_pdf as paper
@@ -28,7 +28,7 @@ def _words(answers):
 
 
 def _text(pdf):
-    return " ".join(" ".join(page.get_text() for page in pymupdf.open(stream=pdf, filetype="pdf")).split())
+    return " ".join(" ".join(page.get_text() for page in fitz.open(stream=pdf, filetype="pdf")).split())
 
 
 def _refused(answers):
@@ -57,7 +57,7 @@ def test_the_order_on_the_paper_is_the_order_of_the_form():
 
 
 def test_the_paper_says_what_it_is_and_what_is_not_known():
-    pdf = pymupdf.open(stream=checked_standard_form("CLAIM-1", {}), filetype="pdf")
+    pdf = fitz.open(stream=checked_standard_form("CLAIM-1", {}), filetype="pdf")
     text = " ".join(pdf[0].get_text().split())
     assert SOURCE.circular in text and "still in force" in text
     assert all("This is not an IRDAI or insurer form." in " ".join(page.get_text().split()) for page in pdf)
