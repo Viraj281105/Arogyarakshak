@@ -1,3 +1,4 @@
+import { filePart, UPLOAD_TIMEOUT_MS, type PhoneFile } from './filePart';
 import { apiClient } from './client';
 import { billLinePaths, type components, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
@@ -59,15 +60,11 @@ export const api = {
 
     uploadDocument: async (
       caseId: string,
-      fileBlobOrUri: Blob | { uri: string; name: string; type: string }
+      file: Blob | PhoneFile
     ) => {
       const formData = new FormData();
-      if ('uri' in fileBlobOrUri) {
-        formData.append('file', fileBlobOrUri as any);
-      } else {
-        formData.append('file', fileBlobOrUri);
-      }
-      return apiClient.post<UploadResponse>(`/api/v1/kadi/cases/${caseId}/upload`, formData);
+      formData.append('file', 'uri' in file ? await filePart(file) : file);
+      return apiClient.post<UploadResponse>(`/api/v1/kadi/cases/${caseId}/upload`, formData, { timeoutMs: UPLOAD_TIMEOUT_MS });
     },
 
     getCase: (caseId: string) =>

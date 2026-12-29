@@ -1,5 +1,6 @@
 import type { components } from '../shared/api-client';
 import { apiClient } from '../api/client';
+import { filePart, UPLOAD_TIMEOUT_MS } from '../api/filePart';
 import { msg } from '../translations/tr';
 
 /**
@@ -67,9 +68,9 @@ export const RETRYABLE: readonly LetterProblemKind[] = ['busy', 'offline', 'othe
 /** Uploads one photographed letter and returns what was read. Throws {@link LetterReadError}; never partial data. */
 export async function readDenialLetter(photo: { uri: string; mimeType?: string }): Promise<DenialLetterRead> {
   const form = new FormData();
-  form.append('file', { uri: photo.uri, name: `letter_${Date.now()}.jpg`, type: photo.mimeType || 'image/jpeg' } as any);
+  form.append('file', await filePart({ uri: photo.uri, name: `letter_${Date.now()}.jpg`, type: photo.mimeType || 'image/jpeg' }));
   try {
-    return await apiClient.post<DenialLetterRead>(LETTER_PATH, form);
+    return await apiClient.post<DenialLetterRead>(LETTER_PATH, form, { timeoutMs: UPLOAD_TIMEOUT_MS });
   } catch (e) {
     throw letterErrorFor((e as { statusCode?: number }).statusCode);
   }
