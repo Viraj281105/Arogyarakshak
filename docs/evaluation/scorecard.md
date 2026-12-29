@@ -153,6 +153,7 @@ How to read a figure:
 | What | Count | Counted from | Remark |
 |---|---|---|---|
 | Fields on our own information sheet | 6 | `daavisetu.schema.FORM_SECTIONS` | our own layout, not an insurer's form |
+| Fields of the standard cashless form | 92 | `daavisetu.standard_form.FIELDS` | 20 for the family, the others stay empty for the doctor and the hospital |
 | Insurers' forms in the package | 0 | PDF files in packages/daavisetu/daavisetu |  |
 | Items on the general checklist | 7 | `daavisetu.readiness.BASELINE_ITEMS` | written by the team, not reviewed |
 
@@ -182,6 +183,7 @@ Every list the app relies on. No source read so far names an end date, so each "
 | Prescription short forms | Usual medical short forms; no document is recorded | not applicable | 16 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person | nobody yet |  |
 | Who can use a scheme | Government pages, each with its link | each row has its own | 2 | 2 (link to the page) | not stated | 2027-03-12 | Our own choice: 180 days after the pages were read | nobody yet | 1 scheme has an open gap: the order itself was not read |
 | Fields and checklist before admission | The team's own list; no outside source | not applicable | 13 | 0 (none) | not stated | 2027-04-01 | Our own yearly check. The list waits for a review by a qualified person (a hospital billing desk) | nobody yet |  |
+| Fields of the standard cashless form | IRDAI circular IRDA/HLT/REG/CIR/86/05/2019, Part C | 2019-05-27 | 92 | 92 (page of the circular) | not stated | 2027-04-01 | Our own yearly check. We have not found a statement that this version is still in force. Your hospital or insurer may use another one. | nobody yet |  |
 
 Word lists that only help to recognise wording (rejection reasons, names, kinds of charges) are not in this table.
 

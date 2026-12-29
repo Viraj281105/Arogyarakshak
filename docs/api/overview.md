@@ -144,6 +144,8 @@ statutory template rather than an LLM draft grounded in the case.
 |---|---|---|---|
 | `POST` | `/api/v1/daavisetu/cases/{case_id}/claim` | Submits and persists the pre-auth form | `200 OK` |
 | `GET` | `/api/v1/daavisetu/cases/{case_id}/claim/pdf` | Downloads the Annexure-B PDF rendered from the submitted claim | `200 OK (application/pdf)` |
+| `GET` | `/api/v1/daavisetu/cases/{case_id}/claim/standard-form` | The 92 fields of the standard cashless form, who fills each one, and what waits for a yes (ADR-074) | `200 OK` |
+| `POST` | `/api/v1/daavisetu/cases/{case_id}/claim/standard-form` | That form as a PDF on our own paper. Answers are not stored; `409` without a confirmed sheet, `422` names refused fields | `200 OK (application/pdf)` |
 
 The POST persists the submitted form to `daavisetu_claims` (one row per case; re-submitting
 updates it). The PDF renders **only** from that persisted claim — no field is re-derived or

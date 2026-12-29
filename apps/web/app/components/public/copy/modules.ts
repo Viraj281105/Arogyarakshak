@@ -118,6 +118,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
       "Builds a readiness checklist of the kinds of documentation commonly requested, and marks each found or missing from the case's own evidence.",
       "Keeps every clinical fact at \"needs clinical confirmation\" until a named reviewer confirms it. Software never marks a clinical fact as satisfied.",
       "Puts the case and the policy details you enter on an information sheet (PDF) for the hospital's insurance desk. It is not an official form.",
+      "Prints the full standard cashless form on our own paper: you fill your part, and the boxes of the doctor and the hospital stay empty. It is not an official form, and you sign on the hospital's own.",
       "Compares the estimated cost with the sum insured you declare, and says nothing about the limit if you declare none.",
       "Fills your insurer's own fillable PDF if you supply it, and builds a ZIP with a manifest that lists what is not included.",
       "Lets you password-protect the PDF or ZIP in your browser before saving it.",

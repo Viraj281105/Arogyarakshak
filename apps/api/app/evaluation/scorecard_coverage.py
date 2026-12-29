@@ -98,11 +98,13 @@ def _schemesetu() -> List[Count]:
 
 
 def _daavisetu() -> List[Count]:
-    from daavisetu import readiness, schema
+    from daavisetu import readiness, schema, standard_form
 
     forms = [path for path in (ROOT / "packages" / "daavisetu" / "daavisetu").rglob("*.pdf")]
     return [
         Count("Fields on our own information sheet", len(schema.FORM_SECTIONS), "daavisetu.schema.FORM_SECTIONS", "our own layout, not an insurer's form"),
+        Count("Fields of the standard cashless form", len(standard_form.FIELDS), "daavisetu.standard_form.FIELDS",
+              f"{len(standard_form.FAMILY_FIELDS)} for the family, the others stay empty for the doctor and the hospital"),
         Count("Insurers' forms in the package", len(forms), "PDF files in packages/daavisetu/daavisetu"),
         Count("Items on the general checklist", len(readiness.BASELINE_ITEMS), "daavisetu.readiness.BASELINE_ITEMS", "written by the team, not reviewed"),
     ]

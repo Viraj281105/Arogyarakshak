@@ -945,6 +945,12 @@
      "note": "our own layout, not an insurer's form"
     },
     {
+     "what": "Fields of the standard cashless form",
+     "count": 92,
+     "counted_from": "daavisetu.standard_form.FIELDS",
+     "note": "20 for the family, the others stay empty for the doctor and the hospital"
+    },
+    {
      "what": "Insurers' forms in the package",
      "count": 0,
      "counted_from": "PDF files in packages/daavisetu/daavisetu",
@@ -1198,6 +1204,22 @@
    "expires_on": null,
    "review_by": "2027-04-01",
    "review_reason": "Our own yearly check. The list waits for a review by a qualified person (a hospital billing desk)",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "standard_cashless_form",
+   "module": "daavisetu",
+   "name": "Fields of the standard cashless form",
+   "source": "IRDAI circular IRDA/HLT/REG/CIR/86/05/2019, Part C",
+   "effective": "2019-05-27",
+   "rows": 92,
+   "rows_with_place": 92,
+   "place": "page of the circular",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. We have not found a statement that this version is still in force. Your hospital or insurer may use another one.",
    "due": "2027-04-01",
    "reviewed_by": "nobody yet",
    "note": ""
