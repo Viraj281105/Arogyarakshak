@@ -164,24 +164,6 @@ export interface MobileTranslations {
       desc: string;
       statutory: string;
       cta: string;
-      cardTitle: string;
-      income: string;
-      state: string;
-      category: string;
-      medicalNeed: string;
-      checkBtn: string;
-      checking: string;
-      provisionallyEligible: string;
-      needsVerification: string;
-      notEligible: string;
-      howToClaim: string;
-      howToVerify: string;
-      nonDeterminative: string;
-      officialSources: string;
-      noMatches: string;
-      criteriaEvaluated: string;
-      criteriaNotEvaluated: string;
-      provisionalNotice: string;
     };
     dawacheck: {
       title: string;
@@ -374,17 +356,6 @@ export const translations: Record<Language, MobileTranslations> = {
         desc: 'Assess eligibility for PMJAY (National) and MJPJAY (Maharashtra) welfare schemes.',
         statutory: 'AB-PMJAY & MJPJAY 2024 Rules',
         cta: 'Check Scheme Eligibility',
-        cardTitle: 'Government Welfare Eligibility Assessment',
-        income: 'Annual Family Income (₹)',
-        state: 'State of Residence',
-        category: 'Social Category (General / SC / ST / OBC)',
-        medicalNeed: 'Required Medical Procedure / Specialty',
-        checkBtn: 'Check Government Health Schemes',
-        checking: 'Assessing Scheme Guidelines...',
-        needsVerification: 'Verification needed',
-        notEligible: 'Not Eligible',
-        howToClaim: 'How to Claim at Empaneled Hospital:',
-        noMatches: 'No government health scheme matches found for the given criteria.',
       },
       dawacheck: {
         ...sharedCommon.en.modules.dawacheck,
@@ -573,17 +544,6 @@ export const translations: Record<Language, MobileTranslations> = {
         desc: 'पीएमजेएवाई (राष्ट्रीय) और महात्मा फुले (महाराष्ट्र) योजनाओं की पात्रता जांचें।',
         statutory: 'आयुष्मान भारत एवं एमजेपीजेएवाई नियम',
         cta: 'योजना पात्रता जांचें',
-        cardTitle: 'सरकारी स्वास्थ्य योजना पात्रता मूल्यांकन',
-        income: 'वार्षिक पारिवारिक आय (₹)',
-        state: 'निवास का राज्य',
-        category: 'सामाजिक श्रेणी (सामान्य / अजा / अजजा / अपिव)',
-        medicalNeed: 'आवश्यक चिकित्सा उपचार / विशेषज्ञता',
-        checkBtn: 'स्वास्थ्य योजना पात्रता जांचें',
-        checking: 'योजना नियमों की समीक्षा हो रही है...',
-        needsVerification: 'पुष्टि आवश्यक',
-        notEligible: 'पात्र नहीं',
-        howToClaim: 'अस्पताल में लाभ कैसे प्राप्त करें:',
-        noMatches: 'दी गई जानकारी के आधार पर कोई योजना मेल नहीं खाई।',
       },
       dawacheck: {
         ...sharedCommon.hi.modules.dawacheck,
@@ -772,17 +732,6 @@ export const translations: Record<Language, MobileTranslations> = {
         desc: 'पीएमजेएवाय (राष्ट्रीय) आणि महात्मा फुले (महाराष्ट्र) आरोग्य योजनांची पात्रता तपासा.',
         statutory: 'आयुष्मान भारत व एमजेपीजेएवाय नियमावली',
         cta: 'योजना पात्रता तपासा',
-        cardTitle: 'शासकीय आरोग्य योजना पात्रता चाचणी',
-        income: 'वार्षिक कौटुंबिक उत्पन्न (₹)',
-        state: 'राज्य',
-        category: 'सामाजिक प्रवर्ग (खुला / अनु. जाती / अनु. जमाती / इमाव)',
-        medicalNeed: 'आवश्यक वैद्यकीय उपचार / शस्त्रक्रिया',
-        checkBtn: 'शासकीय योजना पात्रता तपासा',
-        checking: 'योजनेच्या अटी तपासल्या जात आहेत...',
-        needsVerification: 'पडताळणी आवश्यक',
-        notEligible: 'अपात्र',
-        howToClaim: 'रुग्णालयात लाभ कसा मिळवावा:',
-        noMatches: 'दिलेल्या माहितीनुसार कोणतीही शासकीय योजना आढळली नाही.',
       },
       dawacheck: {
         ...sharedCommon.mr.modules.dawacheck,

@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { billLinePaths, type DeductionResult } from '../shared/api-client';
+import { billLinePaths, type components, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';
 import { turnOffDeadlineReminders } from '../services/notificationScheduler';
 import type { ClaimBody } from '../services/sheetFields';
@@ -21,8 +21,6 @@ import {
   BimaNyayTimelineRequest,
   BimaNyayTimelineResponse,
   DeductionMatchRequest,
-  SchemeSetuEligibilityRequest,
-  SchemeResult,
   DawaCheckBenchmarkRequest,
   DawaCheckBenchmarkResponse,
   CaseMedicineBenchmark,
@@ -218,8 +216,9 @@ export const api = {
 
   // SchemeSetu Welfare Eligibility
   schemesetu: {
-    checkEligibility: (data: SchemeSetuEligibilityRequest) =>
-      apiClient.post<SchemeResult[]>('/api/v1/schemesetu/eligibility', data),
+    // Sends only what was answered; the server keeps nothing (ADR-068).
+    householdCheck: (answers: components['schemas']['HouseholdAnswers']) =>
+      apiClient.post<components['schemas']['HouseholdCheck']>('/api/v1/schemesetu/household-check', answers),
 
     // Consent-bounded: the API refuses (403) unless the case was created with consent (#92).
     saveIncomeProfile: (caseId: string, data: IncomeProfileRequest) =>
