@@ -127,11 +127,12 @@ def _bimanyay() -> List[ReferenceSet]:
 def _others() -> List[ReferenceSet]:
     from daavisetu import readiness, schema
     from dawacheck import prescription_translator, reference_data
-    from schemesetu import thresholds
+    from schemesetu import thresholds, treatments
 
     medicines = list(reference_data.NPPA_REFERENCE_DATA.values())
     schemes = thresholds.SCHEME_CRITERIA
     pages = [page for scheme in schemes for page in scheme.citations]
+    treatment_rows, treatment_words = treatments.load_treatments(), read_data("schemesetu", "treatment_words")
     return [
         ReferenceSet("nppa_ceilings", "dawacheck", "NPPA ceiling prices", reference_data.REFERENCE_SOURCE, ", ".join(sorted({row["effective_from"] for row in medicines})), len(medicines),
                      sum(bool(row.get("so_number") and row.get("so_date")) for row in medicines), "order number and date", reference_data.NEXT_REVISION,
@@ -143,7 +144,15 @@ def _others() -> List[ReferenceSet]:
         ReferenceSet("scheme_criteria", "schemesetu", "Who can use a scheme", "Government pages, each with its link", "each row has its own", len(schemes),
                      sum(bool(scheme.citations) for scheme in schemes), "link to the page", min(date.fromisoformat(page.retrieved_on) for page in pages) + SCHEME_PAGES_HOLD,
                      f"Our own choice: {SCHEME_PAGES_HOLD.days} days after the pages were read",
-                     note=f"{sum(bool(scheme.verification_gaps) for scheme in schemes)} scheme has an open gap: the order itself was not read"),
+                     note=f"{sum(bool(scheme.verification_gaps) for scheme in schemes)} scheme has an open gap: its order does not say whether a family living in another state is covered"),
+        ReferenceSet("mjpjay_treatments", "schemesetu", "Treatments in the Maharashtra scheme", thresholds.MJPJAY_ORDER_2025.document,
+                     f"{thresholds.MJPJAY_ORDER_2025.date}, the date of the order; it names no start date", len(treatment_rows),
+                     sum(bool(row.number and row.page) for row in treatment_rows), "serial number and page",
+                     date.fromisoformat(thresholds.ORDERS_READ_ON) + SCHEME_PAGES_HOLD, f"Our own choice: {SCHEME_PAGES_HOLD.days} days after the order was read",
+                     note="156 rows were compared with the page inside the team: no error. The press reported a newer order in October 2026 that nobody here has found",
+                     files=(_data_path("schemesetu", "mjpjay_treatments"),)),
+        ReferenceSet("treatment_words", "schemesetu", "Everyday words for the treatments", _OWN_LIST, "not applicable", len(treatment_words["words"]), 0, "none",
+                     YEARLY_CHECK, _WAITS, note="Marked in the file as not clinically reviewed", files=(_data_path("schemesetu", "treatment_words"),)),
         ReferenceSet("preauth_sheet", "daavisetu", "Fields and checklist before admission", _OWN_LIST, "not applicable", len(schema.FORM_SECTIONS) + len(readiness.BASELINE_ITEMS), 0, "none",
                      YEARLY_CHECK, _WAITS + " (a hospital billing desk)"),
     ]

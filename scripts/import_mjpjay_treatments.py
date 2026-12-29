@@ -23,6 +23,7 @@ OUT = ROOT / "packages" / "schemesetu" / "schemesetu" / "data" / "mjpjay_treatme
 FIELDS = ("number", "speciality", "package", "procedure", "page", "government_only")
 HEAD = {
     "document": "Government of Maharashtra order (GR) मफुयो-2025/ई-1044494/MJPJAY & AB-PMJAY, 4 November 2025, Annexures 1 and 2",
+    "date": "2025-11-04",
     "link": "https://gr.maharashtra.gov.in/gr/202511041057022117/mr",
     "made_by": "scripts/import_mjpjay_treatments.py --write. Do not edit by hand.",
     "notes": "Names as printed, with the order's own spelling. 'number' is the serial number in Annexure 1: the order prints no treatment code and "
