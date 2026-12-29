@@ -3432,6 +3432,340 @@
         "title": "DisputeAuditResult",
         "type": "object"
       },
+      "DisputeInput": {
+        "properties": {
+          "answer": {
+            "default": "NOTHING_YET",
+            "description": "What the insurer answered to that complaint, as the person says.",
+            "enum": [
+              "NOTHING_YET",
+              "REFUSED",
+              "PART_PAID",
+              "PAID",
+              "ASKED_FOR_PAPERS"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "answer_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date the person received the answer (YYYY-MM-DD). Needed for every answer except NOTHING_YET.",
+            "title": "Answer On"
+          },
+          "complaint_sent_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date the person sent the written complaint to the insurer (YYYY-MM-DD). Null: not sent, or not known.",
+            "title": "Complaint Sent On"
+          },
+          "court_case": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether a court, consumer commission or arbitrator has or had the same matter. Null: not said.",
+            "title": "Court Case"
+          },
+          "earlier": {
+            "$ref": "#/components/schemas/ClaimDenialInput",
+            "description": "The facts the first complaint was based on."
+          },
+          "new_reason": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "REFUSED or PART_PAID: whether the insurer gave another reason than before. Null: not said.",
+            "title": "New Reason"
+          },
+          "now": {
+            "$ref": "#/components/schemas/ClaimDenialInput",
+            "description": "The newest facts. The same as `earlier` when the insurer gave nothing new."
+          },
+          "papers_asked_for": {
+            "description": "ASKED_FOR_PAPERS: the papers, as the insurer's message names them.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Papers Asked For",
+            "type": "array"
+          },
+          "papers_held": {
+            "description": "Keys of the papers the person says they have.",
+            "items": {
+              "maxLength": 220,
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Papers Held",
+            "type": "array"
+          },
+          "papers_wanted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ASKED_FOR_PAPERS: the date the insurer's message gives (YYYY-MM-DD). It may lie ahead.",
+            "title": "Papers Wanted By"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Andhra Pradesh",
+                  "Arunachal Pradesh",
+                  "Assam",
+                  "Bihar",
+                  "Chhattisgarh",
+                  "Goa",
+                  "Gujarat",
+                  "Haryana",
+                  "Himachal Pradesh",
+                  "Jharkhand",
+                  "Karnataka",
+                  "Kerala",
+                  "Madhya Pradesh",
+                  "Maharashtra",
+                  "Manipur",
+                  "Meghalaya",
+                  "Mizoram",
+                  "Nagaland",
+                  "Odisha",
+                  "Punjab",
+                  "Rajasthan",
+                  "Sikkim",
+                  "Tamil Nadu",
+                  "Telangana",
+                  "Tripura",
+                  "Uttar Pradesh",
+                  "Uttarakhand",
+                  "West Bengal",
+                  "Andaman and Nicobar Islands",
+                  "Chandigarh",
+                  "Dadra and Nagar Haveli and Daman and Diu",
+                  "Delhi",
+                  "Jammu and Kashmir",
+                  "Ladakh",
+                  "Lakshadweep",
+                  "Puducherry"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "State or union territory where the person lives. Used for the Ombudsman's office only, never stored.",
+            "title": "State"
+          }
+        },
+        "required": [
+          "earlier",
+          "now"
+        ],
+        "title": "DisputeInput",
+        "type": "object"
+      },
+      "DisputeLetter": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "COMPLAINT",
+              "BIMA_BHAROSA",
+              "INSURER_REPLY",
+              "OMBUDSMAN_STATEMENT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "DisputeLetter",
+        "type": "object"
+      },
+      "DisputePlan": {
+        "description": "One next step, its letter and papers, and whether the Ombudsman can take the case.",
+        "properties": {
+          "changes": {
+            "description": "What differs from the first complaint, from the facts only.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "hearing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HearingNotes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Notes for a hearing, to print. Null while the Ombudsman cannot take the case, or a question is open."
+          },
+          "letters": {
+            "description": "The letter of this step first, then any other that is already possible. Empty when none is due, or a question comes first.",
+            "items": {
+              "$ref": "#/components/schemas/DisputeLetter"
+            },
+            "title": "Letters",
+            "type": "array"
+          },
+          "new_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "no_longer_relied_on": {
+            "description": "Provisions the first complaint used that the newest facts no longer support.",
+            "items": {
+              "type": "string"
+            },
+            "title": "No Longer Relied On",
+            "type": "array"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeAnswer"
+          },
+          "ombudsman": {
+            "$ref": "#/components/schemas/OmbudsmanCheck"
+          },
+          "papers": {
+            "items": {
+              "$ref": "#/components/schemas/PaperItem"
+            },
+            "title": "Papers",
+            "type": "array"
+          },
+          "questions": {
+            "description": "What the person still has to say, first one first.",
+            "items": {
+              "enum": [
+                "complaint_sent_on",
+                "new_reason",
+                "court_case",
+                "repayment_claim_sent",
+                "state"
+              ],
+              "type": "string"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "step": {
+            "$ref": "#/components/schemas/DisputeStep"
+          }
+        },
+        "required": [
+          "step",
+          "papers",
+          "ombudsman",
+          "office"
+        ],
+        "title": "DisputePlan",
+        "type": "object"
+      },
+      "DisputeStep": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "SEND_COMPLAINT",
+              "WAIT_FOR_INSURER",
+              "BIMA_BHAROSA",
+              "SEND_PAPERS",
+              "SAY_IF_REASON_IS_NEW",
+              "ANSWER_NEW_REASON",
+              "ANSWER_QUESTIONS",
+              "SEND_REPAYMENT_CLAIM",
+              "OMBUDSMAN",
+              "OMBUDSMAN_LATE",
+              "OTHER_CASE_RUNNING",
+              "CHECK_PAYMENT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The date of this step (YYYY-MM-DD). Null when no source gives one.",
+            "title": "On"
+          },
+          "on_means": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the date is: the end of a period, or the first day something is possible.",
+            "title": "On Means"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "why"
+        ],
+        "title": "DisputeStep",
+        "type": "object"
+      },
       "EarlierFactValue": {
         "properties": {
           "confirmed_at": {
@@ -4287,6 +4621,26 @@
             "$ref": "#/components/schemas/ClaimDenialInput",
             "description": "The facts in the insurer's newest letter. Same shape; with no reply, the same as `earlier`."
           },
+          "papers_enclosed": {
+            "description": "ASKED_FOR_PAPERS: the papers sent with this letter, only those the person says they have.",
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Papers Enclosed",
+            "type": "array"
+          },
+          "papers_to_follow": {
+            "description": "ASKED_FOR_PAPERS: asked for, and not there yet.",
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Papers To Follow",
+            "type": "array"
+          },
           "reply_date": {
             "anyOf": [
               {
@@ -4305,7 +4659,8 @@
               "REJECTED_AGAIN",
               "NEW_REASON",
               "PART_PAID",
-              "NO_REPLY"
+              "NO_REPLY",
+              "ASKED_FOR_PAPERS"
             ],
             "title": "Reply Kind",
             "type": "string"
@@ -4794,6 +5149,59 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HearingNotes": {
+        "description": "One page for the person's own use: facts they checked, and questions they may be asked. No advice and no promise.",
+        "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
+          "footer": {
+            "title": "Footer",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/HearingSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "about",
+          "sections",
+          "footer"
+        ],
+        "title": "HearingNotes",
+        "type": "object"
+      },
+      "HearingSection": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "heading",
+          "lines"
+        ],
+        "title": "HearingSection",
         "type": "object"
       },
       "HouseholdAnswers": {
@@ -6557,6 +6965,33 @@
         "title": "MedicineLineStatus",
         "type": "string"
       },
+      "NewReason": {
+        "description": "A reason the insurer gave only in its answer. It is kept beside the first one, never in its place.",
+        "properties": {
+          "first": {
+            "title": "First",
+            "type": "string"
+          },
+          "looks_like": {
+            "description": "Types of rejection the new words read like, when the chosen type is not among them.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Looks Like",
+            "type": "array"
+          },
+          "now": {
+            "title": "Now",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first",
+          "now"
+        ],
+        "title": "NewReason",
+        "type": "object"
+      },
       "NotChecked": {
         "properties": {
           "check": {
@@ -6597,6 +7032,48 @@
         "title": "NotChecked",
         "type": "object"
       },
+      "OfficeAnswer": {
+        "properties": {
+          "offices": {
+            "items": {
+              "$ref": "#/components/schemas/OmbudsmanOffice"
+            },
+            "title": "Offices",
+            "type": "array"
+          },
+          "official_page": {
+            "title": "Official Page",
+            "type": "string"
+          },
+          "read_on": {
+            "description": "The day the official page was read (YYYY-MM-DD). Offices move: check the page.",
+            "title": "Read On",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "STATE_NOT_GIVEN",
+              "ONE_OFFICE",
+              "SPLIT",
+              "NOT_ON_LIST"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "text",
+          "official_page",
+          "read_on"
+        ],
+        "title": "OfficeAnswer",
+        "type": "object"
+      },
       "OfficialRow": {
         "description": "How one row of the list reads, for the person. Never its price: it is not their medicine.",
         "properties": {
@@ -6624,6 +7101,189 @@
           "unit"
         ],
         "title": "OfficialRow",
+        "type": "object"
+      },
+      "OmbudsmanCheck": {
+        "description": "Whether the Rules' own conditions are met on what the person said. The Ombudsman's office decides.",
+        "properties": {
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/OmbudsmanCondition"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "file_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day of the one year in rule 14(3)(b).",
+            "title": "File By"
+          },
+          "opens_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day a complaint is possible, when only time is missing.",
+            "title": "Opens On"
+          },
+          "safer_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An earlier day, if the year is counted from the first letter or from the complaint.",
+            "title": "Safer By"
+          },
+          "safer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safer Note"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "CONDITIONS_MET",
+              "NOT_YET",
+              "NEEDS_ANSWERS",
+              "LATE",
+              "CANNOT",
+              "NOTHING_LEFT"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "summary",
+          "conditions",
+          "source"
+        ],
+        "title": "OmbudsmanCheck",
+        "type": "object"
+      },
+      "OmbudsmanCondition": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "met",
+              "not_met",
+              "unknown",
+              "note"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "state",
+          "text",
+          "rule"
+        ],
+        "title": "OmbudsmanCondition",
+        "type": "object"
+      },
+      "OmbudsmanOffice": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "area_list_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The official list of wards and areas, where there is one.",
+            "title": "Area List Url"
+          },
+          "centre": {
+            "title": "Centre",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "part_of_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The part of the state it covers, in the words of the official list. Null: all of it.",
+            "title": "Part Of State"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "read_on": {
+            "title": "Read On",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "centre",
+          "address",
+          "phone",
+          "email",
+          "source_url",
+          "read_on"
+        ],
+        "title": "OmbudsmanOffice",
         "type": "object"
       },
       "OpenQuestion": {
@@ -7110,6 +7770,40 @@
           "found"
         ],
         "title": "Paper",
+        "type": "object"
+      },
+      "PaperItem": {
+        "properties": {
+          "from_whom": {
+            "title": "From Whom",
+            "type": "string"
+          },
+          "held": {
+            "description": "Only true when the person said they have it.",
+            "title": "Held",
+            "type": "boolean"
+          },
+          "how_to_get": {
+            "title": "How To Get",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "what",
+          "from_whom",
+          "how_to_get",
+          "held"
+        ],
+        "title": "PaperItem",
         "type": "object"
       },
       "PlaceToGo": {
@@ -10869,6 +11563,70 @@
           }
         },
         "summary": "Read Denial Letter Route",
+        "tags": [
+          "BimaNyay (Insurance Denials)"
+        ]
+      }
+    },
+    "/api/v1/bimanyay/dispute": {
+      "post": {
+        "description": "The next step of a dispute after the first complaint, with the letters and papers for it, the conditions of the Insurance\nOmbudsman, the office for the person's state and notes for a hearing (ADR-076). It never says how a case will end.\nNothing is stored: the dates, the state and the letters exist only for this call.",
+        "operationId": "plan_dispute_route_api_v1_bimanyay_dispute_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputePlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Plan Dispute Route",
         "tags": [
           "BimaNyay (Insurance Denials)"
         ]

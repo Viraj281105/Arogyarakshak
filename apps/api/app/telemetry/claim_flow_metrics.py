@@ -12,6 +12,7 @@ Counters and histograms, on the existing private registry:
 - ``arogya_deduction_matches_total{outcome}``                one_match | several_matches | no_match | too_many
 - ``arogya_deduction_bill_lines``                            histogram of bill lines submitted
 - ``arogya_followup_letters_total{reply_kind,outcome}``      the follow-up letter by what the insurer did
+- ``arogya_dispute_plans_total{step}``                      the next step a dispute was given
 - ``arogya_appeal_analyses_total{category,outcome,language}``
 - ``arogya_deadline_timelines_total{language,tier}``
 
@@ -45,6 +46,9 @@ CATEGORIES = frozenset({"PED_NON_DISCLOSURE", "ROOM_RENT_CAPPING", "INVESTIGATIO
 LANGUAGES = frozenset({"en", "hi", "mr"})
 TIERS = frozenset({"LEVEL_1_GRO", "LEVEL_2_BIMA_BHAROSA", "LEVEL_3_OMBUDSMAN"})
 
+DISPUTE_STEPS = frozenset({"SEND_COMPLAINT", "WAIT_FOR_INSURER", "BIMA_BHAROSA", "SEND_PAPERS", "SAY_IF_REASON_IS_NEW", "ANSWER_NEW_REASON",
+                           "ANSWER_QUESTIONS", "SEND_REPAYMENT_CLAIM", "OMBUDSMAN", "OMBUDSMAN_LATE", "OTHER_CASE_RUNNING", "CHECK_PAYMENT"})
+
 _lock = threading.Lock()
 _bound_registry = None
 _metrics: Optional[Tuple] = None
@@ -66,6 +70,7 @@ def _bind() -> Tuple:
                 Counter("arogya_followup_letters_total", "Follow-up letters by what the insurer did and the result.", ["reply_kind", "outcome"], registry=r),
                 Counter("arogya_appeal_analyses_total", "Denial analyses by category, outcome and language.", ["category", "outcome", "language"], registry=r),
                 Counter("arogya_deadline_timelines_total", "Deadline timelines calculated, by language and current tier.", ["language", "tier"], registry=r),
+                Counter("arogya_dispute_plans_total", "Dispute plans by the next step given.", ["step"], registry=r),
             )
             _bound_registry = r
         return _metrics
@@ -118,6 +123,13 @@ def record_timeline(language: str, tier: str) -> None:
         _bind()[8].labels(_c(language, LANGUAGES), _c(tier, TIERS)).inc()
     except Exception as exc:
         logger.debug("timeline metric not recorded (%s)", type(exc).__name__)
+
+
+def record_dispute(step: str) -> None:
+    try:
+        _bind()[9].labels(_c(step, DISPUTE_STEPS)).inc()
+    except Exception as exc:
+        logger.debug("dispute metric not recorded (%s)", type(exc).__name__)
 
 
 @contextmanager

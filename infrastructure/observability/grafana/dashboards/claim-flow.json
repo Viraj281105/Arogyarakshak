@@ -282,6 +282,15 @@
           "expr": "sum by (reply_kind, outcome) (increase(arogya_followup_letters_total[1h]))",
           "legendFormat": "{{reply_kind}} {{outcome}}",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (step) (increase(arogya_dispute_plans_total[1h]))",
+          "legendFormat": "next step {{step}}",
+          "refId": "B"
         }
       ],
       "fieldConfig": {

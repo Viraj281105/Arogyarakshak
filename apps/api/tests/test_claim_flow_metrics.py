@@ -53,6 +53,17 @@ def test_deduction_followup_analysis_and_timeline_counters():
     assert _samples("arogya_deadline_timelines_total")[(("language", "hi"), ("tier", "LEVEL_1_GRO"))] == 1
 
 
+def test_every_step_of_a_dispute_has_its_own_label():
+    from typing import get_args
+
+    from bimanyay.dispute_models import StepKind
+
+    assert set(get_args(StepKind)) == flow.DISPUTE_STEPS
+    flow.record_dispute("OMBUDSMAN")
+    flow.record_dispute("SYN-POLICY-1")
+    assert _samples("arogya_dispute_plans_total") == {(("step", "OMBUDSMAN"),): 1, (("step", "other"),): 1}
+
+
 def test_recording_never_raises_on_garbage():
     flow.record_letter_read(None, None, states={"x": object()}, quality=5, confidence="high")
     flow.record_deduction_match(None, None)
