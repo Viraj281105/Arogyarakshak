@@ -14,7 +14,7 @@ from typing import Annotated, Any, List, Literal, Mapping, NamedTuple, Optional,
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-from dawacheck.checker import data_source, notification_text
+from dawacheck.checker import data_source, notification_text, special_pack_order
 from dawacheck.matching import MedicineMatch, match_medicine
 from dawacheck.medicine_name import strengths_only
 from dawacheck.price_basis import PAISA, PriceBasis, allowed_amount, units_billed
@@ -90,6 +90,9 @@ class MedicineLineResult(BaseModel):
     ceiling_for_line: Optional[Decimal] = Field(None, description="Ceiling for all the units, before tax.")
     allowed_with_tax: Optional[Decimal] = Field(None, description="The same with the GST allowance; only more than this is above.")
     above_by: Optional[Decimal] = Field(None, description="Amount paid minus `allowed_with_tax`, when above; 0 when not.")
+    special_pack_order: Optional[str] = Field(
+        None, description="Set when the line is above and this order gives packs with special features (a dual chamber bag) a ceiling of their own."
+    )
     # Set for a line that was not compared.
     reason_code: Optional[str] = None
     reason: Optional[str] = None
@@ -146,6 +149,7 @@ def _pack_size(line: MedicineLine, match: MedicineMatch) -> _PackSize:
 
 
 def check_line(line: MedicineLine, number: int = 1, table: Optional[ReferenceTable] = None) -> MedicineLineResult:
+    table = table or current_table()
     match = match_medicine(line.name, strength=line.strength, form=line.form, release=line.release, table=table)
     row = match.row
     if row is None:
@@ -170,6 +174,7 @@ def check_line(line: MedicineLine, number: int = 1, table: Optional[ReferenceTab
         amount_paid=line.amount_paid, listed_as=row.shown, notification=notification_text(row.entry),
         ceiling_per_unit=row.price, ceiling_unit=row.unit, units=bought.units,
         ceiling_for_line=(row.price * bought.units).quantize(PAISA), allowed_with_tax=allowed, above_by=above_by,
+        special_pack_order=special_pack_order(row, table) if above_by else None,
     )
 
 

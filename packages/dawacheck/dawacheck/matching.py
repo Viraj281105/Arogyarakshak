@@ -27,6 +27,7 @@ STRENGTH_KIND = "STRENGTH_KIND_DIFFERS"  # "4 mg" where the list prints mg per m
 SPELLING = "SPELLING_UNCONFIRMED"
 # Why no row can be the product, whatever else is said.
 NOT_LISTED, UNKNOWN_WORD, INGREDIENTS_DIFFER = "NOT_LISTED", "UNKNOWN_WORD", "INGREDIENTS_DIFFER"
+NAME_INCOMPLETE = "NAME_INCOMPLETE"  # "insulin", where the list has several insulins
 FACTS_DIFFER, FACTS_CONFLICT, UNREADABLE = "FACTS_DIFFER", "FACTS_CONFLICT", "NAME_UNREADABLE"
 SEVERAL_ROWS, PACK_CONDITION, ROW_UNREAD = "SEVERAL_ROWS", "PACK_CONDITION", "ROW_NOT_COMPARABLE"
 
@@ -192,12 +193,17 @@ def _strength_agrees(stated: _Stated, row: ReferenceRow) -> Optional[bool]:
     if not row.strengths:
         return False if (stated.by_ingredient or stated.unordered or stated.total is not None) else None
     if stated.by_ingredient is not None:
-        return stated.by_ingredient == row.strength_of()
+        return any(stated.by_ingredient == dict(zip(row.ingredients, strengths)) for strengths in row.all_strengths)
     if stated.unordered:
-        return stated.unordered == tuple(sorted(row.strengths))
+        return any(stated.unordered == tuple(sorted(strengths)) for strengths in row.all_strengths)
     if stated.total is not None:
         return all(s.kind == "mg" for s in row.strengths) and sum(s.amount for s in row.strengths) == stated.total
     return None
+
+
+def _same_kind(stated: _Stated, row: ReferenceRow) -> bool:
+    """Whether the row gives its strength in the way it was stated: mg, or mg per ml, or IU."""
+    return not stated.by_ingredient or {s.kind for s in row.strengths} == {s.kind for s in stated.by_ingredient.values()}
 
 
 # --- which form ------------------------------------------------------------------------------
@@ -232,6 +238,12 @@ def _join_statement(from_name: FrozenSet[str], declared: Optional[str]) -> Tuple
     return from_name, True
 
 
+def _with_the_list_s_words(read: MedicineName, table: ReferenceTable) -> MedicineName:
+    """"Aciclovir" is the "acyclovir" of the list."""
+    order = tuple(table.same_words.get(o, o) if isinstance(o, str) and o not in table.by_word else o for o in read.order)
+    return read._replace(order=order, words=tuple(dict.fromkeys(o for o in order if isinstance(o, str))))
+
+
 # --- together --------------------------------------------------------------------------------
 
 
@@ -245,7 +257,7 @@ def match_medicine(
     if release is not None and release not in RELEASE_FORMS:
         raise ValueError("unknown release form")
     table = table or current_table()
-    read = read_medicine_name(name)
+    read = _with_the_list_s_words(read_medicine_name(name), table)
     if read.unreadable:
         return MedicineMatch(problem=UNREADABLE, name=read)
     if not read.words:
@@ -263,6 +275,8 @@ def match_medicine(
                 suggestion = " ".join(corrected.words)
     if named.unknown:
         near = _unique(r for w in read.words for r in table.by_word.get(w, ()))
+        if all(w in table.by_word for w in named.unknown):
+            return MedicineMatch(problem=NAME_INCOMPLETE, word=named.unknown[0], differs=("name",), near_rows=near, name=read)
         known = bool(near or named.ingredients or named.brands)
         return MedicineMatch(problem=UNKNOWN_WORD if known else NOT_LISTED, word=named.unknown[0] if known else None,
                              differs=("name",) if known else (), near_rows=near, name=read)
@@ -271,7 +285,7 @@ def match_medicine(
     if not rows:
         near = _unique(r for r in table.rows if named.ingredients & set(r.ingredients)) if len(named.ingredients) else ()
         return MedicineMatch(problem=INGREDIENTS_DIFFER, differs=("name",), near_rows=near, name=read)
-    result = _match_facts(read, strength, form, release, named, rows)
+    result = _match_facts(read, strength, form, release, named, rows, table)
     if suggestion and not result.problem:
         result = result._replace(row=None, missing=(SPELLING, *result.missing), suggestion=suggestion,
                                  candidates=result.candidates or ((result.row,) if result.row else ()))
@@ -279,8 +293,10 @@ def match_medicine(
 
 
 def _match_facts(read: MedicineName, strength: Optional[str], form: Optional[str], release: Optional[str],
-                 named: _Named, rows: Sequence[ReferenceRow]) -> MedicineMatch:
-    declared = read_medicine_name(strength) if strength and strength.strip() else None
+                 named: _Named, rows: Sequence[ReferenceRow], table: ReferenceTable) -> MedicineMatch:
+    if not any(r.comparable for r in rows):
+        return MedicineMatch(problem=ROW_UNREAD, near_rows=_unique(rows))
+    declared = _with_the_list_s_words(read_medicine_name(strength), table) if strength and strength.strip() else None
     stated = _state_strength(read, declared, named)
     forms, form_conflict = _join_statement(read.forms, form)
     if form_conflict or stated.conflict or len(read.releases) > 1:
@@ -298,6 +314,8 @@ def _match_facts(read: MedicineName, strength: Optional[str], form: Optional[str
     if not fits and stated.missing in (STRENGTH_UNIT, STRENGTH_PARTS):
         return MedicineMatch(missing=(stated.missing,), near_rows=_unique(rows))  # "50" may be mg or mcg
     if not fits:
+        if stated.brand_rows:  # a brand stands for its own row, so only that row can be the near one
+            checks = [(r, c) for r, c in checks if c["strength"]]
         fewest = min(sum(v is False for v in c.values()) for _, c in checks)
         nearest = [(r, c) for r, c in checks if sum(v is False for v in c.values()) == fewest]
         differs = {part for _, c in nearest for part, agrees in c.items() if agrees is False}
@@ -308,7 +326,7 @@ def _match_facts(read: MedicineName, strength: Optional[str], form: Optional[str
             return MedicineMatch(problem=STRENGTH_KIND, differs=("strength",), near_rows=_unique(same_but_strength))
         return MedicineMatch(
             problem=FACTS_DIFFER, candidates=tuple(r for r, _ in nearest), differs=tuple(p for p in ("strength", "form", "release") if p in differs),
-            near_rows=_unique([r for r, _ in nearest] + list(rows)),
+            near_rows=_unique(sorted((r for r, _ in nearest), key=lambda r: not _same_kind(stated, r)) + list(rows)),
         )
 
     candidates = tuple(r for r, _ in fits)
@@ -321,10 +339,8 @@ def _match_facts(read: MedicineName, strength: Optional[str], form: Optional[str
         return MedicineMatch(missing=tuple(missing), candidates=candidates, near_rows=candidates[:MAX_ROWS_SHOWN])
     if any(r.pack_condition for r in candidates):
         return MedicineMatch(problem=PACK_CONDITION, near_rows=_unique(candidates))
-    if len(candidates) > 1:
-        return MedicineMatch(problem=SEVERAL_ROWS, near_rows=_unique(candidates))
-    if not candidates[0].comparable:
-        return MedicineMatch(problem=ROW_UNREAD, near_rows=candidates)
+    if len({(r.price, r.unit) for r in candidates}) > 1 or not all(r.comparable for r in candidates):
+        return MedicineMatch(problem=SEVERAL_ROWS if len(candidates) > 1 else ROW_UNREAD, near_rows=_unique(candidates))
     return MedicineMatch(row=candidates[0], candidates=candidates)
 
 

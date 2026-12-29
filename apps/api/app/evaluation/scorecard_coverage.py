@@ -79,7 +79,7 @@ def _dawacheck() -> List[Count]:
     rows, counted_from = reference_table.current_table().rows, "dawacheck.reference_table.current_table"
     return [
         Count("Medicines with an NPPA ceiling", len(rows), counted_from, "one row for each strength and form"),
-        Count("Of these, rows a bill can be compared with", sum(row.comparable for row in rows), counted_from, "the others are shown, never compared"),
+        Count("Of these, rows a bill can be compared with", sum(row.comparable and not row.pack_condition for row in rows), counted_from, "the others are shown, never compared"),
         Count("Different ingredients", len({ingredient for row in rows for ingredient in row.ingredients}), counted_from),
         Count("Forms (tablet, capsule, ...)", len({form for row in rows for form in row.forms}), counted_from),
         Count("Prescription short forms explained", len(prescription_translator.SHORTHAND_REFERENCE), "dawacheck.prescription_translator.SHORTHAND_REFERENCE"),

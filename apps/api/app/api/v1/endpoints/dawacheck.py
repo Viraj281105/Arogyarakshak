@@ -91,17 +91,16 @@ async def check_medicine_pricing(req: BenchRequest):
         quantity=req.quantity,
     )
     if not benchmark:
-        # Do not imply the medicine is uncontrolled — it is simply absent from the curated
-        # reference subset this build ships with.
+        # Do not imply the medicine is uncontrolled: it is only absent from the list, or not stated clearly enough.
         refusal = explain_refusal(req.brand_name)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={
                 "message": refusal or (
                     f"'{req.brand_name}' is not in ArogyaRakshak's reference price list. "
-                    "This does NOT mean the medicine is exempt from price control — the "
-                    "reference list is a curated subset of NPPA Schedule-I, not the full "
-                    "notified list. Check the NPPA portal before drawing any conclusion."
+                    "This does NOT mean the medicine is exempt from price control. The list holds "
+                    "NPPA's general ceiling orders up to 2 November 2026, not the prices fixed for one "
+                    "company's product. Check the NPPA portal before drawing any conclusion."
                 ),
                 "brand_name": req.brand_name,
                 "data_source": REFERENCE_SOURCE,

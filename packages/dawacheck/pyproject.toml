@@ -33,3 +33,6 @@ Changelog = "https://github.com/Viraj281105/Arogyarakshak/blob/main/CHANGELOG.md
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["dawacheck*"]
+
+[tool.setuptools.package-data]
+dawacheck = ["data/*.json"]
