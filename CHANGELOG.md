@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BimaNyay follows the whole dispute** (ADR-076, web). After your first complaint, say what the insurer answered. You get one next step with its date, the letter for it and the papers to attach. A new reason is answered beside the first one.
+- **Can the Insurance Ombudsman take the case?** Each condition is shown with its rule, then your statement, the right office for your state from the official list, and a page of notes to print for the hearing. Nothing of this is saved.
+- API: `POST /bimanyay/dispute`. `/bimanyay/follow-up` stays and takes the new answer `ASKED_FOR_PAPERS`.
 - **BimaNyay finds the cited clause in your own policy** (ADR-066, web). Give it the policy as a PDF, photo or text, and it shows the clause word for word with its page, beside what the insurer wrote. If the number
   stands in several places, or number and title do not belong together, it shows that and picks nothing. The policy is not stored.
 - **DawaCheck checks a whole medicine bill** (ADR-067, web). Type the lines or take them from your documents, confirm them, and see the sum paid above the price ceilings, with every line that was not compared and why.

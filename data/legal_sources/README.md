@@ -24,6 +24,8 @@ Page numbers are those of the PDF file, not the printed ones. `packages/bimanyay
 | `bima_bharosa` | The insurer attends to a complaint registered on Bima Bharosa within two weeks. IRDAI gives no period for its own review | `irdai_grievance_page_2026-11-24.html` | Policyholder site, "Grievance Cell", section on Bima Bharosa | **Was wrong:** the app said 15 days, with no source |
 | `ombudsman_filing` | Complain first to the insurer; then within one year of its answer, or of one month's silence; a late complaint may still be accepted | `ombudsman_rules_consolidated_2023.pdf` | Rule 14(3)(a), 14(3)(b) and 14(4), page 9 | Agrees |
 | `ombudsman_award` | Up to 50 lakh rupees including expenses; binding on the insurer. A refused claim is rule 13(1)(b) | `ombudsman_rules_consolidated_2023.pdf`, `ombudsman_amendment_2023.pdf` | Rule 17(3)(ii) and 17(8), page 11; rule 13(1)(b), page 8 | Agrees |
+| `ombudsman_conditions` | The office of the place where the person lives, or of the insurer's branch; a signed complaint by post, email or online, with the papers; not when a court, consumer forum or arbitrator has the matter | `ombudsman_rules_consolidated_2023.pdf` | Rule 14(1), 14(2) and 14(5), pages 9 and 10 | Agrees; read on 2026-12-29 |
+| `ombudsman_offices` | 18 offices with address, phone, email and area | [The Council's page](<https://www.cioins.co.in/ombudsman>), read on screen on 2026-12-29, no file kept | The table of offices. Not the older list hidden in the page's source | Copied by hand. The two ward lists for Mumbai and Thane are linked, not read in full |
 
 ## Files
 
@@ -47,6 +49,7 @@ Page numbers are those of the PDF file, not the printed ones. `packages/bimanyay
   7 December 2026 (public archive). IRDAI's current list of circulars could not be opened, so **look at it by hand before real use**.
 - **Changes on the way:** a draft amendment of the Ombudsman Rules (reported as G.S.R. 864(E), 25 November 2025) would change the award
   rules. No final version was found; the Council's page still shows the 2023 text.
+- **Not opened:** IRDAI's circular of 23 July 2026 on insurers' notes to the Ombudsman (<https://irdai.gov.in/document-detail?documentId=9681522>). It may change what an insurer must send before a hearing.
 - The two delay circulars themselves are not saved: the 2017 one was read on irdai.gov.in on 2026-11-25, the 2011 one in a copy on
   taxguru.in. They matter only for letters before 5 September 2024. The room-rent circular of 2020 was read in a copy too.
 - The circular of 5 September 2024 names no starting day. The app uses its date. A lawyer should confirm this.
@@ -55,4 +58,4 @@ Page numbers are those of the PDF file, not the printed ones. `packages/bimanyay
 
 From `irdai_policyholders_circular_2024.pdf`, pages 120 to 124: a claim that is not cashless is settled within 15 days of being submitted
 (item V.3(iii).6); a late payment earns interest at the bank rate plus 2 percent (item V.2(ii)); an insurer that does not pay an
-Ombudsman award within 30 days owes 5,000 rupees for each day, unless it appeals (item VI.4). These belong to plan items I4 and I6.
+Ombudsman award within 30 days owes 5,000 rupees for each day, unless it appeals (item VI.4). The first two belong to plan item I4. The last was left out of I6: the app does not mention it yet.

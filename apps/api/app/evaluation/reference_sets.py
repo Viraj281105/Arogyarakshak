@@ -105,7 +105,7 @@ def _billnyay() -> List[ReferenceSet]:
 
 
 def _bimanyay() -> List[ReferenceSet]:
-    from bimanyay import dated_rules, tracker
+    from bimanyay import dated_rules, ombudsman_offices, tracker
 
     rules = dated_rules.RULES
     replaced = sum(rule.superseded_on is not None for rule in rules)
@@ -114,6 +114,7 @@ def _bimanyay() -> List[ReferenceSet]:
     reason = f"Our own choice: {RULE_PAGES_HOLD.days} days after the text was read. News articles of 2026 speak of a newer health circular that nobody here has found (ADR-042)"
     reviewers = {rule.reviewed_by for rule in rules}
     periods = tracker._TIER_RULES.values()
+    offices = {row.office.centre: row.office for row in ombudsman_offices.OFFICES}.values()
     return [
         ReferenceSet("irdai_rules", "bimanyay", "IRDAI rules with their dates", "Circulars, guidelines and regulations of IRDAI, listed in data/legal_sources/README.md", "each row has its own",
                      len(rules), sum(bool(rule.reference and rule.read_from) for rule in rules), "circular and clause", due, reason,
@@ -121,6 +122,9 @@ def _bimanyay() -> List[ReferenceSet]:
                      files=("data/legal_sources/README.md",)),
         ReferenceSet("complaint_periods", "bimanyay", "Periods for a complaint", "IRDAI circular 117/9/2024, IRDAI's page for policyholders, Insurance Ombudsman Rules 2017", "each row has its own",
                      len(periods), sum(bool(source) for _, _, source in periods), "clause, rule or page", due, reason, files=("data/legal_sources/README.md",)),
+        ReferenceSet("ombudsman_offices", "bimanyay", "Offices of the Insurance Ombudsman", "Page of the Council for Insurance Ombudsmen, copied by hand", f"undated page, read on {ombudsman_offices.READ_ON}",
+                     len(offices), sum(bool(one.source_url) for one in offices), "page", date.fromisoformat(ombudsman_offices.READ_ON) + RULE_PAGES_HOLD,
+                     f"Our own choice: {RULE_PAGES_HOLD.days} days after the page was read. Offices move without notice", files=("data/legal_sources/README.md",)),
     ]
 
 
