@@ -7,6 +7,7 @@ number is reported beside the number. Every heading and passage is checked again
 
 import logging
 import re
+from itertools import islice
 from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple
 
 from kadi.policy_document.models import MatchedBy, NotFoundReason, PolicyClause, PolicyClauseResult
@@ -47,7 +48,7 @@ def _page(outline: Outline, marker: Marker) -> Optional[int]:
 # ---- the places a reference may mean
 
 def _where(outline: Outline, matched_by: MatchedBy, fits: Callable[[Marker], bool]) -> List[Place]:
-    markers = [m for m in outline.markers if fits(m)][:_MOST_PLACES]
+    markers = islice((m for m in outline.markers if fits(m)), _MOST_PLACES)
     return [Place(span_of(outline, m), m, (matched_by,)) for m in markers]
 
 
@@ -73,7 +74,8 @@ def _by_number(outline: Outline, ref: ClauseReference) -> List[Place]:
 def _items(outline: Outline, place: Place, subs: Tuple[str, ...]) -> List[Place]:
     places = [place]
     for sub in subs:
-        places = [p._replace(span=s, path=f"{p.path}({sub})") for p in places for s in items_in(outline, p.span, sub)][:_MOST_PLACES]
+        inside = (p._replace(span=s, path=f"{p.path}({sub})") for p in places for s in items_in(outline, p.span, sub))
+        places = list(islice(inside, _MOST_PLACES))
     return places
 
 

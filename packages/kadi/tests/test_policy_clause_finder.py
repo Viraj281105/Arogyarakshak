@@ -263,3 +263,16 @@ def test_an_odd_reference_is_read_quickly(odd):
     started = time.perf_counter()
     find_clause(ASHA, odd)
     assert time.perf_counter() - started < 1
+
+
+@pytest.mark.parametrize("odd, reference", [
+    ("4.2 First weeks\n" + "(b) xx\n" * 60_000, "Clause 4.2(b)"),
+    ("4.2 First weeks\n" + "(b) xx\n(c) yy\n" * 30_000, "Clause 4.2(b)(c)"),
+    ("Section D Things\n" + "2. Alpha beta\n1. Gamma delta\n" * 25_000, "Clause C.2"),
+    ("2. Alpha beta\n1. Gamma delta\n" * 25_000, "Section C, Clause 2"),
+])
+def test_one_heading_repeated_many_times_is_read_quickly(odd, reference):
+    """A pasted policy may hold a million characters, and the whole app is one process."""
+    started = time.perf_counter()
+    find_clause(one_page(odd), reference)
+    assert time.perf_counter() - started < 10
