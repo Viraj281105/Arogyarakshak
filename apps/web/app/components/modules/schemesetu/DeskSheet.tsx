@@ -1,7 +1,7 @@
 import React from "react";
 import type { Translate } from "../../../i18n/format";
 import { answerWords, QUESTION_ORDER, type Household, type HouseholdCheckResult } from "./household";
-import { ASK, BECAUSE, CARRY, IN_WRITING, OUTCOME, QUESTIONS, SCHEME, STEP, TOLD_NOT_LISTED } from "./words";
+import { ASK, BECAUSE, CARRY, IN_WRITING, OUTCOME, QUESTIONS, SCHEME, STEP, WARNING } from "./words";
 
 interface Props {
   household: Household;
@@ -26,7 +26,7 @@ export function DeskSheet({ household, check, date, rulesReadOn, tr }: Props) {
             <strong>{tr(SCHEME[s.key])}: {tr(OUTCOME[s.outcome].label)}</strong>
             <br />
             {tr(BECAUSE[s.because])}
-            {s.warning && ` ${tr(TOLD_NOT_LISTED)}`}
+            {s.warning && ` ${tr(WARNING[s.warning])}`}
             {s.step && <> {tr(STEP[s.step])}{s.step_link && ` ${s.step_link.url}`}</>}
             <br />
             <small>{tr("Source:")} {s.sources.map((source) => source.url).join(" , ")}</small>
@@ -57,7 +57,7 @@ export function DeskSheet({ household, check, date, rulesReadOn, tr }: Props) {
       <ul>{check.if_refused.ask_in_writing.map((key) => <li key={key}>{tr(IN_WRITING[key])}</li>)}</ul>
 
       <p className="ss-sheet-note">
-        {tr("This is not an official decision. It uses the family's own answers, which nobody has checked, and official sources read on {date}.", { date: rulesReadOn })}
+        {tr("This is not an official decision. It uses the family's own answers, which nobody has checked, and official sources, the oldest of them read on {date}.", { date: rulesReadOn })}
       </p>
     </div>
   );

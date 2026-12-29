@@ -7,6 +7,7 @@ def test_check_eligibility_maharashtra_resident():
         location_state="Maharashtra",
         category="General",
         medical_need="Coronary artery bypass graft (CABG)",
+        maharashtra_ration_card="yes",
     )
     results = check_eligibility(req)
 
@@ -16,7 +17,7 @@ def test_check_eligibility_maharashtra_resident():
 
     # PM-JAY rests on SECC-2011 listing, ASHA/AWW/AWH status or age 70+, none collected.
     assert pmjay.estimated_eligibility == "ambiguous"
-    # MJPJAY covers all families in Maharashtra (GR dated 28 July 2023).
+    # MJPJAY covers every ration-card family in Maharashtra (GR dated 28 July 2023, page 2).
     assert mjpjay.estimated_eligibility == "eligible"
     assert all(r.is_provisional for r in results)
 
@@ -31,7 +32,7 @@ def test_high_income_is_not_reported_as_ineligible():
     )
     results = check_eligibility(req)
 
-    assert [r.scheme_name.split(" ")[0] for r in results] == ["PMJAY"]
+    assert [(r.scheme_name.split(" ")[0], r.estimated_eligibility) for r in results] == [("PMJAY", "ambiguous"), ("MJPJAY", "ambiguous")]
     pmjay = results[0]
     assert pmjay.estimated_eligibility == "ambiguous"
     assert "annual_income" in pmjay.non_determinative_factors

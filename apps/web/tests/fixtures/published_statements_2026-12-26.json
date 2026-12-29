@@ -434,7 +434,8 @@
    "Every result is provisional. It is not an official eligibility decision.",
    "Only two schemes are covered: PM-JAY and MJPJAY.",
    "PM-JAY needs verification unless someone is 70 or above or in an ASHA or Anganwadi family, because the beneficiary list is not checked.",
-   "The MJPJAY order itself (GR of 28 July 2023) could not be retrieved; the citations are Government of Maharashtra portals that restate it.",
+   "The MJPJAY order (GR of 28 July 2023) does not say whether a family with a Maharashtra ration card that lives in another state is covered, so that answer stays open.",
+   "The Maharashtra list of treatments prints no amounts, a newer order may exist, and our everyday words for looking in it have not been reviewed by a clinician.",
    "There is no empanelled-hospital directory."
   ],
   "dawacheck": [
@@ -516,8 +517,8 @@
    },
    {
     "name": "MJPJAY criteria",
-    "detail": "Government of Maharashtra portals restating the GR of 28 July 2023",
-    "date": "Retrieved 2026-09-13",
+    "detail": "Maharashtra orders (GR) of 28 July 2023 and 4 November 2025",
+    "date": "Read 2026-12-29",
     "location": "packages/schemesetu/schemesetu/thresholds.py"
    }
   ],

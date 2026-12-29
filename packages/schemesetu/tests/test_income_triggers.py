@@ -36,12 +36,14 @@ def test_every_scheme_cites_official_government_sources():
             assert citation.url.startswith("https://")
             assert citation.url.split("/")[2].endswith(".gov.in")
             assert citation.document and citation.publisher and citation.supports
-            assert citation.retrieved_on == "2026-09-13"
+            assert citation.retrieved_on in {"2026-09-13", "2026-12-29"}
 
 
-def test_mjpjay_discloses_that_the_gr_text_was_not_retrieved():
-    assert MJPJAY.provenance == "OFFICIAL_RESTATEMENT_CITED"
-    assert any("28 July 2023" in gap for gap in MJPJAY.verification_gaps)
+def test_mjpjay_rests_on_the_order_itself_and_says_what_the_order_leaves_open():
+    assert MJPJAY.provenance == "OFFICIAL_SOURCE_CITED"
+    order = MJPJAY.citations[0]
+    assert (order.url.split("/")[2], order.date, order.pages) == ("gr.maharashtra.gov.in", "2023-07-28", "1-3")
+    assert any("lives in another state" in gap for gap in MJPJAY.verification_gaps)
 
 
 # --- Income is non-determinative ---------------------------------------------------
@@ -64,13 +66,14 @@ def test_pmjay_is_reported_as_needing_verification_at_any_income(income):
     assert pmjay.is_provisional is True
 
 
-def test_mjpjay_follows_state_of_residence_only():
+def test_mjpjay_follows_the_state_and_the_ration_card_and_never_the_income():
     for state in ("Maharashtra", "MH", " mh "):
-        mjpjay = next(r for r in check_eligibility(_request(5_000_000, state)) if r.scheme_name == MJPJAY.scheme_name)
+        request = _request(5_000_000, state).model_copy(update={"maharashtra_ration_card": "yes"})
+        mjpjay = next(r for r in check_eligibility(request) if r.scheme_name == MJPJAY.scheme_name)
         assert mjpjay.estimated_eligibility == "eligible"
-        assert mjpjay.criteria_evaluated == ["state_of_residence"]
+        assert mjpjay.criteria_evaluated == ["state_of_residence", "maharashtra_ration_card"]
         assert mjpjay.is_provisional is True
-    assert MJPJAY.scheme_name not in _verdicts(10000, "Karnataka")
+    assert _verdicts(10000, "Karnataka")[MJPJAY.scheme_name] == "ambiguous"
 
 
 def test_results_carry_the_citations_they_rely_on():

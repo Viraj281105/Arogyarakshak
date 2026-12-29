@@ -6,7 +6,7 @@ from schemesetu.ranking import RankedScheme, _terms, rank_schemes
 
 
 def _req(state="Maharashtra", need="knee surgery", income=100000.0):
-    return EligibilityRequest(income=income, location_state=state, medical_need=need)
+    return EligibilityRequest(income=income, location_state=state, medical_need=need, maharashtra_ration_card="yes")
 
 
 def _with_status(result, status):
@@ -67,10 +67,9 @@ def test_every_row_is_provisional_even_if_the_input_says_otherwise():
     assert RankedScheme.model_fields["provisional"].default is True
 
 
-def test_non_maharashtra_profile_ranks_only_pmjay():
-    req = _req(state="Karnataka")
-    ranked = rank_schemes(req, check_eligibility(req))
-    assert len(ranked) == 1 and ranked[0].scheme_name.startswith("PMJAY")
+def test_outside_maharashtra_the_state_scheme_gets_no_bonus():
+    req = _req(state="Karnataka", need="")
+    assert {r.scheme_name[:5]: r.relevance for r in rank_schemes(req, check_eligibility(req))}["MJPJA"] == 0
 
 
 def test_relevance_is_bounded_explained_and_deterministic():
@@ -110,7 +109,7 @@ def test_state_only_relevance_is_exactly_0_3():
 
 def test_need_share_of_one_half_is_exactly_0_35():
     req = _req(state="Karnataka", need="senior zzzzqq")  # 'senior' is in the PMJAY text, 'zzzzqq' is not
-    (row,) = rank_schemes(req, check_eligibility(req))
+    (row,) = rank_schemes(req, check_eligibility(req)[:1])
     assert row.relevance == 0.35
     assert row.relevance_basis == ["1 of 2 stated medical-need words appear in the cited criteria"]
 

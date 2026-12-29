@@ -109,7 +109,7 @@
      "what": "Finding lines that are charged too high",
      "standing": "known data, not an unseen score",
      "figures": [
-      "lines F1 95.2%"
+      "lines F1 95.7%"
      ],
      "items": "39 bills, 70 lines",
      "origin": "invented",
@@ -203,7 +203,7 @@
      "what": "Appeal letters: parts a letter should have",
      "standing": "known data, not an unseen score",
      "figures": [
-      "mean score 56.3%"
+      "mean score 60.8%"
      ],
      "items": "75 letters",
      "origin": "invented",
@@ -694,7 +694,7 @@
      "what": "Finding the right passage",
      "standing": "known data, not an unseen score",
      "figures": [
-      "right passage among the first three 61.9%"
+      "right passage among the first three 64.3%"
      ],
      "items": "63 questions",
      "origin": "invented",
@@ -712,7 +712,7 @@
      "what": "Finding the right passage, questions not used for tuning",
      "standing": "known data, not an unseen score",
      "figures": [
-      "right passage among the first three 69.2%",
+      "right passage among the first three 61.5%",
       "rightly no answer 71.4%"
      ],
      "items": "20 questions, 7 of them without an answer",
@@ -900,8 +900,14 @@
     },
     {
      "what": "Official pages cited",
-     "count": 4,
+     "count": 6,
      "counted_from": "schemesetu.thresholds.SCHEME_CRITERIA",
+     "note": ""
+    },
+    {
+     "what": "Treatments in the Maharashtra list",
+     "count": 2399,
+     "counted_from": "schemesetu.treatments",
      "note": ""
     },
     {
@@ -943,6 +949,12 @@
      "count": 6,
      "counted_from": "daavisetu.schema.FORM_SECTIONS",
      "note": "our own layout, not an insurer's form"
+    },
+    {
+     "what": "Fields of the standard cashless form",
+     "count": 92,
+     "counted_from": "daavisetu.standard_form.FIELDS",
+     "note": "20 for the family, the others stay empty for the doctor and the hospital"
     },
     {
      "what": "Insurers' forms in the package",
@@ -1184,7 +1196,39 @@
    "review_reason": "Our own choice: 180 days after the pages were read",
    "due": "2027-03-12",
    "reviewed_by": "nobody yet",
-   "note": "1 scheme has an open gap: the order itself was not read"
+   "note": "1 scheme has an open gap: its order does not say whether a family living in another state is covered"
+  },
+  {
+   "key": "mjpjay_treatments",
+   "module": "schemesetu",
+   "name": "Treatments in the Maharashtra scheme",
+   "source": "Government of Maharashtra order (GR) No. MaPhuYo-2025/E-1044494/MJPJAY & AB-PMJAY (in Marathi)",
+   "effective": "2025-11-04, the date of the order; it names no start date",
+   "rows": 2399,
+   "rows_with_place": 2399,
+   "place": "serial number and page",
+   "expires_on": null,
+   "review_by": "2027-06-27",
+   "review_reason": "Our own choice: 180 days after the order was read",
+   "due": "2027-06-27",
+   "reviewed_by": "nobody yet",
+   "note": "156 rows were compared with the page inside the team: no error. The press reported a newer order in October 2026 that nobody here has found"
+  },
+  {
+   "key": "treatment_words",
+   "module": "schemesetu",
+   "name": "Everyday words for the treatments",
+   "source": "The team's own list; no outside source",
+   "effective": "not applicable",
+   "rows": 266,
+   "rows_with_place": 0,
+   "place": "none",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. The list waits for a review by a qualified person",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": "Marked in the file as not clinically reviewed"
   },
   {
    "key": "preauth_sheet",
@@ -1198,6 +1242,22 @@
    "expires_on": null,
    "review_by": "2027-04-01",
    "review_reason": "Our own yearly check. The list waits for a review by a qualified person (a hospital billing desk)",
+   "due": "2027-04-01",
+   "reviewed_by": "nobody yet",
+   "note": ""
+  },
+  {
+   "key": "standard_cashless_form",
+   "module": "daavisetu",
+   "name": "Fields of the standard cashless form",
+   "source": "IRDAI circular IRDA/HLT/REG/CIR/86/05/2019, Part C",
+   "effective": "2019-05-27",
+   "rows": 92,
+   "rows_with_place": 92,
+   "place": "page of the circular",
+   "expires_on": null,
+   "review_by": "2027-04-01",
+   "review_reason": "Our own yearly check. We have not found a statement that this version is still in force. Your hospital or insurer may use another one.",
    "due": "2027-04-01",
    "reviewed_by": "nobody yet",
    "note": ""

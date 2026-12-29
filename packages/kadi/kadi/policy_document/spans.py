@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 from kadi.policy_document.models import MAX_CLAUSE_CHARS, ClausePassage
 from kadi.policy_document.outline import Marker, out_of_order, read_markers
@@ -31,6 +31,24 @@ class Outline:
     @cached_property
     def _places(self) -> dict:
         return {m.at: k for k, m in enumerate(self.markers)}
+
+    @cached_property
+    def parents(self) -> List[Optional[Marker]]:
+        """For each marker the clause or section it stands in: the nearest part, or number that its own number begins with, before it.
+        Worked out once, in one pass, because a policy can repeat one heading many thousand times."""
+        found: List[Optional[Marker]] = []
+        part: Optional[Marker] = None
+        numbers: Dict[Tuple[str, ...], Marker] = {}  # the last of each number since that part
+        for marker in self.markers:
+            if marker.kind == "part":
+                found.append(None)
+                part, numbers = marker, {}
+                continue
+            around = [numbers[marker.key[:n]] for n in range(len(marker.key)) if marker.key[:n] in numbers]
+            found.append(max(around, key=lambda m: m.at) if around else part)
+            if marker.kind == "number":
+                numbers[marker.key] = marker
+        return found
 
     def place(self, marker: Marker) -> int:
         return self._places[marker.at]
@@ -125,15 +143,14 @@ def _following(label: str) -> Set[str]:
     return names
 
 
-def items_in(outline: Outline, span: Span, label: str) -> List[Span]:
-    """The items called ``label`` inside a clause."""
+def items_in(outline: Outline, span: Span, label: str) -> Iterator[Span]:
+    """The items called ``label`` inside a clause, one at a time: each one is followed to its end only when it is asked for."""
     first = outline.place(span.marker) + 1
     inside: List[Marker] = []
     for marker in outline.markers[first:]:
         if marker.at >= span.last:
             break
         inside.append(marker)
-    found = []
     for k, marker in enumerate(inside):
         if marker.key != (label,) or not (marker.kind == "item" or marker.whole_number):
             continue
@@ -145,8 +162,7 @@ def items_in(outline: Outline, span: Span, label: str) -> List[Span]:
             if next_item or (other.kind == "number" and not other.whole_number):
                 last, unsure = other.at, False
                 break
-        found.append(Span(marker, last, unsure))
-    return found
+        yield Span(marker, last, unsure)
 
 
 def _cut(text: str, room: int) -> str:
@@ -181,9 +197,4 @@ def heading_of(outline: Outline, marker: Marker) -> str:
 
 def parent_of(outline: Outline, marker: Marker) -> Optional[Marker]:
     """The clause or section a numbered clause stands in."""
-    for other in reversed(outline.markers[: outline.place(marker)]):
-        if other.kind == "part":
-            return None if marker.kind == "part" else other
-        if marker.kind != "part" and other.kind == "number" and len(marker.key) > len(other.key) and marker.key[: len(other.key)] == other.key:
-            return other
-    return None
+    return outline.parents[outline.place(marker)]

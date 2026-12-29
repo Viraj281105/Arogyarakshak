@@ -31,3 +31,7 @@ Changelog = "https://github.com/Viraj281105/Arogyarakshak/blob/main/CHANGELOG.md
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["schemesetu*"]
+
+# The list of treatments and the everyday words are read at run time; without this a wheel ships without them.
+[tool.setuptools.package-data]
+schemesetu = ["data/*.json"]

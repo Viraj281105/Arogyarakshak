@@ -142,9 +142,9 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | ID | Work | Size | Done when |
 |---|---|---|---|
 | S1 | **Built 2026-12-17, not merged.** **Ask age and ASHA/Anganwadi membership.** The cited sources already make people aged 70 or above and these workers' families eligible for PM-JAY; the form asks neither | S | Those two cases answer "eligible", with the source |
-| S2 | Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
+| S2 | **Built 2026-12-29 (ADR-073), not released.** Three open points are restated with a reason. Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
 | S3 | Ask ration-card type and other deciding facts; keep "unclear" where only an official database can decide, and link to the official check | M | Every "unclear" names the step that resolves it |
-| S4 | Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
+| S4 | **Search built 2026-12-29 (ADR-073), web only, not released.** The official list prints no amounts, so there are none. Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
 | S5 | Network hospital finder for the person's district. Issue 14 | L | Official data with a retrieval date, or a link only |
 | S6 | More schemes, each only with an official source (candidates to check: other state and central health schemes) | L | Added one at a time, each cited |
 | S7 | A document checklist, a printable page for the help desk, a path when refused | M | Person knows what to carry |

@@ -77,13 +77,13 @@ def test_mjpjay_result_discloses_that_normalization_happened():
     assert "Maharashtra" in mjpjay.reason
 
 
-def test_mjpjay_still_absent_for_a_genuinely_different_state():
+def test_a_genuinely_different_state_is_not_read_as_maharashtra():
     request = EligibilityRequest(
         income=200000, location_state="Karnataka", category="General", medical_need="checkup"
     )
     results = check_eligibility(request)
-    scheme_names = [r.scheme_name for r in results]
-    assert not any("MJPJAY" in name for name in scheme_names)
+    mjpjay = next(r for r in results if "MJPJAY" in r.scheme_name)
+    assert mjpjay.estimated_eligibility == "ambiguous" and "Interpreted" not in mjpjay.reason
 
 
 def test_exact_canonical_maharashtra_input_still_works_unchanged():
@@ -93,4 +93,4 @@ def test_exact_canonical_maharashtra_input_still_works_unchanged():
     )
     results = check_eligibility(request)
     mjpjay = next(r for r in results if "MJPJAY" in r.scheme_name)
-    assert "interpreted" not in mjpjay.reason
+    assert "interpreted" not in mjpjay.reason.lower()

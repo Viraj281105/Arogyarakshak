@@ -365,6 +365,9 @@ python scripts/check_eval_regression.py --write-baseline apps/api/app/evaluation
   2026-11-18 (branch `ws2/llm-reliability`, base a3fffaa) and reproduces the figures in the
   Summary table above (BMA 0.705, PEA procedure F1 0.942, anomaly line F1 0.810, CRMA 0.560,
   OCR WER/CER 0.381/0.089, DawaCheck 0.865).
+- Regenerated on 2026-12-29. Retrieval precision@3 is lower (0.766 to 0.755) because nine scheme passages and the
+  labels of nine queries changed with the Maharashtra order (`docs/evaluation/retrieval.md`); the search code is the same.
+  Every other figure that moved is higher, so those floors are now stricter.
 - CI: the `eval-regression-gate` job in `.github/workflows/ci.yml`; `ci-gate` requires it.
 - The LLM extraction path is still unmeasured: there is no labelled LLM dataset and no live
   run; no live-LLM evaluation script is provided, deliberately, so no unmeasured number exists.

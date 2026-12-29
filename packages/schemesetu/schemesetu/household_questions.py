@@ -14,12 +14,14 @@ if TYPE_CHECKING:
     from schemesetu.household import HouseholdAnswers
 
 QuestionKey = Literal[
-    "location_state", "has_maharashtra_ration_card", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
+    "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above",
+    "is_asha_or_anganwadi_family", "on_pmjay_list",
 ]
-# In the order to ask them. One state inside and one outside Maharashtra stand for all states.
+# In the order to ask them. Three states stand for all: Maharashtra, one that has only PM-JAY, and one that does not take part in it.
 _ANSWERS: Dict[QuestionKey, tuple] = {
-    "location_state": ("Maharashtra", "Goa"),
+    "location_state": ("Maharashtra", "Goa", "West Bengal"),
     "has_maharashtra_ration_card": (True, False),
+    "in_maharashtra_special_group": (True, False),
     "has_member_aged_70_or_above": (True, False),
     "is_asha_or_anganwadi_family": (True, False),
     "on_pmjay_list": (True, False),

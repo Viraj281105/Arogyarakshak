@@ -13,7 +13,7 @@ import hi from '../app/i18n/locales/hi';
 const DIR = join(process.cwd(), 'app', 'components', 'modules');
 const read = (...p: string[]) => readFileSync(join(DIR, ...p), 'utf8');
 const NOTHING: Household = {
-  location_state: '', has_maharashtra_ration_card: 'unknown', has_member_aged_70_or_above: 'unknown',
+  location_state: '', has_maharashtra_ration_card: 'unknown', in_maharashtra_special_group: 'unknown', has_member_aged_70_or_above: 'unknown',
   is_asha_or_anganwadi_family: 'unknown', on_pmjay_list: 'unknown',
 };
 const SOURCE = { url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2053883', document: 'd', publisher: 'p', date: null, retrieved_on: '2026-09-13', supports: 's' };
@@ -74,6 +74,14 @@ describe('SchemeSetu household check: the page for the help desk', () => {
     assert.ok(html.includes("Your answers do not fit together"));
   });
 
+  it('gives each warning its own words, not the words of another one', () => {
+    const say = (warning: 'CHOOSE_ONE_SCHEME' | 'PMJAY_CHECKED_FIRST') =>
+      renderToStaticMarkup(createElement(DeskSheet, { household: NOTHING, check: { ...RESULT, schemes: [{ ...RESULT.schemes[1], warning }] }, date: 'd', rulesReadOn: 'r', tr: translator(undefined) }));
+    assert.match(say('CHOOSE_ONE_SCHEME'), /must choose one of the two, and giving up the other is for good/);
+    assert.match(say('PMJAY_CHECKED_FIRST'), /can be in only one of them/);
+    for (const w of ['CHOOSE_ONE_SCHEME', 'PMJAY_CHECKED_FIRST'] as const) assert.doesNotMatch(say(w), /do not fit together/);
+  });
+
   it('is in the language of the reader', () => {
     const html = sheet(translator(hi));
     assert.match(html, /गोवा/);
@@ -110,5 +118,6 @@ describe('SchemeSetu household check: the screen', () => {
     assert.match(view, /dynamic\(\(\) => import\("\.\/schemesetu\/HouseholdCheck"\)/);
     assert.match(view, /on_pmjay_list: onList === "unknown" \? "not_sure" : onList/);
     assert.match(view, /maharashtra_ration_card: rationCard === "unknown" \? "not_sure" : rationCard/);
+    assert.match(view, /maharashtra_special_group: specialGroup === "unknown" \? "not_sure" : specialGroup/);
   });
 });

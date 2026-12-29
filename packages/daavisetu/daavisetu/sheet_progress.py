@@ -55,7 +55,7 @@ def _same(value: str) -> str:
     return " ".join(value.split()).casefold()
 
 
-def _usable(value: Optional[str]) -> bool:
+def usable(value: Optional[str]) -> bool:
     return bool(value and value.strip()) and len(value) <= _MAX_CHARS and _HIDDEN not in value
 
 
@@ -78,12 +78,12 @@ def propose(case_facts: Mapping[str, str], evidence: CaseEvidence) -> Dict[str, 
 
     for field, fact in _FACT_OF.items():
         value = case_facts.get(fact)
-        if _usable(value):
+        if usable(value):
             add(field, Proposal(value=value.strip(), source="case_fact"))
     for field, kind in _ENTITY_OF.items():
         for entity in evidence.entities.get(kind, []):
             value = entity.get("value")
-            if _usable(value):
+            if usable(value):
                 add(field, Proposal(value=value.strip(), source="document", document=entity.get("source_file")))
     total = _bill_total(evidence.case_total)
     if total:

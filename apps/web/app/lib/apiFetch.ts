@@ -17,7 +17,11 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 export async function apiErrorMessage(res: Response): Promise<string> {
   try {
     const body = (await res.json()) as { detail?: unknown; message?: unknown } | null;
-    if (body && body.detail !== undefined && body.detail !== null) return normalizeErrorDetail(body.detail);
+    if (body && body.detail !== undefined && body.detail !== null) {
+      // A detail with data for the page also has a sentence for the person.
+      const said = (body.detail as { message?: unknown }).message;
+      return typeof said === "string" && said ? said : normalizeErrorDetail(body.detail);
+    }
     if (body && typeof body.message === "string" && body.message) return body.message;
   } catch {
     // not JSON

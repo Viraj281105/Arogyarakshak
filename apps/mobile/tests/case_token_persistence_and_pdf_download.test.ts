@@ -73,41 +73,8 @@ describe('SEC-14: case access tokens survive an app restart (persisted, not memo
     );
   });
 
-  it('the offline queue hydrates tokens before replaying any queued action on restart', () => {
-    // The exact SEC-14 property: token hydration must be awaited BEFORE the persisted
-    // queue is loaded into state, or the auto-flush effect can fire (queue.length > 0)
-    // while tokens are still missing post-restart.
-    const loadEffectMatch = hookSrc.match(/useEffect\(\(\) => \{[\s\S]*?QUEUE_STORAGE_KEY[\s\S]*?\}, \[getItem\]\);/);
-    assert.ok(loadEffectMatch, 'initial queue-load effect not found');
-    const hydrateIndex = loadEffectMatch![0].indexOf('hydrateCaseAccessTokens');
-    const queueLoadIndex = loadEffectMatch![0].indexOf('QUEUE_STORAGE_KEY');
-    assert.ok(hydrateIndex !== -1, 'useOfflineQueue must call hydrateCaseAccessTokens on mount');
-    assert.ok(
-      hydrateIndex < queueLoadIndex,
-      'token hydration must run BEFORE the queue is loaded/set, not after'
-    );
+  it('the offline queue hydrates tokens before the queue is read, so no replay runs without them (SEC-14)', () => {
+    assert.match(hookSrc, /read: \(\) => hydrateCaseAccessTokens\(\)[^\n]*\.then\(\(\) => getStored\(QUEUE_STORAGE_KEY\)\)/);
   });
-
-  it('a missing/expired credential (401/403) does not silently drop the queued action after retries', () => {
-    // Before this fix, an auth failure was treated identically to any other transient
-    // failure: retried up to MAX_RETRIES, then silently dropped from the queue forever
-    // — the exact "permanently jamming" / silent-loss failure mode SEC-14 rules out.
-    assert.ok(
-      /statusCode === 401 \|\| statusCode === 403/.test(hookSrc),
-      'processQueue must distinguish an auth failure from an ordinary transient one'
-    );
-    assert.ok(
-      /needsReauth: true/.test(hookSrc),
-      'an auth-failed action must be kept in the queue, not retry-counted toward deletion'
-    );
-  });
-
-  it('an auth-failed action does not block other queued actions from being replayed', () => {
-    // The for-loop must continue to the next action regardless of one action's outcome —
-    // proven by the catch block pushing into remainingActions/incrementing counters
-    // rather than throwing out of the loop.
-    const loopMatch = hookSrc.match(/for \(const action of queue\) \{[\s\S]*?\n    \}/);
-    assert.ok(loopMatch, 'processQueue action loop not found');
-    assert.ok(!/\bthrow\b/.test(loopMatch![0]), 'the replay loop must never rethrow and abort the whole batch');
-  });
+  // A 401 or 403 is kept, not retried on every check, and holds nothing back: tests/offline_queue.test.ts.
 });

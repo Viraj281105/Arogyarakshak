@@ -87,22 +87,25 @@ def _dawacheck() -> List[Count]:
 
 
 def _schemesetu() -> List[Count]:
-    from schemesetu import thresholds
+    from schemesetu import thresholds, treatments
 
     schemes = thresholds.SCHEME_CRITERIA
     return [
         Count("Schemes", len(schemes), "schemesetu.thresholds.SCHEME_CRITERIA", ", ".join(scheme.short_name for scheme in schemes)),
         Count("Official pages cited", sum(len(scheme.citations) for scheme in schemes), "schemesetu.thresholds.SCHEME_CRITERIA"),
+        Count("Treatments in the Maharashtra list", len(treatments.load_treatments()), "schemesetu.treatments"),
         Count("Schemes with an open gap in the sources", sum(bool(scheme.verification_gaps) for scheme in schemes), "schemesetu.thresholds.SCHEME_CRITERIA"),
     ]
 
 
 def _daavisetu() -> List[Count]:
-    from daavisetu import readiness, schema
+    from daavisetu import readiness, schema, standard_form
 
     forms = [path for path in (ROOT / "packages" / "daavisetu" / "daavisetu").rglob("*.pdf")]
     return [
         Count("Fields on our own information sheet", len(schema.FORM_SECTIONS), "daavisetu.schema.FORM_SECTIONS", "our own layout, not an insurer's form"),
+        Count("Fields of the standard cashless form", len(standard_form.FIELDS), "daavisetu.standard_form.FIELDS",
+              f"{len(standard_form.FAMILY_FIELDS)} for the family, the others stay empty for the doctor and the hospital"),
         Count("Insurers' forms in the package", len(forms), "PDF files in packages/daavisetu/daavisetu"),
         Count("Items on the general checklist", len(readiness.BASELINE_ITEMS), "daavisetu.readiness.BASELINE_ITEMS", "written by the team, not reviewed"),
     ]

@@ -1,22 +1,21 @@
-/** DaaviSetu: pre-authorisation claim types. Mirrors the FastAPI schemas in apps/api. */
+/** DaaviSetu: the cashless sheet and what follows it. The shapes come from the API contract (docs/api/openapi.json). */
+import type { components } from '../../shared/api-client';
 
-// --- DaaviSetu ---
-export interface DaaviSetuClaimRequest {
-  policy_number: string;
-  patient_name: string;
-  /** Optional fields fall back to entities extracted from the case, never to defaults. */
-  hospital_name?: string;
-  treatment_plan?: string;
-  diagnosis?: string;
-  estimated_cost?: number;
-}
+type Schemas = components['schemas'];
+
+export type DaaviSetuSheetProgress = Schemas['SheetProgress'];
+export type InsurerQuestionRequest = Schemas['InsurerQuestion'];
+export type InsurerQuestionReply = Schemas['QuestionReply'];
+export type RefusedRequest = Schemas['RefusedRequest'];
+export type RefusalHandedOver = Schemas['RefusalHandedOver'];
 
 export interface DaaviSetuFormData {
   policy_number: string;
   patient_name: string;
   hospital_name: string;
+  /** Empty, or null for the cost, when the person left it for the hospital. */
   diagnosis: string;
-  estimated_cost: number;
+  estimated_cost: number | null;
   treatment_plan: string;
 }
 

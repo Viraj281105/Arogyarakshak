@@ -25,6 +25,7 @@ from app.services.schemesetu_eligibility import (  # noqa: F401 — re-exported 
 # Import schemesetu packages
 from schemesetu.agent import check_eligibility, EligibilityRequest, SchemeResult, ThreeWay
 from schemesetu.household import HouseholdAnswers, HouseholdCheck, check_household
+from schemesetu.treatments import MAX_TEXT, TreatmentSearch, search_treatments
 from schemesetu.triggers import IncomeProfile, IncomeTriggerDecision, evaluate_income_trigger
 from schemesetu.reasoning_agent import reason_about_eligibility, EligibilityReasoning
 from schemesetu.trend_estimator import (
@@ -49,7 +50,10 @@ class DecidingAnswers(BaseModel):
         None, description="What the official PM-JAY check or a hospital help desk said: the family is on the list, or it is not"
     )
     maharashtra_ration_card: Optional[ThreeWay] = Field(
-        None, description="The family has a ration card issued by Maharashtra. When sent, MJPJAY is decided by state and card together"
+        None, description="The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain"
+    )
+    maharashtra_special_group: Optional[ThreeWay] = Field(
+        None, description="Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)"
     )
 
     def deciding_answers(self) -> dict:
@@ -146,6 +150,18 @@ async def household_check(answers: HouseholdAnswers):
     the questions still worth asking, what to carry, and what to do when refused (ADR-068). Nothing is stored; every field
     may be left out, and an unknown answer counts neither for nor against the person."""
     return check_household(answers)
+
+
+class TreatmentQuestion(BaseModel):
+    text: str = Field(..., max_length=MAX_TEXT, description="A treatment as the person says it, in English, Hindi or Marathi")
+
+
+@router.post("/treatment-search", response_model=TreatmentSearch, status_code=status.HTTP_200_OK)
+async def treatment_search(question: TreatmentQuestion):
+    """The entries of the Maharashtra list of treatments that are closest to what was typed, as printed, with their page
+    (ADR-073). It never says that a treatment is covered: the person picks the entry, and an entry is not an approval. The
+    text is sent in the body, so it stays out of addresses and access logs, and it is neither stored nor logged."""
+    return search_treatments(question.text)
 
 
 # --- Consent-bounded income profile & recommendation trigger (#92) ------------
