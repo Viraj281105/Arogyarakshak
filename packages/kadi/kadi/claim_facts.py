@@ -41,11 +41,17 @@ class FactKey(str, Enum):
     POLICY_LIMIT_VALUE = "policy_limit_value"
     LIMIT_IS_ONLY_REASON = "limit_is_only_reason"
     REPAYMENT_CLAIM_SENT = "repayment_claim_sent"
+    ADMISSION_DATE = "admission_date"
+    DISCHARGE_DATE = "discharge_date"
+    POLICY_START = "policy_start"
+    POLICY_END = "policy_end"
 
 
 class FactSource(str, Enum):
     TYPED = "typed"
     INSURER_LETTER = "insurer_letter"  # read from the rejection letter and confirmed by the person
+    POLICY_SCHEDULE = "policy_schedule"  # these two likewise (ADR-077)
+    DISCHARGE_SUMMARY = "discharge_summary"
 
 
 class DenialCategory(str, Enum):
@@ -115,6 +121,7 @@ _UPPER_LIMIT = {
     FactKey.POLICY_LIMIT_VALUE: 1_000_000_000,
 }
 _QUOTED = frozenset({FactKey.STATED_REASON, FactKey.CLAUSE_CITED})
+_DATES = frozenset({FactKey.ADMISSION_DATE, FactKey.DISCHARGE_DATE, FactKey.POLICY_START, FactKey.POLICY_END})
 _MASKED = _QUOTED | {FactKey.DIAGNOSIS}
 _CODES = {
     FactKey.DENIAL_CATEGORY: (DenialCategory, "This is not a known type of rejection."),
@@ -161,6 +168,17 @@ def _past_date(text: str, today: date) -> str:
     return text
 
 
+def _any_date(text: str) -> str:
+    """A day of the stay or of the policy. A planned stay and the end of a policy may lie ahead."""
+    try:
+        parsed = date.fromisoformat(text) if _ISO_DATE.fullmatch(text) else None
+    except ValueError:
+        parsed = None
+    if parsed is None or not 1950 <= parsed.year <= 2099:
+        raise FactError("Use a real calendar date in the form YYYY-MM-DD.")
+    return text
+
+
 def clean_value(key: FactKey, raw: str, today: date) -> str:
     """The value as it is stored, or FactError. Nothing is shortened: a cut value would be a wrong one."""
     text = raw.strip()
@@ -170,6 +188,8 @@ def clean_value(key: FactKey, raw: str, today: date) -> str:
         return _number(key, text)
     if key is FactKey.LETTER_DATE:
         return _past_date(text, today)
+    if key in _DATES:
+        return _any_date(text)
     if key in _CODES:
         known, problem = _CODES[key]
         if text not in known.__members__:

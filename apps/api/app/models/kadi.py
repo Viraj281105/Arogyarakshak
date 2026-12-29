@@ -259,7 +259,7 @@ class KadiCaseFact(Base):
 
     __tablename__ = "kadi_case_facts"
     __table_args__ = (
-        CheckConstraint("source IN ('typed', 'insurer_letter')", name="ck_kadi_case_facts_source"),
+        CheckConstraint("source IN ('typed', 'insurer_letter', 'policy_schedule', 'discharge_summary')", name="ck_kadi_case_facts_source"),
         CheckConstraint("quote IS NULL OR key IN ('stated_reason', 'clause_cited')", name="ck_kadi_case_facts_quote"),
         # At most one current value for each fact of a case.
         Index(
