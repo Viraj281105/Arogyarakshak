@@ -1,12 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, Switch, StyleSheet, AccessibilityInfo } from 'react-native';
-import * as FileSystem from 'expo-file-system/legacy';
-import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme';
-import { Card, Button, Badge } from '../../components';
+import { Card, Button, Badge, PaperSource } from '../../components';
 import { tr, msg } from '../../translations/tr';
 import { useLanguage } from '../../hooks/useLanguage';
-import { LetterReadError, RETRYABLE, SENTENCES, letterNoteKey, readDenialLetterPatiently, type DenialLetterRead } from '../../services/denialLetter';
+import { usePaper } from '../../hooks/usePaper';
+import { SENTENCES, letterNoteKey, readDenialLetterPatiently, type DenialLetterRead } from '../../services/denialLetter';
 import {
   TYPED,
   actionRows,
@@ -57,75 +56,29 @@ interface Props {
 }
 
 /**
- * Photograph the rejection letter, then check what was read (ADR-038). The reader only proposes: a value reaches the
- * form only from a row the person has ticked, edited or chosen. The photo is deleted from the device as soon as the
- * upload ends, whether or not it worked.
+ * Hand over the rejection letter, then check what was read (ADR-038). The reader only proposes: a value reaches the
+ * form only from a row the person has ticked, edited or chosen. usePaper lets the letter go once it was read.
  */
 export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
   const { colors, spacing, typography } = useTheme();
   useLanguage(); // redraw the sentences when the language changes
-  const navigation = useNavigation<any>();
-  const [busy, setBusy] = useState(false);
-  // Set while the reader is busy and we are waiting to try again by ourselves.
-  const [waiting, setWaiting] = useState<{ seconds: number; attempt: number; attempts: number } | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  useEffect(() => () => abortRef.current?.abort(), []); // leaving the screen ends any wait
-  const [problem, setProblem] = useState<LetterReadError | null>(null);
   const [result, setResult] = useState<DenialLetterRead | null>(null);
   const [rows, setRows] = useState<RowState[]>([]);
   const [categoryChoice, setCategoryChoice] = useState<string | null>(null);
   // Answers the letter seems to give to the questions of the agreed type (ADR-059): used only once the person says so.
   const [answers, setAnswers] = useState<AnswerRow[]>([]);
-  const [lastPhoto, setLastPhoto] = useState<{ uri: string; mimeType: string } | null>(null);
-
-  const deletePhoto = async (uri: string) => {
-    try {
-      await FileSystem.deleteAsync(uri, { idempotent: true });
-    } catch {
-      // Nothing more can be done; the cache is cleared by the OS.
-    }
-  };
-
-  const read = async (photo: { uri: string; mimeType: string }) => {
-    setBusy(true);
-    setProblem(null);
-    setWaiting(null);
-    const controller = new AbortController();
-    abortRef.current = controller;
-    try {
-      const got = await readDenialLetterPatiently(photo, {
-        signal: controller.signal,
-        onWait: (seconds, attempt, attempts) => setWaiting({ seconds, attempt, attempts }),
-      });
+  const paper = usePaper<DenialLetterRead>(
+    (letter, options) => readDenialLetterPatiently({ ...letter, mimeType: letter.type }, options),
+    SENTENCES,
+    (got) => {
       setResult(got);
       // A screen-reader user is told the check screen has opened (nothing else moves their focus).
       AccessibilityInfo.announceForAccessibility(tr('Check what we read from your letter'));
       setRows(letterRows(got));
       setAnswers(answerRows(got.answers));
       setCategoryChoice(null);
-      setLastPhoto(null);
-      await deletePhoto(photo.uri);
-    } catch (e) {
-      if ((e as Error)?.name === 'AbortError') {
-        // The screen was left: the photo is still deleted, nothing is shown.
-        await deletePhoto(photo.uri);
-        return;
-      }
-      const err = e instanceof LetterReadError ? e : new LetterReadError('other', SENTENCES.other);
-      setProblem(err);
-      if (RETRYABLE.includes(err.kind)) setLastPhoto(photo);
-      else {
-        setLastPhoto(null);
-        await deletePhoto(photo.uri);
-      }
-    } finally {
-      setBusy(false);
-      setWaiting(null);
-    }
-  };
-
-  const photograph = () =>
-    navigation.navigate('CameraScan', { documentType: 'denial', captureOnly: true, onCaptured: read });
+    },
+  );
 
   const today = localToday();
   const update = (next: RowState) => {
@@ -278,25 +231,9 @@ export const LetterReader: React.FC<Props> = ({ categoryLabels, onApply }) => {
       <Card style={{ marginBottom: spacing.md }}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>{tr('Start from your rejection letter')}</Text>
         <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.sm, marginVertical: spacing.xs }}>
-          {tr('Photograph the letter and we will read the details for you to check. Nothing is filled in until you confirm it, and the photo is not kept.')}
+          {tr("Upload the insurer's letter and we will show what we can read from it. You check every value before it is used. Or skip this and type the details below; that always works.")}
         </Text>
-        {problem && (
-          <Text accessibilityRole="alert" style={{ color: colors.statusDanger, fontSize: 13, marginBottom: spacing.xs }}>
-            {tr(problem.message)}
-          </Text>
-        )}
-        {busy ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: colors.textSecondary }}>
-            {waiting
-              ? tr('The letter reader is busy with another letter. Trying again in {seconds} seconds (attempt {attempt} of {attempts}).', waiting)
-              : tr('Reading your letter…')}
-          </Text>
-        ) : (
-          <>
-            {lastPhoto && <Button title={tr('Try again')} onPress={() => read(lastPhoto)} variant="primary" style={{ marginBottom: spacing.xs }} />}
-            <Button title={tr('Photograph the letter')} onPress={photograph} variant={lastPhoto ? 'secondary' : 'primary'} />
-          </>
-        )}
+        <PaperSource paper={paper} reading={tr('Reading your letter…')} promise={tr('We do not keep your letter. It is read and then discarded.')} />
       </Card>
     );
   }
