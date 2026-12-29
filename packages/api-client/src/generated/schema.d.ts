@@ -545,6 +545,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/daavisetu/cases/{case_id}/claim/standard-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Standard Form
+         * @description All fields of the official form, who fills each one, and what this case holds for the family's part.
+         */
+        get: operations["standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_get"];
+        put?: never;
+        /**
+         * Make Standard Form
+         * @description The full form as a PDF on our own paper, read back first. The doctor's, the hospital's and the declaration fields are empty,
+         *     and an answer for one of them is refused (422). The answers are used for this file only and are not stored.
+         */
+        post: operations["make_standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/daavisetu/cases/{case_id}/readiness": {
         parameters: {
             query?: never;
@@ -4420,6 +4445,65 @@ export interface components {
             /** Questions For Insurer */
             questions_for_insurer?: string[];
         };
+        /** FormField */
+        FormField: {
+            /**
+             * Hint
+             * @description What the form prints beside the empty space.
+             * @default
+             */
+            hint: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "date" | "time" | "month_year" | "days" | "age" | "yes_no" | "choice" | "boxes" | "tick" | "amount" | "seal" | "signature";
+            /**
+             * Label
+             * @description As printed on the form.
+             */
+            label: string;
+            /**
+             * Only If Yes
+             * @description Has a meaning only when this field is answered with yes.
+             */
+            only_if_yes?: string | null;
+            /**
+             * Options
+             * @description The boxes printed on the form, in their order.
+             * @default []
+             */
+            options: string[];
+            /**
+             * Page
+             * @description Page of the circular.
+             */
+            page: number;
+            /** Part */
+            part: number;
+            /**
+             * Ref
+             * @description Part and the letters printed on the form, for example 2.J.i. Lines without a letter have a word.
+             */
+            ref: string;
+            /**
+             * Same As
+             * @description The form asks for this again; this is the field that asked first. No line has room for several entries.
+             */
+            same_as?: string | null;
+            /**
+             * Under
+             * @description The line of QUESTIONS that this one belongs to.
+             */
+            under?: string | null;
+            /**
+             * Who
+             * @enum {string}
+             */
+            who: "family" | "doctor" | "hospital" | "declaration";
+        };
         /** FormFieldInfo */
         FormFieldInfo: {
             /**
@@ -4431,6 +4515,32 @@ export interface components {
             field_name: string;
             /** Field Type */
             field_type: string;
+        };
+        /** FormPart */
+        FormPart: {
+            /**
+             * Heading
+             * @description As printed on the form.
+             */
+            heading: string;
+            /**
+             * Number
+             * @description Our own number. The form does not number its parts.
+             */
+            number: number;
+        };
+        /** FormSource */
+        FormSource: {
+            /** Circular */
+            circular: string;
+            /** Issued */
+            issued: string;
+            /** Not Known */
+            not_known: string;
+            /** Pages */
+            pages: string;
+            /** Title */
+            title: string;
         };
         /** GraphEdge */
         GraphEdge: {
@@ -6130,6 +6240,51 @@ export interface components {
          * @enum {string}
          */
         SourceModule: "billnyay" | "bimanyay" | "daavisetu" | "dawacheck" | "kadi";
+        /** StandardForm */
+        StandardForm: {
+            /**
+             * Fields
+             * @description All fields, in the order of the official form.
+             */
+            fields: components["schemas"]["FormField"][];
+            /**
+             * From Sheet
+             * @description The values taken from the confirmed information sheet. Null: there is no confirmed sheet yet, so no form can be made.
+             */
+            from_sheet?: {
+                [key: string]: string;
+            } | null;
+            /** Parts */
+            parts: components["schemas"]["FormPart"][];
+            /**
+             * Proposals
+             * @description What the case holds for a field. It waits for the person's yes.
+             */
+            proposals: {
+                [key: string]: components["schemas"]["Proposal"][];
+            };
+            /**
+             * Questions
+             * @description Lines that only introduce the fields whose `under` names them.
+             */
+            questions: {
+                [key: string]: string;
+            };
+            source: components["schemas"]["FormSource"];
+        };
+        /**
+         * StandardFormAnswers
+         * @description What the person typed or said yes to. A field that is left out stays empty on the paper; nothing is filled in for it.
+         */
+        StandardFormAnswers: {
+            /**
+             * Answers
+             * @description Field id to answer, for the fields whose `who` is `family`. Boxes: one of the field's `options`. Date of birth: YYYY-MM-DD. Age: years, or years/months. Not stored.
+             */
+            answers?: {
+                [key: string]: string;
+            };
+        };
         /** StatementWrite */
         StatementWrite: {
             /** Evidence Reviewed */
@@ -7472,6 +7627,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefusalHandedOver"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardForm"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    make_standard_form_api_v1_daavisetu_cases__case_id__claim_standard_form_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandardFormAnswers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */
