@@ -21,9 +21,11 @@
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
 - **Newest (2026-12-29, plan item M1, the full NPPA price list — branch `feat/dawacheck-full-price-list`):** DawaCheck compares with the 913 ceilings of NPPA's general orders, 11 before (ADR-072). Details in section 8.
-  I6 (the whole dispute) is a separate branch, PR 280. Next: K4 (readers for policy, discharge summary and prescription).
-- **Before that (2026-12-29, plan items S2, S4 and the phone's scheme questions — merged in PR 279):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
-  and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-071, ADR-074) was tried in the running app and reviewed on 29 December; see section 8. Next then: I6.
+  Next: K4 (readers for policy, discharge summary and prescription).
+- **Before that (2026-12-29, plan item I6, the whole dispute — merged as PR 280):** after the first complaint the web gives one next step, its letters and papers,
+  the Ombudsman's conditions with their rules, the office for the state, and hearing notes (ADR-076). Details in section 8. Hindi, Marathi and the legal steps are unreviewed; the phone has only the follow-up letter. Next then: M1.
+- **Before that (2026-12-29, plan items S2, S4 and the phone's scheme questions — merged as PR 279):** MJPJAY rests on the order of 28 July 2023 itself, treatments can be looked up in the list of 4 November 2025,
+  and the phone asks the same six questions as the web (ADR-073). Details in section 8. The rest of this branch (ADR-066 to ADR-071, ADR-074) was tried in the running app and reviewed on 29 December; see section 8.
 - **Before that (2026-12-28, plan item K3d, claimed amount — branch `feat/kadi-claimed-amount`, on top of PR 276):** the 11 claimed amounts missed on the eleventh set are now read, with no new wrong value on the 222 letters read so far.
   **No unseen score for this change.** Details in section 8. Next: I5 (the clause in the person's own policy); K5b needs a decision.
 - **Before that (2026-12-28, plan item K5, masking — branch `feat/kadi-masking-unlabelled`, on top of PR 275):** names, record numbers, phones and home addresses without a usual label are masked (ADR-065). Scored once on 36 unseen invented documents:
@@ -259,6 +261,13 @@ arogyarakshak/
 - **Found on the way and fixed, each with a test:** a tablet priced as the listed injection; ordinary amphotericin B's ceiling used without asking although a liposomal kind is listed at another price; near rows shown twice.
 - **Checked:** see ADR-072 and the scorecard; both checks tried in the running app, in English and in Hindi at phone width, with invented purchases. **Not checked:** a real bill, the phone app on a phone.
 - **Open:** brands (M2) and salt names; 154 rows that are never compared; seven orders not read (single companies, cancer medicines); Hindi and Marathi wording unreviewed. The next revision is due in April 2027 (M7).
+
+### Task (2026-12-29) — BimaNyay: the whole dispute (I6, branch `feat/bimanyay-whole-dispute`)
+- **Rules** in `packages/bimanyay/bimanyay/`: `dispute.py` (next step), `ombudsman_check.py` (conditions), `ombudsman_offices.py` (18 offices), `dispute_papers.py`, `dispute_letters.py`, `hearing_notes.py`; wording in `dispute_wording.py` and `hearing_wording.py`.
+- **API:** `POST /api/v1/bimanyay/dispute`, stores nothing; metric `arogya_dispute_plans_total{step}`. **Web:** `bimanyay/DisputePath.tsx` (loaded when needed) and `dispute.ts` replace the follow-up panel; `LetterActions.tsx` is shared with the first letters.
+- **Tried in the browser** with an invented case: silence after 80 days, then a refusal with a new reason, court and state answered, papers ticked, up to the statement, three offices for Maharashtra and the hearing notes; Hindi and a 375 px screen too.
+- **Found on the way and fixed:** with a new reason the statement was never reachable; a letter after silence called itself a reply; an unsent complaint used facts that had been corrected since; an old result stayed on screen after an answer changed.
+- **Open:** the phone screen; complaint date and answer are not saved with the case; IRDAI's circular of 23 July 2026 not read; no review by a lawyer or native speaker.
 
 ### Task (2026-12-29) — Wave 1 as a whole: tried in the running app and reviewed (local branch `feat/sprint-wave-1`)
 - **What is on the branch:** I5 the cited clause in the person's policy (ADR-066), M3 and M5 exact medicine matching and the whole bill (ADR-067), S3 and S7 scheme questions and desk visit (ADR-068), P2, P4 and P7 confirmed cashless sheet and what

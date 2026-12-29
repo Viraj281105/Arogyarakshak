@@ -33,6 +33,8 @@ from bimanyay import (
     DeductionMatchInput,
     DeductionMatchResult,
     DisputeAuditResult,
+    DisputeInput,
+    DisputePlan,
     FollowUpInput,
     FollowUpResult,
     GrievanceTrackerResponse,
@@ -40,6 +42,7 @@ from bimanyay import (
     calculate_grievance_timeline,
     draft_follow_up,
     match_deduction,
+    plan_dispute,
 )
 
 logger = logging.getLogger("arogyarakshak.api.bimanyay")
@@ -194,6 +197,25 @@ async def follow_up_letter(
         result = draft_follow_up(req, language=language)
     flow.record_followup(str(req.reply_kind), str(result.outcome))
     return result
+
+
+@router.post("/dispute", response_model=DisputePlan, status_code=status.HTTP_200_OK)
+async def plan_dispute_route(
+    req: DisputeInput,
+    response: Response,
+    language: str = "en",
+    principal: Principal = Depends(require_principal),
+):
+    """
+    The next step of a dispute after the first complaint, with the letters and papers for it, the conditions of the Insurance
+    Ombudsman, the office for the person's state and notes for a hearing (ADR-076). It never says how a case will end.
+    Nothing is stored: the dates, the state and the letters exist only for this call.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    with flow.flow_span("bimanyay.dispute", answer=req.answer, language=language):
+        plan = plan_dispute(req, language=language)
+    flow.record_dispute(plan.step.kind)
+    return plan
 
 
 @router.post("/deductions/match", response_model=DeductionMatchResult, status_code=status.HTTP_200_OK)

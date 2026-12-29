@@ -329,6 +329,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bimanyay/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Dispute Route
+         * @description The next step of a dispute after the first complaint, with the letters and papers for it, the conditions of the Insurance
+         *     Ombudsman, the office for the person's state and notes for a hearing (ADR-076). It never says how a case will end.
+         *     Nothing is stored: the dates, the state and the letters exist only for this call.
+         */
+        post: operations["plan_dispute_route_api_v1_bimanyay_dispute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bimanyay/follow-up": {
         parameters: {
             query?: never;
@@ -4075,6 +4097,126 @@ export interface components {
              */
             regulatory_violations?: components["schemas"]["RegulatoryViolation"][];
         };
+        /** DisputeInput */
+        DisputeInput: {
+            /**
+             * Answer
+             * @description What the insurer answered to that complaint, as the person says.
+             * @default NOTHING_YET
+             * @enum {string}
+             */
+            answer: "NOTHING_YET" | "REFUSED" | "PART_PAID" | "PAID" | "ASKED_FOR_PAPERS";
+            /**
+             * Answer On
+             * @description Date the person received the answer (YYYY-MM-DD). Needed for every answer except NOTHING_YET.
+             */
+            answer_on?: string | null;
+            /**
+             * Complaint Sent On
+             * @description Date the person sent the written complaint to the insurer (YYYY-MM-DD). Null: not sent, or not known.
+             */
+            complaint_sent_on?: string | null;
+            /**
+             * Court Case
+             * @description Whether a court, consumer commission or arbitrator has or had the same matter. Null: not said.
+             */
+            court_case?: boolean | null;
+            /** @description The facts the first complaint was based on. */
+            earlier: components["schemas"]["ClaimDenialInput"];
+            /**
+             * New Reason
+             * @description REFUSED or PART_PAID: whether the insurer gave another reason than before. Null: not said.
+             */
+            new_reason?: boolean | null;
+            /** @description The newest facts. The same as `earlier` when the insurer gave nothing new. */
+            now: components["schemas"]["ClaimDenialInput"];
+            /**
+             * Papers Asked For
+             * @description ASKED_FOR_PAPERS: the papers, as the insurer's message names them.
+             */
+            papers_asked_for?: string[];
+            /**
+             * Papers Held
+             * @description Keys of the papers the person says they have.
+             */
+            papers_held?: string[];
+            /**
+             * Papers Wanted By
+             * @description ASKED_FOR_PAPERS: the date the insurer's message gives (YYYY-MM-DD). It may lie ahead.
+             */
+            papers_wanted_by?: string | null;
+            /**
+             * State
+             * @description State or union territory where the person lives. Used for the Ombudsman's office only, never stored.
+             */
+            state?: ("Andhra Pradesh" | "Arunachal Pradesh" | "Assam" | "Bihar" | "Chhattisgarh" | "Goa" | "Gujarat" | "Haryana" | "Himachal Pradesh" | "Jharkhand" | "Karnataka" | "Kerala" | "Madhya Pradesh" | "Maharashtra" | "Manipur" | "Meghalaya" | "Mizoram" | "Nagaland" | "Odisha" | "Punjab" | "Rajasthan" | "Sikkim" | "Tamil Nadu" | "Telangana" | "Tripura" | "Uttar Pradesh" | "Uttarakhand" | "West Bengal" | "Andaman and Nicobar Islands" | "Chandigarh" | "Dadra and Nagar Haveli and Daman and Diu" | "Delhi" | "Jammu and Kashmir" | "Ladakh" | "Lakshadweep" | "Puducherry") | null;
+        };
+        /** DisputeLetter */
+        DisputeLetter: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "COMPLAINT" | "BIMA_BHAROSA" | "INSURER_REPLY" | "OMBUDSMAN_STATEMENT";
+            /** Text */
+            text: string;
+        };
+        /**
+         * DisputePlan
+         * @description One next step, its letter and papers, and whether the Ombudsman can take the case.
+         */
+        DisputePlan: {
+            /**
+             * Changes
+             * @description What differs from the first complaint, from the facts only.
+             */
+            changes?: string[];
+            /** @description Notes for a hearing, to print. Null while the Ombudsman cannot take the case, or a question is open. */
+            hearing?: components["schemas"]["HearingNotes"] | null;
+            /**
+             * Letters
+             * @description The letter of this step first, then any other that is already possible. Empty when none is due, or a question comes first.
+             */
+            letters?: components["schemas"]["DisputeLetter"][];
+            new_reason?: components["schemas"]["NewReason"] | null;
+            /**
+             * No Longer Relied On
+             * @description Provisions the first complaint used that the newest facts no longer support.
+             */
+            no_longer_relied_on?: string[];
+            office: components["schemas"]["OfficeAnswer"];
+            ombudsman: components["schemas"]["OmbudsmanCheck"];
+            /** Papers */
+            papers: components["schemas"]["PaperItem"][];
+            /**
+             * Questions
+             * @description What the person still has to say, first one first.
+             */
+            questions?: ("complaint_sent_on" | "new_reason" | "court_case" | "repayment_claim_sent" | "state")[];
+            step: components["schemas"]["DisputeStep"];
+        };
+        /** DisputeStep */
+        DisputeStep: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "SEND_COMPLAINT" | "WAIT_FOR_INSURER" | "BIMA_BHAROSA" | "SEND_PAPERS" | "SAY_IF_REASON_IS_NEW" | "ANSWER_NEW_REASON" | "ANSWER_QUESTIONS" | "SEND_REPAYMENT_CLAIM" | "OMBUDSMAN" | "OMBUDSMAN_LATE" | "OTHER_CASE_RUNNING" | "CHECK_PAYMENT";
+            /**
+             * On
+             * @description The date of this step (YYYY-MM-DD). Null when no source gives one.
+             */
+            on?: string | null;
+            /**
+             * On Means
+             * @description What the date is: the end of a period, or the first day something is possible.
+             */
+            on_means?: string | null;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
         /** EarlierFactValue */
         EarlierFactValue: {
             /** Confirmed At */
@@ -4439,6 +4581,16 @@ export interface components {
             /** @description The facts in the insurer's newest letter. Same shape; with no reply, the same as `earlier`. */
             now: components["schemas"]["ClaimDenialInput"];
             /**
+             * Papers Enclosed
+             * @description ASKED_FOR_PAPERS: the papers sent with this letter, only those the person says they have.
+             */
+            papers_enclosed?: string[];
+            /**
+             * Papers To Follow
+             * @description ASKED_FOR_PAPERS: asked for, and not there yet.
+             */
+            papers_to_follow?: string[];
+            /**
              * Reply Date
              * @description Date of the insurer's reply (YYYY-MM-DD). Optional.
              */
@@ -4448,7 +4600,7 @@ export interface components {
              * @description What the insurer did since the first appeal.
              * @enum {string}
              */
-            reply_kind: "REJECTED_AGAIN" | "NEW_REASON" | "PART_PAID" | "NO_REPLY";
+            reply_kind: "REJECTED_AGAIN" | "NEW_REASON" | "PART_PAID" | "NO_REPLY" | "ASKED_FOR_PAPERS";
         };
         /** FollowUpResult */
         FollowUpResult: {
@@ -4680,6 +4832,27 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HearingNotes
+         * @description One page for the person's own use: facts they checked, and questions they may be asked. No advice and no promise.
+         */
+        HearingNotes: {
+            /** About */
+            about: string;
+            /** Footer */
+            footer: string;
+            /** Sections */
+            sections: components["schemas"]["HearingSection"][];
+            /** Title */
+            title: string;
+        };
+        /** HearingSection */
+        HearingSection: {
+            /** Heading */
+            heading: string;
+            /** Lines */
+            lines: string[];
         };
         /**
          * HouseholdAnswers
@@ -5331,6 +5504,21 @@ export interface components {
          * @enum {string}
          */
         MedicineLineStatus: "AT_OR_UNDER" | "ABOVE" | "NOT_COMPARED";
+        /**
+         * NewReason
+         * @description A reason the insurer gave only in its answer. It is kept beside the first one, never in its place.
+         */
+        NewReason: {
+            /** First */
+            first: string;
+            /**
+             * Looks Like
+             * @description Types of rejection the new words read like, when the chosen type is not among them.
+             */
+            looks_like?: string[];
+            /** Now */
+            now: string;
+        };
         /** NotChecked */
         NotChecked: {
             /**
@@ -5346,6 +5534,25 @@ export interface components {
              */
             reason: "not_read" | "partly_read" | "no_total" | "unclear" | "no_dates";
         };
+        /** OfficeAnswer */
+        OfficeAnswer: {
+            /** Offices */
+            offices?: components["schemas"]["OmbudsmanOffice"][];
+            /** Official Page */
+            official_page: string;
+            /**
+             * Read On
+             * @description The day the official page was read (YYYY-MM-DD). Offices move: check the page.
+             */
+            read_on: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "STATE_NOT_GIVEN" | "ONE_OFFICE" | "SPLIT" | "NOT_ON_LIST";
+            /** Text */
+            text: string;
+        };
         /**
          * OfficialRow
          * @description How one row of the list reads, for the person. Never its price: it is not their medicine.
@@ -5359,6 +5566,79 @@ export interface components {
             strength: string;
             /** Unit */
             unit: string;
+        };
+        /**
+         * OmbudsmanCheck
+         * @description Whether the Rules' own conditions are met on what the person said. The Ombudsman's office decides.
+         */
+        OmbudsmanCheck: {
+            /** Conditions */
+            conditions: components["schemas"]["OmbudsmanCondition"][];
+            /**
+             * File By
+             * @description Last day of the one year in rule 14(3)(b).
+             */
+            file_by?: string | null;
+            /**
+             * Opens On
+             * @description First day a complaint is possible, when only time is missing.
+             */
+            opens_on?: string | null;
+            /**
+             * Safer By
+             * @description An earlier day, if the year is counted from the first letter or from the complaint.
+             */
+            safer_by?: string | null;
+            /** Safer Note */
+            safer_note?: string | null;
+            /** Source */
+            source: string;
+            /** Summary */
+            summary: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "CONDITIONS_MET" | "NOT_YET" | "NEEDS_ANSWERS" | "LATE" | "CANNOT" | "NOTHING_LEFT";
+        };
+        /** OmbudsmanCondition */
+        OmbudsmanCondition: {
+            /** Key */
+            key: string;
+            /** Rule */
+            rule: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "met" | "not_met" | "unknown" | "note";
+            /** Text */
+            text: string;
+        };
+        /** OmbudsmanOffice */
+        OmbudsmanOffice: {
+            /** Address */
+            address: string;
+            /**
+             * Area List Url
+             * @description The official list of wards and areas, where there is one.
+             */
+            area_list_url?: string | null;
+            /** Centre */
+            centre: string;
+            /** Email */
+            email: string;
+            /**
+             * Part Of State
+             * @description The part of the state it covers, in the words of the official list. Null: all of it.
+             */
+            part_of_state?: string | null;
+            /** Phone */
+            phone: string;
+            /** Read On */
+            read_on: string;
+            /** Source Url */
+            source_url: string;
         };
         /**
          * OpenQuestion
@@ -5523,6 +5803,22 @@ export interface components {
             found: boolean;
             /** Label */
             label: string;
+        };
+        /** PaperItem */
+        PaperItem: {
+            /** From Whom */
+            from_whom: string;
+            /**
+             * Held
+             * @description Only true when the person said they have it.
+             */
+            held: boolean;
+            /** How To Get */
+            how_to_get: string;
+            /** Key */
+            key: string;
+            /** What */
+            what: string;
         };
         /** PlaceToGo */
         PlaceToGo: {
@@ -7337,6 +7633,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DenialLetterReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    plan_dispute_route_api_v1_bimanyay_dispute_post: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisputeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisputePlan"];
                 };
             };
             /** @description Validation Error */

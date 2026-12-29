@@ -102,6 +102,16 @@ def test_with_no_reply_nothing_is_said_to_have_changed_and_no_deadline_is_called
         assert word not in r.letter.lower().replace("relate", "").replace("latest", ""), word
 
 
+@pytest.mark.parametrize("language, reminder, reply", [("en", "Reminder", "Reply"), ("hi", "स्मरण", "जवाब"), ("mr", "स्मरणपत्र", "प्रतिसाद")])
+def test_a_letter_after_silence_is_a_reminder_and_not_a_reply(language, reminder, reply):
+    def subject(kind):
+        letter = draft_follow_up(follow(kind=kind), language=language).letter
+        return next(line for line in letter.splitlines() if line.startswith(("SUBJECT:", "विषय:")))
+
+    assert reminder in subject("NO_REPLY") and reply not in subject("NO_REPLY")
+    assert reply in subject("REJECTED_AGAIN")
+
+
 def test_the_claim_number_is_a_placeholder_when_never_given():
     e = {k: v for k, v in BASE.items() if k != "claim_number"}
     r = draft_follow_up(FollowUpInput(earlier=e, now=e, reply_kind="NO_REPLY"))
@@ -139,3 +149,13 @@ def test_a_reason_ending_in_a_full_stop_does_not_read_quote_stop_quote_stop():
     r = draft_follow_up(follow({"denial_reason_raw": "Declined for a waiting period."}))
     line = next(c for c in r.changes if "Declined for a waiting period" in c)
     assert '."."' not in line and '.".' not in line
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+def test_a_reply_to_a_request_for_papers_lists_what_is_enclosed_and_what_is_not_and_asks_for_a_decision(language):
+    letter = draft_follow_up(follow(kind="ASKED_FOR_PAPERS", papers_enclosed=["Bill 7"], papers_to_follow=["Indoor papers"]), language=language).letter
+    assert letter.index("Bill 7") < letter.index("Indoor papers")
+    without = draft_follow_up(follow(kind="ASKED_FOR_PAPERS", papers_enclosed=["Bill 7"]), language=language).letter
+    assert "Indoor papers" not in without and len(without) < len(letter)
+    # Papers belong to this kind of answer only.
+    assert "Bill 7" not in draft_follow_up(follow(kind="REJECTED_AGAIN", papers_enclosed=["Bill 7"]), language=language).letter
