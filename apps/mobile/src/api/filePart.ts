@@ -1,12 +1,4 @@
-/** A file on the phone, as an upload names it. */
-export interface PhoneFile {
-  uri: string;
-  name: string;
-  type: string;
-}
-
-/** Reading a photo or a long paper can take the server a minute. */
-export const UPLOAD_TIMEOUT_MS = 120_000;
+import type { PhoneFile } from './phoneFile';
 
 /**
  * The file as a form part. Expo's fetch takes a part that can give its bytes and refuses React Native's own

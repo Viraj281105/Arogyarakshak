@@ -22,7 +22,7 @@ export const PaperSource: React.FC<Props> = ({ paper: { phase, choose, photograp
   const { spacing } = useTheme();
   const off = disabled || phase.name === 'reading';
   return (
-    <View style={{ gap: spacing.xs }}>
+    <View style={{ gap: spacing.sm }}>
       <Small>{promise}</Small>
       <Button title={tr('Choose a file (PDF, photo or text)')} variant="secondary" disabled={off} onPress={choose} />
       <Button title={tr('Photograph one page')} variant="secondary" disabled={off} onPress={photograph} />

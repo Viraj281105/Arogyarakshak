@@ -1,4 +1,5 @@
-import { filePart, UPLOAD_TIMEOUT_MS, type PhoneFile } from './filePart';
+import { filePart } from './filePart';
+import { UPLOAD_TIMEOUT_MS, type PhoneFile } from './phoneFile';
 import { apiClient } from './client';
 import { billLinePaths, type components, type DeductionResult } from '../shared/api-client';
 import { clearCaseAccessToken } from './caseAuth';

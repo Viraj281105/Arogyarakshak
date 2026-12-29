@@ -196,6 +196,14 @@ export const BimaNyayScreen: React.FC = () => {
       refuse(tr('Choose the type of rejection'));
       return;
     }
+    const empty = [
+      [m.policyNumber, policyNumber], [m.insurerName, insurerName], [m.policyAge, policyAge], [m.claimedAmount, claimedAmount],
+      [m.deniedAmount, deniedAmount], [m.denialReason, denialReason], [m.diagnosis, diagnosis],
+    ].filter(([, typed]) => !typed.trim());
+    if (empty.length > 0) {
+      refuse(tr('Still empty: {names}', { names: empty.map(([name]) => name).join(', ') }));
+      return;
+    }
     // An amount that cannot be read is never sent as 0, or as the part before its first comma.
     const amounts = [claimedAmount, deniedAmount, paidAmount].map((typed) => (typed.trim() ? rupees(typed) : 0));
     if (amounts.includes(null)) {

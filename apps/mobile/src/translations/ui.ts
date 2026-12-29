@@ -1297,4 +1297,5 @@ export const UI: Record<string, readonly [string, string]> = {
   "The insurer's letter ({other}) is older than this policy period, which starts on {paper}.": ["बीमाकर्ता का पत्र ({other}) इस पॉलिसी अवधि से पुराना है, जो {paper} को शुरू होती है।", "विमा कंपनीचे पत्र ({other}) या पॉलिसी कालावधीपेक्षा जुने आहे, जो {paper} रोजी सुरू होतो."],
   "The insurer's letter ({other}) is older than this admission ({paper}). This may be another stay.": ["बीमाकर्ता का पत्र ({other}) इस भर्ती ({paper}) से पुराना है। हो सकता है कि यह कोई और भर्ती हो।", "विमा कंपनीचे पत्र ({other}) या दाखल होण्यापेक्षा ({paper}) जुने आहे. हे दुसऱ्या वेळचे दाखल होणे असू शकते."],
   "The prescription ({paper}) is not from the days of your stay ({other}).": ["पर्चा ({paper}) आपके अस्पताल में रहने के दिनों ({other}) का नहीं है।", "प्रिस्क्रिप्शन ({paper}) तुमच्या रुग्णालयातील दिवसांमधील ({other}) नाही."],
+  "Still empty: {names}": ["अभी खाली है: {names}", "अजून रिकामे: {names}"],
 };

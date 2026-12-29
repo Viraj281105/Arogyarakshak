@@ -1,7 +1,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert';
 import Module from 'node:module';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { api } from '../src/api';
 import { readDenialLetter } from '../src/services/denialLetter';
 
@@ -54,4 +55,14 @@ describe('files leave the phone through Expo\'s own fetch', () => {
     await readDenialLetter({ uri: 'file:///cache/b.jpg', mimeType: 'image/jpeg' });
     assert.match(sent[0], /filename="letter_\d+\.jpg"\r\ncontent-type: image\/jpeg\r\n\r\nbytes of file:\/\/\/cache\/b\.jpg/);
   });
+});
+
+it('a browser version of a file never imports the file it replaces, which would be itself', () => {
+  const src = join(__dirname, '..', 'src');
+  const web = (readdirSync(src, { recursive: true }) as string[]).filter((path) => /\.web\.tsx?$/.test(path));
+  assert.ok(web.length > 0);
+  for (const path of web) {
+    const own = basename(path).replace(/\.web\.tsx?$/, '');
+    assert.ok(!readFileSync(join(src, path), 'utf8').includes(`'./${own}'`), path);
+  }
 });

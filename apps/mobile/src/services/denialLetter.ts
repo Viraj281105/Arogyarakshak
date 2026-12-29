@@ -1,6 +1,7 @@
 import type { components } from '../shared/api-client';
 import { apiClient } from '../api/client';
-import { filePart, UPLOAD_TIMEOUT_MS } from '../api/filePart';
+import { filePart } from '../api/filePart';
+import { UPLOAD_TIMEOUT_MS } from '../api/phoneFile';
 import { msg } from '../translations/tr';
 
 /**

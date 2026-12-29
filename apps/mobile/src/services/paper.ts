@@ -1,5 +1,6 @@
 import { apiClient } from '../api/client';
-import { filePart, UPLOAD_TIMEOUT_MS, type PhoneFile } from '../api/filePart';
+import { filePart } from '../api/filePart';
+import { UPLOAD_TIMEOUT_MS, type PhoneFile } from '../api/phoneFile';
 import { letterErrorFor, LetterReadError, patiently, type LetterProblemKind, type PatientReadOptions } from './denialLetter';
 
 /**
