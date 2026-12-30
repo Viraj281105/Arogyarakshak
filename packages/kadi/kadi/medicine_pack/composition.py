@@ -1,0 +1,155 @@
+"""
+What is in it: "Each film coated tablet contains: Amoxycillin Trihydrate IP equivalent to Amoxycillin 500 mg ..." (ADR-078).
+
+The name is taken from the composition, because the price list goes by ingredient. Where the pack says "equivalent to", the strength
+belongs to the ingredient named after it. Without a composition the generic title ("Telmisartan Tablets IP 40 mg") is used.
+"""
+
+import re
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
+
+from kadi.medicine_pack.words import FORM, PHARMACOPOEIA, STRENGTH, is_a_name, tidy, without_marks
+
+_HEADER = re.compile(
+    r"(?<![A-Za-z])Each\s{0,4}(?P<what>[^:\n]{0,80}?(?:\n[^:\n]{0,40}?)?)\s{0,4}contains?(?![A-RT-Za-rt-z])[ \t:.\-–]{0,6}"
+    r"|(?m:^)[ \t]*Composition[ \t]*[:\-–]?(?!\s*[:\-–]?\s*Each)", re.IGNORECASE)
+_PER_VOLUME = re.compile(r"(?P<volume>(?:[0-9]{1,3}(?:\.[0-9]+)?[ \t]*)?(?:ml|g|gm|gram))(?![A-Za-z])", re.IGNORECASE)
+_ENDS = re.compile(
+    r"(?<![A-Za-z])(?:Excipients?|Colou?r|Approved|Flavou?r|Preservative|Dos(?:age|e)|Directions?|Stor(?:e|age)|Keep|Protect|Warning|Caution|Schedule|Not[ \t]+(?:to|for)|"
+    r"For[ \t]+(?:external|oral|the|use|IV|IM|I\.V|I\.M)|To[ \t]+be|Shake|Mf[gd]|Mkt|Manufactured|Marketed|Made[ \t]+in|M\.?L\.?[ \t]*No|Lic|B\.?[ \t]?No|Batch|Lot|M\.?[ \t]?R\.?[ \t]?P|"
+    r"Max(?:imum|\.)|Unit[ \t]+Sale|Exp(?![A-Za-z]{3})|Expiry|Use[ \t]+before|Net[ \t]|Indicat|Usage|Contra|Ltd|Limited|Pvt|Read[ \t])", re.IGNORECASE)
+_QUANTITY_SUFFICIENT = re.compile(r"(?<![A-Za-z])q\.?[ \t]?s\.?(?![A-Za-z])", re.IGNORECASE)
+_EQUIVALENT = re.compile(r"\(?(?<![A-Za-z])(?:equivalent|equiv\.?|eqv\.?|eq\.?)\s{0,4}to(?![A-Za-z])[ \t:]*", re.IGNORECASE)
+_REMARK = re.compile(r"^\s*\([^()\n]{0,80}\)")
+_LEAD = re.compile(r"^[\s,;:+&.\-–•*()]*(?:(?:and|with)(?![A-Za-z]))?[\s,;:+&.\-–•*)]*", re.IGNORECASE)
+_FILLER = re.compile(r"\.{2,}|…|_{2,}|-{2,}")
+_LIKE_A_FIGURE = re.compile(r"[0-9][ \t]*[A-Za-z]{1,4}(?![A-Za-z])")
+_JOINED = re.compile(r"[,&+]|(?<![A-Za-z])(?:and|with)(?![A-Za-z])", re.IGNORECASE)
+_MOST = 900
+_MOST_LINES_AFTER = 4
+
+
+@dataclass
+class Composition:
+    names: List[str] = field(default_factory=list)
+    strengths: List[str] = field(default_factory=list)
+    form: Optional[str] = None
+    quote: str = ""
+    unread: List[str] = field(default_factory=list)
+
+
+def _end_of_list(body: str) -> int:
+    """Where the ingredients stop: at the next thing a pack prints, or at the line of the generic title or the count."""
+    ends = [len(body)]
+    if stop := _ENDS.search(body):
+        ends.append(stop.start())
+    if enough := _QUANTITY_SUFFICIENT.search(body):  # "Water for Injection IP q.s.": the part it closes is no ingredient
+        ends.append(max((body.rfind(mark, 0, enough.start()) for mark in "\n,;"), default=0) + 1)
+    for form in FORM.finditer(body):
+        start = body.rfind("\n", 0, form.start()) + 1
+        if start and body.rfind("(", start, form.start()) <= body.rfind(")", start, form.start()):
+            ends.append(start)
+            break
+    return max(0, min(ends))
+
+
+def _read_one(text: str, original: str, header: "re.Match[str]", limit: int) -> Composition:
+    what = header.group("what") or ""
+    volume = _PER_VOLUME.search(what)
+    form = FORM.search(what)
+    out = Composition(form=" ".join(what.split()) if form and not volume else None)
+    body = text[header.end() : min(limit, header.end() + _MOST)]
+    body = body[: _end_of_list(body)]
+    at, last = 0, 0
+    for strength in STRENGTH.finditer(body):
+        words = _FILLER.sub(" ", body[at : strength.start()])
+        words = _REMARK.sub(" ", words) if out.names else words
+        parts = _EQUIVALENT.split(words)
+        name = without_marks(_LEAD.sub("", parts[-1]))
+        if not is_a_name(name):
+            out.unread.append(original[header.end() + at : header.end() + strength.end()].strip())
+        else:
+            if len(parts) > 1 and out.names and not without_marks(_LEAD.sub("", parts[0])):
+                out.names.pop()  # "Omeprazole Magnesium 20.6 mg equivalent to Omeprazole 20 mg" is one ingredient
+                out.strengths.pop()
+            amount = " ".join(original[header.end() + strength.start() : header.end() + strength.end()].split())
+            if volume and not strength.group("per") and "%" not in amount:
+                amount += "/" + " ".join(volume.group("volume").split())
+            out.names.append(name)
+            out.strengths.append(amount)
+        at = last = strength.end()
+    after = _REMARK.sub("", body[last:])
+    for line in [part for part in after.split("\n") if part.strip()][:_MOST_LINES_AFTER]:
+        if PHARMACOPOEIA.search(line) or _LIKE_A_FIGURE.search(line) or _EQUIVALENT.search(line):
+            place = body.index(line, last)
+            out.unread.append(original[header.end() + place : header.end() + place + len(line)].strip())
+    out.quote = original[header.start() : header.end() + last].strip()
+    return out
+
+
+def read_compositions(text: str, original: str) -> List[Composition]:
+    """Every composition printed. A header with nothing after it counts too: something stands there that was not read."""
+    headers = list(_HEADER.finditer(text))
+    limits = [h.start() for h in headers[1:]] + [len(text)]
+    return [_read_one(text, original, header, limit) for header, limit in zip(headers, limits)]
+
+
+@dataclass(frozen=True)
+class Title:
+    name: str
+    strength: Optional[str]
+    form: str
+    quote: str
+
+
+def read_titles(text: str, original: str) -> List[Title]:
+    """Lines such as "Telmisartan Tablets IP 40 mg": a name, a form, and the pharmacopoeia or a strength."""
+    out, at, before = [], 0, ""
+    for line in text.split("\n"):
+        if line.strip():
+            got = _title(line, original[at : at + len(line)], before)
+            out += [got] if got else []
+            before = line
+        at += len(line) + 1
+    return out
+
+
+def _title(line: str, printed: str, before: str) -> Optional[Title]:
+    form = FORM.search(line)
+    if len(line) > 160 or not form or _HEADER.search(line):
+        return None
+    strength = STRENGTH.search(line)
+    if not strength and not PHARMACOPOEIA.search(line):
+        return None
+    cut = strength.start() if strength else len(line)
+    name = without_marks(line[: min(form.start(), cut)])
+    rest = line[form.end() :] if not strength or strength.end() <= form.start() else line[form.end() : cut] + line[strength.end() :]
+    if not is_a_name(name) or re.search(r"[A-Za-z]", without_marks(re.sub(r"\([^()]*\)", " ", rest))):
+        return None  # "tablets three times a day"
+    if _JOINED.search(before) and not STRENGTH.search(before) and is_a_name(re.sub(r"[,+]", " ", tidy(before))):
+        return None  # the name began on the line above: "Amoxycillin and Potassium / Clavulanate Tablets IP"
+    amount = " ".join(printed[strength.start() : strength.end()].split()) if strength else None
+    return Title(name, amount, " ".join(printed[form.start() : form.end()].split()), printed.strip())
+
+
+_IN_MG = {"g": 1000.0, "gm": 1000.0, "gms": 1000.0, "mg": 1.0, "mcg": 0.001, "µg": 0.001, "μg": 0.001, "ug": 0.001}
+
+
+def same_strength(one: str, other: str) -> bool:
+    """1 g is 1000 mg. The volume counts only when both state it."""
+
+    def parts(words: str) -> Tuple[float, str, str]:
+        found = STRENGTH.match(words)
+        if not found:
+            return 0.0, words, ""
+        unit = found.group("unit").lower().replace(".", "")
+        amount = float(found.group("amount").replace(",", ""))
+        per = re.sub(r"\s", "", words[found.end("unit") :]).lower()
+        return (round(amount * _IN_MG[unit], 6), "mg", per) if unit in _IN_MG else (amount, unit[:1], per)
+
+    a, b = parts(one), parts(other)
+    return a[:2] == b[:2] and (a[2] == b[2] or not a[2] or not b[2])
+
+
+__all__ = ["Composition", "Title", "read_compositions", "read_titles", "same_strength", "tidy"]
