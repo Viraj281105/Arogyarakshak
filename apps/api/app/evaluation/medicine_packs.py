@@ -24,7 +24,11 @@ from dawacheck.photo_line import line_from_photo
 from kadi.medicine_pack import read_pack
 
 DATA_DIR = Path(__file__).resolve().parents[4] / "data" / "evaluation"
-SPLIT_FILES = {"dev": "medicine_packs_dev_synthetic.jsonl"}
+SPLIT_FILES = {
+    "dev": "medicine_packs_dev_synthetic.jsonl",
+    # Written 2026-12-30 by the author of the reader after it was frozen, and scored once. The author knew the rules.
+    "test1": "medicine_packs_test_synthetic.jsonl",
+}
 FIELDS = ("name", "strength", "form", "contents", "price")
 OUTCOMES = ("correct", "wrong", "spurious", "missed", "abstained")
 
