@@ -863,6 +863,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dawacheck/medicines/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Medicines From Photo
+         * @description Reads the medicines on a pack or a printed prescription and gives them back as bill lines to correct, each value with the words
+         *     it came from (ADR-078). Nothing is compared and nothing is stored: the photo and the result exist only for this request. If one
+         *     ingredient cannot be read, no name is given, because half of a combination is another medicine. Handwriting is not read.
+         */
+        post: operations["read_medicines_from_photo_api_v1_dawacheck_medicines_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dawacheck/translate-instructions": {
         parameters: {
             query?: never;
@@ -3252,6 +3274,16 @@ export interface components {
              */
             file: string;
         };
+        /** Body_read_medicines_from_photo_api_v1_dawacheck_medicines_read_post */
+        Body_read_medicines_from_photo_api_v1_dawacheck_medicines_read_post: {
+            /**
+             * File
+             * @description A photo of one strip, box or bottle, or a printed prescription (photo, PDF or text).
+             */
+            file: string;
+            /** @description What the photo shows. The person says so; it is not guessed. */
+            kind: components["schemas"]["PhotoKind"];
+        };
         /** Body_upload_document_api_v1_kadi_cases__case_id__upload_post */
         Body_upload_document_api_v1_kadi_cases__case_id__upload_post: {
             /** File */
@@ -5456,6 +5488,33 @@ export interface components {
             total_above: string;
         };
         /**
+         * MedicineFromPhoto
+         * @description A bill line to correct. The words show where a value was read; the choices are readings that do not agree.
+         */
+        MedicineFromPhoto: {
+            /** @description What was read. An empty name was not read; whatever is null has to be filled in by the person. */
+            line: components["schemas"]["MedicineLine-Output"];
+            /** Name Words */
+            name_words?: string | null;
+            /**
+             * Price Choices
+             * @default []
+             */
+            price_choices: string[];
+            /**
+             * Price Words
+             * @description The printed price is the most the pack may cost, not what was paid.
+             */
+            price_words?: string | null;
+            /**
+             * Strength Choices
+             * @default []
+             */
+            strength_choices: string[];
+            /** Strength Words */
+            strength_words?: string | null;
+        };
+        /**
          * MedicineLine
          * @description One medicine as printed on the bill. Whatever is left out is asked for, never assumed.
          */
@@ -5609,6 +5668,60 @@ export interface components {
          * @enum {string}
          */
         MedicineLineStatus: "AT_OR_UNDER" | "ABOVE" | "NOT_COMPARED";
+        /** MedicinePhotoResponse */
+        MedicinePhotoResponse: {
+            /**
+             * Medicines
+             * @default []
+             */
+            medicines: components["schemas"]["MedicineFromPhoto"][];
+            /**
+             * More Lines
+             * @description Lines of a prescription beyond the limit that are not listed.
+             * @default 0
+             */
+            more_lines: number;
+            /** Note */
+            note?: ("partial" | "low_quality") | null;
+            /**
+             * Notice
+             * @default These are words of your photo. Compare the name, the strength and the price with the pack or the prescription; nothing is compared until you confirm them.
+             */
+            notice: string;
+            /**
+             * Pages Read
+             * @default 0
+             */
+            pages_read: number;
+            /**
+             * Pages Total
+             * @default 0
+             */
+            pages_total: number;
+            /**
+             * Requires Confirmation
+             * @default true
+             * @constant
+             */
+            requires_confirmation: true;
+            /**
+             * Several
+             * @description The photo shows more than one pack. None was chosen.
+             * @default false
+             */
+            several: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "partly_read" | "unreadable";
+            /**
+             * Unread
+             * @description Lines about a medicine that were not read for certain, and medicines to stop, as printed.
+             * @default []
+             */
+            unread: string[];
+        };
         /**
          * NewReason
          * @description A reason the insurer gave only in its answer. It is kept beside the first one, never in its place.
@@ -5965,6 +6078,11 @@ export interface components {
              */
             status: "read" | "partly_read" | "unreadable";
         };
+        /**
+         * PhotoKind
+         * @enum {string}
+         */
+        PhotoKind: "pack" | "prescription";
         /** PlaceToGo */
         PlaceToGo: {
             /**
@@ -8993,6 +9111,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MedicineBillCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_medicines_from_photo_api_v1_dawacheck_medicines_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_medicines_from_photo_api_v1_dawacheck_medicines_read_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicinePhotoResponse"];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,430 @@
+{
+ "set": "data/evaluation/medicine_packs_test_synthetic.jsonl",
+ "scored_on": "2026-12-30",
+ "reader_commit": "c2455eb",
+ "typed": {
+  "packs": 22,
+  "stated": 98,
+  "counts": {
+   "correct": 80,
+   "wrong": 5,
+   "spurious": 0,
+   "missed": 13,
+   "abstained": 12
+  },
+  "by_field": {
+   "name": {
+    "correct": 15,
+    "wrong": 2,
+    "spurious": 0,
+    "missed": 3,
+    "abstained": 2
+   },
+   "strength": {
+    "correct": 13,
+    "wrong": 3,
+    "spurious": 0,
+    "missed": 4,
+    "abstained": 2
+   },
+   "form": {
+    "correct": 18,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 3
+   },
+   "contents": {
+    "correct": 13,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 5,
+    "abstained": 4
+   },
+   "price": {
+    "correct": 21,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 0,
+    "abstained": 1
+   }
+  },
+  "recall": 0.8163,
+  "wrong_value_rate": 0.0455,
+  "wrong_medicine": [
+   "t04",
+   "t05",
+   "t22"
+  ],
+  "misses": [
+   {
+    "id": "t03",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "5 mg/ml",
+    "read": null
+   },
+   {
+    "id": "t03",
+    "field": "form",
+    "outcome": "missed",
+    "gold": "eye drops",
+    "read": null
+   },
+   {
+    "id": "t04",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "2.6 g + 1.5 g + 2.9 g + 13.5 g",
+    "read": "2.6 g/21.8 g + 1.5 g/21.8 g + 2.9 g/21.8 g + 13.5 g/21.8 g"
+   },
+   {
+    "id": "t05",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Insulin Glargine",
+    "read": "Insulin Glargine + m-Cresol"
+   },
+   {
+    "id": "t05",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "100 IU/ml",
+    "read": "100 IU/ml + 0.27% w/v"
+   },
+   {
+    "id": "t05",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "3 ml",
+    "read": null
+   },
+   {
+    "id": "t06",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Salbutamol",
+    "read": null
+   },
+   {
+    "id": "t06",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "100 mcg",
+    "read": null
+   },
+   {
+    "id": "t09",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "10 tablets",
+    "read": null
+   },
+   {
+    "id": "t13",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Ondansetron",
+    "read": null
+   },
+   {
+    "id": "t13",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "4 mg",
+    "read": null
+   },
+   {
+    "id": "t13",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "10 tabs",
+    "read": null
+   },
+   {
+    "id": "t20",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Amoxycillin",
+    "read": null
+   },
+   {
+    "id": "t20",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "125 mg/5 ml",
+    "read": null
+   },
+   {
+    "id": "t20",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "30 ml",
+    "read": null
+   },
+   {
+    "id": "t22",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Anhydrous Meropenem",
+    "read": "Anhydrous Meropenem + Sodium"
+   },
+   {
+    "id": "t22",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "1000 mg",
+    "read": "1000 mg + 90.2 mg"
+   },
+   {
+    "id": "t22",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "1 vial",
+    "read": null
+   }
+  ]
+ },
+ "drawn": {
+  "packs": 22,
+  "stated": 98,
+  "counts": {
+   "correct": 75,
+   "wrong": 5,
+   "spurious": 0,
+   "missed": 18,
+   "abstained": 12
+  },
+  "by_field": {
+   "name": {
+    "correct": 13,
+    "wrong": 2,
+    "spurious": 0,
+    "missed": 5,
+    "abstained": 2
+   },
+   "strength": {
+    "correct": 11,
+    "wrong": 3,
+    "spurious": 0,
+    "missed": 6,
+    "abstained": 2
+   },
+   "form": {
+    "correct": 18,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 3
+   },
+   "contents": {
+    "correct": 13,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 5,
+    "abstained": 4
+   },
+   "price": {
+    "correct": 20,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 1
+   }
+  },
+  "recall": 0.7653,
+  "wrong_value_rate": 0.0455,
+  "wrong_medicine": [
+   "t04",
+   "t05",
+   "t22"
+  ],
+  "misses": [
+   {
+    "id": "t03",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "5 mg/ml",
+    "read": null
+   },
+   {
+    "id": "t03",
+    "field": "form",
+    "outcome": "missed",
+    "gold": "eye drops",
+    "read": null
+   },
+   {
+    "id": "t04",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "2.6 g + 1.5 g + 2.9 g + 13.5 g",
+    "read": "2.6 g/21.8 g + 1.5 g/21.8 g + 2.9 g/21.8 g + 13.5g/21.8 g"
+   },
+   {
+    "id": "t05",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Insulin Glargine",
+    "read": "Insulin Glargine + m-Cresol"
+   },
+   {
+    "id": "t05",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "100 IU/ml",
+    "read": "100 IU/ml + 0.27% w/v"
+   },
+   {
+    "id": "t05",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "3 ml",
+    "read": null
+   },
+   {
+    "id": "t06",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Salbutamol",
+    "read": null
+   },
+   {
+    "id": "t06",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "100 mcg",
+    "read": null
+   },
+   {
+    "id": "t09",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "10 tablets",
+    "read": null
+   },
+   {
+    "id": "t12",
+    "field": "price",
+    "outcome": "missed",
+    "gold": "64.80",
+    "read": null
+   },
+   {
+    "id": "t13",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Ondansetron",
+    "read": null
+   },
+   {
+    "id": "t13",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "4 mg",
+    "read": null
+   },
+   {
+    "id": "t13",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "10 tabs",
+    "read": null
+   },
+   {
+    "id": "t15",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Amlodipine",
+    "read": null
+   },
+   {
+    "id": "t15",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "5 mg",
+    "read": null
+   },
+   {
+    "id": "t17",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Alprazolam",
+    "read": null
+   },
+   {
+    "id": "t17",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "0.25 mg",
+    "read": null
+   },
+   {
+    "id": "t20",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Amoxycillin",
+    "read": null
+   },
+   {
+    "id": "t20",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "125 mg/5 ml",
+    "read": null
+   },
+   {
+    "id": "t20",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "30 ml",
+    "read": null
+   },
+   {
+    "id": "t22",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Anhydrous Meropenem",
+    "read": "Anhydrous Meropenem + Sodium"
+   },
+   {
+    "id": "t22",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "1000 mg",
+    "read": "1000 mg + 90.2 mg"
+   },
+   {
+    "id": "t22",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "1 vial",
+    "read": null
+   }
+  ]
+ },
+ "recognised_texts": {
+  "t01": "PANTOVEN-DSR\nPantoprazole Gastro-resistant and Domperidone\nProlonged-release Capsules IP\nEach hard gelatin capsule contains:\nPantoprazole Sodium IP\neq: to Pantoprazole 40 mg\n(As enteric coated pellets)\nDomperidone IP 30 mg\n(As prolonged release pellets)\nExcipients q.s_\nApproved colours used in capsule shells\nB.No. PDS118 MFD: JAN.26 EXP . DEC.27\nMRP. Rs. 134.00 (INCL. OF ALL TAXES) FOR 10 CAPSULES",
+  "t02": "Metformin Hydrochloride Prolonged-release Tablets IP\nGLUVEN SR 500\nEach uncoated prolonged release tablet contains:\nMetformin Hydrochloride IP 500 mg\nDosage: As directed by the Physician\nSCHEDULE G PRESCRIPTION DRUG CAUTION\nIt is dangerous to take this preparation\nexcept under medical supervision\nMRP Rs: 21.90 PER 10 TABLETS\nRs. 2.19 PER TABLET",
+  "t03": "MOXIVEN EYE DROPS\nMoxifloxacin Eye Drops IP 0.5% wlv\nSterile\nEach ml contains:\nMoxifloxacin Hydrochloride IP\nequivalent to Moxifloxacin 5 mg\nBenzalkonium Chloride Solution IP 0.02% wlv\n(as preservative)\nSterile aqueous vehicle q.s.\n5 ml\nUse the solution within one month after opening\nMRP. Rs 92.40 incl of all taxes",
+  "t04": "ORAL REHYDRATION SALTS IP\nORAVEN\nEach sachet of 21.8 g contains:\nSodium Chloride IP 2.6 g\nPotassium Chloride IP 1.5 g\nSodium Citrate IP 2.9 g\nDextrose Anhydrous IP 13.5g\nDissolve in litre of boiled and cooled water\nMRP Rs. 21.50\nNet Wt 21.8 g",
+  "t05": "Insulin Glargine Injection IP\nGLARVEN 100 IUlml\nEach ml contains:\nInsulin Glargine IP 100 IU\nm-Cresol USP 0.27% wlv (as preservative)\nWater for Injection IPq.s.\nFor subcutaneous use only\n1x 3 ml Cartridge\nStore between 2C and 8*C.Do not freeze.\nMaximum Retail Price Rs. 512.75 (inclusive of all taxes)",
+  "t06": "Salbutamol Pressurised Inhalation IP\nSALVEN INHALER 100 mcg\n200 Metered Doses\nEach actuation delivers:\nSalbutamol Sulphate IP\nequivalent to Salbutamol 100 mcg\nSuspended in propellant HFA 134a qs.\nShake well before use\nMRP. Rs: 158.00",
+  "t07": "COFVEN PLUS SYRUP\nEach 5 mlcontains:\nAmbroxol Hydrochloride IP 15 mg\nTerbutaline Sulphate IP 1.25 mg\nGuaiphenesin IP 50 mg\nMenthol IP 2.5 mg\nFlavoured syrup base q.s.\nColour: Sunset Yellow FCF\n100 ml\nBatch: CP2207 Mfg: ' 04/26 Exp: 03/28\nMRP: Rs.118.65",
+  "t08": "HEMOVEN-XT\nFerrous Ascorbate and Folic Acid Tablets\nEach film coated tablet contains:\nFerrous Ascorbate\nequivalent to Elemental Iron 100 mg\nFolic Acid IP 1.5 mg\nExcipients q.s.\nColour: Red Oxide of Iron\nMRP Rs. 175.00\n10 TABLETS",
+  "t09": "m coated tablet contains:\nxime Trihydrate IP\neq: to Cefixime 200 mg\npients q.s.\nture not exceeding 25*C\nCEFIVEN-200\nCefixime Tablets IP 200 mg\nMRP: Rs: 108.90\nr 10 Tablets",
+  "t10": "THYROVEN 50\nThyroxine Sodium Tablets IP 50 mcg\nEach uncoated tablet contains:\nThyroxine Sodium IP\nequivalent to Anhydrous Thyroxine Sodium 50 mcg\n100 Tablets\nKeep the bottle tightly closed\nBatch No. TVO091\nMfg: Date 02/2026\nExpiry Date 01/2028\nMRP Rs: 142.30\nInclusive of all taxes",
+  "t11": "Enoxaparin Injection IP\nENOVEN 40 mg/o.4 ml\nEach pre-filled syringe contains:\nEnoxaparin Sodium IP 40 mg\nWater for Injection IPqs.t0 0.4 ml\nFor SC use\nMRP Rs. 468.00 per syringe",
+  "t12": "Losartan Potassium Tablets IP 50 mg\nLOSVEN-5O\nEach film coated tablet contains: Losartan Potassium IP 50 mg\nBatch No: Mfg: Date Exp: Date MRP: Rs:\nLS4410 05/2026 04/2029 64.80\n10 Tablets",
+  "t13": "ONDAVEN MD 4\nOndansetron Orally Disintegrating Tablets IP 4 mg\nEach uncoated orally disintegrating tablet contains Ondansetron IP 4 mg Exciplents q.s.\nMRP Rs.45.50 1OTABS INCL.OF ALL TAXES",
+  "t14": "DICLOVEN GEL\nComposition:\nDiclofenac Diethylamine BP 1.16% wlw\nequivalent to Diclofenac Sodium 1% wlw\nLinseed Oil BP 3% wlw\nMethyl Salicylate IP 10% wlw\nMenthol IP 5% wlw\nGel base qs.\nNet Contents: 30 g\nFor external use only\nMRP Rs: 104.00 Incl: of all taxes",
+  "t15": "Amlodipine Tablets IP 5 mg\nAMLOVEN-5\nEach uncoated tablet contains:\nAmlodipine Besylate IPeq: to Amlodipine 5 mg\n15 Tablets\nMRP: Rs: 42.10\nREVISED MRP. Rs. 38.60",
+  "t16": "PYLOVEN KIT\nCombikit of Amoxycillin Capsules, Clarithromycin Tablets\nEach kit contains:\nA) 2 Capsules\nEach capsule contains: Amoxycillin Trihydrate IP eq to Amoxycillin 750 mg\nB) 2 Tablets\nEach film coated tablet contains: Clarithromycin IP 500 mg\nMRP Rs: 164.00",
+  "t17": "Alprazolam Tablets IP 0.25 mg\nALPRAVEN 0.25\nSCHEDULE HI PRESCRIPTION DRUG CAUTION\nIt is dangerous to take this preparation except In accordance With the medical advice:\nEach uncoated tablet contains: Not to be sold by retail without the prescription of a Registered Medical Practitioner:\nAlprazolam IP 0.25 mg\nStrip of 15 tablets\nMRP Rs. 33.45",
+  "t18": "GLUCO CRUNCH BISCUITS\nWheat flour; sugar; edible vegetable oil\nPer 100 g: Energy 456 kcal Protein 6.9g\nNet Weight: 75 g\nMRP Rs. 10.00 Incl of all taxes\nBest before six months from manufacture",
+  "t19": "Vitamin B-Complex with Vitamin C Capsules\nBEEVEN-C\nEach hard gelatin capsule contains:\nThiamine Mononitrate IP 10 mg\nRiboflavin IP 10 mg\nPyridoxine Hydrochloride IP 3 mg\nCyanocobalamin IP 15 mcg\nNiacinamide IP 50 mg\nCalcium Pantothenate IP 12.5 mg\nAscorbic Acid IP 150 mg\nAppropriate overages of vitamins added\nMRP Rs. 47.25 for 20 Capsules",
+  "t20": "Amoxycillin Oral Suspension IP\nAMOXIVEN DRY SYRUP\nEach 5 ml of reconstituted suspension contains:\nAmoxycillin Trihydrate IP\nequivalent to Amoxycillin 125 mg\nTo make 30 ml\nMRP Rs: 27.80\nIncl: of all taxes",
+  "t21": "GLIMEVEN M2\nGlimepiride and Metformin Hydrochloride\n(as prolonged release) Tablets IP\nEach uncoated bilayered tablet contains:\nGlimepiride IP 2 mg\nMetformin Hydrochloride IP 1000 mg\n(as prolonged release form)\nExcipients q.s.\nMRP RS: 142/-FOR 15 TABS",
+  "t22": "Meropenem Injection IP 1 g\nMEROVEN 1000\nEach vial contains:\nMeropenem (as Trihydrate) IP\nequivalent to Anhydrous Meropenem 1000 mg\nSodium Carbonate IP\nequivalent to Sodium 90.2 mg\n(as buffer)\n1 Vial with 20 ml Sterile Water for Injections IP\nMRP Rs. 948.00"
+ }
+}

@@ -57,7 +57,7 @@ async def _record(db: AsyncSession, case: KadiCase) -> Optional[CaseRecord]:
     return CaseRecord(facts)
 
 
-def _within(pages: List[PolicyPage], limit: int) -> List[PolicyPage]:
+def within_limit(pages: List[PolicyPage], limit: int) -> List[PolicyPage]:
     kept: List[PolicyPage] = []
     for page in pages:
         limit -= len(page.text)
@@ -68,7 +68,7 @@ def _within(pages: List[PolicyPage], limit: int) -> List[PolicyPage]:
 
 
 async def _read(db: AsyncSession, case: KadiCase, kind: DocumentType, found: FilePages) -> PaperReadResponse:
-    pages = _within(found.pages, MAX_CHARS[kind])
+    pages = within_limit(found.pages, MAX_CHARS[kind])
     read = min(found.read, len(pages))
     if not any(page.text.strip() for page in pages):
         logger.info("case paper: type=%s status=unreadable", kind.value)

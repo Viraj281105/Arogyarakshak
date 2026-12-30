@@ -16,7 +16,21 @@ type Release = NonNullable<BillLinePayload["release"]>;
 type Unit = NonNullable<BillLinePayload["quantity_unit"]>;
 type ContentUnit = NonNullable<BillLinePayload["pack_unit"]>;
 
+export type PhotoRead = components["schemas"]["MedicinePhotoResponse"];
+export type PhotoMedicine = components["schemas"]["MedicineFromPhoto"];
+export type PhotoKind = components["schemas"]["PhotoKind"];
+
 export const MAX_BILL_LINES = 100;
+
+/** What the person settles one by one when it was read from a photo (ADR-078). */
+export type PhotoField = "name" | "strength" | "amount";
+export interface PhotoValue {
+  /** The words of the photo it was read from. */
+  words: string;
+  /** Readings that do not agree. The field is then empty, and the person picks one or types. */
+  choices: string[];
+  right: boolean;
+}
 
 export interface DraftLine {
   id: number;
@@ -29,6 +43,8 @@ export interface DraftLine {
   packSize: string;
   packUnit: ContentUnit | "";
   amount: string;
+  /** Only for a line read from a photo. A field the person typed in is no longer here. */
+  photo?: Partial<Record<PhotoField, PhotoValue>>;
 }
 
 export const emptyLine = (id: number): DraftLine => ({
@@ -111,6 +127,34 @@ export function draftFromDocument(id: number, line: BillLinePayload): DraftLine 
   };
 }
 
+export function draftFromPhoto(id: number, read: PhotoMedicine): DraftLine {
+  const line = draftFromDocument(id, read.line);
+  const photo: DraftLine["photo"] = {};
+  const from = (field: PhotoField, words: string | null | undefined, choices: string[] = []) => {
+    if (line[field] || choices.length > 0) photo[field] = { words: words ?? "", choices, right: false };
+  };
+  from("name", read.name_words);
+  from("strength", read.strength_words, read.strength_choices);
+  from("amount", read.price_words, read.price_choices);
+  return { ...line, photo };
+}
+
+/** The line after a change by the person. What they typed or picked is theirs, so the photo has no say in it any more. */
+export function edited(line: DraftLine, change: Partial<DraftLine>): DraftLine {
+  if (!line.photo || change.photo) return { ...line, ...change };
+  const photo = Object.fromEntries(Object.entries(line.photo).filter(([field]) => !(field in change)));
+  return { ...line, ...change, photo };
+}
+
+export const settled = (line: DraftLine, field: PhotoField, right: boolean): Partial<DraftLine> => {
+  const value = line.photo?.[field];
+  return value ? { photo: { ...line.photo, [field]: { ...value, right } } } : {};
+};
+
+/** The fields read from the photo that nobody has said are right. */
+export const unsettled = (line: DraftLine): PhotoField[] =>
+  (Object.keys(line.photo ?? {}) as PhotoField[]).filter((field) => line[field].trim() && !line.photo?.[field]?.right);
+
 export const isBlank = (d: DraftLine) =>
   ![d.name, d.strength, d.product, d.quantity, d.quantityUnit, d.packSize, d.packUnit, d.amount].some((v) => v.trim());
 
@@ -121,6 +165,7 @@ const COUNT = /^\d{1,6}(\.\d{1,3})?$/;
 /** What stops this line from being sent, or null. A fact left empty is allowed: the answer asks for it. */
 export function lineProblem(d: DraftLine): string | null {
   if (!d.name.trim()) return msg("Enter the medicine name, or remove this line.");
+  if (unsettled(d).length > 0) return msg("Compare what was read from your photo with the pack or the prescription, and tick what is right.");
   if (d.amount.trim() && !AMOUNT.test(d.amount.trim())) return msg("Write the amount in digits without a comma, for example 1250.50.");
   if (d.quantity.trim() && !COUNT.test(d.quantity.trim())) return msg("Write the quantity in digits without a comma.");
   if (asksPackSize(d.quantityUnit) && d.packSize.trim() && !COUNT.test(d.packSize.trim())) return msg("Write the pack size in digits without a comma.");
@@ -186,6 +231,52 @@ export function reasonText(r: BillLineResult, tr: Translate = (key, vars) => for
     parts: (r.differs ?? []).map((p) => tr(PART[p] ?? p)).join(", "),
   };
   return codes.map((c) => tr(REASON[c], vars)).join(" ");
+}
+
+export const PHOTO_KINDS: readonly { value: PhotoKind; label: string }[] = [
+  { value: "pack", label: msg("A strip, box or bottle") },
+  { value: "prescription", label: msg("Printed prescription") },
+];
+
+export const PHOTO_RIGHT: Record<PhotoField, string> = {
+  name: msg("The name is right"), strength: msg("The strength is right"), amount: msg("This is what I paid"),
+};
+
+/** The sentences for a photo that could not be sent or read, where those of a paper do not fit. */
+export const PHOTO_PROBLEMS = {
+  empty: msg("This file is empty. Choose your photo again."),
+  signed_out: msg("Please sign in again to read your photo."),
+  other: msg("We could not read this photo. Type the medicine in by hand."),
+};
+
+export interface PhotoMessage {
+  warning: boolean;
+  text: string;
+  vars?: Record<string, number>;
+  /** Lines of the photo, as printed. */
+  lines?: string[];
+}
+
+/** What to say about a photo that was read; `added` is how many lines there was room for. */
+export function photoMessages(read: PhotoRead, kind: PhotoKind, added: number): PhotoMessage[] {
+  const out: PhotoMessage[] = [];
+  const say = (warning: boolean, text: string, more: Partial<PhotoMessage> = {}) => out.push({ warning, text, ...more });
+  const found = read.medicines?.length ?? 0;
+  const lines = read.unread ?? [];
+  if (read.status === "unreadable") {
+    say(true, msg("We could not read this photo. Take it again flat, close and in good light, or type the medicine in by hand."));
+    return out;
+  }
+  if (added > 0) say(false, msg("Lines read from your photo: {count}. Compare each one with the pack or the prescription."), { vars: { count: added } });
+  if (found > added) say(true, msg("Medicines left out because one check takes {max} lines: {count}."), { vars: { max: MAX_BILL_LINES, count: found - added } });
+  if (read.several) say(true, msg("This photo shows more than one pack, so none was chosen. Photograph one pack at a time."));
+  if (lines.length > 0 && kind === "pack") say(true, msg("An ingredient could not be read, so no name was filled in: half of a combination is another medicine. Read it on the pack:"), { lines });
+  if (lines.length > 0 && kind === "prescription") say(true, msg("These lines were not filled in. They could not be read for certain, or they are about a medicine to stop. Read them on your prescription:"), { lines });
+  if (read.more_lines) say(true, msg("{count} more lines are not shown here."), { vars: { count: read.more_lines } });
+  if (found === 0 && !read.several && lines.length === 0) say(true, msg("We found no medicine in this photo. Photograph the side with the ingredients and the price, or type the medicine in by hand."));
+  if (read.note === "partial") say(true, msg("We could read {read} of {total} pages. What we did not find may stand on a page we did not read."), { vars: { read: read.pages_read ?? 0, total: read.pages_total ?? 0 } });
+  if (read.note === "low_quality") say(true, msg("The photo was hard to read, so some words may be wrong. Compare each word with the pack or the prescription."));
+  return out;
 }
 
 export const rupeeText = (amount: string | null | undefined) => (amount == null ? "—" : `₹${amount}`);

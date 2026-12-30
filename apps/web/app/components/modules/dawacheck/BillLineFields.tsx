@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useT } from "../../../i18n/useT";
-import { asksPackSize, CONTENT_UNITS, isBlank, lineProblem, PRODUCTS, UNIT_LABEL, UNITS, type DraftLine } from "../../../lib/medicineBill";
+import { asksPackSize, CONTENT_UNITS, isBlank, lineProblem, PHOTO_RIGHT, PRODUCTS, settled, UNIT_LABEL, UNITS, type DraftLine, type PhotoField } from "../../../lib/medicineBill";
 
 /** One medicine of the bill. Every field can be corrected, including those filled in from a document. */
 export const BillLineFields: React.FC<{
@@ -26,10 +26,14 @@ export const BillLineFields: React.FC<{
         className="input-field"
         placeholder={placeholder}
         value={line[key]}
+        aria-describedby={line.photo?.[key as PhotoField] ? id(`${key}-photo`) : undefined}
         onChange={(e) => onChange({ [key]: e.target.value })}
       />
     </div>
   );
+  // Read from a photo: the words stand beside the value, and each value gets its own tick (ADR-078).
+  const fromPhoto = (["name", "strength", "amount"] as const).flatMap((key) => (line.photo?.[key] ? [{ key, ...line.photo[key] }] : []));
+  const LABEL: Record<PhotoField, string> = { name: tr("Name on the bill"), strength: tr("Strength on the pack"), amount: tr("Amount paid for this line (₹)") };
 
   return (
     <li>
@@ -67,6 +71,32 @@ export const BillLineFields: React.FC<{
           )}
           {field("amount", tr("Amount paid for this line (₹)"), "", "decimal", 11)}
         </div>
+        {fromPhoto.length > 0 && (
+          <ul className="dc-photo" aria-label={tr("Read from your photo")}>
+            {fromPhoto.map(({ key, words, choices, right }) => (
+              <li key={key} id={id(`${key}-photo`)}>
+                <p className="ds-hint">{LABEL[key]}</p>
+                {words && !(key === "strength" && words === line.photo?.name?.words) && <blockquote className="bm-fact-quote">{words}</blockquote>}
+                {key === "amount" && <p className="bn-fine">{tr("The pack prints the highest price allowed (MRP). If you paid another amount, write that amount instead.")}</p>}
+                {choices.length > 0 ? (
+                  <div role="group" aria-label={`${LABEL[key]}: ${tr("The photo gives more than one. Which one is right?")}`}>
+                    <p>{tr("The photo gives more than one. Which one is right?")}</p>
+                    <div className="ds-form-actions">
+                      {choices.map((value) => (
+                        <button key={value} type="button" className="btn btn-secondary btn-compact" onClick={() => onChange({ [key]: value })}>{key === "amount" ? `₹${value}` : value}</button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <label className="bm-fact-tick">
+                    <input type="checkbox" checked={right} onChange={(e) => onChange(settled(line, key, e.target.checked))} />
+                    <span>{tr(PHOTO_RIGHT[key])}: <strong>{key === "amount" ? `₹${line.amount}` : line[key]}</strong></span>
+                  </label>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="ds-form-actions">
           <button type="button" className="btn btn-secondary btn-compact" onClick={onRemove} aria-label={tr("Remove medicine {number}", { number })}>{tr("Remove")}</button>
           {problem && <span className="ds-hint" role="status">{tr(problem)}</span>}

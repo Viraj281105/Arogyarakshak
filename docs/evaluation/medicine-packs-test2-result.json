@@ -1,0 +1,391 @@
+{
+ "set": "data/evaluation/medicine_packs_test2_synthetic.jsonl",
+ "scored_on": "2026-12-30",
+ "reader_commit": "b485115",
+ "typed": {
+  "packs": 22,
+  "stated": 98,
+  "counts": {
+   "correct": 84,
+   "wrong": 5,
+   "spurious": 3,
+   "missed": 9,
+   "abstained": 9
+  },
+  "by_field": {
+   "name": {
+    "correct": 15,
+    "wrong": 3,
+    "spurious": 1,
+    "missed": 2,
+    "abstained": 1
+   },
+   "strength": {
+    "correct": 14,
+    "wrong": 2,
+    "spurious": 1,
+    "missed": 4,
+    "abstained": 1
+   },
+   "form": {
+    "correct": 19,
+    "wrong": 0,
+    "spurious": 1,
+    "missed": 1,
+    "abstained": 1
+   },
+   "contents": {
+    "correct": 17,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 4
+   },
+   "price": {
+    "correct": 19,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 2
+   }
+  },
+  "recall": 0.8571,
+  "wrong_value_rate": 0.0727,
+  "wrong_medicine": [
+   "u01",
+   "u09",
+   "u12",
+   "u21"
+  ],
+  "misses": [
+   {
+    "id": "u01",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Ibuprofen + Paracetamol",
+    "read": "Ibuprofen and Paracetamol"
+   },
+   {
+    "id": "u01",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "400 mg + 325 mg",
+    "read": null
+   },
+   {
+    "id": "u02",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "20 mg/g",
+    "read": null
+   },
+   {
+    "id": "u07",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Tulsi (Ocimum sanctum) + Mulethi (Glycyrrhiza glabra) + Honey",
+    "read": null
+   },
+   {
+    "id": "u07",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "200 mg/10 ml + 100 mg/10 ml + 1 g/10 ml",
+    "read": null
+   },
+   {
+    "id": "u09",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Gentamicin",
+    "read": "Gentamicin + Methyl Paraben"
+   },
+   {
+    "id": "u09",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "80 mg/2 ml",
+    "read": "80 mg/2 ml + 0.18% w/v"
+   },
+   {
+    "id": "u12",
+    "field": "name",
+    "outcome": "spurious",
+    "gold": null,
+    "read": "Elemental Zinc"
+   },
+   {
+    "id": "u12",
+    "field": "strength",
+    "outcome": "spurious",
+    "gold": null,
+    "read": "10 mg/1 g"
+   },
+   {
+    "id": "u12",
+    "field": "form",
+    "outcome": "missed",
+    "gold": "sachet",
+    "read": null
+   },
+   {
+    "id": "u12",
+    "field": "price",
+    "outcome": "missed",
+    "gold": "14.00",
+    "read": null
+   },
+   {
+    "id": "u19",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Lignocaine Hydrochloride (anhydrous)",
+    "read": null
+   },
+   {
+    "id": "u19",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "20 mg/ml",
+    "read": null
+   },
+   {
+    "id": "u21",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Povidone-Iodine",
+    "read": "Povidone-Iodine + Available Iodine"
+   },
+   {
+    "id": "u21",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "5% w/v",
+    "read": "5% w/v + 0.5% w/v)"
+   },
+   {
+    "id": "u21",
+    "field": "form",
+    "outcome": "spurious",
+    "gold": null,
+    "read": "solution"
+   },
+   {
+    "id": "u22",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "4 capsules",
+    "read": null
+   }
+  ]
+ },
+ "drawn": {
+  "packs": 22,
+  "stated": 98,
+  "counts": {
+   "correct": 83,
+   "wrong": 5,
+   "spurious": 3,
+   "missed": 10,
+   "abstained": 9
+  },
+  "by_field": {
+   "name": {
+    "correct": 14,
+    "wrong": 3,
+    "spurious": 1,
+    "missed": 3,
+    "abstained": 1
+   },
+   "strength": {
+    "correct": 14,
+    "wrong": 2,
+    "spurious": 1,
+    "missed": 4,
+    "abstained": 1
+   },
+   "form": {
+    "correct": 19,
+    "wrong": 0,
+    "spurious": 1,
+    "missed": 1,
+    "abstained": 1
+   },
+   "contents": {
+    "correct": 17,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 4
+   },
+   "price": {
+    "correct": 19,
+    "wrong": 0,
+    "spurious": 0,
+    "missed": 1,
+    "abstained": 2
+   }
+  },
+  "recall": 0.8469,
+  "wrong_value_rate": 0.0727,
+  "wrong_medicine": [
+   "u01",
+   "u02",
+   "u06",
+   "u09",
+   "u12"
+  ],
+  "misses": [
+   {
+    "id": "u01",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Ibuprofen + Paracetamol",
+    "read": "Ibuprofen and Paracetamol"
+   },
+   {
+    "id": "u01",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "400 mg + 325 mg",
+    "read": null
+   },
+   {
+    "id": "u02",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "20 mg/g",
+    "read": "2% w/w"
+   },
+   {
+    "id": "u06",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Levofloxacin",
+    "read": "Levofloxacin Hemihydrate equivalent t0 Levofloxacin"
+   },
+   {
+    "id": "u07",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Tulsi (Ocimum sanctum) + Mulethi (Glycyrrhiza glabra) + Honey",
+    "read": null
+   },
+   {
+    "id": "u07",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "200 mg/10 ml + 100 mg/10 ml + 1 g/10 ml",
+    "read": null
+   },
+   {
+    "id": "u09",
+    "field": "name",
+    "outcome": "wrong",
+    "gold": "Gentamicin",
+    "read": "Gentamicin + Methyl Paraben"
+   },
+   {
+    "id": "u09",
+    "field": "strength",
+    "outcome": "wrong",
+    "gold": "80 mg/2 ml",
+    "read": "80 mg/2 ml + 0.18%"
+   },
+   {
+    "id": "u12",
+    "field": "name",
+    "outcome": "spurious",
+    "gold": null,
+    "read": "Elemental Zinc"
+   },
+   {
+    "id": "u12",
+    "field": "strength",
+    "outcome": "spurious",
+    "gold": null,
+    "read": "10 mg/1 g"
+   },
+   {
+    "id": "u12",
+    "field": "form",
+    "outcome": "missed",
+    "gold": "sachet",
+    "read": null
+   },
+   {
+    "id": "u12",
+    "field": "price",
+    "outcome": "missed",
+    "gold": "14.00",
+    "read": null
+   },
+   {
+    "id": "u19",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Lignocaine Hydrochloride (anhydrous)",
+    "read": null
+   },
+   {
+    "id": "u19",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "20 mg/ml",
+    "read": null
+   },
+   {
+    "id": "u21",
+    "field": "name",
+    "outcome": "missed",
+    "gold": "Povidone-Iodine",
+    "read": null
+   },
+   {
+    "id": "u21",
+    "field": "strength",
+    "outcome": "missed",
+    "gold": "5% w/v",
+    "read": null
+   },
+   {
+    "id": "u21",
+    "field": "form",
+    "outcome": "spurious",
+    "gold": null,
+    "read": "solution"
+   },
+   {
+    "id": "u22",
+    "field": "contents",
+    "outcome": "missed",
+    "gold": "4 capsules",
+    "read": null
+   }
+  ]
+ },
+ "recognised_texts": {
+  "u01": "IBUVEN PLUS\nIbuprofen and Paracetamol Tablets IP\nContains:\nIbuprofen IP 400 mg\nParacetamol IP 325 mg\n10 TABLETS\nMRP. Rs: 24.60\nIncl of all taxes",
+  "u02": "Mupirocin Ointment IP 2% wlw\nMUPIVEN\nEach g contalns:\nMupirocin IP 20 mg\nPolyethylene glycol base q.s.\nFor external use only:\nNet Wt:: 5g\nLIc: No. MNB/18/772\nMRP Rs: 129.00 Inclusive of all taxes",
+  "u03": "BISAVEN SUPPOSITORIES\nBisacodyl Suppositories IP 10 mg\nEach suppository contains:\nBisacodyl IP 10 mg\nHard fat base q.s.\n5 Suppositories\nStore below 258C\nMRP Rs. 58.30",
+  "u04": "FLUTIVEN NASAL SPRAY\nFluticasone Propionate Nasal Spray IP 50 mcg\nEach spray delivers:\nFluticasone Propionate IP 50 mcg\nBenzalkonium Chloride IP 0.01% WIv (as preservative)\n120 Metered sprays\nPrime before first use\nMRP Rs: 342.00 (Incl of all taxes)",
+  "u05": "CALVEN 500\nCalcium and Vitamin D3 Tablets IP\nEach film coated tablet contains:\nCalcium Carbonate IP 1250 mg\nequivalent to Elemental Calcium 500 mg\nVitamin D3 IP 250 IU\nMRP Rs.98.00 FOR 15 TABLETS\n(INCL. OF ALL TAXES)",
+  "u06": "LEVOVEN 500\nLevofloxacin Tablets IP\nEach film- coated tablet contains:\nLevofloxacin Hemihydrate IP\nequivalent t0\nLevofloxacin 500 mg\nColours: Sunset Yellow FCF & Titanlum Dioxide IP\nSTRIP OF 10 TABLETS\nBatch No; LV6003\nMfg: Dt. 01/2026\nExp: Dt 12/2028\nMRP: Rs: 89.90",
+  "u07": "TULSIVEN COUGH SYRUP\nAyurvedic Proprietary Medicine\nEach 10 ml contains extracts of:\nTulsi (Ocimum sanctum) 200 mg\nMulethi (Glycyrrhiza glabra) 100 mg\nHoney 1g\n100 ml\nMRP Rs. 85.00",
+  "u08": "Clopidogrel & Aspirin Capsules\nCLOPIVEN-A 75\nEach hard gelatin capsule contains:\nClopidogrel Bisulphate IP\neq: to Clopidogrel 75 mg\n(as film coated tablet)\nAspirin IP 75 mg\n(as enteric coated tablet)\n15 Capsules\nMRP Rs 71.25 Incl of all taxes",
+  "u09": "Gentamicin Injection IP\nGENTAVEN 80\nEach 2 ml contains:\nGentamicin Sulphate IP\nequivalent to Gentamicin 80 mg\nMethyl Paraben IP 0.18% WIv\nPropyl Paraben IP 0.02% wNv\n(as preservatives)\nWater for Injections IPq.s:\nFor IMIIV use\n2ml Ampoule\nMRP Rs: 9.85",
+  "u10": "e tablet contains:\nRosuvastatin Calcium IP\nequivalent to Rosuvastatin 10 mg\nExcipi\nROSUVEN 10\nRosuvastatin Tablets IP 10 mg\nB: No. RS7781 EXP 09/28",
+  "u11": "Prednisolone Tablets IP 10 mg\nEach uncoated tablet contains:\nPrednisolone IP 10 mg\nDo not exceed the dose advised:\nDose reduction must be gradual\nMRP: 12.40 per strip of 10 tablets\nPack of 10x 10 tablets",
+  "u12": "LACTOVEN SACHET\nLactic Acid Bacillus with Zinc\nEach 1 g sachet contains:\nLactic Acid Bacillus 150 million spores\nZinc Sulphate IP equivalent to Elemental Zinc 10 mg\nMRP Rs: 14.00 per sachet",
+  "u13": "Doxycycline Capsules IP 100 mg\nDOXYVEN\nDoxycycline Hyclate IP eq: to Doxycycline 100 mg\nLactobacillus 5 billion spores\n8 CAPSULES\nMRP Rs: 63.00",
+  "u14": "HYDROVEN 12.5\nHydrochlorothiazide Tablets IP 12.5 mg\nEach uncoated tablet contains:\nHydrochlorothiazide IP 12.5 mg\nMktd: by Invented Lifesciences, Pune 411001\nCustomer care 1800 000 Ooo0\nMAX RETAIL PRICE Rs. 15.75\n(Inclusive of all taxes)\n10 Tabs.",
+  "u15": "Escitalopram and Clonazepam Tablets\nESCIVEN PLUS\nEach film coated tablet contains:\nEscitalopram Oxalate IP eq: to Escitalopram 10 mg\nClonazepam IP 0.5 mg\nEach film coated tablet contains:\nEscitalopram Oxalate IP eq: to Escitalopram 10 mg\nClonazepam IP 0.5 mg\nMRP. Rs. 99.50 for 10 tablets\nMRP. Rs. 99.50 for 10 tablets",
+  "u16": "NEOMYVEN SKIN CREAM\nBeclomethasone Dipropionate, Neomycin Sulphate & Clotrimazole Cream\nComposition:\nBeclomethasone Dipropionate IP 0.025% w/w\nNeomycin Sulphate IP 0.5% wlw\nClotrimazole IP 1.0% wlw\nChlorocresol IP 0.1% wlw (as preservative)\nCream base q.s.\n15g\nMRP Rs. 74.35",
+  "u17": "ZINCOVEN\nZinc Sulphate Dispersible Tablets IP 20 mg\nEach uncoated dispersible tablet contains:\nZinc Sulphate Monohydrate IP\nequivalent to Elemental Zinc 20 mg\nDissolve the tablet in a teaspoon of water\nPrice: Rs. 32.00\n15 Tablets",
+  "u18": "BATTERY AA 1.5 V\nZinc carbon dry = cell\nPack of 4\nMRP. Rs. 60.00 incl of all taxes\nDo not recharge or dispose of in fire",
+  "u19": "Lignocaine Hydrochloride Gel IP 2% wlv\nLIGNOVEN JELLY\nEach mlcontains:\nLignocaine Hydrochloride IP\nequivalent t0 Lignocaine Hydrochloride (anhydrous) 20 mg\n30 g tube\nMRP Rs. 38.90\nFor topical use",
+  "u20": "Ofloxacin & Ornidazole Tablets IP\nOFLOVEN-OZ\nEach film coated tablet contains:\nOfloxacin IP 200 mg:\nOrnidazole IP 500 mg:\nSchedule H drug: Warning: To be sold by retail on\nthe prescription of a Registered Medical Practitioner only:\nMRP Rs.128.00 10 TABLETS\nRs. 12.80 per tablet",
+  "u21": "Povidone-lodine Solution IP 5% wlv\nPOVIVEN ANTISEPTIC\nComposition:\nPovidone-lodine IP 5% wI\n(Available lodine 0.5% wlv)\nPurified Water IPq.s:\n100 ml\nFor external use only\nMRP: Rs. 67.00",
+  "u22": "Vitamin D3 Softgel Capsules\nDEEVEN 60K\nEach soft gelatin capsule contains:\nCholecalciferol IP 60000 IU\nApproved colour used in capsule shell\nPack: 4 Capsules\nTake one capsule in a week or as directed\nMRP Rs: 118.00"
+ }
+}

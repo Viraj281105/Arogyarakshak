@@ -1,6 +1,8 @@
 {
  "masking@99cb52c": {
-  "paths": ["packages/kadi/kadi/privacy"],
+  "paths": [
+   "packages/kadi/kadi/privacy"
+  ],
   "files": {
    "packages/kadi/kadi/privacy/__init__.py": "d2653da7effa",
    "packages/kadi/kadi/privacy/addresses.py": "f79027c50c25",
@@ -13,7 +15,9 @@
   }
  },
  "letter_reader@79e04f5": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "f2ff54a13544",
@@ -25,7 +29,9 @@
   }
  },
  "letter_reader@7ee007f": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "e470a1e3c9fe",
@@ -36,7 +42,9 @@
   }
  },
  "letter_reader@3237e79": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "e470a1e3c9fe",
@@ -47,7 +55,9 @@
   }
  },
  "letter_reader@7e5a64b": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "e470a1e3c9fe",
@@ -58,7 +68,9 @@
   }
  },
  "letter_reader@97c8f22": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "64a2a52c93cb",
@@ -70,7 +82,9 @@
   }
  },
  "letter_reader@5060408": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "ae95f87e71e2",
@@ -82,7 +96,9 @@
   }
  },
  "letter_reader@a6abe23": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "ae95f87e71e2",
@@ -94,7 +110,9 @@
   }
  },
  "letter_reader@cfccb2c": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "ae95f87e71e2",
@@ -106,7 +124,9 @@
   }
  },
  "letter_reader@d087e43": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "3b447030e9ec",
    "packages/kadi/kadi/denial_letter/fields.py": "c7426f98b1a9",
@@ -119,7 +139,9 @@
   }
  },
  "letter_reader@5d5f1ab": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "74d291c8523e",
    "packages/kadi/kadi/denial_letter/amount_units.py": "863da259bfe7",
@@ -137,7 +159,9 @@
   }
  },
  "letter_reader@60a02bd": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "74d291c8523e",
    "packages/kadi/kadi/denial_letter/amount_figures.py": "09ca68f68b16",
@@ -158,7 +182,9 @@
   }
  },
  "letter_reader@55955a0": {
-  "paths": ["packages/kadi/kadi/denial_letter"],
+  "paths": [
+   "packages/kadi/kadi/denial_letter"
+  ],
   "files": {
    "packages/kadi/kadi/denial_letter/__init__.py": "74d291c8523e",
    "packages/kadi/kadi/denial_letter/amount_figures.py": "7ac9db9bb01b",
@@ -181,7 +207,9 @@
   }
  },
  "masking@cf99165": {
-  "paths": ["packages/kadi/kadi/privacy"],
+  "paths": [
+   "packages/kadi/kadi/privacy"
+  ],
   "files": {
    "packages/kadi/kadi/privacy/__init__.py": "d2653da7effa",
    "packages/kadi/kadi/privacy/addresses.py": "f85bdf8d060d",
@@ -194,7 +222,14 @@
   }
  },
  "bill_reader@2a65ea4": {
-  "paths": ["packages/kadi/kadi/line_items.py", "packages/kadi/kadi/item_codes.py", "packages/kadi/kadi/layout.py", "packages/kadi/kadi/bill_words.py", "packages/kadi/kadi/pdf_text_quality.py", "packages/kadi/kadi/ocr"],
+  "paths": [
+   "packages/kadi/kadi/line_items.py",
+   "packages/kadi/kadi/item_codes.py",
+   "packages/kadi/kadi/layout.py",
+   "packages/kadi/kadi/bill_words.py",
+   "packages/kadi/kadi/pdf_text_quality.py",
+   "packages/kadi/kadi/ocr"
+  ],
   "files": {
    "packages/kadi/kadi/bill_words.py": "d7fad48a0c3d",
    "packages/kadi/kadi/layout.py": "9708a44ccd0c",
@@ -208,7 +243,14 @@
   }
  },
  "bill_reader@6517897": {
-  "paths": ["packages/kadi/kadi/line_items.py", "packages/kadi/kadi/item_codes.py", "packages/kadi/kadi/layout.py", "packages/kadi/kadi/bill_words.py", "packages/kadi/kadi/pdf_text_quality.py", "packages/kadi/kadi/ocr"],
+  "paths": [
+   "packages/kadi/kadi/line_items.py",
+   "packages/kadi/kadi/item_codes.py",
+   "packages/kadi/kadi/layout.py",
+   "packages/kadi/kadi/bill_words.py",
+   "packages/kadi/kadi/pdf_text_quality.py",
+   "packages/kadi/kadi/ocr"
+  ],
   "files": {
    "packages/kadi/kadi/bill_words.py": "d7fad48a0c3d",
    "packages/kadi/kadi/item_codes.py": "97912037ac11",
@@ -223,7 +265,14 @@
   }
  },
  "cghs_matcher@bfc29df": {
-  "paths": ["packages/billnyay/billnyay/full_list.py", "packages/billnyay/billnyay/matching.py", "packages/billnyay/billnyay/data/cghs_aliases.json", "packages/billnyay/billnyay/data/cghs_full_tier1.json", "packages/billnyay/billnyay/data/cghs_rates.json", "packages/billnyay/billnyay/data/matcher_synonyms.json"],
+  "paths": [
+   "packages/billnyay/billnyay/full_list.py",
+   "packages/billnyay/billnyay/matching.py",
+   "packages/billnyay/billnyay/data/cghs_aliases.json",
+   "packages/billnyay/billnyay/data/cghs_full_tier1.json",
+   "packages/billnyay/billnyay/data/cghs_rates.json",
+   "packages/billnyay/billnyay/data/matcher_synonyms.json"
+  ],
   "files": {
    "packages/billnyay/billnyay/data/cghs_aliases.json": "cfb95d8e483d",
    "packages/billnyay/billnyay/data/cghs_full_tier1.json": "ec14d27efd39",
@@ -234,13 +283,17 @@
   }
  },
  "settlement_explainer@f621531": {
-  "paths": ["packages/bimanyay/bimanyay/settlement.py"],
+  "paths": [
+   "packages/bimanyay/bimanyay/settlement.py"
+  ],
   "files": {
    "packages/bimanyay/bimanyay/settlement.py": "a4cd3e675a8b"
   }
  },
  "entity_matching@be4fa5a": {
-  "paths": ["packages/kadi/kadi/resolution"],
+  "paths": [
+   "packages/kadi/kadi/resolution"
+  ],
   "files": {
    "packages/kadi/kadi/resolution/__init__.py": "b287421b2721",
    "packages/kadi/kadi/resolution/calibration.py": "fcab6924fbc9",
@@ -254,7 +307,9 @@
   }
  },
  "case_papers@486ea01": {
-  "paths": ["packages/kadi/kadi/case_documents"],
+  "paths": [
+   "packages/kadi/kadi/case_documents"
+  ],
   "files": {
    "packages/kadi/kadi/case_documents/__init__.py": "44bcf8c9b4b6",
    "packages/kadi/kadi/case_documents/agreement.py": "09fa8bb8383b",
@@ -269,7 +324,9 @@
   }
  },
  "case_papers@cfcdaea": {
-  "paths": ["packages/kadi/kadi/case_documents"],
+  "paths": [
+   "packages/kadi/kadi/case_documents"
+  ],
   "files": {
    "packages/kadi/kadi/case_documents/__init__.py": "44bcf8c9b4b6",
    "packages/kadi/kadi/case_documents/agreement.py": "09fa8bb8383b",
@@ -281,6 +338,36 @@
    "packages/kadi/kadi/case_documents/reader.py": "61a3faef8e3d",
    "packages/kadi/kadi/case_documents/slots.py": "9d989a8179c1",
    "packages/kadi/kadi/case_documents/values.py": "b19d679cc471"
+  }
+ },
+ "medicine_packs@c2455eb": {
+  "paths": [
+   "packages/kadi/kadi/medicine_pack",
+   "packages/dawacheck/dawacheck/photo_line.py"
+  ],
+  "files": {
+   "packages/dawacheck/dawacheck/photo_line.py": "a4e8ad85b7d9",
+   "packages/kadi/kadi/medicine_pack/__init__.py": "7c5df5b5eeb0",
+   "packages/kadi/kadi/medicine_pack/composition.py": "81d8a1e56be9",
+   "packages/kadi/kadi/medicine_pack/models.py": "bdb6e61d4634",
+   "packages/kadi/kadi/medicine_pack/price.py": "b8da460c199e",
+   "packages/kadi/kadi/medicine_pack/reader.py": "38b9414eec46",
+   "packages/kadi/kadi/medicine_pack/words.py": "c701dc6cfe22"
+  }
+ },
+ "medicine_packs@b485115": {
+  "paths": [
+   "packages/kadi/kadi/medicine_pack",
+   "packages/dawacheck/dawacheck/photo_line.py"
+  ],
+  "files": {
+   "packages/dawacheck/dawacheck/photo_line.py": "a4e8ad85b7d9",
+   "packages/kadi/kadi/medicine_pack/__init__.py": "7c5df5b5eeb0",
+   "packages/kadi/kadi/medicine_pack/composition.py": "30c1eff05221",
+   "packages/kadi/kadi/medicine_pack/models.py": "bdb6e61d4634",
+   "packages/kadi/kadi/medicine_pack/price.py": "bd31b6629dba",
+   "packages/kadi/kadi/medicine_pack/reader.py": "e75b222f671a",
+   "packages/kadi/kadi/medicine_pack/words.py": "c701dc6cfe22"
   }
  }
 }

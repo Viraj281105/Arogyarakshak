@@ -11,6 +11,7 @@
   - Normalizes hospital details, diagnoses, procedures, line items, and medications into a structured schema.
   - The patient name is extracted in memory for the active request only and is never persisted (see `privacy/redaction.py` and ADR-003).
 - **Papers of a case (`kadi/case_documents/`, ADR-077)**: reads a policy schedule, a discharge summary or a printed prescription by rules, each value with its exact words and page. A line of a prescription is never left out. Scores: `docs/evaluation/case-documents.md`.
+- **Medicine packs (`kadi/medicine_pack/`, ADR-078)**: reads ingredients, strengths, form, contents and printed price of a strip, box or bottle by rules. If one ingredient is not read, no name is given. Scores (pass mark not met): `docs/evaluation/medicine-packs.md`.
 - **Shared OCR Engine (`kadi/ocr/ocr_parser.py`)**:
   - Handles multi-format document parsing (bills, prescriptions, insurance schedules).
   - Devanagari and Latin script text extraction.

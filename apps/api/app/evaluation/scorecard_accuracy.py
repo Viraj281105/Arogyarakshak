@@ -336,12 +336,33 @@ def _bimanyay() -> List[Measurement]:
 
 
 # --- The other modules -----------------------------------------------------------------------------------------------
+def _medicine_packs() -> List[Measurement]:
+    """The second set first: it met the reader after the first set had shown its faults."""
+    out = []
+    for name, number in (("test2", "second"), ("test1", "first")):
+        file = f"{_DOCS}medicine-packs-{name}-result.json"
+        saved = _read(file)
+        for kind, what, recall, wrong in (("typed", "typed text", 0.80, 0), ("drawn", "drawn pictures", 0.65, 1)):
+            result = saved[kind]
+            packs = len(result["wrong_medicine"])
+            out.append(Measurement(
+                key=f"medicine_packs_{name}_{kind}", module="dawacheck", what=f"Reader of medicine packs, {number} set ({what})", standing=UNSEEN_ONCE,
+                figures=(f"recall {_pct(result['recall'])}", f"wrong values {_pct(result['wrong_value_rate'])}", f"packs with a wrong name or strength {packs} of {result['packs']}"),
+                items=f"{result['packs']} packs, {result['stated']} values", origin="invented", data_set=saved["set"], scored=saved["scored_on"], reader=saved["reader_commit"],
+                reader_key=f"medicine_packs@{saved['reader_commit']}", limits=(Limit("recall", result["recall"], at_least=recall), Limit("wrong medicine", packs, at_most=wrong)),
+                pass_mark=f"recall at least {recall:.0%}, at most {wrong} packs with a wrong name or strength", result_file=file,
+                note="The writer of the packs also wrote the reader. The rules were changed after this score. The person confirms every value before it is compared.",
+            ))
+    return out
+
+
 def _others() -> List[Measurement]:
     return [
         _baseline("dawacheck", "medicines_known", "Medicine name to NPPA ceiling", (("right", "dawacheck.accuracy"),), (("names", "dawacheck.rows"),), "dawacheck_mapping_synthetic.jsonl",
                   "The names were written for the few medicines in the table, so this does not say how many common medicines are found."),
         _missing("medicines_unseen", "dawacheck", "Scheduled medicines from an unseen list", "There is no unseen list yet (M8)."),
-        _missing("medicine_photos", "dawacheck", "Photos of strips and prescriptions", "There is no measured photo reader (M4)."),
+        _missing("medicine_photos", "dawacheck", "Photos of real strips and of prescriptions", "Only drawn pictures of invented packs were scored (M8)."),
+        *_medicine_packs(),
         _missing("households_unseen", "schemesetu", "Eligibility for unseen households", "There is no unseen set of household profiles yet."),
         _missing("admissions_unseen", "daavisetu", "Pre-authorisation package for unseen admissions", "No billing-desk person has looked at one."),
     ]

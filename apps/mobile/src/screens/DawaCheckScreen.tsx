@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CardTitle, Notice } from '../components/Notice';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { BottomTabParamList, RootStackParamList } from '../navigation/types';
+import { useRoute, RouteProp } from '@react-navigation/native';
+import { BottomTabParamList } from '../navigation/types';
 import { useTheme } from '../theme';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { useLanguage } from '../hooks/useLanguage';
@@ -18,8 +17,6 @@ import { createRequestGuard } from '../services/caseProcessing';
 import { BASIS_OPTIONS, PriceBasis, buildBenchmarkRequest, describePriceCheck } from '../services/priceCheck';
 import { tr, msg } from '../translations/tr';
 import { BillCheck } from './dawacheck/BillCheck';
-
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 interface QuickSample {
   name: string;
@@ -39,7 +36,6 @@ const QUICK_SAMPLES: QuickSample[] = [
 ];
 
 export const DawaCheckScreen: React.FC = () => {
-  const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<BottomTabParamList, 'DawaCheck'>>();
   const { colors, spacing, typography } = useTheme();
   const { t, language } = useLanguage();
@@ -264,13 +260,6 @@ export const DawaCheckScreen: React.FC = () => {
           />
         </View>
 
-        <View style={{ marginTop: spacing.sm }}>
-          <Button
-            title={m.scanStrip}
-            onPress={() => navigation.navigate('CameraScan', { documentType: 'prescription' })}
-            variant="outline"
-          />
-        </View>
       </Card>
 
       {/* Benchmark Results */}
