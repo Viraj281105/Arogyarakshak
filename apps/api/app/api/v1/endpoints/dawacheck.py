@@ -7,21 +7,25 @@ Handles medicine price benchmarking against NPPA ceiling rates.
 import logging
 from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.account_auth import require_principal
 from app.api.contract import Number
+from app.api.uploads import checked_upload, reader_busy
 from app.case_auth import require_case_access
 from app.consent import require_case_consent
 from app.database import get_db
 from app.models import KadiCase
+from app.services.accounts import Principal
 from app.services.dawacheck_benchmarks import (  # noqa: F401 — re-exported for existing importers
     CaseMedicineBenchmark,
     _lookup_generic_mapping,
     _persist_generic_mapping,
     build_case_medicine_benchmarks,
 )
+from app.services.medicine_photo import MedicinePhotoResponse, OcrBusy, PhotoKind, read_medicine_photo
 from kadi.explanation import Explanation, ProvenanceClass
 # Import dawacheck packages
 from dawacheck.bill_check import MAX_LINES, MedicineBillCheck, MedicineLine, check_bill
@@ -130,6 +134,26 @@ async def check_medicine_bill(req: CheckBillRequest):
     and `total_above` is the sum of `above_by` over the lines.
     """
     return check_bill(req.lines)
+
+
+@router.post("/medicines/read", response_model=MedicinePhotoResponse, status_code=status.HTTP_200_OK)
+async def read_medicines_from_photo(
+    response: Response,
+    kind: PhotoKind = Form(..., description="What the photo shows. The person says so; it is not guessed."),
+    file: UploadFile = File(..., description="A photo of one strip, box or bottle, or a printed prescription (photo, PDF or text)."),
+    principal: Principal = Depends(require_principal),
+):
+    """
+    Reads the medicines on a pack or a printed prescription and gives them back as bill lines to correct, each value with the words
+    it came from (ADR-078). Nothing is compared and nothing is stored: the photo and the result exist only for this request. If one
+    ingredient cannot be read, no name is given, because half of a combination is another medicine. Handwriting is not read.
+    """
+    try:
+        result = await read_medicine_photo(kind, await checked_upload(file), file.filename or "")
+    except OcrBusy:
+        raise reader_busy() from None
+    response.headers["Cache-Control"] = "no-store"  # the result quotes the person's prescription
+    return result
 
 
 @router.post(
