@@ -176,7 +176,6 @@ export interface MobileTranslations {
       quickSamples: string;
       checkBtn: string;
       checking: string;
-      scanStrip: string;
       activeApi: string;
       overcharged: string;
       fairPrice: string;
@@ -369,7 +368,6 @@ export const translations: Record<Language, MobileTranslations> = {
         quickSamples: 'Quick verification samples:',
         checkBtn: 'Verify NPPA Price Compliance',
         checking: 'Verifying NPPA Gazettes...',
-        scanStrip: 'Scan Medicine Packaging / Strip',
         activeApi: 'Active Ingredient:',
         overcharged: 'Overcharged Above Ceiling',
         fairPrice: 'Fair Price Compliant',
@@ -557,7 +555,6 @@ export const translations: Record<Language, MobileTranslations> = {
         quickSamples: 'त्वरित परीक्षण नमूने:',
         checkBtn: 'एनपीपीए मूल्य अनुपालन जांचें',
         checking: 'सरकारी अधिसूचनाओं की जांच हो रही है...',
-        scanStrip: 'दवा का पत्ता स्कैन करें',
         activeApi: 'सक्रिय घटक (API):',
         overcharged: 'अधिकतम सीमा से अधिक शुल्क',
         fairPrice: 'उचित वैधानिक मूल्य',
@@ -745,7 +742,6 @@ export const translations: Record<Language, MobileTranslations> = {
         quickSamples: 'जलद पडताळणी नमुने:',
         checkBtn: 'एनपीपीए दर नियमावली तपासा',
         checking: 'शासकीय दरांची पडताळणी सुरू आहे...',
-        scanStrip: 'औषध पाकीट स्कॅन करा',
         activeApi: 'सक्रिय घटक (API):',
         overcharged: 'कमाल मर्यादेपेक्षा जास्त दर',
         fairPrice: 'योग्य शासकीय दर',

@@ -5,12 +5,13 @@ import { useApi } from "../../../hooks/useApi";
 import { useT } from "../../../i18n/useT";
 import { clinicalRequest } from "../../../lib/clinical";
 import {
-  draftFromDocument, emptyLine, isBlank, lineProblem, MAX_BILL_LINES, toPayload,
-  type BillCheckResult as Result, type BillLinePayload, type DraftLine,
+  draftFromDocument, draftFromPhoto, edited, emptyLine, isBlank, lineProblem, MAX_BILL_LINES, toPayload,
+  type BillCheckResult as Result, type BillLinePayload, type DraftLine, type PhotoMedicine,
 } from "../../../lib/medicineBill";
 import { StatePanel } from "../../clinical/StatePanel";
 import { BillCheckResult } from "./BillCheckResult";
 import { BillLineFields } from "./BillLineFields";
+import { PhotoReader } from "./PhotoReader";
 
 interface CaseRow {
   bill_line?: BillLinePayload | null;
@@ -60,6 +61,13 @@ export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string }> =
     }
   };
 
+  const addFromPhoto = (read: readonly PhotoMedicine[]): number => {
+    const typed = lines.filter((l) => !isBlank(l));
+    const taken = read.slice(0, MAX_BILL_LINES - typed.length).map((m) => draftFromPhoto(nextId.current++, m));
+    if (taken.length > 0) change(() => [...typed, ...taken]);
+    return taken.length;
+  };
+
   const used = lines.filter((l) => !isBlank(l));
   const ready = used.length > 0 && used.every((l) => !lineProblem(l));
   const busy = api.loading || filling;
@@ -74,6 +82,7 @@ export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string }> =
       <section className="case-panel bn-card" aria-labelledby="dc-bill-title">
         <h3 id="dc-bill-title">{tr("Check a whole bill")}</h3>
         <p className="bn-fine">{tr("Enter each medicine as the bill and the pack print it. Leave out what you do not know: the check then says what is missing. It never takes a price from another strength or form.")}</p>
+        <PhotoReader disabled={busy} onRead={addFromPhoto} />
         {caseId && (
           <div className="ds-form-actions">
             <button type="button" className="btn btn-secondary" onClick={fill} disabled={busy || filled !== null}>
@@ -97,7 +106,7 @@ export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string }> =
                 key={line.id}
                 line={line}
                 number={i + 1}
-                onChange={(c) => change((all) => all.map((l) => (l.id === line.id ? { ...l, ...c } : l)))}
+                onChange={(c) => change((all) => all.map((l) => (l.id === line.id ? edited(l, c) : l)))}
                 onRemove={() => change((all) => (all.length > 1 ? all.filter((l) => l.id !== line.id) : [emptyLine(nextId.current++)]))}
               />
             ))}
@@ -108,7 +117,7 @@ export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string }> =
           </div>
           <label className="dc-confirm">
             <input type="checkbox" checked={confirmed} disabled={!ready} onChange={(e) => setConfirmed(e.target.checked)} />
-            <span>{tr("I have compared these lines with my bill and they are right.")}</span>
+            <span>{tr("I have compared these lines with my bill or pack and they are right.")}</span>
           </label>
         </fieldset>
         <div className="ds-form-actions">

@@ -44,20 +44,24 @@ export function checkPaperFile(file: { name: string; size: number }): LetterRead
 
 const BY_STATUS: Record<number, LetterProblemKind> = { 400: "empty", 401: "signed_out", 413: "too_large", 415: "type", 429: "busy", 503: "busy" };
 
-export async function readPaper(caseId: string, kind: PaperKind, file: File, signal?: AbortSignal): Promise<PaperRead> {
+export const readPaper = (caseId: string, kind: PaperKind, file: File, signal?: AbortSignal): Promise<PaperRead> =>
+  sendPaper<PaperRead>(paperPath(caseId), { document_type: kind }, file, signal);
+
+/** Uploads one paper or photo to a reader. Throws a {@link LetterReadError}; the server's own text is never shown. */
+export async function sendPaper<T>(path: string, fields: Record<string, string>, file: File, signal?: AbortSignal): Promise<T> {
   const refused = checkPaperFile(file);
   if (refused) throw refused;
   const form = new FormData();
-  form.append("document_type", kind);
+  for (const [name, value] of Object.entries(fields)) form.append(name, value);
   form.append("file", file);
   let res: Response;
   try {
-    res = await apiFetch(paperPath(caseId), { method: "POST", body: form, signal });
+    res = await apiFetch(path, { method: "POST", body: form, signal });
   } catch (e) {
     if ((e as Error)?.name === "AbortError") throw e;
     throw problem("offline");
   }
-  if (res.ok) return (await res.json()) as PaperRead;
+  if (res.ok) return (await res.json()) as T;
   const kindOfProblem = BY_STATUS[res.status] ?? "other";
   throw problem(kindOfProblem, kindOfProblem === "busy" ? retryAfterSeconds(res) : null);
 }

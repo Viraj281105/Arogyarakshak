@@ -106,7 +106,6 @@ describe('Mobile Screen & Navigation Flow Architecture', () => {
       assert.ok(m.dawacheck.brandOrGeneric, `Missing dawacheck.brandOrGeneric in ${lang}`);
       assert.ok(m.dawacheck.chargedMrp, `Missing dawacheck.chargedMrp in ${lang}`);
       assert.ok(m.dawacheck.checkBtn, `Missing dawacheck.checkBtn in ${lang}`);
-      assert.ok(m.dawacheck.scanStrip, `Missing dawacheck.scanStrip in ${lang}`);
       assert.ok(m.dawacheck.statutoryNoticeTitle, `Missing statutoryNoticeTitle in ${lang}`);
     }
   });

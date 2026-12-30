@@ -3,12 +3,13 @@ import { AccessibilityInfo, View } from 'react-native';
 import { api, type ApiError } from '../../api';
 import { Button, Card, CardTitle, Notice, Small, TickRow } from '../../components';
 import {
-  draftFromDocument, emptyLine, isBlank, lineProblem, MAX_BILL_LINES, toPayload, type BillCheckResult, type DraftLine,
+  draftFromDocument, draftFromPhoto, edited, emptyLine, isBlank, lineProblem, MAX_BILL_LINES, toPayload, type BillCheckResult, type DraftLine, type PhotoMedicine,
 } from '../../services/medicineBill';
 import { useTheme } from '../../theme';
 import { tr, useTranslation } from '../../translations/tr';
 import { BillAnswer } from './BillAnswer';
 import { BillLine } from './BillLine';
+import { PhotoReader } from './PhotoReader';
 
 type Filled = { added: number; unsettled: number; noRoom: number };
 const said = (e: unknown) => (e as ApiError).detail || (e as Error).message || tr('Something went wrong');
@@ -54,6 +55,13 @@ export const BillCheck: React.FC<{ caseId?: string | null; ready: boolean }> = (
     }
   };
 
+  const addFromPhoto = (read: readonly PhotoMedicine[]): number => {
+    const typed = lines.filter((l) => !isBlank(l));
+    const taken = read.slice(0, MAX_BILL_LINES - typed.length).map((m) => draftFromPhoto(nextId.current++, m));
+    if (taken.length > 0) change(() => [...typed, ...taken]);
+    return taken.length;
+  };
+
   const used = lines.filter((l) => !isBlank(l));
   const complete = used.length > 0 && used.every((l) => !lineProblem(l));
   const locked = busy !== 'no';
@@ -79,6 +87,7 @@ export const BillCheck: React.FC<{ caseId?: string | null; ready: boolean }> = (
         <CardTitle>{tr('Check a whole bill')}</CardTitle>
         <Small>{tr('Enter each medicine as the bill and the pack print it. Leave out what you do not know: the check then says what is missing. It never takes a price from another strength or form.')}</Small>
         <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+          <PhotoReader disabled={locked} onRead={addFromPhoto} />
           {caseId && caseIsRead && (
             <Button title={busy === 'filling' ? tr('Reading your documents…') : tr('Fill in from your documents')} variant="secondary" disabled={locked || filled !== null} onPress={() => void fill()} />
           )}
@@ -97,7 +106,7 @@ export const BillCheck: React.FC<{ caseId?: string | null; ready: boolean }> = (
                 line={line}
                 number={i + 1}
                 disabled={locked}
-                onChange={(c) => change((all) => all.map((l) => (l.id === line.id ? { ...l, ...c } : l)))}
+                onChange={(c) => change((all) => all.map((l) => (l.id === line.id ? edited(l, c) : l)))}
                 onRemove={() => change((all) => (all.length > 1 ? all.filter((l) => l.id !== line.id) : [emptyLine(nextId.current++)]))}
               />
             ))}
@@ -113,7 +122,7 @@ export const BillCheck: React.FC<{ caseId?: string | null; ready: boolean }> = (
               setFillError(null);
             }}
           />
-          <TickRow label={tr('I have compared these lines with my bill and they are right.')} checked={confirmed} disabled={!complete || locked} onChange={setConfirmed} />
+          <TickRow label={tr('I have compared these lines with my bill or pack and they are right.')} checked={confirmed} disabled={!complete || locked} onChange={setConfirmed} />
           <Button title={busy === 'checking' ? tr('Checking…') : tr('Compare with the ceilings')} disabled={locked || !complete || !confirmed} onPress={() => void check()} />
           {!complete && <Small>{tr('Enter at least one medicine, and settle the notes beside the lines.')}</Small>}
           {error && <Notice tone="danger">{tr('Could not check the bill: {error}', { error })}</Notice>}
