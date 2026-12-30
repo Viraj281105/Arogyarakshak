@@ -27,6 +27,19 @@ def test_the_total_equals_the_sum_of_the_lines_in_decimal_strings():
     assert "does not include tax" in body["tax_note"]
 
 
+def test_a_salt_in_the_name_is_read_past_and_said():
+    """ADR-079: a strip prints "Paracetamol" as itself, but "Metformin Hydrochloride" with its salt."""
+    line = {**DOLO, "name": "Metformin Hydrochloride 500 mg"}
+    lines = [line, {**line, "name": "Metformin 500 mg"}, {**line, "name": "Metoprolol Succinate 50 mg"}, {**line, "name": "Losartan Potassium 50 mg"}]
+    salt, plain, slow, unlisted = client.post(URL, json={"lines": lines}).json()["lines"]
+    assert (salt["status"], salt["above_by"], salt["ceiling_per_unit"]) == (plain["status"], plain["above_by"], plain["ceiling_per_unit"])
+    assert (salt["salt_in_name"], plain["salt_in_name"]) == ("hydrochloride", None)
+    assert (slow["reason_code"], slow["unknown_word"], slow["salt_in_name"]) == ("UNKNOWN_WORD", "succinate", None)
+    assert (unlisted["reason_code"], unlisted["official_rows"]) == ("NOT_LISTED", [])
+    one = client.post("/api/v1/dawacheck/benchmark", json={"brand_name": "Cetirizine Dihydrochloride 10 mg tablet", "mrp": 1.5}).json()
+    assert "hydrochloride" in str(one) and "Cetirizine 10mg" in str(one)
+
+
 def test_bad_requests_are_refused_without_repeating_the_medicine():
     for lines in ([], [DOLO] * 101, [{**DOLO, "amount_paid": -1}], [{**DOLO, "price": 1}], [{**DOLO, "quantity": True}]):
         assert client.post(URL, json={"lines": lines}).status_code == 422

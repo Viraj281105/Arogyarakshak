@@ -7,14 +7,16 @@ what differs, with the official rows that do exist. A price is never taken from 
 another form or a similar name.
 """
 
+import re
 from difflib import SequenceMatcher
 from fractions import Fraction
 from typing import Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from dawacheck.medicine_name import PLUS, MedicineName, read_medicine_name
-from dawacheck.medicine_words import FORM_PARENT, FORMS, PLAIN, RELEASE_FORMS, SOLID_ORAL
+from dawacheck.medicine_words import FORM_PARENT, FORMS, MODIFIED, MODIFIED_COVERS, PLAIN, RELEASE_FORMS, SOLID_ORAL
 from dawacheck.metaphone import double_metaphone
 from dawacheck.reference_table import Brand, ReferenceRow, ReferenceTable, current_table
+from dawacheck.salt_names import SALT_WORDS
 from dawacheck.strength import Strength
 
 MAX_ROWS_SHOWN = 8
@@ -87,6 +89,10 @@ def _spelled_like(word: str, table: ReferenceTable) -> Optional[str]:
         if len(w) >= 4 and SequenceMatcher(None, word, w).ratio() >= 0.7
     }
     return similar.pop() if len(similar) == 1 else None
+
+
+def _replace_words(name: str, words: Dict[str, Optional[str]]) -> str:
+    return re.sub(r"[^\W\d_]+", lambda m: words.get(m[0].lower()) or m[0], name)
 
 
 # --- which strength --------------------------------------------------------------------------
@@ -222,7 +228,7 @@ def _form_agrees(stated: FrozenSet[str], row: ReferenceRow) -> Optional[bool]:
 
 def _release_agrees(stated: FrozenSet[str], row: ReferenceRow, others: Sequence[ReferenceRow]) -> Optional[bool]:
     if stated:
-        return bool(stated & row.releases) if len(stated) == 1 else False
+        return len(stated) == 1 and bool(stated & row.releases or (MODIFIED in row.releases and stated <= MODIFIED_COVERS))
     if row.forms & SOLID_ORAL or any(r.releases != {PLAIN} for r in others):
         return None
     return True
@@ -266,7 +272,7 @@ def match_medicine(
 
     named, suggestion = _name(read.words, table), None
     if named.unknown:
-        fixed = {w: _spelled_like(w, table) for w in named.unknown}
+        fixed = {w: None if w in SALT_WORDS else _spelled_like(w, table) for w in named.unknown}
         if all(fixed.values()):
             order = tuple(fixed.get(o, o) if isinstance(o, str) else o for o in read.order)
             corrected = read._replace(order=order, words=tuple(dict.fromkeys(o for o in order if isinstance(o, str))))
@@ -274,9 +280,19 @@ def match_medicine(
             if not again.unknown:
                 named, read = again, corrected
                 suggestion = " ".join(corrected.words)
+        elif SALT_WORDS & set(named.unknown):  # "metformine hydrochloride": the salt is read once the medicine is known
+            misspelled = {w: f for w, f in fixed.items() if w not in SALT_WORDS}
+            if misspelled and all(misspelled.values()):
+                corrected = _with_the_list_s_words(read_medicine_name(_replace_words(name, misspelled)), table)
+                again = _name(corrected.words, table)
+                if not again.unknown and corrected.salts:
+                    named, read, suggestion = again, corrected, " ".join(corrected.words)
     if named.unknown:
-        near = _unique(r for w in read.words for r in table.by_word.get(w, ()))
-        if all(w in table.by_word for w in named.unknown):
+        # "Losartan potassium" is no reason to show potassium chloride.
+        telling = [w for w in read.words if w not in SALT_WORDS] or read.words
+        near = _unique(r for w in telling for r in table.by_word.get(w, ()))
+        of_no_known_salt = named.ingredients and set(named.unknown) <= SALT_WORDS
+        if all(w in table.by_word for w in named.unknown) and not of_no_known_salt:
             return MedicineMatch(problem=NAME_INCOMPLETE, word=named.unknown[0], differs=("name",), near_rows=near, name=read)
         known = bool(near or named.ingredients or named.brands)
         return MedicineMatch(problem=UNKNOWN_WORD if known else NOT_LISTED, word=named.unknown[0] if known else None,

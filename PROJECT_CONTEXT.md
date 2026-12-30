@@ -20,9 +20,11 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-30, plan item M4, medicines from a photo — branch `feat/dawacheck-strip-photo`):** DawaCheck fills a bill line from a photo of a strip or a printed prescription, and the person ticks name, strength
+- **Newest (2026-12-30, salt names — branch `feat/dawacheck-salt-names`):** the price check finds "Metformin Hydrochloride" as "Metformin", for 122 medicines, only in known pairs (ADR-079). The rule is from the national list's own report;
+  the pairs are the team's and no pharmacist has checked them. Details in section 8. Next: the rest of M, S, P and K in January; M2 waits for a download by hand.
+- **Before that (2026-12-30, plan item M4, medicines from a photo — branch `feat/dawacheck-strip-photo`, merged as PR 284):** DawaCheck fills a bill line from a photo of a strip or a printed prescription, and the person ticks name, strength
   and price before anything is compared (ADR-078). Scored once on each of two unseen invented sets: 77% to 86% read, but 3 to 5 of 22 packs with a wrong name or strength, **pass mark not met**. Faults fixed, no new score, no real photo. Details in section 8.
-  Next: salt names in the price matcher, then the rest of M, S and P in January.
+  Next then: salt names in the price matcher.
 - **Before that (2026-12-29, the phone's missing screens — branch `feat/mobile-missing-screens`, merged as PR 283):** the phone has the whole medicine bill, the policy clause, the dispute path and the
   papers of a case, and takes files as well as photos. **Uploads failed on every phone since the Expo SDK 58 upgrade (1.0.0-rc.3 to 1.2.0); fixed here, so phones need a new release.** Details in section 8. Next then: M4.
 - **Before that (2026-12-29, plan item K4, papers of a case — branch `feat/kadi-document-readers`, merged as PR 282):** Kadi reads a policy schedule, a discharge summary or a printed prescription, and the
@@ -262,6 +264,14 @@ arogyarakshak/
 
 ## 8. Current Work
 
+### Task (2026-12-30) — DawaCheck: salt names (branch `feat/dawacheck-salt-names`)
+- **Rule** in `packages/dawacheck/dawacheck/salt_names.py`: a salt right after a medicine is read past if the pair is written there. Every other word still stops the match.
+- **Slow release:** a row that says "modified release" now fits SR, ER, PR and CR (`MODIFIED_COVERS` in `medicine_words.py`), 11 rows. Found when a drawn "Metformin Hydrochloride Prolonged-release" strip was refused in the app.
+- **Source:** the report of the National List of Essential Medicines 2022, pages 27, 28 and 58 of the file. Link and hash are in ADR-079. NPPA's orders say nothing about salts.
+- **To add a salt,** write the pair. Leave out esters, prodrugs, and salts whose weight is often printed as the strength. Tests hold that every medicine is in the price list and that a pair finds the same row as the plain name.
+- **Shown to the person:** `salt_in_name` with one sentence (`saltNote` in the twin files `medicineBill.ts`), also in the single check's note.
+- **Not checked:** the pairs by a pharmacist, a real strip, the wording in Hindi and Marathi. "Elemental iron" and "elemental calcium" stay refused.
+
 ### Task (2026-12-30) — DawaCheck: a strip or prescription photo (M4, branch `feat/dawacheck-strip-photo`)
 - **Reader** in `packages/kadi/kadi/medicine_pack/` (rules only): `composition.py` for ingredients, `price.py`, `words.py`, `reader.py`. `dawacheck/photo_line.py` makes the bill line. Prescriptions go through `kadi.case_documents`.
 - **API:** `POST /api/v1/dawacheck/medicines/read` (`services/medicine_photo.py`), signed in, stores nothing. **Web and phone:** `dawacheck/PhotoReader.tsx` above the bill lines; the ticks and the block are in the twin files `medicineBill.ts`.
@@ -270,7 +280,7 @@ arogyarakshak/
 - **Tried in the running apps** at 390 px with drawn strips through the real text recognition, in English and Hindi: read, two prices, a broken ingredient, a prescription, ticks, comparison. The server's log held only counts.
 - **Pull request 145** was read and not used: it makes medicines out of lines it does not understand, and holds an archive and debug files.
 - **Not checked:** a real strip, a real phone's camera, a screen reader, the wording in Hindi and Marathi. Archify code analysis was not run on this branch.
-- **Open:** the price matcher does not know salt names ("Metformin Hydrochloride"), which strips print all the time; M8 needs photos of real packs. Android bundle 2,275,856 B of 2,300,000 B.
+- **Open:** M8 needs photos of real packs. Android bundle 2,275,856 B of 2,300,000 B.
 
 ### Task (2026-12-29) — Phone: the four missing screens, and uploads (branch `feat/mobile-missing-screens`)
 - **Uploads:** Expo SDK 58 replaces the phone's `fetch` with its own, which refuses React Native's `{ uri, name, type }` form part. Every upload now goes through `src/api/filePart.ts`. `tests/file_uploads.test.ts` runs the forms through Expo's own code. See `docs/development/troubleshooting.md`.
@@ -295,7 +305,7 @@ arogyarakshak/
 - **Code:** `price_list.py`, `reference_table.py`, `matching.py` (`NAME_INCOMPLETE`, `SEVERAL_KINDS`), `checker.py` (the form is assumed only for a tablet or capsule). `NPPA_REFERENCE_DATA` and `find_by_active_ingredient` are gone.
 - **Found on the way and fixed, each with a test:** a tablet priced as the listed injection; ordinary amphotericin B's ceiling used without asking although a liposomal kind is listed at another price; near rows shown twice.
 - **Checked:** see ADR-072 and the scorecard; both checks tried in the running app, in English and in Hindi at phone width, with invented purchases. **Not checked:** a real bill, the phone app on a phone.
-- **Open:** brands (M2) and salt names; 154 rows that are never compared; seven orders not read (single companies, cancer medicines); Hindi and Marathi wording unreviewed. The next revision is due in April 2027 (M7).
+- **Open:** brands (M2); 154 rows that are never compared; seven orders not read (single companies, cancer medicines); Hindi and Marathi wording unreviewed. The next revision is due in April 2027 (M7).
 
 ### Task (2026-12-29) — BimaNyay: the whole dispute (I6, branch `feat/bimanyay-whole-dispute`)
 - **Rules** in `packages/bimanyay/bimanyay/`: `dispute.py` (next step), `ombudsman_check.py` (conditions), `ombudsman_offices.py` (18 offices), `dispute_papers.py`, `dispute_letters.py`, `hearing_notes.py`; wording in `dispute_wording.py` and `hearing_wording.py`.

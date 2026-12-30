@@ -25,6 +25,6 @@ DawaCheck knew 11 products. NPPA has a ceiling for about 900. NPPA's website has
 ## Consequences
 - The list needs a new reading in April 2027, and after any order in between. The scorecard shows the date.
 - The labelled set of 52 names was labelled again from the orders. It is known data: 92.3% right (94.2% before, on 11 products and other labels, so the two are not comparable). Nothing was tried on a real bill.
-- Refused although a ceiling may exist: salt names ("amlodipine besylate"), most brands, sublingual tablets. Aspirin 150 mg and penicillamine 250 mg have two ceilings in two orders, so none is chosen.
+- Refused although a ceiling may exist: salt names ("amlodipine besylate"; read since ADR-079), most brands, sublingual tablets. Aspirin 150 mg and penicillamine 250 mg have two ceilings in two orders, so none is chosen.
 - Not read: six orders of May to August 2026 on drips of single companies, and the revised prices of cancer medicines under the margin cap. The list holds the general orders, and the result says so.
 - The Hindi and Marathi text is unreviewed.

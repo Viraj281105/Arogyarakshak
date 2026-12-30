@@ -233,6 +233,10 @@ export function reasonText(r: BillLineResult, tr: Translate = (key, vars) => for
   return codes.map((c) => tr(REASON[c], vars)).join(" ");
 }
 
+/** Says which word of the name was read past, so nothing on the pack is ignored in silence. */
+export const saltNote = (r: BillLineResult, tr: Translate = (key, vars) => format(key, vars)): string | null =>
+  r.salt_in_name ? tr("The list names this medicine without “{salt}”, and its salts share one ceiling. If the pack shows two amounts, use the one after “equivalent to”.", { salt: r.salt_in_name }) : null;
+
 export const PHOTO_KINDS: readonly { value: PhotoKind; label: string }[] = [
   { value: "pack", label: msg("A strip, box or bottle") },
   { value: "prescription", label: msg("Printed prescription") },

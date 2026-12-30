@@ -21,7 +21,7 @@ from dawacheck.awareness_stats import record_benchmark_outcome
 from dawacheck.matching import MedicineMatch, match_medicine
 from dawacheck.medicine_name import read_medicine_name, strengths_only
 from dawacheck.medicine_words import SOLID_ORAL
-from dawacheck.reasons import SINGLE_ROW_NOTE, SPECIAL_PACK_NOTE, explain_match
+from dawacheck.reasons import SALT_NOTE, SINGLE_ROW_NOTE, SPECIAL_PACK_NOTE, explain_match
 from dawacheck.reference_data import (
     REFERENCE_SOURCE,
     max_price_with_gst,
@@ -244,6 +244,8 @@ def _benchmark_medicine_unrecorded(
         })
     comparison = compare_with_ceiling(billed, float(row.price), unit_form if unit_form in UNIT_NOUN else None)
     notes = [SINGLE_ROW_NOTE[code] for code in found.assumed]
+    if match.name.salts:
+        notes.append(SALT_NOTE.format(salt=" ".join(match.name.salts)))
     special = special_pack_order(row, table)
     if comparison.is_overcharged and special:
         notes.append(SPECIAL_PACK_NOTE.format(order=special))

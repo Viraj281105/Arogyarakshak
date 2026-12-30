@@ -140,7 +140,7 @@ LOOK_ALIKES = [
     "Prednisone 5mg", "Esomeprazole 20mg", "Levocetirizine 5mg", "Valacyclovir 500mg", "Clobetasol 0.05% cream",
     "Hydralazine 25mg", "Hydroxyzine 25mg", "Chlorpropamide 250mg", "Clonidine 100mcg", "Cefpodoxime 200mg",
     "Cefazoline 1g", "Celecoxib 200mg", "Torsemide 10mg", "Tolterodine 2mg", "Metoprolol succinate 25mg",
-    "Glipizide 5mg", "Rosuvastatin 10mg", "Olmesartan 20mg", "Amlodipine besylate 5mg", "Nimodipine 30mg", "Nicardipine 10mg", "Vinorelbine 10mg/ml",
+    "Glipizide 5mg", "Rosuvastatin 10mg", "Olmesartan 20mg", "S-amlodipine besylate 5mg", "Nimodipine 30mg", "Nicardipine 10mg", "Vinorelbine 10mg/ml",
     "Epirubicin 50mg", "Idarubicin 5mg", "Mesna 200mg tablet", "Ropivacaine 0.5%", "Levobupivacaine 0.5%", "Sulfadiazine 500mg",
     "Risedronate 35mg", "Quetiapine 25mg", "Dopexamine 10mg", "Ephedrine 30mg/ml", "Epinephrine 1mg/ml", "Desloratadine 5mg", "Oxcarbazepine 300mg",
     "Primidone 250mg", "Pyridostigmine 60mg", "Thioridazine 25mg", "Methyldopa 250mg", "Metolazone 5mg", "Tamsulosin 0.4mg", "Terazosin 1mg",
@@ -220,3 +220,23 @@ def test_a_generic_recorded_on_an_earlier_case_finds_todays_row():
 
 def test_a_recorded_generic_with_a_price_for_a_millilitre_is_not_used():
     assert row_for_recorded_generic("Ondansetron 2mg/mL, Injection") is None
+
+
+# NLEM 2022, page 58 of the file: "Modified Release" stands for controlled, sustained, prolonged and extended release (ADR-079).
+@pytest.mark.parametrize("release", ["SR", "ER", "PR", "CR", "MR"])
+def test_a_modified_release_row_covers_the_other_words_for_slow_release(release):
+    for stated in ({"release": release}, {}):
+        name = "Metformin 1000 mg tablet" if stated else f"Metformin {release} 1000 mg tablet"
+        match = match_medicine(name, table=current_table(), **stated)
+        assert match.row and match.row.releases == {"MR"} and str(match.row.price) == "4.15", (name, match.problem)
+
+
+@pytest.mark.parametrize("name", [
+    "Metformin DR 1000 mg tablet", "Metformin enteric coated 1000 mg tablet",  # the page does not name delayed release
+    "Metformin SR 500 mg tablet",       # only a plain row: never the plain price
+    "Morphine ER 30 mg tablet", "Morphine MR 30 mg tablet",  # the row says SR, and only "modified" stands for the others
+    "Phenytoin SR 300 mg capsule",      # the capsule row says ER
+])
+def test_no_other_release_word_stands_for_another(name):
+    match = match_medicine(name, table=current_table())
+    assert match.row is None and match.problem == "FACTS_DIFFER" and "release" in match.differs, (match.problem, match.differs)

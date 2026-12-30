@@ -16,6 +16,10 @@ SINGLE_ROW_NOTE = {
     m.STRENGTH_UNIT: "The strength has no unit in the name, so it was read as mg.",
     m.STRENGTH_PARTS: "The name gives one strength for the whole combination, not one for each ingredient.",
 }
+SALT_NOTE = (
+    "The list names this medicine without “{salt}”, and its salts share one ceiling. "
+    "If the pack shows two amounts, use the one after “equivalent to”."
+)
 _PART = {"strength": "the strength", "form": "the dosage form", "release": "the release form", "name": "the name"}
 
 _MISSING = {

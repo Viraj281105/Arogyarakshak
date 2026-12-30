@@ -33,6 +33,6 @@ none of its code is used.
   strength, where none (typed) or one (drawn) was allowed. The faults are fixed; the present reader has no unseen score. See `docs/evaluation/medicine-packs.md`. This is why every value waits for a tick.
 - No photo of a real strip was read. Shiny foil, curved bottles and print cut by a tear are harder than our drawn pictures.
 - If a photo ends between two ingredients and nothing else on it names the second, the reader cannot know. Only the person can see it.
-- A salt name such as "Metformin Hydrochloride" is read correctly but not found in the price list, which has "Metformin" (open since ADR-072).
+- A salt name such as "Metformin Hydrochloride" is read correctly but not found in the price list, which has "Metformin" (open since ADR-072). Solved the same day by ADR-079.
 - Handwriting is not read. Hindi and Marathi texts are unreviewed.
 - The phone's old button "Scan strip" is gone: it opened the prescription scanner.

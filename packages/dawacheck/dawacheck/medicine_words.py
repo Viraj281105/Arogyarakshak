@@ -3,8 +3,8 @@ DawaCheck: the words on a pack that are not the name of an ingredient.
 
 Dosage form and release form are separate facts: a plain tablet, a slow-release tablet and an
 injection of the same medicine are different products with different ceilings. Release forms that
-sound alike (sustained, extended, modified, controlled, prolonged) are kept apart, because no
-official source saved in this repository says the list treats them as one.
+sound alike are kept apart, except that a row that says "modified release" stands for sustained,
+extended, prolonged and controlled release: the national list defines it so (ADR-079).
 """
 
 import re
@@ -76,6 +76,8 @@ RELEASE_PATTERNS: Tuple[Tuple[Pattern[str], str], ...] = tuple(
         (r"conventional|immediate[ -]?release|ir|plain|ordinary", PLAIN),
     )
 )
+MODIFIED = "MR"
+MODIFIED_COVERS = frozenset({MODIFIED, "SR", "ER", "PR", "CR"})  # not delayed release or enteric coating
 RELEASE_FORMS: FrozenSet[str] = frozenset(release for _, release in RELEASE_PATTERNS)
 
 # Dosing instructions such as "1-0-1 x 5 days", and a count that follows "x".
