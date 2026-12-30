@@ -986,7 +986,7 @@
     },
     {
      "key": "medicine_photos",
-     "what": "Photos of strips and prescriptions",
+     "what": "Photos of real strips and of prescriptions",
      "standing": "not measured",
      "figures": [],
      "items": "",
@@ -998,7 +998,87 @@
      "pass_mark": null,
      "met": null,
      "result_file": null,
-     "note": "There is no measured photo reader (M4)."
+     "note": "Only drawn pictures of invented packs were scored (M8)."
+    },
+    {
+     "key": "medicine_packs_test2_typed",
+     "what": "Reader of medicine packs, second set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 85.7%",
+      "wrong values 7.3%",
+      "packs with a wrong name or strength 4 of 22"
+     ],
+     "items": "22 packs, 98 values",
+     "origin": "invented",
+     "data_set": "data/evaluation/medicine_packs_test2_synthetic.jsonl",
+     "scored": "2026-12-30",
+     "reader": "b485115",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 80%, at most 0 packs with a wrong name or strength",
+     "met": false,
+     "result_file": "docs/evaluation/medicine-packs-test2-result.json",
+     "note": "The writer of the packs also wrote the reader. The rules were changed after this score. The person confirms every value before it is compared."
+    },
+    {
+     "key": "medicine_packs_test2_drawn",
+     "what": "Reader of medicine packs, second set (drawn pictures)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 84.7%",
+      "wrong values 7.3%",
+      "packs with a wrong name or strength 5 of 22"
+     ],
+     "items": "22 packs, 98 values",
+     "origin": "invented",
+     "data_set": "data/evaluation/medicine_packs_test2_synthetic.jsonl",
+     "scored": "2026-12-30",
+     "reader": "b485115",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 65%, at most 1 packs with a wrong name or strength",
+     "met": false,
+     "result_file": "docs/evaluation/medicine-packs-test2-result.json",
+     "note": "The writer of the packs also wrote the reader. The rules were changed after this score. The person confirms every value before it is compared."
+    },
+    {
+     "key": "medicine_packs_test1_typed",
+     "what": "Reader of medicine packs, first set (typed text)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 81.6%",
+      "wrong values 4.5%",
+      "packs with a wrong name or strength 3 of 22"
+     ],
+     "items": "22 packs, 98 values",
+     "origin": "invented",
+     "data_set": "data/evaluation/medicine_packs_test_synthetic.jsonl",
+     "scored": "2026-12-30",
+     "reader": "c2455eb",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 80%, at most 0 packs with a wrong name or strength",
+     "met": false,
+     "result_file": "docs/evaluation/medicine-packs-test1-result.json",
+     "note": "The writer of the packs also wrote the reader. The rules were changed after this score. The person confirms every value before it is compared."
+    },
+    {
+     "key": "medicine_packs_test1_drawn",
+     "what": "Reader of medicine packs, first set (drawn pictures)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "recall 76.5%",
+      "wrong values 4.5%",
+      "packs with a wrong name or strength 3 of 22"
+     ],
+     "items": "22 packs, 98 values",
+     "origin": "invented",
+     "data_set": "data/evaluation/medicine_packs_test_synthetic.jsonl",
+     "scored": "2026-12-30",
+     "reader": "c2455eb",
+     "changed_since_score": true,
+     "pass_mark": "recall at least 65%, at most 1 packs with a wrong name or strength",
+     "met": false,
+     "result_file": "docs/evaluation/medicine-packs-test1-result.json",
+     "note": "The writer of the packs also wrote the reader. The rules were changed after this score. The person confirms every value before it is compared."
     }
    ]
   },

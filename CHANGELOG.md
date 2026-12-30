@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Fill the medicine bill from a photo** (ADR-078), in DawaCheck on web and phone. Photograph one strip, box or bottle, or a printed prescription. The name, strength and printed price are shown beside the words of the photo, and nothing is compared until you tick each one.
+  If one ingredient cannot be read, no name is filled in, because half of a combination is another medicine. Handwriting is not read, and the photo is not stored. The phone's "Scan strip" button, which opened the prescription scanner, is gone.
+- On two sets of 22 unseen invented packs it read 77% to 86% of the values, but filled in a wrong name or strength on 3 to 5 packs, more than the limit set before (none for typed text, one for pictures). Those faults are fixed, and not measured again on unseen packs. No real strip was tried.
+- API: `POST /dawacheck/medicines/read`.
 - **The phone has the four screens it was missing.** Check a whole medicine bill in DawaCheck; find the cited clause in your own policy; follow the whole dispute up to the Ombudsman and the hearing; and read a policy schedule, discharge summary or printed prescription.
   They ask the same questions and give the same answers as the web. Not yet tried on a real phone; the Hindi and Marathi wording is unreviewed.
 - **On the phone, a rejection letter, policy or paper can be a file** (PDF, photo or text), not only a photo of one page.

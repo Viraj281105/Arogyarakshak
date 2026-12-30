@@ -4,7 +4,7 @@
 |---|---|---|
 | `medicine_packs_dev_synthetic.jsonl` | 12 | The rules were built on these |
 | `medicine_packs_test_synthetic.jsonl` | 22 | Scored once on 2026-12-30 with commit `c2455eb`. **Spent** |
-| `medicine_packs_test2_synthetic.jsonl` | 22 | For one score, on 2026-12-30 |
+| `medicine_packs_test2_synthetic.jsonl` | 22 | Scored once on 2026-12-30 with commit `b485115`. **Spent** |
 
 Every brand, maker, batch and price is invented. All packs were written by the author of the reader.
 

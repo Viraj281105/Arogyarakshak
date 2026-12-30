@@ -19,6 +19,7 @@ DawaCheck compares a medicine price with the ceiling prices of NPPA's general or
   - Reports a per-unit price above the listed ceiling for the listed products only; it is not a legal finding.
 - **Exact matching (`matching.py`, ADR-067)**: ingredients, the strength of each, dosage form and release form must all agree with one row. A different fact gives no price and names the rows that exist; a missing one is asked for.
 - **Whole-bill check (`bill_check.py`)**: `check_bill(lines)` returns per line at or under, above (by how much) or not compared (why), and a total that is the exact sum of the lines.
+- **Lines from a photo (`photo_line.py`, ADR-078)**: puts the words Kadi read on a pack or prescription into a bill line. What the words do not say stays empty; the person confirms name, strength and price before the check.
 - **Brand-to-Generic Formulation Mapping**:
   - Resolves branded commercial formulations to their active pharmaceutical ingredients (API) and standardized dosage strengths.
   - Notes that a generic may be stocked in the **Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP)** network. No price list, stock data or bioequivalence data is held, so none is quoted.
@@ -31,6 +32,7 @@ packages/dawacheck/
 ├── dawacheck/
 │   ├── checker.py           # One medicine: price check & generic suggestion
 │   ├── bill_check.py        # Many lines: the whole-bill check
+│   ├── photo_line.py        # A bill line from the words of a photo
 │   ├── matching.py          # Which row of the list a product is, or why none
 │   ├── medicine_name.py     # Reads a printed name into separate facts
 │   ├── medicine_words.py    # Dosage forms, release forms, neutral words

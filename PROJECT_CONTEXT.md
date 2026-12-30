@@ -20,8 +20,11 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-29, the phone's missing screens — branch `feat/mobile-missing-screens`, opened as a pull request):** the phone has the whole medicine bill, the policy clause, the dispute path and the
-  papers of a case, and takes files as well as photos. **Uploads failed on every phone since the Expo SDK 58 upgrade (1.0.0-rc.3 to 1.2.0); fixed here, so phones need a new release.** Details in section 8. Next: M4.
+- **Newest (2026-12-30, plan item M4, medicines from a photo — branch `feat/dawacheck-strip-photo`):** DawaCheck fills a bill line from a photo of a strip or a printed prescription, and the person ticks name, strength
+  and price before anything is compared (ADR-078). Scored once on each of two unseen invented sets: 77% to 86% read, but 3 to 5 of 22 packs with a wrong name or strength, **pass mark not met**. Faults fixed, no new score, no real photo. Details in section 8.
+  Next: salt names in the price matcher, then the rest of M, S and P in January.
+- **Before that (2026-12-29, the phone's missing screens — branch `feat/mobile-missing-screens`, merged as PR 283):** the phone has the whole medicine bill, the policy clause, the dispute path and the
+  papers of a case, and takes files as well as photos. **Uploads failed on every phone since the Expo SDK 58 upgrade (1.0.0-rc.3 to 1.2.0); fixed here, so phones need a new release.** Details in section 8. Next then: M4.
 - **Before that (2026-12-29, plan item K4, papers of a case — branch `feat/kadi-document-readers`, merged as PR 282):** Kadi reads a policy schedule, a discharge summary or a printed prescription, and the
   person ticks each value before it is kept (ADR-077). Second unseen invented set: recall 77.6%, 71.1% and 92.9%, wrong values 0%, 4.8% and 0%. Changed since, no new score, no real paper. Details in section 8.
   Next then: the phone's missing screens.
@@ -258,6 +261,16 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-30) — DawaCheck: a strip or prescription photo (M4, branch `feat/dawacheck-strip-photo`)
+- **Reader** in `packages/kadi/kadi/medicine_pack/` (rules only): `composition.py` for ingredients, `price.py`, `words.py`, `reader.py`. `dawacheck/photo_line.py` makes the bill line. Prescriptions go through `kadi.case_documents`.
+- **API:** `POST /api/v1/dawacheck/medicines/read` (`services/medicine_photo.py`), signed in, stores nothing. **Web and phone:** `dawacheck/PhotoReader.tsx` above the bill lines; the ticks and the block are in the twin files `medicineBill.ts`.
+- **Rule to keep:** a pack with one unread ingredient gets no name. `test_a_broken_ingredient_is_never_left_out_in_silence` breaks ingredients in many ways and holds this.
+- **Score:** `docs/evaluation/medicine-packs.md`. Not met twice. The present reader has no unseen score.
+- **Tried in the running apps** at 390 px with drawn strips through the real text recognition, in English and Hindi: read, two prices, a broken ingredient, a prescription, ticks, comparison. The server's log held only counts.
+- **Pull request 145** was read and not used: it makes medicines out of lines it does not understand, and holds an archive and debug files.
+- **Not checked:** a real strip, a real phone's camera, a screen reader, the wording in Hindi and Marathi. Archify code analysis was not run on this branch.
+- **Open:** the price matcher does not know salt names ("Metformin Hydrochloride"), which strips print all the time; M8 needs photos of real packs. Android bundle 2,275,856 B of 2,300,000 B.
 
 ### Task (2026-12-29) — Phone: the four missing screens, and uploads (branch `feat/mobile-missing-screens`)
 - **Uploads:** Expo SDK 58 replaces the phone's `fetch` with its own, which refuses React Native's `{ uri, name, type }` form part. Every upload now goes through `src/api/filePart.ts`. `tests/file_uploads.test.ts` runs the forms through Expo's own code. See `docs/development/troubleshooting.md`.
