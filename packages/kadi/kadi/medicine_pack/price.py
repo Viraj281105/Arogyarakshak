@@ -69,11 +69,11 @@ def read_price(text: str, original: str) -> LetterFact:
     return fact_from(found)
 
 
-_FOR = re.compile(rf"(?:(?<![A-Za-z])(?:for|per)[ \t]+|/[ \t]?)(?P<count>{_COUNT})", re.IGNORECASE)
+_FOR = re.compile(rf"(?:(?<![A-Za-z])(?:for|per)[ \t]+|/[ \t]?|(?<=\.[0-9]{{2}})[ \t]{{1,3}})(?P<count>{_COUNT})", re.IGNORECASE)
 _NAMED = re.compile(
-    rf"(?<![A-Za-z])(?:(?:strip|pack|box|bottle|blister|tube)s?[ \t]+(?:of|contains?)|contents?|net[ \t]*(?:qty|quantity|wt|weight|vol(?:ume)?|contents?)?|qty)[ \t.:\-]{{0,6}}(?P<count>{_COUNT})",
+    rf"(?<![A-Za-z])(?:(?:strip|pack|box|bottle|blister|tube)s?[ \t]+(?:of|contains?)|contents?|to[ \t]+make|net[ \t]*(?:qty|quantity|wt|weight|vol(?:ume)?|contents?)?|qty)[ \t.:\-]{{0,6}}(?P<count>{_COUNT})",
     re.IGNORECASE)
-_ALONE = re.compile(rf"\W{{0,3}}(?P<count>{_COUNT})\W{{0,3}}", re.IGNORECASE)
+_ALONE = re.compile(rf"\W{{0,3}}(?:1[ \t]*[x×][ \t]*)?(?P<count>{_COUNT})(?:[ \t]+(?:cartridge|vial|bottle|tube|ampoule|pen)|[ \t]+with[ \t].{{1,60}})?\W{{0,3}}", re.IGNORECASE)
 
 
 def _one(found: List[str]) -> LetterFact:

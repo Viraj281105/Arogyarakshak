@@ -5,7 +5,7 @@ from typing import List
 
 from kadi.denial_letter.fields import normalise_digits
 from kadi.denial_letter.models import MAX_QUOTE_CHARS, LetterFact, fact_from
-from kadi.medicine_pack.composition import Composition, Title, read_compositions, read_titles, same_strength
+from kadi.medicine_pack.composition import Composition, Title, only_the_medicine, read_compositions, read_titles, same_strength
 from kadi.medicine_pack.models import PackReading
 from kadi.medicine_pack.price import read_contents, read_price
 from kadi.medicine_pack.words import OTHER_FORM, with_strokes
@@ -54,7 +54,7 @@ def _from_titles(titles: List[Title]) -> PackReading:
 
 def read_pack(printed: str) -> PackReading:
     original = printed[:MAX_CHARS]
-    text = with_strokes(normalise_digits(original))
+    text = only_the_medicine(with_strokes(normalise_digits(original)))
     titles, compositions = read_titles(text, original), read_compositions(text, original)
     reading = _from_compositions(compositions, titles) if compositions else _from_titles(titles)
     contents = read_contents(text, original)

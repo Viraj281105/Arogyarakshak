@@ -12,20 +12,23 @@ from typing import List, Optional, Tuple
 from kadi.medicine_pack.words import FORM, PHARMACOPOEIA, STRENGTH, is_a_name, tidy, without_marks
 
 _HEADER = re.compile(
-    r"(?<![A-Za-z])Each\s{0,4}(?P<what>[^:\n]{0,80}?(?:\n[^:\n]{0,40}?)?)\s{0,4}contains?(?![A-RT-Za-rt-z])[ \t:.\-–]{0,6}"
+    r"(?<![A-Za-z])Each\s{0,4}(?P<what>[^:\n]{0,80}?(?:\n[^:\n]{0,40}?)?)\s{0,4}(?:contains?|delivers?|provides?)(?![A-RT-Za-rt-z])[ \t:.\-–]{0,6}"
     r"|(?m:^)[ \t]*Composition[ \t]*[:\-–]?(?!\s*[:\-–]?\s*Each)", re.IGNORECASE)
 _PER_VOLUME = re.compile(r"(?P<volume>(?:[0-9]{1,3}(?:\.[0-9]+)?[ \t]*)?(?:ml|g|gm|gram))(?![A-Za-z])", re.IGNORECASE)
 _ENDS = re.compile(
     r"(?<![A-Za-z])(?:Excipients?|Colou?r|Approved|Flavou?r|Preservative|Dos(?:age|e)|Directions?|Stor(?:e|age)|Keep|Protect|Warning|Caution|Schedule|Not[ \t]+(?:to|for)|"
-    r"For[ \t]+(?:external|oral|the|use|IV|IM|I\.V|I\.M)|To[ \t]+be|Shake|Mf[gd]|Mkt|Manufactured|Marketed|Made[ \t]+in|M\.?L\.?[ \t]*No|Lic|B\.?[ \t]?No|Batch|Lot|M\.?[ \t]?R\.?[ \t]?P|"
-    r"Max(?:imum|\.)|Unit[ \t]+Sale|Exp(?![A-Za-z]{3})|Expiry|Use[ \t]+before|Net[ \t]|Indicat|Usage|Contra|Ltd|Limited|Pvt|Read[ \t])", re.IGNORECASE)
+    r"To[ \t]+make|For[ \t]+(?:external|oral|the|use|IV|IM|I\.V|I\.M)|To[ \t]+be|Shake|Mf[gd]|Mkt|Manufactured|Marketed|Made[ \t]+in|M\.?L\.?[ \t]*No|Lic|B\.?[ \t]?No|Batch|Lot|M\.?[ \t]?R\.?[ \t]?P|"
+    r"Max(?:imum|\.)|Unit[ \t]+Sale|Exp(?![A-Za-z]{3})|Expiry|Use[ \t]+before|Net[ \t]|[0-9]{1,3}[ \t]*(?:Vials?|Ampoules?|Cartridges?|Syringes?)(?![A-Za-z])|Indicat|Usage|Contra|Ltd|Limited|Pvt|Read[ \t])", re.IGNORECASE)
 _QUANTITY_SUFFICIENT = re.compile(r"(?<![A-Za-z])q\.?[ \t]?s\.?(?![A-Za-z])", re.IGNORECASE)
-_EQUIVALENT = re.compile(r"\(?(?<![A-Za-z])(?:equivalent|equiv|eqv|eq)[.:]?\s{0,4}to(?![A-Za-z])[ \t:]*", re.IGNORECASE)
+_EQUIVALENT = re.compile(r"\(?(?:(?<![A-Za-z])|(?<=[IB]P)|(?<=USP))(?:equivalent|equiv|eqv|eq)[.:]?\s{0,4}to(?![A-Za-z])[ \t:]*", re.IGNORECASE)
 _REMARK = re.compile(r"^\s*\([^()\n]{0,80}\)")
 _LEAD = re.compile(r"^[\s,;:+&.\-–•*()]*(?:(?:and|with)(?![A-Za-z]))?[\s,;:+&.\-–•*)]*", re.IGNORECASE)
 _FILLER = re.compile(r"\.{2,}|…|_{2,}|-{2,}")
 _LIKE_A_FIGURE = re.compile(r"[0-9][ \t]*[A-Za-z]{1,4}(?![A-Za-z])")
 _JOINED = re.compile(r"[,&+]|(?<![A-Za-z])(?:and|with)(?![A-Za-z])", re.IGNORECASE)
+_ADDED = re.compile(r"\(\s{0,3}(?:used[ \t]+)?as[ \t]+(?:an?[ \t]+)?(?:anti[ \t\-]?oxidant|preservatives?|buffer(?:ing[ \t]+agent)?|stabili[sz](?:er|ing[ \t]+agent)|solvent|diluent|vehicle)\s{0,3}\)", re.IGNORECASE)
+_WARNING = re.compile(r"(?<![A-Za-z])Not[ \t]+to[ \t]+be[ \t]+sold[^\n]*", re.IGNORECASE)
+_BLANK = re.compile(r"[^\n]")
 _MOST = 900
 _MOST_LINES_AFTER = 4
 
@@ -39,13 +42,40 @@ class Composition:
     unread: List[str] = field(default_factory=list)
 
 
+def _start_of_added(text: str, remark: int) -> int:
+    """Where "Benzyl Alcohol IP 2% v/v (as preservative)" starts. Not further up: an ingredient there that was not read has to stay seen."""
+    line = text.rfind("\n", 0, remark) + 1
+    for _ in range(3):  # the remark and "equivalent to" may each stand on a line of their own
+        if line and (not text[line:remark].strip() or _EQUIVALENT.match(text[line:remark].lstrip())):
+            line = text.rfind("\n", 0, line - 1) + 1
+    own = list(STRENGTH.finditer(text, line, remark))
+    until = own[-1].start() if own else remark
+    starts = [line] + [h.end() for h in _HEADER.finditer(text, line, remark)] + [s.end() for s in own[:-1]]
+    starts += [mark.end() for mark in re.compile(r"[,;](?=[ \t])").finditer(text, line, until)]
+    return max(starts)
+
+
+def only_the_medicine(text: str) -> str:
+    """The text with preservatives, buffers and the sale warning blanked out, so that no ingredient is made of them. Every place stays."""
+
+    def blank(start: int, end: int) -> None:
+        nonlocal text
+        text = text[:start] + _BLANK.sub(" ", text[start:end]) + text[end:]
+
+    for warning in _WARNING.finditer(text):
+        blank(*warning.span())
+    for remark in _ADDED.finditer(text):
+        blank(_start_of_added(text, remark.start()), remark.end())
+    return text
+
+
 def _end_of_list(body: str) -> int:
     """Where the ingredients stop: at the next thing a pack prints, or at the line of the generic title or the count."""
     ends = [len(body)]
     if stop := _ENDS.search(body):
         ends.append(stop.start())
     if enough := _QUANTITY_SUFFICIENT.search(body):  # "Water for Injection IP q.s.": the part it closes is no ingredient
-        ends.append(max((body.rfind(mark, 0, enough.start()) for mark in "\n,;"), default=0) + 1)
+        ends.append(max([body.rfind(mark, 0, enough.start()) + 1 for mark in "\n,;"] + [s.end() for s in STRENGTH.finditer(body, 0, enough.start())]))
     for form in FORM.finditer(body):
         start = body.rfind("\n", 0, form.start()) + 1
         if start and body.rfind("(", start, form.start()) <= body.rfind(")", start, form.start()):
@@ -56,8 +86,8 @@ def _end_of_list(body: str) -> int:
 
 def _read_one(text: str, original: str, header: "re.Match[str]", limit: int) -> Composition:
     what = header.group("what") or ""
-    volume = _PER_VOLUME.search(what)
     form = FORM.search(what)
+    volume = _PER_VOLUME.match(what)  # "Each 5 ml of suspension contains", and not "Each sachet of 21.8 g contains"
     out = Composition(form=" ".join(what.split()) if form and not volume else None)
     body = text[header.end() : min(limit, header.end() + _MOST)]
     body = body[: _end_of_list(body)]
@@ -146,6 +176,8 @@ def same_strength(one: str, other: str) -> bool:
         unit = found.group("unit").lower().replace(".", "")
         amount = float(found.group("amount").replace(",", ""))
         per = re.sub(r"\s", "", words[found.end("unit") :]).lower()
+        if re.fullmatch(r"%\s*\(?w\s*/\s*v\)?", unit):
+            return round(amount * 10, 6), "mg", "/ml"  # 1% w/v is 10 mg in one ml
         return (round(amount * _IN_MG[unit], 6), "mg", per) if unit in _IN_MG else (amount, unit[:1], per)
 
     a, b = parts(one), parts(other)

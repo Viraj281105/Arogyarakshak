@@ -210,3 +210,61 @@ def test_a_stroke_read_as_a_letter(body, name, strength):
     got = read_pack(body)
     assert (got.name.value, got.strength.value) == (name, strength)
     assert quote_appears_in(got.strength.quote, body)
+
+
+# ---- what the first unseen packs showed
+
+@pytest.mark.parametrize("body, name, strength", [
+    ("Each ml contains:\nInsulin Glargine IP 100 IU\nm-Cresol USP 0.27% w/v (as preservative)\nWater for Injection IP q.s.", "Insulin Glargine", "100 IU/ml"),
+    ("Each vial contains:\nMeropenem (as Trihydrate) IP\nequivalent to Anhydrous Meropenem 1000 mg\nSodium Carbonate IP\nequivalent to Sodium 90.2 mg\n(as buffer)\n1 Vial", "Anhydrous Meropenem", "1000 mg"),
+    ("Each ml contains:\nBenzyl Alcohol IP 2% v/v (as preservative)\nDiclofenac Sodium IP 25 mg", "Diclofenac Sodium", "25 mg/ml"),
+    ("Moxifloxacin Eye Drops IP 0.5% w/v\nEach ml contains:\nMoxifloxacin Hydrochloride IP\nequivalent to Moxifloxacin 5 mg\nBenzalkonium Chloride Solution IP 0.02% w/v\n(as preservative)", "Moxifloxacin", "5 mg/ml"),
+    ("Each sachet of 21.8 g contains:\nSodium Chloride IP 2.6 g\nPotassium Chloride IP 1.5 g", "Sodium Chloride + Potassium Chloride", "2.6 g + 1.5 g"),
+    ("Each orally disintegrating tablet contains Ondansetron IP 4 mg Excipients q.s.\nMRP Rs. 45.50", "Ondansetron", "4 mg"),
+    ("Each tablet contains Ondansetron IP 4 mg Exciplents q.s.\nMRP Rs. 45.50", "Ondansetron", "4 mg"),
+    ("Each actuation delivers:\nSalbutamol Sulphate IP\nequivalent to Salbutamol 100 mcg\nSuspended in propellant q.s.", "Salbutamol", "100 mcg"),
+    ("Each 5 ml of reconstituted suspension contains:\nAmoxycillin Trihydrate IP\nequivalent to Amoxycillin 125 mg\nTo make 30 ml\nMRP Rs. 27.80", "Amoxycillin", "125 mg/5 ml"),
+    ("Each uncoated tablet contains:\nAmlodipine Besylate IPeq: to Amlodipine 5 mg", "Amlodipine", "5 mg"),
+    ("Each uncoated tablet contains: Not to be sold by retail without the prescription of a doctor:\nAlprazolam IP 0.25 mg\nStrip of 15 tablets", "Alprazolam", "0.25 mg"),
+])
+def test_only_the_medicine_itself_is_named(body, name, strength):
+    got = read_pack(body)
+    assert (got.name.value, got.strength.value, got.unread) == (name, strength, [])
+    assert quote_appears_in(got.name.quote, body)
+
+
+def test_eye_drops_are_drops_and_not_the_solution_of_their_preservative():
+    got = read_pack("Moxifloxacin Eye Drops IP 0.5% w/v\nEach ml contains:\nMoxifloxacin IP 5 mg\nBenzalkonium Chloride Solution IP 0.02% w/v\n(as preservative)")
+    assert got.form_words == ["Eye Drops"]
+
+
+def test_a_kit_is_several_medicines_even_when_one_is_not_read():
+    got = read_pack("Each kit contains:\nEach capsule contains: Amoxycillin IP 750 mg\nEach tablet contains: Clarithromycin IP 500 mg")
+    assert got.several and got.name.value is None
+
+
+@pytest.mark.parametrize("line, contents", [
+    ("1 x 3 ml Cartridge", "3 ml"), ("1 Vial with 20 ml Sterile Water for Injections IP", "1 Vial"), ("To make 30 ml", "30 ml"), ("M.R.P.Rs.45.50 10TABS INCL.OF ALL TAXES", "10TABS"),
+    ("10 x 10 Tablets", None),
+])
+def test_other_ways_to_print_what_the_pack_holds(line, contents):
+    assert read_pack("X\n" + line).contents.value == contents
+
+
+@pytest.mark.parametrize("body", [
+    "Each ml contains:\nTramadol IP 50 mg\nParaceta#ol IP 1S0 mg\nBenzyl Alcohol IP 2% v/v (as preservative)",
+    "Each ml contains:\nTramadol IP 50 mg\nParacetamol IP lSO mg\nBenzyl Alcohol IP 2% v/v\n(as preservative)",
+    "Each ml contains: Tramadol IP 50 mg, Paracetamol IP 1S0 mg, Benzyl Alcohol IP 2% v/v (as preservative)",
+    "Each vial contains:\nTramadol IP 50 mg\nParacetamol IP 1S0 mg\nSodium Carbonate IP\nequivalent to Sodium 90.2 mg (as buffer)",
+])
+def test_a_preservative_does_not_take_an_unread_ingredient_with_it(body):
+    got = read_pack(body)
+    assert got.name.value is None and got.unread
+
+
+@pytest.mark.parametrize("text", ["(as preservative)\n" * 1_100, "Each ml contains: " + "A IP 1 mg, " * 900 + "(as buffer)" * 900, "Not to be sold " * 1_300, "\n" * 10_000 + "(as buffer)" * 900,
+                                  "Each contains equivalent to (as buffer)\n" * 500])
+def test_added_things_are_blanked_quickly(text):
+    started = time.perf_counter()
+    read_pack(text)
+    assert time.perf_counter() - started < 3
