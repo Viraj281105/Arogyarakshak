@@ -6,7 +6,8 @@ import time
 import pytest
 
 from kadi.denial_letter.models import FactState, quote_appears_in
-from kadi.medicine_pack import read_pack
+from kadi.medicine_pack import PackReading, read_pack
+from kadi.medicine_pack.reader import MAX_CHARS
 
 STRIP = """Paracetamol Tablets IP 650 mg
 FEVONIL-650
@@ -349,3 +350,29 @@ def test_a_title_with_more_ingredients_than_were_read_is_believed(title):
     """The photo ends below the first ingredient."""
     got = read_pack(title + "\nEach uncoated tablet contains:\nParacetamol IP 500 mg\nCaff")
     assert got.name.value is None and got.unread == [title]
+
+
+def test_a_text_that_is_too_long_for_a_pack_names_nothing():
+    """Cut at the limit it could lose the second ingredient."""
+    long = "x\n" * 9_980 + "Each tablet contains:\nParacetamol IP 500 mg\nCaffeine IP 65 mg"
+    assert len(long) > MAX_CHARS
+    assert read_pack(long) == PackReading()
+
+
+@pytest.mark.parametrize("body, name", [
+    ("Paracetamol IP 500 mg\n(Caffeine IP 30 mg)", "Paracetamol + Caffeine"),
+    ("Paracetamol IP 500 mg (Caffeine 30 mg)", "Paracetamol + Caffeine"),
+    ("Paracetamol IP 500 mg (Caffeine IP 3O mg)", None),
+    ("Paracetamol IP 500 mg (Caffeine lO mg)\nCodeine IP 8 mg", None),
+    ("Paracetamol IP 500 mg (as granules)\nCodeine IP 8 mg", "Paracetamol + Codeine"),
+    ("Ferrous Ascorbate 100 mg\n(Elemental Iron 100 mg)", "Ferrous Ascorbate"),
+    ("Povidone-Iodine IP 5% w/v (Iodine 0.5% w/v)", "Povidone-Iodine"),
+])
+def test_a_second_ingredient_in_brackets_is_not_skipped(body, name):
+    got = read_pack("Each tablet contains:\n" + body)
+    assert got.name.value == name and bool(got.unread) == (name is None)
+
+
+def test_a_note_about_an_additive_is_not_the_medicine():
+    got = read_pack("Paracetamol Tablets IP 500 mg\nContains: Lactose 50 mg\n10 Tablets")
+    assert (got.name.value, got.unread) == (None, ["Contains: Lactose 50 mg"])

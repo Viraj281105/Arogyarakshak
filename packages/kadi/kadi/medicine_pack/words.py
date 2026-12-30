@@ -44,6 +44,10 @@ def tidy(words: str) -> str:
 _NOT_IN_A_NAME = re.compile(r"(?<![A-Za-z])(?:mg|mcg|ml|gms?|g|I\.?U|units?|million|billion|spores|equivalent|equiv|eqv|eq|contains?)(?![A-Za-z])", re.IGNORECASE)
 
 
+def has_an_amount(words: str) -> bool:
+    return bool(_NOT_IN_A_NAME.search(words) or PHARMACOPOEIA.search(words))
+
+
 def is_a_name(words: str) -> bool:
     """Letters that can be the name of an ingredient. A broken word ("Caff3!ne") is not one."""
     return bool(len(words) <= 120 and not _NOT_IN_A_NAME.search(words) and _NAME.fullmatch(words) and len(re.findall(r"[A-Za-z]", words)) >= 4 and len(words.split()) <= 9)

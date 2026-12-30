@@ -31,6 +31,8 @@ def _from_compositions(found: List[Composition], titles: List[Title]) -> PackRea
     if unread or not read:
         return PackReading(unread=unread)
     one = next(iter(read.values()))
+    if one.bare and titles and not any(t.name.split()[0].casefold() in " ".join(one.names).casefold() for t in titles):
+        return PackReading(unread=[one.quote[:MAX_QUOTE_CHARS]])  # "Contains: Lactose 50 mg" under "Paracetamol Tablets IP"
     if more := [t.quote for t in titles if len(t.name.split(" + ")) > len(one.names)]:
         return PackReading(unread=_unique(more)[:MAX_UNREAD])  # the title names an ingredient that the photo does not show
     quote = one.quote[:MAX_QUOTE_CHARS]
@@ -55,7 +57,9 @@ def _from_titles(titles: List[Title]) -> PackReading:
 
 
 def read_pack(printed: str) -> PackReading:
-    original = printed[:MAX_CHARS]
+    if len(printed) > MAX_CHARS:
+        return PackReading()  # cut there, the list of ingredients could lose one
+    original = printed
     text = only_the_medicine(with_strokes(normalise_digits(original)))
     titles, compositions = read_titles(text, original), read_compositions(text, original)
     reading = _from_compositions(compositions, titles) if compositions else _from_titles(titles)

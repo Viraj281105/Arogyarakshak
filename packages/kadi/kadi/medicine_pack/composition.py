@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
-from kadi.medicine_pack.words import FORM, PHARMACOPOEIA, SOLID, STRENGTH, is_a_name, tidy, without_marks
+from kadi.medicine_pack.words import FORM, PHARMACOPOEIA, SOLID, STRENGTH, has_an_amount, is_a_name, tidy, without_marks
 
 _HEADER = re.compile(
     r"(?<![A-Za-z])Each\s{0,4}(?P<what>[^:\n]{0,80}?(?:\n[^:\n]{0,40}?)?)\s{0,4}(?:contains?|delivers?|provides?)(?![A-RT-Za-rt-z])[ \t:.\-–]{0,6}"
@@ -42,6 +42,20 @@ class Composition:
     form: Optional[str] = None
     quote: str = ""
     unread: List[str] = field(default_factory=list)
+    bare: bool = False  # only "Contains:", as a note about an additive also begins
+
+
+def _without_remark(words: str) -> str:
+    """"(as granules)" is left out. "(Caffeine lO mg)" stays: it is an ingredient."""
+    return _REMARK.sub(lambda remark: remark.group() if has_an_amount(remark.group()) else " ", words)
+
+
+def _says_more(words: str, before: str) -> bool:
+    """"(Available Iodine" after "Povidone-Iodine": the same ingredient in another measure, not one more."""
+    if not _REPEATED.match(words) or _EQUIVALENT.search(words) or PHARMACOPOEIA.search(words):
+        return False
+    named = re.findall(r"[a-z]{4,}", words.lower())
+    return bool(named) and (named[0] in ("available", "elemental") or not {*named}.isdisjoint(re.findall(r"[a-z]{4,}", before.lower())))
 
 
 def _start_of_added(text: str, remark: int, end: int) -> int:
@@ -97,7 +111,7 @@ def _read_one(text: str, original: str, header: "re.Match[str]", limit: int) -> 
     what = header.group("what") or ""
     form = FORM.search(what)
     volume = None if re.search(SOLID, what, re.IGNORECASE) else _PER_VOLUME.match(what)  # "Each 5 ml of suspension contains", not "Each 1 g sachet contains"
-    out = Composition(form=" ".join(what.split()) if form and not volume else None)
+    out = Composition(form=" ".join(what.split()) if form and not volume else None, bare=header.group().strip().lower().startswith("contains"))
     body = text[header.end() : min(limit, header.end() + _MOST)]
     end = _end_of_list(body)
     if end == _MOST:  # the list goes on
@@ -106,8 +120,8 @@ def _read_one(text: str, original: str, header: "re.Match[str]", limit: int) -> 
     at, last = 0, 0
     for strength in STRENGTH.finditer(body):
         words = _FILLER.sub(" ", body[at : strength.start()])
-        words = _REMARK.sub(" ", words) if out.names else words
-        if out.names and _REPEATED.match(words) and not _EQUIVALENT.search(words) and body[strength.end() :].lstrip().startswith(")"):
+        words = _without_remark(words) if out.names else words
+        if out.names and _says_more(words, out.names[-1]) and body[strength.end() :].lstrip().startswith(")"):
             at = last = body.index(")", strength.end()) + 1  # "(Available Iodine 0.5% w/v)" says more about the ingredient before it
             continue
         parts = _EQUIVALENT.split(words)
@@ -129,7 +143,7 @@ def _read_one(text: str, original: str, header: "re.Match[str]", limit: int) -> 
             out.names.append(name)
             out.strengths.append(amount)
         at = last = strength.end()
-    after = _REMARK.sub("", body[last:])
+    after = _without_remark(body[last:])
     for line in [part for part in after.split("\n") if part.strip()][:_MOST_LINES_AFTER]:
         if PHARMACOPOEIA.search(line) or _LIKE_A_FIGURE.search(line) or _EQUIVALENT.search(line):
             place = body.index(line, last)
