@@ -28,6 +28,14 @@ _WORD = r"(?:[0-9]-)?[A-Za-z][A-Za-z'’\-]*(?:(?<=[A-Za-z\-])[0-9]{1,3})?"
 _NAME = re.compile(rf"{_WORD}(?:[ \t]+(?:{_WORD}|\([A-Za-z \t\-]{{2,40}}\)|&))*")
 
 
+# Text recognition reads the stroke of "mg/ml" and "w/w" as a letter. One letter for one stroke, so every place stays where it was.
+_STROKE = re.compile(r"(?<=[mµμu]g)[lI1|](?=ml(?![A-Za-z]))|(?<=mcg)[lI1|](?=ml(?![A-Za-z]))|(?<=[0-9%( ][wv])[lI1|](?=[wv](?![A-Za-z]))")
+
+
+def with_strokes(text: str) -> str:
+    return _STROKE.sub("/", text)
+
+
 def tidy(words: str) -> str:
     return " ".join(words.split()).strip(" ,;:.+&-–—|*•=")
 

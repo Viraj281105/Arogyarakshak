@@ -19,7 +19,7 @@ _BETWEEN = re.compile(
     re.IGNORECASE)
 _FIGURE = re.compile(r"(?P<sum>[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]{1,6}(?:\.[0-9]{1,2})?)(?![0-9.,]?[0-9])(?![ \t]{0,3}(?:%|[x×]))")
 _A_DATE = re.compile(r"[ \t]?/[ \t]?[0-9]{2,4}(?![0-9])(?![ \t]*[A-Za-z])")
-_OF_ONE = re.compile(rf"[ \t]{{0,4}}(?:/|per[ \t]|each)[ \t]{{0,3}}(?:one[ \t]+|1[ \t]*)?(?:{_UNIT}|units?|unit)(?![A-Za-z])", re.IGNORECASE)
+_OF_ONE = re.compile(rf"[ \t]{{0,4}}(?:/|per[ \t]|each)[ \t]{{0,3}}(?:one[ \t]+|1[ \t]*)?(?:{_UNIT}|units?)(?![A-Za-z])", re.IGNORECASE)
 _A_COUNT = re.compile(rf"[ \t]{{0,3}}(?:{_UNIT}|mg|mcg|IU|units?|days?|years?|°)(?![A-Za-z])", re.IGNORECASE)
 _MOST_STEPS = 14
 

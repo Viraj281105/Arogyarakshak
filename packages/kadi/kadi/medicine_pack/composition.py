@@ -20,7 +20,7 @@ _ENDS = re.compile(
     r"For[ \t]+(?:external|oral|the|use|IV|IM|I\.V|I\.M)|To[ \t]+be|Shake|Mf[gd]|Mkt|Manufactured|Marketed|Made[ \t]+in|M\.?L\.?[ \t]*No|Lic|B\.?[ \t]?No|Batch|Lot|M\.?[ \t]?R\.?[ \t]?P|"
     r"Max(?:imum|\.)|Unit[ \t]+Sale|Exp(?![A-Za-z]{3})|Expiry|Use[ \t]+before|Net[ \t]|Indicat|Usage|Contra|Ltd|Limited|Pvt|Read[ \t])", re.IGNORECASE)
 _QUANTITY_SUFFICIENT = re.compile(r"(?<![A-Za-z])q\.?[ \t]?s\.?(?![A-Za-z])", re.IGNORECASE)
-_EQUIVALENT = re.compile(r"\(?(?<![A-Za-z])(?:equivalent|equiv\.?|eqv\.?|eq\.?)\s{0,4}to(?![A-Za-z])[ \t:]*", re.IGNORECASE)
+_EQUIVALENT = re.compile(r"\(?(?<![A-Za-z])(?:equivalent|equiv|eqv|eq)[.:]?\s{0,4}to(?![A-Za-z])[ \t:]*", re.IGNORECASE)
 _REMARK = re.compile(r"^\s*\([^()\n]{0,80}\)")
 _LEAD = re.compile(r"^[\s,;:+&.\-–•*()]*(?:(?:and|with)(?![A-Za-z]))?[\s,;:+&.\-–•*)]*", re.IGNORECASE)
 _FILLER = re.compile(r"\.{2,}|…|_{2,}|-{2,}")
@@ -73,7 +73,7 @@ def _read_one(text: str, original: str, header: "re.Match[str]", limit: int) -> 
             if len(parts) > 1 and out.names and not without_marks(_LEAD.sub("", parts[0])):
                 out.names.pop()  # "Omeprazole Magnesium 20.6 mg equivalent to Omeprazole 20 mg" is one ingredient
                 out.strengths.pop()
-            amount = " ".join(original[header.end() + strength.start() : header.end() + strength.end()].split())
+            amount = " ".join(strength.group().split())
             if volume and not strength.group("per") and "%" not in amount:
                 amount += "/" + " ".join(volume.group("volume").split())
             out.names.append(name)
@@ -129,7 +129,7 @@ def _title(line: str, printed: str, before: str) -> Optional[Title]:
         return None  # "tablets three times a day"
     if _JOINED.search(before) and not STRENGTH.search(before) and is_a_name(re.sub(r"[,+]", " ", tidy(before))):
         return None  # the name began on the line above: "Amoxycillin and Potassium / Clavulanate Tablets IP"
-    amount = " ".join(printed[strength.start() : strength.end()].split()) if strength else None
+    amount = " ".join(strength.group().split()) if strength else None
     return Title(name, amount, " ".join(printed[form.start() : form.end()].split()), printed.strip())
 
 
@@ -151,5 +151,3 @@ def same_strength(one: str, other: str) -> bool:
     a, b = parts(one), parts(other)
     return a[:2] == b[:2] and (a[2] == b[2] or not a[2] or not b[2])
 
-
-__all__ = ["Composition", "Title", "read_compositions", "read_titles", "same_strength", "tidy"]

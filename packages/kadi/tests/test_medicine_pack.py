@@ -194,3 +194,19 @@ def test_a_hostile_text_is_read_in_reasonable_time(name):
     started = time.perf_counter()
     read_pack(HOSTILE[name])
     assert time.perf_counter() - started < 3
+
+
+# ---- what text recognition makes of the print
+
+@pytest.mark.parametrize("body, name, strength", [
+    ("Each film coated tablet contains:\nAtorvastatin Calcium IP\neq: to Atorvastatin 10 mg", "Atorvastatin", "10 mg"),
+    ("Composition:\nClotrimazole IP 1% wlw\nCream base q.s.", "Clotrimazole", "1% w/w"),
+    ("Composition:\nXylometazoline IP 0.1% wlv", "Xylometazoline", "0.1% w/v"),
+    ("Ondansetron Injection IP 2 mglml", "Ondansetron", "2 mg/ml"),
+    ("Ondansetron Injection IP 2 mgIml", "Ondansetron", "2 mg/ml"),
+    ("Each 5 mlcontains:\nParacetamol IP 250 mg", "Paracetamol", "250 mg/5 ml"),
+])
+def test_a_stroke_read_as_a_letter(body, name, strength):
+    got = read_pack(body)
+    assert (got.name.value, got.strength.value) == (name, strength)
+    assert quote_appears_in(got.strength.quote, body)
