@@ -28,6 +28,8 @@ SPLIT_FILES = {
     "dev": "medicine_packs_dev_synthetic.jsonl",
     # Written 2026-12-30 by the author of the reader after it was frozen, and scored once. The author knew the rules.
     "test1": "medicine_packs_test_synthetic.jsonl",
+    # Written the same day by the same author, after what test1 showed was fixed and the reader was frozen again. Scored once.
+    "test2": "medicine_packs_test2_synthetic.jsonl",
 }
 FIELDS = ("name", "strength", "form", "contents", "price")
 OUTCOMES = ("correct", "wrong", "spurious", "missed", "abstained")
