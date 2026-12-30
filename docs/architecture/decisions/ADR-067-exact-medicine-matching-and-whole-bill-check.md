@@ -22,7 +22,7 @@ The old matcher compared one string. "Glycomet GP 500", a combination, was price
 - **Ignore unknown words.** That is how the wrong medicine was priced.
 
 ## Consequences
-- More lines are asked about or refused than before. Salt names ("hydrochloride"; known pairs are read since ADR-079) and brands outside the list are refused.
+- More lines are asked about or refused than before. Salt names ("hydrochloride"; known pairs are read since ADR-079, which also lets a "modified release" row fit SR, ER, PR and CR) and brands outside the list are refused.
 - An older learned mapping is used only for a name the list does not know, so it cannot bring back a refused product.
 - `table_from_records` loads rows with name, strength, form, unit and price. Rows it cannot read in full are kept, listed by `unread_rows`, and never compared.
 - The DawaCheck mapping set scores as before (accuracy 0.9423, F1 0.9434, ceiling 1.0). It is synthetic. Tests of the new shapes use invented rows. Nothing was tried on a real bill.

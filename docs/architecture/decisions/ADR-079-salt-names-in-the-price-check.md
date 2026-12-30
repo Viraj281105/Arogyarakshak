@@ -14,6 +14,7 @@ The orders of NPPA say nothing about salts. The price control list is the Nation
 - Page 27 of the file: a medicine is listed by its active part, without the salt, and then all its salts are included in that form and strength.
   Its example is diclofenac sodium and potassium. Where a salt differs in effect, the list names it, as in betamethasone valerate.
 - Page 28: isomers (S-amlodipine) and prodrugs are other medicines and are not included.
+- Page 58: "Modified Release" in the list stands for controlled, sustained, prolonged and extended release tablets and capsules.
 
 ## Decision
 1. **Pairs, not words.** `dawacheck/salt_names.py` holds which salts belong to which listed medicine. Any other word after a name still stops the match.
@@ -25,6 +26,8 @@ The orders of NPPA say nothing about salts. The price control list is the Nation
 5. **Nothing is read past in silence.** The answer names the salt and says which of two printed amounts to use (`salt_in_name`, web and phone).
 6. **A salt word is never corrected into a medicine** ("hydrochloride" sounds like "hydrochlorothiazide"), and "losartan potassium" no longer
    shows potassium chloride as a near row.
+7. **A row that says "modified release" also fits SR, ER, PR and CR** (11 rows, such as metformin 1000 mg). ADR-067 kept these words apart until an official
+   source joined them. Only "modified release" stands for the others: a row that says SR does not fit ER. Delayed release and enteric coating are not on that page and stay apart.
 
 ## Alternatives
 - **Drop all salt words.** Short, and wrong for supplements, esters and slow-release salts.

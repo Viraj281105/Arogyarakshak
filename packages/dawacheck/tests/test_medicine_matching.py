@@ -79,7 +79,7 @@ def test_a_volume_after_the_last_ingredient_is_shared():
     ("Paracetamol", {"strength": "5 mg", **TABLET}, ("strength",)),
     ("Paracetamol", {"strength": "650 mg", "form": "capsule", "release": "PLAIN"}, ("form",)),
     ("Paracetamol", {"strength": "650 mg", "form": "tablet", "release": "SR"}, ("release",)),
-    ("Metformin", {"strength": "500 mg", "form": "tablet", "release": "ER"}, ("release",)),  # SR and ER stay apart
+    ("Metformin", {"strength": "500 mg", "form": "tablet", "release": "ER"}, ("strength", "release")),  # SR is not ER; the 1000 mg row covers ER
     ("Metformin", {"strength": "1000 mg", **TABLET}, ("strength", "release")),
     ("Amoxicillin 125mg + Clavulanic acid 500mg", TABLET, ("strength",)),  # swapped
     ("Amoxicillin 250mg + Clavulanic acid 375mg", TABLET, ("strength",)),  # the same total

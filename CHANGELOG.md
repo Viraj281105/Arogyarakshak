@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **DawaCheck knows salt names** (ADR-079), on web and phone. "Metformin Hydrochloride" or "Amlodipine Besylate", as printed on the strip, is now found as "Metformin" or "Amlodipine", for 122 medicines. The answer names the salt and says which of two printed amounts to use.
   It follows the report of the National List of Essential Medicines 2022: salts are included, isomers and prodrugs are not. So S-amlodipine and cefuroxime axetil are still refused, and so is metoprolol succinate. No pharmacist has checked the list of salts.
+- **DawaCheck: "modified release" in the price list also fits SR, ER, PR and CR on a pack** (ADR-079), as the national list defines it. "Metformin SR 1000 mg" now gets its price. Delayed release and enteric coating stay apart.
 - API: `salt_in_name` on a line of `POST /dawacheck/check-bill`.
 - **Fill the medicine bill from a photo** (ADR-078), in DawaCheck on web and phone. Photograph one strip, box or bottle, or a printed prescription. The name, strength and printed price are shown beside the words of the photo, and nothing is compared until you tick each one.
   If one ingredient cannot be read, no name is filled in, because half of a combination is another medicine. Handwriting is not read, and the photo is not stored. The phone's "Scan strip" button, which opened the prescription scanner, is gone.

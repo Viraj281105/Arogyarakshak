@@ -19,6 +19,7 @@ DawaCheck compares a medicine price with the ceiling prices of NPPA's general or
   - Reports a per-unit price above the listed ceiling for the listed products only; it is not a legal finding.
 - **Exact matching (`matching.py`, ADR-067)**: ingredients, the strength of each, dosage form and release form must all agree with one row. A different fact gives no price and names the rows that exist; a missing one is asked for.
 - **Salt names (`salt_names.py`, ADR-079)**: "Metformin Hydrochloride" is the list's "Metformin", but only in a pair written there. Esters, prodrugs, isomers and metoprolol succinate are refused. The answer names the salt (`salt_in_name`).
+- **Slow release (`medicine_words.py`, ADR-079)**: a row that says "modified release" fits SR, ER, PR and CR. No other release word stands for another.
 - **Whole-bill check (`bill_check.py`)**: `check_bill(lines)` returns per line at or under, above (by how much) or not compared (why), and a total that is the exact sum of the lines.
 - **Lines from a photo (`photo_line.py`, ADR-078)**: puts the words Kadi read on a pack or prescription into a bill line. What the words do not say stays empty; the person confirms name, strength and price before the check.
 - **Brand-to-Generic Formulation Mapping**:

@@ -220,3 +220,23 @@ def test_a_generic_recorded_on_an_earlier_case_finds_todays_row():
 
 def test_a_recorded_generic_with_a_price_for_a_millilitre_is_not_used():
     assert row_for_recorded_generic("Ondansetron 2mg/mL, Injection") is None
+
+
+# NLEM 2022, page 58 of the file: "Modified Release" stands for controlled, sustained, prolonged and extended release (ADR-079).
+@pytest.mark.parametrize("release", ["SR", "ER", "PR", "CR", "MR"])
+def test_a_modified_release_row_covers_the_other_words_for_slow_release(release):
+    for stated in ({"release": release}, {}):
+        name = "Metformin 1000 mg tablet" if stated else f"Metformin {release} 1000 mg tablet"
+        match = match_medicine(name, table=current_table(), **stated)
+        assert match.row and match.row.releases == {"MR"} and str(match.row.price) == "4.15", (name, match.problem)
+
+
+@pytest.mark.parametrize("name", [
+    "Metformin DR 1000 mg tablet", "Metformin enteric coated 1000 mg tablet",  # the page does not name delayed release
+    "Metformin SR 500 mg tablet",       # only a plain row: never the plain price
+    "Morphine ER 30 mg tablet", "Morphine MR 30 mg tablet",  # the row says SR, and only "modified" stands for the others
+    "Phenytoin SR 300 mg capsule",      # the capsule row says ER
+])
+def test_no_other_release_word_stands_for_another(name):
+    match = match_medicine(name, table=current_table())
+    assert match.row is None and match.problem == "FACTS_DIFFER" and "release" in match.differs, (match.problem, match.differs)

@@ -266,7 +266,8 @@ arogyarakshak/
 
 ### Task (2026-12-30) — DawaCheck: salt names (branch `feat/dawacheck-salt-names`)
 - **Rule** in `packages/dawacheck/dawacheck/salt_names.py`: a salt right after a medicine is read past if the pair is written there. Every other word still stops the match.
-- **Source:** the report of the National List of Essential Medicines 2022, pages 27 and 28 of the file. Link and hash are in ADR-079. NPPA's orders say nothing about salts.
+- **Slow release:** a row that says "modified release" now fits SR, ER, PR and CR (`MODIFIED_COVERS` in `medicine_words.py`), 11 rows. Found when a drawn "Metformin Hydrochloride Prolonged-release" strip was refused in the app.
+- **Source:** the report of the National List of Essential Medicines 2022, pages 27, 28 and 58 of the file. Link and hash are in ADR-079. NPPA's orders say nothing about salts.
 - **To add a salt,** write the pair. Leave out esters, prodrugs, and salts whose weight is often printed as the strength. Tests hold that every medicine is in the price list and that a pair finds the same row as the plain name.
 - **Shown to the person:** `salt_in_name` with one sentence (`saltNote` in the twin files `medicineBill.ts`), also in the single check's note.
 - **Not checked:** the pairs by a pharmacist, a real strip, the wording in Hindi and Marathi. "Elemental iron" and "elemental calcium" stay refused.

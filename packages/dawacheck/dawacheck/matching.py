@@ -13,7 +13,7 @@ from fractions import Fraction
 from typing import Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from dawacheck.medicine_name import PLUS, MedicineName, read_medicine_name
-from dawacheck.medicine_words import FORM_PARENT, FORMS, PLAIN, RELEASE_FORMS, SOLID_ORAL
+from dawacheck.medicine_words import FORM_PARENT, FORMS, MODIFIED, MODIFIED_COVERS, PLAIN, RELEASE_FORMS, SOLID_ORAL
 from dawacheck.metaphone import double_metaphone
 from dawacheck.reference_table import Brand, ReferenceRow, ReferenceTable, current_table
 from dawacheck.salt_names import SALT_WORDS
@@ -228,7 +228,7 @@ def _form_agrees(stated: FrozenSet[str], row: ReferenceRow) -> Optional[bool]:
 
 def _release_agrees(stated: FrozenSet[str], row: ReferenceRow, others: Sequence[ReferenceRow]) -> Optional[bool]:
     if stated:
-        return bool(stated & row.releases) if len(stated) == 1 else False
+        return len(stated) == 1 and bool(stated & row.releases or (MODIFIED in row.releases and stated <= MODIFIED_COVERS))
     if row.forms & SOLID_ORAL or any(r.releases != {PLAIN} for r in others):
         return None
     return True
