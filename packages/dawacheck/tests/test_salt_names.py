@@ -196,3 +196,16 @@ def test_anhydrous_may_stand_before_a_medicine_sold_as_a_hydrate(name, ingredien
 
 def test_anhydrous_before_another_medicine_still_stops_the_match():
     assert find("Anhydrous Caffeine 20 mg/ml injection").word == "anhydrous"
+
+
+def test_every_pair_finds_the_row_that_the_plain_name_finds():
+    table, checked = current_table(), 0
+    for medicine, salts in SALTS_OF.items():
+        for row in table.by_ingredients.get(frozenset({table.same_words.get(medicine, medicine)}), []):
+            stated = dict(strength=row.shown.strength, form=sorted(row.forms)[0] if row.forms else None, release=sorted(row.releases)[0])
+            plain = find(medicine, **stated)
+            for salt in salts:
+                found = find(f"{medicine} {salt}", **stated)
+                assert (found.row, found.problem, found.missing) == (plain.row, plain.problem, plain.missing), (medicine, salt, row.key)
+                checked += 1
+    assert checked > 300

@@ -125,7 +125,7 @@ to ask about a cheaper generic.
 |---|---|---|---|
 | M1 | Full NPPA ceiling list in force. Pull request 150 has 748 rows and a script, but its prices cite 2024 orders, older than the April 2026 ones the app uses: reuse the structure, load current prices. Pull request 150, issue 184 | L | Every row has its order number and date. **Done 29 December 2026** (ADR-072), 913 rows |
 | M2 | Brand names to ingredients, from a source whose terms allow it; unknown brands ask for the composition printed on the pack | L | Source and licence recorded |
-| M3 | Combinations, strengths, release forms, injections per vial, syrups per ml | M | No price is ever scaled from another strength |
+| M3 | Combinations, strengths, release forms, injections per vial, syrups per ml | M | No price is ever scaled from another strength. Salt names added 30 December 2026 (ADR-079) |
 | M4 | Strip and prescription photo reading, with a confirm screen. Issue 24; review pull request 145, which includes an archive and debug files that should not be merged | L | Name, strength and price confirmed by the person before comparison. **Done 30 December 2026** (ADR-078); reader below its own pass mark on unseen packs, `docs/evaluation/medicine-packs.md`. No code of pull request 145 used |
 | M5 | Check a whole bill or prescription at once, with the total paid above ceiling | S | Total equals the sum of shown lines |
 | M6 | Jan Aushadhi: link, and price list and store finder only from an official source. Issues 74, 76 | M | Dated source shown, or a link only |
