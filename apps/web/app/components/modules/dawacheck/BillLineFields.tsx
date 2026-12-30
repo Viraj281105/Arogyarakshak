@@ -76,7 +76,7 @@ export const BillLineFields: React.FC<{
             {fromPhoto.map(({ key, words, choices, right }) => (
               <li key={key} id={id(`${key}-photo`)}>
                 <p className="ds-hint">{LABEL[key]}</p>
-                {words && <blockquote className="bm-fact-quote">{words}</blockquote>}
+                {words && !(key === "strength" && words === line.photo?.name?.words) && <blockquote className="bm-fact-quote">{words}</blockquote>}
                 {key === "amount" && <p className="bn-fine">{tr("The pack prints the highest price allowed (MRP). If you paid another amount, write that amount instead.")}</p>}
                 {choices.length > 0 ? (
                   <div role="group" aria-label={`${LABEL[key]}: ${tr("The photo gives more than one. Which one is right?")}`}>

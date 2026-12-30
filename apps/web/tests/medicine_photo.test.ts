@@ -60,6 +60,10 @@ describe('a line read from a photo', () => {
 });
 
 describe('the confirm step', () => {
+  it('shows words that give both the name and the strength once', () => {
+    assert.equal(html(draftFromPhoto(1, STRIP)).split('Each tablet contains: Paracetamol IP 650 mg').length, 2);
+  });
+
   it('shows the words of the photo and an empty tick for each of the three', () => {
     const page = html(draftFromPhoto(1, STRIP));
     for (const text of ['Each tablet contains: Paracetamol IP 650 mg', 'MRP Rs. 30.75', 'The name is right', 'The strength is right', 'This is what I paid', 'highest price allowed']) assert.ok(page.includes(text), text);
