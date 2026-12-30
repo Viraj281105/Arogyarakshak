@@ -1,5 +1,6 @@
 """Reading the words of a medicine strip, box or bottle (plan item M4, ADR-078). Every pack here is invented."""
 
+import itertools
 import time
 
 import pytest
@@ -268,3 +269,83 @@ def test_added_things_are_blanked_quickly(text):
     started = time.perf_counter()
     read_pack(text)
     assert time.perf_counter() - started < 3
+
+
+# ---- what the second unseen packs showed
+
+@pytest.mark.parametrize("body", [
+    "Each sachet contains:\nLactic Acid Bacillus 150 million spores\nZinc Sulphate IP equivalent to Elemental Zinc 10 mg",
+    "Each tablet contains:\nParaceta#ol IP 5O0 mg\nZinc Sulphate IP equivalent to Elemental Zinc 10 mg",
+    "Each tablet contains:\nParacetamol IP lOO mg\nCaffeine IP 65 mg",
+    "Each tablet contains:\nParacetamol IP lOO\nCaffeine IP 65 mg",
+    "Each tablet contains:\nParacetamol lOO mg Caffeine 65 mg",
+    "Each tablet contains:\nParacetamol IP\nZinc Sulphate IP equivalent to Elemental Zinc 10 mg",
+])
+def test_an_ingredient_without_a_readable_amount_is_never_lost(body):
+    got = read_pack(body)
+    assert got.name.value is None and got.unread
+
+
+@pytest.mark.parametrize("body, name, strength", [
+    ("Ibuprofen and Paracetamol Tablets IP\nContains:\nIbuprofen IP 400 mg\nParacetamol IP 325 mg\n10 TABLETS", "Ibuprofen + Paracetamol", "400 mg + 325 mg"),
+    ("Ibuprofen and Paracetamol Tablets IP", "Ibuprofen + Paracetamol", None),
+    ("Mupirocin Ointment IP 2% w/w\nEach g contains:\nMupirocin IP 20 mg\nBase q.s.", "Mupirocin", "20 mg/g"),
+    ("Each 2 ml contains:\nGentamicin Sulphate IP\nequivalent to Gentamicin 80 mg\nMethyl Paraben IP 0.18% w/v\nPropyl Paraben IP 0.02% w/v\n(as preservatives)\nWater q.s.", "Gentamicin", "80 mg/2 ml"),
+    ("Each film coated tablet contains:\nLevofloxacin Hemihydrate IP\nequivalent t0\nLevofloxacin 500 mg", "Levofloxacin", "500 mg"),
+    ("Composition:\nPovidone-Iodine IP 5% w/v\n(Available Iodine 0.5% w/v)\nPurified Water IP q.s.\n100 ml", "Povidone-Iodine", "5% w/v"),
+    ("Each tablet contains:\nCalcium Carbonate IP 1250 mg\n(equivalent to Elemental Calcium 500 mg)", "Elemental Calcium", "500 mg"),
+    ("Each ml contains:\nLignocaine Hydrochloride IP\nequivalent to Lignocaine Hydrochloride (anhydrous) 20 mg\n30 g tube", "Lignocaine Hydrochloride (anhydrous)", "20 mg/ml"),
+    ("Each 1 g sachet contains:\nRacecadotril IP 10 mg", "Racecadotril", "10 mg"),
+])
+def test_layouts_of_the_second_set(body, name, strength):
+    got = read_pack(body)
+    assert (got.name.value, got.strength.value, got.unread) == (name, strength, [])
+
+
+def test_a_pack_with_a_colon():
+    assert read_pack("X\nPack: 4 Capsules").contents.value == "4 Capsules"
+
+
+# ---- half of a combination is another medicine
+
+INGREDIENTS = [
+    ("Paracetamol IP", "500 mg"), ("Caffeine (Anhydrous) IP", "32.5 mg"), ("Amoxycillin Trihydrate IP\nequivalent to Amoxycillin", "250 mg"),
+    ("Folic Acid IP", "1.5 mg"), ("Zinc Sulphate IP eq. to Elemental Zinc", "10 mg"), ("Vitamin D3 IP", "1000 IU"),
+]
+BREAKS = {
+    "a letter for a figure": lambda name, amount: f"{name} {amount.replace('0', 'O').replace('5', 'S').replace('1', 'l')}",
+    "one letter for a figure": lambda name, amount: f"{name} {amount[0].replace('1', 'l').replace('3', 'B').replace('5', 'S').replace('2', 'Z')}{amount[1:]}",
+    "no unit": lambda name, amount: f"{name} {amount.split()[0]}",
+    "a broken unit": lambda name, amount: f"{name} {amount.split()[0]} rnq",
+    "a broken name": lambda name, amount: f"{name.replace('a', '@').replace('i', '!')} {amount}",
+    "no amount": lambda name, amount: name,
+    "a gap in the figure": lambda name, amount: f"{name} {amount[0]} {amount[1:]}",
+}
+
+
+@pytest.mark.parametrize("kind", BREAKS)
+@pytest.mark.parametrize("between", ["\n", ", ", " + ", " and ", " "])
+def test_a_broken_ingredient_is_never_left_out_in_silence(kind, between):
+    for pair in itertools.permutations(INGREDIENTS, 3):
+        for broken in range(3):
+            lines = [BREAKS[kind](*one) if k == broken else " ".join(one) for k, one in enumerate(pair)]
+            for tail in ("\nExcipients q.s.\n10 Tablets", "\nMRP Rs. 20.00", ""):
+                body = "Each film coated tablet contains:\n" + between.join(lines) + tail
+                got = read_pack(body)
+                assert got.name.value is None, (body, got.name.value)
+
+
+def test_a_very_long_list_is_read_whole_or_not_at_all():
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    made = [f"Vitamin{a}{b}{c}ine IP 10 mg" for a, b, c in itertools.product(letters[:4], letters[:4], letters[:12])]
+    whole = read_pack("Each tablet contains:\n" + "\n".join(made[:40]) + "\nExcipients q.s.")
+    assert len(whole.name.value.split(" + ")) == 40
+    cut = read_pack("Each tablet contains:\n" + "\n".join(made) + "\nExcipients q.s.")
+    assert cut.name.value is None and cut.unread
+
+
+@pytest.mark.parametrize("title", ["Paracetamol and Caffeine Tablets IP", "Paracetamol & Caffeine Tablets IP 500 mg"])
+def test_a_title_with_more_ingredients_than_were_read_is_believed(title):
+    """The photo ends below the first ingredient."""
+    got = read_pack(title + "\nEach uncoated tablet contains:\nParacetamol IP 500 mg\nCaff")
+    assert got.name.value is None and got.unread == [title]

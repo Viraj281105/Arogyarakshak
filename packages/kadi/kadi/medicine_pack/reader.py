@@ -31,6 +31,8 @@ def _from_compositions(found: List[Composition], titles: List[Title]) -> PackRea
     if unread or not read:
         return PackReading(unread=unread)
     one = next(iter(read.values()))
+    if more := [t.quote for t in titles if len(t.name.split(" + ")) > len(one.names)]:
+        return PackReading(unread=_unique(more)[:MAX_UNREAD])  # the title names an ingredient that the photo does not show
     quote = one.quote[:MAX_QUOTE_CHARS]
     strength = LetterFact.found(" + ".join(one.strengths), quote)
     if len(one.names) == 1:

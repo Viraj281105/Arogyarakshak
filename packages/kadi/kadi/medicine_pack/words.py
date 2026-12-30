@@ -3,7 +3,7 @@
 import re
 
 NUMBER = r"[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,4})?|[0-9]{1,7}(?:\.[0-9]{1,4})?"
-_UNIT = r"(?:mcg|µg|μg|ug|mg|gms?|g|I\.?U\.?|units?|meq|mmol|%(?:[ \t]*\(?[wv][ \t]*/[ \t]*[wv]\)?)?)"
+_UNIT = r"(?:mcg|µg|μg|ug|mg|gms?|g|I\.?U\.?|units?|meq|mmol|%(?:[ \t]*(?:\([wv][ \t]*/[ \t]*[wv]\)|[wv][ \t]*/[ \t]*[wv]))?)"
 STRENGTH = re.compile(
     rf"(?:(?<![0-9A-Za-z.,/])|(?<=[IB]P)|(?<=USP))(?P<amount>{NUMBER})[ \t]{{0,4}}(?:(?:lacs?|lakhs?|million)[ \t]{{0,3}})?(?P<unit>{_UNIT})(?![A-Za-z0-9])"
     r"(?P<per>[ \t]{0,3}/[ \t]{0,3}(?:[0-9]{1,3}(?:\.[0-9]+)?[ \t]{0,3})?ml(?![A-Za-z]))?", re.IGNORECASE)
@@ -40,9 +40,13 @@ def tidy(words: str) -> str:
     return " ".join(words.split()).strip(" ,;:.+&-–—|*•=")
 
 
+# A name with one of these in it holds an amount or a phrase that was not read: "Paracetamol lOO mg Caffeine".
+_NOT_IN_A_NAME = re.compile(r"(?<![A-Za-z])(?:mg|mcg|ml|gms?|g|I\.?U|units?|million|billion|spores|equivalent|equiv|eqv|eq|contains?)(?![A-Za-z])", re.IGNORECASE)
+
+
 def is_a_name(words: str) -> bool:
     """Letters that can be the name of an ingredient. A broken word ("Caff3!ne") is not one."""
-    return bool(len(words) <= 120 and _NAME.fullmatch(words) and len(re.findall(r"[A-Za-z]", words)) >= 4 and len(words.split()) <= 9)
+    return bool(len(words) <= 120 and not _NOT_IN_A_NAME.search(words) and _NAME.fullmatch(words) and len(re.findall(r"[A-Za-z]", words)) >= 4 and len(words.split()) <= 9)
 
 
 def without_marks(words: str) -> str:
