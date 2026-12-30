@@ -8,6 +8,7 @@ rupees, and the total is the sum of the amounts shown on the lines.
 """
 
 import logging
+from datetime import date
 from decimal import Decimal
 from enum import Enum
 from typing import Annotated, Any, List, Literal, Mapping, NamedTuple, Optional, Sequence
@@ -19,7 +20,7 @@ from dawacheck.matching import MedicineMatch, match_medicine
 from dawacheck.medicine_name import strengths_only
 from dawacheck.price_basis import PAISA, PriceBasis, allowed_amount, units_billed
 from dawacheck.reasons import explain_match, explain_quantity, match_code
-from dawacheck.reference_data import MEDICINE_GST_BASIS, reference_is_outdated
+from dawacheck.reference_data import LATEST_ORDER, MEDICINE_GST_BASIS, PRICES_FROM, reference_is_outdated
 from dawacheck.reference_table import OfficialRow, ReferenceRow, ReferenceTable, current_table
 
 logger = logging.getLogger("arogyarakshak.dawacheck.bill_check")
@@ -115,6 +116,8 @@ class MedicineBillCheck(BaseModel):
     data_source: str
     tax_note: str = TAX_NOTE
     reference_outdated: bool
+    prices_from: date = Field(PRICES_FROM, description="The day the price list came into force.")
+    latest_order: Optional[date] = Field(LATEST_ORDER, description="The newest later order that is in the list, if any.")
     reference_entry_count: int
 
 

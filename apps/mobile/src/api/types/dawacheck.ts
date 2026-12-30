@@ -37,6 +37,11 @@ export interface DawaCheckBenchmarkResponse {
   /** Which prices were used, with their dates. */
   data_source: string;
   reference_entry_count: number;
+  /** The dates of the price list, as the server states them. */
+  prices_from: string;
+  latest_order?: string | null;
+  /** True from the day NPPA's next ceilings are due. */
+  reference_outdated: boolean;
 }
 
 /** One row of GET /dawacheck/cases/{id}/benchmark — the server's trust decision per medicine. */

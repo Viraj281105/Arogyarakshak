@@ -58,18 +58,15 @@ describe('BillNyay says which reference rates it used', () => {
 });
 
 describe('DawaCheck says which ceiling prices it used', () => {
-  for (const lang of ['en', 'hi', 'mr'] as const) {
-    it(`${lang}: the single check names the April 2026 ceilings and GST`, () => {
-      const notice = translations[lang].modules.dawacheck.dataSourceNotice;
-      assert.match(notice, /2026/);
-      assert.match(notice, /GST/);
+  const views = ['modules/DawaCheckView.tsx', 'modules/dawacheck/BillCheckResult.tsx', 'clinical/CaseMedicineTrustPanel.tsx'];
+  for (const view of views) {
+    it(`${view}: shows the dates of the list, and the warning before the prices`, () => {
+      const source = readFileSync(join(process.cwd(), 'app', 'components', view), 'utf-8');
+      assert.match(source, /priceListNote\(\w+, tr, LOCALE\[\w+\]\)/);
+      const warning = source.indexOf('{outdatedNote(tr)}');
+      assert.ok(warning > 0 && warning < Math.max(source.indexOf('<PriceBar'), source.indexOf('<table')), 'the warning stands under the prices');
     });
   }
-
-  it('the case medicine list shows the same statement', () => {
-    const panel = readFileSync(join(process.cwd(), 'app', 'components', 'clinical', 'CaseMedicineTrustPanel.tsx'), 'utf-8');
-    assert.match(panel, /tr\("These are NPPA ceilings effective 1 April 2026\./);
-  });
 });
 
 // A rejection the rules do not cover must be selectable, or the user is pushed to pick a wrong one.

@@ -10,12 +10,14 @@ import { PriceBar } from "../modules/dawacheck/PriceBar";
 import { ExplainTrail } from "../ExplainTrail";
 import type { Explanation } from "../../lib/explanation";
 import type { Language } from "../../translations";
+import { LOCALE } from "../../i18n/format";
 import { useT } from "../../i18n/useT";
+import { outdatedNote, priceListNote, type PriceListFacts } from "../../lib/priceList";
 
 export interface CaseMedicineRow {
   entity_id: string;
   brand_name: string;
-  benchmark: PriceCheck | null;
+  benchmark: (PriceCheck & PriceListFacts) | null;
   note: string | null;
   name_provenance: Provenance;
   transcription_task_id: string | null;
@@ -93,6 +95,7 @@ export const CaseMedicineTrustPanel: React.FC<{
     }
   };
 
+  const list = (rows ?? []).find((r) => r.benchmark)?.benchmark;
   const blocked = (rows ?? []).filter((r) => BLOCKED_STATES.has(r.trust?.state ?? ""));
 
   return (
@@ -114,7 +117,8 @@ export const CaseMedicineTrustPanel: React.FC<{
             ? tr("1 medicine was not price-checked because part of the entry is not settled. ArogyaRakshak never price-checks a medicine it may have misread.")
             : tr("{count} medicines were not price-checked because part of the entry is not settled. ArogyaRakshak never price-checks a medicine it may have misread.", { count: blocked.length })}</StatePanel>
       )}
-      {rows && rows.length > 0 && <p className="bn-fine">{tr("These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.")}</p>}
+      {list?.reference_outdated && <p className="bn-notice is-warning">{outdatedNote(tr)}</p>}
+      {list && <p className="bn-fine">{priceListNote(list, tr, LOCALE[lang])}</p>}
       {rows && rows.length > 0 && (
         <ul className="dc-meds">
           {rows.map((r) => {

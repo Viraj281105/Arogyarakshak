@@ -1,12 +1,15 @@
 "use client";
 
 import React from "react";
+import { LOCALE } from "../../../i18n/format";
 import { useT } from "../../../i18n/useT";
 import { TONE_CLASS } from "../../../lib/labels";
 import { reasonText, rupeeText, saltNote, unitLabel, type BillCheckResult as Result } from "../../../lib/medicineBill";
+import { outdatedNote, priceListNote } from "../../../lib/priceList";
+import type { Language } from "../../../translations";
 
 /** The total, the lines it is the sum of, and beside it every line that was left out and why. */
-export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
+export const BillCheckResult: React.FC<{ result: Result; lang: Language }> = ({ result, lang }) => {
   const tr = useT();
   const compared = result.lines.filter((l) => l.status !== "NOT_COMPARED");
   const left = result.lines.filter((l) => l.status === "NOT_COMPARED");
@@ -14,6 +17,7 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
   return (
     <section className="case-panel bn-card" aria-labelledby="dc-bill-result-title">
       <h3 id="dc-bill-result-title">{tr("What the check found")}</h3>
+      {result.reference_outdated && <p className="bn-notice is-warning">{outdatedNote(tr)}</p>}
       <dl className="ds-summary" role="status">
         <div>
           <dt>{tr("Paid above the ceilings, in total")}</dt>
@@ -94,8 +98,7 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
         </>
       )}
 
-      {result.reference_outdated && <p className="bn-notice is-warning">{tr("The price list used here is out of date. NPPA has probably published newer ceilings.")}</p>}
-      <p className="bn-fine">{tr("The list has {count} ceilings: those effective 1 April 2026, a few of them changed by later orders up to 2 November 2026. An older bill had other ceilings. They do not include tax, so a line is called above only when it is more than the ceiling plus 5%.", { count: result.reference_entry_count })}</p>
+      <p className="bn-fine">{priceListNote(result, tr, LOCALE[lang])}</p>
       <p className="bn-fine">{tr("Above the ceiling is a difference in price, not a finding of wrongdoing. Check the price on Pharma Sahi Daam and ask the seller to explain it first.")}</p>
     </section>
   );

@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional
 from billnyay.bill_checks import BillFinding
 from billnyay.bill_query_letter import finding_question
 from billnyay.hospital import describe, from_answers
+from dawacheck.reference_data import OUTDATED_NOTE, REFERENCE_SOURCE, reference_is_outdated
 
 NOT_AVAILABLE = "Not available for this case"
 
@@ -343,7 +344,8 @@ def _medicine_section(data: ClaimPackInput) -> _Section:
     lines = [
         "MEDICINE PRICE CHECK (DawaCheck, vs NPPA reference ceiling prices)",
         "The list holds NPPA's general orders; a medicine missing from it is not necessarily uncontrolled.",
-        "Ceilings are NPPA values effective 1 April 2026, with later orders up to 2 November 2026, and exclude GST; NPPA revises them every April;",
+        *([OUTDATED_NOTE] if reference_is_outdated() else []),
+        f"Prices used: {REFERENCE_SOURCE}. They exclude GST; NPPA revises them every April;",
         "confirm a price on NPPA's Pharma Sahi Daam before disputing it.",
         "A medicine whose name was unclear on the scan is listed but was NOT price-checked.",
         "",

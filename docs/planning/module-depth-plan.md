@@ -129,7 +129,7 @@ to ask about a cheaper generic.
 | M4 | Strip and prescription photo reading, with a confirm screen. Issue 24; review pull request 145, which includes an archive and debug files that should not be merged | L | Name, strength and price confirmed by the person before comparison. **Done 30 December 2026** (ADR-078); reader below its own pass mark on unseen packs, `docs/evaluation/medicine-packs.md`. No code of pull request 145 used |
 | M5 | Check a whole bill or prescription at once, with the total paid above ceiling | S | Total equals the sum of shown lines |
 | M6 | Jan Aushadhi: link, and price list and store finder only from an official source. Issues 74, 76 | M | Dated source shown, or a link only |
-| M7 | April 2027 revision: scripted reload and a warning when out of date | S | New prices loaded in April |
+| M7 | April 2027 revision: scripted reload and a warning when out of date | S | New prices loaded in April. Script, comparison and warning ready since 31 December 2026 (ADR-080); the prices themselves wait for NPPA |
 | M8 | Recognition test on unseen names and photos. Issue 108 | S | Figures committed |
 
 **Pass marks:** at least 90% of scheduled medicines in an unseen list resolve; wrong medicine zero. **Not planned:** strip

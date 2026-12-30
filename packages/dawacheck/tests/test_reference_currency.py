@@ -9,7 +9,7 @@ from datetime import date
 import pytest
 
 from dawacheck.checker import benchmark_medicine, explain_refusal
-from dawacheck.reference_data import reference_is_outdated
+from dawacheck.reference_data import LATEST_ORDER, PRICES_FROM, REFERENCE_SOURCE, reference_is_outdated
 
 OFFICIAL = {
     "paracetamol 650mg": ("tablet", 2.05), "paracetamol 500mg": ("tablet", 0.93),
@@ -90,4 +90,4 @@ def test_ceilings_are_flagged_outdated_from_the_next_april_revision():
 
 def test_the_result_says_which_prices_it_used():
     result = benchmark_medicine("Dolo 650", 2.0)
-    assert "1 April 2026" in result.data_source and result.reference_outdated in (True, False)
+    assert result.data_source.startswith(REFERENCE_SOURCE) and result.prices_from == PRICES_FROM and result.latest_order == LATEST_ORDER

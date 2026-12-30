@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from dawacheck.reference_data import LATEST_ORDER, PRICES_FROM, REFERENCE_SOURCE
 from tests.auth_test_client import AuthAwareTestClient
 
 # ADR-009: case-scoped routes now require a per-case access token. AuthAwareTestClient
@@ -1646,7 +1647,8 @@ def test_dawacheck_result_declares_its_provenance():
     )
     assert res.status_code == 200
     data = res.json()
-    assert data["data_source"] == "NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026"
+    assert data["data_source"] == REFERENCE_SOURCE
+    assert data["prices_from"] == PRICES_FROM.isoformat() and data["latest_order"] == LATEST_ORDER.isoformat()
     assert data["reference_entry_count"] > 0
     # Availability must be derived from the reference entry, not asserted unconditionally.
     assert data["generic_substitute_available"] is True

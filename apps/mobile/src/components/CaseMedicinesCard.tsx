@@ -11,6 +11,7 @@ import { createRequestGuard } from '../services/caseProcessing';
 import { humanizeEnum } from '../services/labels';
 import { ExplainToggle } from './ExplainToggle';
 import { describePriceCheck } from '../services/priceCheck';
+import { outdatedNote, priceListNote } from '../services/priceList';
 import { tr, useTranslation } from '../translations/tr';
 
 const BLOCKED = new Set(['AWAITING_HUMAN_READING', 'READERS_DISAGREED', 'READING_NOT_APPLIED', 'OCR_UNCERTAIN']);
@@ -28,7 +29,7 @@ export const CaseMedicinesCard: React.FC<{
   refreshToken?: unknown;
   onChanged?: () => void;
 }> = ({ caseId, ready, refreshToken, onChanged }) => {
-  useTranslation();
+  const language = useTranslation();
   const { colors, spacing, typography } = useTheme();
   const [rows, setRows] = useState<CaseMedicineBenchmark[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +70,8 @@ export const CaseMedicinesCard: React.FC<{
     }
   };
 
+  const list = (rows ?? []).find((r) => r.benchmark)?.benchmark;
+
   return (
     <Card style={{ marginVertical: spacing.sm }}>
       <CardTitle>{tr('Medicines from your documents')}</CardTitle>
@@ -86,9 +89,10 @@ export const CaseMedicinesCard: React.FC<{
           {tr("No medicines were extracted from this case's documents. You can still check one by name below.")}
         </Text>
       )}
-      {(rows?.length ?? 0) > 0 && (
+      {list?.reference_outdated && <Notice>{outdatedNote(tr)}</Notice>}
+      {list && (
         <Text style={{ color: colors.textSecondary, fontSize: typography.sizes.xs }}>
-          {tr("These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.")}
+          {priceListNote(list, tr, `${language}-IN-u-nu-latn`)}
         </Text>
       )}
       {(rows ?? []).map((r) => {

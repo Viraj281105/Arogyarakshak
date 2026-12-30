@@ -75,6 +75,7 @@ export interface ListenCopy {
     /** {billed} {ceiling} */
     within: Register;
     cannotCompare: Register;
+    outdated: Register;
     genericListed: Register;
   };
   appeal: {
@@ -195,6 +196,10 @@ export const listenCopy: Record<Language, ListenCopy> = {
       cannotCompare: {
         standard: "The price per unit could not be established, so no comparison with the ceiling was made.",
         simple: "We could not work out the price for one unit, so we cannot say if the price is fair.",
+      },
+      outdated: {
+        standard: "The prices used here are out of date, so check the new ceiling before you object.",
+        simple: "These limits are old. Check the new limit before you complain.",
       },
       genericListed: {
         standard: "A generic alternative is listed on the screen.",
@@ -339,6 +344,10 @@ export const listenCopy: Record<Language, ListenCopy> = {
         standard: "प्रति इकाई कीमत तय नहीं हो सकी, इसलिए सीमा से तुलना नहीं की गई।",
         simple: "एक दवा की कीमत पता नहीं चल सकी, इसलिए हम नहीं कह सकते कि कीमत ठीक है या नहीं।",
       },
+      outdated: {
+        standard: "यहाँ उपयोग किए गए मूल्य पुराने हैं, इसलिए आपत्ति से पहले नया अधिकतम मूल्य जाँचें।",
+        simple: "ये सीमाएँ पुरानी हैं। शिकायत से पहले नई सीमा जाँचें।",
+      },
       genericListed: {
         standard: "स्क्रीन पर एक जेनेरिक विकल्प दिखाया गया है।",
         simple: "स्क्रीन पर सस्ती जेनेरिक दवा दिखाई गई है।",
@@ -481,6 +490,10 @@ export const listenCopy: Record<Language, ListenCopy> = {
       cannotCompare: {
         standard: "प्रति नग किंमत निश्चित करता आली नाही, म्हणून मर्यादेशी तुलना केली नाही.",
         simple: "एका नगाची किंमत समजली नाही, म्हणून किंमत योग्य आहे की नाही हे सांगता येत नाही.",
+      },
+      outdated: {
+        standard: "येथे वापरलेल्या किमती जुन्या आहेत, म्हणून आक्षेप घेण्यापूर्वी नवी कमाल किंमत तपासा.",
+        simple: "या मर्यादा जुन्या आहेत. तक्रार करण्यापूर्वी नवी मर्यादा तपासा.",
       },
       genericListed: {
         standard: "स्क्रीनवर जेनेरिक पर्याय दाखवला आहे.",

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Badge, Card, CardTitle, Dot, Notice, Small, Strong } from '../../components';
 import { reasonText, rupeeText, saltNote, unitLabel, type BillCheckResult, type BillLineResult } from '../../services/medicineBill';
+import { outdatedNote, priceListNote } from '../../services/priceList';
 import { useTheme } from '../../theme';
 import { tr, useTranslation } from '../../translations/tr';
 
@@ -41,7 +42,7 @@ const Compared: React.FC<{ line: BillLineResult }> = ({ line }) => {
 
 /** The total, the lines it is the sum of, and after it every line that was left out and why. */
 export const BillAnswer: React.FC<{ result: BillCheckResult }> = ({ result }) => {
-  useTranslation();
+  const language = useTranslation();
   const { colors, spacing } = useTheme();
   const compared = result.lines.filter((l) => l.status !== 'NOT_COMPARED');
   const left = result.lines.filter((l) => l.status === 'NOT_COMPARED');
@@ -49,6 +50,7 @@ export const BillAnswer: React.FC<{ result: BillCheckResult }> = ({ result }) =>
   return (
     <Card style={{ marginBottom: spacing.md }}>
       <CardTitle>{tr('What the check found')}</CardTitle>
+      {result.reference_outdated && <Notice>{outdatedNote(tr)}</Notice>}
       <Amount label={tr('Paid above the ceilings, in total')} value={compared.length > 0 ? rupeeText(result.total_above) : tr('No line could be compared')} />
       <Amount label={tr('Lines not compared')} value={tr('{count} of {total}', { count: result.lines_not_compared, total: result.lines.length })} />
       {compared.length > 0 && left.length > 0 && <Notice>{tr('The total leaves out the lines that were not compared. It says nothing about them.')}</Notice>}
@@ -73,8 +75,7 @@ export const BillAnswer: React.FC<{ result: BillCheckResult }> = ({ result }) =>
         </View>
       )}
 
-      {result.reference_outdated && <Notice>{tr('The price list used here is out of date. NPPA has probably published newer ceilings.')}</Notice>}
-      <Small>{tr('The list has {count} ceilings: those effective 1 April 2026, a few of them changed by later orders up to 2 November 2026. An older bill had other ceilings. They do not include tax, so a line is called above only when it is more than the ceiling plus 5%.', { count: result.reference_entry_count })}</Small>
+      <Small>{priceListNote(result, tr, `${language}-IN-u-nu-latn`)}</Small>
       <Small>{tr('Above the ceiling is a difference in price, not a finding of wrongdoing. Check the price on Pharma Sahi Daam and ask the seller to explain it first.')}</Small>
     </Card>
   );

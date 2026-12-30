@@ -20,7 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-30, salt names — branch `feat/dawacheck-salt-names`):** the price check finds "Metformin Hydrochloride" as "Metformin", for 122 medicines, only in known pairs (ADR-079). The rule is from the national list's own report;
+- **Newest (2026-12-31, plan item M7, ready for the prices of April 2027 — branch `feat/dawacheck-price-reload`):** the reload of NPPA's orders is drafted, checked and compared by script, the list carries its own dates into every answer,
+  and from 1 April a warning stands before the prices everywhere (ADR-080). The new prices themselves wait for NPPA. Details in section 8. Next: M6, Jan Aushadhi.
+- **Before that (2026-12-30, salt names — branch `feat/dawacheck-salt-names`, PR 285):** the price check finds "Metformin Hydrochloride" as "Metformin", for 122 medicines, only in known pairs (ADR-079). The rule is from the national list's own report;
   the pairs are the team's and no pharmacist has checked them. Details in section 8. Next: the rest of M, S, P and K in January; M2 waits for a download by hand.
 - **Before that (2026-12-30, plan item M4, medicines from a photo — branch `feat/dawacheck-strip-photo`, merged as PR 284):** DawaCheck fills a bill line from a photo of a strip or a printed prescription, and the person ticks name, strength
   and price before anything is compared (ADR-078). Scored once on each of two unseen invented sets: 77% to 86% read, but 3 to 5 of 22 packs with a wrong name or strength, **pass mark not met**. Faults fixed, no new score, no real photo. Details in section 8.
@@ -263,6 +265,14 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-31) — DawaCheck: ready for April 2027 (M7, branch `feat/dawacheck-price-reload`, on top of the salt names)
+- **In April:** follow `docs/operations/nppa-yearly-reload.md`. Scripts: `import_nppa_prices.py` (`--draft`, `--write`, `--old`), `nppa_draft_orders.py`, `nppa_list_changes.py`, `nppa_readings.py`.
+- **Dates:** `in_force_from`, `latest_order`, `next_revision` in `price_list.py`; answers carry `prices_from`, `latest_order`, `reference_outdated`. **Rule to keep:** no date or count of the list in a sentence of the app. Public pages may, and `reference_snapshot.test.ts` holds them to the list.
+- **Words:** `priceListNote` and `outdatedNote` in the twin files `priceList.ts` (web `lib`, phone `services`).
+- **Checked:** the draft equals the 14 lines made by hand; the import gives the same file; invented orders of 2027 load, also under the PyMuPDF that CI pins. Tried in both apps with the due date moved to the past: single check, whole bill, case medicines, download pack.
+- **Not checked:** a real second year of orders, a real phone, the Hindi and Marathi wording. Only one list is kept, so after the reload older bills meet newer ceilings.
+- **Size:** Android bundle 2,277,064 B of 2,300,000 B; web `/app/settings` 169.04 KB of 170.
 
 ### Task (2026-12-30) — DawaCheck: salt names (branch `feat/dawacheck-salt-names`)
 - **Rule** in `packages/dawacheck/dawacheck/salt_names.py`: a salt right after a medicine is read past if the pair is written there. Every other word still stops the match.

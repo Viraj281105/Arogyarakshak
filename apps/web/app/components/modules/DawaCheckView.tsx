@@ -19,14 +19,15 @@ import { LazyPanel } from "../LazyPanel";
 import { CapsuleIllustration, TabletsIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
-import { msg } from "../../i18n/format";
+import { LOCALE, msg } from "../../i18n/format";
+import { outdatedNote, priceListNote, type PriceListFacts } from "../../lib/priceList";
 
 const BillCheckPanel = dynamic(() => import("./dawacheck/BillCheckPanel").then((m) => m.BillCheckPanel), {
   loading: () => <LazyPanel minHeight="24rem" />,
 });
 
 // --- API Response Type (matching backend MedicineBenchmark schema) ---
-interface MedicineBenchmarkResponse extends PriceCheck {
+interface MedicineBenchmarkResponse extends PriceCheck, PriceListFacts {
   brand_name: string;
   generic_substitute_available: boolean;
   generic_substitute_store_info: string;
@@ -166,7 +167,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
 
       {billOpened && (
         <div className="dc-mode" hidden={!wholeBill}>
-          <BillCheckPanel key={caseId ?? ""} caseId={caseId} caseToken={caseToken} />
+          <BillCheckPanel key={caseId ?? ""} caseId={caseId} caseToken={caseToken} lang={currentLang} />
         </div>
       )}
 
@@ -285,6 +286,8 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
             <span className={TONE_CLASS[price.tone]}>{price.badge}</span>
           </div>
 
+          {result.reference_outdated && <p className="bn-notice is-warning">{outdatedNote(tr)}</p>}
+
           <PriceBar check={result} view={price} />
 
           <dl className="ds-summary">
@@ -315,6 +318,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
                 billedUnitPrice: result.billed_unit_price,
                 ceilingUnitPrice: result.max_price_with_gst ?? result.nppa_ceiling_price,
                 genericAvailable: result.generic_substitute_available,
+                pricesOutdated: result.reference_outdated,
               },
               currentLang
             )}
@@ -329,7 +333,7 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
           )}
 
           {/* Dataset Provenance Disclosure */}
-          <p className="bn-fine">{t.dataSourceNotice.replace("{count}", String(result.reference_entry_count))}</p>
+          <p className="bn-fine">{priceListNote(result, tr, LOCALE[currentLang])} {t.dataSourceNotice}</p>
         </section>
       )}
 

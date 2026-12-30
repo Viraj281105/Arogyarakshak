@@ -7,9 +7,11 @@ running that script on a newer order, never by hand here.
 """
 
 import json
+from collections import Counter
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, NamedTuple, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 DATA_FILE = Path(__file__).parent / "data" / "nppa_ceilings.json"
 
@@ -44,6 +46,27 @@ def price_list() -> Dict[str, Any]:
     return json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
 
+def in_force_from(data: Dict[str, Any]) -> date:
+    """The day the list as a whole came into force: the start date printed for most of its rows."""
+    days: Counter = Counter()
+    for order in data["orders"]:
+        if order["effective_from"]:
+            days[order["effective_from"]] += order["rows"]
+    return date.fromisoformat(days.most_common(1)[0][0])
+
+
+def latest_order(data: Dict[str, Any]) -> Optional[date]:
+    """The newest order made after the list came into force, if there is one."""
+    later = [day for day in (date.fromisoformat(order["date"]) for order in data["orders"]) if day > in_force_from(data)]
+    return max(later, default=None)
+
+
+def next_revision(start: date) -> date:
+    """NPPA revises all ceilings every 1 April."""
+    this_year = date(start.year, 4, 1)
+    return this_year if start < this_year else date(start.year + 1, 4, 1)
+
+
 def _records(rows: List[Dict[str, Any]], orders: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [
         {
@@ -55,7 +78,7 @@ def _records(rows: List[Dict[str, Any]], orders: Dict[str, Dict[str, Any]]) -> L
 
 
 def ceiling_records() -> List[Dict[str, Any]]:
-    """The rows in force: the orders of 25 March 2026 with the later orders laid over them."""
+    """The rows in force: the yearly orders with the later orders laid over them."""
     data = price_list()
     return _records(data["rows"] + data["hand_read"], {o["number"]: o for o in data["orders"]})
 

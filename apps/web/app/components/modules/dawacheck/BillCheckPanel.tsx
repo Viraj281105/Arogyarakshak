@@ -9,6 +9,7 @@ import {
   type BillCheckResult as Result, type BillLinePayload, type DraftLine, type PhotoMedicine,
 } from "../../../lib/medicineBill";
 import { StatePanel } from "../../clinical/StatePanel";
+import type { Language } from "../../../translations";
 import { BillCheckResult } from "./BillCheckResult";
 import { BillLineFields } from "./BillLineFields";
 import { PhotoReader } from "./PhotoReader";
@@ -22,7 +23,7 @@ type Filled = { added: number; unsettled: number; noRoom: number };
  * A whole bill at once (ADR-067). Lines are typed, or filled from the case's documents, and then
  * confirmed by the person: any change to a line clears the confirmation and the old answer.
  */
-export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string }> = ({ caseId, caseToken }) => {
+export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string; lang: Language }> = ({ caseId, caseToken, lang }) => {
   const tr = useT();
   const api = useApi<Result>();
   const nextId = useRef(2);
@@ -126,7 +127,7 @@ export const BillCheckPanel: React.FC<{ caseId?: string; caseToken?: string }> =
         </div>
         {api.error && <StatePanel kind="error" onRetry={check}>{tr("Could not check the bill: {error}", { error: api.error })}</StatePanel>}
       </section>
-      {api.data && <BillCheckResult result={api.data} />}
+      {api.data && <BillCheckResult result={api.data} lang={lang} />}
     </>
   );
 };
