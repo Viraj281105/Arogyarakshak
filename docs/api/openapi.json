@@ -7216,6 +7216,18 @@
             ],
             "title": "Reason Code"
           },
+          "salt_in_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The salt in the name, for example 'hydrochloride', when the list has the medicine without it. Its salts share one ceiling.",
+            "title": "Salt In Name"
+          },
           "special_pack_order": {
             "anyOf": [
               {

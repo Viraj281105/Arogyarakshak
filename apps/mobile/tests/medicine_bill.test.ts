@@ -29,6 +29,10 @@ describe('mobile DawaCheck whole bill', () => {
     assert.doesNotMatch(screen, /enqueueAction|setStored|SecureStore|console\./);
   });
 
+  it('says which salt was read past, on a compared line and on one that was not', () => {
+    assert.strictEqual(read('screens', 'dawacheck', 'BillAnswer.tsx').split('{saltNote(line, tr)}').length - 1, 2);
+  });
+
   it('starts anew for another case', () => {
     assert.match(read('screens', 'DawaCheckScreen.tsx'), /<BillCheck key=\{caseId/);
   });

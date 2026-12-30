@@ -140,7 +140,7 @@ LOOK_ALIKES = [
     "Prednisone 5mg", "Esomeprazole 20mg", "Levocetirizine 5mg", "Valacyclovir 500mg", "Clobetasol 0.05% cream",
     "Hydralazine 25mg", "Hydroxyzine 25mg", "Chlorpropamide 250mg", "Clonidine 100mcg", "Cefpodoxime 200mg",
     "Cefazoline 1g", "Celecoxib 200mg", "Torsemide 10mg", "Tolterodine 2mg", "Metoprolol succinate 25mg",
-    "Glipizide 5mg", "Rosuvastatin 10mg", "Olmesartan 20mg", "Amlodipine besylate 5mg", "Nimodipine 30mg", "Nicardipine 10mg", "Vinorelbine 10mg/ml",
+    "Glipizide 5mg", "Rosuvastatin 10mg", "Olmesartan 20mg", "S-amlodipine besylate 5mg", "Nimodipine 30mg", "Nicardipine 10mg", "Vinorelbine 10mg/ml",
     "Epirubicin 50mg", "Idarubicin 5mg", "Mesna 200mg tablet", "Ropivacaine 0.5%", "Levobupivacaine 0.5%", "Sulfadiazine 500mg",
     "Risedronate 35mg", "Quetiapine 25mg", "Dopexamine 10mg", "Ephedrine 30mg/ml", "Epinephrine 1mg/ml", "Desloratadine 5mg", "Oxcarbazepine 300mg",
     "Primidone 250mg", "Pyridostigmine 60mg", "Thioridazine 25mg", "Methyldopa 250mg", "Metolazone 5mg", "Tamsulosin 0.4mg", "Terazosin 1mg",

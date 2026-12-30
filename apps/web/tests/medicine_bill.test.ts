@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import hi from '../app/i18n/locales/hi';
 import { translator } from '../app/i18n/format';
 import {
-  asksPackSize, draftFromDocument, emptyLine, isBlank, lineProblem, PRODUCTS, REASON, reasonText, rupeeText, toPayload,
+  asksPackSize, draftFromDocument, emptyLine, isBlank, lineProblem, PRODUCTS, REASON, reasonText, rupeeText, saltNote, toPayload,
   type BillLineResult,
 } from '../app/lib/medicineBill';
 
@@ -68,6 +68,12 @@ describe('DawaCheck whole bill: the answer', () => {
 
   it('shows the server sentence for a code it does not know', () => {
     assert.equal(reasonText(refused({ reason_code: 'NEW_CODE', reason: 'Because.' })), 'Because.');
+  });
+
+  it('says which salt in the name was read past, and nothing when there was none', () => {
+    assert.match(saltNote(refused({ salt_in_name: 'besylate' })) ?? '', /without “besylate”.*“equivalent to”/);
+    assert.equal(saltNote(refused({})), null);
+    assert.equal(saltNote(refused({ salt_in_name: null })), null);
   });
 
   it('shows amounts as the server wrote them', () => {

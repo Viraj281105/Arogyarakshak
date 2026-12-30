@@ -93,6 +93,9 @@ class MedicineLineResult(BaseModel):
     special_pack_order: Optional[str] = Field(
         None, description="Set when the line is above and this order gives packs with special features (a dual chamber bag) a ceiling of their own."
     )
+    salt_in_name: Optional[str] = Field(
+        None, description="The salt in the name, for example 'hydrochloride', when the list has the medicine without it. Its salts share one ceiling."
+    )
     # Set for a line that was not compared.
     reason_code: Optional[str] = None
     reason: Optional[str] = None
@@ -116,7 +119,7 @@ class MedicineBillCheck(BaseModel):
 
 
 def _not_compared(number: int, line: MedicineLine, code: str, reason: str, *, match: Optional[MedicineMatch] = None,
-                  row: Optional[ReferenceRow] = None) -> MedicineLineResult:
+                  row: Optional[ReferenceRow] = None, salt: Optional[str] = None) -> MedicineLineResult:
     near = match.near_rows if match and match.row is None else ()
     return MedicineLineResult(
         line=number, name=line.name, status=MedicineLineStatus.NOT_COMPARED, amount_paid=line.amount_paid,
@@ -124,7 +127,7 @@ def _not_compared(number: int, line: MedicineLine, code: str, reason: str, *, ma
         reason_code=code, reason=reason,
         missing=list(match.missing) if match and match.missing else ([code] if code.endswith("_MISSING") else []),
         differs=list(match.differs) if match else [], unknown_word=match.word if match else None,
-        suggestion=match.suggestion if match else None, official_rows=[r.shown for r in near],
+        suggestion=match.suggestion if match else None, official_rows=[r.shown for r in near], salt_in_name=salt,
     )
 
 
@@ -151,12 +154,12 @@ def _pack_size(line: MedicineLine, match: MedicineMatch) -> _PackSize:
 def check_line(line: MedicineLine, number: int = 1, table: Optional[ReferenceTable] = None) -> MedicineLineResult:
     table = table or current_table()
     match = match_medicine(line.name, strength=line.strength, form=line.form, release=line.release, table=table)
-    row = match.row
+    row, salt = match.row, " ".join(match.name.salts) or None
     if row is None:
-        return _not_compared(number, line, match_code(match), explain_match(match), match=match)
+        return _not_compared(number, line, match_code(match), explain_match(match), match=match, salt=salt)
 
     def refuse(code: str) -> MedicineLineResult:
-        return _not_compared(number, line, code, explain_quantity(code, row.unit), row=row)
+        return _not_compared(number, line, code, explain_quantity(code, row.unit), row=row, salt=salt)
 
     if not line.amount_paid:
         return refuse("AMOUNT_MISSING")
@@ -174,7 +177,7 @@ def check_line(line: MedicineLine, number: int = 1, table: Optional[ReferenceTab
         amount_paid=line.amount_paid, listed_as=row.shown, notification=notification_text(row.entry),
         ceiling_per_unit=row.price, ceiling_unit=row.unit, units=bought.units,
         ceiling_for_line=(row.price * bought.units).quantize(PAISA), allowed_with_tax=allowed, above_by=above_by,
-        special_pack_order=special_pack_order(row, table) if above_by else None,
+        special_pack_order=special_pack_order(row, table) if above_by else None, salt_in_name=salt,
     )
 
 

@@ -26,6 +26,7 @@ from dawacheck.medicine_words import (
     WATER_FOR_INJECTION,
 )
 from dawacheck.price_basis import QUANTITY_PATTERNS
+from dawacheck.salt_names import read_past_salts
 from dawacheck.strength import NUMBER, STRENGTH_RE, Strength, finish, number, one_way_of_writing, printed_strength
 
 # No medicine name on a bill is longer; a longer text is a paragraph, not a name.
@@ -55,6 +56,7 @@ class MedicineName(NamedTuple):
     weights_g: FrozenSet[Fraction] = frozenset()  # "15 g" on a tube of cream
     once_daily: bool = False
     unreadable: bool = False
+    salts: Tuple[str, ...] = ()  # "hydrochloride", read past after "metformin"
 
 
 def _take(patterns, text: str) -> Tuple[str, FrozenSet[str]]:
@@ -109,6 +111,7 @@ def read_medicine_name(text: str) -> MedicineName:
     for pattern in QUANTITY_PATTERNS:
         rest = pattern.sub(_CUT, rest)
     rest = COUNT_AFTER_X_RE.sub(_CUT, rest)
+    rest, salts = read_past_salts(rest)
     for pattern, name in SAME_INGREDIENT:
         rest = pattern.sub(name, rest)
     rest, releases = _take(RELEASE_PATTERNS, rest)
@@ -151,7 +154,7 @@ def read_medicine_name(text: str) -> MedicineName:
     return MedicineName(
         words=words, order=tuple(order), strengths=finish([printed[i] for i in kept]), numbers=tuple(numbers),
         forms=forms, releases=releases, volumes_ml=volumes, weights_g=frozenset(weights.values()),
-        once_daily=once_daily, unreadable=bad_strength,
+        once_daily=once_daily, unreadable=bad_strength, salts=salts,
     )
 
 

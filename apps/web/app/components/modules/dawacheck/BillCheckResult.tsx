@@ -3,7 +3,7 @@
 import React from "react";
 import { useT } from "../../../i18n/useT";
 import { TONE_CLASS } from "../../../lib/labels";
-import { reasonText, rupeeText, unitLabel, type BillCheckResult as Result } from "../../../lib/medicineBill";
+import { reasonText, rupeeText, saltNote, unitLabel, type BillCheckResult as Result } from "../../../lib/medicineBill";
 
 /** The total, the lines it is the sum of, and beside it every line that was left out and why. */
 export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
@@ -44,6 +44,7 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
                   <th scope="row">
                     <span className="dc-med-name">{l.line}. {l.name}</span>
                     {l.listed_as && <span className="bn-fine">{tr("Listed as: {row}", { row: `${l.listed_as.name}, ${l.listed_as.strength}, ${l.listed_as.form}` })}</span>}
+                    {l.salt_in_name && <span className="bn-fine">{saltNote(l, tr)}</span>}
                     {l.notification && <span className="bn-fine">{l.notification}</span>}
                     {l.special_pack_order && (
                       <span className="bn-fine">{tr("Some packs of this medicine with special features, for example a dual chamber bag, have a higher ceiling of their own ({order}). It is not used here, so check the pack.", { order: l.special_pack_order })}</span>
@@ -78,6 +79,7 @@ export const BillCheckResult: React.FC<{ result: Result }> = ({ result }) => {
               <li key={l.line} className="dc-med is-blocked">
                 <strong className="dc-med-name">{l.line}. {l.name}</strong>
                 <span className="dc-med-reason">{reasonText(l, tr)}</span>
+                {l.salt_in_name && <span className="bn-fine">{saltNote(l, tr)}</span>}
                 {(l.official_rows ?? []).length > 0 && (
                   <div className="bn-fine">
                     {tr("In the list:")}

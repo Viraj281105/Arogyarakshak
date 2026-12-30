@@ -5649,6 +5649,11 @@ export interface components {
             /** Reason Code */
             reason_code?: string | null;
             /**
+             * Salt In Name
+             * @description The salt in the name, for example 'hydrochloride', when the list has the medicine without it. Its salts share one ceiling.
+             */
+            salt_in_name?: string | null;
+            /**
              * Special Pack Order
              * @description Set when the line is above and this order gives packs with special features (a dual chamber bag) a ceiling of their own.
              */

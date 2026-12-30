@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Badge, Card, CardTitle, Dot, Notice, Small, Strong } from '../../components';
-import { reasonText, rupeeText, unitLabel, type BillCheckResult, type BillLineResult } from '../../services/medicineBill';
+import { reasonText, rupeeText, saltNote, unitLabel, type BillCheckResult, type BillLineResult } from '../../services/medicineBill';
 import { useTheme } from '../../theme';
 import { tr, useTranslation } from '../../translations/tr';
 
@@ -30,6 +30,7 @@ const Compared: React.FC<{ line: BillLineResult }> = ({ line }) => {
       <Amount label={tr('Ceiling plus 5% for tax')} value={rupeeText(line.allowed_with_tax)} />
       <Amount label={tr('Above by')} value={rupeeText(line.above_by)} />
       {line.listed_as && <Small>{tr('Listed as: {row}', { row: `${line.listed_as.name}, ${line.listed_as.strength}, ${line.listed_as.form}` })}</Small>}
+      {line.salt_in_name && <Small>{saltNote(line, tr)}</Small>}
       {line.notification && <Small>{line.notification}</Small>}
       {line.special_pack_order && (
         <Small>{tr('Some packs of this medicine with special features, for example a dual chamber bag, have a higher ceiling of their own ({order}). It is not used here, so check the pack.', { order: line.special_pack_order })}</Small>
@@ -60,6 +61,7 @@ export const BillAnswer: React.FC<{ result: BillCheckResult }> = ({ result }) =>
             <View key={line.line} style={styles.left}>
               <Strong>{`${line.line}. ${line.name}`}</Strong>
               <Small>{reasonText(line, tr)}</Small>
+              {line.salt_in_name && <Small>{saltNote(line, tr)}</Small>}
               {(line.official_rows ?? []).length > 0 && (
                 <>
                   <Small>{tr('In the list:')}</Small>
