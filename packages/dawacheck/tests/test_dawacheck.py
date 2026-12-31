@@ -69,9 +69,10 @@ def test_benchmark_medicine_dosage_hint_used_when_brand_name_has_no_strength():
 
 
 def test_generic_note_states_no_price_or_saving_without_a_source():
-    """No Jan Aushadhi price list is stored with a source and date, so none may be quoted."""
-    notes = {row.key: row.entry["generic_info"] for row in current_table().rows if row.entry.get("generic_info")}
-    assert len(notes) == 11
-    for key, note in notes.items():
-        assert "₹" not in note and "%" not in note, key
-        assert "Jan Aushadhi" in note and "check" in note.lower(), key
+    """No list of Jan Aushadhi products is held, so nothing is called available, and no price is quoted (ADR-081)."""
+    for name in ("Dolo 650", "Paracetamol 500mg", "Meropenem 1g Injection"):
+        result = benchmark_medicine(brand_name=name, mrp=5.0, price_basis="per_unit")
+        note = result.generic_substitute_store_info
+        assert result.generic_substitute_available is False, name
+        assert "₹" not in note and "%" not in note, name
+        assert "Jan Aushadhi" in note and result.active_ingredient in note and "does not know" in note, name

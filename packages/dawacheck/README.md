@@ -25,7 +25,7 @@ DawaCheck compares a medicine price with the ceiling prices of NPPA's general or
 - **Lines from a photo (`photo_line.py`, ADR-078)**: puts the words Kadi read on a pack or prescription into a bill line. What the words do not say stays empty; the person confirms name, strength and price before the check.
 - **Brand-to-Generic Formulation Mapping**:
   - Resolves branded commercial formulations to their active pharmaceutical ingredients (API) and standardized dosage strengths.
-  - Notes that a generic may be stocked in the **Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP)** network. No price list, stock data or bioequivalence data is held, so none is quoted.
+  - Says where to ask for a generic: the official app Jan Aushadhi Sugam and the shops of the **Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP)**. No price list, shop list, stock or bioequivalence data is held, so none is quoted and nothing is called available (ADR-081).
 
 ---
 

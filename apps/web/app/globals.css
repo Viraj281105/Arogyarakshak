@@ -2010,6 +2010,12 @@ tbody tr:hover {
   flex-wrap: wrap;
 }
 
+/* A drawing beside a panel's title; without this it takes the whole width (.illo). */
+.case-panel-head .illo {
+  flex: none;
+  width: 3.5rem;
+}
+
 .case-panel-head h3,
 .claim-pack h3 {
   font-family: var(--font-headline);
@@ -3874,14 +3880,6 @@ tbody tr:hover {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 1.45rem;
-}
-
-.dc-generic {
-  font-size: 0.875rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: var(--radius-md);
-  background: var(--tint-forest);
-  color: var(--text-primary);
 }
 
 .dc-legal {

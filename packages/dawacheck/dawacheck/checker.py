@@ -54,8 +54,10 @@ class MedicineBenchmark(BaseModel):
     # an unknown answer is never reported as "within ceiling".
     is_overcharged: Optional[bool]
     deviation_percentage: Optional[float]
-    generic_substitute_available: bool
-    generic_substitute_store_info: str
+    generic_substitute_available: bool = Field(
+        False, description="Always false: no list of Jan Aushadhi products is held, so none is called available (ADR-081). Kept for installed apps."
+    )
+    generic_substitute_store_info: str = Field(..., description="Where to ask for a cheaper generic. States no price and no stock.")
     data_source: str = Field(
         REFERENCE_SOURCE,
         description="Provenance of the ceiling price. The list holds NPPA's general orders, "
@@ -152,6 +154,14 @@ class _SingleRow(NamedTuple):
     problem: Optional[str] = None
 
 
+def where_to_ask(label: str) -> str:
+    """The way to a cheaper generic. Their price and shop lists may not be copied without permission (ADR-081)."""
+    return (
+        f"Jan Aushadhi shops sell generic medicines: ask for {label}, or look it up in the official app Jan Aushadhi Sugam. "
+        "DawaCheck does not know their prices or stock."
+    )
+
+
 def _row_for_single_check(match: MedicineMatch) -> Optional[_SingleRow]:
     if match.row is not None:
         return _SingleRow(match.row)
@@ -163,7 +173,7 @@ def _row_for_single_check(match: MedicineMatch) -> Optional[_SingleRow]:
         same_but_form = match.problem == matching.FACTS_DIFFER and match.differs == ("form",)
         return _SingleRow(row, problem_code="DOSAGE_FORM_MISMATCH", problem=explain_match(match)) if same_but_form else None
     asked = [code for code in match.missing if code not in _MAY_ASSUME]
-    our_brand = match.by_brand and "generic_info" in row.entry  # it stands for this one product, so its form is known
+    our_brand = match.by_brand and "our_brand" in row.entry  # it stands for this one product, so its form is known
     if matching.FORM in match.missing and not row.forms <= SOLID_ORAL and not our_brand:
         asked.append(matching.FORM)  # an injection's ceiling says nothing about a tablet that the list does not have
     if match.name.once_daily and matching.RELEASE in match.missing:
@@ -263,13 +273,7 @@ def _benchmark_medicine_unrecorded(
         reference_outdated=reference_is_outdated(),
         notification=notification_text(row.entry),
         **_price_fields(comparison),
-        # Derived, not asserted: only true when the reference entry actually records a
-        # generic equivalent for this formulation.
-        generic_substitute_available=bool(row.entry.get("generic_info")),
-        generic_substitute_store_info=row.entry.get(
-            "generic_info",
-            "No generic equivalent is recorded for this formulation in the reference list.",
-        ),
+        generic_substitute_store_info=where_to_ask(row.label),
         data_source=data_source(),
         reference_entry_count=len(table.rows),
         match_method="fuzzy_phonetic" if match.suggestion else "exact_or_alias",
@@ -371,11 +375,7 @@ def benchmark_from_known_generic(
         reference_outdated=reference_is_outdated(),
         notification=notification_text(current.entry) if current else None,
         **_price_fields(comparison),
-        generic_substitute_available=False,
-        generic_substitute_store_info=(
-            "Resolved from a previously recorded DawaCheck brand mapping; no fresh "
-            "generic-availability note is attached to this entry."
-        ),
+        generic_substitute_store_info=where_to_ask(active_ingredient),
         data_source="DawaCheck learned mapping",
         reference_entry_count=len(current_table().rows),
         match_method="learned_mapping",

@@ -103,7 +103,7 @@ DawaCheck empowers patients to reduce recurring pharmaceutical expenses.
 ### Core Responsibilities
 - **NPPA Schedule-I Price Verification**: Compares retail drug MRP against ceiling prices fixed by the National Pharmaceutical Pricing Authority (NPPA) under the Drugs (Prices Control) Order (DPCO).
 - **Active Ingredient Normalization**: Maps branded formulations to their active chemical salt and dosage strength.
-- **Jan Aushadhi Note**: For the formulations in the reference list, says that a generic may be stocked at Pradhan Mantri Bhartiya Janaushadhi Kendras. No price, stock or bioequivalence data is held.
+- **Jan Aushadhi pointer** (ADR-081): for every medicine, says where to look for a generic (official app, helpline). No price, stock, shop or bioequivalence data is held.
 
 ---
 
@@ -135,4 +135,4 @@ DawaCheck empowers patients to reduce recurring pharmaceutical expenses.
 | **DaaviSetu** | Pre-claim cashless pre-auth & reimbursement application forms. | Does not handle denials, appeals, or hospital rates. |
 | **BimaNyay** | Post-denial insurance repudiation audit, IRDAI appeals, SLA tracking. | Does not audit hospital bills vs CGHS (leaves to BillNyay). |
 | **SchemeSetu** | PMJAY & MJPJAY government welfare eligibility and hospital directory. | Does not handle commercial health insurance. |
-| **DawaCheck** | Medicine MRP vs NPPA ceiling prices; Jan Aushadhi generic alternatives. | Does not audit hospital procedures or claim forms. |
+| **DawaCheck** | Medicine MRP vs NPPA ceiling prices; where to look for a generic. | Does not audit hospital procedures or claim forms. |

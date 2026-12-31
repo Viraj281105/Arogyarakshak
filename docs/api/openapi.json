@@ -4423,10 +4423,13 @@
             ]
           },
           "generic_substitute_available": {
+            "default": false,
+            "description": "Always false: no list of Jan Aushadhi products is held, so none is called available (ADR-081). Kept for installed apps.",
             "title": "Generic Substitute Available",
             "type": "boolean"
           },
           "generic_substitute_store_info": {
+            "description": "Where to ask for a cheaper generic. States no price and no stock.",
             "title": "Generic Substitute Store Info",
             "type": "string"
           },
@@ -4554,7 +4557,6 @@
           "nppa_ceiling_price",
           "is_overcharged",
           "deviation_percentage",
-          "generic_substitute_available",
           "generic_substitute_store_info"
         ],
         "title": "ExplainedBenchmark",
@@ -6440,10 +6442,13 @@
             "type": "boolean"
           },
           "generic_substitute_available": {
+            "default": false,
+            "description": "Always false: no list of Jan Aushadhi products is held, so none is called available (ADR-081). Kept for installed apps.",
             "title": "Generic Substitute Available",
             "type": "boolean"
           },
           "generic_substitute_store_info": {
+            "description": "Where to ask for a cheaper generic. States no price and no stock.",
             "title": "Generic Substitute Store Info",
             "type": "string"
           },
@@ -6571,7 +6576,6 @@
           "nppa_ceiling_price",
           "is_overcharged",
           "deviation_percentage",
-          "generic_substitute_available",
           "generic_substitute_store_info"
         ],
         "title": "MedicineBenchmark",

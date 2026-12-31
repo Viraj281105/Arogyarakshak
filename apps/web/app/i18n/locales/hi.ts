@@ -764,7 +764,6 @@ const hi: Record<string, string> = {
   "The ceiling is for one {unit}, and the quantity bought does not convert to that.": "अधिकतम मूल्य एक {unit} का है, और खरीदी गई मात्रा उसमें नहीं बदलती।",
   "The name gives one pack size and the line gives another. Correct the one that is wrong.": "नाम में पैक का एक आकार है और मद में दूसरा। जो गलत है उसे सुधारें।",
   "Matched by spelling similarity to “{active_ingredient}” — check this is the same medicine.": "वर्तनी की समानता से “{active_ingredient}” से मिलाया — जाँचें कि यह वही दवा है।",
-  "Generic alternative (from DawaCheck's reference data):": "जेनेरिक विकल्प (DawaCheck के संदर्भ डेटा से):",
   "Legal basis:": "कानूनी आधार:",
   "NPPA notifies these ceilings under the Drugs (Prices Control) Order, 2013. This project has not yet verified the Order's text against the Gazette, so it makes no claim here about what follows when a price is above the ceiling.": "NPPA ये अधिकतम मूल्य औषध (मूल्य नियंत्रण) आदेश, 2013 के तहत अधिसूचित करता है। इस परियोजना ने आदेश का पाठ अभी राजपत्र से सत्यापित नहीं किया है, इसलिए मूल्य अधिक होने पर आगे क्या होता है, इस पर यह कोई दावा नहीं करता।",
   "Turns dosing abbreviations such as “OD”, “TDS” or “SOS” into plain words. Anything it does not know is listed, not guessed.": "“OD”, “TDS” या “SOS” जैसे खुराक संकेतों को सरल शब्दों में बदलता है। जो न पहचाने, वह सूची में दिखाया जाता है, अनुमान नहीं लगाया जाता।",
@@ -1851,7 +1850,6 @@ const hi: Record<string, string> = {
   "NPPA ceiling": "NPPA अधिकतम",
   "Result": "परिणाम",
   "Compared per tablet, the price is within the ceiling. Compared per strip, it would have looked fifteen times too high.": "प्रति गोली तुलना में मूल्य अधिकतम के भीतर है। प्रति पत्ता तुलना में वह पंद्रह गुना ऊँचा दिखता।",
-  "Generic alternatives are noted for 11 products only, not taken from a live Jan Aushadhi catalogue.": "जेनेरिक विकल्प केवल 11 उत्पादों के लिए दर्ज हैं, किसी चालू जन औषधि सूची से नहीं लिए गए।",
   "Shorthand expansion covers a small fixed set of abbreviations; anything else is left as written.": "संक्षेप खोलना एक छोटे तय समूह तक है; बाकी जैसा लिखा वैसा रहता है।",
   "Price basis rules": "मूल्य आधार नियम",
   "Per unit, strip, pack and line-total conversion; refuses to guess": "प्रति इकाई, पत्ता, पैक और पंक्ति योग रूपांतरण; अंदाज़े से मना",
@@ -2699,6 +2697,17 @@ const hi: Record<string, string> = {
   "Some were changed by later orders, the last of {date}.": "कुछ मूल्य बाद के आदेशों से बदले, जिनमें अंतिम {date} का है।",
   "They do not include GST, so a price is called above only when it is more than the ceiling plus 5%. An older bill had other ceilings.": "इनमें GST शामिल नहीं है, इसलिए कोई कीमत तभी ऊपर कही जाती है जब वह अधिकतम मूल्य और 5% से अधिक हो। पुराने बिल पर दूसरे अधिकतम मूल्य लागू थे।",
   "NPPA sets new ceilings every April. Check a price on Pharma Sahi Daam before you object to it.": "NPPA हर अप्रैल नए अधिकतम मूल्य तय करता है। किसी कीमत पर आपत्ति से पहले उसे Pharma Sahi Daam पर जाँचें।",
+  "Look for a cheaper generic": "सस्ती जेनेरिक दवा ढूँढें",
+  "Jan Aushadhi shops sell generic medicines under a government scheme. The government says they are typically 50% to 80% cheaper than branded ones (reply in the Lok Sabha, 31 July 2026).": "जन औषधि केंद्र सरकारी योजना के तहत जेनेरिक दवाएँ बेचते हैं। सरकार के अनुसार वे ब्रांड वाली दवाओं से आम तौर पर 50% से 80% सस्ती होती हैं (लोकसभा में उत्तर, 31 जुलाई 2026)।",
+  "Their official app, Jan Aushadhi Sugam, shows medicines, prices and shops.": "उनके सरकारी ऐप Jan Aushadhi Sugam में दवाएँ, कीमतें और केंद्र दिखते हैं।",
+  "Search for the ingredient, not the brand: {medicine}.": "ब्रांड नहीं, दवा के घटक का नाम खोजें: {medicine}।",
+  "Search for the ingredient, not the brand.": "ब्रांड नहीं, दवा के घटक का नाम खोजें।",
+  "DawaCheck does not know their prices or stock, so call the shop before you go. Ask your doctor or pharmacist before you change to another product.": "DawaCheck को उनकी कीमतें या स्टॉक पता नहीं है, इसलिए जाने से पहले केंद्र को फ़ोन करें। दूसरी दवा लेने से पहले अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।",
+  "App for Android (new tab)": "Android ऐप (नया टैब)",
+  "App for iPhone (new tab)": "iPhone ऐप (नया टैब)",
+  "Call 1800-180-8080 (toll-free)": "1800-180-8080 पर फ़ोन करें (मुफ़्त)",
+  "The government's reply (new tab)": "सरकार का उत्तर (नया टैब)",
+  "It holds no Jan Aushadhi prices, stock or shops. It points to the government's own app and helpline.": "इसमें जन औषधि की कीमतें, स्टॉक या केंद्र नहीं हैं। यह सरकार के अपने ऐप और हेल्पलाइन का पता देता है।",
 };
 
 export default hi;

@@ -268,7 +268,7 @@ export const MODULES_EN: Record<PublicModuleId, ModuleCopy> = {
     limitations: [
       `The list has ${NPPA_CEILINGS} ceiling prices, of which ${NPPA_COMPARABLE_CEILINGS} can be compared with a bill. A medicine missing from it is not necessarily uncontrolled.`,
       "Ceilings are those effective 1 April 2026, with later orders up to 2 November 2026, and exclude GST. NPPA revises them every April.",
-      "Generic alternatives are noted for 11 products only, not taken from a live Jan Aushadhi catalogue.",
+      "It holds no Jan Aushadhi prices, stock or shops. It points to the government's own app and helpline.",
       "Shorthand expansion covers a small fixed set of abbreviations; anything else is left as written.",
     ],
     references: [

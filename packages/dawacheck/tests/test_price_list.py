@@ -108,7 +108,6 @@ def test_every_brand_name_finds_its_own_row():
         for alias in brand.aliases:
             result = benchmark_medicine(alias, 1.0)
             assert result is not None and result.active_ingredient.split()[0].lower() == brand.name.split()[0].lower(), alias
-            assert result.generic_substitute_available, alias
             assert result.comparison_status == "COMPARED", alias  # a known brand settles the form, an injection too
 
 
@@ -207,7 +206,7 @@ def test_a_medicine_that_also_has_a_dearer_kind_is_asked_about(name, plain, spec
 
 def test_only_our_own_brands_settle_the_form():
     # "Dextrose" is a second name printed in the list, not a brand of one product.
-    second_names = [r for r in current_table().rows if r.aliases and "generic_info" not in r.entry and r.comparable and not r.forms <= {"tablet", "capsule"}]
+    second_names = [r for r in current_table().rows if r.aliases and "our_brand" not in r.entry and r.comparable and not r.forms <= {"tablet", "capsule"}]
     assert second_names
     for row in second_names:
         result = benchmark_medicine(row.aliases[0], 5.0)
