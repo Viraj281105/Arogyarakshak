@@ -9,7 +9,7 @@ import type { Language } from "../../../translations";
 import { StatePanel } from "../../clinical/StatePanel";
 import { DeskSheet } from "./DeskSheet";
 import { DeskVisit } from "./DeskVisit";
-import { answerWords, checkBody, isKnown, nextQuestion, QUESTION_ORDER, sameAnswers, unknownOf, type Household, type HouseholdCheckResult, type QuestionKey } from "./household";
+import { answerWords, checkBody, isKnown, nextQuestion, QUESTION_ORDER, sameAnswers, unknownOf, withAnswer, type Household, type HouseholdCheckResult, type QuestionKey } from "./household";
 import { OneQuestion } from "./OneQuestion";
 import { SchemeAnswers } from "./SchemeAnswers";
 import { QUESTIONS } from "./words";
@@ -48,7 +48,7 @@ export function HouseholdCheck({ currentLang, household, onAnswer, onStart }: Pr
     setChanging(null);
     setSkipped(value === unknownOf(key) ? [...skipped, key] : skipped.filter((k) => k !== key));
     setSteps(steps + 1);
-    void run({ ...household, [key]: value } as Household);
+    void run(withAnswer(household, key, value));
   };
 
   // After an answer the next question replaces this one: take the keyboard and the screen reader along.

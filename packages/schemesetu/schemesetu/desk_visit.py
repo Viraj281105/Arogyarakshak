@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 DeskQuestion = Literal[
     "ARE_WE_LISTED", "CHECK_LIST_AGAIN", "WHY_NOT_LISTED", "HEALTH_WORKER_PROOF", "CARD_AGED_70", "WITHOUT_RATION_CARD",
-    "CARD_FROM_MAHARASHTRA", "OTHER_PAPERS", "TREATMENT_COVERED",
+    "ANTYODAYA_PMJAY_CARD", "CARD_FROM_MAHARASHTRA", "OTHER_PAPERS", "TREATMENT_COVERED",
 ]
 WrittenRequest = Literal["REASON", "RULE_OR_LIST_USED", "WHAT_IS_MISSING", "WHERE_TO_COMPLAIN", "DATE"]
 
@@ -89,6 +89,7 @@ def desk_questions(answers: "HouseholdAnswers", schemes: Sequence["SchemeAnswer"
         (listed is False and not health_worker, "CHECK_LIST_AGAIN"),
         (listed is False and health_worker is True, "WHY_NOT_LISTED"),
         (health_worker is True, "HEALTH_WORKER_PROOF"),
+        ("ANTYODAYA_FAMILY" in because, "ANTYODAYA_PMJAY_CARD"),
         (answers.has_member_aged_70_or_above is True, "CARD_AGED_70"),
         ("NO_RATION_CARD" in because, "WITHOUT_RATION_CARD"),
         ("CARD_BUT_LIVES_ELSEWHERE" in because, "CARD_FROM_MAHARASHTRA"),

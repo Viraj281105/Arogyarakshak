@@ -10,6 +10,8 @@ export type YesNo = "unknown" | "yes" | "no";
 export interface Household {
   location_state: string;
   has_maharashtra_ration_card: YesNo;
+  /** Asked only about that card, so a "no" or "I don't know" above clears it. */
+  has_antyodaya_ration_card: YesNo;
   in_maharashtra_special_group: YesNo;
   has_member_aged_70_or_above: YesNo;
   is_asha_or_anganwadi_family: YesNo;
@@ -17,13 +19,19 @@ export interface Household {
 }
 
 export const QUESTION_ORDER: readonly QuestionKey[] = [
-  "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
+  "location_state", "has_maharashtra_ration_card", "has_antyodaya_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
 ];
 
 export const isKnown = (household: Household, key: QuestionKey): boolean =>
   household[key] !== unknownOf(key);
 
 export const unknownOf = (key: QuestionKey): string => (key === "location_state" ? "" : "unknown");
+
+/** The household with one answer changed. */
+export function withAnswer(household: Household, key: QuestionKey, value: string): Household {
+  const next = { ...household, [key]: value } as Household;
+  return key === "has_maharashtra_ration_card" && value !== "yes" ? { ...next, has_antyodaya_ration_card: "unknown" } : next;
+}
 
 /** The answer to one question as the person reads it. */
 export function answerWords(household: Household, key: QuestionKey, tr: Translate): string {

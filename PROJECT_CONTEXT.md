@@ -20,7 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-31, plan item M6, Jan Aushadhi — branch `feat/dawacheck-jan-aushadhi`):** a card on the DawaCheck screen points to the government's app and helpline for a cheaper generic. Their price list, their shop list and even a link to their site need written permission (ADR-081); the request is drafted in `docs/operations/jan-aushadhi-permission.md`, not sent.
+- **Newest (2026-12-31, rest of plan item S3, the Antyodaya card — branch `feat/schemesetu-antyodaya-card`):** in Maharashtra an Antyodaya ration card makes the whole family a PM-JAY family (order of 28 July 2023, page 3; ADR-082).
+  Such a family heard "you do not qualify" before when it was not on the list. Details in section 8. Next: P5 (coverage warnings from the policy before admission).
+- **Before that (2026-12-31, plan item M6, Jan Aushadhi — branch `feat/dawacheck-jan-aushadhi`, merged as PR 287):** a card on the DawaCheck screen points to the government's app and helpline for a cheaper generic. Their price list, their shop list and even a link to their site need written permission (ADR-081); the request is drafted in `docs/operations/jan-aushadhi-permission.md`, not sent.
 - **Before that (2026-12-31, plan item M7, ready for the prices of April 2027 — branch `feat/dawacheck-price-reload`, merged as PR 286):** the reload of NPPA's orders is drafted, checked and compared by script, the list carries its own dates into every answer,
   and from 1 April a warning stands before the prices everywhere (ADR-080). The new prices themselves wait for NPPA. Details in section 8.
 - **Before that (2026-12-30, salt names — branch `feat/dawacheck-salt-names`, PR 285):** the price check finds "Metformin Hydrochloride" as "Metformin", for 122 medicines, only in known pairs (ADR-079). The rule is from the national list's own report;
@@ -266,6 +268,13 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-31) — SchemeSetu: the Antyodaya card (rest of S3, branch `feat/schemesetu-antyodaya-card`)
+- **S3 itself was built on 28 December** and merged with PR 279, but its plan row was never marked; nine rows of `module-depth-plan.md` are marked now.
+- **Where:** `antyodaya_in_maharashtra` and `pmjay_family` in `rules.py`; `_too_early` in `household_questions.py` asks only after the state and the card are known. Both apps clear the answer when the ration card is no longer a yes (`withAnswer`).
+- **Rule to keep:** the card counts only in Maharashtra. The passages that `docs/evaluation/retrieval.md` measures come from `thresholds.py`; its two scheme paragraphs were left as they are.
+- **Size:** Android bundle 2,281,932 B of 2,300,000 B; web `/app/settings` 169.04 KB of 170.
+- **Tried:** web (English, Marathi) and the phone's browser build (English), with yes, no and "I don't know". No help desk has confirmed how an unlisted Antyodaya family gets its card. Hindi and Marathi unreviewed.
 
 ### Task (2026-12-31) — DawaCheck: Jan Aushadhi (M6, branch `feat/dawacheck-jan-aushadhi`)
 - **Rule to keep:** no link to janaushadhi.gov.in and no copy of its lists before permission; `apps/web/tests/jan_aushadhi.test.ts` guards web and phone. Nothing is called available: `generic_substitute_available` is always false.

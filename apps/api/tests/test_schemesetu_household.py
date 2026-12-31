@@ -22,7 +22,7 @@ def test_with_no_answers_every_result_names_a_step_and_the_first_question_is_ope
 def test_a_full_set_of_answers_gives_results_a_list_and_a_path_when_refused():
     response = client.post(URL, json={
         "location_state": "Maharashtra", "has_maharashtra_ration_card": True, "has_member_aged_70_or_above": True,
-        "is_asha_or_anganwadi_family": False, "on_pmjay_list": False,
+        "is_asha_or_anganwadi_family": False, "on_pmjay_list": False, "has_antyodaya_ration_card": False,
     })
     assert response.status_code == 200
     body = response.json()
@@ -69,6 +69,13 @@ def test_the_older_route_uses_the_special_group_answer():
 @pytest.mark.parametrize("card,expected", [("yes", "eligible"), ("no", "ambiguous"), ("not_sure", "ambiguous")])
 def test_the_older_route_uses_the_ration_card_answer(card, expected):
     assert verdicts(maharashtra_ration_card=card)["MJPJAY"] == expected
+
+
+def test_both_routes_use_the_antyodaya_answer():
+    """The Maharashtra order counts these families as PM-JAY families (ADR-082)."""
+    body = client.post(URL, json={"location_state": "Maharashtra", "has_maharashtra_ration_card": True, "has_antyodaya_ration_card": True}).json()
+    assert body["schemes"][0]["because"] == "ANTYODAYA_FAMILY"
+    assert verdicts(maharashtra_ration_card="yes", antyodaya_ration_card="yes")["PMJAY"] == "eligible"
 
 
 def test_the_older_routes_use_the_list_answer():

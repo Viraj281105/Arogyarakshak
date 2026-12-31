@@ -31,7 +31,7 @@ names. Page 93 was compared with its image by eye. The search is not scored: its
 ## Not settled
 - Whether a family with a Maharashtra ration card that lives in another state is covered. The order does not say, so it stays one step.
 - Amounts: the order prints none. A newer order was reported by the press in October 2026 and has not been found.
-- The PM-JAY column of the order also names Antyodaya families. The app does not ask for this; the official list decides it.
+- The PM-JAY column of the order also names Antyodaya families. The app did not ask for this until ADR-082.
 - How old a certificate may be, time limits for a complaint, and the state call centre's number. See `schemesetu/source_gaps.py`.
 
 ## Alternatives

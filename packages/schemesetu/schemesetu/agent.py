@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from schemesetu import rules
 from schemesetu.dialect_normalizer import normalize_state_name
 from schemesetu.places import place_of, takes_part_in_pmjay
-from schemesetu.thresholds import MJPJAY, PMJAY, Citation, format_inr
+from schemesetu.thresholds import MJPJAY, PMJAY, PMJAY_ANTYODAYA, Citation, format_inr
 
 logger = logging.getLogger("SchemeSetu.Agent")
 logger.setLevel(logging.INFO)
@@ -36,6 +36,9 @@ class EligibilityRequest(BaseModel):
     # Asked by the household check (ADR-068). None = the app did not ask, which counts the same as "not sure" (ADR-073).
     on_pmjay_list: Optional[ThreeWay] = Field(None, description="What the official PM-JAY check or a help desk said about the family")
     maharashtra_ration_card: Optional[ThreeWay] = Field(None, description="The family has a ration card issued by Maharashtra")
+    antyodaya_ration_card: Optional[ThreeWay] = Field(
+        None, description="That ration card is an Antyodaya card. Counts only for a family that lives in Maharashtra (ADR-082)"
+    )
     maharashtra_special_group: Optional[ThreeWay] = Field(
         None, description="Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)"
     )
@@ -87,15 +90,23 @@ _KNOWN = {"yes": True, "no": False}
 _VERDICT = {"QUALIFIES": "eligible", "DOES_NOT_QUALIFY": "ineligible", "ONE_STEP": "ambiguous"}
 
 
+_ORDER = "The Maharashtra order of 28 July 2023"
+_ANTYODAYA_CRITERION = "Antyodaya ration card, for a family in Maharashtra"
+
+
 def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult:
     """PM-JAY from what the person said. The app cannot look at the official list, so without an answer about it a "no" to the
     other two questions stays "ambiguous" and is never "ineligible"."""
     senior = request.has_member_aged_70_or_above
     worker = request.is_asha_or_anganwadi_family
     listed = _KNOWN.get(request.on_pmjay_list)
-    takes_part = takes_part_in_pmjay(request.location_state)
+    takes_part, place = takes_part_in_pmjay(request.location_state), place_of(request.location_state)
+    antyodaya = rules.antyodaya_in_maharashtra(
+        place, _KNOWN.get(request.maharashtra_ration_card), _KNOWN.get(request.antyodaya_ration_card)
+    )
     rulings = [
-        rules.pmjay_where_it_runs(ruling, takes_part) for ruling in (rules.pmjay_family(worker, listed), rules.pmjay_aged_70(senior))
+        rules.pmjay_where_it_runs(ruling, takes_part)
+        for ruling in (rules.pmjay_family(worker, listed, antyodaya), rules.pmjay_aged_70(senior))
     ]
     outcome = next(o for o in ("QUALIFIES", "ONE_STEP", "DOES_NOT_QUALIFY") if o in {r.outcome for r in rulings})
     because = {r.because for r in rulings}
@@ -115,6 +126,12 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
     if worker:
         decided.append("asha_anganwadi_family")
         grounds.append("Families of ASHA, Anganwadi Workers and Anganwadi Helpers are covered.")
+    if antyodaya:
+        decided.append("antyodaya_ration_card")
+        grounds.append(
+            f"You live in Maharashtra and have an Antyodaya ration card; {_ORDER[0].lower()}{_ORDER[1:]} (page 3) counts such families as "
+            "AB PM-JAY families."
+        )
 
     unchecked: List[str] = []
     if listed is None:
@@ -123,14 +140,19 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
         unchecked.append(worker_criterion)
     if senior is None:
         unchecked.append(age_criterion)
+    if place == "MAHARASHTRA" and antyodaya is None:
+        unchecked.append(_ANTYODAYA_CRITERION)
 
+    in_maharashtra = " In Maharashtra, families with an Antyodaya ration card are covered too." if place == "MAHARASHTRA" and antyodaya is None else ""
     if outcome == "QUALIFIES":
         reason = f"{' '.join(grounds)} Your answers were not verified against documents. {income_note}"
     elif outcome == "DOES_NOT_QUALIFY":
         decided = ["beneficiary_identification", "family_member_aged_70_or_above", "asha_anganwadi_family"]
+        decided += ["antyodaya_ration_card"] if place == "MAHARASHTRA" else []
         reason = (
             "You said the official check did not find your family on the beneficiary list, nobody in it is aged 70 or above, "
-            "and nobody is an ASHA, Anganwadi Worker or Anganwadi Helper. The cited sources name no other way to qualify. "
+            "and nobody is an ASHA, Anganwadi Worker or Anganwadi Helper. "
+            f"{'You have no Antyodaya ration card from Maharashtra. ' if place == 'MAHARASHTRA' else ''}The cited sources name no other way to qualify. "
             f"If you think the list is wrong, ask a help desk to check it again. {income_note}"
         )
     elif "STATE_NOT_TAKING_PART" in because:
@@ -145,15 +167,15 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
             f"{' '.join(grounds)} But one state does not take part in PM-JAY, and the place you gave is not clearly one state. {income_note}"
         )
     elif listed is None:
-        unanswered = " A question not answered here could still decide it." if None in (senior, worker) else ""
+        unanswered = " A question not answered here could still decide it." if None in (senior, worker, antyodaya) else ""
         reason = (
             f"AB PM-JAY eligibility is not income-based. {PMJAY.official_basis} Whether your family is on the "
-            f"beneficiary list is not checked here, so eligibility cannot be determined.{unanswered} {income_note}"
+            f"beneficiary list is not checked here, so eligibility cannot be determined.{in_maharashtra}{unanswered} {income_note}"
         )
     else:
         reason = (
             "You said the official check did not find your family on the beneficiary list. A question not answered here "
-            f"could still decide it. {PMJAY.official_basis} {income_note}"
+            f"could still decide it. {PMJAY.official_basis}{in_maharashtra} {income_note}"
         )
 
     return SchemeResult(
@@ -164,11 +186,10 @@ def _pmjay_result(request: EligibilityRequest, income_note: str) -> SchemeResult
         criteria_evaluated=decided,
         criteria_not_evaluated=unchecked + UNUSED_INPUTS,
         criteria_provenance=PMJAY.provenance,
-        sources=PMJAY.citations,
+        sources=PMJAY.citations + ([PMJAY_ANTYODAYA] if place == "MAHARASHTRA" else []),
     )
 
 
-_ORDER = "The Maharashtra order of 28 July 2023"
 _MJPJAY_REASONS = {
     "MAHARASHTRA_FAMILY": f"You live in Maharashtra and have a ration card from there. {_ORDER} covers every such family, whatever the colour of the card.",
     "MAHARASHTRA_SPECIAL_GROUP": (

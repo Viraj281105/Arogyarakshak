@@ -1,6 +1,6 @@
 # ADR-068: SchemeSetu asks the deciding facts and ends in a visit to the desk
 
-- **Status:** Accepted (2026-12-28). Plan items S3 and S7. Points 4, 7 and 9 were changed by ADR-073, after the order itself was read.
+- **Status:** Accepted (2026-12-28). Plan items S3 and S7. Points 4, 7 and 9 were changed by ADR-073, after the order itself was read. ADR-082 adds the Antyodaya card.
 - **Date:** 2026-12-28
 - **Builds on:** ADR-060 (ask one missing fact at a time), ADR-022 (shared code), the citations in `schemesetu/thresholds.py`
 

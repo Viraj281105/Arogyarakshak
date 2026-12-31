@@ -35,6 +35,13 @@ describe('mobile SchemeSetu household check', () => {
     assert.deepStrictEqual(checkBody({ in_maharashtra_special_group: 'yes' }), { in_maharashtra_special_group: true });
   });
 
+  it('forgets the kind of ration card when there is no such card any more', () => {
+    const said = { has_maharashtra_ration_card: 'yes', has_antyodaya_ration_card: 'yes' };
+    assert.deepStrictEqual(withAnswer(said, 'has_maharashtra_ration_card', 'no'), { has_maharashtra_ration_card: 'no' });
+    assert.deepStrictEqual(withAnswer(said, 'has_maharashtra_ration_card', null), {});
+    assert.deepStrictEqual(withAnswer(said, 'on_pmjay_list', 'no'), { ...said, on_pmjay_list: 'no' });
+  });
+
   it('asks only what the server says is open, and passes over a question it has no words for', () => {
     assert.strictEqual(nextQuestion(undefined, {}, []), 'location_state');
     assert.strictEqual(nextQuestion(['on_pmjay_list'], {}, []), 'on_pmjay_list');

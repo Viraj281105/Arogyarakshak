@@ -52,6 +52,9 @@ class DecidingAnswers(BaseModel):
     maharashtra_ration_card: Optional[ThreeWay] = Field(
         None, description="The family has a ration card issued by Maharashtra. Left out, it counts as not known: MJPJAY is then not certain"
     )
+    antyodaya_ration_card: Optional[ThreeWay] = Field(
+        None, description="That ration card is an Antyodaya card. In Maharashtra it decides PM-JAY (order of 28 July 2023, page 3)"
+    )
     maharashtra_special_group: Optional[ThreeWay] = Field(
         None, description="Someone belongs to a special group of the Maharashtra order of 28 July 2023 (page 3, group C)"
     )

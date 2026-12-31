@@ -105,7 +105,7 @@ single CGHS rate", and at most 1% get the wrong rate. **Every screen keeps sayin
 | I2 | New categories: waiting period, non-payable items, "reasonable and customary" charges, missing documents, cashless refused, sub-limit or co-payment | L | Each has facts to ask, evidence list, questions for the insurer and a test. **Done.** Waiting period, non-payable items and missing documents on 2026-12-23 (ADR-045); the other three on 2026-12-24 (ADR-046) |
 | I3 | Rules that use what the letter says: the stated reason, dates, amounts and clause, each confirmed by the person | L | No rule fires on an unconfirmed value. **Done 2026-12-27** (ADR-059) |
 | I4 | Ask only the missing facts, one question at a time, then re-run | M | "Needs more information" always ends in a next question. **Done 2026-12-27** (ADR-060). When only the insurer or the hospital can answer, it ends in the first fact to find out |
-| I5 | Policy reader: find the cited clause in the person's own policy and show it beside the insurer's claim; say "not found" instead of guessing | L | Quoted text always comes from the uploaded file |
+| I5 | Policy reader: find the cited clause in the person's own policy and show it beside the insurer's claim; say "not found" instead of guessing | L | Quoted text always comes from the uploaded file. **Done 2026-12-28 (ADR-066), merged as PR 279** |
 | I6 | Whole dispute: follow-up to the insurer's reply, hearing preparation, attachment list, correct office by state. **Done on web and phone 29 December 2026** (ADR-076) | M | One case can be taken from letter to Ombudsman statement |
 | I7 | **Built 2026-12-17, not merged.** An uncovered category is answered "not covered by these rules" (not refused: the paragraph 17(b) ground can apply to any category), and web and phone offer "Another reason (not listed)" | S | A test proves only uncovered categories get that answer |
 | I8 | Part-payment matching fed by BillNyay: percentage and room-rent proportion, not only sums of lines | M | Each shown calculation can be redone by hand. **Done 2026-12-27** (ADR-061, ADR-062): room limit, two rooms, co-payment, deductible, and limits on the claim or one item, from what the person reads in the policy. Tested on invented bills only |
@@ -125,9 +125,9 @@ to ask about a cheaper generic.
 |---|---|---|---|
 | M1 | Full NPPA ceiling list in force. Pull request 150 has 748 rows and a script, but its prices cite 2024 orders, older than the April 2026 ones the app uses: reuse the structure, load current prices. Pull request 150, issue 184 | L | Every row has its order number and date. **Done 29 December 2026** (ADR-072), 913 rows |
 | M2 | Brand names to ingredients, from a source whose terms allow it; unknown brands ask for the composition printed on the pack | L | Source and licence recorded |
-| M3 | Combinations, strengths, release forms, injections per vial, syrups per ml | M | No price is ever scaled from another strength. Salt names added 30 December 2026 (ADR-079) |
+| M3 | Combinations, strengths, release forms, injections per vial, syrups per ml | M | No price is ever scaled from another strength. **Done 2026-12-28** (ADR-067), merged as PR 279. Salt names added 30 December 2026 (ADR-079) |
 | M4 | Strip and prescription photo reading, with a confirm screen. Issue 24; review pull request 145, which includes an archive and debug files that should not be merged | L | Name, strength and price confirmed by the person before comparison. **Done 30 December 2026** (ADR-078); reader below its own pass mark on unseen packs, `docs/evaluation/medicine-packs.md`. No code of pull request 145 used |
-| M5 | Check a whole bill or prescription at once, with the total paid above ceiling | S | Total equals the sum of shown lines |
+| M5 | Check a whole bill or prescription at once, with the total paid above ceiling | S | Total equals the sum of shown lines. **Done 2026-12-28 (ADR-067), merged as PR 279** |
 | M6 | Jan Aushadhi: link, and price list and store finder only from an official source. Issues 74, 76 | M | Dated source shown, or a link only. Pointer built 31 December 2026 (ADR-081); lists and links to their site wait for permission |
 | M7 | April 2027 revision: scripted reload and a warning when out of date | S | New prices loaded in April. Script, comparison and warning ready since 31 December 2026 (ADR-080); the prices themselves wait for NPPA |
 | M8 | Recognition test on unseen names and photos. Issue 108 | S | Figures committed |
@@ -142,12 +142,12 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | ID | Work | Size | Done when |
 |---|---|---|---|
 | S1 | **Built 2026-12-17, not merged.** **Ask age and ASHA/Anganwadi membership.** The cited sources already make people aged 70 or above and these workers' families eligible for PM-JAY; the form asks neither | S | Those two cases answer "eligible", with the source |
-| S2 | **Built 2026-12-29 (ADR-073), not released.** Three open points are restated with a reason. Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
-| S3 | Ask ration-card type and other deciding facts; keep "unclear" where only an official database can decide, and link to the official check | M | Every "unclear" names the step that resolves it |
-| S4 | **Search built 2026-12-29 (ADR-073), web only, not released.** The official list prints no amounts, so there are none. Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
+| S2 | **Built 2026-12-29 (ADR-073), merged as PR 279.** Three open points are restated with a reason. Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
+| S3 | Ask ration-card type and other deciding facts; keep "unclear" where only an official database can decide, and link to the official check | M | Every "unclear" names the step that resolves it. **Done 2026-12-28 (ADR-068), merged as PR 279; the Antyodaya card on 2026-12-31 (ADR-082)** |
+| S4 | **Search built 2026-12-29 (ADR-073), web only, merged as PR 279.** The official list prints no amounts, so there are none. Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
 | S5 | Network hospital finder for the person's district. Issue 14 | L | Official data with a retrieval date, or a link only |
 | S6 | More schemes, each only with an official source (candidates to check: other state and central health schemes) | L | Added one at a time, each cited |
-| S7 | A document checklist, a printable page for the help desk, a path when refused | M | Person knows what to carry |
+| S7 | A document checklist, a printable page for the help desk, a path when refused | M | Person knows what to carry. **Done 2026-12-28 (ADR-068), merged as PR 279** |
 | S8 | Source-tracing view and an alert when a cited page changes. Issues 59, 100 | M | A stale source is visible |
 | S9 | Ranking and retrieval evaluation only if there are enough schemes to rank. Issues 110, 111 | S | Closed or measured |
 
@@ -159,13 +159,13 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 
 | ID | Work | Size | Done when |
 |---|---|---|---|
-| P1 | Full standard pre-authorisation form, every field, checked against the current official version | M | Field-for-field match |
-| P2 | Fill from Kadi facts, each confirmed; show progress and what is missing. Issue 83 | M | No unconfirmed value on the form |
+| P1 | Full standard pre-authorisation form, every field, checked against the current official version | M | Field-for-field match. **Done 2026-12-29 (ADR-074), merged as PR 279; the 2019 form is not confirmed as the one in force** |
+| P2 | Fill from Kadi facts, each confirmed; show progress and what is missing. Issue 83 | M | No unconfirmed value on the form. **Done 2026-12-28 (ADR-069), merged as PR 279** |
 | P3 | Insurers' own forms, taken only from their official sites, each with version and date; check reuse terms. Issue 78 | L | At least two verified forms |
-| P4 | Check the finished PDF by reading it back. Issue 82 | S | Every field reads back as entered |
+| P4 | Check the finished PDF by reading it back. Issue 82 | S | Every field reads back as entered. **Done 2026-12-28 (ADR-069), merged as PR 279** |
 | P5 | Coverage warnings from the policy: sum insured, room limit, waiting periods, co-payment (shares I5) | M | Each warning quotes the policy |
 | P6 | Readiness checklists per procedure, reviewed by a hospital billing person | M | Reviewed |
-| P7 | Query and refusal handling: draft the reply, then hand the case to BimaNyay | M | One case flows through both |
+| P7 | Query and refusal handling: draft the reply, then hand the case to BimaNyay | M | One case flows through both. **Done 2026-12-28 (ADR-069), merged as PR 279** |
 
 **Pass mark:** a billing-desk reviewer accepts the package for an unseen set of admissions without adding a field.
 

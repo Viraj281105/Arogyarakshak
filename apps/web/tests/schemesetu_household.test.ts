@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeskSheet } from '../app/components/modules/schemesetu/DeskSheet';
-import { checkBody, nextQuestion, QUESTION_ORDER, sameAnswers, type Household, type HouseholdCheckResult } from '../app/components/modules/schemesetu/household';
+import { checkBody, nextQuestion, QUESTION_ORDER, sameAnswers, withAnswer, type Household, type HouseholdCheckResult } from '../app/components/modules/schemesetu/household';
 import { translator } from '../app/i18n/format';
 import hi from '../app/i18n/locales/hi';
 
@@ -13,7 +13,7 @@ import hi from '../app/i18n/locales/hi';
 const DIR = join(process.cwd(), 'app', 'components', 'modules');
 const read = (...p: string[]) => readFileSync(join(DIR, ...p), 'utf8');
 const NOTHING: Household = {
-  location_state: '', has_maharashtra_ration_card: 'unknown', in_maharashtra_special_group: 'unknown', has_member_aged_70_or_above: 'unknown',
+  location_state: '', has_maharashtra_ration_card: 'unknown', has_antyodaya_ration_card: 'unknown', in_maharashtra_special_group: 'unknown', has_member_aged_70_or_above: 'unknown',
   is_asha_or_anganwadi_family: 'unknown', on_pmjay_list: 'unknown',
 };
 const SOURCE = { url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2053883', document: 'd', publisher: 'p', date: null, retrieved_on: '2026-09-13', supports: 's' };
@@ -48,6 +48,13 @@ describe('SchemeSetu household check: the answers', () => {
     const skipped: (typeof QUESTION_ORDER)[number][] = [];
     for (let next = nextQuestion(QUESTION_ORDER, NOTHING, skipped); next; next = nextQuestion(QUESTION_ORDER, NOTHING, skipped)) skipped.push(next);
     assert.deepEqual(skipped, [...QUESTION_ORDER]);
+  });
+
+  it('forgets the kind of ration card when there is no such card any more', () => {
+    const said: Household = { ...NOTHING, has_maharashtra_ration_card: 'yes', has_antyodaya_ration_card: 'yes' };
+    assert.equal(withAnswer(said, 'has_maharashtra_ration_card', 'no').has_antyodaya_ration_card, 'unknown');
+    assert.equal(withAnswer(said, 'has_maharashtra_ration_card', 'yes').has_antyodaya_ration_card, 'yes');
+    assert.equal(withAnswer(said, 'on_pmjay_list', 'no').has_antyodaya_ration_card, 'yes');
   });
 
   it('notices when the form below changed an answer', () => {
@@ -118,6 +125,7 @@ describe('SchemeSetu household check: the screen', () => {
     assert.match(view, /dynamic\(\(\) => import\("\.\/schemesetu\/HouseholdCheck"\)/);
     assert.match(view, /on_pmjay_list: onList === "unknown" \? "not_sure" : onList/);
     assert.match(view, /maharashtra_ration_card: rationCard === "unknown" \? "not_sure" : rationCard/);
+    assert.match(view, /antyodaya_ration_card: antyodaya === "unknown" \? "not_sure" : antyodaya/);
     assert.match(view, /maharashtra_special_group: specialGroup === "unknown" \? "not_sure" : specialGroup/);
   });
 });

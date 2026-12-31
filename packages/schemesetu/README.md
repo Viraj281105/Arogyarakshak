@@ -17,7 +17,7 @@ SchemeSetu matches patients with public healthcare safety nets:
   - **Income is non-determinative.** Neither scheme defines an annual income ceiling in the cited sources. The earlier ₹2.5L (PMJAY) / ₹1.5L (MJPJAY) limits were unverified project heuristics and were removed; ₹1.5L was MJPJAY's 2020–2024 cover amount, not an income limit.
 - **Reasoning, trend and transition helpers** (`reasoning_agent.py` #21, `trend_estimator.py` #70, `transition_adviser.py` #71) and the consent-bounded recommendation trigger (`triggers.py`, #92) read the same criteria. The trigger fires when a scheme newly applies (first saved profile, or a move into Maharashtra); an income change alone never fires, and a projected income cannot change a verdict.
 
-- **Household check (`household.py`, ADR-068)**: five facts, each may be unknown, give one answer per scheme: qualifies, does not, or the one step that can decide it. It also returns the questions still worth asking (`household_questions.py`), what to carry and ask, and what to do when refused (`desk_visit.py`). The rules are in `rules.py` and are shared with `agent.py`; `places.py` reads the state; `source_gaps.py` lists what is left out for want of an official source.
+- **Household check (`household.py`, ADR-068, ADR-082)**: at most six questions about the family, each may be unknown, give one answer per scheme: qualifies, does not, or the one step that can decide it. It also returns the questions still worth asking (`household_questions.py`), what to carry and ask, and what to do when refused (`desk_visit.py`). The rules are in `rules.py` and are shared with `agent.py`; `places.py` reads the state; `source_gaps.py` lists what is left out for want of an official source.
 
 ### Not implemented
 - **No embeddings, vector index or RAG.** SchemeSetu computes no embeddings. Domain modules may not implement their own embedding layer (`docs/architecture/repository-structure.md`, Kadi Exclusivity); cross-lingual embeddings belong to Kadi's optional IndicSBERT signal (`packages/kadi/kadi/resolution/semantic.py`, ADR-006). The former unwired `embeddings.py` scaffold was removed.
@@ -32,7 +32,7 @@ packages/schemesetu/
 │   ├── agent.py               # Deterministic eligibility rules (income non-determinative)
 │   ├── thresholds.py          # Scheme criteria with official citations (single source of truth)
 │   ├── rules.py               # The scheme rules, shared by both checks (ADR-068)
-│   ├── household.py           # One clear answer per scheme from five facts
+│   ├── household.py           # One clear answer per scheme from the family's answers
 │   ├── household_questions.py # Which questions can still change a result
 │   ├── desk_visit.py          # What to carry, what to ask, when refused
 │   ├── places.py              # Which state a typed place means
@@ -48,6 +48,7 @@ packages/schemesetu/
 │   ├── test_income_triggers.py
 │   ├── test_reasoning_agent.py
 │   ├── test_trend_estimator.py
+│   ├── test_antyodaya_card.py
 │   └── test_transition_adviser.py
 ├── pyproject.toml
 └── README.md

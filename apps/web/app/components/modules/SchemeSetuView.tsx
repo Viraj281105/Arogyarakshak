@@ -11,7 +11,7 @@ import { PatientIllustration } from "../illustrations/Illustrations";
 import { EvidenceBadge, StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { msg } from "../../i18n/format";
-import type { Household, QuestionKey } from "./schemesetu/household";
+import { withAnswer, type Household, type QuestionKey } from "./schemesetu/household";
 import { STATES } from "./schemesetu/states";
 
 const HouseholdCheck = dynamic(() => import("./schemesetu/HouseholdCheck").then((m) => m.HouseholdCheck), {
@@ -89,8 +89,8 @@ const SCHEMES_CHECKED = [
     name: "AB PM-JAY (Ayushman Bharat)",
     where: msg("Every state that takes part"),
     basis:
-      msg("Families listed under SECC-2011 or a state-verified database, ASHA / Anganwadi families, and everyone aged 70 or above. No income ceiling."),
-    decided: msg("Decided by three facts: someone aged 70 or above, an ASHA or Anganwadi worker or helper in the family, or what the official list says. We cannot look at the list for you."),
+      msg("Families listed under SECC-2011 or a state-verified database, ASHA / Anganwadi families, everyone aged 70 or above and, in Maharashtra, families with an Antyodaya ration card. No income ceiling."),
+    decided: msg("Decided by any of these: someone aged 70 or above, an ASHA or Anganwadi worker or helper in the family, an Antyodaya ration card in Maharashtra, or what the official list says. We cannot look at the list for you."),
     source: msg("PIB, written reply in the Lok Sabha, 28 Mar 2025"),
   },
   {
@@ -127,13 +127,15 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   const [healthWorker, setHealthWorker] = useState<Answer>("unknown");
   const [onList, setOnList] = useState<Answer>("unknown");
   const [rationCard, setRationCard] = useState<Answer>("unknown");
+  const [antyodaya, setAntyodaya] = useState<Answer>("unknown");
   const [specialGroup, setSpecialGroup] = useState<Answer>("unknown");
   const pmjayAnswers = {
     ...(senior === "unknown" ? {} : { has_member_aged_70_or_above: senior === "yes" }),
     ...(healthWorker === "unknown" ? {} : { is_asha_or_anganwadi_family: healthWorker === "yes" }),
-    // These three are always sent, so this check and the questions above it never disagree (ADR-068).
+    // These four are always sent, so this check and the questions above it never disagree (ADR-068).
     on_pmjay_list: onList === "unknown" ? "not_sure" : onList,
     maharashtra_ration_card: rationCard === "unknown" ? "not_sure" : rationCard,
+    antyodaya_ration_card: antyodaya === "unknown" ? "not_sure" : antyodaya,
     maharashtra_special_group: specialGroup === "unknown" ? "not_sure" : specialGroup,
   };
   const [hasChecked, setHasChecked] = useState(false);
@@ -158,6 +160,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   const household: Household = {
     location_state: state,
     has_maharashtra_ration_card: rationCard,
+    has_antyodaya_ration_card: antyodaya,
     in_maharashtra_special_group: specialGroup,
     has_member_aged_70_or_above: senior,
     is_asha_or_anganwadi_family: healthWorker,
@@ -168,7 +171,11 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
     api.reset();
     reasoningApi.reset();
     if (key === "location_state") setState(value);
-    if (key === "has_maharashtra_ration_card") setRationCard(value as Answer);
+    if (key === "has_maharashtra_ration_card") {
+      setRationCard(value as Answer);
+      setAntyodaya(withAnswer(household, key, value).has_antyodaya_ration_card);
+    }
+    if (key === "has_antyodaya_ration_card") setAntyodaya(value as Answer);
     if (key === "in_maharashtra_special_group") setSpecialGroup(value as Answer);
     if (key === "has_member_aged_70_or_above") setSenior(value as Answer);
     if (key === "is_asha_or_anganwadi_family") setHealthWorker(value as Answer);
@@ -229,7 +236,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
         </summary>
       <section className="case-panel bn-card" aria-labelledby="ss-form-title">
         <h3 id="ss-form-title">{tr("Your details")}</h3>
-        <p className="bn-fine">{tr("Your state and the five questions with “can decide” can change the result; they are the same answers as above. Income is recorded but never decides eligibility, because neither scheme sets an official income ceiling. Category and medical need are optional and not used to decide.")}</p>
+        <p className="bn-fine">{tr("Your state and the questions with “can decide” can change the result; they are the same answers as above. Income is recorded but never decides eligibility, because neither scheme sets an official income ceiling. Category and medical need are optional and not used to decide.")}</p>
         <div className="ds-grid">
           <div className="ds-field">
             <label className="input-label" htmlFor="ss-income">
@@ -304,6 +311,21 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
               ))}
             </select>
           </div>
+          {state === "Maharashtra" && rationCard === "yes" && (
+            <div className="ds-field">
+              <label className="input-label" htmlFor="ss-antyodaya">
+                {tr("Is it an Antyodaya ration card?")}
+                <span className="ds-optional">{tr("optional · can decide PM-JAY")}</span>
+              </label>
+              <select id="ss-antyodaya" className="select-field" value={antyodaya} onChange={(e) => changeAnswer("has_antyodaya_ration_card", e.target.value)}>
+                {ANSWERS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {tr(label)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="ds-field">
             <label className="input-label" htmlFor="ss-special-group">
               {tr("Is someone in your family in one of these Maharashtra groups?")}

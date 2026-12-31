@@ -49,6 +49,7 @@ def test_each_household_gets_the_answer_the_rules_give(name, state, card, senior
     found = outcomes(
         location_state=state, has_maharashtra_ration_card=card, has_member_aged_70_or_above=senior,
         is_asha_or_anganwadi_family=worker, on_pmjay_list=listed, in_maharashtra_special_group=False,
+        has_antyodaya_ration_card=False,
     )
     shown = {key: LETTER[found[key][0]] if key in found else "-" for key in (FAMILY, SENIOR, STATE_SCHEME)}
     assert shown == {FAMILY: family, SENIOR: aged, STATE_SCHEME: mjpjay}
@@ -58,10 +59,11 @@ STATES = ("Maharashtra", "Goa", "West Bengal")
 
 
 def every_household():
-    for state, card, special, senior, worker, listed in product((*STATES, None), *[YES_NO_UNKNOWN] * 5):
+    for state, card, special, senior, worker, listed, antyodaya in product((*STATES, None), *[YES_NO_UNKNOWN] * 6):
         yield HouseholdAnswers(
             location_state=state, has_maharashtra_ration_card=card, in_maharashtra_special_group=special,
             has_member_aged_70_or_above=senior, is_asha_or_anganwadi_family=worker, on_pmjay_list=listed,
+            has_antyodaya_ration_card=antyodaya,
         )
 
 
@@ -71,11 +73,14 @@ def answers_of(a):
 
 
 def test_no_household_is_told_something_the_cited_rules_do_not_say():
-    """The rules written out a second time, straight from the citations, for all 972 households."""
+    """The rules written out a second time, straight from the citations, for all 2916 households."""
     for a in every_household():
         got = {s.key: s.outcome for s in answers_of(a)}
-        covered = a.is_asha_or_anganwadi_family is True or a.on_pmjay_list is True
-        ruled_out = a.is_asha_or_anganwadi_family is False and a.on_pmjay_list is False
+        # Order of 28 July 2023, page 3: a family of the Antyodaya scheme, in the state.
+        three = (None if a.location_state is None else a.location_state == "Maharashtra", a.has_maharashtra_ration_card, a.has_antyodaya_ration_card)
+        antyodaya, not_antyodaya = all(x is True for x in three), any(x is False for x in three)
+        covered = a.is_asha_or_anganwadi_family is True or a.on_pmjay_list is True or antyodaya
+        ruled_out = a.is_asha_or_anganwadi_family is False and a.on_pmjay_list is False and not_antyodaya
         runs = a.location_state in ("Maharashtra", "Goa")  # West Bengal has no PM-JAY, and an unknown state may be West Bengal
         assert (got[FAMILY] == "QUALIFIES") == (covered and runs), a
         assert (got[FAMILY] == "DOES_NOT_QUALIFY") == ruled_out, a
@@ -88,7 +93,7 @@ def test_no_household_is_told_something_the_cited_rules_do_not_say():
 
 
 FACTS = (
-    "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
+    "location_state", "has_maharashtra_ration_card", "has_antyodaya_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above", "is_asha_or_anganwadi_family", "on_pmjay_list",
 )
 
 
@@ -155,7 +160,7 @@ def test_the_detailed_rule_check_never_contradicts_the_household_check():
                 has_member_aged_70_or_above=a.has_member_aged_70_or_above,
                 is_asha_or_anganwadi_family=a.is_asha_or_anganwadi_family,
                 maharashtra_ration_card=word[a.has_maharashtra_ration_card],
-                maharashtra_special_group=word[a.in_maharashtra_special_group],
+                maharashtra_special_group=word[a.in_maharashtra_special_group], antyodaya_ration_card=word[a.has_antyodaya_ration_card],
             ))
         }
         assert old["MJPJAY"] == new[STATE_SCHEME], a

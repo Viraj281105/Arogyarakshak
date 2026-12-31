@@ -14,17 +14,18 @@ from schemesetu.desk_visit import CarryItem, DeskQuestion, IfRefused, carry_list
 from schemesetu.household_questions import QuestionKey, open_questions
 from schemesetu.official_check import OFFICIAL_LIST_CHECK
 from schemesetu.places import place_of, takes_part_in_pmjay
-from schemesetu.thresholds import MJPJAY, PMJAY, PMJAY_STATE_NOT_IN, RETRIEVED_ON, Citation
+from schemesetu.thresholds import MJPJAY, PMJAY, PMJAY_ANTYODAYA, PMJAY_STATE_NOT_IN, RETRIEVED_ON, Citation
 
 SchemeKey = Literal["PMJAY_FAMILY", "PMJAY_AGED_70", "MJPJAY_FAMILY"]
 Step = Literal[
     "CHECK_OFFICIAL_LIST", "ASK_ABOUT_HEALTH_WORKER", "FIND_OUT_AGE", "SAY_STATE", "LOOK_FOR_RATION_CARD",
     "LOOK_AT_CARD_STATE", "BRING_DOMICILE_CERTIFICATE", "ASK_LIVING_ELSEWHERE", "ASK_ABOUT_SPECIAL_GROUP",
-    "ASK_WHETHER_STATE_TAKES_PART",
+    "ASK_WHETHER_STATE_TAKES_PART", "LOOK_FOR_ANTYODAYA",
 ]
 _STEPS: dict[rules.Because, Step] = {
     "LIST_NOT_CHECKED": "CHECK_OFFICIAL_LIST",
     "HEALTH_WORKER_NOT_KNOWN": "ASK_ABOUT_HEALTH_WORKER",
+    "ANTYODAYA_NOT_KNOWN": "LOOK_FOR_ANTYODAYA",
     "AGE_NOT_KNOWN": "FIND_OUT_AGE",
     "STATE_NOT_KNOWN": "SAY_STATE",
     "RATION_CARD_NOT_KNOWN": "LOOK_FOR_RATION_CARD",
@@ -45,6 +46,9 @@ class HouseholdAnswers(BaseModel):
 
     location_state: Optional[str] = Field(None, max_length=64, description="State the family lives in")
     has_maharashtra_ration_card: Optional[bool] = Field(None, description="The family has a ration card issued by Maharashtra")
+    has_antyodaya_ration_card: Optional[bool] = Field(
+        None, description="That ration card is an Antyodaya card. Counts only for a family that lives in Maharashtra"
+    )
     in_maharashtra_special_group: Optional[bool] = Field(
         None,
         description="Someone lives in a Maharashtra ashram school, orphanage, women's home or old-age home that the government runs "
@@ -93,13 +97,16 @@ def _answer(key: SchemeKey, name: str, ruling: rules.Ruling, sources: List[Citat
 
 def _scheme_answers(answers: HouseholdAnswers) -> List[SchemeAnswer]:
     listing_source, aged_70_source, senior_card_faq = PMJAY.citations
-    takes_part = takes_part_in_pmjay(answers.location_state)
+    takes_part, place = takes_part_in_pmjay(answers.location_state), place_of(answers.location_state)
+    antyodaya = rules.antyodaya_in_maharashtra(place, answers.has_maharashtra_ration_card, answers.has_antyodaya_ration_card)
+    ruling = rules.pmjay_family(answers.is_asha_or_anganwadi_family, answers.on_pmjay_list, antyodaya)
+    # The source that decides comes first: it is also the rule to show after a refusal.
+    family_sources = {"ANTYODAYA_FAMILY": [PMJAY_ANTYODAYA], "ANTYODAYA_NOT_KNOWN": [listing_source, PMJAY_ANTYODAYA]}
     family = _answer(
-        "PMJAY_FAMILY", PMJAY.scheme_name,
-        rules.pmjay_where_it_runs(rules.pmjay_family(answers.is_asha_or_anganwadi_family, answers.on_pmjay_list), takes_part),
-        [listing_source],
+        "PMJAY_FAMILY", PMJAY.scheme_name, rules.pmjay_where_it_runs(ruling, takes_part),
+        family_sources.get(ruling.because, [listing_source]),
     )
-    if family.because == "HEALTH_WORKER_FAMILY" and answers.on_pmjay_list is False:
+    if family.because in ("HEALTH_WORKER_FAMILY", "ANTYODAYA_FAMILY") and answers.on_pmjay_list is False:
         family.warning = "TOLD_NOT_LISTED"
     found = [family]
     aged_70 = rules.pmjay_where_it_runs(rules.pmjay_aged_70(answers.has_member_aged_70_or_above), takes_part)
@@ -108,9 +115,7 @@ def _scheme_answers(answers: HouseholdAnswers) -> List[SchemeAnswer]:
         if aged_70.outcome == "QUALIFIES":
             senior.warning = "CHOOSE_ONE_SCHEME"
         found.append(senior)
-    mjpjay = rules.mjpjay_family(
-        place_of(answers.location_state), answers.has_maharashtra_ration_card, answers.in_maharashtra_special_group
-    )
+    mjpjay = rules.mjpjay_family(place, answers.has_maharashtra_ration_card, answers.in_maharashtra_special_group)
     state_scheme = _answer("MJPJAY_FAMILY", MJPJAY.scheme_name, mjpjay, list(MJPJAY.citations))
     # The order: a family is checked for AB PM-JAY first (page 3, note 2) and is never in both schemes (page 4, clause 3).
     if family.outcome == "QUALIFIES" and mjpjay.outcome != "DOES_NOT_QUALIFY":

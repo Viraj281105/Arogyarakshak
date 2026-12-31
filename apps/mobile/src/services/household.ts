@@ -16,13 +16,16 @@ export type Source = components['schemas']['Citation'];
 export type Household = Readonly<Partial<Record<QuestionKey, string>>>;
 
 export const QUESTION_ORDER: readonly QuestionKey[] = [
-  'location_state', 'has_maharashtra_ration_card', 'in_maharashtra_special_group', 'has_member_aged_70_or_above', 'is_asha_or_anganwadi_family', 'on_pmjay_list',
+  'location_state', 'has_maharashtra_ration_card', 'has_antyodaya_ration_card', 'in_maharashtra_special_group', 'has_member_aged_70_or_above', 'is_asha_or_anganwadi_family', 'on_pmjay_list',
 ];
 
-/** The household with one answer changed; null means "I don't know". */
+/** The household with one answer changed; null means "I don't know". The kind of ration card goes when there is no such card. */
 export function withAnswer(household: Household, key: QuestionKey, value: string | null): Household {
-  const { [key]: _old, ...rest } = household;
-  return value === null ? rest : { ...rest, [key]: value };
+  const next: Partial<Record<QuestionKey, string>> = { ...household };
+  delete next[key];
+  if (key === 'has_maharashtra_ration_card' && value !== 'yes') delete next.has_antyodaya_ration_card;
+  if (value !== null) next[key] = value;
+  return next;
 }
 
 /** The answer to one question as the person reads it. */
