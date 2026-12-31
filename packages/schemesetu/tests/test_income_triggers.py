@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from schemesetu.agent import EligibilityRequest, check_eligibility
 from schemesetu.reasoning_agent import reason_about_eligibility
-from schemesetu.thresholds import MJPJAY, PMJAY, SCHEME_CRITERIA, format_inr
+from schemesetu.thresholds import MJPJAY, PMJAY, PMJAY_ANTYODAYA, SCHEME_CRITERIA, format_inr
 from schemesetu.triggers import IncomeProfile, evaluate_income_trigger
 
 
@@ -80,7 +80,8 @@ def test_results_carry_the_citations_they_rely_on():
     for result in check_eligibility(_request(120000, "Maharashtra")):
         criteria = PMJAY if result.scheme_name == PMJAY.scheme_name else MJPJAY
         assert result.criteria_provenance == criteria.provenance
-        assert [s.url for s in result.sources] == [c.url for c in criteria.citations]
+        extra = [PMJAY_ANTYODAYA] if criteria is PMJAY else []  # in Maharashtra the state's order decides PM-JAY too (ADR-082)
+        assert result.sources == criteria.citations + extra
         assert "Rs 1,20,000" in result.reason and "does not decide eligibility" in result.reason
 
 

@@ -21,6 +21,9 @@ raised it to Rs 5 lakh (page 1).
   The integrated scheme runs from 1 July 2024. The engine asks for the state, the ration card and
   the special groups of page 3.
 
+In Maharashtra the same order (page 3) also counts the families of the Antyodaya food scheme as AB
+PM-JAY families, so the engine asks a family there about the kind of ration card (ADR-082).
+
 Sources were retrieved on 2026-09-13 (the two PIB releases and the Jalna page) and on 2026-12-29
 (both orders of Maharashtra and the FAQ of the National Health Authority). The Marathi orders were
 read from the page images. What the MJPJAY order leaves open is in `verification_gaps`.
@@ -119,6 +122,11 @@ MJPJAY_PAPERS = MJPJAY_ORDER_2023.on(
     "certificate or a certificate from the tahsildar, and a photo identity card. Government and semi-government employees also "
     "sign a declaration that they used no other government health scheme. People in a special group show the identity card of "
     "their institution and a photo identity card.",
+)
+PMJAY_ANTYODAYA = MJPJAY_ORDER_2023.on(
+    "3",
+    "In Maharashtra the AB PM-JAY families are those in the SECC list, the families of the Antyodaya food scheme, and others that the "
+    "central government fixes on the state's recommendation. They get e-cards and are identified by them.",
 )
 MJPJAY_AROGYAMITRA = MJPJAY_ORDER_2023.on("4", "At least one Arogyamitra is appointed in every empanelled hospital.")
 MJPJAY_COMPLAINTS = MJPJAY_ORDER_2023.on(

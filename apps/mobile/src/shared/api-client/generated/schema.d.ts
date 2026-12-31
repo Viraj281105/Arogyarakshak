@@ -3447,6 +3447,11 @@ export interface components {
          */
         CaseIntakeEligibilityRequest: {
             /**
+             * Antyodaya Ration Card
+             * @description That ration card is an Antyodaya card. In Maharashtra it decides PM-JAY (order of 28 July 2023, page 3)
+             */
+            antyodaya_ration_card?: ("yes" | "no" | "not_sure") | null;
+            /**
              * Category
              * @description Social category
              * @default General
@@ -5017,6 +5022,11 @@ export interface components {
          */
         HouseholdAnswers: {
             /**
+             * Has Antyodaya Ration Card
+             * @description That ration card is an Antyodaya card. Counts only for a family that lives in Maharashtra
+             */
+            has_antyodaya_ration_card?: boolean | null;
+            /**
              * Has Maharashtra Ration Card
              * @description The family has a ration card issued by Maharashtra
              */
@@ -5050,7 +5060,7 @@ export interface components {
         /** HouseholdCheck */
         HouseholdCheck: {
             /** Ask At Desk */
-            ask_at_desk: ("ARE_WE_LISTED" | "CHECK_LIST_AGAIN" | "WHY_NOT_LISTED" | "HEALTH_WORKER_PROOF" | "CARD_AGED_70" | "WITHOUT_RATION_CARD" | "CARD_FROM_MAHARASHTRA" | "OTHER_PAPERS" | "TREATMENT_COVERED")[];
+            ask_at_desk: ("ARE_WE_LISTED" | "CHECK_LIST_AGAIN" | "WHY_NOT_LISTED" | "HEALTH_WORKER_PROOF" | "CARD_AGED_70" | "WITHOUT_RATION_CARD" | "ANTYODAYA_PMJAY_CARD" | "CARD_FROM_MAHARASHTRA" | "OTHER_PAPERS" | "TREATMENT_COVERED")[];
             /** Carry */
             carry: components["schemas"]["CarryItem"][];
             if_refused: components["schemas"]["IfRefused"];
@@ -5058,7 +5068,7 @@ export interface components {
              * Open Questions
              * @description Questions whose answer can still change a result, first one first
              */
-            open_questions: ("location_state" | "has_maharashtra_ration_card" | "in_maharashtra_special_group" | "has_member_aged_70_or_above" | "is_asha_or_anganwadi_family" | "on_pmjay_list")[];
+            open_questions: ("location_state" | "has_maharashtra_ration_card" | "has_antyodaya_ration_card" | "in_maharashtra_special_group" | "has_member_aged_70_or_above" | "is_asha_or_anganwadi_family" | "on_pmjay_list")[];
             /**
              * Rules Read On
              * @description Earliest day on which one of the official sources was read
@@ -5179,6 +5189,11 @@ export interface components {
         };
         /** IntakeEligibilityRequest */
         IntakeEligibilityRequest: {
+            /**
+             * Antyodaya Ration Card
+             * @description That ration card is an Antyodaya card. In Maharashtra it decides PM-JAY (order of 28 July 2023, page 3)
+             */
+            antyodaya_ration_card?: ("yes" | "no" | "not_sure") | null;
             /**
              * Category
              * @description Social category
@@ -6819,7 +6834,7 @@ export interface components {
              * Because
              * @enum {string}
              */
-            because: "ON_OFFICIAL_LIST" | "HEALTH_WORKER_FAMILY" | "NO_ROUTE_FOR_FAMILY" | "LIST_NOT_CHECKED" | "HEALTH_WORKER_NOT_KNOWN" | "MEMBER_AGED_70" | "NO_MEMBER_AGED_70" | "AGE_NOT_KNOWN" | "PMJAY_STATE_NOT_KNOWN" | "STATE_NOT_TAKING_PART" | "MAHARASHTRA_FAMILY" | "MAHARASHTRA_SPECIAL_GROUP" | "LIVES_ELSEWHERE" | "STATE_NOT_KNOWN" | "RATION_CARD_NOT_KNOWN" | "CARD_STATE_NOT_KNOWN" | "NO_RATION_CARD" | "CARD_BUT_LIVES_ELSEWHERE" | "SPECIAL_GROUP_NOT_KNOWN";
+            because: "ON_OFFICIAL_LIST" | "HEALTH_WORKER_FAMILY" | "ANTYODAYA_FAMILY" | "NO_ROUTE_FOR_FAMILY" | "LIST_NOT_CHECKED" | "HEALTH_WORKER_NOT_KNOWN" | "ANTYODAYA_NOT_KNOWN" | "MEMBER_AGED_70" | "NO_MEMBER_AGED_70" | "AGE_NOT_KNOWN" | "PMJAY_STATE_NOT_KNOWN" | "STATE_NOT_TAKING_PART" | "MAHARASHTRA_FAMILY" | "MAHARASHTRA_SPECIAL_GROUP" | "LIVES_ELSEWHERE" | "STATE_NOT_KNOWN" | "RATION_CARD_NOT_KNOWN" | "CARD_STATE_NOT_KNOWN" | "NO_RATION_CARD" | "CARD_BUT_LIVES_ELSEWHERE" | "SPECIAL_GROUP_NOT_KNOWN";
             /**
              * Key
              * @enum {string}
@@ -6838,7 +6853,7 @@ export interface components {
              * Step
              * @description The one step that can decide it. Set exactly when the outcome is ONE_STEP
              */
-            step?: ("CHECK_OFFICIAL_LIST" | "ASK_ABOUT_HEALTH_WORKER" | "FIND_OUT_AGE" | "SAY_STATE" | "LOOK_FOR_RATION_CARD" | "LOOK_AT_CARD_STATE" | "BRING_DOMICILE_CERTIFICATE" | "ASK_LIVING_ELSEWHERE" | "ASK_ABOUT_SPECIAL_GROUP" | "ASK_WHETHER_STATE_TAKES_PART") | null;
+            step?: ("CHECK_OFFICIAL_LIST" | "ASK_ABOUT_HEALTH_WORKER" | "FIND_OUT_AGE" | "SAY_STATE" | "LOOK_FOR_RATION_CARD" | "LOOK_AT_CARD_STATE" | "BRING_DOMICILE_CERTIFICATE" | "ASK_LIVING_ELSEWHERE" | "ASK_ABOUT_SPECIAL_GROUP" | "ASK_WHETHER_STATE_TAKES_PART" | "LOOK_FOR_ANTYODAYA") | null;
             /** @description The official check for that step, where a source for it is recorded */
             step_link?: components["schemas"]["Citation"] | null;
             /**

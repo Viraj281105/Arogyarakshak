@@ -16,10 +16,11 @@ def carry(**answers):
 
 
 def every_visit():
-    for state, *facts in product(("Maharashtra", "Goa", "West Bengal", None), *[(True, False, None)] * 5):
+    for state, *facts in product(("Maharashtra", "Goa", "West Bengal", None), *[(True, False, None)] * 6):
         yield visit(
             location_state=state, has_maharashtra_ration_card=facts[0], has_member_aged_70_or_above=facts[1],
             is_asha_or_anganwadi_family=facts[2], on_pmjay_list=facts[3], in_maharashtra_special_group=facts[4],
+            has_antyodaya_ration_card=facts[5],
         )
 
 

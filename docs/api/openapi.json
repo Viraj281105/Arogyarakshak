@@ -1842,6 +1842,23 @@
       "CaseIntakeEligibilityRequest": {
         "description": "Intake for /cases/{case_id}/eligibility (#23).\n\nincome, location_state and category are never derivable from a hospital bill, so\nthey remain required, direct user input. Only medical_need may be omitted — it is\nthen resolved from the case's Kadi-extracted diagnosis/procedure entities.",
         "properties": {
+          "antyodaya_ration_card": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That ration card is an Antyodaya card. In Maharashtra it decides PM-JAY (order of 28 July 2023, page 3)",
+            "title": "Antyodaya Ration Card"
+          },
           "category": {
             "default": "General",
             "description": "Social category",
@@ -5471,6 +5488,18 @@
       "HouseholdAnswers": {
         "description": "What the person said. None means \"I don't know\" or \"not asked yet\"; both are treated the same way.",
         "properties": {
+          "has_antyodaya_ration_card": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That ration card is an Antyodaya card. Counts only for a family that lives in Maharashtra",
+            "title": "Has Antyodaya Ration Card"
+          },
           "has_maharashtra_ration_card": {
             "anyOf": [
               {
@@ -5559,6 +5588,7 @@
                 "HEALTH_WORKER_PROOF",
                 "CARD_AGED_70",
                 "WITHOUT_RATION_CARD",
+                "ANTYODAYA_PMJAY_CARD",
                 "CARD_FROM_MAHARASHTRA",
                 "OTHER_PAPERS",
                 "TREATMENT_COVERED"
@@ -5584,6 +5614,7 @@
               "enum": [
                 "location_state",
                 "has_maharashtra_ration_card",
+                "has_antyodaya_ration_card",
                 "in_maharashtra_special_group",
                 "has_member_aged_70_or_above",
                 "is_asha_or_anganwadi_family",
@@ -5896,6 +5927,23 @@
       },
       "IntakeEligibilityRequest": {
         "properties": {
+          "antyodaya_ration_card": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not_sure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That ration card is an Antyodaya card. In Maharashtra it decides PM-JAY (order of 28 July 2023, page 3)",
+            "title": "Antyodaya Ration Card"
+          },
           "category": {
             "default": "General",
             "description": "Social category",
@@ -10106,9 +10154,11 @@
             "enum": [
               "ON_OFFICIAL_LIST",
               "HEALTH_WORKER_FAMILY",
+              "ANTYODAYA_FAMILY",
               "NO_ROUTE_FOR_FAMILY",
               "LIST_NOT_CHECKED",
               "HEALTH_WORKER_NOT_KNOWN",
+              "ANTYODAYA_NOT_KNOWN",
               "MEMBER_AGED_70",
               "NO_MEMBER_AGED_70",
               "AGE_NOT_KNOWN",
@@ -10169,7 +10219,8 @@
                   "BRING_DOMICILE_CERTIFICATE",
                   "ASK_LIVING_ELSEWHERE",
                   "ASK_ABOUT_SPECIAL_GROUP",
-                  "ASK_WHETHER_STATE_TAKES_PART"
+                  "ASK_WHETHER_STATE_TAKES_PART",
+                  "LOOK_FOR_ANTYODAYA"
                 ],
                 "type": "string"
               },

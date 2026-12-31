@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **SchemeSetu asks about the Antyodaya ration card** (ADR-082), on web and phone, only where it counts: a family in Maharashtra with a ration card from there. The state's order of 28 July 2023 counts these families as PM-JAY families.
+  Until now such a family heard "you do not qualify" when it had been told it is not on the official list.
+- API: `has_antyodaya_ration_card` in `POST /schemesetu/household-check`, `antyodaya_ration_card` in the `/schemesetu/eligibility` routes.
 - **DawaCheck says where to look for a cheaper generic** (ADR-081): for every medicine, on web and phone, the government's app Jan Aushadhi Sugam, its toll-free number, and the government's own dated figure on savings. The app holds no Jan Aushadhi prices, stock or shops, and says so.
 - The phone's single medicine check now shows what the server had to assume, and says when a medicine was only matched by similar spelling. Until now only the web did.
 - **Ready for NPPA's new prices in April 2027** (ADR-080). From 1 April a warning stands before the prices wherever a ceiling is shown, on web and phone, in the read-aloud summary and in the download pack: a price called above the ceiling may be within the new one.

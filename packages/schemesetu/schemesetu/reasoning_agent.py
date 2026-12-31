@@ -105,6 +105,15 @@ _CRITERIA_INDEX: List[dict] = [
     },
     {
         "scheme": PMJAY.scheme_name,
+        "criterion": "antyodaya_ration_card",
+        "rule": "In Maharashtra, families of the Antyodaya food scheme are covered (order of 28 July 2023, page 3)",
+        "determinative": True,
+        "value": lambda req: _three_way(req.antyodaya_ration_card, "not asked"),
+        "check": lambda req: _KNOWN.get(req.antyodaya_ration_card),
+        "applies": lambda req: req.antyodaya_ration_card is not None and _is_maharashtra(req) is not False,
+    },
+    {
+        "scheme": PMJAY.scheme_name,
         "criterion": "annual_income",
         "rule": _NO_INCOME_CEILING,
         "determinative": False,

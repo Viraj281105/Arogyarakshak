@@ -6,6 +6,7 @@ import pytest
 
 from schemesetu.household import HouseholdAnswers, _scheme_answers, check_household
 
+ANTYODAYA = "has_antyodaya_ration_card"  # asked only once the state and the ration card are known to be from Maharashtra
 ALL = [
     "location_state", "has_maharashtra_ration_card", "in_maharashtra_special_group", "has_member_aged_70_or_above",
     "is_asha_or_anganwadi_family", "on_pmjay_list",
@@ -44,11 +45,11 @@ def test_a_family_in_maharashtra_with_a_card_is_not_asked_about_special_groups()
 
 @pytest.mark.parametrize("state", ["Maharashtra", "Goa", "West Bengal", None])
 def test_a_question_whose_answer_changes_a_result_is_always_open(state):
-    for values in product((True, False, None), repeat=5):
-        a = HouseholdAnswers(location_state=state, **dict(zip(ALL[1:], values)))
+    for values in product((True, False, None), repeat=6):
+        a = HouseholdAnswers(location_state=state, **dict(zip([*ALL[1:], ANTYODAYA], values)))
         check = check_household(a)
         now = [(s.key, s.outcome) for s in check.schemes]
-        for fact in ALL:
+        for fact in [*ALL, ANTYODAYA]:
             if getattr(a, fact) is not None:
                 assert fact not in check.open_questions
                 continue
@@ -56,7 +57,9 @@ def test_a_question_whose_answer_changes_a_result_is_always_open(state):
             changes = any(
                 [(s.key, s.outcome) for s in _scheme_answers(a.model_copy(update={fact: x}))] != now for x in answers
             )
-            if changes:
+            if changes and fact == ANTYODAYA and not (state == "Maharashtra" and a.has_maharashtra_ration_card):
+                assert {"location_state", "has_maharashtra_ration_card"} & set(check.open_questions), a  # one of these comes first
+            elif changes:
                 assert fact in check.open_questions, (a, fact)
 
 

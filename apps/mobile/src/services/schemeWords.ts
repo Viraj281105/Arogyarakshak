@@ -32,6 +32,11 @@ export const QUESTIONS: Record<QuestionKey, { ask: string; hint: string; short: 
     hint: msg('Look for the name of the state on the card. We do not ask for its number.'),
     short: msg('Ration card from Maharashtra'),
   },
+  has_antyodaya_ration_card: {
+    ask: msg('Is it an Antyodaya ration card?'),
+    hint: msg('Look for the word “Antyodaya”, “अंत्योदय” or “AAY” on the card. We do not ask for its number.'),
+    short: msg('Antyodaya ration card'),
+  },
   in_maharashtra_special_group: {
     ask: msg('Is someone in your family in one of these Maharashtra groups?'),
     hint: msg("Someone living in an ashram school, orphanage, women's home or old-age home that the government runs or recognises; a journalist recognised by the state information office; or a construction worker registered with the state welfare board."),
@@ -69,9 +74,11 @@ export const OUTCOME: Record<SchemeAnswer['outcome'], { label: string; badge: Ba
 export const BECAUSE: Record<SchemeAnswer['because'], string> = {
   ON_OFFICIAL_LIST: msg('You were told your family is on the official PM-JAY list. Families on the list are covered.'),
   HEALTH_WORKER_FAMILY: msg('Someone in your family is an ASHA, Anganwadi worker or helper. Their families are covered.'),
-  NO_ROUTE_FOR_FAMILY: msg('You were told your family is not on the official list, and nobody in it is an ASHA, Anganwadi worker or helper. The official sources we read name no other way for a whole family.'),
+  ANTYODAYA_FAMILY: msg("Your family lives in Maharashtra and has an Antyodaya ration card. The state's order of 28 July 2023 counts these families as PM-JAY families."),
+  NO_ROUTE_FOR_FAMILY: msg('You were told your family is not on the official list, and none of the other ways for a whole family fits: an ASHA, Anganwadi worker or helper in the family or, in Maharashtra, an Antyodaya ration card.'),
   LIST_NOT_CHECKED: msg('Only the official PM-JAY list can show whether your family is covered, and we cannot look at it.'),
   HEALTH_WORKER_NOT_KNOWN: msg('Your family is not on the official list, but the family of an ASHA, Anganwadi worker or helper is also covered.'),
+  ANTYODAYA_NOT_KNOWN: msg('Your family is not on the official list, but a family that lives in Maharashtra and has an Antyodaya ration card is also covered. We do not know yet whether yours has one.'),
   MEMBER_AGED_70: msg('Everyone aged 70 or above is covered, whatever their income. This is for that member, not for the whole family.'),
   NO_MEMBER_AGED_70: msg('Nobody in your family is aged 70 or above.'),
   AGE_NOT_KNOWN: msg('Everyone aged 70 or above is covered, whatever their income. We do not know yet whether someone in your family is.'),
@@ -91,6 +98,7 @@ export const BECAUSE: Record<SchemeAnswer['because'], string> = {
 export const STEP: Record<NonNullable<SchemeAnswer['step']>, string> = {
   CHECK_OFFICIAL_LIST: msg('Check the official list on the site below, or ask the help desk at a government hospital: “Is our family on the PM-JAY list?”'),
   ASK_ABOUT_HEALTH_WORKER: msg('Ask in your family whether anyone is an ASHA, Anganwadi worker or helper.'),
+  LOOK_FOR_ANTYODAYA: msg('Look at your ration card: is it an Antyodaya (AAY) card from Maharashtra?'),
   FIND_OUT_AGE: msg('Find out the date of birth of the oldest person in your family.'),
   SAY_STATE: msg('Say which state your family lives in.'),
   LOOK_FOR_RATION_CARD: msg('Find out whether your family has a ration card issued by Maharashtra.'),
@@ -147,6 +155,7 @@ export const ASK: Record<HouseholdCheckResult['ask_at_desk'][number], string> = 
   CHECK_LIST_AGAIN: msg('We were told we are not on the PM-JAY list. Can you check again, for each member of the family?'),
   WHY_NOT_LISTED: msg('Someone in our family is an ASHA, Anganwadi worker or helper. Why are we not on the list, and how is that put right?'),
   HEALTH_WORKER_PROOF: msg('Which paper shows that a family member is an ASHA, Anganwadi worker or helper?'),
+  ANTYODAYA_PMJAY_CARD: msg('We live in Maharashtra and have an Antyodaya ration card. How do we get our PM-JAY card?'),
   CARD_AGED_70: msg('How does the member aged 70 or above get their own PM-JAY card, and what do you need for it?'),
   WITHOUT_RATION_CARD: msg('We live in Maharashtra but have no ration card from there. Do you accept our domicile certificate or a certificate from the tahsildar?'),
   CARD_FROM_MAHARASHTRA: msg('Our ration card is from Maharashtra, but we live in another state. Does MJPJAY cover us?'),
