@@ -76,7 +76,7 @@ export interface ListenCopy {
     within: Register;
     cannotCompare: Register;
     outdated: Register;
-    genericListed: Register;
+    whereGeneric: Register;
   };
   appeal: {
     found: Register;
@@ -201,9 +201,9 @@ export const listenCopy: Record<Language, ListenCopy> = {
         standard: "The prices used here are out of date, so check the new ceiling before you object.",
         simple: "These limits are old. Check the new limit before you complain.",
       },
-      genericListed: {
-        standard: "A generic alternative is listed on the screen.",
-        simple: "A cheaper generic medicine is shown on the screen.",
+      whereGeneric: {
+        standard: "The screen also says where to look for a cheaper generic.",
+        simple: "The screen also says where to look for a cheaper medicine of the same kind.",
       },
     },
     appeal: {
@@ -348,9 +348,9 @@ export const listenCopy: Record<Language, ListenCopy> = {
         standard: "यहाँ उपयोग किए गए मूल्य पुराने हैं, इसलिए आपत्ति से पहले नया अधिकतम मूल्य जाँचें।",
         simple: "ये सीमाएँ पुरानी हैं। शिकायत से पहले नई सीमा जाँचें।",
       },
-      genericListed: {
-        standard: "स्क्रीन पर एक जेनेरिक विकल्प दिखाया गया है।",
-        simple: "स्क्रीन पर सस्ती जेनेरिक दवा दिखाई गई है।",
+      whereGeneric: {
+        standard: "स्क्रीन पर यह भी लिखा है कि सस्ती जेनेरिक दवा कहाँ ढूँढें।",
+        simple: "स्क्रीन पर यह भी लिखा है कि इसी तरह की सस्ती दवा कहाँ ढूँढें।",
       },
     },
     appeal: {
@@ -495,9 +495,9 @@ export const listenCopy: Record<Language, ListenCopy> = {
         standard: "येथे वापरलेल्या किमती जुन्या आहेत, म्हणून आक्षेप घेण्यापूर्वी नवी कमाल किंमत तपासा.",
         simple: "या मर्यादा जुन्या आहेत. तक्रार करण्यापूर्वी नवी मर्यादा तपासा.",
       },
-      genericListed: {
-        standard: "स्क्रीनवर जेनेरिक पर्याय दाखवला आहे.",
-        simple: "स्क्रीनवर स्वस्त जेनेरिक औषध दाखवले आहे.",
+      whereGeneric: {
+        standard: "स्वस्त जेनेरिक औषध कुठे शोधावे हेही स्क्रीनवर लिहिले आहे.",
+        simple: "अशाच प्रकारचे स्वस्त औषध कुठे शोधावे हेही स्क्रीनवर लिहिले आहे.",
       },
     },
     appeal: {

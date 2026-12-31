@@ -32,6 +32,10 @@ export interface DawaCheckBenchmarkResponse {
   billed_unit_price?: number | null;
   unit_label?: string;
   comparison_note?: string | null;
+  /** 'fuzzy_phonetic': matched by similar spelling only, so it may be another medicine. */
+  match_method?: string;
+  /** What the server had to assume, in English. */
+  assumption_note?: string | null;
   generic_substitute_available: boolean;
   generic_substitute_store_info: string;
   /** Which prices were used, with their dates. */

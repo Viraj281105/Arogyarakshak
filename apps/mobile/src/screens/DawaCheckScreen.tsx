@@ -15,9 +15,11 @@ import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { createRequestGuard } from '../services/caseProcessing';
 import { BASIS_OPTIONS, PriceBasis, buildBenchmarkRequest, describePriceCheck } from '../services/priceCheck';
+import { searchFor } from '../services/janAushadhi';
 import { outdatedNote, priceListNote } from '../services/priceList';
 import { tr, msg } from '../translations/tr';
 import { BillCheck } from './dawacheck/BillCheck';
+import { JanAushadhi } from './dawacheck/JanAushadhi';
 
 interface QuickSample {
   name: string;
@@ -283,17 +285,9 @@ export const DawaCheckScreen: React.FC = () => {
             {price.reason && <Text style={{ color: colors.statusWarning, fontSize: typography.sizes.xs }}>{price.reason}</Text>}
             {price.basisNote && <Text style={{ color: colors.textMuted, fontSize: typography.sizes.xs }}>{price.basisNote}</Text>}
           </View>
-
-          {/* Generic Substitute Notice */}
-          {result.generic_substitute_available && (
-            <View style={[styles.genericCard, { borderColor: colors.statusSuccess, backgroundColor: colors.evidenceVerifiedBg }]}>
-              <Text style={{ color: colors.statusSuccess, fontWeight: '700', fontSize: 13, marginBottom: 4 }}>
-                {m.genericAvailable}
-              </Text>
-              <Text style={{ color: colors.textPrimary, fontSize: 12, lineHeight: 18 }}>
-                {result.generic_substitute_store_info}
-              </Text>
-            </View>
+          {result.assumption_note && <Notice>{result.assumption_note}</Notice>}
+          {result.match_method === 'fuzzy_phonetic' && (
+            <Notice>{tr('Matched by spelling similarity to “{active_ingredient}” — check this is the same medicine.', { active_ingredient: result.active_ingredient })}</Notice>
           )}
 
           {/* Dataset Provenance Disclosure */}
@@ -304,6 +298,8 @@ export const DawaCheckScreen: React.FC = () => {
       )}
 
       <BillCheck key={caseId ?? 'no-case'} caseId={caseId} ready={proc.ready} />
+
+      <JanAushadhi medicine={searchFor(result)} />
 
       {/* Prescription Shorthand Translator (#97) */}
       <Card style={{ marginBottom: spacing.md }}>
@@ -370,6 +366,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(128,128,128,0.18)' },
   statItem: { alignItems: 'center', flex: 1 },
-  genericCard: { borderLeftWidth: 3, padding: 10, borderRadius: 6, marginTop: 8 },
   advisoryCard: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
 });

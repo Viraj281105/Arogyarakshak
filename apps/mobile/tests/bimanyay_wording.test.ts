@@ -85,6 +85,12 @@ describe('mobile DawaCheck says which ceiling prices it used', () => {
     }
   });
 
+  it('passes on what the server assumed, and says when a name was only matched by its spelling', () => {
+    const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'DawaCheckScreen.tsx'), 'utf8');
+    assert.match(screen, /result\.assumption_note && <Notice>/);
+    assert.match(screen, /result\.match_method === 'fuzzy_phonetic' && \(?\s*<Notice>/);
+  });
+
   it('claims neither a generic dispensing duty nor bioequivalence', () => {
     const m = translations.en.modules.dawacheck;
     assert.doesNotMatch(`${m.desc} ${m.statutoryNoticeBody}`, /bioequivalent|required to dispense|punishable/i);

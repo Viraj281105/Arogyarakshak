@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **DawaCheck says where to look for a cheaper generic** (ADR-081): for every medicine, on web and phone, the government's app Jan Aushadhi Sugam, its toll-free number, and the government's own dated figure on savings. The app holds no Jan Aushadhi prices, stock or shops, and says so.
+- The phone's single medicine check now shows what the server had to assume, and says when a medicine was only matched by similar spelling. Until now only the web did.
 - **Ready for NPPA's new prices in April 2027** (ADR-080). From 1 April a warning stands before the prices wherever a ceiling is shown, on web and phone, in the read-aloud summary and in the download pack: a price called above the ceiling may be within the new one.
   The dates and the size of the list now come from the list itself, so an installed phone app needs no update when the server gets the new prices.
 - Loading the new orders is scripted: a draft of the table of orders, checks that stop on last year's notes, and a page with every price that did not move with the others. Steps in `docs/operations/nppa-yearly-reload.md`. Tried with the orders of 2026 and invented ones, not with a real second year.

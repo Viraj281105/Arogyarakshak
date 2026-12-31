@@ -1650,8 +1650,8 @@ def test_dawacheck_result_declares_its_provenance():
     assert data["data_source"] == REFERENCE_SOURCE
     assert data["prices_from"] == PRICES_FROM.isoformat() and data["latest_order"] == LATEST_ORDER.isoformat()
     assert data["reference_entry_count"] > 0
-    # Availability must be derived from the reference entry, not asserted unconditionally.
-    assert data["generic_substitute_available"] is True
+    # No list of Jan Aushadhi products is held, so nothing is called available (ADR-081).
+    assert data["generic_substitute_available"] is False
     assert data["generic_substitute_store_info"]
 
 

@@ -181,7 +181,6 @@ export interface MobileTranslations {
       fairPrice: string;
       nppaCap: string;
       deviation: string;
-      genericAvailable: string;
       statutoryNoticeTitle: string;
       statutoryNoticeBody: string;
       dataSourceNotice: string;
@@ -359,7 +358,7 @@ export const translations: Record<Language, MobileTranslations> = {
       dawacheck: {
         ...sharedCommon.en.modules.dawacheck,
         title: 'DawaCheck',
-        desc: "Compare a medicine price with the NPPA ceiling and see whether a generic may be stocked at Jan Aushadhi Kendras.",
+        desc: "Compare a medicine price with the NPPA ceiling and see where to look for a cheaper generic.",
         statutory: 'NPPA Schedule-I DPCO 2013',
         cta: 'Check Medicine Pricing',
         cardTitle: 'NPPA Schedule-I Ceiling Rate Check',
@@ -373,7 +372,6 @@ export const translations: Record<Language, MobileTranslations> = {
         fairPrice: 'Fair Price Compliant',
         nppaCap: 'NPPA Ceiling Cap',
         deviation: 'Deviation',
-        genericAvailable: 'Low-Cost Generic Substitute Available (Jan Aushadhi)',
         statutoryNoticeTitle: 'Statutory Consumer Right (DPCO 2013)',
         statutoryNoticeBody: "Under the Drugs (Prices Control) Order, 2013, a scheduled medicine may not be sold above its notified ceiling price plus applicable tax. You can report suspected overcharging to NPPA on 1800 111 255.",
         dataSourceNotice: "Few brand names are known here, so type the ingredient printed on the pack. A medicine that is not found may still have a ceiling.",
@@ -546,7 +544,7 @@ export const translations: Record<Language, MobileTranslations> = {
       dawacheck: {
         ...sharedCommon.hi.modules.dawacheck,
         title: 'दवाचेक',
-        desc: "दवा की कीमत NPPA अधिकतम सीमा से मिलाएँ और देखें कि जन औषधि केंद्र पर जेनेरिक मिल सकता है या नहीं।",
+        desc: "दवा की कीमत NPPA अधिकतम सीमा से मिलाएँ और देखें कि सस्ती जेनेरिक दवा कहाँ ढूँढें।",
         statutory: 'एनपीपीए अनुसूची-I डीपीसीओ 2013',
         cta: 'दवा की कीमत जांचें',
         cardTitle: 'एनपीपीए अनुसूची-I मूल्य सीमा जांच',
@@ -560,7 +558,6 @@ export const translations: Record<Language, MobileTranslations> = {
         fairPrice: 'उचित वैधानिक मूल्य',
         nppaCap: 'एनपीपीए मूल्य सीमा',
         deviation: 'अंतर',
-        genericAvailable: 'कम लागत वाला जेनेरिक विकल्प उपलब्ध (जन औषधि)',
         statutoryNoticeTitle: 'वैधानिक उपभोक्ता अधिकार (डीपीसीओ 2013)',
         statutoryNoticeBody: "ड्रग्स (प्राइस कंट्रोल) ऑर्डर, 2013 के तहत अनुसूचित दवा अपनी अधिसूचित अधिकतम कीमत और लागू कर से अधिक पर नहीं बेची जा सकती। अधिक वसूली का संदेह हो तो NPPA को 1800 111 255 पर बताएँ।",
         dataSourceNotice: "यहाँ थोड़े ही ब्रांड नाम हैं, इसलिए पैक पर छपा घटक लिखें। जो दवा नहीं मिली, उसका भी अधिकतम मूल्य हो सकता है।",
@@ -733,7 +730,7 @@ export const translations: Record<Language, MobileTranslations> = {
       dawacheck: {
         ...sharedCommon.mr.modules.dawacheck,
         title: 'दवाचेक',
-        desc: "औषधाची किंमत NPPA कमाल मर्यादेशी जुळवा आणि जन औषधी केंद्रात जेनेरिक मिळू शकते का ते पाहा.",
+        desc: "औषधाची किंमत NPPA कमाल मर्यादेशी जुळवा आणि स्वस्त जेनेरिक औषध कुठे शोधावे ते पाहा.",
         statutory: 'एनपीपीए अनुसूची-१ डीपीसीओ २०१३',
         cta: 'औषधांची किंमत तपासा',
         cardTitle: 'एनपीपीए अनुसूची-१ कमाल दर पडताळणी',
@@ -747,7 +744,6 @@ export const translations: Record<Language, MobileTranslations> = {
         fairPrice: 'योग्य शासकीय दर',
         nppaCap: 'एनपीपीए कमाल मर्यादा',
         deviation: 'फरक',
-        genericAvailable: 'परवडणारा जेनेरिक पर्याय उपलब्ध (जन औषधी)',
         statutoryNoticeTitle: 'वैधानिक ग्राहक हक्क (डीपीसीओ २०१३)',
         statutoryNoticeBody: "औषधे (किंमत नियंत्रण) आदेश, 2013 नुसार अनुसूचित औषध अधिसूचित कमाल किंमत अधिक लागू कर यापेक्षा जास्त दराने विकता येत नाही. जास्त आकारणीचा संशय असल्यास NPPA ला 1800 111 255 वर कळवा.",
         dataSourceNotice: "येथे थोडीच ब्रँड नावे आहेत, म्हणून पॅकवर छापलेला घटक लिहा. न सापडलेल्या औषधालाही कमाल किंमत असू शकते.",

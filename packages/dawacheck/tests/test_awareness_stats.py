@@ -46,7 +46,7 @@ def test_benchmark_medicine_records_a_generic_shown_event_without_brand_or_price
     key = BRANDS[0].aliases[0]
     with caplog.at_level(logging.INFO, logger="DawaCheck.Awareness"):
         result = checker.benchmark_medicine(key, 999.0, price_basis="per_unit")
-    assert result is not None and result.generic_substitute_available
+    assert result is not None and "Jan Aushadhi" in result.generic_substitute_store_info
     totals = AWARENESS_STATS.totals()
     assert totals["generic_shown"] == 1
     awareness_logs = " ".join(r.getMessage() for r in caplog.records if r.name == "DawaCheck.Awareness")

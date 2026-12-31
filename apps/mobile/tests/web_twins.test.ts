@@ -7,6 +7,7 @@ import { join } from 'node:path';
  *  The part named here must be the same; the quotes may differ. */
 const TWINS = [
   ['lib/medicineBill.ts', 'services/medicineBill.ts', /^export [^]*/m],
+  ['lib/janAushadhi.ts', 'services/janAushadhi.ts', /^export [^]*/m],
   ['lib/priceList.ts', 'services/priceList.ts', /^export [^]*/m],
   ['lib/policyClause.ts', 'services/policyClause.ts', /^const PROBLEMS[^]*?^};/m],
   ['lib/policyClause.ts', 'services/policyClause.ts', /^const FOUND[^]*/m],

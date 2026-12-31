@@ -14,12 +14,14 @@ import { ListenSummary } from "../ListenSummary";
 import { buildMedicineSummary } from "../../lib/listenSummaries";
 import { StatePanel } from "../clinical/StatePanel";
 import { LazyModulePlan } from "../actions/LazyModulePlan";
+import { JanAushadhi } from "./dawacheck/JanAushadhi";
 import { PriceBar } from "./dawacheck/PriceBar";
 import { LazyPanel } from "../LazyPanel";
 import { CapsuleIllustration, TabletsIllustration } from "../illustrations/Illustrations";
 import { StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { LOCALE, msg } from "../../i18n/format";
+import { searchFor } from "../../lib/janAushadhi";
 import { outdatedNote, priceListNote, type PriceListFacts } from "../../lib/priceList";
 
 const BillCheckPanel = dynamic(() => import("./dawacheck/BillCheckPanel").then((m) => m.BillCheckPanel), {
@@ -29,8 +31,6 @@ const BillCheckPanel = dynamic(() => import("./dawacheck/BillCheckPanel").then((
 // --- API Response Type (matching backend MedicineBenchmark schema) ---
 interface MedicineBenchmarkResponse extends PriceCheck, PriceListFacts {
   brand_name: string;
-  generic_substitute_available: boolean;
-  generic_substitute_store_info: string;
   /** Which prices were used, with their dates. */
   data_source: string;
   /** "Why am I seeing this?" trail (ADR-017). */
@@ -317,20 +317,12 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
                 verdict: price.verdict,
                 billedUnitPrice: result.billed_unit_price,
                 ceilingUnitPrice: result.max_price_with_gst ?? result.nppa_ceiling_price,
-                genericAvailable: result.generic_substitute_available,
                 pricesOutdated: result.reference_outdated,
               },
               currentLang
             )}
           />
           <ExplainTrail explanation={result.explanation} lang={currentLang} />
-
-          {/* Generic Substitute Info */}
-          {result.generic_substitute_available && (
-            <div className="dc-generic">
-              <strong>{tr("Generic alternative (from DawaCheck's reference data):")}</strong> {result.generic_substitute_store_info}
-            </div>
-          )}
 
           {/* Dataset Provenance Disclosure */}
           <p className="bn-fine">{priceListNote(result, tr, LOCALE[currentLang])} {t.dataSourceNotice}</p>
@@ -339,6 +331,8 @@ export const DawaCheckView: React.FC<DawaCheckViewProps> = ({ currentLang, caseI
 
       {result && <LazyModulePlan module="dawacheck" result={result} caseId={caseId} />}
       </div>
+
+      <JanAushadhi medicine={wholeBill ? undefined : searchFor(result)} />
 
       {/* law_library.json lists DPCO 2013 Para 14(1) as not verified against a primary source. */}
       <p className="dc-legal">

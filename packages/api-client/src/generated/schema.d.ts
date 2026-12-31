@@ -4521,9 +4521,16 @@ export interface components {
              */
             dosage_normalized: boolean;
             explanation?: components["schemas"]["Explanation"] | null;
-            /** Generic Substitute Available */
+            /**
+             * Generic Substitute Available
+             * @description Always false: no list of Jan Aushadhi products is held, so none is called available (ADR-081). Kept for installed apps.
+             * @default false
+             */
             generic_substitute_available: boolean;
-            /** Generic Substitute Store Info */
+            /**
+             * Generic Substitute Store Info
+             * @description Where to ask for a cheaper generic. States no price and no stock.
+             */
             generic_substitute_store_info: string;
             /** Is Overcharged */
             is_overcharged: boolean | null;
@@ -5403,9 +5410,16 @@ export interface components {
              * @default false
              */
             dosage_normalized: boolean;
-            /** Generic Substitute Available */
+            /**
+             * Generic Substitute Available
+             * @description Always false: no list of Jan Aushadhi products is held, so none is called available (ADR-081). Kept for installed apps.
+             * @default false
+             */
             generic_substitute_available: boolean;
-            /** Generic Substitute Store Info */
+            /**
+             * Generic Substitute Store Info
+             * @description Where to ask for a cheaper generic. States no price and no stock.
+             */
             generic_substitute_store_info: string;
             /** Is Overcharged */
             is_overcharged: boolean | null;

@@ -233,8 +233,7 @@ def _with_brands(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if len(found) != 1:
             raise ValueError(f"{len(found)} rows of the price list are {brand.name} {brand.strength} {brand.form}")
         record = records[found[0]]
-        note = f"A generic {_label(brand.name, 'Tablet', brand.strength)} may be stocked at PMBJP Jan Aushadhi Kendras. Check the current price there."
-        records[found[0]] = {**record, "aliases": (*record["aliases"], *brand.aliases), "generic_info": note}
+        records[found[0]] = {**record, "aliases": (*record["aliases"], *brand.aliases), "our_brand": True}
     return records
 
 

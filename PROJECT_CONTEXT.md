@@ -20,8 +20,9 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-31, plan item M7, ready for the prices of April 2027 — branch `feat/dawacheck-price-reload`):** the reload of NPPA's orders is drafted, checked and compared by script, the list carries its own dates into every answer,
-  and from 1 April a warning stands before the prices everywhere (ADR-080). The new prices themselves wait for NPPA. Details in section 8. Next: M6, Jan Aushadhi.
+- **Newest (2026-12-31, plan item M6, Jan Aushadhi — branch `feat/dawacheck-jan-aushadhi`):** a card on the DawaCheck screen points to the government's app and helpline for a cheaper generic. Their price list, their shop list and even a link to their site need written permission (ADR-081); the request is drafted in `docs/operations/jan-aushadhi-permission.md`, not sent.
+- **Before that (2026-12-31, plan item M7, ready for the prices of April 2027 — branch `feat/dawacheck-price-reload`, merged as PR 286):** the reload of NPPA's orders is drafted, checked and compared by script, the list carries its own dates into every answer,
+  and from 1 April a warning stands before the prices everywhere (ADR-080). The new prices themselves wait for NPPA. Details in section 8.
 - **Before that (2026-12-30, salt names — branch `feat/dawacheck-salt-names`, PR 285):** the price check finds "Metformin Hydrochloride" as "Metformin", for 122 medicines, only in known pairs (ADR-079). The rule is from the national list's own report;
   the pairs are the team's and no pharmacist has checked them. Details in section 8. Next: the rest of M, S, P and K in January; M2 waits for a download by hand.
 - **Before that (2026-12-30, plan item M4, medicines from a photo — branch `feat/dawacheck-strip-photo`, merged as PR 284):** DawaCheck fills a bill line from a photo of a strip or a printed prescription, and the person ticks name, strength
@@ -148,7 +149,7 @@ flowchart TD
 2. **DaaviSetu (`packages/daavisetu`)**: Pre-claim automation pre-populating cashless pre-authorization forms and reimbursement claim packages for major private insurers.
 3. **BimaNyay (`packages/bimanyay`)**: Post-denial dispute engine auditing claim repudiations against the **IRDAI Master Circular (May 29, 2024)**; auto-generates 3-tier appeals (GRO, Bima Bharosa, Ombudsman Form VI) and tracks statutory SLAs.
 4. **SchemeSetu (`packages/schemesetu`)**: Reports provisional **PMJAY** (national) and **MJPJAY** (Maharashtra) eligibility from official criteria cited in `schemesetu/thresholds.py`. Income is non-determinative (neither scheme defines an income ceiling); PMJAY is always `ambiguous` because its criteria (SECC-2011 listing, ASHA/AWW/AWH family, age 70+) are not collected. Empanelled-hospital location is *(planned — not implemented)*.
-5. **DawaCheck (`packages/dawacheck`)**: Verifies medicine MRP against NPPA Schedule-I price control caps; recommends low-cost bioequivalent generic substitutes at PMBJP Jan Aushadhi Kendras.
+5. **DawaCheck (`packages/dawacheck`)**: Verifies medicine MRP against NPPA Schedule-I price control caps; says where to look for a cheaper generic (ADR-081).
 6. **Kadi (`packages/kadi`)**: Central shared intelligence layer providing unified document parsing, entity resolution (edit distance, rule-based cross-script phonetics, optional **IndicSBERT** semantic matching; **IndicXlit** is not used — see ADR-006), ABDM FHIR bundle import, a case graph projection and consent-bounded module auto-triggering.
 
 ---
@@ -265,6 +266,14 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-31) — DawaCheck: Jan Aushadhi (M6, branch `feat/dawacheck-jan-aushadhi`)
+- **Rule to keep:** no link to janaushadhi.gov.in and no copy of its lists before permission; `apps/web/tests/jan_aushadhi.test.ts` guards web and phone. Nothing is called available: `generic_substitute_available` is always false.
+- **Where:** twin files `janAushadhi.ts` (web `lib`, phone `services`), component `dawacheck/JanAushadhi.tsx` in each app, `where_to_ask` in `checker.py`. The marker of our own 11 brands in the table is now `our_brand` (was `generic_info`).
+- **Also:** the phone's single check dropped the server's notes on assumptions and on a match by spelling; it shows both now, and the card does not name a medicine found by spelling only. The drawing beside "Check any medicine by name" filled the whole panel on the web; now 56 px.
+- **Tried:** web (English, Hindi, Marathi) and the phone's browser build at 390 px. **Not tried:** the buttons on a real phone (app store, dialler). Hindi and Marathi unreviewed.
+- **Size:** Android bundle 2,280,440 B of 2,300,000 B; web `/app/settings` 169.04 KB of 170.
+- **Open:** the owner sends the request. Issue 74 (shop finder by PIN code) waits for it.
 
 ### Task (2026-12-31) — DawaCheck: ready for April 2027 (M7, branch `feat/dawacheck-price-reload`, on top of the salt names)
 - **In April:** follow `docs/operations/nppa-yearly-reload.md`. Scripts: `import_nppa_prices.py` (`--draft`, `--write`, `--old`), `nppa_draft_orders.py`, `nppa_list_changes.py`, `nppa_readings.py`.

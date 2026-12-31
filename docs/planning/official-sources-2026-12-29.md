@@ -23,7 +23,7 @@ G = https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/
 | 1d | N`review-c-56263ac8b10f391f7b488b31dc53dc73.pdf`; N`corrigendum-d66440bd8a33ef9ea4757578be5bf2af.pdf` (corrects 1584) | 1.5 + 0.4 MB, listed 1 June | M1 | **Scans; read by hand** |
 | 1e | Cancer-drug margin cap, S.O. 5690(E): N`277271-17-10-2026.pdf` | 1.35 MB, 17 Oct | M1 | Current |
 | 2 | Common Drug Codes for India, flat files: https://www.nrces.in/services/national-releases | Release 15 Dec 2026; 94,587 brands linked to generics; size not shown | M2 | **Licence is inside the package and unread.** Download has a CAPTCHA, so do it by hand |
-| 3a | Jan Aushadhi prices: https://janaushadhi.gov.in/product-portfolio/product-mrp-list | 2,453 products, undated | M6 | Reuse needs permission by email (janaushadhi.gov.in/copyright). Link only until then |
+| 3a | Jan Aushadhi prices: https://janaushadhi.gov.in/product-portfolio/product-mrp-list | 2,453 products, undated | M6 | Reuse needs permission by email (janaushadhi.gov.in/copyright). **Correction 31 December:** a link needs permission too (janaushadhi.gov.in/hyperlink-policy), see ADR-081 |
 | 3b | Store list: https://janaushadhi.gov.in/locate-kendra | 22,306 stores | M6 | Same terms; contains owners' names |
 | 4a | MJPJAY GR, 28 July 2023: G`202307281406324417.pdf` | 68 p, 1.6 MB | S2: groups, ID proof | Extracted text garbles letters; check against page images. Reuse terms not checked |
 | 4b | MJPJAY GR, 4 Nov 2025: G`202511041057022117.pdf` | 187 p, 2.3 MB | S4: 2,399 procedures | **No amounts** |

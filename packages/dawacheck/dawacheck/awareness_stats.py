@@ -1,7 +1,7 @@
 """
 DawaCheck — generic-medicine awareness delivery statistics (#91).
 
-Counts how often a DawaCheck lookup actually showed the patient a generic alternative,
+Counts how often a DawaCheck lookup told the patient where to ask for a generic,
 so the team can report how much awareness the module delivers. Aggregate counts only:
 
 * no brand name as typed, price, case id, user id or timestamp is stored or logged —
@@ -30,8 +30,8 @@ _ALL = "_all"
 
 
 class AwarenessEvent(str, Enum):
-    GENERIC_SHOWN = "generic_shown"  # matched, and a generic alternative was shown
-    NO_GENERIC_RECORDED = "no_generic_recorded"  # matched, but the reference lists no generic
+    GENERIC_SHOWN = "generic_shown"  # matched, and the answer said where to ask for a generic (ADR-081)
+    NO_GENERIC_RECORDED = "no_generic_recorded"  # matched, but the answer said nothing about generics
     NOT_MATCHED = "not_matched"  # no reference entry, so nothing could be shown
 
 
@@ -101,7 +101,7 @@ def record_benchmark_outcome(benchmark, stats: AwarenessStats = AWARENESS_STATS)
     try:
         if benchmark is None:
             stats.record(AwarenessEvent.NOT_MATCHED)
-        elif benchmark.generic_substitute_available:
+        elif benchmark.generic_substitute_store_info:
             stats.record(AwarenessEvent.GENERIC_SHOWN, benchmark.active_ingredient)
         else:
             stats.record(AwarenessEvent.NO_GENERIC_RECORDED, benchmark.active_ingredient)
