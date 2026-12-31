@@ -1,4 +1,4 @@
-// Build step (babel.config.js): leaves parts of React Native that this app never uses out of the release bundle.
+// Build step (babel.config.js): leaves parts of React Native and Expo that this app never uses out of the release bundle.
 //
 // React Native offers each part through a getter that loads it on first use. An unused part therefore never runs, but
 // Metro still puts it in the bundle, because it cannot tell that nobody asks for it. This step removes those getters.
@@ -29,6 +29,16 @@ const LEFT_OUT = {
     file: /[\\/]react-native[\\/]Libraries[\\/]Animated[\\/]AnimatedExports\.js$/,
     parts: ['FlatList', 'SectionList'],
   },
+  // Expo's old file functions under their old name. Each one only throws and says to use 'expo-file-system/legacy', which stays.
+  'expo-file-system': {
+    file: /[\\/]expo-file-system[\\/]build[\\/]index\.js$/,
+    reExport: './legacyWarnings',
+    parts: [
+      'getInfoAsync', 'readAsStringAsync', 'getContentUriAsync', 'writeAsStringAsync', 'deleteAsync',
+      'deleteLegacyDocumentDirectoryAndroid', 'moveAsync', 'copyAsync', 'makeDirectoryAsync', 'readDirectoryAsync',
+      'getFreeDiskStorageAsync', 'getTotalDiskCapacityAsync', 'downloadAsync', 'uploadAsync', 'createDownloadResumable', 'createUploadTask',
+    ],
+  },
 };
 
 const isType = (node) => node.importKind === 'type' || node.importKind === 'typeof';
@@ -51,6 +61,13 @@ function removeParts(program, parts) {
   if (missing.size) {
     throw program.buildCodeFrameError(`This module no longer offers ${[...missing].join(', ')}. Update the list in scripts/leave-out-parts.js.`);
   }
+}
+
+/** Removes `export * from` the file that holds the parts, and stops the build when the module no longer has that line. */
+function removeReExport(program, source) {
+  const line = program.get('body').find((path) => path.isExportAllDeclaration() && path.node.source.value === source);
+  if (!line) throw program.buildCodeFrameError(`This module no longer offers ${source}. Update the list in scripts/leave-out-parts.js.`);
+  line.remove();
 }
 
 /** Stops the build when a file asks for a part that is left out, or uses a module in a way that hides what it asks for. */
@@ -120,8 +137,10 @@ function leaveOutParts() {
         if (platform === 'web') return; // react-native-web stands in for React Native there
         const module = Object.values(LEFT_OUT).find((m) => m.file.test(filename));
         if (module) {
-          if (!isDev) removeParts(program, module.parts);
-        } else if (/react-native|Animated/.test(file.code) && !(isDev && /[\\/]node_modules[\\/]/.test(filename))) {
+          if (isDev) return;
+          if (module.reExport) removeReExport(program, module.reExport);
+          else removeParts(program, module.parts);
+        } else if (/react-native|Animated|expo-file-system/.test(file.code) && !(isDev && /[\\/]node_modules[\\/]/.test(filename))) {
           checkUses(program);
         }
       },

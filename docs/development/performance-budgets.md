@@ -193,6 +193,10 @@ The last two rows have the same number of functions (9,696) and strings (13,787)
 (there is no Android SDK on the build machine), so this rests on the plugin's defaults. The new limit of 2,300,000 B leaves 39,616 B, about 1.8%. Under
 the old measure 3,149 B were left. **The sizes below use the old measure; do not compare them with the new limit.**
 
+**Trim 2026-12-31 (budget unchanged, ADR-083).** The coverage warnings took the bundle to 2,306,116 B, 6,116 B over. `leave-out-parts.js` now also drops `legacyWarnings` of
+`expo-file-system`: 16 functions that only throw, which no code here calls (`expo-file-system/legacy` stays). With some shared code and shorter wording the bundle is 2,298,944 B,
+so **1,056 B are left**. The next phone screen needs a trim first.
+
 **Trim 2026-12-28 (budget unchanged, ADR-070).** 10,512 B were left, too little for the next phone screens. The bundle went from 2,289,488 B to
 **2,073,460 B**: 216,028 B smaller, 226,540 B under the budget. Offline `expo export` in Docker, as in CI. `expo export:embed` followed by `hermesc` with the
 Gradle plugin's flags gave the same size as the export (both 2,073,352 B, before a last speed-up of the unpacking that added 108 B).

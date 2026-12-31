@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **DaaviSetu warns before admission what your policy may not pay** (ADR-083), on web and phone. It reads the policy schedule, you tick what is right and type your plan, and it compares the policy period, sum insured, room limit, co-payment, limits for single treatments and waiting periods.
+  Each warning shows the words of your policy. It never promises that the insurer pays, and names what it did not compare. Tried on invented policies only.
+- API: `POST /daavisetu/coverage/check`. Nothing is stored.
 - **SchemeSetu asks about the Antyodaya ration card** (ADR-082), on web and phone, only where it counts: a family in Maharashtra with a ration card from there. The state's order of 28 July 2023 counts these families as PM-JAY families.
   Until now such a family heard "you do not qualify" when it had been told it is not on the official list.
 - API: `has_antyodaya_ration_card` in `POST /schemesetu/household-check`, `antyodaya_ration_card` in the `/schemesetu/eligibility` routes.

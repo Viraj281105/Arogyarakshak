@@ -2952,6 +2952,66 @@
         "title": "ContactMethod",
         "type": "string"
       },
+      "CoverageCheck": {
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "not_checked": {
+            "description": "Nothing about these was confirmed on the policy, so nothing was compared.",
+            "items": {
+              "enum": [
+                "policy_period",
+                "sum_insured",
+                "room",
+                "co_payment",
+                "treatment_limit",
+                "waiting_initial",
+                "waiting_specific",
+                "waiting_pre_existing"
+              ],
+              "type": "string"
+            },
+            "title": "Not Checked",
+            "type": "array"
+          }
+        },
+        "required": [
+          "findings",
+          "not_checked"
+        ],
+        "title": "CoverageCheck",
+        "type": "object"
+      },
+      "CoverageRequest": {
+        "additionalProperties": false,
+        "description": "The values the person confirmed on their policy schedule, as `POST /kadi/cases/{case_id}/papers/read` gave them, and their plan.",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlannedStay",
+            "default": {}
+          },
+          "policy": {
+            "description": "Only what the person confirmed. A treatment limit (sub_limit) may come more than once.",
+            "items": {
+              "$ref": "#/components/schemas/PolicyWords"
+            },
+            "maxItems": 80,
+            "minItems": 1,
+            "title": "Policy",
+            "type": "array"
+          }
+        },
+        "required": [
+          "policy"
+        ],
+        "title": "CoverageRequest",
+        "type": "object"
+      },
       "DatasetProvenance": {
         "properties": {
           "description": {
@@ -4829,6 +4889,215 @@
           "who_fills"
         ],
         "title": "FieldProgress",
+        "type": "object"
+      },
+      "Figures": {
+        "description": "The figures of the sentence. Sums are rupees.",
+        "properties": {
+          "charge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The estimate, or the room's price for a day.",
+            "title": "Charge"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "each": {
+            "default": false,
+            "description": "The limit is for one eye, knee or session.",
+            "title": "Each",
+            "type": "boolean"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "per_day_assumed": {
+            "default": false,
+            "description": "The words do not say that the room limit is for a day.",
+            "title": "Per Day Assumed",
+            "type": "boolean"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Co-payment: the share to pay. Room: the limit as a percentage of the price.",
+            "title": "Percent"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the waiting period is counted from, or the first day of the policy.",
+            "title": "Since"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Room: the difference for all days. Co-payment: the share of the estimate.",
+            "title": "Total"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first day after the waiting period, or the last day of the policy.",
+            "title": "Until"
+          }
+        },
+        "title": "Figures",
+        "type": "object"
+      },
+      "Finding": {
+        "properties": {
+          "because": {
+            "enum": [
+              "OUTSIDE_PERIOD",
+              "INSIDE_PERIOD",
+              "ADMISSION_DAY_NOT_KNOWN",
+              "ABOVE_SUM_INSURED",
+              "WITHIN_SUM_INSURED",
+              "WITHIN_IF_NOTHING_CLAIMED",
+              "COST_NOT_KNOWN",
+              "ABOVE_ROOM_LIMIT",
+              "WITHIN_ROOM_LIMIT",
+              "ROOM_CHARGE_NOT_KNOWN",
+              "ROOM_TYPE",
+              "NO_ROOM_LIMIT",
+              "YOU_PAY_A_SHARE",
+              "SHARE_SOMETIMES",
+              "NO_SHARE",
+              "ABOVE_TREATMENT_LIMIT",
+              "WITHIN_TREATMENT_LIMIT",
+              "WAIT_RUNS",
+              "WAIT_OVER",
+              "NO_WAIT",
+              "WAIT_NOT_FOR_THIS",
+              "WAIT_IF_LISTED",
+              "WAIT_IF_HAD_BEFORE",
+              "WAIT_NOT_AFTER_ACCIDENT",
+              "WAIT_LONGER_THAN_RULES",
+              "COVER_START_NOT_KNOWN",
+              "EARLIER_COVER_MAY_COUNT",
+              "NEEDS_SUM_INSURED",
+              "NOT_UNDERSTOOD"
+            ],
+            "title": "Because",
+            "type": "string"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/Figures",
+            "default": {
+              "each": false,
+              "per_day_assumed": false
+            }
+          },
+          "needs": {
+            "default": [],
+            "description": "Answers that would settle it.",
+            "items": {
+              "enum": [
+                "admission_date",
+                "estimated_cost",
+                "already_claimed",
+                "room_charge_per_day",
+                "insured_since",
+                "after_accident",
+                "on_the_list",
+                "had_before"
+              ],
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "outcome": {
+            "description": "warning: the policy may not pay all of it. check: one step is open. fits: nothing stands out here. Never a promise to pay.",
+            "enum": [
+              "warning",
+              "check",
+              "fits"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "policy_period",
+              "sum_insured",
+              "room",
+              "co_payment",
+              "treatment_limit",
+              "waiting_initial",
+              "waiting_specific",
+              "waiting_pre_existing"
+            ],
+            "title": "Topic",
+            "type": "string"
+          },
+          "words": {
+            "description": "The words of the policy this rests on.",
+            "items": {
+              "$ref": "#/components/schemas/PolicyWords"
+            },
+            "minItems": 1,
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topic",
+          "outcome",
+          "because",
+          "words"
+        ],
+        "title": "Finding",
         "type": "object"
       },
       "FindingLine": {
@@ -8447,6 +8716,126 @@
         "title": "PlaceToGo",
         "type": "object"
       },
+      "PlannedStay": {
+        "description": "What the person plans or knows. Null means not known, and is never filled in.",
+        "properties": {
+          "admission_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admission Date"
+          },
+          "after_accident": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Accident"
+          },
+          "already_claimed": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paid from this policy in this policy year. 0 means nothing.",
+            "title": "Already Claimed"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 366.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "estimated_cost": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost"
+          },
+          "had_before": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The illness was known or treated before the first policy began.",
+            "title": "Had Before"
+          },
+          "insured_since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Insured without a gap since this day, with any insurer.",
+            "title": "Insured Since"
+          },
+          "on_the_list": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The treatment is on the policy's list of diseases with a waiting period.",
+            "title": "On The List"
+          },
+          "room_charge_per_day": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Charge Per Day"
+          }
+        },
+        "title": "PlannedStay",
+        "type": "object"
+      },
       "PlaybookWrite": {
         "properties": {
           "commonly_requested_evidence": {
@@ -8859,6 +9248,60 @@
           "note"
         ],
         "title": "PolicyLimitCheck",
+        "type": "object"
+      },
+      "PolicyWords": {
+        "description": "One confirmed value of the policy, with the words it was read from.",
+        "properties": {
+          "field": {
+            "enum": [
+              "period_start",
+              "period_end",
+              "first_inception_date",
+              "continuous_cover_years",
+              "sum_insured",
+              "room_rent_limit",
+              "co_payment",
+              "waiting_initial",
+              "waiting_specific",
+              "waiting_pre_existing",
+              "sub_limit"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "value": {
+            "description": "A date as YYYY-MM-DD, a sum as plain digits, a limit as printed.",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "value",
+          "quote"
+        ],
+        "title": "PolicyWords",
         "type": "object"
       },
       "PreAuthFormRequest": {
@@ -13273,6 +13716,58 @@
           }
         },
         "summary": "Inspect Claim Template",
+        "tags": [
+          "DaaviSetu (Claim Forms)"
+        ]
+      }
+    },
+    "/api/v1/daavisetu/coverage/check": {
+      "post": {
+        "description": "Compares the confirmed words of a policy schedule with a planned stay: the period, the sum insured, the room limit, the co-payment,\nlimits for single treatments and the waiting periods. Every finding carries the words it rests on. It is not a promise that the\ninsurer pays, and `not_checked` names what was not compared. Nothing is stored.",
+        "operationId": "check_policy_coverage_api_v1_daavisetu_coverage_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Check Policy Coverage",
         "tags": [
           "DaaviSetu (Claim Forms)"
         ]

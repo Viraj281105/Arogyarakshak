@@ -26,6 +26,7 @@ code asks for (Metro cannot tell and keeps them), and Hindi and Marathi wording 
 - **Patching React Native in `node_modules`.** A patch breaks at each upgrade and is harder to see than a list.
 
 ## Consequences
+- Since 2026-12-31 the list also covers `expo-file-system`: its 16 old functions that only throw.
 - Using `FlatList` later means deleting two names from the list, and costs 50,724 B.
 - Upgrading React Native can stop the build with a request to update the list.
 - The first Hindi or Marathi text waits for the unpacking: about 21 ms in Node without its compiler on a desktop. It was never measured on a phone.

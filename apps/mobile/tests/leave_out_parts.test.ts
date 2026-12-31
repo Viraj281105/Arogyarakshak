@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { buildFile, buildText } from './buildFile';
 
 // The release build leaves out parts of React Native that the app never uses (docs/development/performance-budgets.md).
@@ -30,6 +32,19 @@ describe('parts of React Native left out of the release', () => {
     });
   }
 
+  it("Expo's old file functions: exactly the ones that only throw are gone, and a development build keeps them", () => {
+    const folder = 'node_modules/expo-file-system/build';
+    const warnings = readFileSync(join(__dirname, '..', folder, 'legacyWarnings.js'), 'utf8');
+    const made = [...warnings.matchAll(/\bexport (?:async )?function (\w+)/g)].map((m) => m[1]);
+    assert.deepEqual(LEFT_OUT['expo-file-system'].parts, made);
+    assert.equal(warnings.match(/throw errorOnLegacyMethodUse\(/g)?.length, made.length);
+    assert.match(buildFile(`${folder}/index.js`, { isDev: true }), /legacyWarnings/);
+    const release = buildFile(`${folder}/index.js`);
+    assert.doesNotMatch(release, /legacyWarnings/);
+    assert.match(release, /\.\/File['"]/);
+    assert.throws(() => buildText("export { File } from './File';", `${folder}/index.js`), /no longer offers/);
+  });
+
   it('stops the build when code asks for a part that is left out, however it asks', () => {
     for (const code of [
       "import { View, FlatList } from 'react-native'; FlatList;",
@@ -44,6 +59,7 @@ describe('parts of React Native left out of the release', () => {
       "export { FlatList } from 'react-native';",
       "import { Animated } from 'react-native'; Animated.SectionList;",
       "import Lists from '@react-native/virtualized-lists'; Lists.VirtualizedList;",
+      "import { downloadAsync } from 'expo-file-system'; downloadAsync;",
     ]) {
       assert.throws(app(code), REFUSED, code);
       assert.throws(app(code, { isDev: true }), REFUSED, `${code} (development)`);
@@ -69,6 +85,8 @@ describe('parts of React Native left out of the release', () => {
       "const { Platform } = require('react-native') as typeof import('react-native');",
       "import * as RN from 'react-native'; RN.View;",
       "import { FlatList } from './own'; FlatList;",
+      "import { File } from 'expo-file-system'; File;",
+      "import { downloadAsync } from 'expo-file-system/legacy'; downloadAsync;",
     ]) assert.doesNotThrow(app(code), code);
   });
 

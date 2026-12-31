@@ -27,6 +27,9 @@ import { useT } from "../../i18n/useT";
 const AfterRequest = dynamic(() => import("./daavisetu/AfterRequest").then((m) => m.AfterRequest), {
   loading: () => <LazyPanel minHeight="12rem" />,
 });
+const PolicyLimits = dynamic(() => import("./daavisetu/PolicyLimits").then((m) => m.PolicyLimits), {
+  loading: () => <LazyPanel minHeight="12rem" />,
+});
 const StandardForm = dynamic(() => import("./daavisetu/StandardForm").then((m) => m.StandardForm), {
   loading: () => <LazyPanel minHeight="12rem" />,
 });
@@ -103,6 +106,7 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
   const [saveFailed, setSaveFailed] = useState(false);
   const [showAfter, setShowAfter] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [showLimits, setShowLimits] = useState(false);
   const lastCase = useRef<string | null>(null);
 
   useEffect(() => {
@@ -429,6 +433,23 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
           <li className="ds-step">
             <span className="ds-step-num" aria-hidden="true">{result ? 4 : 3}</span>
             <div className="ds-step-body">
+              <section className="case-panel bn-card" aria-labelledby="ds-limits-title">
+                <h3 id="ds-limits-title">{tr("Limits in your policy")}</h3>
+                <p className="bn-fine">{tr("Before you are admitted: compare the sum insured, room limit, co-payment and waiting periods of your policy with your plan. Each warning shows the words of your policy.")}</p>
+                {showLimits ? (
+                  <PolicyLimits key={caseId} caseId={caseId} cost={entered.estimated_cost} />
+                ) : (
+                  <button type="button" className="btn btn-secondary" onClick={() => setShowLimits(true)}>{tr("Check my policy")}</button>
+                )}
+              </section>
+            </div>
+          </li>
+        )}
+
+        {caseId && (
+          <li className="ds-step">
+            <span className="ds-step-num" aria-hidden="true">{result ? 5 : 4}</span>
+            <div className="ds-step-body">
               <section className="case-panel bn-card" aria-labelledby="ds-full-title">
                 <h3 id="ds-full-title">{tr("The full standard form")}</h3>
                 <p className="bn-fine">{tr("The request form for cashless treatment has 92 boxes. You fill in your part. The doctor and the hospital fill in the rest.")}</p>
@@ -444,7 +465,7 @@ export const DaaviSetuView: React.FC<DaaviSetuViewProps> = ({ currentLang, caseI
 
         {caseId && (
           <li className="ds-step">
-            <span className="ds-step-num" aria-hidden="true">{result ? 5 : 4}</span>
+            <span className="ds-step-num" aria-hidden="true">{result ? 6 : 5}</span>
             <div className="ds-step-body">
               <section className="case-panel bn-card" aria-labelledby="ds-after-title">
                 <h3 id="ds-after-title">{tr("After the request was sent")}</h3>

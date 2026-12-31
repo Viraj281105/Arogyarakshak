@@ -12,6 +12,8 @@ DaaviSetu bridges the gap between patient hospital records and private insurer p
   - Holds only values the person typed or said yes to (`sheet_progress.py`), and is read back before it is handed over (`sheet_readback.py`, ADR-069).
 - **Questions from the insurer (`insurer_questions.py`)**:
   - Lists the confirmed details and papers that answer a question and drafts a reply. It makes no medical statement.
+- **Limits of the policy, before admission (`coverage.py`, ADR-083)**:
+  - Compares confirmed values of the policy schedule with the planned stay. Every finding quotes the policy, and none says that the insurer will pay.
 - **Reimbursement Claim Packaging**:
   - Assembles itemized bill summaries, diagnostic reports, and patient identification into a submission-ready PDF package for manual upload to insurer portals.
 - **Explicit Boundary**:

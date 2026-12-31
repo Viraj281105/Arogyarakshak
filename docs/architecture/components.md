@@ -60,6 +60,7 @@ DaaviSetu governs the **pre-claim submission lifecycle** for private commercial 
 ### Core Responsibilities
 - **Cashless Pre-Authorization Pre-Filling**: Ingests patient details, treating doctor diagnosis, and estimated hospitalization costs from Kadi and auto-populates standardized cashless pre-auth request templates.
 - **Claim Package** (`package_assembler.py`): Assembles the generated form and a checklist of the documents to attach. No insurer's own template or schema ships with the project; `form_filler.py` can fill a PDF template the caller supplies.
+- **Coverage check** (`coverage.py`, ADR-083): compares what the person ticked on their policy schedule with the planned stay. It returns keys, figures and the policy's words; it never promises payment.
 - **Boundary**: DaaviSetu only generates initial claim application packages. If an insurer subsequently rejects or reduces the claim, the case is handed off to **BimaNyay**.
 
 ---
