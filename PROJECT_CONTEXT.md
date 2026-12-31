@@ -20,8 +20,10 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2026-12-31, rest of plan item S3, the Antyodaya card — branch `feat/schemesetu-antyodaya-card`):** in Maharashtra an Antyodaya ration card makes the whole family a PM-JAY family (order of 28 July 2023, page 3; ADR-082).
-  Such a family heard "you do not qualify" before when it was not on the list. Details in section 8. Next: P5 (coverage warnings from the policy before admission).
+- **Newest (2026-12-31, plan item P5, coverage warnings — branch `feat/daavisetu-coverage-warnings`, on top of PR 288):** before admission, DaaviSetu compares the ticked values of the policy schedule with the planned stay, and every warning quotes the policy (ADR-083).
+  Not measured on unseen papers. **The phone bundle has about 1 KB left**, so the next phone screen needs a trim first. Details in section 8.
+- **Before that (2026-12-31, rest of plan item S3, the Antyodaya card — branch `feat/schemesetu-antyodaya-card`, PR 288):** in Maharashtra an Antyodaya ration card makes the whole family a PM-JAY family (order of 28 July 2023, page 3; ADR-082).
+  Such a family heard "you do not qualify" before when it was not on the list. Details in section 8.
 - **Before that (2026-12-31, plan item M6, Jan Aushadhi — branch `feat/dawacheck-jan-aushadhi`, merged as PR 287):** a card on the DawaCheck screen points to the government's app and helpline for a cheaper generic. Their price list, their shop list and even a link to their site need written permission (ADR-081); the request is drafted in `docs/operations/jan-aushadhi-permission.md`, not sent.
 - **Before that (2026-12-31, plan item M7, ready for the prices of April 2027 — branch `feat/dawacheck-price-reload`, merged as PR 286):** the reload of NPPA's orders is drafted, checked and compared by script, the list carries its own dates into every answer,
   and from 1 April a warning stands before the prices everywhere (ADR-080). The new prices themselves wait for NPPA. Details in section 8.
@@ -268,6 +270,13 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2026-12-31) — DaaviSetu: coverage warnings (P5, branch `feat/daavisetu-coverage-warnings`)
+- **Where:** words to figures in `kadi/case_documents/printed_limits.py`; the comparison in `daavisetu/coverage.py`; route `endpoints/daavisetu/coverage.py`; twin files `coverage.ts` (web `lib`, phone `services`) with the sentences; `daavisetu/PolicyLimits.tsx` in each app.
+- **Rules to keep:** a finding carries the policy's words; unclear words are `unread`, never guessed; no "covered"; a wait "still runs" only from a known first policy; the server returns keys, the apps hold the sentences.
+- **Size:** Android bundle 2,298,944 B of 2,300,000 B, after leaving out Expo's old file functions. Every web route stays within its limit.
+- **Tried:** web (English, Marathi at 375 px) and the phone's browser build (English), with invented policies. **Not tried:** a real policy, a real phone. No unseen score, no billing-desk or lawyer review; Hindi and Marathi unreviewed.
+- **Left out:** looking up the treatment in the list of diseases of the policy wording.
 
 ### Task (2026-12-31) — SchemeSetu: the Antyodaya card (rest of S3, branch `feat/schemesetu-antyodaya-card`)
 - **S3 itself was built on 28 December** and merged with PR 279, but its plan row was never marked; nine rows of `module-depth-plan.md` are marked now.

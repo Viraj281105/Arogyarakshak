@@ -24,6 +24,7 @@ import { FAILED_BECAUSE, SHEET_FIELDS, claimBody, enteredFrom, fieldState, refus
 import { tr } from '../translations/tr';
 import type { ClaimFactInput } from '../shared/api-client';
 import { AfterRequest } from './daavisetu/AfterRequest';
+import { PolicyLimits } from './daavisetu/PolicyLimits';
 import { SheetBox } from './daavisetu/SheetBox';
 import { WaitingSheets } from './daavisetu/WaitingSheets';
 
@@ -330,6 +331,7 @@ export const DaaviSetuScreen: React.FC = () => {
         </View>
       )}
 
+      {caseId && <PolicyLimits key={`limits-${caseId}`} caseId={caseId} cost={entered.estimated_cost} />}
       {caseId && <AfterRequest key={caseId} caseId={caseId} onHandedOver={openBimaNyay} />}
       <ResolutionReviewCard caseId={proc.ready ? caseId : null} refreshToken={proc.ready} />
       <ReadinessCard caseId={caseId} processing={processing} />

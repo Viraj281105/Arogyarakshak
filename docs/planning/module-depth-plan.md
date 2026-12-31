@@ -143,7 +143,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 |---|---|---|---|
 | S1 | **Built 2026-12-17, not merged.** **Ask age and ASHA/Anganwadi membership.** The cited sources already make people aged 70 or above and these workers' families eligible for PM-JAY; the form asks neither | S | Those two cases answer "eligible", with the source |
 | S2 | **Built 2026-12-29 (ADR-073), merged as PR 279.** Three open points are restated with a reason. Read the MJPJAY government resolution and state portal; record required documents. Audit note in `thresholds.py` | S | No "verification gap" left, or it is restated with a reason |
-| S3 | Ask ration-card type and other deciding facts; keep "unclear" where only an official database can decide, and link to the official check | M | Every "unclear" names the step that resolves it. **Done 2026-12-28 (ADR-068), merged as PR 279; the Antyodaya card on 2026-12-31 (ADR-082)** |
+| S3 | Ask ration-card type and other deciding facts; keep "unclear" where only an official database can decide, and link to the official check | M | Every "unclear" names the step that resolves it. **Done 2026-12-28 (ADR-068), merged as PR 279; the Antyodaya card on 2026-12-31 (ADR-082), PR 288** |
 | S4 | **Search built 2026-12-29 (ADR-073), web only, merged as PR 279.** The official list prints no amounts, so there are none. Treatment coverage: is this procedure in the scheme's package list, and at what package amount | L | Official list, dated |
 | S5 | Network hospital finder for the person's district. Issue 14 | L | Official data with a retrieval date, or a link only |
 | S6 | More schemes, each only with an official source (candidates to check: other state and central health schemes) | L | Added one at a time, each cited |
@@ -163,7 +163,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | P2 | Fill from Kadi facts, each confirmed; show progress and what is missing. Issue 83 | M | No unconfirmed value on the form. **Done 2026-12-28 (ADR-069), merged as PR 279** |
 | P3 | Insurers' own forms, taken only from their official sites, each with version and date; check reuse terms. Issue 78 | L | At least two verified forms |
 | P4 | Check the finished PDF by reading it back. Issue 82 | S | Every field reads back as entered. **Done 2026-12-28 (ADR-069), merged as PR 279** |
-| P5 | Coverage warnings from the policy: sum insured, room limit, waiting periods, co-payment (shares I5) | M | Each warning quotes the policy |
+| P5 | Coverage warnings from the policy: sum insured, room limit, waiting periods, co-payment (shares I5) | M | Each warning quotes the policy. **Done 2026-12-31 (ADR-083); no score on unseen papers** |
 | P6 | Readiness checklists per procedure, reviewed by a hospital billing person | M | Reviewed |
 | P7 | Query and refusal handling: draft the reply, then hand the case to BimaNyay | M | One case flows through both. **Done 2026-12-28 (ADR-069), merged as PR 279** |
 

@@ -53,6 +53,41 @@ export const PaperReader: React.FC<{ caseId: string; onKept: OnKept }> = ({ case
   );
 };
 
+type Show = (value: string, kind: PaperRow['field']['kind']) => string;
+
+/** How well the paper was read, and what on it does not match the case. */
+export const PaperNotes: React.FC<{ read: PaperRead; show: Show }> = ({ read, show }) => {
+  useLanguage();
+  return (
+    <>
+      {read.note === 'partial' && (
+        <Small tone="warning">{tr('We could read {read} of {total} pages. What we did not find may stand on a page we did not read.', { read: read.pages_read ?? 0, total: read.pages_total ?? 0 })}</Small>
+      )}
+      {read.note === 'low_quality' && <Small tone="warning">{tr('The photo was hard to read, so some words may be wrong. Compare each word with your paper.')}</Small>}
+      {(read.disagreements ?? []).length > 0 && (
+        <View>
+          <Notice>{tr('Some details do not match. We do not know which one is right:')}</Notice>
+          {read.disagreements!.map((d, i) => {
+            const type = read.reading!.fields.find((f) => f.name === d.field)?.kind ?? 'text';
+            return <Dot key={i} tone="plain">{tr(DIFFERENCE[d.kind], { field: tr(FIELD_LABEL[d.field]), paper: show(d.document_value, type), other: show(d.other_value, type) })}</Dot>;
+          })}
+        </View>
+      )}
+    </>
+  );
+};
+
+/** The words a value was read from, and their page. */
+export const PaperWords: React.FC<{ quote?: string | null; value?: string | null; page?: number | null }> = ({ quote, value, page }) => {
+  useLanguage();
+  return (
+    <>
+      {quote && quote !== value ? <Quote>{quote}</Quote> : null}
+      {page != null && <Small>{tr('Page {page} of the file', { page })}</Small>}
+    </>
+  );
+};
+
 const PaperCheck: React.FC<{ caseId: string; kind: PaperKind; read: PaperRead; onKept: OnKept }> = ({ caseId, kind, read, onKept }) => {
   const { language } = useLanguage();
   const { colors, spacing } = useTheme();
@@ -61,7 +96,7 @@ const PaperCheck: React.FC<{ caseId: string; kind: PaperKind; read: PaperRead; o
   const [error, setError] = useState<string | null>(null);
   if (!read.reading) return <Notice>{tr('We could not read this file. Try the PDF you were sent, or a clearer photo in good light.')}</Notice>;
 
-  const show = (value: string, type: PaperRow['field']['kind']) => shownValue(value, type, `${language}-IN`);
+  const show: Show = (value, type) => shownValue(value, type, `${language}-IN`);
   const change = (name: string, next: Partial<PaperRow>) => {
     setRows((all) => all.map((row) => (row.field.name === name ? { ...row, ...next } : row)));
     setSaving('no');
@@ -85,28 +120,11 @@ const PaperCheck: React.FC<{ caseId: string; kind: PaperKind; read: PaperRead; o
     }
   };
 
-  const words = (row: PaperRow) => (
-    <>
-      {row.field.fact.quote && row.field.fact.quote !== row.value ? <Quote>{row.field.fact.quote}</Quote> : null}
-      {row.field.page != null && <Small>{tr('Page {page} of the file', { page: row.field.page })}</Small>}
-    </>
-  );
+  const words = (row: PaperRow) => <PaperWords quote={row.field.fact.quote} value={row.value} page={row.field.page} />;
   const box = [styles.box, { borderColor: colors.borderSubtle, gap: spacing.xs }];
   return (
     <>
-      {read.note === 'partial' && (
-        <Small tone="warning">{tr('We could read {read} of {total} pages. What we did not find may stand on a page we did not read.', { read: read.pages_read ?? 0, total: read.pages_total ?? 0 })}</Small>
-      )}
-      {read.note === 'low_quality' && <Small tone="warning">{tr('The photo was hard to read, so some words may be wrong. Compare each word with your paper.')}</Small>}
-      {(read.disagreements ?? []).length > 0 && (
-        <View>
-          <Notice>{tr('Some details do not match. We do not know which one is right:')}</Notice>
-          {read.disagreements!.map((d, i) => {
-            const type = read.reading!.fields.find((f) => f.name === d.field)?.kind ?? 'text';
-            return <Dot key={i} tone="plain">{tr(DIFFERENCE[d.kind], { field: tr(FIELD_LABEL[d.field]), paper: show(d.document_value, type), other: show(d.other_value, type) })}</Dot>;
-          })}
-        </View>
-      )}
+      <PaperNotes read={read} show={show} />
       {rows.length === 0 && lines.length === 0 && <Notice>{tr('We found none of the details we look for. Check that you chose the right kind of paper.')}</Notice>}
 
       {keepable.map((row) => {

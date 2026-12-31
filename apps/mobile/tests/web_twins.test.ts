@@ -14,6 +14,7 @@ const TWINS = [
   ['components/modules/bimanyay/dispute.ts', 'services/dispute.ts', /^export type DisputePlan[^]*?(?=\n\/\*\* The hearing notes)/m],
   ['lib/casePaper.ts', 'services/casePaper.ts', /^export type PaperRead[^]*?^};/m],
   ['lib/casePaper.ts', 'services/casePaper.ts', /^export const FIELD_LABEL[^]*/m],
+  ['lib/coverage.ts', 'services/coverage.ts', /^export type CoverageCheck[^]*/m],
 ] as const;
 
 const body = (path: string, part: RegExp) => {

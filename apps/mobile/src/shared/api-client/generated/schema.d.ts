@@ -683,6 +683,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/daavisetu/coverage/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Policy Coverage
+         * @description Compares the confirmed words of a policy schedule with a planned stay: the period, the sum insured, the room limit, the co-payment,
+         *     limits for single treatments and the waiting periods. Every finding carries the words it rests on. It is not a promise that the
+         *     insurer pays, and `not_checked` names what was not compared. Nothing is stored.
+         */
+        post: operations["check_policy_coverage_api_v1_daavisetu_coverage_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/daavisetu/institutions": {
         parameters: {
             query?: never;
@@ -3909,6 +3931,29 @@ export interface components {
          * @enum {string}
          */
         ContactMethod: "in_person" | "phone" | "email" | "letter" | "online_portal" | "other";
+        /** CoverageCheck */
+        CoverageCheck: {
+            /** Findings */
+            findings: components["schemas"]["Finding"][];
+            /**
+             * Not Checked
+             * @description Nothing about these was confirmed on the policy, so nothing was compared.
+             */
+            not_checked: ("policy_period" | "sum_insured" | "room" | "co_payment" | "treatment_limit" | "waiting_initial" | "waiting_specific" | "waiting_pre_existing")[];
+        };
+        /**
+         * CoverageRequest
+         * @description The values the person confirmed on their policy schedule, as `POST /kadi/cases/{case_id}/papers/read` gave them, and their plan.
+         */
+        CoverageRequest: {
+            /** @default {} */
+            plan: components["schemas"]["PlannedStay"];
+            /**
+             * Policy
+             * @description Only what the person confirmed. A treatment limit (sub_limit) may come more than once.
+             */
+            policy: components["schemas"]["PolicyWords"][];
+        };
         /** DatasetProvenance */
         DatasetProvenance: {
             /** Description */
@@ -4711,6 +4756,90 @@ export interface components {
              * @enum {string}
              */
             who_fills: "you" | "hospital";
+        };
+        /**
+         * Figures
+         * @description The figures of the sentence. Sums are rupees.
+         */
+        Figures: {
+            /**
+             * Charge
+             * @description The estimate, or the room's price for a day.
+             */
+            charge?: number | null;
+            /** Difference */
+            difference?: number | null;
+            /**
+             * Each
+             * @description The limit is for one eye, knee or session.
+             * @default false
+             */
+            each: boolean;
+            /** Limit */
+            limit?: number | null;
+            /**
+             * Per Day Assumed
+             * @description The words do not say that the room limit is for a day.
+             * @default false
+             */
+            per_day_assumed: boolean;
+            /**
+             * Percent
+             * @description Co-payment: the share to pay. Room: the limit as a percentage of the price.
+             */
+            percent?: number | null;
+            /**
+             * Since
+             * @description The day the waiting period is counted from, or the first day of the policy.
+             */
+            since?: string | null;
+            /**
+             * Total
+             * @description Room: the difference for all days. Co-payment: the share of the estimate.
+             */
+            total?: number | null;
+            /**
+             * Until
+             * @description The first day after the waiting period, or the last day of the policy.
+             */
+            until?: string | null;
+        };
+        /** Finding */
+        Finding: {
+            /**
+             * Because
+             * @enum {string}
+             */
+            because: "OUTSIDE_PERIOD" | "INSIDE_PERIOD" | "ADMISSION_DAY_NOT_KNOWN" | "ABOVE_SUM_INSURED" | "WITHIN_SUM_INSURED" | "WITHIN_IF_NOTHING_CLAIMED" | "COST_NOT_KNOWN" | "ABOVE_ROOM_LIMIT" | "WITHIN_ROOM_LIMIT" | "ROOM_CHARGE_NOT_KNOWN" | "ROOM_TYPE" | "NO_ROOM_LIMIT" | "YOU_PAY_A_SHARE" | "SHARE_SOMETIMES" | "NO_SHARE" | "ABOVE_TREATMENT_LIMIT" | "WITHIN_TREATMENT_LIMIT" | "WAIT_RUNS" | "WAIT_OVER" | "NO_WAIT" | "WAIT_NOT_FOR_THIS" | "WAIT_IF_LISTED" | "WAIT_IF_HAD_BEFORE" | "WAIT_NOT_AFTER_ACCIDENT" | "WAIT_LONGER_THAN_RULES" | "COVER_START_NOT_KNOWN" | "EARLIER_COVER_MAY_COUNT" | "NEEDS_SUM_INSURED" | "NOT_UNDERSTOOD";
+            /**
+             * @default {
+             *       "each": false,
+             *       "per_day_assumed": false
+             *     }
+             */
+            figures: components["schemas"]["Figures"];
+            /**
+             * Needs
+             * @description Answers that would settle it.
+             * @default []
+             */
+            needs: ("admission_date" | "estimated_cost" | "already_claimed" | "room_charge_per_day" | "insured_since" | "after_accident" | "on_the_list" | "had_before")[];
+            /**
+             * Outcome
+             * @description warning: the policy may not pay all of it. check: one step is open. fits: nothing stands out here. Never a promise to pay.
+             * @enum {string}
+             */
+            outcome: "warning" | "check" | "fits";
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "policy_period" | "sum_insured" | "room" | "co_payment" | "treatment_limit" | "waiting_initial" | "waiting_specific" | "waiting_pre_existing";
+            /**
+             * Words
+             * @description The words of the policy this rests on.
+             */
+            words: components["schemas"]["PolicyWords"][];
         };
         /** FindingLine */
         FindingLine: {
@@ -6165,6 +6294,42 @@ export interface components {
             key: "OFFICIAL_LIST" | "PMJAY_HELP_DESK" | "PMJAY_HELPLINE" | "AROGYAMITRA" | "DISTRICT_COMMITTEE" | "STATE_COMMITTEE";
             link?: components["schemas"]["Citation"] | null;
         };
+        /**
+         * PlannedStay
+         * @description What the person plans or knows. Null means not known, and is never filled in.
+         */
+        PlannedStay: {
+            /** Admission Date */
+            admission_date?: string | null;
+            /** After Accident */
+            after_accident?: boolean | null;
+            /**
+             * Already Claimed
+             * @description Paid from this policy in this policy year. 0 means nothing.
+             */
+            already_claimed?: number | null;
+            /** Days */
+            days?: number | null;
+            /** Estimated Cost */
+            estimated_cost?: number | null;
+            /**
+             * Had Before
+             * @description The illness was known or treated before the first policy began.
+             */
+            had_before?: boolean | null;
+            /**
+             * Insured Since
+             * @description Insured without a gap since this day, with any insurer.
+             */
+            insured_since?: string | null;
+            /**
+             * On The List
+             * @description The treatment is on the policy's list of diseases with a waiting period.
+             */
+            on_the_list?: boolean | null;
+            /** Room Charge Per Day */
+            room_charge_per_day?: number | null;
+        };
         /** PlaybookWrite */
         PlaybookWrite: {
             /** Commonly Requested Evidence */
@@ -6350,6 +6515,26 @@ export interface components {
             shortfall_amount: number;
             /** Sum Insured */
             sum_insured: number;
+        };
+        /**
+         * PolicyWords
+         * @description One confirmed value of the policy, with the words it was read from.
+         */
+        PolicyWords: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "period_start" | "period_end" | "first_inception_date" | "continuous_cover_years" | "sum_insured" | "room_rent_limit" | "co_payment" | "waiting_initial" | "waiting_specific" | "waiting_pre_existing" | "sub_limit";
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote: string;
+            /**
+             * Value
+             * @description A date as YYYY-MM-DD, a sum as plain digits, a limit as printed.
+             */
+            value: string;
         };
         /**
          * PreAuthFormRequest
@@ -8720,6 +8905,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FormFieldInfo"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_policy_coverage_api_v1_daavisetu_coverage_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageCheck"];
                 };
             };
             /** @description Validation Error */
