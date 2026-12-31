@@ -657,8 +657,6 @@ const mr: Record<string, string> = {
   "Total above, the sum of the lines shown": "एकूण जास्त, दाखवलेल्या ओळींची बेरीज",
   "Not compared, and what would settle it": "तुलना झाली नाही, आणि कशाने होऊ शकेल",
   "In the list:": "यादीत:",
-  "The price list used here is out of date. NPPA has probably published newer ceilings.": "येथे वापरलेली किंमत यादी जुनी आहे. NPPA ने कदाचित नव्या कमाल किमती प्रसिद्ध केल्या आहेत.",
-  "The list has {count} ceilings: those effective 1 April 2026, a few of them changed by later orders up to 2 November 2026. An older bill had other ceilings. They do not include tax, so a line is called above only when it is more than the ceiling plus 5%.": "यादीत {count} कमाल किमती आहेत: 1 एप्रिल 2026 पासून लागू, त्यांपैकी काही 2 नोव्हेंबर 2026 पर्यंतच्या नंतरच्या आदेशांनी बदलल्या. जुन्या बिलाला वेगळ्या कमाल किमती लागू होत्या. यांत कर समाविष्ट नाही, म्हणून कमाल किंमत अधिक 5% यापेक्षा जास्त असेल तरच ओळ जास्त म्हटली जाते.",
   "Above the ceiling is a difference in price, not a finding of wrongdoing. Check the price on Pharma Sahi Daam and ask the seller to explain it first.": "कमाल किमतीपेक्षा जास्त असणे हा किमतीतील फरक आहे, गैरप्रकाराचा निष्कर्ष नाही. आधी Pharma Sahi Daam वर किंमत पाहा आणि विक्रेत्याला कारण विचारा.",
   "Medicine {number}": "औषध {number}",
   "Name on the bill": "बिलावरील नाव",
@@ -1916,7 +1914,6 @@ const mr: Record<string, string> = {
   "The system did not record it, and says so instead of filling a gap.": "यंत्रणेने हे नोंदवले नाही आणि रिकामी जागा भरण्याऐवजी तसे सांगते.",
   "Evidence labels its results can carry": "याच्या निकालांवर येऊ शकणारी पुरावा लेबले",
   "DEMO account: {name}, an invented person. Every document and record in it is synthetic.": "DEMO खाते: {name}, एक काल्पनिक व्यक्ती. यातील प्रत्येक कागदपत्र आणि नोंद बनावट नमुना आहे.",
-  "These are NPPA ceilings effective 1 April 2026. They exclude GST, so a price up to 5% above is not flagged. NPPA revises them every April; confirm on Pharma Sahi Daam before disputing a price.": "या 1 एप्रिल 2026 पासून लागू NPPA कमाल किमती आहेत. यात GST धरलेला नाही, म्हणून यांपेक्षा 5% पर्यंत जास्त किंमत चिन्हांकित केली जात नाही. NPPA दर एप्रिलमध्ये त्या बदलते; किमतीवर आक्षेप घेण्यापूर्वी Pharma Sahi Daam वर खात्री करा.",
   "CGHS rates of 13 October 2025 ({benchmarked_count} line(s) compared, billed {value})": "13 ऑक्टोबर 2025 चे CGHS दर ({benchmarked_count} बाबींची तुलना, बिल रक्कम {value})",
   "Compared with CGHS rates effective 13 October 2025. Only lines that match one exact row, or a row you choose, are compared, and implants are extra. CGHS rates apply to CGHS beneficiaries at empanelled hospitals; for other patients they do not cap what a private hospital may charge.": "तुलना 13 ऑक्टोबर 2025 पासून लागू CGHS दरांशी केली आहे. एकाच नेमक्या नोंदीशी जुळणाऱ्या किंवा तुम्ही नोंद निवडलेल्या ओळींचीच तुलना होते, आणि इम्प्लांट वेगळे असतात. CGHS दर सूचीबद्ध रुग्णालयांतील CGHS लाभार्थ्यांना लागू होतात; इतर रुग्णांसाठी खासगी रुग्णालयाच्या शुल्काची मर्यादा ते ठरवत नाहीत.",
   "The price per unit is above the NPPA ceiling plus GST used here. Pack size, strength or form can explain a difference.": "प्रति नग किंमत येथे वापरलेल्या NPPA कमाल मर्यादा अधिक GST पेक्षा जास्त आहे. पॅकचा आकार, मात्रा किंवा प्रकार यामुळे फरक असू शकतो.",
@@ -2697,6 +2694,11 @@ const mr: Record<string, string> = {
   "These lines were not filled in. They could not be read for certain, or they are about a medicine to stop. Read them on your prescription:": "या ओळी भरल्या नाहीत. एकतर त्या खात्रीने वाचता आल्या नाहीत, किंवा त्या एखादे औषध बंद करण्याबद्दल आहेत. त्या तुमच्या प्रिस्क्रिप्शनवर वाचा:",
   "We found no medicine in this photo. Photograph the side with the ingredients and the price, or type the medicine in by hand.": "या फोटोत आम्हाला कोणतेही औषध सापडले नाही. घटक आणि किंमत छापलेल्या बाजूचा फोटो घ्या, किंवा औषध हाताने लिहा.",
   "The photo was hard to read, so some words may be wrong. Compare each word with the pack or the prescription.": "फोटो वाचणे कठीण होते, म्हणून काही शब्द चुकीचे असू शकतात. प्रत्येक शब्द पाकिटाशी किंवा प्रिस्क्रिप्शनशी पडताळा.",
+  "These prices are out of date: NPPA sets new ceilings every 1 April. A price called above the ceiling here may be within the new one, so check it on Pharma Sahi Daam first.": "या किमती जुन्या आहेत: NPPA दर 1 एप्रिलला नव्या कमाल किमती ठरवते. येथे कमाल किमतीपेक्षा जास्त म्हटलेली किंमत नव्या कमाल किमतीच्या आत असू शकते, म्हणून आधी Pharma Sahi Daam वर तपासा.",
+  "The list has {count} ceilings, in force from {date}.": "यादीत {count} कमाल किमती आहेत, त्या {date} पासून लागू आहेत.",
+  "Some were changed by later orders, the last of {date}.": "काही किमती नंतरच्या आदेशांनी बदलल्या, त्यांतील शेवटचा {date} चा आहे.",
+  "They do not include GST, so a price is called above only when it is more than the ceiling plus 5%. An older bill had other ceilings.": "यांत GST समाविष्ट नाही, म्हणून कमाल किंमत अधिक 5% यापेक्षा जास्त असेल तरच किंमत जास्त म्हटली जाते. जुन्या बिलाला वेगळ्या कमाल किमती लागू होत्या.",
+  "NPPA sets new ceilings every April. Check a price on Pharma Sahi Daam before you object to it.": "NPPA दर एप्रिलमध्ये नव्या कमाल किमती ठरवते. किमतीवर आक्षेप घेण्यापूर्वी ती Pharma Sahi Daam वर तपासा.",
 };
 
 export default mr;

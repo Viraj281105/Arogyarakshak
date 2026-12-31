@@ -4530,6 +4530,12 @@ export interface components {
             /** Is Overcharged */
             is_overcharged: boolean | null;
             /**
+             * Latest Order
+             * @description The newest later order that is in the list, if any.
+             * @default 2026-11-02
+             */
+            latest_order: string | null;
+            /**
              * Match Method
              * @description How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case).
              * @default exact_or_alias
@@ -4563,6 +4569,13 @@ export interface components {
              * @default per unit
              */
             price_basis_label: string;
+            /**
+             * Prices From
+             * Format: date
+             * @description The day the price list came into force.
+             * @default 2026-04-01
+             */
+            prices_from: string;
             /**
              * Queried Dosage Mg
              * @description Strength (mg) parsed from the query brand name/dosage hint, if any.
@@ -5399,6 +5412,12 @@ export interface components {
             /** Is Overcharged */
             is_overcharged: boolean | null;
             /**
+             * Latest Order
+             * @description The newest later order that is in the list, if any.
+             * @default 2026-11-02
+             */
+            latest_order: string | null;
+            /**
              * Match Method
              * @description How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case).
              * @default exact_or_alias
@@ -5433,6 +5452,13 @@ export interface components {
              */
             price_basis_label: string;
             /**
+             * Prices From
+             * Format: date
+             * @description The day the price list came into force.
+             * @default 2026-04-01
+             */
+            prices_from: string;
+            /**
              * Queried Dosage Mg
              * @description Strength (mg) parsed from the query brand name/dosage hint, if any.
              */
@@ -5464,6 +5490,12 @@ export interface components {
         MedicineBillCheck: {
             /** Data Source */
             data_source: string;
+            /**
+             * Latest Order
+             * @description The newest later order that is in the list, if any.
+             * @default 2026-11-02
+             */
+            latest_order: string | null;
             /** Lines */
             lines: components["schemas"]["MedicineLineResult"][];
             /** Lines Above */
@@ -5472,6 +5504,13 @@ export interface components {
             lines_at_or_under: number;
             /** Lines Not Compared */
             lines_not_compared: number;
+            /**
+             * Prices From
+             * Format: date
+             * @description The day the price list came into force.
+             * @default 2026-04-01
+             */
+            prices_from: string;
             /** Reference Entry Count */
             reference_entry_count: number;
             /** Reference Outdated */

@@ -13,7 +13,8 @@ from dawacheck.bill_check import MedicineLine, check_line
 from dawacheck.checker import benchmark_medicine, explain_refusal, row_for_recorded_generic
 from dawacheck.matching import match_medicine
 from dawacheck.price_list import BRANDS, price_list
-from dawacheck.reference_data import REFERENCE_SOURCE
+from dawacheck.price_list import in_force_from, latest_order, next_revision
+from dawacheck.reference_data import LATEST_ORDER, NEXT_REVISION, PRICES_FROM, REFERENCE_SOURCE, source_line
 from dawacheck.reference_table import current_table
 
 PLAIN_TABLET = {"form": "tablet", "release": "PLAIN"}
@@ -45,9 +46,28 @@ def test_no_serial_number_of_an_order_is_missing():
         assert {serial for number, serial in here if number == order["number"]} == set(range(1, order["rows"] + 1)), order["number"]
 
 
-def test_the_source_line_names_the_newest_order():
-    newest = max(date.fromisoformat(o["date"]) for o in price_list()["orders"])
-    assert f"{newest.day} {newest:%B %Y}" in REFERENCE_SOURCE and "1 April 2026" in REFERENCE_SOURCE
+def test_the_dates_come_from_the_list():
+    assert (PRICES_FROM, LATEST_ORDER, NEXT_REVISION) == (date(2026, 4, 1), date(2026, 11, 2), date(2027, 4, 1))
+    assert REFERENCE_SOURCE == "NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026"
+
+
+def _orders(*orders):
+    return {"orders": [{"number": f"S.O. {n}(E)", "date": day, "effective_from": start, "rows": rows} for n, (day, start, rows) in enumerate(orders)]}
+
+
+def test_a_new_list_brings_its_own_dates():
+    yearly = ("2027-03-24", "2027-04-01", 770)
+    fresh = _orders(yearly, ("2027-03-24", "2027-04-01", 140))
+    assert in_force_from(fresh) == date(2027, 4, 1) and latest_order(fresh) is None
+    assert source_line(in_force_from(fresh), None) == "NPPA ceiling prices effective 1 April 2027"
+    # One later order with a start date of its own must not put off the next revision, and so the warning, by a year.
+    changed = _orders(yearly, ("2027-06-10", "2027-06-15", 2))
+    assert in_force_from(changed) == date(2027, 4, 1) and latest_order(changed) == date(2027, 6, 10)
+
+
+def test_the_next_revision_is_the_first_of_april_after_the_start():
+    assert next_revision(date(2027, 4, 1)) == date(2028, 4, 1)
+    assert next_revision(date(2027, 1, 15)) == date(2027, 4, 1)
 
 
 def test_the_rows_that_can_be_compared_are_counted():

@@ -223,7 +223,6 @@ describe('Mobile BillNyay Audit Result Contract', () => {
     languages.forEach((lang) => {
       const dawacheck = translations[lang].modules.dawacheck;
       assert.ok(dawacheck.dataSourceNotice?.trim().length > 0, `dataSourceNotice missing in ${lang}`);
-      assert.ok(dawacheck.dataSourceNotice.includes('{count}'), `dataSourceNotice lost {count} in ${lang}`);
     });
   });
 });
@@ -272,7 +271,7 @@ describe('Mobile Screens Must Not Pre-Fill Fabricated Data', () => {
     // rendered, so users could not tell the curated ~7-formulation subset apart from
     // full NPPA Schedule-I coverage.
     const src = readFileSync(join(screenDir, 'DawaCheckScreen.tsx'), 'utf-8');
-    assert.ok(/result\.reference_entry_count/.test(src), 'reference_entry_count must be rendered');
+    assert.ok(/\{priceListNote\(result,/.test(src), 'the count and the dates of the list must be rendered');
   });
 
   it('DawaCheckScreen wires the prescription shorthand translator to the API, not just to local state', () => {

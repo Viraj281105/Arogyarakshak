@@ -7,9 +7,26 @@ The prices themselves are in `data/nppa_ceilings.json` (see `price_list`).
 from datetime import date
 from typing import Optional
 
-# Ceilings are per unit and EXCLUDE taxes. A test compares the two dates with the list.
-REFERENCE_SOURCE = "NPPA ceiling prices effective 1 April 2026, with later orders up to 2 November 2026"
-NEXT_REVISION = date(2027, 4, 1)  # NPPA revises them every 1 April
+from dawacheck.price_list import in_force_from, latest_order, next_revision, price_list
+
+
+def in_words(day: date) -> str:
+    return f"{day.day} {day:%B %Y}"
+
+
+def source_line(start: date, latest: Optional[date]) -> str:
+    return f"NPPA ceiling prices effective {in_words(start)}" + (f", with later orders up to {in_words(latest)}" if latest else "")
+
+
+# All from the list itself, so a new list brings its own dates. Ceilings are per unit and EXCLUDE taxes.
+PRICES_FROM = in_force_from(price_list())
+LATEST_ORDER = latest_order(price_list())
+NEXT_REVISION = next_revision(PRICES_FROM)
+REFERENCE_SOURCE = source_line(PRICES_FROM, LATEST_ORDER)
+OUTDATED_NOTE = (
+    "These prices are out of date: NPPA sets new ceilings every 1 April. A price called above the ceiling here "
+    "may be within the new one, so check it on Pharma Sahi Daam first."
+)
 
 # The highest GST rate on these medicines since 22 September 2025 (5 percent; some are exempt).
 # A price within the ceiling plus this tax is never called overcharging.

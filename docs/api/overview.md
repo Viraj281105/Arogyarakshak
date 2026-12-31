@@ -219,7 +219,8 @@ with `status` `FIRE` | `NO_CHANGE` | `INSUFFICIENT_EVIDENCE`, `schemes_applicabl
 
 Backed by the 913 ceilings of NPPA's general orders of March to November 2026 (ADR-072), not the orders for one company's product. A name that is
 unknown, fits several rows, or lacks its form returns `404` with the reason and the rows that exist. Brand names are known for 11 products. A salt is read past only in a known pair
-("metformin hydrochloride", ADR-079).
+("metformin hydrochloride", ADR-079). Every answer with a ceiling has `prices_from` and `latest_order` (the dates of the list; `latest_order` is null when there is none) and
+`reference_outdated`, true from the next 1 April until the new prices are loaded (ADR-080).
 
 **Price basis (ADR-012).** NPPA ceilings are per tablet/capsule/vial. `/benchmark` accepts
 `price_basis` (`PER_UNIT` | `PER_STRIP` | `PER_PACK` | `LINE_TOTAL` | `UNKNOWN`),

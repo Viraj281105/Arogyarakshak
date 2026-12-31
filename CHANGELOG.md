@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Ready for NPPA's new prices in April 2027** (ADR-080). From 1 April a warning stands before the prices wherever a ceiling is shown, on web and phone, in the read-aloud summary and in the download pack: a price called above the ceiling may be within the new one.
+  The dates and the size of the list now come from the list itself, so an installed phone app needs no update when the server gets the new prices.
+- Loading the new orders is scripted: a draft of the table of orders, checks that stop on last year's notes, and a page with every price that did not move with the others. Steps in `docs/operations/nppa-yearly-reload.md`. Tried with the orders of 2026 and invented ones, not with a real second year.
+- API: `prices_from` and `latest_order` in the answers of `/dawacheck/benchmark`, `/dawacheck/check-bill` and the case's medicines.
 - **DawaCheck knows salt names** (ADR-079), on web and phone. "Metformin Hydrochloride" or "Amlodipine Besylate", as printed on the strip, is now found as "Metformin" or "Amlodipine", for 122 medicines. The answer names the salt and says which of two printed amounts to use.
   It follows the report of the National List of Essential Medicines 2022: salts are included, isomers and prodrugs are not. So S-amlodipine and cefuroxime axetil are still refused, and so is metoprolol succinate. No pharmacist has checked the list of salts.
 - **DawaCheck: "modified release" in the price list also fits SR, ER, PR and CR on a pack** (ADR-079), as the national list defines it. "Metformin SR 1000 mg" now gets its price. Delayed release and enteric coating stay apart.

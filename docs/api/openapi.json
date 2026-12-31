@@ -4441,6 +4441,20 @@
             ],
             "title": "Is Overcharged"
           },
+          "latest_order": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "2026-11-02",
+            "description": "The newest later order that is in the list, if any.",
+            "title": "Latest Order"
+          },
           "match_method": {
             "default": "exact_or_alias",
             "description": "How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case).",
@@ -4482,6 +4496,13 @@
           "price_basis_label": {
             "default": "per unit",
             "title": "Price Basis Label",
+            "type": "string"
+          },
+          "prices_from": {
+            "default": "2026-04-01",
+            "description": "The day the price list came into force.",
+            "format": "date",
+            "title": "Prices From",
             "type": "string"
           },
           "queried_dosage_mg": {
@@ -6437,6 +6458,20 @@
             ],
             "title": "Is Overcharged"
           },
+          "latest_order": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "2026-11-02",
+            "description": "The newest later order that is in the list, if any.",
+            "title": "Latest Order"
+          },
           "match_method": {
             "default": "exact_or_alias",
             "description": "How the name was resolved to a reference row: 'exact_or_alias' (the ingredients or a listed brand), 'fuzzy_phonetic' (a spelling variant: lowest confidence, shown to the person as a suggestion) or 'learned_mapping' (a brand resolved on an earlier case).",
@@ -6478,6 +6513,13 @@
           "price_basis_label": {
             "default": "per unit",
             "title": "Price Basis Label",
+            "type": "string"
+          },
+          "prices_from": {
+            "default": "2026-04-01",
+            "description": "The day the price list came into force.",
+            "format": "date",
+            "title": "Prices From",
             "type": "string"
           },
           "queried_dosage_mg": {
@@ -6541,6 +6583,20 @@
             "title": "Data Source",
             "type": "string"
           },
+          "latest_order": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "2026-11-02",
+            "description": "The newest later order that is in the list, if any.",
+            "title": "Latest Order"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/MedicineLineResult"
@@ -6559,6 +6615,13 @@
           "lines_not_compared": {
             "title": "Lines Not Compared",
             "type": "integer"
+          },
+          "prices_from": {
+            "default": "2026-04-01",
+            "description": "The day the price list came into force.",
+            "format": "date",
+            "title": "Prices From",
+            "type": "string"
           },
           "reference_entry_count": {
             "title": "Reference Entry Count",

@@ -15,6 +15,7 @@ import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { createRequestGuard } from '../services/caseProcessing';
 import { BASIS_OPTIONS, PriceBasis, buildBenchmarkRequest, describePriceCheck } from '../services/priceCheck';
+import { outdatedNote, priceListNote } from '../services/priceList';
 import { tr, msg } from '../translations/tr';
 import { BillCheck } from './dawacheck/BillCheck';
 
@@ -275,6 +276,7 @@ export const DawaCheckScreen: React.FC = () => {
             <Badge label={price.badge} variant={price.variant} />
           </View>
 
+          {result.reference_outdated && <Notice>{outdatedNote(tr)}</Notice>}
           <View style={{ marginVertical: 8, gap: 4 }}>
             <Text style={{ color: colors.textPrimary, fontSize: typography.sizes.sm, fontWeight: '600' }}>{price.billed}</Text>
             <Text style={{ color: colors.brandCyan, fontSize: typography.sizes.sm, fontWeight: '600' }}>{price.ceiling}</Text>
@@ -296,7 +298,7 @@ export const DawaCheckScreen: React.FC = () => {
 
           {/* Dataset Provenance Disclosure */}
           <Text style={{ color: colors.statusWarning, fontSize: 11, lineHeight: 16, marginTop: 10 }}>
-            {m.dataSourceNotice.replace('{count}', String(result.reference_entry_count))}
+            {priceListNote(result, tr, `${language}-IN-u-nu-latn`)} {m.dataSourceNotice}
           </Text>
         </Card>
       )}

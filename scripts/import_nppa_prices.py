@@ -1,7 +1,10 @@
 """Builds DawaCheck's price list from NPPA's own orders and checks NPPA's price table against them (plan item M1). Offline.
 
+    python scripts/import_nppa_prices.py <folder with the NPPA files> --draft    drafts the table of new orders for nppa_readings.py
     python scripts/import_nppa_prices.py <folder with the NPPA files>            checks only
-    python scripts/import_nppa_prices.py <folder with the NPPA files> --write    also writes the price list and the comparison
+    python scripts/import_nppa_prices.py <folder with the NPPA files> --write    also writes the price list and the comparisons
+
+The steps of a yearly reload are in docs/operations/nppa-yearly-reload.md.
 
 The files are the ones named in data/official_downloads/README.md; each is compared with its hash in sha256.txt first.
 The orders are the authority. NPPA's table on its website is only compared with them, and every difference is listed.
@@ -17,6 +20,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nppa_draft_orders  # noqa: E402
+import nppa_list_changes as changes  # noqa: E402
 import nppa_readings as readings  # noqa: E402
 import nppa_table_check  # noqa: E402
 
@@ -24,15 +29,18 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "packages" / "dawacheck" / "dawacheck" / "data" / "nppa_ceilings.json"
 REPORT = ROOT / "docs" / "evaluation" / "nppa-price-list.md"
 HASHES = ROOT / "data" / "official_downloads" / "sha256.txt"
-FOLDER = "2026-12-29/nppa"
+# Where sentences state the dates and the size of the list. Those that a program can fill in are not written out there.
+SENTENCES = [ROOT / place for place in ("README.md", "apps/web/app", "apps/mobile/src", "apps/api/app", "packages/dawacheck/dawacheck", "packages/dawacheck/README.md", "docs/api")]
 
 SERIAL = re.compile(r"(\d{1,3})\.?")
 REPLACES = re.compile(r"(\d{4})\(E\).*?Sl\. ?No\. ?(\d{1,3})")
 
 
 def check_hashes(folder):
-    known = dict(reversed(line.split()) for line in HASHES.read_text(encoding="utf-8").splitlines() if FOLDER in line)
-    found = {f"{FOLDER}/{p.name}": hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir() if p.is_file()}
+    known = dict(reversed(line.split()) for line in HASHES.read_text(encoding="utf-8").splitlines() if f"{readings.FOLDER}/" in line)
+    if not known:
+        return [f"{HASHES.name} names no file under {readings.FOLDER}"]
+    found = {f"{readings.FOLDER}/{p.name}": hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir() if p.is_file()}
     return [f"{name}: missing, or not the file that was downloaded" for name in known if found.get(name) != known[name]]
 
 
@@ -91,7 +99,7 @@ def table_rows(page):
 
 def order_rows(folder, order):
     """(page, cells) for every numbered row of the price table in the English part of an order."""
-    import pymupdf
+    pymupdf = nppa_draft_orders.pdf_library()
 
     with pymupdf.open(folder / order["file"]) as document:
         named = [i for i, page in enumerate(document) if re.search(rf"S\.\s?O\.\s*{order['so']}\s?\(E\)", page.get_text())]
@@ -156,6 +164,18 @@ def loosely(text):
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
+def check_notes(rows):
+    """Notes that name a row by order and serial number hold for one year only."""
+    names = {(r["order"], r["serial"]): r["name"] for r in rows}
+    problems = [f"nppa_readings.py: MORE_STRENGTHS names S.O. {so}(E) Sl. No. {serial}, which was not read"
+                for so, serial in readings.MORE_STRENGTHS if (f"S.O. {so}(E)", serial) not in names]
+    for word, (same, where) in readings.SAME_WORDS.items():
+        number, serial = where.split(" Sl. No. ")
+        if loosely(same) not in loosely(names.get((number, int(serial)), "")):
+            problems.append(f"nppa_readings.py: SAME_WORDS says that {word!r} is {same!r} in {where}, but that row is {names.get((number, int(serial)))!r}")
+    return problems
+
+
 def build(folder):
     """(the content of the price list, problems that stop the import)."""
     problems, rows, special, replaced = [], [], [], []
@@ -194,6 +214,8 @@ def build(folder):
                 row[key] = old[0][key]
     for row in rows + special + hand:
         problems += check_row(row)
+    if not problems:
+        problems += check_notes(rows + special + hand + [{**r} for r in replaced])
     left = set(readings.NAMES) - {r["name"] for r in rows + special + hand}
     if left and not problems:
         problems.append(f"nppa_readings.py explains names that no order has: {sorted(left)}")
@@ -220,7 +242,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--old", type=Path, default=OUT, help="the list to compare with; the one in the app, if not given")
     args = parser.parse_args()
+    if args.draft:
+        print("\n".join(nppa_draft_orders.draft(args.folder)))
+        return 0
     problems = check_hashes(args.folder)
     content = None
     if not problems:
@@ -228,14 +255,24 @@ def main():
     if problems:
         print("\n".join(problems[:40]), file=sys.stderr)
         return 1
+    old = json.loads(args.old.read_text(encoding="utf-8"))
     report = nppa_table_check.report(content, args.folder)
     print(f"{len(content['rows'])} rows from the text of the orders, {len(content['hand_read'])} read by hand, "
           f"{len(content['special_packs'])} for special packs only, {len(content['replaced'])} replaced by a later order")
     print(report.splitlines()[-1] if not args.write else f"wrote {OUT.relative_to(ROOT)} and {REPORT.relative_to(ROOT)}")
+    found = changes.compare(old, content)
+    print(changes.summary(found))
+    print(f"The orders print a change of the wholesale price index of {', '.join(nppa_draft_orders.index_change(args.folder)) or '?'}%.")
     if args.write:
         OUT.parent.mkdir(exist_ok=True)
         OUT.write_text(as_text(content), encoding="utf-8", newline="\n")
         REPORT.write_text(report, encoding="utf-8", newline="\n")
+        if changes.in_force(old) != changes.in_force(content):
+            page = REPORT.with_name(f"nppa-changes-{changes.in_force(content)}.md")
+            page.write_text("\n".join(changes.as_page(found, old, content)) + "\n", encoding="utf-8", newline="\n")
+            print(f"wrote {page.relative_to(ROOT)}: look at every price in it")
+        for path, line in changes.old_figures(old, content, SENTENCES):
+            print(f"still states the old list: {path.relative_to(ROOT).as_posix()}:{line}")
     return 0
 
 

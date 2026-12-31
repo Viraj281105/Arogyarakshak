@@ -5,6 +5,7 @@ Benchmarks MRP against NPPA ceiling prices and suggests generic alternatives.
 """
 
 import logging
+from datetime import date
 from typing import Any, Mapping, NamedTuple, Optional, Tuple
 from pydantic import BaseModel, Field
 
@@ -23,6 +24,8 @@ from dawacheck.medicine_name import read_medicine_name, strengths_only
 from dawacheck.medicine_words import SOLID_ORAL
 from dawacheck.reasons import SALT_NOTE, SINGLE_ROW_NOTE, SPECIAL_PACK_NOTE, explain_match
 from dawacheck.reference_data import (
+    LATEST_ORDER,
+    PRICES_FROM,
     REFERENCE_SOURCE,
     max_price_with_gst,
     reference_is_outdated,
@@ -44,6 +47,8 @@ class MedicineBenchmark(BaseModel):
     nppa_ceiling_price: float = Field(..., description="Notified ceiling per `unit_label` (one tablet/capsule/vial), before GST.")
     max_price_with_gst: float = Field(0.0, description="The ceiling plus the highest GST that may apply; only a price above this is flagged.")
     reference_outdated: bool = Field(False, description="True from the next 1 April revision onwards.")
+    prices_from: date = Field(PRICES_FROM, description="The day the price list came into force.")
+    latest_order: Optional[date] = Field(LATEST_ORDER, description="The newest later order that is in the list, if any.")
     notification: Optional[str] = Field(None, description="The gazette notification that set this ceiling.")
     # None when the comparison could not be made (`comparison_status` = CANNOT_COMPARE):
     # an unknown answer is never reported as "within ceiling".

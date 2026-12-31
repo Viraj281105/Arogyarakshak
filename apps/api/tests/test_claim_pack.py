@@ -4,6 +4,7 @@ import io
 import json
 import zipfile
 
+from dawacheck.reference_data import OUTDATED_NOTE, REFERENCE_SOURCE, reference_is_outdated
 from tests.account_helpers import other_account
 from tests.clinical_helpers import K, client, make_case
 
@@ -72,7 +73,9 @@ def test_case_with_data_includes_checklist_audit_and_medicines():
     # The rates are dated, and CGHS rates do not bind private patients.
     assert "effective 13 October 2025" in audit_text and "a Tier I city (assumed); NABH-accredited hospital (assumed)" in audit_text
     assert "do not cap what a private hospital may charge." in audit_text
-    assert "effective 1 April 2026, with later orders up to 2 November 2026, and exclude GST" in z.read("05_medicine_price_check.txt").decode()
+    medicines = z.read("05_medicine_price_check.txt").decode()
+    assert f"Prices used: {REFERENCE_SOURCE}. They exclude GST" in medicines
+    assert (OUTDATED_NOTE in medicines) is reference_is_outdated()
     assert files["medicine_price_check"]["included"] is True
     assert "OCR_EXTRACTED" in files["medicine_price_check"]["provenance"]
     # No LLM work is triggered implicitly: no appeal exists unless the patient drafted one.

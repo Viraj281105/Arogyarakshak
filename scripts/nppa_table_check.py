@@ -66,6 +66,8 @@ def _same_rows(ordered, table):
 
 def compare(content, folder):
     """[(kind of difference, order, order row or None, table row or None)], in the order of the orders."""
+    if not (folder / "ceiling-prices.csv").exists():
+        return None  # NPPA's table was not saved for this list
     listed = _table(folder / "ceiling-prices.csv")
     for number, rows in _table(folder / "special-packs.csv").items():
         listed[number] += rows
@@ -128,6 +130,8 @@ def report(content, folder):
         *(f"| {r['order']} | {r['serial']} | {r['name']}, {r['form']} {r['strength']} | {r['price']} | {r['replaced_by']} |" for r in content["replaced"]),
         "", "## Orders without a price", "", *(f"- {n['order']} ({n['date']}): {n['why']}" for n in content["no_price"]),
     ]
+    if found is None:
+        return "\n".join([*lines, "", "## NPPA's own table", "", "Not saved for this list, so nothing was compared with it."]) + "\n"
     for kind, title, remark in _KINDS:
         rows = [f for f in found if f[0] == kind]
         lines += ["", f"## {title}: {len(rows)}", ""]

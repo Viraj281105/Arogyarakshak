@@ -140,7 +140,7 @@ def _others() -> List[ReferenceSet]:
     treatment_rows, treatment_words = treatments.load_treatments(), read_data("schemesetu", "treatment_words")
     return [
         ReferenceSet("nppa_ceilings", "dawacheck", "NPPA ceiling prices", f"Orders of NPPA in the Gazette, {order_days[0]} to {order_days[-1]}",
-                     "2026-04-01; the later orders name no start date", len(medicines), sum(bool(row["so_number"] and row["so_date"] and row["serial"] and row["page"]) for row in medicines),
+                     f"{reference_data.PRICES_FROM}; the later orders name no start date", len(medicines), sum(bool(row["so_number"] and row["so_date"] and row["serial"] and row["page"]) for row in medicines),
                      "order, serial number and page", reference_data.NEXT_REVISION, "Our own date: NPPA revises the ceilings every 1 April",
                      note="Compared with NPPA's own table inside the team: no row missing; 42 prices differ by 1 or 2 paise, and the order's price is used",
                      files=(_data_path("dawacheck", "nppa_ceilings"),)),

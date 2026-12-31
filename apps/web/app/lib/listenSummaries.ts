@@ -95,6 +95,7 @@ export interface MedicineInput {
   billedUnitPrice?: number | null;
   ceilingUnitPrice?: number | null;
   genericAvailable?: boolean;
+  pricesOutdated?: boolean;
 }
 
 export function buildMedicineSummary(m: MedicineInput, lang: Language): Summary {
@@ -108,6 +109,7 @@ export function buildMedicineSummary(m: MedicineInput, lang: Language): Summary 
   if (m.verdict === "above" && numbers) parts.push(apply(c.above, numbers));
   else if (m.verdict === "within" && numbers) parts.push(apply(c.within, numbers));
   else parts.push(c.cannotCompare);
+  if (m.pricesOutdated) parts.push(c.outdated);
   if (m.genericAvailable) parts.push(c.genericListed);
   return join(parts);
 }

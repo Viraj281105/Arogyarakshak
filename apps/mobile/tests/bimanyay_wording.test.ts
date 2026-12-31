@@ -68,17 +68,21 @@ describe('mobile BillNyay says which reference rates it used', () => {
 });
 
 describe('mobile DawaCheck says which ceiling prices it used', () => {
-  for (const lang of ['en', 'hi', 'mr'] as const) {
-    it(`${lang}: the single check names the April 2026 ceilings and GST`, () => {
-      const notice = translations[lang].modules.dawacheck.dataSourceNotice;
-      assert.match(notice, /2026/);
-      assert.match(notice, /GST/);
+  const views = { 'screens/DawaCheckScreen.tsx': '{price.ceiling}', 'screens/dawacheck/BillAnswer.tsx': '<Compared', 'components/CaseMedicinesCard.tsx': '{price.ceiling' };
+  for (const [view, prices] of Object.entries(views)) {
+    it(`${view}: shows the dates of the list, and the warning before the prices`, () => {
+      const source = readFileSync(join(__dirname, '..', 'src', view), 'utf8');
+      assert.match(source, /priceListNote\(\w+, tr, `\$\{language\}-IN-u-nu-latn`\)/);
+      const warning = source.indexOf('{outdatedNote(tr)}');
+      assert.ok(warning > 0 && warning < source.indexOf(prices), 'the warning stands under the prices');
     });
   }
 
-  it('the case medicine card shows the same statement', () => {
-    const card = readFileSync(join(__dirname, '..', 'src', 'components', 'CaseMedicinesCard.tsx'), 'utf8');
-    assert.match(card, /tr\("These are NPPA ceilings effective 1 April 2026\./);
+  it('has no date of a price list typed into its sentences, so a new list needs no new app', () => {
+    for (const file of ['strings.ts', 'ui.ts']) {
+      const words = readFileSync(join(__dirname, '..', 'src', 'translations', file), 'utf8');
+      assert.doesNotMatch(words, /1 (April|अप्रैल|एप्रिल) 20\d\d/, file);
+    }
   });
 
   it('claims neither a generic dispensing duty nor bioequivalence', () => {

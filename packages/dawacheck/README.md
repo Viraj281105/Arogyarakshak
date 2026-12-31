@@ -12,7 +12,8 @@ DawaCheck compares a medicine price with the ceiling prices of NPPA's general or
 > special features, read from the orders of March to November 2026 by `scripts/import_nppa_prices.py`, each with its order,
 > serial number and page. Never edit it by hand. 759 rows can be compared. Source: National Pharmaceutical Pricing Authority. Ceilings exclude GST:
 > a price is flagged only above the ceiling plus 5 percent. Each strength has its own row and none is scaled;
-> plain and slow-release products are never matched with each other. Results say when the next April revision is due.
+> plain and slow-release products are never matched with each other. The list's own dates go into every answer (`prices_from`,
+> `latest_order`), and from the next 1 April `reference_outdated` is true. Yearly reload: `docs/operations/nppa-yearly-reload.md` (ADR-080).
 
 - **NPPA Schedule-I Price Auditing (`dawacheck/checker.py`)**:
   - Benchmarks the Maximum Retail Price (MRP) printed on drug packaging against ceiling prices established by the **National Pharmaceutical Pricing Authority (NPPA)** under the Drugs (Prices Control) Order (DPCO).

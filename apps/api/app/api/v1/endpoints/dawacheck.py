@@ -29,6 +29,7 @@ from app.services.medicine_photo import MedicinePhotoResponse, OcrBusy, PhotoKin
 from kadi.explanation import Explanation, ProvenanceClass
 # Import dawacheck packages
 from dawacheck.bill_check import MAX_LINES, MedicineBillCheck, MedicineLine, check_bill
+from dawacheck.reference_data import LATEST_ORDER, PRICES_FROM, in_words
 from dawacheck.checker import (
     REFERENCE_SOURCE,
     benchmark_medicine,
@@ -103,7 +104,7 @@ async def check_medicine_pricing(req: BenchRequest):
                 "message": refusal or (
                     f"'{req.brand_name}' is not in ArogyaRakshak's reference price list. "
                     "This does NOT mean the medicine is exempt from price control. The list holds "
-                    "NPPA's general ceiling orders up to 2 November 2026, not the prices fixed for one "
+                    f"NPPA's general ceiling orders up to {in_words(LATEST_ORDER or PRICES_FROM)}, not the prices fixed for one "
                     "company's product. Check the NPPA portal before drawing any conclusion."
                 ),
                 "brand_name": req.brand_name,

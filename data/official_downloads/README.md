@@ -31,3 +31,5 @@ Downloaded from the publishers' own sites over verified TLS, with the owner's ap
 | `charity/Hospital_scheme_document.pdf` | Charity Commissioner's help desk, Maharashtra | not stated here | https://charitymedicalhelpdesk.maharashtra.gov.in/CMS/CMSPDF/Hospital_scheme_document.pdf |
 | `charity/Income_limit_Charity.pdf` | Charity Commissioner's help desk, Maharashtra | a scan | https://charitymedicalhelpdesk.maharashtra.gov.in/CMS/CMSPDF/Income_limit_Charity.pdf |
 | `charity/GR31.10.2023.pdf` | Charity Commissioner's help desk, Maharashtra | 31 October 2023 | https://charitymedicalhelpdesk.maharashtra.gov.in/CMS/CMSPDF/GR31.10.2023.pdf |
+
+Next year's NPPA orders: see `docs/operations/nppa-yearly-reload.md`.

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { publicCopy } from '../app/components/public/publicCopy';
 import {
   CGHS_CATEGORY_COUNTS,
   CGHS_FULL_LIST_ROWS,
@@ -67,6 +68,18 @@ describe('Landing-page reference figures match the shipped reference data', () =
   it('NPPA ceilings, and how many of them can be compared with a bill', () => {
     const list = readJson('packages', 'dawacheck', 'dawacheck', 'data', 'nppa_ceilings.json');
     assert.strictEqual(list.rows.length + list.hand_read.length, NPPA_CEILINGS);
+    // The dates on the public pages, in words, are those of the list.
+    const words = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const orders = list.orders as { date: string; effective_from: string | null }[];
+    const days = orders.map((o) => o.date).sort();
+    const dates = [words(orders[0].effective_from as string), words(days[days.length - 1])];
+    const { limitations, references } = publicCopy().modules.dawacheck;
+    const reference = references.find((r) => r.name.startsWith('NPPA ceiling prices'));
+    for (const day of dates) {
+      assert.ok(limitations.some((l) => l.includes(day)), `${day} is not in the limitations`);
+      assert.ok(reference?.date?.includes(day), `${day} is not in the sources`);
+    }
+    assert.ok(reference?.date?.includes(words(days[0])) && reference.date.includes(words(list.read_on)));
     // The scorecard is made from the same code that compares, and a test keeps it current.
     const scorecard = readFileSync(join(repo, 'docs', 'evaluation', 'scorecard.md'), 'utf-8');
     assert.match(scorecard, new RegExp(`\\| Of these, rows a bill can be compared with \\| ${NPPA_COMPARABLE_CEILINGS} \\|`));

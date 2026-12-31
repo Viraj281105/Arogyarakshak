@@ -1,34 +1,36 @@
 """What a person decided while reading NPPA's orders, kept apart from the script that reads them (import_nppa_prices.py).
 
 Nothing here is a price, except HAND_READ: one row of an order that is a scan, read from the picture of its page.
+For the yearly reload see docs/operations/nppa-yearly-reload.md.
 """
 
 READ_ON = "2026-12-29"
+FOLDER = "2026-12-29/nppa"  # under data/official_downloads, as sha256.txt names it
 SOURCE = "National Pharmaceutical Pricing Authority (NPPA), Government of India: price orders in the Gazette of India"
 
 
-def _order(so, rows, columns, *, date="2026-03-25", effective_from="2026-04-01", nlem=None, kind="ceilings", price_column=5, replaces_column=None, first_page=1):
+def order(so, rows, columns, *, date, effective_from, nlem=None, kind="ceilings", price_column=5, replaces_column=None, first_page=1):
     return {"so": so, "number": f"S.O. {so}(E)", "date": date, "effective_from": effective_from, "nlem": nlem, "kind": kind, "file": f"so-{so}.pdf",
             "rows": rows, "columns": columns, "price_column": price_column, "replaces_column": replaces_column, "first_page": first_page}
 
 
-# The number of rows was counted in each order. `nlem` is the National List of Essential Medicines the order's rows belong
+# Drafted by `import_nppa_prices.py <folder> --draft`, then compared with each PDF. `nlem` is the National List of Essential Medicines the order's rows belong
 # to, as NPPA's price table states it. The later orders print no other start date than the date of the order itself.
 ORDERS = [
-    _order("1575", 767, 7, nlem="2022"),
-    _order("1581", 138, 7, nlem="2015"),
-    _order("1582", 6, 7, nlem="2011"),
-    _order("1587", 2, 4, nlem="2015", price_column=4, first_page=3),
-    _order("1583", 8, 5, kind="special packs"),
-    _order("1584", 4, 5, kind="special packs"),
-    _order("1586", 6, 5, kind="special packs"),
-    _order("1588", 2, 5, kind="special packs"),
-    _order("1589", 2, 5, kind="special packs"),
-    _order("3004", 2, 7, date="2026-06-11", effective_from=None, nlem="2022", kind="revision", replaces_column=6),
-    _order("3005", 2, 7, date="2026-06-11", effective_from=None, nlem="2022", kind="revision", replaces_column=6),
-    _order("3006", 3, 8, date="2026-06-11", effective_from=None, nlem="2022", kind="revision", price_column=6, replaces_column=8),
-    _order("3715", 1, 8, date="2026-07-08", effective_from=None, nlem="2022", kind="revision", price_column=6, replaces_column=8),
-    _order("6001", 1, 8, date="2026-11-02", effective_from=None, nlem="2022", kind="revision", price_column=6, replaces_column=8),
+    order("1575", 767, 7, date="2026-03-25", effective_from="2026-04-01", nlem="2022"),
+    order("1581", 138, 7, date="2026-03-25", effective_from="2026-04-01", nlem="2015"),
+    order("1582", 6, 7, date="2026-03-25", effective_from="2026-04-01", nlem="2011"),
+    order("1587", 2, 4, date="2026-03-25", effective_from="2026-04-01", nlem="2015", price_column=4, first_page=3),
+    order("1583", 8, 5, date="2026-03-25", effective_from="2026-04-01", kind="special packs"),
+    order("1584", 4, 5, date="2026-03-25", effective_from="2026-04-01", kind="special packs"),
+    order("1586", 6, 5, date="2026-03-25", effective_from="2026-04-01", kind="special packs"),
+    order("1588", 2, 5, date="2026-03-25", effective_from="2026-04-01", kind="special packs"),
+    order("1589", 2, 5, date="2026-03-25", effective_from="2026-04-01", kind="special packs"),
+    order("3004", 2, 7, date="2026-06-11", effective_from=None, nlem="2022", kind="revision", replaces_column=6),
+    order("3005", 2, 7, date="2026-06-11", effective_from=None, nlem="2022", kind="revision", replaces_column=6),
+    order("3006", 3, 8, date="2026-06-11", effective_from=None, nlem="2022", kind="revision", price_column=6, replaces_column=8),
+    order("3715", 1, 8, date="2026-07-08", effective_from=None, nlem="2022", kind="revision", price_column=6, replaces_column=8),
+    order("6001", 1, 8, date="2026-11-02", effective_from=None, nlem="2022", kind="revision", price_column=6, replaces_column=8),
 ]
 
 # The file is a scan without text. Page 3 (English) was read from its picture; page 2 (Hindi) has the same figures.

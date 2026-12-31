@@ -152,16 +152,12 @@ describe('Web UI Capability Claim Integrity', () => {
     });
   });
 
-  test('dawacheck dataset provenance disclosure is fully localized and keeps its placeholder', () => {
+  test('dawacheck dataset provenance disclosure is fully localized', () => {
     languages.forEach((lang) => {
       const dawacheck = translations[lang].modules.dawacheck;
       assert.ok(
         dawacheck.dataSourceNotice && dawacheck.dataSourceNotice.trim().length > 0,
         `Missing dawacheck.dataSourceNotice in ${lang}`
-      );
-      assert.ok(
-        dawacheck.dataSourceNotice.includes('{count}'),
-        `dataSourceNotice in ${lang} lost its {count} placeholder`
       );
     });
   });

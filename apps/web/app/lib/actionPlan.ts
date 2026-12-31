@@ -7,6 +7,7 @@ import type { ActionKind, ActionModule } from "../shared/api-client/accounts";
 import type { AuditResponse } from "../components/modules/billnyay/types";
 import type { DisputeAuditResult, GrievanceTimelineEvent } from "../components/modules/bimanyay/types";
 import type { PriceCheckView } from "./dawacheck";
+import { outdatedNote } from "./priceList";
 
 export type FindingGroup =
   | "needs_clarification"
@@ -248,6 +249,7 @@ export interface MedicineResult {
   brand_name: string;
   active_ingredient: string;
   reference_entry_count: number;
+  reference_outdated?: boolean;
   match_method?: string;
 }
 
@@ -281,6 +283,7 @@ export function dawacheckPlan(result: MedicineResult, price: PriceCheckView, tr:
     tr("The list holds {count} ceiling prices from NPPA's general orders, not the prices fixed for one company's product.", { count: result.reference_entry_count }),
     tr("The NPPA ceiling price is not the same thing as the printed MRP."),
   ];
+  if (result.reference_outdated) uncertainties.unshift(outdatedNote(tr));
   if (result.match_method === "fuzzy_phonetic") uncertainties.push(tr("The medicine was matched by spelling similarity. Confirm it is the same medicine."));
   return {
     module: "dawacheck",
