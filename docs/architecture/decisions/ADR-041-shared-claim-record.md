@@ -114,3 +114,5 @@ All three recommendations were approved on 2026-12-20.
 `policy_limit_value`, `limit_is_only_reason` and `repayment_claim_sent` (ADR-046). ADR-077 adds `admission_date`, `discharge_date`, `policy_start` and `policy_end`.
 
 **Addition, 2026-12-23:** three more facts say which CGHS rates apply: `hospital_city`, `hospital_accreditation` and `ward_type` (ADR-044).
+
+**Addition, 2027-01-01:** two more facts are asked by several modules: `complaint_sent_on` and `home_state` (ADR-084).

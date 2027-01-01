@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { api, type ApiError } from '../../api';
-import { Button, Notice } from '../../components';
+import { Button, fromCase, Notice } from '../../components';
+import { useClaimFacts } from '../../hooks/useClaimFacts';
 import { refusalBody, type RefusalForm } from '../../services/cashlessRefusal';
+import { refusalFromFacts } from '../../shared/api-client';
 import { useTheme, font } from '../../theme';
 import { msg, tr, useTranslation } from '../../translations/tr';
 import { Choice } from '../bimanyay/RejectionQuestions';
@@ -13,7 +15,10 @@ const WHOLE: [RefusalForm['whole'], string][] = [['unknown', msg('Not sure')], [
 export const RequestRefused: React.FC<{ caseId: string; onHandedOver: () => void }> = ({ caseId, onHandedOver }) => {
   useTranslation();
   const { colors, spacing } = useTheme();
-  const [form, setForm] = useState<RefusalForm>({ insurer: '', reason: '', date: '', whole: 'unknown' });
+  // A letter confirmed for this case is not typed again. What the person types here wins, also when they empty a field.
+  const known = refusalFromFacts(useClaimFacts(caseId).saved);
+  const [typed, setForm] = useState<Partial<RefusalForm>>({});
+  const form: RefusalForm = { insurer: '', reason: '', date: '', whole: 'unknown', ...known, ...typed };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const small = [font('sans', '400'), { fontSize: 13, lineHeight: 19, color: colors.textSecondary }];
@@ -40,7 +45,7 @@ export const RequestRefused: React.FC<{ caseId: string; onHandedOver: () => void
 
   const text = (field: 'insurer' | 'date' | 'reason', label: string, more: React.ComponentProps<typeof TextInput>) => (
     <>
-      <Text style={strong}>{label}</Text>
+      <Text style={strong}>{fromCase(label, form[field] === known[field])}</Text>
       <TextInput
         style={[styles.input, { color: colors.textPrimary, borderColor: colors.borderSubtle }]}
         accessibilityLabel={label}

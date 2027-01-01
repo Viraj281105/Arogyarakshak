@@ -97,7 +97,7 @@ What the person confirmed or typed about the claim. Owner only; reading and savi
 | `DELETE` | `/cases/{case_id}/facts/{key}` | `204`, with its earlier values | `404`, `422` |
 | `POST` | `/cases/{case_id}/papers/read` | `200` what a policy schedule, a discharge summary or a printed prescription says (ADR-077). Multipart: `document_type` and either `file` or `paper_text` (up to 50,000 characters). `status` is `read`, `partly_read` or `unreadable`; `reading` has `fields` (each with its words, page and `fact_key`) and `lines`; `disagreements` lists what does not match. Nothing is stored; `Cache-Control: no-store` | `400`, `401`, `403`, `404`, `413`, `415`, `422`; `503` reader busy |
 
-`source` is `typed`, `insurer_letter`, `policy_schedule` or `discharge_summary`. `admission_date`, `discharge_date`, `policy_start` and `policy_end` are real dates (`YYYY-MM-DD`)
+`source` is `typed`, `insurer_letter`, `policy_schedule` or `discharge_summary`. `complaint_sent_on` is a day that has passed and `home_state` one of the 36 states and union territories (ADR-084). `admission_date`, `discharge_date`, `policy_start` and `policy_end` are real dates (`YYYY-MM-DD`)
 and may lie in the future (ADR-077).
 
 A `quote` is accepted only for `stated_reason` and `clause_cited`, and only with `source: "insurer_letter"`.

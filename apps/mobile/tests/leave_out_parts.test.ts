@@ -9,7 +9,7 @@ import { buildFile, buildText } from './buildFile';
 // Asking for one of them must stop the build, not fail on a phone.
 
 const require = createRequire(import.meta.url);
-const { LEFT_OUT } = require('../scripts/leave-out-parts.js') as { LEFT_OUT: Record<string, { parts: string[] }> };
+const { LEFT_OUT } = require('../scripts/leave-out-parts.js') as { LEFT_OUT: Record<string, { parts: string[]; reExports?: string[] }> };
 const FILES: Record<string, string> = {
   'react-native': 'node_modules/react-native/index.js',
   '@react-native/virtualized-lists': 'node_modules/@react-native/virtualized-lists/index.js',
@@ -45,6 +45,30 @@ describe('parts of React Native left out of the release', () => {
     assert.throws(() => buildText("export { File } from './File';", `${folder}/index.js`), /no longer offers/);
   });
 
+  // module -> its index file, and a part each of them still has to offer
+  const PASSED_ON: Record<string, [string, RegExp]> = {
+    'expo-sharing': ['node_modules/expo-sharing/build/index.js', /\.\/Sharing['"]/],
+    '@react-navigation/routers': ['node_modules/@react-navigation/routers/lib/module/index.js', /StackRouter/],
+    '@react-navigation/core': ['node_modules/@react-navigation/core/lib/module/index.js', /useNavigationBuilder/],
+    '@react-navigation/native': ['node_modules/@react-navigation/native/lib/module/index.js', /NavigationContainer/],
+  };
+  for (const [module, [file, kept]] of Object.entries(PASSED_ON)) {
+    it(`${module}: the lines that offer the unused parts are gone, and a development build keeps them`, () => {
+      const { parts, reExports } = LEFT_OUT[module];
+      const named = (code: string) => (reExports ?? []).filter((source) => code.includes(source.replace(/^\./, '')));
+      assert.deepEqual(named(buildFile(file, { isDev: true })), reExports);
+      const release = buildFile(file);
+      assert.deepEqual(named(release), []);
+      for (const part of parts) assert.doesNotMatch(release, new RegExp(`\\b${part}\\b`));
+      assert.match(release, kept);
+    });
+  }
+
+  it('stops the build when a line that is left out starts to offer something else too', () => {
+    const line = "export { DrawerActions, DrawerRouter, useDrawer } from './DrawerRouter.js';";
+    assert.throws(() => buildText(line, PASSED_ON['@react-navigation/routers'][0]), /also offers useDrawer/);
+  });
+
   it('stops the build when code asks for a part that is left out, however it asks', () => {
     for (const code of [
       "import { View, FlatList } from 'react-native'; FlatList;",
@@ -60,6 +84,9 @@ describe('parts of React Native left out of the release', () => {
       "import { Animated } from 'react-native'; Animated.SectionList;",
       "import Lists from '@react-native/virtualized-lists'; Lists.VirtualizedList;",
       "import { downloadAsync } from 'expo-file-system'; downloadAsync;",
+      "import { useScrollToTop } from '@react-navigation/native'; useScrollToTop;",
+      "import { DrawerRouter } from '@react-navigation/native'; DrawerRouter;",
+      "const Sharing = require('expo-sharing') as typeof import('expo-sharing'); Sharing.useIncomingShare;",
     ]) {
       assert.throws(app(code), REFUSED, code);
       assert.throws(app(code, { isDev: true }), REFUSED, `${code} (development)`);
@@ -87,6 +114,8 @@ describe('parts of React Native left out of the release', () => {
       "import { FlatList } from './own'; FlatList;",
       "import { File } from 'expo-file-system'; File;",
       "import { downloadAsync } from 'expo-file-system/legacy'; downloadAsync;",
+      "import { useIsFocused } from '@react-navigation/native'; useIsFocused;",
+      "const Sharing = require('expo-sharing') as typeof import('expo-sharing'); Sharing.isAvailableAsync();",
     ]) assert.doesNotThrow(app(code), code);
   });
 

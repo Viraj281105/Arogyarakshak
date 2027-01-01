@@ -7,8 +7,9 @@ import { translator } from '../app/i18n/format';
 import hi from '../app/i18n/locales/hi';
 import mr from '../app/i18n/locales/mr';
 import type { PaperRead } from '../app/lib/casePaper';
+import type { ClaimFact } from '../app/shared/api-client';
 import {
-  checkCoverage, COVERAGE_PATH, findingText, NOTHING_PLANNED, notOnPaper, policyRows, readPlan, severalValues, wordsOf, type CoverageCheck, type Finding, type TypedPlan,
+  checkCoverage, COVERAGE_PATH, findingText, knownPlan, NOTHING_PLANNED, notOnPaper, policyRows, readPlan, severalValues, wordsOf, type CoverageCheck, type Finding, type TypedPlan,
 } from '../app/lib/coverage';
 
 // Plan item P5 (ADR-083): only ticked values are compared, and each warning shows the policy's words. The policy is invented.
@@ -127,5 +128,24 @@ describe('the answer', () => {
     assert.deepStrictEqual(JSON.parse(sent!.body), { policy, plan: {} });
     globalThis.fetch = (async () => new Response('{"detail":"internal words"}', { status: 500 })) as typeof fetch;
     await assert.rejects(checkCoverage({ policy, plan: {} }), (e: Error) => !/internal/.test(e.message));
+  });
+});
+
+// Plan item K6 (ADR-084): what the case already holds is not asked again.
+describe('a planned stay that the case already knows', () => {
+  const held = (key: string, value: string) => ({ key, value, source: 'typed', quote: null, confirmed_at: '2026-12-01T10:00:00Z', earlier: [] }) as unknown as ClaimFact;
+  const FACTS = [held('admission_date', '2027-01-20'), held('treatment_after_accident', 'NO'), held('policy_start', '2026-04-01')];
+
+  it('takes the day of admission and the answer about an accident, and nothing that is only similar', () => {
+    assert.deepStrictEqual(knownPlan(FACTS), { admission_date: '2027-01-20', after_accident: 'no' });
+    assert.deepStrictEqual(knownPlan([]), {});
+  });
+
+  it('fills the fields and says where the values come from', () => {
+    const html = render(createElement(PolicyCheck, { read: READ, cost: '60000', facts: FACTS }));
+    assert.match(html, /value="2027-01-20"/);
+    assert.match(html, /<option value="no" selected="">/);
+    assert.strictEqual(html.match(/from your case/g)?.length, 2);
+    assert.doesNotMatch(render(createElement(PolicyCheck, { read: READ, cost: '60000' })), /from your case/);
   });
 });

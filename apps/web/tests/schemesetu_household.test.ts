@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeskSheet } from '../app/components/modules/schemesetu/DeskSheet';
-import { checkBody, nextQuestion, QUESTION_ORDER, sameAnswers, withAnswer, type Household, type HouseholdCheckResult } from '../app/components/modules/schemesetu/household';
+import { OneQuestion } from '../app/components/modules/schemesetu/OneQuestion';
+import { checkBody, nextQuestion, QUESTION_ORDER, sameAnswers, stateToKeep, withAnswer, type Household, type HouseholdCheckResult } from '../app/components/modules/schemesetu/household';
 import { translator } from '../app/i18n/format';
 import hi from '../app/i18n/locales/hi';
 
@@ -127,5 +128,20 @@ describe('SchemeSetu household check: the screen', () => {
     assert.match(view, /maharashtra_ration_card: rationCard === "unknown" \? "not_sure" : rationCard/);
     assert.match(view, /antyodaya_ration_card: antyodaya === "unknown" \? "not_sure" : antyodaya/);
     assert.match(view, /maharashtra_special_group: specialGroup === "unknown" \? "not_sure" : specialGroup/);
+  });
+});
+
+// Plan item K6 (ADR-084).
+describe('the state that the case already knows', () => {
+  it('is saved when it differs from what the person chose last, so going back to the saved one is saved too', () => {
+    assert.strictEqual(stateToKeep('Goa', '', 'Kerala'), 'Goa');
+    assert.strictEqual(stateToKeep('Kerala', 'Goa', 'Kerala'), 'Kerala');
+    assert.strictEqual(stateToKeep('Kerala', '', 'Kerala'), null);
+    assert.strictEqual(stateToKeep('', 'Goa', 'Kerala'), null, '"I do not know" leaves the saved state alone');
+  });
+  it('stands in the question and in the form, and is marked as coming from the case', () => {
+    const one = renderToStaticMarkup(createElement(OneQuestion, { question: 'location_state', knownState: 'Kerala', busy: false, onAnswer: () => undefined, onSkip: () => undefined }));
+    assert.match(one, /<option value="Kerala" selected="">/);
+    assert.match(one, /from your case/);
   });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme, font } from '../theme';
+import { tr } from '../translations/tr';
 
 type Tone = 'plain' | 'quiet' | 'warning' | 'danger';
 interface Props {
@@ -48,6 +49,9 @@ export function Quote({ children }: { children: string }) {
 }
 
 /** A labelled box to type in. The label is also what a screen reader says. */
+/** A label that says its value was confirmed for this case before (ADR-084). */
+export const fromCase = (label: string, same: boolean): string => (same ? `${label} (${tr('from your case')})` : label);
+
 export function Field({ label, hint, ...input }: { label: string; hint?: string } & TextInputProps) {
   const { colors } = useTheme();
   return (

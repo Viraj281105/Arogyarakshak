@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from billnyay.hospital import Hospital, from_answers, is_known_place
+from bimanyay.ombudsman_offices import STATES
 from kadi.claim_facts import FactError, FactKey, FactSource, clean_quote, clean_value
 
 from app.models import KadiCaseFact
@@ -85,6 +86,8 @@ async def save_facts(db: AsyncSession, case_id: str, facts: Sequence[Dict[str, A
             value = clean_value(key, fact["value"], now.date())
             if key is FactKey.HOSPITAL_CITY and not is_known_place(value):
                 raise FactError("Choose a city from the list, or say it is another place.")
+            if key is FactKey.HOME_STATE and value not in STATES:
+                raise FactError("Choose a state or union territory from the list.")
             cleaned.append((key, source, value, clean_quote(key, source, fact.get("quote"), value)))
         except FactError as exc:
             raise InvalidFact(key, str(exc)) from None

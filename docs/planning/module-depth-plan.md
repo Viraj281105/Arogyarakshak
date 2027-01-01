@@ -182,7 +182,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | K4 | Readers for policy documents, discharge summaries and prescriptions, with a confirm screen each | L | Recall and wrong-value rate per document type. **Measured 2026-12-29 on 21 new invented papers** (ADR-077): policy schedule 77.6% and 0%, discharge summary 71.1% and 4.8%, prescription 92.9% and 0%, with one medicine line left out. Improved after that; no unseen score for the present rules. On the phone too since 29 December. |
 | K5 | Identifier masking for unlabelled names and numbers (known issue 5) | M | Measured miss rate; server masking stays on. **Measured 2026-12-28 on 36 new documents: limit not met.** Missed 29.2% (limit 5%, 69.6% before), needed content lost 0.3% (limit 2%). The rules were improved after that; no unseen score for them yet. |
 | K5b | Names the rules cannot know: try a small name-finding model on our own server (needs approval of the download), with a new unseen set | M | Missed at most 5%, lost at most 2% |
-| K6 | One case, one set of facts: a fact confirmed once is reused by all five modules | M | Nothing is typed twice |
+| K6 | One case, one set of facts: a fact confirmed once is reused by all five modules | M | Nothing is typed twice. **Done 2027-01-01 (ADR-084)**; DawaCheck already asked for nothing the case holds |
 | K7 | Entity matching on harder name pairs; keep zero false merges. Issues 29, 62, 63, 85 stay as experiments | S | False merges zero |
 | K8 | Simplify the most complex functions when they are touched (the FHIR import, the PDF text check, plausibility, the price-basis resolver) | S | Tests unchanged and green |
 

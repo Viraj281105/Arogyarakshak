@@ -1,4 +1,4 @@
-import type { components } from "../shared/api-client";
+import { factValue, type ClaimFact, type components } from "../shared/api-client";
 import { msg, type Translate } from "../i18n/format";
 import { apiFetch } from "./apiFetch";
 import { FIELD_LABEL, type PaperRead } from "./casePaper";
@@ -76,6 +76,12 @@ export const NOTHING_PLANNED: TypedPlan = {
   admission_date: "", estimated_cost: "", already_claimed: "", room_charge_per_day: "", days: "", insured_since: "", after_accident: "", on_the_list: "", had_before: "",
 };
 
+/** What the person already said about this stay elsewhere (ADR-084). */
+export function knownPlan(facts: readonly ClaimFact[]): Partial<TypedPlan> {
+  const day = factValue(facts, "admission_date");
+  const accident = factValue(facts, "treatment_after_accident");
+  return { ...(day && { admission_date: day }), ...(accident && { after_accident: accident.toLowerCase() }) };
+}
 export const PLAN_FIELDS: readonly { key: PlanKey; type: "date" | "money" | "days"; label: string }[] = [
   { key: "admission_date", type: "date", label: msg("Day of admission") },
   { key: "estimated_cost", type: "money", label: msg("Estimated cost of the stay (₹)") },

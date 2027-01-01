@@ -125,3 +125,16 @@ def test_a_city_is_a_short_name():
     assert value("hospital_city", " Nashik ") == "Nashik"
     with pytest.raises(FactError):
         value("hospital_city", "x" * 61)
+
+
+def test_the_day_of_the_complaint_is_a_day_that_has_passed():
+    assert value("complaint_sent_on", " 2026-12-01 ") == "2026-12-01"
+    for raw in ("2099-01-01", "01/12/2026", "2026-02-30"):
+        with pytest.raises(FactError):
+            value("complaint_sent_on", raw)
+
+
+def test_a_state_is_a_short_name():
+    assert value("home_state", " Maharashtra ") == "Maharashtra"
+    with pytest.raises(FactError, match="too long"):
+        value("home_state", "x" * 61)

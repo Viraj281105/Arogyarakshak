@@ -21,6 +21,7 @@ export type {
   PasswordProblem,
 } from "./accounts";
 export * from "./claimFacts";
+export * from "./reuse";
 export * from "./billLines";
 export * from "./hospital";
 export * from "./rejectionTypes";

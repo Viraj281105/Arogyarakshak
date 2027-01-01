@@ -11,8 +11,11 @@ import { PatientIllustration } from "../illustrations/Illustrations";
 import { EvidenceBadge, StatusBadge } from "../ui/Badges";
 import { useT } from "../../i18n/useT";
 import { msg } from "../../i18n/format";
-import { withAnswer, type Household, type QuestionKey } from "./schemesetu/household";
+import { stateToKeep, withAnswer, type Household, type QuestionKey } from "./schemesetu/household";
 import { STATES } from "./schemesetu/states";
+import { useCaseFacts } from "../../hooks/useCaseFacts";
+import { saveClaimFacts } from "../../lib/claimFactsApi";
+import { factValue } from "../../shared/api-client";
 
 const HouseholdCheck = dynamic(() => import("./schemesetu/HouseholdCheck").then((m) => m.HouseholdCheck), {
   loading: () => <LazyPanel minHeight="14rem" />,
@@ -120,6 +123,9 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   // edit them, producing determinations about a fabricated person.
   const [income, setIncome] = useState("");
   const [state, setState] = useState("");
+  // What another module was told (ADR-084). It stands in the fields below and can be changed there.
+  const knownState = factValue(useCaseFacts(caseId), "home_state") ?? "";
+  const [stateNotSaved, setStateNotSaved] = useState(false);
   const [category, setCategory] = useState("");
   const [medicalNeed, setMedicalNeed] = useState("");
   // "Not sure" is not sent: the rules then leave PM-JAY undecided instead of assuming "no".
@@ -149,7 +155,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
     await reasoningApi.execute("/api/v1/schemesetu/eligibility/reasoning", {
       body: {
         income: incomeVal,
-        location_state: state,
+        location_state: formState,
         ...(category ? { category } : {}),
         medical_need: medicalNeed.trim(),
         ...pmjayAnswers,
@@ -170,7 +176,12 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   const changeAnswer = (key: QuestionKey, value: string) => {
     api.reset();
     reasoningApi.reset();
-    if (key === "location_state") setState(value);
+    if (key === "location_state") {
+      setState(value);
+      setStateNotSaved(false);
+      const kept = stateToKeep(value, state, knownState);
+      if (caseId && kept) saveClaimFacts(caseId, [{ key: "home_state", value: kept, source: "typed" }]).catch(() => setStateNotSaved(true));
+    }
     if (key === "has_maharashtra_ration_card") {
       setRationCard(value as Answer);
       setAntyodaya(withAnswer(household, key, value).has_antyodaya_ration_card);
@@ -183,7 +194,8 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
   };
 
   const incomeVal = parseFloat(income);
-  const canCheck = !Number.isNaN(incomeVal) && incomeVal >= 0 && !!state.trim();
+  const formState = state || knownState;
+  const canCheck = !Number.isNaN(incomeVal) && incomeVal >= 0 && !!formState;
 
   const handleCheck = async () => {
     if (!canCheck) return;
@@ -191,7 +203,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
     await api.execute("/api/v1/schemesetu/eligibility", {
       body: {
         income: incomeVal,
-        location_state: state,
+        location_state: formState,
         // Neither decides eligibility; a category is sent only when the person chose one.
         ...(category ? { category } : {}),
         medical_need: medicalNeed.trim(),
@@ -202,7 +214,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
       await profileApi.execute(`/api/v1/schemesetu/cases/${encodeURIComponent(caseId)}/income-profile`, {
         method: "PUT",
         headers: caseAuthHeaders(caseToken),
-        body: { annual_income_inr: incomeVal, state },
+        body: { annual_income_inr: incomeVal, state: formState },
       });
     }
   };
@@ -226,7 +238,8 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
         </div>
       </header>
 
-      <HouseholdCheck currentLang={currentLang} household={household} onAnswer={changeAnswer} onStart={() => setHasChecked(true)} />
+      <HouseholdCheck currentLang={currentLang} household={household} onAnswer={changeAnswer} knownState={knownState} onStart={() => setHasChecked(true)} />
+      {stateNotSaved && <p className="bn-fine bm-fact-warn" role="status">{tr("These details could not be saved with your case. You may have to type them again next time.")}</p>}
 
       <TreatmentSearch currentLang={currentLang} />
 
@@ -249,8 +262,9 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
             <label className="input-label" htmlFor="ss-state">
               {t.state}
               <span className="ds-required">{tr("required")}</span>
+              {knownState && formState === knownState && <span className="ds-optional">{tr("from your case")}</span>}
             </label>
-            <select id="ss-state" className="select-field" value={state} onChange={(e) => changeAnswer("location_state", e.target.value)}>
+            <select id="ss-state" className="select-field" value={formState} onChange={(e) => changeAnswer("location_state", e.target.value)}>
               <option value="" disabled>{tr("Choose your state or union territory")}</option>
               {STATES.map((s) => (
                 <option key={s} value={s}>

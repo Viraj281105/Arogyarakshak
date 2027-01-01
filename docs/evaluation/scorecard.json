@@ -312,7 +312,7 @@
     },
     {
      "what": "Facts a case can keep once confirmed",
-     "count": 29,
+     "count": 31,
      "counted_from": "kadi.claim_facts.FactKey",
      "note": ""
     },

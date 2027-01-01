@@ -1,20 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useCaseFacts } from "../../../hooks/useCaseFacts";
 import { LOCALE } from "../../../i18n/format";
 import { useT } from "../../../i18n/useT";
 import { checkPaperFile, DIFFERENCE, FIELD_LABEL, readPaper, shownValue, toPaperError, type PaperRead } from "../../../lib/casePaper";
 import {
-  checkCoverage, findingText, NOTHING_PLANNED, notOnPaper, OUTCOME, PLAN_ANSWERS, PLAN_FIELDS, PLAN_QUESTIONS, policyRows, readPlan, severalValues, TOPIC, wordsOf,
+  checkCoverage, findingText, knownPlan, NOTHING_PLANNED, notOnPaper, OUTCOME, PLAN_ANSWERS, PLAN_FIELDS, PLAN_QUESTIONS, policyRows, readPlan, severalValues, TOPIC, wordsOf,
   type CoverageCheck, type PolicyRow, type TypedPlan,
 } from "../../../lib/coverage";
 import { LETTER_EXTENSIONS, RETRYABLE, type LetterReadError } from "../../../lib/denialLetter";
+import type { ClaimFact } from "../../../shared/api-client";
 import { useLanguage } from "../../../shell/ShellProvider";
 import { StatePanel } from "../../clinical/StatePanel";
 
 /** Reads the policy schedule, asks for the plan, and says what the policy may not pay (plan item P5, ADR-083). Nothing is saved. */
 export function PolicyLimits({ caseId, cost }: { caseId: string; cost: string }) {
   const tr = useT();
+  const facts = useCaseFacts(caseId);
   const [file, setFile] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<LetterReadError | null>(null);
@@ -68,7 +71,7 @@ export function PolicyLimits({ caseId, cost }: { caseId: string; cost: string })
       {read && (
         <>
           <h4 ref={headingRef} tabIndex={-1}>{tr("What we read. Check it against your paper")}</h4>
-          <PolicyCheck read={read} cost={cost} />
+          <PolicyCheck read={read} cost={cost} facts={facts} />
         </>
       )}
     </>
@@ -78,12 +81,16 @@ export function PolicyLimits({ caseId, cost }: { caseId: string; cost: string })
 const PLAIN_LIST = { listStyle: "none", padding: 0 } as const;
 
 /** Exported for its tests. */
-export function PolicyCheck({ read, cost }: { read: PaperRead; cost: string }) {
+export function PolicyCheck({ read, cost, facts = [] }: { read: PaperRead; cost: string; facts?: readonly ClaimFact[] }) {
   const tr = useT();
   const [lang] = useLanguage();
   const rows = policyRows(read);
   const [ticked, setTicked] = useState<readonly string[]>([]);
-  const [typed, setTyped] = useState<TypedPlan>({ ...NOTHING_PLANNED, estimated_cost: cost });
+  // What the person types here wins over what the case holds, also when they empty a field.
+  const [entered, setEntered] = useState<Partial<TypedPlan>>({ estimated_cost: cost });
+  const known = knownPlan(facts);
+  const typed: TypedPlan = { ...NOTHING_PLANNED, ...known, ...entered };
+  const fromCase = (key: keyof TypedPlan) => known[key] !== undefined && typed[key] === known[key] && <span className="ds-optional">{tr("from your case")}</span>;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [check, setCheck] = useState<CoverageCheck | null>(null);
@@ -110,7 +117,7 @@ export function PolicyCheck({ read, cost }: { read: PaperRead; cost: string }) {
     changed();
   };
   const enter = (key: keyof TypedPlan, value: string) => {
-    setTyped((now) => ({ ...now, [key]: value }));
+    setEntered((now) => ({ ...now, [key]: value }));
     changed();
   };
   const compare = async () => {
@@ -183,7 +190,7 @@ export function PolicyCheck({ read, cost }: { read: PaperRead; cost: string }) {
           <div className="ds-grid">
             {PLAN_FIELDS.map(({ key, type, label }) => (
               <div className="ds-field" key={key}>
-                <label className="input-label" htmlFor={`ds-plan-${key}`}>{tr(label)}</label>
+                <label className="input-label" htmlFor={`ds-plan-${key}`}>{tr(label)}{fromCase(key)}</label>
                 <input
                   id={`ds-plan-${key}`}
                   className="input-field"
@@ -199,7 +206,7 @@ export function PolicyCheck({ read, cost }: { read: PaperRead; cost: string }) {
             ))}
             {PLAN_QUESTIONS.map(({ key, label }) => (
               <div className="ds-field" key={key}>
-                <label className="input-label" htmlFor={`ds-plan-${key}`}>{tr(label)}</label>
+                <label className="input-label" htmlFor={`ds-plan-${key}`}>{tr(label)}{fromCase(key)}</label>
                 <select id={`ds-plan-${key}`} className="select-field" value={typed[key]} onChange={(e) => enter(key, e.target.value)}>
                   {PLAN_ANSWERS.map(([value, name]) => <option key={value} value={value}>{tr(name)}</option>)}
                 </select>

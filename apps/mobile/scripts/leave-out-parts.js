@@ -6,7 +6,10 @@
 // To use a part that is listed here, delete its name from the list; the build stops with this advice if code asks for one.
 // Metro keeps the files it has already built: after a change here, start it once with --clear.
 
-/** Module -> its file, and the parts that nothing in the bundle uses. */
+const DRAWER = ['DrawerActions', 'DrawerRouter'];
+const navigation = (name) => new RegExp(String.raw`[\\/]@react-navigation[\\/]${name}[\\/]lib[\\/]module[\\/]index\.js$`);
+
+/** Module -> its file, and the parts that nothing in the bundle uses. `reExports`: the lines of that file that offer them. */
 const LEFT_OUT = {
   'react-native': {
     file: /[\\/]node_modules[\\/]react-native[\\/]index\.js$/,
@@ -32,12 +35,22 @@ const LEFT_OUT = {
   // Expo's old file functions under their old name. Each one only throws and says to use 'expo-file-system/legacy', which stays.
   'expo-file-system': {
     file: /[\\/]expo-file-system[\\/]build[\\/]index\.js$/,
-    reExport: './legacyWarnings',
+    reExports: ['./legacyWarnings'],
     parts: [
       'getInfoAsync', 'readAsStringAsync', 'getContentUriAsync', 'writeAsStringAsync', 'deleteAsync',
       'deleteLegacyDocumentDirectoryAndroid', 'moveAsync', 'copyAsync', 'makeDirectoryAsync', 'readDirectoryAsync',
       'getFreeDiskStorageAsync', 'getTotalDiskCapacityAsync', 'downloadAsync', 'uploadAsync', 'createDownloadResumable', 'createUploadTask',
     ],
+  },
+  // Receiving files that another app shares. This app only sends.
+  'expo-sharing': { file: /[\\/]expo-sharing[\\/]build[\\/]index\.js$/, reExports: ['./useIncomingShare'], parts: ['useIncomingShare'] },
+  // The drawer menu, and navigation described as one fixed object. `native` passes on all of `core`, and `core` all of `routers`.
+  '@react-navigation/routers': { file: navigation('routers'), reExports: ['./DrawerRouter.js'], parts: DRAWER },
+  '@react-navigation/core': { file: navigation('core'), reExports: [], parts: DRAWER },
+  '@react-navigation/native': {
+    file: navigation('native'),
+    reExports: ['./createStandardNavigationFactories.js', './createStaticNavigation.js', './useScrollToTop.js'],
+    parts: [...DRAWER, 'createStandardNavigationFactories', 'createStaticNavigation', 'useScrollToTop'],
   },
 };
 
@@ -63,10 +76,12 @@ function removeParts(program, parts) {
   }
 }
 
-/** Removes `export * from` the file that holds the parts, and stops the build when the module no longer has that line. */
-function removeReExport(program, source) {
-  const line = program.get('body').find((path) => path.isExportAllDeclaration() && path.node.source.value === source);
+/** Removes the line that passes on a file with unused parts. Stops the build when that line is gone, or offers a part not listed. */
+function removeReExport(program, source, parts) {
+  const line = program.get('body').find((path) => /^Export(All|Named)Declaration$/.test(path.type) && path.node.source?.value === source);
   if (!line) throw program.buildCodeFrameError(`This module no longer offers ${source}. Update the list in scripts/leave-out-parts.js.`);
+  const unlisted = (line.node.specifiers ?? []).map((s) => nameOf(s.exported)).filter((name) => !parts.includes(name));
+  if (unlisted.length) throw line.buildCodeFrameError(`${source} also offers ${unlisted.join(', ')}. Update the list in scripts/leave-out-parts.js.`);
   line.remove();
 }
 
@@ -138,9 +153,9 @@ function leaveOutParts() {
         const module = Object.values(LEFT_OUT).find((m) => m.file.test(filename));
         if (module) {
           if (isDev) return;
-          if (module.reExport) removeReExport(program, module.reExport);
+          if (module.reExports) module.reExports.forEach((source) => removeReExport(program, source, module.parts));
           else removeParts(program, module.parts);
-        } else if (/react-native|Animated|expo-file-system/.test(file.code) && !(isDev && /[\\/]node_modules[\\/]/.test(filename))) {
+        } else if (/react-native|Animated|expo-file-system|expo-sharing|@react-navigation/.test(file.code) && !(isDev && /[\\/]node_modules[\\/]/.test(filename))) {
           checkUses(program);
         }
       },

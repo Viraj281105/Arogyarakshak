@@ -1,13 +1,15 @@
 import React, { useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
-import { Button, Card, CardTitle, Field, Notice, PaperSource, Small, Strong, TickRow } from '../../components';
+import { Button, Card, CardTitle, Field, fromCase, Notice, PaperSource, Small, Strong, TickRow } from '../../components';
+import { useClaimFacts } from '../../hooks/useClaimFacts';
 import { useLanguage } from '../../hooks/useLanguage';
 import { usePaper } from '../../hooks/usePaper';
 import { FIELD_LABEL, PAPER_PROBLEMS, readPaper, shownValue, type PaperRead } from '../../services/casePaper';
 import {
-  checkCoverage, findingText, NOTHING_PLANNED, notOnPaper, OUTCOME, PLAN_ANSWERS, PLAN_FIELDS, PLAN_QUESTIONS, policyRows, readPlan, severalValues, TOPIC, wordsOf,
+  checkCoverage, findingText, knownPlan, NOTHING_PLANNED, notOnPaper, OUTCOME, PLAN_ANSWERS, PLAN_FIELDS, PLAN_QUESTIONS, policyRows, readPlan, severalValues, TOPIC, wordsOf,
   type CoverageCheck, type PolicyRow, type TypedPlan,
 } from '../../services/coverage';
+import type { ClaimFact } from '../../shared/api-client';
 import { useTheme } from '../../theme';
 import { tr } from '../../translations/tr';
 import { Choice } from '../bimanyay/RejectionQuestions';
@@ -17,6 +19,7 @@ import { PaperNotes, PaperWords } from '../tracking/PaperReader';
 export const PolicyLimits: React.FC<{ caseId: string; cost: string }> = ({ caseId, cost }) => {
   useLanguage();
   const { spacing } = useTheme();
+  const { saved } = useClaimFacts(caseId);
   const [open, setOpen] = useState(false);
   const paper = usePaper<PaperRead>(
     (file, options) => readPaper(caseId, 'policy_schedule', file, options),
@@ -35,19 +38,22 @@ export const PolicyLimits: React.FC<{ caseId: string; cost: string }> = ({ caseI
       {paper.phase.name === 'done' && (
         <>
           <Strong header>{tr('What we read. Check it against your paper')}</Strong>
-          <PolicyCheck read={paper.phase.answer} cost={cost} />
+          <PolicyCheck read={paper.phase.answer} cost={cost} facts={saved} />
         </>
       )}
     </Card>
   );
 };
 
-const PolicyCheck: React.FC<{ read: PaperRead; cost: string }> = ({ read, cost }) => {
+const PolicyCheck: React.FC<{ read: PaperRead; cost: string; facts: readonly ClaimFact[] }> = ({ read, cost, facts }) => {
   const { language } = useLanguage();
   const { colors, spacing } = useTheme();
   const rows = policyRows(read);
   const [ticked, setTicked] = useState<readonly string[]>([]);
-  const [typed, setTyped] = useState<TypedPlan>({ ...NOTHING_PLANNED, estimated_cost: cost });
+  // What the person types here wins over what the case holds, also when they empty a field.
+  const [entered, setEntered] = useState<Partial<TypedPlan>>({ estimated_cost: cost });
+  const known = knownPlan(facts);
+  const typed: TypedPlan = { ...NOTHING_PLANNED, ...known, ...entered };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [check, setCheck] = useState<CoverageCheck | null>(null);
@@ -68,7 +74,7 @@ const PolicyCheck: React.FC<{ read: PaperRead; cost: string }> = ({ read, cost }
     changed();
   };
   const enter = (key: keyof TypedPlan, value: string) => {
-    setTyped((now) => ({ ...now, [key]: value }));
+    setEntered((now) => ({ ...now, [key]: value }));
     changed();
   };
   const compare = async () => {
@@ -129,7 +135,7 @@ const PolicyCheck: React.FC<{ read: PaperRead; cost: string }> = ({ read, cost }
           {PLAN_FIELDS.map(({ key, type, label }) => (
             <View key={key}>
               <Field
-                label={tr(label)}
+                label={fromCase(tr(label), typed[key] === known[key])}
                 value={typed[key]}
                 onChangeText={(value) => enter(key, value)}
                 {...(type === 'date' ? { placeholder: '2027-01-31', maxLength: 10 } : { keyboardType: 'decimal-pad' })}
@@ -139,7 +145,7 @@ const PolicyCheck: React.FC<{ read: PaperRead; cost: string }> = ({ read, cost }
           ))}
           {PLAN_QUESTIONS.map(({ key, label }) => (
             <View key={key}>
-              <Strong>{tr(label)}</Strong>
+              <Strong>{fromCase(tr(label), typed[key] === known[key])}</Strong>
               <Choice options={PLAN_ANSWERS.map(([value, name]) => [value, tr(name)])} value={typed[key]} onPick={(value) => enter(key, value)} />
             </View>
           ))}

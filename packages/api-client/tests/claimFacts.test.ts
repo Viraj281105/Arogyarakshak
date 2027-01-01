@@ -69,13 +69,13 @@ test("the form saves only what is filled in, as typed, and a yes about a clause 
 
 test("an optional detail the person cleared, or a clause they said is not there, does not come back", () => {
   const facts = [...COMPLETE, fact("claim_number", "C-1"), fact("letter_date", "2026-10-30"), fact("clause_cited", "4.1")];
-  const kept = { claimNumber: "C-1", replyDate: "2026-10-30", clauseCited: "yes", clauseText: "4.1", paidAmount: "" };
+  const kept = { claimNumber: "C-1", replyDate: "2026-10-30", clauseCited: "yes", clauseText: "4.1", paidAmount: "", complaintDate: "" };
   assert.deepEqual(clearedFacts(facts, { ...kept, claimNumber: " " }), ["claim_number"]);
   assert.deepEqual(clearedFacts(facts, { ...kept, replyDate: "", clauseCited: "no" }), ["letter_date", "clause_cited"]);
   assert.deepEqual(clearedFacts(facts, { ...kept, claimNumber: "C-2", clauseCited: "unknown" }), []);
   assert.deepEqual(clearedFacts([...facts, fact("paid_amount", "5")], { ...kept, clauseText: " " }), ["paid_amount", "clause_cited"]);
   // Nothing was saved or loaded: an empty field says nothing.
-  assert.deepEqual(clearedFacts([], { claimNumber: "", replyDate: "", clauseCited: "no", clauseText: "", paidAmount: "" }), []);
+  assert.deepEqual(clearedFacts([], { claimNumber: "", replyDate: "", clauseCited: "no", clauseText: "", paidAmount: "", complaintDate: "" }), []);
 });
 
 test("saved answers about the rejection reach the appeal, but only the ones its type asks for", () => {
@@ -204,4 +204,20 @@ test("what another letter outdates is removed from the case too, if it was saved
   assert.deepEqual(outdatedFacts(saved, { clause: true, paid: true }), ["clause_cited"]);
   assert.deepEqual(outdatedFacts([...saved, fact("paid_amount", "5")], { clause: true, paid: true }), ["paid_amount", "clause_cited"]);
   assert.deepEqual(outdatedFacts(saved, { clause: false, paid: false }), []);
+});
+
+test("the day of the complaint comes back with the form, and goes when the person empties it", () => {
+  const saved = [...COMPLETE, fact("complaint_sent_on", "2026-10-30")];
+  assert.equal(formFromFacts(saved).complaintDate, "2026-10-30");
+  assert.deepEqual(factsFromForm({ complaintDate: "2026-10-30" }), [{ key: "complaint_sent_on", value: "2026-10-30", source: "typed" }]);
+  const form = { claimNumber: "", replyDate: "", paidAmount: "", clauseCited: "", clauseText: "", complaintDate: "" };
+  assert.deepEqual(clearedFacts(saved, form), ["complaint_sent_on"]);
+});
+
+test("a detail no appeal rests on is not a change in the insurer's position", () => {
+  const moved = (key: FactKey, old: string, now: string) => fact(key, now, "2026-11-20", [[old, "2026-11-01", "2026-11-20"]]);
+  const facts = [...COMPLETE, moved("home_state", "Goa", "Kerala"), moved("complaint_sent_on", "2026-10-30", "2026-10-31"), moved("hospital_city", "Pune", "Mumbai")];
+  assert.equal(followUpStart(facts, "")?.changed, false);
+  assert.equal(followUpStart([...COMPLETE, moved("policy_limit_value", "10", "20")], "")?.changed, true);
+  assert.equal(followUpStart([...COMPLETE, moved("clause_cited", "4.1", "4.2")], "")?.changed, true);
 });

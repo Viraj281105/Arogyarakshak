@@ -10,6 +10,7 @@
   - Ingests raw document text or OCR tokens.
   - Normalizes hospital details, diagnoses, procedures, line items, and medications into a structured schema.
   - The patient name is extracted in memory for the active request only and is never persisted (see `privacy/redaction.py` and ADR-003).
+- **Facts of a case (`kadi/claim_facts.py`, ADR-041, ADR-084)**: what the person confirmed or typed once. The forms of every module start from it, and what is typed there wins.
 - **Papers of a case (`kadi/case_documents/`, ADR-077)**: reads a policy schedule, a discharge summary or a printed prescription by rules, each value with its exact words and page. A line of a prescription is never left out. Scores: `docs/evaluation/case-documents.md`.
   `printed_limits.py` turns the words of a limit, a co-payment or a waiting period into figures, or says that it cannot (ADR-083).
 - **Medicine packs (`kadi/medicine_pack/`, ADR-078)**: reads ingredients, strengths, form, contents and printed price of a strip, box or bottle by rules. If one ingredient is not read, no name is given. Scores (pass mark not met): `docs/evaluation/medicine-packs.md`.

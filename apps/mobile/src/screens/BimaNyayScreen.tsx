@@ -22,7 +22,7 @@ import { useCaseProcessing } from '../hooks/useCaseProcessing';
 import { useActiveCaseId } from '../hooks/useActiveCase';
 import { resolveCaseId } from '../services/activeCase';
 import { tr, msg } from '../translations/tr';
-import { LetterReader } from './bimanyay/LetterReader';
+import { LetterReader, localToday } from './bimanyay/LetterReader';
 import { ActionTracker } from './tracking/ActionTracker';
 import { NextStep } from './bimanyay/NextStep';
 import { NextQuestion } from './bimanyay/NextQuestion';
@@ -34,7 +34,7 @@ import { useClaimFacts } from '../hooks/useClaimFacts';
 import { ClaimDetailsCard } from './tracking/ClaimDetailsCard';
 import { PaperReader } from './tracking/PaperReader';
 import {
-  afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields, rupees,
+  afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, policyFromAnswers, rejectionFields, rupees, sentDay,
   type Asked, type AppealFacts, type AskedFacts, type ClaimFact, type ClaimFactInput, type QuestionKey, type RejectionAnswers,
 } from '../shared/api-client';
 import { rejectionTypeNames } from '../services/rejectionWords';
@@ -102,6 +102,7 @@ export const BimaNyayScreen: React.FC = () => {
   const [filledFromCase, setFilledFromCase] = useState(false);
   const fillForm = (facts: ClaimFact[], replace: boolean, isNew: boolean) => {
     const form = formFromFacts(facts);
+    if (isNew && !replace && Object.keys(form).length === 0) return; // what changed is not in this form
     const put = (set: React.Dispatch<React.SetStateAction<string>>, value: string | undefined) =>
       set((typed) => (replace || !typed || (isNew && value) ? value ?? '' : typed));
     put(setPolicyNumber, form.policyNumber);
@@ -116,13 +117,11 @@ export const BimaNyayScreen: React.FC = () => {
     put(setReplyDate, form.replyDate);
     put(setPaidAmount, form.paidAmount);
     put(setClauseText, form.clauseText);
+    put(setStartDate, form.complaintDate);
     setClauseCited((now) => (replace || now === 'unknown' ? (form.clauseCited ? 'yes' : 'unknown') : now));
     setRejection((now) => (replace || Object.values(now).every((v) => v === 'unknown') ? answersFromFacts(facts) : now));
     setFilledFromCase(Object.keys(form).length > 0);
-    if (replace) {
-      setFraudAlleged('unknown');
-      setStartDate('');
-    }
+    if (replace) setFraudAlleged('unknown');
     // A result from before the new facts is about other facts.
     if (replace || isNew) {
       setResult(null);
@@ -133,11 +132,19 @@ export const BimaNyayScreen: React.FC = () => {
     }
   };
   const { saved, setSaved, saveState, keep } = useClaimFacts(caseId, fillForm, route.params?.handedOver);
+  /** What the next step after a complaint was told goes into the form too, so the next check does not take it back. */
+  const keepFromDispute = (facts: ClaimFactInput[]) => {
+    void keep(facts);
+    for (const { key, value } of facts) {
+      if (key === 'complaint_sent_on') setStartDate(value);
+      if (key === 'repayment_claim_sent') setRejection((now) => ({ ...now, repaymentSent: value.toLowerCase() }));
+    }
+  };
   /** What was just ticked on a paper replaces what the form had, or the next check would save the old value again. */
   const paperKept = (now: ClaimFact[], ticked: ClaimFactInput[]) => {
     setSaved(now);
     const kept = now.filter((fact) => ticked.some((t) => t.key === fact.key));
-    if (Object.keys(formFromFacts(kept)).length > 0) fillForm(kept, false, true);
+    fillForm(kept, false, true);
   };
 
   // Result state
@@ -232,9 +239,10 @@ export const BimaNyayScreen: React.FC = () => {
     };
 
     const answers = answerChanges(saved, denialCategory, rejection);
+    const complaintDate = sentDay(startDate, localToday());
     void keep(
-      [...factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.save],
-      [...clearedFacts(saved, { claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.remove],
+      [...factsFromForm({ policyNumber, insurerName, policyAgeYears: policyAge, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate, paidAmount, clauseText, clauseCited, complaintDate }), ...answers.save],
+      [...clearedFacts(saved, { claimNumber, replyDate, paidAmount, clauseText, clauseCited, complaintDate }), ...answers.remove],
     );
 
     try {
@@ -535,7 +543,7 @@ export const BimaNyayScreen: React.FC = () => {
         )}
       </Card>
 
-      <DeductionMatch caseId={caseId} deniedAmount={deniedAmount} />
+      <DeductionMatch caseId={caseId} deniedAmount={deniedAmount} knownPolicy={policyFromAnswers(rejectionFields(denialCategory, rejection))} />
 
       {result && (
         <NextQuestion
@@ -707,6 +715,7 @@ export const BimaNyayScreen: React.FC = () => {
           saved={saved}
           checkedNow={result ? (analysedFacts as AppealFacts) : null}
           sentOn={startDate}
+          onKeep={keepFromDispute}
           language={language}
         />
       )}

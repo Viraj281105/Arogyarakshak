@@ -22,7 +22,7 @@ Nothing told a person what to carry, what to ask, or what to do after a refusal.
 7. **Only sourced papers are listed to carry.** The screen says the list is not complete, and the first thing to ask the desk is what else it
    needs. `schemesetu/source_gaps.py` lists what is left out and the document that would settle it. The person never sees that list.
 8. **The page to print** has the results, the answers, the questions with room to write, and the date. There is no field for a name or a number.
-9. **`POST /api/v1/schemesetu/household-check`** returns keys, and the apps have the words. It stores nothing and does not take income. The older routes accept two
+9. **`POST /api/v1/schemesetu/household-check`** returns keys, and the apps have the words. It stores nothing and does not take income. (Since ADR-084 the apps keep the state as a fact of the open case.) The older routes accept two
    optional answers, `on_pmjay_list` and `maharashtra_ration_card`; without them they answer as before, so the phone app keeps working.
 
 ## Contradictory answers
