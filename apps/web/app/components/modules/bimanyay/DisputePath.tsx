@@ -7,7 +7,7 @@ import { msg } from "../../../i18n/format";
 import { useApi, caseAuthHeaders } from "../../../hooks/useApi";
 import { StatePanel } from "../../clinical/StatePanel";
 import { printPage, type LetterStep } from "../../../lib/letterExport";
-import { followUpBase, type AppealFacts, type ClaimFact } from "../../../shared/api-client";
+import { disputeFacts, factValue, followUpBase, type AppealFacts, type ClaimFact, type ClaimFactInput } from "../../../shared/api-client";
 import { STATES } from "../schemesetu/states";
 import { LetterActions } from "./LetterActions";
 import { RejectionQuestions, RejectionTypeOptions } from "./RejectionQuestions";
@@ -62,12 +62,14 @@ interface Props {
   checkedNow: AppealFacts | null;
   /** The complaint date from the form above, when the person gave one. */
   sentOn: string;
+  /** Keeps what was said here and is asked elsewhere too (ADR-084). Called only with facts that are new. */
+  onKeep: (facts: ClaimFactInput[]) => void;
   currentLang: Language;
   caseToken?: string;
 }
 
 /** After the first complaint: one next step, its letters and papers, the Ombudsman's conditions and office, and hearing notes (ADR-076). */
-export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken }: Props) {
+export function DisputePath({ saved, checkedNow, sentOn, onKeep, currentLang, caseToken }: Props) {
   const tr = useT();
   const id = useId();
   const api = useApi<DisputePlan>();
@@ -75,11 +77,12 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
   const [shown, setShown] = useState<{ plan: DisputePlan; lang: Language; answers: DisputeForm } | null>(null);
   const [gap, setGap] = useState<DisputeGap | null>(null);
   const [printBlocked, setPrintBlocked] = useState(false);
-  const [form, setForm] = useState<DisputeForm | null>(() => {
+  const [said, setForm] = useState<DisputeForm | null>(() => {
     const sent = sentOn > localToday() ? "" : sentOn; // the form above also takes a day still to come
     const start = followUpBase(saved, checkedNow, sent);
     return start && startForm(start.earlier, start.current, sent);
   });
+  const form = said && { ...said, state: said.state || factValue(saved, "home_state") || "" };
   const base = form && followUpBase(saved, checkedNow, form.sentOn);
   if (!form || !base) return null;
 
@@ -100,6 +103,8 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
     if (missing) return;
     // The plan in view stays, marked as busy, until the one for these answers is here.
     setShown((old) => old && { ...old, answers: now });
+    const told = disputeFacts(saved, now, localToday());
+    if (told.length > 0) onKeep(told);
     const result = await api.execute(`/api/v1/bimanyay/dispute?language=${currentLang}`, { headers: caseAuthHeaders(caseToken), body: disputeBody(from, now) });
     setShown(result && { plan: result, lang: currentLang, answers: now });
   };
@@ -146,7 +151,7 @@ export function DisputePath({ saved, checkedNow, sentOn, currentLang, caseToken 
       <div className="case-panel-head">
         <h3 id={`${id}-title`}>{tr("After your complaint: the next step")}</h3>
       </div>
-      <p className="bn-fine">{tr("Tell us what the insurer answered. You get one next step, the letter for it, the papers to attach, and what the Insurance Ombudsman needs. The dates and the state you give here are not saved.")}</p>
+      <p className="bn-fine">{tr("Tell us what the insurer answered. You get one next step, the letter for it, the papers to attach, and what the Insurance Ombudsman needs. The day of your complaint, your state and your answer about repayment are kept with your case; the other answers are not.")}</p>
       {!open ? (
         <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)} aria-expanded={false}>{tr("Show my next step")}</button>
       ) : (

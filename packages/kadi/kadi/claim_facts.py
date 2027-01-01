@@ -45,6 +45,8 @@ class FactKey(str, Enum):
     DISCHARGE_DATE = "discharge_date"
     POLICY_START = "policy_start"
     POLICY_END = "policy_end"
+    COMPLAINT_SENT_ON = "complaint_sent_on"  # the first complaint to the insurer (ADR-084)
+    HOME_STATE = "home_state"  # the state or union territory the person lives in (ADR-084)
 
 
 class FactSource(str, Enum):
@@ -110,7 +112,7 @@ class YesNo(str, Enum):
 
 
 MAX_VALUE_CHARS = 4000
-_MAX_CHARS = {FactKey.POLICY_NUMBER: 60, FactKey.CLAIM_NUMBER: 60, FactKey.HOSPITAL_CITY: 60, FactKey.STATED_REASON: MAX_VALUE_CHARS}
+_MAX_CHARS = {FactKey.POLICY_NUMBER: 60, FactKey.CLAIM_NUMBER: 60, FactKey.HOSPITAL_CITY: 60, FactKey.HOME_STATE: 60, FactKey.STATED_REASON: MAX_VALUE_CHARS}
 _DEFAULT_MAX_CHARS = 300
 _UPPER_LIMIT = {
     FactKey.CLAIMED_AMOUNT: 1_000_000_000,
@@ -121,6 +123,10 @@ _UPPER_LIMIT = {
     FactKey.POLICY_LIMIT_VALUE: 1_000_000_000,
 }
 _QUOTED = frozenset({FactKey.STATED_REASON, FactKey.CLAUSE_CITED})
+_PAST_DATES = {
+    FactKey.LETTER_DATE: "The date of the insurer's letter cannot be in the future.",
+    FactKey.COMPLAINT_SENT_ON: "The day you sent the complaint cannot be in the future.",
+}
 _DATES = frozenset({FactKey.ADMISSION_DATE, FactKey.DISCHARGE_DATE, FactKey.POLICY_START, FactKey.POLICY_END})
 _MASKED = _QUOTED | {FactKey.DIAGNOSIS}
 _CODES = {
@@ -156,7 +162,7 @@ def _number(key: FactKey, text: str) -> str:
     return plain.rstrip("0").rstrip(".") if "." in plain else plain
 
 
-def _past_date(text: str, today: date) -> str:
+def _past_date(key: FactKey, text: str, today: date) -> str:
     try:
         parsed = date.fromisoformat(text) if _ISO_DATE.fullmatch(text) else None
     except ValueError:
@@ -164,7 +170,7 @@ def _past_date(text: str, today: date) -> str:
     if parsed is None:
         raise FactError("Use a real calendar date in the form YYYY-MM-DD.")
     if parsed > today:
-        raise FactError("The date of the insurer's letter cannot be in the future.")
+        raise FactError(_PAST_DATES[key])
     return text
 
 
@@ -186,8 +192,8 @@ def clean_value(key: FactKey, raw: str, today: date) -> str:
         raise FactError("The value is empty.")
     if key in _UPPER_LIMIT:
         return _number(key, text)
-    if key is FactKey.LETTER_DATE:
-        return _past_date(text, today)
+    if key in _PAST_DATES:
+        return _past_date(key, text, today)
     if key in _DATES:
         return _any_date(text)
     if key in _CODES:

@@ -25,7 +25,7 @@ import type { DenialLetterRead } from "../../lib/denialLetter";
 import { confirmedTotal, type ConfirmedLetter } from "../../lib/confirmFacts";
 import { loadClaimFacts, removeClaimFact, saveClaimFacts } from "../../lib/claimFactsApi";
 import {
-  afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, isFromCase, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, rejectionFields,
+  afterAnswer, afterSkip, answerChanges, answerForm, answersFromFacts, appealFacts, clearedFacts, factsFromForm, fillAnswers, formFromFacts, HIDDEN_MARK, isFromCase, letterFacts, NO_ANSWERS, NOTHING_ASKED, outdatedByLetter, outdatedFacts, policyFromAnswers, rejectionFields, sentDay,
   type AppealFacts, type Asked, type AskedFacts, type ClaimFact, type ClaimFactInput, type FactKey, type QuestionKey, type RejectionAnswers,
 } from "../../shared/api-client";
 import { rejectionTypeNames } from "../../lib/rejectionWords";
@@ -132,6 +132,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       put(setReplyDate, form.replyDate);
       put(setPaidAmount, form.paidAmount);
       put(setClauseText, form.clauseText);
+      put(setStartDate, form.complaintDate);
       put(setClauseCited, form.clauseCited, "unknown");
       setRejection((now) => (replace || Object.values(now).every((v) => v === "unknown") ? answersFromFacts(facts) : now));
       setSaved(facts);
@@ -139,7 +140,6 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       setSaveState(null);
       if (replace) {
         setFraudAlleged("unknown");
-        setStartDate("");
         setAnalyzedFacts(null);
         setAsked(NOTHING_ASKED);
         setAskedFrom(null);
@@ -166,6 +166,15 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
       setSaveState("saved");
     } catch {
       if (lastCase.current === caseId) setSaveState("failed");
+    }
+  };
+
+  /** What the next step after a complaint was told goes into the form above too, so the next check does not take it back. */
+  const keepFromDispute = (facts: ClaimFactInput[]) => {
+    void keep(facts);
+    for (const { key, value } of facts) {
+      if (key === "complaint_sent_on") setStartDate(value);
+      if (key === "repayment_claim_sent") setRejection((now) => ({ ...now, repaymentSent: value.toLowerCase() }));
     }
   };
 
@@ -235,9 +244,10 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
     };
     setAnalyzedFacts(facts);
     const answers = answerChanges(saved, denialCategory, rejection);
+    const complaintDate = sentDay(startDate, localToday());
     void keep(
-      [...factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.save],
-      [...clearedFacts(saved, { claimNumber, replyDate, paidAmount, clauseText, clauseCited }), ...answers.remove],
+      [...factsFromForm({ policyNumber, insurerName, policyAgeYears, claimedAmount, deniedAmount, denialCategory, denialReason, diagnosis, claimNumber, replyDate, paidAmount, clauseText, clauseCited, complaintDate }), ...answers.save],
+      [...clearedFacts(saved, { claimNumber, replyDate, paidAmount, clauseText, clauseCited, complaintDate }), ...answers.remove],
     );
     await analyzeApi.execute(`/api/v1/bimanyay/analyze?language=${currentLang}${caseQuery}`, {
       headers: caseAuthHeaders(caseToken),
@@ -468,6 +478,7 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
             <div className="ds-field">
               <label className="input-label" htmlFor="bm-start-date">
                 {tr("Date you sent (or will send) the first complaint")}
+                {fromCase("complaint_sent_on", startDate)}
               </label>
               <input
                 id="bm-start-date"
@@ -553,12 +564,13 @@ export const BimaNyayView: React.FC<BimaNyayViewProps> = ({ currentLang, caseId,
           saved={saved}
           checkedNow={result ? analyzedFacts : null}
           sentOn={startDate}
+          onKeep={keepFromDispute}
           currentLang={currentLang}
           caseToken={caseToken}
         />
       )}
 
-      <DeductionMatch caseId={caseId} caseToken={caseToken} deniedAmount={deniedAmount} />
+      <DeductionMatch caseId={caseId} caseToken={caseToken} deniedAmount={deniedAmount} knownPolicy={policyFromAnswers(rejectionFields(denialCategory, rejection))} />
 
       {questionsFrom && (
         <NextQuestion

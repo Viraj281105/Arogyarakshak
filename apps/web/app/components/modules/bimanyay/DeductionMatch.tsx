@@ -26,6 +26,8 @@ interface Props {
   caseToken?: string;
   /** The refused amount already typed into the form, offered as the amount deducted. Always editable. */
   deniedAmount: string;
+  /** The policy limit already given for the rejection. Always editable. */
+  knownPolicy?: Partial<PolicyText>;
 }
 
 type Kinds = ReturnType<typeof billFromAudit>["kinds"];
@@ -41,7 +43,7 @@ const POLICY_FIELDS: readonly { field: keyof PolicyText; id: string; label: stri
 /** Part payment: which lines of the person's own bill add up to what the insurer did not pay, and what the limits the
  *  person reads in their policy would cut (ADR-061, ADR-062). It shows arithmetic and asks the person to get the insurer's list;
  *  it never says the insurer was wrong. */
-export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmount }) => {
+export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmount, knownPolicy }) => {
   const tr = useT();
   const [typed, setTyped] = useState<string | null>(null);
   const [bill, setBill] = useState("");
@@ -49,7 +51,8 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmoun
   const [problem, setProblem] = useState("");
   // An answer is kept with the inputs it was for, so it is shown only while they are still on screen.
   const [answer, setAnswer] = useState<{ forInput: string; result: DeductionResult } | null>(null);
-  const [policy, setPolicy] = useState<PolicyText>(NO_POLICY);
+  const [typedPolicy, setPolicy] = useState<Partial<PolicyText>>({});
+  const policy: PolicyText = { ...NO_POLICY, ...knownPolicy, ...typedPolicy };
   // All by line name, so that they survive an edit of the bill: BillNyay's kinds, and what the person chose or wrote.
   const [kinds, setKinds] = useState<Kinds>({});
   const [groups, setGroups] = useState<Record<string, ChargeGroup>>({});
@@ -92,7 +95,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmoun
         setGroups({});
         setFacts(own.facts);
         // The days are on the person's own bill. They stay in a field that can be corrected.
-        setPolicy((now) => (now.roomDays.trim() ? now : { ...now, roomDays: own.roomDays }));
+        setPolicy((now) => (now.roomDays?.trim() ? now : { ...now, roomDays: own.roomDays }));
       }
     } catch {
       if (mine === asked.current) setProblem(tr("Could not get the bill lines from your case. You can type them below instead."));
@@ -175,7 +178,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, caseToken, deniedAmoun
               <label className="input-label" htmlFor={id}>{tr(label)}</label>
               <input id={id} type="text" inputMode="decimal" className="input-field" value={policy[field]}
                 aria-invalid={unusable === own} aria-describedby={unusable === own ? "bm-policy-problem" : "bm-policy-hint"}
-                onChange={(e) => { setPolicy({ ...policy, [field]: e.target.value }); changed(); }} />
+                onChange={(e) => { setPolicy({ ...typedPolicy, [field]: e.target.value }); changed(); }} />
             </div>
           ))}
         </div>

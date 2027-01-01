@@ -127,8 +127,8 @@ describe('the panel on the BimaNyay screen (mobile)', () => {
   const read = (p: string) => readFileSync(join(process.cwd(), 'src', ...p.split('/')), 'utf-8');
   const panel = () => read('screens/bimanyay/DeductionMatch.tsx');
 
-  it('is on the screen with the case and the refused amount from the form', () => {
-    assert.match(read('screens/BimaNyayScreen.tsx'), /<DeductionMatch caseId=\{caseId\} deniedAmount=\{deniedAmount\} \/>/);
+  it('is on the screen with the case, the refused amount and the policy limit given for the rejection', () => {
+    assert.match(read('screens/BimaNyayScreen.tsx'), /<DeductionMatch caseId=\{caseId\} deniedAmount=\{deniedAmount\} knownPolicy=\{policyFromAnswers\(rejectionFields\(denialCategory, rejection\)\)\} \/>/);
   });
   it('always shows the arithmetic-only notice with a result, and names the lines it did not read', () => {
     assert.match(panel(), /This is arithmetic on the amounts you entered, not a finding about the insurer\./);

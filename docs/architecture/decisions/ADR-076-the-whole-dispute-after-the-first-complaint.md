@@ -20,11 +20,11 @@ Ombudsman could take the case, which of its offices is the right one, what to at
 7. **The office comes from the official list only,** copied by hand from https://www.cioins.co.in/ombudsman on 29 December 2026: 18 offices. When several offices share a state, all are shown with the
    list's own words for their area, and nothing is chosen. The page link and the date we read it stand beside every address.
 8. **Hearing notes are for the person's own use.** They hold facts the person checked and questions we think may be asked, marked as our own list. The browser prints them; no file is made.
-9. **Nothing is stored.** The dates, the state and the letters exist only for the call and on the open page. The metric counts the step only.
+9. **Nothing is stored.** The dates, the state and the letters exist only for the call and on the open page. The metric counts the step only. (Since ADR-084 the day of the complaint, the state and the answer about repayment are kept with the case.)
 10. The web's follow-up panel is replaced. `/follow-up` stays, because phones with an older version use it.
 
 ## Consequences
-- A person must tell the app again what happened when they come back: the complaint date and the answer are not saved. Saving them needs a decision of its own.
+- A person must tell the app again what happened when they come back: the complaint date and the answer are not saved. Saving them needs a decision of its own. (Taken for the complaint date in ADR-084.)
 - The office list is dated data. It is in `reference_sets.py` and must be looked at again 90 days after it was read, or a release stops.
 - The phone has its own screen since 29 December 2026. Its hearing notes go to the share sheet instead of the print dialog.
 - The Hindi and Marathi wording is unreviewed, and no lawyer has checked the steps or the questions for the hearing.

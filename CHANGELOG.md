@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **What you told one module is not asked again by another** (ADR-084), on web and phone. Your state, the day you sent the complaint, the insurer, the letter's date and reason, the policy limit, the day of admission and the answer about an accident now stand in the next form, marked "from your case". You can change each of them, and remove them from the case.
+- The day of the complaint and the state are now kept with the open case. The texts that said otherwise are changed.
+- API: the case facts `complaint_sent_on` and `home_state`.
 - **DaaviSetu warns before admission what your policy may not pay** (ADR-083), on web and phone. It reads the policy schedule, you tick what is right and type your plan, and it compares the policy period, sum insured, room limit, co-payment, limits for single treatments and waiting periods.
   Each warning shows the words of your policy. It never promises that the insurer pays, and names what it did not compare. Tried on invented policies only.
 - API: `POST /daavisetu/coverage/check`. Nothing is stored.

@@ -193,6 +193,10 @@ The last two rows have the same number of functions (9,696) and strings (13,787)
 (there is no Android SDK on the build machine), so this rests on the plugin's defaults. The new limit of 2,300,000 B leaves 39,616 B, about 1.8%. Under
 the old measure 3,149 B were left. **The sizes below use the old measure; do not compare them with the new limit.**
 
+**Trim 2027-01-01 (budget unchanged, ADR-084).** Reusing the facts of a case took the bundle to 2,303,908 B, 3,908 B over. `leave-out-parts.js` now also drops the receiving half of `expo-sharing`
+and, from React Navigation, the drawer menu, navigation described as one fixed object, and `useScrollToTop`. Nothing in the bundle asked for them (checked against every file in the source map),
+and the build stops if code does later. The bundle is 2,290,636 B, so **9,364 B are left**.
+
 **Trim 2026-12-31 (budget unchanged, ADR-083).** The coverage warnings took the bundle to 2,306,116 B, 6,116 B over. `leave-out-parts.js` now also drops `legacyWarnings` of
 `expo-file-system`: 16 functions that only throw, which no code here calls (`expo-file-system/legacy` stays). With some shared code and shorter wording the bundle is 2,298,944 B,
 so **1,056 B are left**. The next phone screen needs a trim first.

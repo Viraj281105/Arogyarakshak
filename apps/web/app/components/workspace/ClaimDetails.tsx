@@ -10,6 +10,7 @@ import { rejectionQuestionOf, type ClaimFact, type FactKey, type HospitalForm } 
 import { useLanguage } from "../../shell/ShellProvider";
 import { translations } from "../../translations";
 import { HospitalOptions } from "../modules/billnyay/HospitalDetails";
+import { STATES } from "../modules/schemesetu/states";
 import { ConfirmationDialog } from "../ui/Overlays";
 import { ErrorState, LoadingState } from "../ui/States";
 
@@ -43,8 +44,10 @@ const LABEL: Record<FactKey, string> = {
   discharge_date: msg("Discharged on"),
   policy_start: msg("Policy starts on"),
   policy_end: msg("Policy ends on"),
+  complaint_sent_on: msg("Complaint sent to the insurer on"),
+  home_state: msg("State you live in"),
 };
-const DATES: ReadonlySet<FactKey> = new Set<FactKey>(["letter_date", "admission_date", "discharge_date", "policy_start", "policy_end"]);
+const DATES: ReadonlySet<FactKey> = new Set<FactKey>(["letter_date", "admission_date", "discharge_date", "policy_start", "policy_end", "complaint_sent_on"]);
 const FROM_PAPER: Record<ClaimFact["source"], string> = {
   typed: msg("Entered by you on {date}"),
   insurer_letter: msg("From the insurer's letter, confirmed by you on {date}"),
@@ -121,6 +124,7 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
     if (fact.key === "denial_category") return types[value] ?? value;
     if (hospitalField) return hospitalAnswerText(value, tr);
     if (question) return rejectionAnswerText(value, tr);
+    if (fact.key === "home_state") return tr(value);
     if (AMOUNTS.has(fact.key)) return `₹${Number(value).toLocaleString("en-IN")}`;
     // A date on a paper is a calendar day: midday keeps it the same day in every time zone.
     return DATES.has(fact.key) ? day(`${value}T12:00:00`) : value;
@@ -192,6 +196,10 @@ function FactRow({ caseId, fact, onChanged, onRemoved }: { caseId: string; fact:
             ) : hospitalField ? (
               <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
                 <HospitalOptions field={hospitalField} />
+              </select>
+            ) : fact.key === "home_state" ? (
+              <select {...control} className="select-field" onChange={(e) => setDraft(e.target.value)}>
+                {STATES.map((state) => <option key={state} value={state}>{tr(state)}</option>)}
               </select>
             ) : fact.key === "stated_reason" ? (
               <textarea {...control} className="textarea-field" rows={3} onChange={(e) => setDraft(e.target.value)} />

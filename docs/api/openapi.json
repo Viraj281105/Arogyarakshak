@@ -2708,7 +2708,7 @@
             "items": {
               "$ref": "#/components/schemas/ClaimFactInput"
             },
-            "maxItems": 29,
+            "maxItems": 31,
             "minItems": 1,
             "title": "Facts",
             "type": "array"
@@ -4807,7 +4807,9 @@
           "admission_date",
           "discharge_date",
           "policy_start",
-          "policy_end"
+          "policy_end",
+          "complaint_sent_on",
+          "home_state"
         ],
         "title": "FactKey",
         "type": "string"

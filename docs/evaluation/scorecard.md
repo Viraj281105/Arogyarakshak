@@ -77,7 +77,7 @@ How to read a figure:
 |---|---|---|---|
 | Document types with their own reader | 3 | `scorecard_coverage._DOCUMENT_READERS` | hospital bill, rejection letter, health record file (FHIR) |
 | Facts read from a rejection letter | 9 | `kadi.denial_letter.models.DenialLetterFacts` |  |
-| Facts a case can keep once confirmed | 29 | `kadi.claim_facts.FactKey` |  |
+| Facts a case can keep once confirmed | 31 | `kadi.claim_facts.FactKey` |  |
 | Picture formats | 5 | `kadi.ocr.ocr_parser.IMAGE_EXTENSIONS` | besides PDF and text |
 
 **What was measured**

@@ -8,20 +8,22 @@ import { QUESTIONS } from "./words";
 
 interface Props {
   question: QuestionKey;
+  knownState: string;
   busy: boolean;
   onAnswer: (value: string) => void;
   onSkip: () => void;
 }
 
 /** One question with "I don't know" always beside the answers. Give it `key={question}`, so a chosen state does not stay. */
-export function OneQuestion({ question, busy, onAnswer, onSkip }: Props) {
+export function OneQuestion({ question, knownState, busy, onAnswer, onSkip }: Props) {
   const tr = useT();
-  const [state, setState] = useState("");
+  const [chosen, setState] = useState("");
+  const state = chosen || knownState;
   const { ask, hint } = QUESTIONS[question];
 
   return (
     <div className="ds-field">
-      <p className="input-label ss-question" id="ss-question">{tr(ask)}</p>
+      <p className="input-label ss-question" id="ss-question">{tr(ask)}{question === "location_state" && knownState && state === knownState && <span className="ds-optional">{tr("from your case")}</span>}</p>
       <p className="bn-fine" id="ss-question-hint">{tr(hint)}</p>
       <div className="ds-form-actions" role="group" aria-labelledby="ss-question" aria-describedby="ss-question-hint">
         {question === "location_state" ? (

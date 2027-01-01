@@ -1,5 +1,5 @@
 import type { components } from "./generated/schema";
-import { answersFromFacts, rejectionFields, type RejectionFields } from "./rejectionTypes";
+import { answersFromFacts, rejectionFields, rejectionQuestionOf, type RejectionFields } from "./rejectionTypes";
 
 /**
  * The shared claim record (ADR-041): what the person confirmed for a case, so it comes back on the next visit. These are
@@ -38,6 +38,8 @@ export interface DisputeForm {
   clauseCited: string;
   /** The clause as the letter writes it. */
   clauseText: string;
+  /** The day the first complaint was sent (ADR-084). Never a day still to come. */
+  complaintDate: string;
 }
 
 const FORM_FACTS: readonly [Exclude<keyof DisputeForm, "clauseCited" | "clauseText">, FactKey][] = [
@@ -52,7 +54,12 @@ const FORM_FACTS: readonly [Exclude<keyof DisputeForm, "clauseCited" | "clauseTe
   ["claimNumber", "claim_number"],
   ["replyDate", "letter_date"],
   ["paidAmount", "paid_amount"],
+  ["complaintDate", "complaint_sent_on"],
 ];
+
+/** Whether an appeal rests on this fact. Only such a fact can change what the first letter said. */
+const isAppealFact = (key: FactKey): boolean =>
+  key === "clause_cited" || rejectionQuestionOf(key) !== undefined || (key !== "complaint_sent_on" && FORM_FACTS.some(([, k]) => k === key));
 
 export function factValue(facts: readonly ClaimFact[], key: FactKey): string | undefined {
   return facts.find((f) => f.key === key)?.value;
@@ -101,12 +108,13 @@ export function factsFromForm(form: Partial<DisputeForm>): ClaimFactInput[] {
 }
 
 /** Saved details this form now contradicts: an optional field the person emptied, or a clause they say is not there. */
-export function clearedFacts(saved: readonly ClaimFact[], form: Pick<DisputeForm, "claimNumber" | "replyDate" | "paidAmount" | "clauseCited" | "clauseText">): FactKey[] {
+export function clearedFacts(saved: readonly ClaimFact[], form: Pick<DisputeForm, "claimNumber" | "replyDate" | "paidAmount" | "clauseCited" | "clauseText" | "complaintDate">): FactKey[] {
   const gone: FactKey[] = [];
   if (!form.claimNumber.trim()) gone.push("claim_number");
   if (!form.replyDate.trim()) gone.push("letter_date");
   if (!form.paidAmount.trim()) gone.push("paid_amount");
   if (!clauseOf(form)) gone.push("clause_cited");
+  if (!form.complaintDate.trim()) gone.push("complaint_sent_on");
   return gone.filter((key) => factValue(saved, key) !== undefined);
 }
 
@@ -225,7 +233,7 @@ export function followUpStart(facts: readonly ClaimFact[], firstAppealDate: stri
   const current = appealFacts(facts);
   if (!current) return null;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(firstAppealDate.trim()) ? firstAppealDate.trim() : null;
-  const changed = facts.some((f) => dailyValues(f).length > 1);
+  const changed = facts.some((f) => isAppealFact(f.key) && dailyValues(f).length > 1);
   const then = facts.map((f) => {
     const values = dailyValues(f);
     const held = day === null ? undefined : values.filter((v) => v.day <= day).pop() ?? values[0];

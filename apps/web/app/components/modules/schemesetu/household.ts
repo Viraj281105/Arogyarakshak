@@ -27,6 +27,10 @@ export const isKnown = (household: Household, key: QuestionKey): boolean =>
 
 export const unknownOf = (key: QuestionKey): string => (key === "location_state" ? "" : "unknown");
 
+/** The state to save with the case, or null when it is the one shown already. `chosen` is what the person picked before on this page. */
+export const stateToKeep = (value: string, chosen: string, known: string): string | null =>
+  value && value !== (chosen || known) ? value : null;
+
 /** The household with one answer changed. */
 export function withAnswer(household: Household, key: QuestionKey, value: string): Household {
   const next = { ...household, [key]: value } as Household;

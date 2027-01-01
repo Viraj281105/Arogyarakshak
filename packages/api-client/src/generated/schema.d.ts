@@ -4719,7 +4719,7 @@ export interface components {
          * FactKey
          * @enum {string}
          */
-        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital" | "policy_limit_kind" | "policy_limit_value" | "limit_is_only_reason" | "repayment_claim_sent" | "admission_date" | "discharge_date" | "policy_start" | "policy_end";
+        FactKey: "insurer_name" | "policy_number" | "claim_number" | "letter_date" | "claimed_amount" | "paid_amount" | "denied_amount" | "stated_reason" | "clause_cited" | "denial_category" | "diagnosis" | "hospital_name" | "sum_insured" | "policy_age_years" | "hospital_city" | "hospital_accreditation" | "ward_type" | "waiting_period_kind" | "treatment_after_accident" | "condition_declared" | "missing_papers_from_hospital" | "policy_limit_kind" | "policy_limit_value" | "limit_is_only_reason" | "repayment_claim_sent" | "admission_date" | "discharge_date" | "policy_start" | "policy_end" | "complaint_sent_on" | "home_state";
         /**
          * FactSource
          * @enum {string}

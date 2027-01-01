@@ -19,13 +19,15 @@ interface Props {
   currentLang: Language;
   household: Household;
   onAnswer: (key: QuestionKey, value: string) => void;
+  /** The state saved with the case. It is chosen for the person, who still says yes to it. */
+  knownState: string;
   /** Called when the first check runs. */
   onStart: () => void;
 }
 
 /** A few questions, one at a time, and one clear answer for each scheme (ADR-068). The server says which questions can still
- *  change a result. Nothing is stored. */
-export function HouseholdCheck({ currentLang, household, onAnswer, onStart }: Props) {
+ *  change a result. Only the state is kept, with the case (ADR-084). */
+export function HouseholdCheck({ currentLang, household, onAnswer, knownState, onStart }: Props) {
   const tr = useT();
   const api = useApi<HouseholdCheckResult>();
   // Kept beside the request state, so the last answer stays on screen while the next one is worked out.
@@ -70,8 +72,8 @@ export function HouseholdCheck({ currentLang, household, onAnswer, onStart }: Pr
         <h3 id="ss-household-title" ref={heading} tabIndex={-1}>
           {question || !current ? tr("Do we qualify? A few questions") : unsure ? tr("Some facts are still open") : tr("No other answer here can change the result")}
         </h3>
-        {steps === 0 && <p className="bn-fine">{tr("At most six questions. “I don't know” is always fine and never counts against you. This check asks for no name and no card number, and stores nothing.")}</p>}
-        {question && <OneQuestion key={question} question={question} busy={api.loading} onAnswer={(value) => answer(question, value)} onSkip={() => answer(question, unknownOf(question))} />}
+        {steps === 0 && <p className="bn-fine">{tr("At most six questions. “I don't know” is always fine and never counts against you. This check asks for no name and no card number. If a case is open, your state is kept with it; nothing else is stored.")}</p>}
+        {question && <OneQuestion key={question} question={question} knownState={knownState} busy={api.loading} onAnswer={(value) => answer(question, value)} onSkip={() => answer(question, unknownOf(question))} />}
         {api.loading && <p className="bn-fine" role="status">{tr("Checking your answer…")}</p>}
         {api.error && <StatePanel kind="error" onRetry={() => void run(household)}>{tr("Could not check. Your answers are kept. {error}", { error: api.error })}</StatePanel>}
         {outdated && (

@@ -1,9 +1,13 @@
 """The shared claim record over HTTP (ADR-041)."""
 
+import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
+
+from bimanyay.ombudsman_offices import STATES
 
 from app.main import app
 from app.models import BimaNyayCase, KadiCase, KadiCaseFact
@@ -178,3 +182,25 @@ def test_checking_a_denial_again_keeps_one_row_for_the_case():
     rows = _dispute_rows(case_id)
     assert [d for d, _ in rows] == ["Typhoid"] and rows[0][1]
     assert len(_dispute_rows(other)) == 1
+
+
+def test_the_state_is_kept_once_for_the_schemes_and_the_ombudsman():
+    case_id = _case()
+    assert _put(case_id, _fact("home_state", "Goa"), _fact("complaint_sent_on", "2026-12-01")).status_code == 200
+    facts = _get(case_id)
+    assert facts["home_state"]["value"] == "Goa" and facts["complaint_sent_on"]["value"] == "2026-12-01"
+
+
+def test_a_state_that_is_not_in_the_list_is_refused_without_repeating_it():
+    case_id = _case()
+    res = _put(case_id, _fact("home_state", "Atlantis"))
+    assert res.status_code == 422 and "home_state" in res.text and "Atlantis" not in res.text
+    assert _count(case_id) == 0
+
+
+def test_the_apps_offer_exactly_the_states_the_case_can_keep():
+    root = Path(__file__).resolve().parents[3]
+    for path in ("apps/web/app/components/modules/schemesetu/states.ts", "apps/mobile/src/services/schemeWords.ts"):
+        text = (root / path).read_text(encoding="utf-8")
+        listed = re.search(r"STATES[^=]*= \[(.*?)\];", text, re.S)
+        assert listed and sorted(re.findall(r"msg\([\"'](.+?)[\"']\)", listed[1])) == sorted(STATES), path

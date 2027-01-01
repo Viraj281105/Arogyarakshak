@@ -2,7 +2,7 @@
 import { apiClient } from '../api/client';
 import type { ApiError } from '../api';
 import { claimFactPaths, rejectionQuestionOf, type ClaimFact, type ClaimFactInput, type ClaimFactList, type FactKey } from '../shared/api-client';
-import { msg } from '../translations/tr';
+import { msg, tr } from '../translations/tr';
 import { hospitalAnswerText } from './hospitalAnswers';
 import { rejectionAnswerText } from './rejectionWords';
 
@@ -55,6 +55,8 @@ export const FACT_LABEL: Record<FactKey, string> = {
   discharge_date: msg('Discharged on'),
   policy_start: msg('Policy starts on'),
   policy_end: msg('Policy ends on'),
+  complaint_sent_on: msg('Complaint sent to the insurer on'),
+  home_state: msg('State you live in'),
 };
 
 const HOSPITAL_ANSWERS: ReadonlySet<FactKey> = new Set<FactKey>(['hospital_city', 'hospital_accreditation', 'ward_type']);
@@ -65,5 +67,6 @@ export function factText(key: FactKey, value: string, categoryLabels: Record<str
   if (key === 'denial_category') return categoryLabels[value] ?? value;
   if (HOSPITAL_ANSWERS.has(key)) return hospitalAnswerText(value);
   if (rejectionQuestionOf(key)) return rejectionAnswerText(value);
+  if (key === 'home_state') return tr(value);
   return AMOUNTS.has(key) ? `₹${Number(value).toLocaleString('en-IN')}` : value;
 }

@@ -25,6 +25,8 @@ interface Props {
   caseId: string | null;
   /** The refused amount already typed into the form, offered as the amount deducted. Always editable. */
   deniedAmount: string;
+  /** The policy limit already given for the rejection. Always editable. */
+  knownPolicy: Partial<PolicyText>;
 }
 
 /**
@@ -32,7 +34,7 @@ interface Props {
  * person reads in their policy would cut (ADR-061, ADR-062; the web app has the same panel). It shows arithmetic and asks the
  * person to get the insurer's list; it never says the insurer was wrong.
  */
-export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
+export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount, knownPolicy }) => {
   const { colors, spacing, typography } = useTheme();
   useLanguage();
   const [typed, setTyped] = useState<string | null>(null);
@@ -40,7 +42,8 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [answer, setAnswer] = useState<{ amountText: string; data: DeductionResult } | null>(null);
-  const [policy, setPolicy] = useState<PolicyText>(NO_POLICY);
+  const [typedPolicy, setPolicy] = useState<Partial<PolicyText>>({});
+  const policy: PolicyText = { ...NO_POLICY, ...knownPolicy, ...typedPolicy };
   // All by line name, so that they survive an edit of the bill: BillNyay's kinds, and what the person chose or wrote.
   const [kinds, setKinds] = useState<CaseBill['kinds']>({});
   const [groups, setGroups] = useState<Record<string, ChargeGroup>>({});
@@ -80,7 +83,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
         setGroups({});
         setFacts(own.facts);
         // The days are on the person's own bill. They stay in a field that can be corrected.
-        setPolicy((now) => (now.roomDays.trim() ? now : { ...now, roomDays: own.roomDays }));
+        setPolicy((now) => (now.roomDays?.trim() ? now : { ...now, roomDays: own.roomDays }));
       }
     } catch {
       if (mine === asked.current) setProblem(tr('Could not get the bill lines from your case. You can type them below instead.'));
@@ -195,7 +198,7 @@ export const DeductionMatch: React.FC<Props> = ({ caseId, deniedAmount }) => {
             style={[input, unusable === own && { borderColor: colors.statusDanger }]}
             value={policy[field]}
             onChangeText={(v) => {
-              setPolicy({ ...policy, [field]: v });
+              setPolicy({ ...typedPolicy, [field]: v });
               changed();
             }}
             keyboardType="decimal-pad"
