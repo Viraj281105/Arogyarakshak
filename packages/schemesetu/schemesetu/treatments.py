@@ -11,11 +11,15 @@ import json
 import math
 import re
 import unicodedata
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, FrozenSet, List, NamedTuple, Set, Tuple
+from typing import Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
 from pydantic import BaseModel, Field
+
+from schemesetu.source_pages import as_of
+from schemesetu.thresholds import MJPJAY_ORDER_2025, PageWarning
 
 _DATA = Path(__file__).resolve().parent / "data"
 MAX_ENTRIES = 8
@@ -60,6 +64,8 @@ class TreatmentList(BaseModel):
     document: str
     link: str
     count: int
+    page_warning: Optional[PageWarning] = Field(None, description="As in Citation: the page of the order changed, is gone, or was not looked at for long")
+    last_looked_on: Optional[str] = None
 
 
 class ReadAs(BaseModel):
@@ -211,7 +217,7 @@ def _meanings(text: str) -> List[_Meaning]:
     return list(found.values())
 
 
-def search_treatments(text: str) -> TreatmentSearch:
+def search_treatments(text: str, today: Optional[date] = None) -> TreatmentSearch:
     """The closest entries as printed. Never raises, and never says that anything is covered."""
     meanings = _meanings(text)
     understood = [m for m in meanings if m.rows]
@@ -232,5 +238,5 @@ def search_treatments(text: str) -> TreatmentSearch:
         read_as=[ReadAs(typed=m.typed, searched=list(m.searched)) for m in understood if m.searched != (m.typed,)],
         all_words=bool(with_all) and len(understood) == len(meanings),
         not_found=[m.typed for m in meanings if not m.rows],
-        searched_list=LIST,
+        searched_list=LIST.model_copy(update=as_of(MJPJAY_ORDER_2025, today or date.today()).model_dump(include={"page_warning", "last_looked_on"})),
     )

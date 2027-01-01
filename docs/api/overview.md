@@ -186,7 +186,7 @@ subject to the consent gate.
 | Method | Route | Description | Response Code |
 |---|---|---|---|
 | `POST` | `/api/v1/schemesetu/eligibility` | Provisional PMJAY & MJPJAY eligibility with cited official sources | `200 OK` |
-| `POST` | `/api/v1/schemesetu/household-check` | One answer per scheme with its reason or the one step that can decide it, the questions still open, what to carry, and what to do when refused (ADR-068) | `200 OK` |
+| `POST` | `/api/v1/schemesetu/household-check` | One answer per scheme with its reason or the one step that can decide it, the questions still open, what to carry, and what to do when refused (ADR-068). Each source says in plain words what it states, when we last looked, and whether its page changed since (ADR-085) | `200 OK` |
 | `POST` | `/api/v1/schemesetu/treatment-search` | Closest entries of the Maharashtra list of treatments (order of 4 November 2025) for a text in English, Hindi or Marathi, as printed, with their page. A search, never a statement that a treatment is covered. The text is sent in the body and is neither stored nor logged (ADR-073) | `200 OK` |
 
 A deterministic rule set with no income threshold. Neither scheme defines an annual income ceiling

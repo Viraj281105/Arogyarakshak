@@ -3621,6 +3621,23 @@ export interface components {
             /** Document */
             document: string;
             /**
+             * In Our Words
+             * @description What the source says, in plain words, by language (en, hi, mr). Our summary, not a quotation
+             */
+            in_our_words?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Last Looked On
+             * @description Day of the last look at the page: the reading, or a later comparison with it
+             */
+            last_looked_on?: string | null;
+            /**
+             * Page Warning
+             * @description CHANGED or GONE: so the page was found at last_looked_on, after we read it. LONG_AGO: nobody has looked at it since that day
+             */
+            page_warning?: ("CHANGED" | "GONE" | "LONG_AGO") | null;
+            /**
              * Pages
              * @description Page of the PDF, where the source is one
              */
@@ -7427,10 +7444,17 @@ export interface components {
             count: number;
             /** Document */
             document: string;
+            /** Last Looked On */
+            last_looked_on?: string | null;
             /** Link */
             link: string;
             /** Order Date */
             order_date: string;
+            /**
+             * Page Warning
+             * @description As in Citation: the page of the order changed, is gone, or was not looked at for long
+             */
+            page_warning?: ("CHANGED" | "GONE" | "LONG_AGO") | null;
         };
         /** TreatmentQuestion */
         TreatmentQuestion: {

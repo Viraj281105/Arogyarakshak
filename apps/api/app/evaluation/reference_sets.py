@@ -131,12 +131,14 @@ def _bimanyay() -> List[ReferenceSet]:
 def _others() -> List[ReferenceSet]:
     from daavisetu import readiness, schema, standard_form
     from dawacheck import prescription_translator, price_list, reference_data
-    from schemesetu import thresholds, treatments
+    from schemesetu import source_pages, thresholds, treatments
 
     prices, medicines = price_list.price_list(), price_list.ceiling_records()
     order_days = sorted(order["date"] for order in prices["orders"])
     schemes = thresholds.SCHEME_CRITERIA
-    pages = [page for scheme in schemes for page in scheme.citations]
+    pages = source_pages.CITED
+    addresses = {page.url for page in pages}
+    printed = sum(bool(source_pages.PAGES[url].fingerprint) for url in addresses)
     treatment_rows, treatment_words = treatments.load_treatments(), read_data("schemesetu", "treatment_words")
     return [
         ReferenceSet("nppa_ceilings", "dawacheck", "NPPA ceiling prices", f"Orders of NPPA in the Gazette, {order_days[0]} to {order_days[-1]}",
@@ -151,13 +153,14 @@ def _others() -> List[ReferenceSet]:
         ReferenceSet("prescription_words", "dawacheck", "Prescription short forms", "Usual medical short forms; no document is recorded", "not applicable",
                      len(prescription_translator.SHORTHAND_REFERENCE), 0, "none", YEARLY_CHECK, _WAITS),
         ReferenceSet("scheme_criteria", "schemesetu", "Who can use a scheme", "Government pages, each with its link", "each row has its own", len(schemes),
-                     sum(bool(scheme.citations) for scheme in schemes), "link to the page", min(date.fromisoformat(page.retrieved_on) for page in pages) + SCHEME_PAGES_HOLD,
-                     f"Our own choice: {SCHEME_PAGES_HOLD.days} days after the pages were read",
-                     note=f"{sum(bool(scheme.verification_gaps) for scheme in schemes)} scheme has an open gap: its order does not say whether a family living in another state is covered"),
+                     sum(bool(scheme.citations) for scheme in schemes), "link to the page", min(source_pages.look_again_on(page) for page in pages),
+                     f"Our own choice: {source_pages.HOLDS.days} days after the last look at a page, or at once when a page was found changed",
+                     note=f"{printed} of {len(addresses)} pages have a fingerprint to compare with. {sum(bool(scheme.verification_gaps) for scheme in schemes)} scheme has an open gap: its order does not say whether a family living in another state is covered",
+                     files=(_data_path("schemesetu", "source_pages"),)),
         ReferenceSet("mjpjay_treatments", "schemesetu", "Treatments in the Maharashtra scheme", thresholds.MJPJAY_ORDER_2025.document,
                      f"{thresholds.MJPJAY_ORDER_2025.date}, the date of the order; it names no start date", len(treatment_rows),
                      sum(bool(row.number and row.page) for row in treatment_rows), "serial number and page",
-                     date.fromisoformat(thresholds.ORDERS_READ_ON) + SCHEME_PAGES_HOLD, f"Our own choice: {SCHEME_PAGES_HOLD.days} days after the order was read",
+                     source_pages.look_again_on(thresholds.MJPJAY_ORDER_2025), f"Our own choice: {source_pages.HOLDS.days} days after the last look at the order, or at once when it was found changed",
                      note="156 rows were compared with the page inside the team: no error. The press reported a newer order in October 2026 that nobody here has found",
                      files=(_data_path("schemesetu", "mjpjay_treatments"),)),
         ReferenceSet("treatment_words", "schemesetu", "Everyday words for the treatments", _OWN_LIST, "not applicable", len(treatment_words["words"]), 0, "none",

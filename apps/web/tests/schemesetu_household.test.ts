@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeskSheet } from '../app/components/modules/schemesetu/DeskSheet';
+import { SchemeAnswers } from '../app/components/modules/schemesetu/SchemeAnswers';
+import { atPage } from '../app/components/modules/schemesetu/SourceLink';
 import { OneQuestion } from '../app/components/modules/schemesetu/OneQuestion';
 import { checkBody, nextQuestion, QUESTION_ORDER, sameAnswers, stateToKeep, withAnswer, type Household, type HouseholdCheckResult } from '../app/components/modules/schemesetu/household';
 import { translator } from '../app/i18n/format';
@@ -106,7 +108,7 @@ describe('SchemeSetu household check: the page for the help desk', () => {
 });
 
 describe('SchemeSetu household check: the screen', () => {
-  const files = ['HouseholdCheck.tsx', 'OneQuestion.tsx', 'SchemeAnswers.tsx', 'DeskVisit.tsx', 'DeskSheet.tsx'].map((f) => read('schemesetu', f));
+  const files = ['HouseholdCheck.tsx', 'OneQuestion.tsx', 'SchemeAnswers.tsx', 'DeskVisit.tsx', 'DeskSheet.tsx', 'SourceTrace.tsx'].map((f) => read('schemesetu', f));
 
   it('has nowhere to type anything, so no name or number can be given', () => {
     for (const src of files) assert.doesNotMatch(src, /<input|<textarea|contentEditable/);
@@ -128,6 +130,46 @@ describe('SchemeSetu household check: the screen', () => {
     assert.match(view, /maharashtra_ration_card: rationCard === "unknown" \? "not_sure" : rationCard/);
     assert.match(view, /antyodaya_ration_card: antyodaya === "unknown" \? "not_sure" : antyodaya/);
     assert.match(view, /maharashtra_special_group: specialGroup === "unknown" \? "not_sure" : specialGroup/);
+  });
+});
+
+// Plan item S8 (ADR-085).
+describe('the official pages behind an answer', () => {
+  const answers = (source: object) => renderToStaticMarkup(createElement(SchemeAnswers, { schemes: [{ ...RESULT.schemes[1], sources: [{ ...SOURCE, last_looked_on: '2026-12-29', in_our_words: { en: 'Everyone aged 70 or above.' }, ...source }] }] }));
+
+  it('shows what the page says, where it stands and when we last looked', () => {
+    const html = answers({});
+    for (const text of ['Where this answer comes from', 'Everyone aged 70 or above.', 'PRID=2053883', '29 December 2026', 'not a quotation']) assert.ok(html.includes(text), text);
+    assert.doesNotMatch(html, /May be out of date|is-warning/);
+  });
+
+  it('says outside the folded part that a page changed, is gone, or was not looked at for long', () => {
+    for (const [page_warning, words] of [['CHANGED', 'has changed since we read it'], ['GONE', 'was no longer there'], ['LONG_AGO', 'Nobody here has looked']]) {
+      const html = answers({ page_warning });
+      assert.ok(html.indexOf(words) > 0 && html.indexOf(words) < html.indexOf('<details'), page_warning);
+      assert.ok(html.includes('May be out of date'));
+    }
+  });
+
+  it('warns about the page of the step that decides, too', () => {
+    const family = { ...RESULT.schemes[0], step_link: { ...SOURCE, url: 'https://beneficiary.nha.gov.in', page_warning: 'GONE' as const, last_looked_on: '2027-03-01' } };
+    assert.match(renderToStaticMarkup(createElement(SchemeAnswers, { schemes: [family] })), /was no longer there when we looked on 1 March 2027/);
+  });
+
+  it('carries the mark onto the printed page', () => {
+    const check = { ...RESULT, schemes: [{ ...RESULT.schemes[1], sources: [{ ...SOURCE, page_warning: 'CHANGED' as const }] }] };
+    assert.match(renderToStaticMarkup(createElement(DeskSheet, { household: NOTHING, check, date: 'd', rulesReadOn: 'r', tr: translator(undefined) })), /PRID=2053883 \(May be out of date\)/);
+  });
+
+  it('opens a PDF at the page that holds the rule, and leaves other addresses alone', () => {
+    assert.equal(atPage({ ...SOURCE, url: 'https://cgrms.nha.gov.in/FAQ.pdf', pages: '5-6' }), 'https://cgrms.nha.gov.in/FAQ.pdf#page=5');
+    assert.equal(atPage({ ...SOURCE, pages: '3' }), SOURCE.url);
+    assert.equal(atPage({ ...SOURCE, url: 'https://cgrms.nha.gov.in/FAQ.pdf' }), 'https://cgrms.nha.gov.in/FAQ.pdf');
+  });
+
+  it('marks the treatment list and the older form as well', () => {
+    assert.match(read('schemesetu', 'TreatmentSearch.tsx'), /<PageWarnings pages=\{\[found\.searched_list\]\} \/>/);
+    assert.match(read('SchemeSetuView.tsx'), /source\.page_warning && .*May be out of date/);
   });
 });
 

@@ -2254,6 +2254,50 @@
             "title": "Document",
             "type": "string"
           },
+          "in_our_words": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the source says, in plain words, by language (en, hi, mr). Our summary, not a quotation",
+            "title": "In Our Words"
+          },
+          "last_looked_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Day of the last look at the page: the reading, or a later comparison with it",
+            "title": "Last Looked On"
+          },
+          "page_warning": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CHANGED",
+                  "GONE",
+                  "LONG_AGO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CHANGED or GONE: so the page was found at last_looked_on, after we read it. LONG_AGO: nobody has looked at it since that day",
+            "title": "Page Warning"
+          },
           "pages": {
             "anyOf": [
               {
@@ -11487,6 +11531,17 @@
             "title": "Document",
             "type": "string"
           },
+          "last_looked_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Looked On"
+          },
           "link": {
             "title": "Link",
             "type": "string"
@@ -11494,6 +11549,23 @@
           "order_date": {
             "title": "Order Date",
             "type": "string"
+          },
+          "page_warning": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CHANGED",
+                  "GONE",
+                  "LONG_AGO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As in Citation: the page of the order changed, is gone, or was not looked at for long",
+            "title": "Page Warning"
           }
         },
         "required": [

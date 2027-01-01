@@ -29,7 +29,7 @@ export function DeskSheet({ household, check, date, rulesReadOn, tr }: Props) {
             {s.warning && ` ${tr(WARNING[s.warning])}`}
             {s.step && <> {tr(STEP[s.step])}{s.step_link && ` ${s.step_link.url}`}</>}
             <br />
-            <small>{tr("Source:")} {s.sources.map((source) => source.url).join(" , ")}</small>
+            <small>{tr("Source:")} {s.sources.map((source) => source.url + (source.page_warning ? ` (${tr("May be out of date")})` : "")).join(" , ")}</small>
           </li>
         ))}
       </ul>

@@ -37,6 +37,8 @@ packages/schemesetu/
 │   ├── desk_visit.py          # What to carry, what to ask, when refused
 │   ├── places.py              # Which state a typed place means
 │   ├── official_check.py      # Address of the official PM-JAY list check
+│   ├── source_pages.py        # Is a cited page still as it was when it was read (ADR-085)
+│   ├── source_words.py        # What each source says in plain words, en/hi/mr
 │   ├── source_gaps.py         # What has no official source yet, and what would settle it
 │   ├── reasoning_agent.py     # Step-by-step trace over the same criteria (#21)
 │   ├── triggers.py            # Consent-bounded recommendation trigger (#92)

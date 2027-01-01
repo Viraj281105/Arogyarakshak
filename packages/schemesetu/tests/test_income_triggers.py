@@ -81,7 +81,7 @@ def test_results_carry_the_citations_they_rely_on():
         criteria = PMJAY if result.scheme_name == PMJAY.scheme_name else MJPJAY
         assert result.criteria_provenance == criteria.provenance
         extra = [PMJAY_ANTYODAYA] if criteria is PMJAY else []  # in Maharashtra the state's order decides PM-JAY too (ADR-082)
-        assert result.sources == criteria.citations + extra
+        assert [(c.url, c.pages, c.supports) for c in result.sources] == [(c.url, c.pages, c.supports) for c in criteria.citations + extra]
         assert "Rs 1,20,000" in result.reason and "does not decide eligibility" in result.reason
 
 

@@ -32,3 +32,4 @@ export * from "./billLetters";
 export * from "./billQuestions";
 export * from "./openQuestions";
 export * from "./partPayment";
+export * from "./sourcePages";

@@ -55,6 +55,7 @@ interface SchemeSource {
   document: string;
   publisher: string;
   date: string | null;
+  page_warning?: string | null;
 }
 
 interface SchemeResult {
@@ -537,6 +538,7 @@ export const SchemeSetuView: React.FC<SchemeSetuViewProps> = ({ currentLang, cas
                             {source.document}
                           </a>
                           <span>{` — ${source.publisher}${source.date ? ` (${source.date})` : ""}`}</span>
+                          {source.page_warning && <> <span className="badge badge-warning">{tr("May be out of date")}</span></>}
                         </li>
                       ))}
                     </ul>

@@ -148,7 +148,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | S5 | Network hospital finder for the person's district. Issue 14 | L | Official data with a retrieval date, or a link only |
 | S6 | More schemes, each only with an official source (candidates to check: other state and central health schemes) | L | Added one at a time, each cited |
 | S7 | A document checklist, a printable page for the help desk, a path when refused | M | Person knows what to carry. **Done 2026-12-28 (ADR-068), merged as PR 279** |
-| S8 | Source-tracing view and an alert when a cited page changes. Issues 59, 100 | M | A stale source is visible |
+| S8 | Source-tracing view and an alert when a cited page changes. Issues 59, 100 | M | A stale source is visible. **Done 2027-01-01 (ADR-085)**; compared by hand, not by a crawler. Three of seven pages have a fingerprint so far |
 | S9 | Ranking and retrieval evaluation only if there are enough schemes to rank. Issues 110, 111 | S | Closed or measured |
 
 **Pass mark:** an unseen set of household profiles gets no wrong "eligible" or "not eligible".
@@ -182,7 +182,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | K4 | Readers for policy documents, discharge summaries and prescriptions, with a confirm screen each | L | Recall and wrong-value rate per document type. **Measured 2026-12-29 on 21 new invented papers** (ADR-077): policy schedule 77.6% and 0%, discharge summary 71.1% and 4.8%, prescription 92.9% and 0%, with one medicine line left out. Improved after that; no unseen score for the present rules. On the phone too since 29 December. |
 | K5 | Identifier masking for unlabelled names and numbers (known issue 5) | M | Measured miss rate; server masking stays on. **Measured 2026-12-28 on 36 new documents: limit not met.** Missed 29.2% (limit 5%, 69.6% before), needed content lost 0.3% (limit 2%). The rules were improved after that; no unseen score for them yet. |
 | K5b | Names the rules cannot know: try a small name-finding model on our own server (needs approval of the download), with a new unseen set | M | Missed at most 5%, lost at most 2% |
-| K6 | One case, one set of facts: a fact confirmed once is reused by all five modules | M | Nothing is typed twice. **Done 2027-01-01 (ADR-084)**; DawaCheck already asked for nothing the case holds |
+| K6 | One case, one set of facts: a fact confirmed once is reused by all five modules | M | Nothing is typed twice. **Done 2027-01-01 (ADR-084), merged as PR 290**; DawaCheck already asked for nothing the case holds |
 | K7 | Entity matching on harder name pairs; keep zero false merges. Issues 29, 62, 63, 85 stay as experiments | S | False merges zero |
 | K8 | Simplify the most complex functions when they are touched (the FHIR import, the PDF text check, plausibility, the price-basis resolver) | S | Tests unchanged and green |
 

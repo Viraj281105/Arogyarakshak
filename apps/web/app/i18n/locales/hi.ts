@@ -2788,6 +2788,13 @@ const hi: Record<string, string> = {
   "The policy does not say that this limit is for one day. We took it so.": "पॉलिसी में नहीं लिखा है कि यह सीमा एक दिन की है। हमने इसे ऐसा माना है।",
   "The limit is for one eye, knee or session.": "यह सीमा एक आँख, एक घुटने या एक सत्र के लिए है।",
   "To settle this, answer: {names}": "यह तय करने के लिए जवाब दें: {names}",
+  "An official page behind this answer has changed since we read it. We saw this on {date}. What we say here may be out of date, so ask the desk.": "इस जवाब के पीछे का एक आधिकारिक पन्ना हमारे पढ़ने के बाद बदल गया है। यह हमने {date} को देखा। यहाँ लिखी बात पुरानी हो सकती है, इसलिए डेस्क पर पूछें।",
+  "An official page behind this answer was no longer there when we looked on {date}. What we say here may be out of date, so ask the desk.": "इस जवाब के पीछे का एक आधिकारिक पन्ना {date} को देखने पर वहाँ नहीं था। यहाँ लिखी बात पुरानी हो सकती है, इसलिए डेस्क पर पूछें।",
+  "Nobody here has looked at an official page behind this answer since {date}. It may have changed, so ask the desk.": "इस जवाब के पीछे का एक आधिकारिक पन्ना हमने {date} के बाद नहीं देखा है। वह बदल गया हो सकता है, इसलिए डेस्क पर पूछें।",
+  "May be out of date": "पुराना हो सकता है",
+  "Where this answer comes from": "यह जवाब कहाँ से आया है",
+  "We last looked at this page on {date}.": "यह पन्ना हमने पिछली बार {date} को देखा।",
+  "This is our summary in plain words, not a quotation. The official page decides.": "यह आसान शब्दों में हमारा सार है, हूबहू उद्धरण नहीं। आधिकारिक पन्ना ही मान्य है।",
 };
 
 export default hi;

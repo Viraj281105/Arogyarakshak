@@ -82,3 +82,23 @@ def test_the_older_routes_use_the_list_answer():
     assert verdicts(on_pmjay_list="yes")["PMJAY"] == "eligible"
     trace = client.post("/api/v1/schemesetu/eligibility/reasoning", json={**OLD, "on_pmjay_list": "yes"}).json()
     assert trace["scheme_results"][0]["estimated_eligibility"] == "eligible"
+
+
+def test_an_official_page_found_changed_is_marked_in_every_route_that_names_it(monkeypatch):
+    """Plan item S8 (ADR-085). The answer itself stays the same; the person is told to ask."""
+    from schemesetu import source_pages
+    from schemesetu.thresholds import MJPJAY_ORDER_2025 as order
+
+    page = source_pages.PAGES[order.url].model_copy(update={"compared": source_pages.Comparison(on=order.retrieved_on, of=order.retrieved_on, result="CHANGED")})
+    monkeypatch.setitem(source_pages.PAGES, order.url, page)
+    answers = {"location_state": "Maharashtra", "has_maharashtra_ration_card": True}
+    schemes = client.post("/api/v1/schemesetu/household-check", json=answers).json()["schemes"]
+    state_scheme = next(s for s in schemes if s["key"] == "MJPJAY_FAMILY")
+    marked = {s["url"]: s["page_warning"] for s in state_scheme["sources"]}
+    assert marked[order.url] == "CHANGED" and state_scheme["outcome"] == "QUALIFIES"
+    assert all(set(s["in_our_words"]) == {"en", "hi", "mr"} for s in state_scheme["sources"])
+
+    found = client.post("/api/v1/schemesetu/treatment-search", json={"text": "knee"}).json()
+    assert found["searched_list"]["page_warning"] == "CHANGED"
+    older = client.post("/api/v1/schemesetu/eligibility", json={"income": 1, "location_state": "Maharashtra", "medical_need": "x"}).json()
+    assert "CHANGED" in {s["page_warning"] for result in older for s in result["sources"]}

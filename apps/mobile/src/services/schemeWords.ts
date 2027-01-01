@@ -1,3 +1,4 @@
+import type { PageWarning } from '../shared/api-client';
 import type { BadgeVariant } from '../components/ui/tones';
 import { msg } from '../translations/tr';
 import type { HouseholdCheckResult, QuestionKey, SchemeAnswer } from './household';
@@ -113,6 +114,13 @@ export const WARNING: Record<NonNullable<SchemeAnswer['warning']>, string> = {
   TOLD_NOT_LISTED: msg('Your answers do not fit together: the official rule covers your family, but you were told it is not on the list. Ask the help desk to explain this in writing.'),
   CHOOSE_ONE_SCHEME: msg('If this person has another government health scheme, such as CGHS, they must choose one of the two, and giving up the other is for good. Private insurance and ESIC do not stand in the way.'),
   PMJAY_CHECKED_FIRST: msg('Your family fits both schemes but can be in only one of them. It is checked for PM-JAY first.'),
+};
+
+/** What to say when an official page behind the answer may no longer say what we read (ADR-085). */
+export const PAGE_WARNING: Record<PageWarning, string> = {
+  CHANGED: msg('An official page behind this answer has changed since we read it. We saw this on {date}. What we say here may be out of date, so ask the desk.'),
+  GONE: msg('An official page behind this answer was no longer there when we looked on {date}. What we say here may be out of date, so ask the desk.'),
+  LONG_AGO: msg('Nobody here has looked at an official page behind this answer since {date}. It may have changed, so ask the desk.'),
 };
 
 export const CARRY: Record<HouseholdCheckResult['carry'][number]['key'], { what: string; why: string }> = {

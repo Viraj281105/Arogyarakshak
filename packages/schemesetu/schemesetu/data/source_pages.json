@@ -1,0 +1,42 @@
+{
+ "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116209": {
+  "saved_as": "pib-2116209.html",
+  "kind": "html"
+ },
+ "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2053883": {
+  "saved_as": "pib-2053883.html",
+  "kind": "html"
+ },
+ "https://cgrms.nha.gov.in/FAQVayVandana.pdf": {
+  "saved_as": "pmjay-70plus-faq.pdf",
+  "kind": "pdf",
+  "fingerprint": {
+   "of": "2026-12-29",
+   "sha256": "bfd8dc321ff8f5c69f73f6be72b4e851f0123cff3de0f976f8f33752f6d91b2c"
+  }
+ },
+ "https://gr.maharashtra.gov.in/gr/202307281406324417/mr": {
+  "saved_as": "mjpjay-gr-2023-07-28.pdf",
+  "kind": "pdf",
+  "fingerprint": {
+   "of": "2026-12-29",
+   "sha256": "e670ee97abeeea34a63702fe099c2e8875f2bba328f5cb56e9426bebf1fc4ded"
+  }
+ },
+ "https://gr.maharashtra.gov.in/gr/202511041057022117/mr": {
+  "saved_as": "mjpjay-gr-2025-11-04.pdf",
+  "kind": "pdf",
+  "fingerprint": {
+   "of": "2026-12-29",
+   "sha256": "410e6c294b035c06b94e3e8a58b5838918a197b95e15a9e0394be9c0026ab693"
+  }
+ },
+ "https://zpjalna.maharashtra.gov.in/en/scheme/pradhan-mantri-jan-arogya-yojana-and-mahatma-jyotirao-phule-jan-arogya-yojana/": {
+  "saved_as": "zp-jalna.html",
+  "kind": "html"
+ },
+ "https://beneficiary.nha.gov.in": {
+  "saved_as": "beneficiary.html",
+  "kind": "address"
+ }
+}

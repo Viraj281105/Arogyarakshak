@@ -7,6 +7,7 @@ import { useT } from "../../../i18n/useT";
 import type { components } from "../../../shared/api-client";
 import type { Language } from "../../../translations";
 import { StatePanel } from "../../clinical/StatePanel";
+import { PageWarnings } from "./SourceTrace";
 import "./schemesetu.css";
 
 type Found = components["schemas"]["TreatmentSearch"];
@@ -69,6 +70,7 @@ export function TreatmentSearch({ currentLang }: { currentLang: Language }) {
               {found.more > 0 && <p className="bn-fine">{tr("{count} more entries also fit. Type more of the name to see fewer.", { count: number(found.more) })}</p>}
             </>
           )}
+          <PageWarnings pages={[found.searched_list]} />
           <p className="bn-fine">
             {tr("From the state's list of {count} treatments, order of {date}. It prints no amounts, and a newer order may exist.", {
               count: number(found.searched_list.count),

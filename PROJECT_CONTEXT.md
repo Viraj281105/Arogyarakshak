@@ -20,7 +20,8 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2027-01-01, plan item K6, one set of facts — branch `feat/kadi-one-set-of-facts`, on top of PR 289):** a fact confirmed in one module stands in the forms of the others, and the state and the day of the complaint are kept with the case (ADR-084). Details in section 8.
+- **Newest (2027-01-01, plan item S8, sources — branch `feat/schemesetu-source-tracing`, on top of PR 290):** each scheme answer shows what its official page says and when we last looked, and warns when the page changed, is gone or was not looked at for 180 days (ADR-085). Details in section 8.
+- **Before that (2027-01-01, plan item K6, one set of facts, merged as PR 290):** a fact confirmed in one module stands in the forms of the others, and the state and the day of the complaint are kept with the case (ADR-084). Details in section 8.
 - **Before that (2026-12-31, plan item P5, coverage warnings — branch `feat/daavisetu-coverage-warnings`, PR 289):** before admission, DaaviSetu compares the ticked values of the policy schedule with the planned stay, and every warning quotes the policy (ADR-083).
   Not measured on unseen papers. Details in section 8.
 - **Earlier (2026-12-31, rest of plan item S3, the Antyodaya card — branch `feat/schemesetu-antyodaya-card`, PR 288):** in Maharashtra an Antyodaya ration card makes the whole family a PM-JAY family (order of 28 July 2023, page 3; ADR-082).
@@ -271,6 +272,12 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2027-01-01) — Where an answer comes from (S8, branch `feat/schemesetu-source-tracing`)
+- **Done:** `source_pages.py` (is a page still as it was read), `source_words.py` (what each source says, three languages), `data/source_pages.json` (fingerprints), `scripts/check_scheme_pages.py` (compare by hand), the warnings and "Where this answer comes from" on web and phone, the release check. Decision: ADR-085.
+- **Rule to keep:** the app and CI never contact the official sites. A changed page never changes an answer by itself; a person reads it and sets `retrieved_on`.
+- **Checked:** tests first; tried in the web app (English, Marathi, narrow screen) and the phone's browser build with an invented change, a page made to look gone and a shortened period.
+- **Open:** `--fetch` has not been run against the real sites (the maintainer's decision). The two press releases and the Jalna page need one new reading before they can be compared, and before 12 March 2027. Hindi and Marathi words are unreviewed. Phone bundle: 5,344 B left.
 
 ### Task (2027-01-01) — One case, one set of facts (K6, branch `feat/kadi-one-set-of-facts`)
 - **Where:** the two new keys in `kadi/claim_facts.py`, the list of states checked in `app/services/claim_facts.py`; the shared rules in `packages/api-client/src/reuse.ts`; `knownPlan` in the twin files `coverage.ts`; web hook `hooks/useCaseFacts.ts`; phone `hooks/useClaimFacts.ts` with `services/factLoads.ts`.

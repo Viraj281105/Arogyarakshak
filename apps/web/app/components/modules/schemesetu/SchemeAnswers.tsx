@@ -4,6 +4,7 @@ import React from "react";
 import { useT } from "../../../i18n/useT";
 import type { SchemeAnswer } from "./household";
 import { SourceLink } from "./SourceLink";
+import { PageWarnings, SourceTrace } from "./SourceTrace";
 import { BECAUSE, OUTCOME, SCHEME, STEP, WARNING } from "./words";
 
 /** One card for each scheme: the answer, why, and for an open one the single step that can decide it. */
@@ -27,7 +28,8 @@ export function SchemeAnswers({ schemes }: { schemes: SchemeAnswer[] }) {
                 {s.step_link && <> <SourceLink source={s.step_link} /></>}
               </p>
             )}
-            <p className="bn-fine">{tr("Source:")} {s.sources.map((source, i) => <React.Fragment key={`${source.url} ${source.pages ?? ""}`}>{i > 0 && ", "}<SourceLink source={source} /></React.Fragment>)}</p>
+            <PageWarnings pages={[...s.sources, s.step_link]} />
+            <SourceTrace sources={s.sources} />
           </article>
         );
       })}

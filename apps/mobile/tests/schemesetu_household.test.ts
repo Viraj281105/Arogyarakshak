@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import {
   checkBody, deskText, nextQuestion, QUESTION_ORDER, sourceKey, sourceName, withAnswer, type HouseholdCheckResult,
 } from '../src/services/household';
-import { NEWER_THAN_APP, STATES, WARNING, wordFor } from '../src/services/schemeWords';
+import { NEWER_THAN_APP, PAGE_WARNING, STATES, WARNING, wordFor } from '../src/services/schemeWords';
 import { format } from '../src/translations/tr';
 
 const SRC = join(__dirname, '..', 'src');
@@ -23,6 +23,21 @@ const RESULT = {
 } as unknown as HouseholdCheckResult;
 
 // The household check on the phone (ADR-068, ADR-073).
+// Plan item S8 (ADR-085).
+describe('the official pages behind an answer, on the phone', () => {
+  it('marks a page that may be out of date in the text for the help desk', () => {
+    const marked = { ...RESULT, schemes: [{ ...RESULT.schemes[0], sources: [{ ...ORDER, page_warning: 'CHANGED' }] }] } as unknown as HouseholdCheckResult;
+    assert.match(deskText({}, marked, '2026-12-29', format), /a\.pdf \(page 1-3\) \(May be out of date\)/);
+  });
+
+  it('says it in full outside the folded part, and marks each link', () => {
+    const card = read('screens', 'schemesetu', 'SchemeAnswers.tsx');
+    assert.match(card, /<PageWarnings pages=\{\[\.\.\.s\.sources, s\.step_link\]\} \/>\s*<SourceTrace/);
+    assert.match(read('screens', 'schemesetu', 'SourceLink.tsx'), /page_warning \? .*May be out of date/);
+    for (const warning of ['CHANGED', 'GONE', 'LONG_AGO']) assert.match(wordFor(PAGE_WARNING, warning) ?? '', /\{date\}.*ask the desk/);
+  });
+});
+
 describe('mobile SchemeSetu household check', () => {
   it('never sends "I don\'t know" as a no', () => {
     const said = withAnswer(withAnswer({}, 'location_state', 'Goa'), 'on_pmjay_list', 'no');
