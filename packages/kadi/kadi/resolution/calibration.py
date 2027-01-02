@@ -58,7 +58,7 @@ from typing import Dict, List, Literal, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, Field
 
-from kadi.resolution.resolver import ResolutionThresholds
+from kadi.resolution.resolver import LOWEST_MERGE_THRESHOLD, ResolutionThresholds
 
 
 class LabeledOutcome(BaseModel):
@@ -175,7 +175,7 @@ def calibrate_thresholds(
     min_per_class: int = 8,
     min_merge_support: int = 5,
     max_step: float = 0.05,
-    bounds: Tuple[float, float] = (0.5, 0.99),
+    bounds: Tuple[float, float] = (LOWEST_MERGE_THRESHOLD, 0.99),
     min_distinct_sources: int = 5,
     max_samples_per_source: int = 10,
 ) -> CalibrationResult:

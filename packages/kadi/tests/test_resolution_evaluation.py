@@ -46,7 +46,8 @@ def test_no_false_merges_on_hard_negatives(dataset):
 def test_transliteration_recall_floor(dataset):
     meta, pairs = dataset
     report = evaluate_pairs(pairs, meta, enabled_signals=LEXICAL_PHONETIC)
-    assert report.merge_recall >= 0.70
+    # 0.729 until K7 (ADR-086): three pairs that were joined are asked about now, for the sake of no false merge.
+    assert report.merge_recall >= 0.67
     hindi = report.categories["transliteration_hindi"]
     marathi = report.categories["transliteration_marathi"]
     assert hindi.new == 0 and marathi.new == 0

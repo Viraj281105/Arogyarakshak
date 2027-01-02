@@ -1,0 +1,94 @@
+{"_meta": {"name": "kadi-entity-pairs-hard-heldout-v1", "synthetic": true, "provenance": "Written by Claude for the ArogyaRakshak team on 2027-01-02 from general medical knowledge, before the matcher was scored on any of it. No patient data. No clinician or pharmacist has checked the labels. Every second pair of one list went into the other half. Scored once, after the changes were finished. Do not tune on it.", "description": "Harder pairs for plan item K7. The figures describe chosen hard cases, NOT real-world accuracy."}}
+{"id": "EH-002", "entity_type": "medicine", "mention": "Nifedipine", "candidate": "Nimodipine", "same_entity": false, "category": "different_look_alike", "rationale": "two calcium channel blockers"}
+{"id": "EH-004", "entity_type": "medicine", "mention": "Omeprazole", "candidate": "Esomeprazole", "same_entity": false, "category": "different_look_alike", "rationale": "sold and priced as two medicines"}
+{"id": "EH-006", "entity_type": "medicine", "mention": "Cetirizine", "candidate": "Levocetirizine", "same_entity": false, "category": "different_look_alike", "rationale": "sold and priced as two medicines"}
+{"id": "EH-008", "entity_type": "medicine", "mention": "Vinblastine", "candidate": "Vincristine", "same_entity": false, "category": "different_look_alike", "rationale": "two cancer medicines, a known dangerous mix-up"}
+{"id": "EH-010", "entity_type": "medicine", "mention": "Cefotaxime", "candidate": "Cefoxitin", "same_entity": false, "category": "different_look_alike", "rationale": "two cephalosporins"}
+{"id": "EH-012", "entity_type": "medicine", "mention": "Fluoxetine", "candidate": "Duloxetine", "same_entity": false, "category": "different_look_alike", "rationale": "two antidepressants"}
+{"id": "EH-014", "entity_type": "medicine", "mention": "Clomiphene", "candidate": "Clomipramine", "same_entity": false, "category": "different_look_alike", "rationale": "fertility medicine vs antidepressant"}
+{"id": "EH-016", "entity_type": "medicine", "mention": "Quinine", "candidate": "Quinidine", "same_entity": false, "category": "different_look_alike", "rationale": "malaria vs heart rhythm"}
+{"id": "EH-018", "entity_type": "medicine", "mention": "Hydroxychloroquine", "candidate": "Chloroquine", "same_entity": false, "category": "different_look_alike", "rationale": "two malaria medicines"}
+{"id": "EH-020", "entity_type": "medicine", "mention": "Norepinephrine", "candidate": "Epinephrine", "same_entity": false, "category": "different_look_alike", "rationale": "two emergency medicines"}
+{"id": "EH-022", "entity_type": "medicine", "mention": "Rifampicin", "candidate": "Rifabutin", "same_entity": false, "category": "different_look_alike", "rationale": "two TB medicines"}
+{"id": "EH-024", "entity_type": "medicine", "mention": "Terbinafine", "candidate": "Terbutaline", "same_entity": false, "category": "different_look_alike", "rationale": "antifungal vs asthma medicine"}
+{"id": "EH-026", "entity_type": "medicine", "mention": "Ofloxacin", "candidate": "Norfloxacin", "same_entity": false, "category": "different_look_alike", "rationale": "two antibiotics"}
+{"id": "EH-028", "entity_type": "medicine", "mention": "Mitomycin", "candidate": "Mitoxantrone", "same_entity": false, "category": "different_look_alike", "rationale": "two cancer medicines"}
+{"id": "EH-030", "entity_type": "medicine", "mention": "Cefpodoxime", "candidate": "Cefadroxil", "same_entity": false, "category": "different_look_alike", "rationale": "two cephalosporins"}
+{"id": "EH-032", "entity_type": "medicine", "mention": "Lasix", "candidate": "Losec", "same_entity": false, "category": "different_look_alike", "rationale": "known mix-up of brands"}
+{"id": "EH-034", "entity_type": "medicine", "mention": "ओमेप्राज़ोल", "candidate": "Esomeprazole", "same_entity": false, "category": "different_look_alike", "rationale": "two medicines across scripts"}
+{"id": "EH-036", "entity_type": "medicine", "mention": "Amoxicillin", "candidate": "Amoxicillin + Clavulanic acid", "same_entity": false, "category": "different_combination", "rationale": "one ingredient more"}
+{"id": "EH-038", "entity_type": "medicine", "mention": "Telmisartan + Amlodipine", "candidate": "Telmisartan + Hydrochlorothiazide", "same_entity": false, "category": "different_combination", "rationale": "second ingredient differs"}
+{"id": "EH-040", "entity_type": "medicine", "mention": "Paracetamol + Caffeine", "candidate": "Paracetamol + Codeine", "same_entity": false, "category": "different_combination", "rationale": "second ingredient differs by three letters"}
+{"id": "EH-042", "entity_type": "medicine", "mention": "Sodium chloride injection", "candidate": "Potassium chloride injection", "same_entity": false, "category": "different_combination", "rationale": "dangerous to mix up"}
+{"id": "EH-044", "entity_type": "medicine", "mention": "Insulin glargine", "candidate": "Insulin glulisine", "same_entity": false, "category": "different_combination", "rationale": "long acting vs short acting"}
+{"id": "EH-046", "entity_type": "medicine", "mention": "Ecosprin 75", "candidate": "Ecosprin AV 75", "same_entity": false, "category": "different_combination", "rationale": "brand with one ingredient more"}
+{"id": "EH-048", "entity_type": "medicine", "mention": "Dextrose 5%", "candidate": "Dextrose 25%", "same_entity": false, "category": "different_strength", "rationale": "two strengths"}
+{"id": "EH-050", "entity_type": "medicine", "mention": "Digoxin 0.25 mg", "candidate": "Digoxin 2.5 mg", "same_entity": false, "category": "different_strength", "rationale": "ten times as much"}
+{"id": "EH-052", "entity_type": "medicine", "mention": "Heparin 5000 IU", "candidate": "Heparin 25000 IU", "same_entity": false, "category": "different_strength", "rationale": "two strengths"}
+{"id": "EH-054", "entity_type": "diagnosis", "mention": "Dysphagia", "candidate": "Dysphasia", "same_entity": false, "category": "different_look_alike", "rationale": "trouble swallowing vs trouble speaking"}
+{"id": "EH-056", "entity_type": "diagnosis", "mention": "Ureteral stricture", "candidate": "Urethral stricture", "same_entity": false, "category": "different_look_alike", "rationale": "two different tubes"}
+{"id": "EH-058", "entity_type": "diagnosis", "mention": "Osteoporosis", "candidate": "Osteopetrosis", "same_entity": false, "category": "different_look_alike", "rationale": "brittle bones vs dense bones"}
+{"id": "EH-060", "entity_type": "diagnosis", "mention": "Nephritis", "candidate": "Neuritis", "same_entity": false, "category": "different_look_alike", "rationale": "kidney vs nerve"}
+{"id": "EH-062", "entity_type": "diagnosis", "mention": "Rhinitis", "candidate": "Retinitis", "same_entity": false, "category": "different_look_alike", "rationale": "nose vs eye"}
+{"id": "EH-064", "entity_type": "diagnosis", "mention": "Lymphoma", "candidate": "Lipoma", "same_entity": false, "category": "different_look_alike", "rationale": "cancer vs harmless lump"}
+{"id": "EH-066", "entity_type": "diagnosis", "mention": "Encephalitis", "candidate": "Encephalopathy", "same_entity": false, "category": "different_look_alike", "rationale": "infection vs disorder"}
+{"id": "EH-068", "entity_type": "diagnosis", "mention": "Keratitis", "candidate": "Keratosis", "same_entity": false, "category": "different_look_alike", "rationale": "eye vs skin"}
+{"id": "EH-070", "entity_type": "diagnosis", "mention": "Silicosis", "candidate": "Scoliosis", "same_entity": false, "category": "different_look_alike", "rationale": "lung vs spine"}
+{"id": "EH-072", "entity_type": "diagnosis", "mention": "Mitral stenosis", "candidate": "Mitral regurgitation", "same_entity": false, "category": "different_look_alike", "rationale": "two valve faults"}
+{"id": "EH-074", "entity_type": "diagnosis", "mention": "Grade 1 hemorrhoids", "candidate": "Grade III hemorrhoids", "same_entity": false, "category": "different_one_word", "rationale": "two grades, two ways of writing the number"}
+{"id": "EH-076", "entity_type": "diagnosis", "mention": "Acute myeloid leukemia", "candidate": "Chronic myeloid leukemia", "same_entity": false, "category": "different_one_word", "rationale": "two diseases"}
+{"id": "EH-078", "entity_type": "diagnosis", "mention": "Fracture of the upper end of the tibia", "candidate": "Fracture of the lower end of the tibia", "same_entity": false, "category": "different_one_word", "rationale": "two places"}
+{"id": "EH-080", "entity_type": "diagnosis", "mention": "Benign tumour of the ovary", "candidate": "Malignant tumour of the ovary", "same_entity": false, "category": "different_one_word", "rationale": "opposites"}
+{"id": "EH-082", "entity_type": "diagnosis", "mention": "Ischemic stroke", "candidate": "Hemorrhagic stroke", "same_entity": false, "category": "different_one_word", "rationale": "two diseases"}
+{"id": "EH-084", "entity_type": "diagnosis", "mention": "Second degree burns of the forearm", "candidate": "Third degree burns of the forearm", "same_entity": false, "category": "different_one_word", "rationale": "two degrees"}
+{"id": "EH-086", "entity_type": "diagnosis", "mention": "Primary infertility", "candidate": "Secondary infertility", "same_entity": false, "category": "different_one_word", "rationale": "two diagnoses"}
+{"id": "EH-088", "entity_type": "procedure", "mention": "Colostomy", "candidate": "Colotomy", "same_entity": false, "category": "different_operation", "rationale": "opening to the skin vs cut"}
+{"id": "EH-090", "entity_type": "procedure", "mention": "Cystostomy", "candidate": "Cystotomy", "same_entity": false, "category": "different_operation", "rationale": "drain vs cut"}
+{"id": "EH-092", "entity_type": "procedure", "mention": "Hysterectomy", "candidate": "Hysterotomy", "same_entity": false, "category": "different_operation", "rationale": "removal vs cut"}
+{"id": "EH-094", "entity_type": "procedure", "mention": "Mastectomy", "candidate": "Mastoidectomy", "same_entity": false, "category": "different_operation", "rationale": "breast vs ear"}
+{"id": "EH-096", "entity_type": "procedure", "mention": "Craniotomy", "candidate": "Craniectomy", "same_entity": false, "category": "different_operation", "rationale": "bone put back vs left out"}
+{"id": "EH-098", "entity_type": "procedure", "mention": "Thoracotomy", "candidate": "Thoracostomy", "same_entity": false, "category": "different_operation", "rationale": "opening the chest vs drain"}
+{"id": "EH-100", "entity_type": "procedure", "mention": "Open reduction and internal fixation of the femur", "candidate": "Open reduction and external fixation of the femur", "same_entity": false, "category": "different_one_word", "rationale": "two operations"}
+{"id": "EH-102", "entity_type": "procedure", "mention": "Arthroscopic anterior cruciate ligament reconstruction", "candidate": "Arthroscopic posterior cruciate ligament reconstruction", "same_entity": false, "category": "different_one_word", "rationale": "two ligaments"}
+{"id": "EH-104", "entity_type": "procedure", "mention": "Laparoscopic inguinal hernia repair", "candidate": "Laparoscopic umbilical hernia repair", "same_entity": false, "category": "different_one_word", "rationale": "two places"}
+{"id": "EH-106", "entity_type": "procedure", "mention": "Total abdominal hysterectomy", "candidate": "Subtotal abdominal hysterectomy", "same_entity": false, "category": "different_one_word", "rationale": "two operations"}
+{"id": "EH-108", "entity_type": "procedure", "mention": "MRI of the cervical spine", "candidate": "MRI of the lumbar spine", "same_entity": false, "category": "different_one_word", "rationale": "two places"}
+{"id": "EH-110", "entity_type": "procedure", "mention": "Coronary angioplasty with one stent", "candidate": "Coronary angioplasty with two stents", "same_entity": false, "category": "different_one_word", "rationale": "two prices"}
+{"id": "EH-112", "entity_type": "procedure", "mention": "Aortic valve replacement", "candidate": "Mitral valve replacement", "same_entity": false, "category": "different_one_word", "rationale": "two valves"}
+{"id": "EH-114", "entity_type": "procedure", "mention": "Normal delivery", "candidate": "Caesarean delivery", "same_entity": false, "category": "different_one_word", "rationale": "two procedures"}
+{"id": "EH-116", "entity_type": "hospital", "mention": "Apollo Hospital", "candidate": "Apollo Clinic", "same_entity": false, "category": "different_facility", "rationale": "a hospital is not a clinic"}
+{"id": "EH-118", "entity_type": "hospital", "mention": "Sahyadri Hospital Kothrud", "candidate": "Sahyadri Hospital Hadapsar", "same_entity": false, "category": "different_facility", "rationale": "two branches"}
+{"id": "EH-120", "entity_type": "hospital", "mention": "Joshi Hospital", "candidate": "Doshi Hospital", "same_entity": false, "category": "different_facility", "rationale": "two surnames"}
+{"id": "EH-122", "entity_type": "hospital", "mention": "Shah Hospital", "candidate": "Saha Hospital", "same_entity": false, "category": "different_facility", "rationale": "two surnames"}
+{"id": "EH-124", "entity_type": "hospital", "mention": "Krishna Hospital", "candidate": "Krishnan Hospital", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EH-126", "entity_type": "hospital", "mention": "Civil Hospital Satara", "candidate": "Civil Hospital Sangli", "same_entity": false, "category": "different_facility", "rationale": "two cities"}
+{"id": "EH-128", "entity_type": "hospital", "mention": "Anand Hospital", "candidate": "Ananta Hospital", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EH-130", "entity_type": "hospital", "mention": "Mohan Eye Hospital", "candidate": "Mohan Dental Hospital", "same_entity": false, "category": "different_facility", "rationale": "two kinds of hospital"}
+{"id": "EH-132", "entity_type": "medicine", "mention": "Levofloxacine", "candidate": "Levofloxacin", "same_entity": true, "category": "same_spelling", "rationale": "added e"}
+{"id": "EH-134", "entity_type": "medicine", "mention": "Atorvastatine", "candidate": "Atorvastatin", "same_entity": true, "category": "same_spelling", "rationale": "added e"}
+{"id": "EH-136", "entity_type": "medicine", "mention": "Rabiprazole", "candidate": "Rabeprazole", "same_entity": true, "category": "same_spelling", "rationale": "vowel"}
+{"id": "EH-138", "entity_type": "medicine", "mention": "Metronidazol", "candidate": "Metronidazole", "same_entity": true, "category": "same_spelling", "rationale": "dropped e"}
+{"id": "EH-140", "entity_type": "medicine", "mention": "Telmisarten", "candidate": "Telmisartan", "same_entity": true, "category": "same_spelling", "rationale": "vowel"}
+{"id": "EH-142", "entity_type": "medicine", "mention": "Gabapentine", "candidate": "Gabapentin", "same_entity": true, "category": "same_spelling", "rationale": "added e"}
+{"id": "EH-144", "entity_type": "medicine", "mention": "Domperidon", "candidate": "Domperidone", "same_entity": true, "category": "same_spelling", "rationale": "dropped e"}
+{"id": "EH-146", "entity_type": "medicine", "mention": "Inj. Ceftriaxone 1 g", "candidate": "Ceftriaxone 1000 mg injection", "same_entity": true, "category": "same_qualifier", "rationale": "unit and order"}
+{"id": "EH-148", "entity_type": "medicine", "mention": "Thyroxine 50 mcg", "candidate": "Thyroxine 0.05 mg", "same_entity": true, "category": "same_qualifier", "rationale": "unit"}
+{"id": "EH-150", "entity_type": "medicine", "mention": "ओफ्लॉक्सासिन", "candidate": "Ofloxacin", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EH-152", "entity_type": "medicine", "mention": "रॅबेप्राझोल", "candidate": "Rabeprazole", "same_entity": true, "category": "same_script", "rationale": "Marathi spelling"}
+{"id": "EH-154", "entity_type": "medicine", "mention": "टेल्मिसार्टन", "candidate": "Telmisartan", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EH-156", "entity_type": "diagnosis", "mention": "Anaemia", "candidate": "Anemia", "same_entity": true, "category": "same_spelling", "rationale": "British spelling"}
+{"id": "EH-158", "entity_type": "diagnosis", "mention": "Diarrhoea", "candidate": "Diarrhea", "same_entity": true, "category": "same_spelling", "rationale": "British spelling"}
+{"id": "EH-160", "entity_type": "diagnosis", "mention": "Pnemonia", "candidate": "Pneumonia", "same_entity": true, "category": "same_spelling", "rationale": "dropped letter"}
+{"id": "EH-162", "entity_type": "diagnosis", "mention": "Type II diabetes mellitus", "candidate": "Type 2 diabetes mellitus", "same_entity": true, "category": "same_qualifier", "rationale": "two ways of writing the number"}
+{"id": "EH-164", "entity_type": "diagnosis", "mention": "Fracture, left femur", "candidate": "Left femur fracture", "same_entity": true, "category": "same_qualifier", "rationale": "word order"}
+{"id": "EH-166", "entity_type": "diagnosis", "mention": "टायफॉईड", "candidate": "Typhoid", "same_entity": true, "category": "same_script", "rationale": "Marathi spelling"}
+{"id": "EH-168", "entity_type": "diagnosis", "mention": "कोविड", "candidate": "Covid", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EH-170", "entity_type": "procedure", "mention": "Haemodialysis", "candidate": "Hemodialysis", "same_entity": true, "category": "same_spelling", "rationale": "British spelling"}
+{"id": "EH-172", "entity_type": "procedure", "mention": "Tonsilectomy", "candidate": "Tonsillectomy", "same_entity": true, "category": "same_spelling", "rationale": "single l"}
+{"id": "EH-174", "entity_type": "procedure", "mention": "Hernia repair (inguinal)", "candidate": "Inguinal hernia repair", "same_entity": true, "category": "same_qualifier", "rationale": "word order"}
+{"id": "EH-176", "entity_type": "procedure", "mention": "एंडोस्कोपी", "candidate": "Endoscopy", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EH-178", "entity_type": "hospital", "mention": "Ruby Hall Clinic", "candidate": "RUBY HALL CLINIC, ", "same_entity": true, "category": "same_qualifier", "rationale": "case and punctuation"}
+{"id": "EH-180", "entity_type": "hospital", "mention": "Noble Hospitals Pvt. Ltd.", "candidate": "Noble Hospital", "same_entity": true, "category": "same_qualifier", "rationale": "legal form"}
+{"id": "EH-182", "entity_type": "hospital", "mention": "Jahangir Hospital", "candidate": "Jehangir Hospital", "same_entity": true, "category": "same_spelling", "rationale": "vowel"}
+{"id": "EH-184", "entity_type": "hospital", "mention": "रुबी हॉल क्लिनिक", "candidate": "Ruby Hall Clinic", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EH-186", "entity_type": "hospital", "mention": "नोबल हॉस्पिटल", "candidate": "Noble Hospital", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}

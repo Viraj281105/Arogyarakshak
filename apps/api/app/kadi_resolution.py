@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import KadiCase, KadiEntity, KadiResolutionDecision, KadiThresholdCalibration
 from kadi.resolution import (
+    DOUBT_REASON,
     RESOLVABLE_ENTITY_TYPES,
     CandidateEntity,
     EntityMention,
@@ -334,6 +335,7 @@ async def recalibrate(session: AsyncSession, entity_type: str) -> List[Calibrati
                 KadiResolutionDecision.confidence,
                 KadiResolutionDecision.feedback_same_entity,
                 KadiResolutionDecision.case_id,
+                KadiResolutionDecision.reasons,
             ).where(KadiResolutionDecision.feedback_same_entity.is_not(None))
         )
     ).all()
@@ -343,7 +345,9 @@ async def recalibrate(session: AsyncSession, entity_type: str) -> List[Calibrati
     # shared by every other case.
     samples = [
         LabeledOutcome(confidence=c, same_entity=bool(f), entity_type=t, source_id=case_id)
-        for t, c, f, case_id in rows
+        for t, c, f, case_id, reasons in rows
+        # Asked because of a doubt, not because of the score: no threshold would have joined them (ADR-086).
+        if not any(reason.startswith(DOUBT_REASON) for reason in reasons or [])
     ]
 
     results = []

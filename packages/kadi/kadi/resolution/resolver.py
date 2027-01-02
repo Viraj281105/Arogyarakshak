@@ -35,8 +35,12 @@ Deterministic safety rules override the score:
    similarity is topical, not identity — the first real IndicSBERT evaluation merged the
    look-alike drugs Prednisone / Prednisolone — so semantic similarity can move a pair to
    ASK but never into MERGE.
-4. When more than one existing entity clears the merge threshold, the choice is ambiguous
-   and goes to ASK.
+4. A doubt (``same_name.doubts``) turns a MERGE into ASK: an identifying word without a
+   partner in the other name, other numbers, another kind of facility.
+5. When more than one existing entity could be merged, the choice is ambiguous and goes to
+   ASK. An entity with a conflict or a doubt is not such a choice.
+6. A conflict with any name already merged into an entity counts: "Paracetamol", joined
+   with "Paracetamol 650 mg" before, does not take "Paracetamol 500 mg" as well.
 """
 
 import re
@@ -46,6 +50,7 @@ from typing import Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence,
 from pydantic import BaseModel, Field, model_validator
 
 from kadi.resolution.phonetic import normalized_stopwords, phonetic_normalize, phonetic_similarity
+from kadi.resolution.same_name import doubts
 from kadi.resolution.semantic import (
     DISABLED_REASON,
     SemanticEncoder,
@@ -72,6 +77,7 @@ RESOLVABLE_ENTITY_TYPES: FrozenSet[str] = frozenset({"hospital", "diagnosis", "p
 
 DEFAULT_MERGE_THRESHOLD = 0.90
 DEFAULT_ASK_THRESHOLD = 0.70
+LOWEST_MERGE_THRESHOLD = 0.50  # recalibration goes no lower (calibration.py)
 
 SIGNAL_WEIGHTS: Dict[str, float] = {"lexical": 0.9, "phonetic": 0.7, "semantic": 0.5}
 ALL_SIGNALS: FrozenSet[str] = frozenset(SIGNAL_WEIGHTS)
@@ -82,6 +88,9 @@ SEMANTIC_ONLY_ASK_FLOOR = 0.80
 FACILITY_DEVANAGARI_STOPWORDS: FrozenSet[str] = frozenset(
     {"हॉस्पिटल", "हास्पिटल", "अस्पताल", "रुग्णालय", "क्लिनिक", "दवाखाना", "इस्पितळ"}
 )
+
+# First words of the reason when a doubt alone keeps two names from being joined.
+DOUBT_REASON = "alike, but not the same words or numbers: "
 
 Action = Literal["MERGE", "ASK", "NEW"]
 
@@ -123,6 +132,7 @@ class PairScore(BaseModel):
     confidence: float
     signals: List[SignalScore]
     conflicts: List[str]
+    doubts: List[str] = Field(default_factory=list)
     compared_text: str
     cross_script: bool
 
@@ -248,10 +258,13 @@ def score_pair(
     if entity_type == "procedure" and _procedure_operation_differs(a, b):
         conflicts.append("procedure_conflict")
 
+    confidence = combine_signals(signals)
     return PairScore(
-        confidence=combine_signals(signals),
+        confidence=confidence,
         signals=signals,
         conflicts=conflicts,
+        # Too unlike to be joined at any threshold, or apart already: no need to look.
+        doubts=[] if conflicts or confidence < LOWEST_MERGE_THRESHOLD else doubts(a, b, entity_type, stops),
         compared_text=b,
         cross_script=cross_script,
     )
@@ -303,16 +316,21 @@ def resolve_mention(
     else:
         semantic_scores = [None] * len(comparisons)
 
+    def rank(pair: PairScore) -> Tuple[bool, bool, float, bool]:
+        # What can be merged comes first, then what can be asked; a conflict comes last, however alike. On equal
+        # confidence prefer a same-script comparison: a confirmed alias written the same way is more direct evidence
+        # than a transliterated match.
+        mergeable = pair.confidence >= thresholds.merge and not pair.doubts
+        return (not pair.conflicts, mergeable and not pair.conflicts, pair.confidence, not pair.cross_script)
+
     best: Dict[str, Tuple[CandidateEntity, PairScore]] = {}
     for (cand, text), sem in zip(comparisons, semantic_scores):
         pair = score_pair(mention.name, text, mention.entity_type, semantic=sem, enabled_signals=enabled_signals)
-        # On equal confidence prefer a same-script comparison: a confirmed alias written the
-        # same way is more direct evidence than a transliterated match.
-        rank = (pair.confidence, not pair.cross_script)
-        if cand.id not in best or rank > (best[cand.id][1].confidence, not best[cand.id][1].cross_script):
+        held = best.get(cand.id)
+        if held is None or (not held[1].conflicts and (pair.conflicts or rank(pair) > rank(held[1]))):
             best[cand.id] = (cand, pair)
 
-    ranked = sorted(best.values(), key=lambda item: item[1].confidence, reverse=True)
+    ranked = sorted(best.values(), key=lambda item: rank(item[1]), reverse=True)
     top_candidate, top = ranked[0]
     runner_up = ranked[1][1] if len(ranked) > 1 else None
 
@@ -349,7 +367,9 @@ def resolve_mention(
             return decide(
                 "ASK", "only semantic similarity lifted this pair into the merge band; it can ask, never merge"
             )
-        if runner_up is not None and runner_up.confidence >= thresholds.merge:
+        if top.doubts:
+            return decide("ASK", DOUBT_REASON + ", ".join(top.doubts))
+        if runner_up is not None and rank(runner_up)[1]:
             return decide("ASK", "more than one existing entity matches above the merge threshold")
         return decide("MERGE", "confidence at or above the merge threshold")
 

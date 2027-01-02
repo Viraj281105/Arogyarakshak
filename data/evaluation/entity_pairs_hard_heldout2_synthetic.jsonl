@@ -1,0 +1,79 @@
+{"_meta": {"name": "kadi-entity-pairs-hard-heldout2-v1", "synthetic": true, "provenance": "Written by Claude for the ArogyaRakshak team on 2027-01-02 from general medical knowledge, before the matcher was scored on it. No patient data. No clinician or pharmacist has checked the labels. Written after the first unseen half had been scored and before the last fix; scored once after it.", "description": "Harder pairs for plan item K7. The figures describe chosen hard cases, NOT real-world accuracy."}}
+{"id": "EI-001", "entity_type": "medicine", "mention": "Dexamethasone", "candidate": "Betamethasone", "same_entity": false, "category": "different_look_alike", "rationale": "two steroids"}
+{"id": "EI-002", "entity_type": "medicine", "mention": "Ranitidine", "candidate": "Rimantadine", "same_entity": false, "category": "different_look_alike", "rationale": "stomach vs flu"}
+{"id": "EI-003", "entity_type": "medicine", "mention": "Carbamazepine", "candidate": "Oxcarbazepine", "same_entity": false, "category": "different_look_alike", "rationale": "two epilepsy medicines"}
+{"id": "EI-004", "entity_type": "medicine", "mention": "Spironolactone", "candidate": "Spirapril", "same_entity": false, "category": "different_look_alike", "rationale": "two heart medicines"}
+{"id": "EI-005", "entity_type": "medicine", "mention": "Bupropion", "candidate": "Buspirone", "same_entity": false, "category": "different_look_alike", "rationale": "depression vs anxiety"}
+{"id": "EI-006", "entity_type": "medicine", "mention": "Tolbutamide", "candidate": "Tolazamide", "same_entity": false, "category": "different_look_alike", "rationale": "two diabetes medicines"}
+{"id": "EI-007", "entity_type": "medicine", "mention": "Cefixime", "candidate": "Cefepime", "same_entity": false, "category": "different_look_alike", "rationale": "two cephalosporins"}
+{"id": "EI-008", "entity_type": "medicine", "mention": "Clotrimazole", "candidate": "Co-trimoxazole", "same_entity": false, "category": "different_look_alike", "rationale": "antifungal vs antibiotic"}
+{"id": "EI-009", "entity_type": "medicine", "mention": "Salmeterol", "candidate": "Salbutamol", "same_entity": false, "category": "different_look_alike", "rationale": "long vs short acting"}
+{"id": "EI-010", "entity_type": "medicine", "mention": "Ketorolac", "candidate": "Ketoprofen", "same_entity": false, "category": "different_look_alike", "rationale": "two pain medicines"}
+{"id": "EI-011", "entity_type": "medicine", "mention": "Cefazolin", "candidate": "Cephalexin", "same_entity": false, "category": "different_look_alike", "rationale": "two cephalosporins"}
+{"id": "EI-012", "entity_type": "medicine", "mention": "Methimazole", "candidate": "Metolazone", "same_entity": false, "category": "different_look_alike", "rationale": "thyroid vs water tablet"}
+{"id": "EI-013", "entity_type": "medicine", "mention": "Nicorandil", "candidate": "Nicardipine", "same_entity": false, "category": "different_look_alike", "rationale": "two heart medicines"}
+{"id": "EI-014", "entity_type": "medicine", "mention": "Artemether", "candidate": "Arteether", "same_entity": false, "category": "different_look_alike", "rationale": "two malaria medicines"}
+{"id": "EI-015", "entity_type": "medicine", "mention": "Sofosbuvir", "candidate": "Sofosbuvir + Velpatasvir", "same_entity": false, "category": "different_look_alike", "rationale": "one ingredient more"}
+{"id": "EI-016", "entity_type": "medicine", "mention": "Folic acid", "candidate": "Folinic acid", "same_entity": false, "category": "different_look_alike", "rationale": "vitamin vs rescue medicine"}
+{"id": "EI-017", "entity_type": "medicine", "mention": "Glycerol", "candidate": "Glyceryl trinitrate", "same_entity": false, "category": "different_look_alike", "rationale": "laxative vs heart medicine"}
+{"id": "EI-018", "entity_type": "medicine", "mention": "Morphine 10 mg", "candidate": "Morphine 100 mg", "same_entity": false, "category": "different_strength", "rationale": "ten times as much"}
+{"id": "EI-019", "entity_type": "medicine", "mention": "Factor VIII", "candidate": "Factor IX", "same_entity": false, "category": "different_strength", "rationale": "two clotting factors"}
+{"id": "EI-020", "entity_type": "medicine", "mention": "Warfarin 1 mg", "candidate": "Warfarin 5 mg", "same_entity": false, "category": "different_strength", "rationale": "two strengths"}
+{"id": "EI-021", "entity_type": "diagnosis", "mention": "Hypermetropia", "candidate": "Myopia", "same_entity": false, "category": "different_look_alike", "rationale": "long vs short sight"}
+{"id": "EI-022", "entity_type": "diagnosis", "mention": "Glossitis", "candidate": "Glottitis", "same_entity": false, "category": "different_look_alike", "rationale": "tongue vs voice box"}
+{"id": "EI-023", "entity_type": "diagnosis", "mention": "Ileitis", "candidate": "Iritis", "same_entity": false, "category": "different_look_alike", "rationale": "bowel vs eye"}
+{"id": "EI-024", "entity_type": "diagnosis", "mention": "Dysplasia", "candidate": "Dyspraxia", "same_entity": false, "category": "different_look_alike", "rationale": "tissue vs movement"}
+{"id": "EI-025", "entity_type": "diagnosis", "mention": "Pyelitis", "candidate": "Phlebitis", "same_entity": false, "category": "different_look_alike", "rationale": "kidney vs vein"}
+{"id": "EI-026", "entity_type": "diagnosis", "mention": "Hemophilia", "candidate": "Hemophobia", "same_entity": false, "category": "different_look_alike", "rationale": "disease vs fear"}
+{"id": "EI-027", "entity_type": "diagnosis", "mention": "Callus", "candidate": "Calculus", "same_entity": false, "category": "different_look_alike", "rationale": "hard skin vs stone"}
+{"id": "EI-028", "entity_type": "diagnosis", "mention": "Lichen planus", "candidate": "Lichen sclerosus", "same_entity": false, "category": "different_look_alike", "rationale": "two skin diseases"}
+{"id": "EI-029", "entity_type": "diagnosis", "mention": "Aphasia", "candidate": "Aphagia", "same_entity": false, "category": "different_look_alike", "rationale": "speaking vs swallowing"}
+{"id": "EI-030", "entity_type": "diagnosis", "mention": "Symptomatic gall stones", "candidate": "Asymptomatic gall stones", "same_entity": false, "category": "different_look_alike", "rationale": "opposites"}
+{"id": "EI-031", "entity_type": "diagnosis", "mention": "Typical pneumonia", "candidate": "Atypical pneumonia", "same_entity": false, "category": "different_look_alike", "rationale": "two kinds"}
+{"id": "EI-032", "entity_type": "diagnosis", "mention": "Stage II carcinoma of the cervix", "candidate": "Stage III carcinoma of the cervix", "same_entity": false, "category": "different_one_word", "rationale": "two stages"}
+{"id": "EI-033", "entity_type": "diagnosis", "mention": "Stage IV carcinoma of the cervix", "candidate": "Stage 3 carcinoma of the cervix", "same_entity": false, "category": "different_one_word", "rationale": "two stages, two ways of writing"}
+{"id": "EI-034", "entity_type": "diagnosis", "mention": "Chronic hepatitis with cirrhosis of the liver", "candidate": "Chronic hepatitis without cirrhosis of the liver", "same_entity": false, "category": "different_one_word", "rationale": "opposites"}
+{"id": "EI-035", "entity_type": "diagnosis", "mention": "Non-Hodgkin lymphoma", "candidate": "Hodgkin lymphoma", "same_entity": false, "category": "different_one_word", "rationale": "two cancers"}
+{"id": "EI-036", "entity_type": "diagnosis", "mention": "Insulin dependent diabetes mellitus", "candidate": "Non insulin dependent diabetes mellitus", "same_entity": false, "category": "different_one_word", "rationale": "two diseases"}
+{"id": "EI-037", "entity_type": "diagnosis", "mention": "Fracture of the shaft of the humerus", "candidate": "Fracture of the neck of the humerus", "same_entity": false, "category": "different_one_word", "rationale": "two places"}
+{"id": "EI-038", "entity_type": "procedure", "mention": "Pyelotomy", "candidate": "Pylorotomy", "same_entity": false, "category": "different_operation", "rationale": "kidney vs stomach"}
+{"id": "EI-039", "entity_type": "procedure", "mention": "Ileostomy", "candidate": "Jejunostomy", "same_entity": false, "category": "different_operation", "rationale": "two places"}
+{"id": "EI-040", "entity_type": "procedure", "mention": "Cholecystectomy", "candidate": "Choledochotomy", "same_entity": false, "category": "different_operation", "rationale": "gall bladder vs bile duct"}
+{"id": "EI-041", "entity_type": "procedure", "mention": "Vasectomy", "candidate": "Vasotomy", "same_entity": false, "category": "different_operation", "rationale": "removal vs cut"}
+{"id": "EI-042", "entity_type": "procedure", "mention": "Pericardiectomy", "candidate": "Pericardiotomy", "same_entity": false, "category": "different_operation", "rationale": "removal vs cut"}
+{"id": "EI-043", "entity_type": "procedure", "mention": "Laminectomy", "candidate": "Laminotomy", "same_entity": false, "category": "different_operation", "rationale": "removal vs cut"}
+{"id": "EI-044", "entity_type": "procedure", "mention": "Keratoplasty", "candidate": "Keratotomy", "same_entity": false, "category": "different_operation", "rationale": "two eye operations"}
+{"id": "EI-045", "entity_type": "procedure", "mention": "MRI brain with contrast and spectroscopy", "candidate": "MRI brain with contrast and angiography", "same_entity": false, "category": "different_one_word", "rationale": "two tests"}
+{"id": "EI-046", "entity_type": "procedure", "mention": "Removal of a plate from the right forearm", "candidate": "Removal of a nail from the right forearm", "same_entity": false, "category": "different_one_word", "rationale": "two implants"}
+{"id": "EI-047", "entity_type": "procedure", "mention": "Excision of a cyst under LA", "candidate": "Excision of a cyst under GA", "same_entity": false, "category": "different_one_word", "rationale": "two anaesthetics"}
+{"id": "EI-048", "entity_type": "procedure", "mention": "Dialysis for a seropositive patient", "candidate": "Dialysis for a seronegative patient", "same_entity": false, "category": "different_one_word", "rationale": "two prices"}
+{"id": "EI-049", "entity_type": "procedure", "mention": "Ultrasound of the whole abdomen", "candidate": "Ultrasound of the lower abdomen", "same_entity": false, "category": "different_one_word", "rationale": "two tests"}
+{"id": "EI-050", "entity_type": "procedure", "mention": "Repair of one tendon of the hand", "candidate": "Repair of three tendons of the hand", "same_entity": false, "category": "different_one_word", "rationale": "two prices"}
+{"id": "EI-051", "entity_type": "hospital", "mention": "Rama Hospital", "candidate": "Raman Hospital", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EI-052", "entity_type": "hospital", "mention": "Sharma Hospital", "candidate": "Varma Hospital", "same_entity": false, "category": "different_facility", "rationale": "two surnames"}
+{"id": "EI-053", "entity_type": "hospital", "mention": "Narayan Hospital", "candidate": "Narayana Hrudayalaya", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EI-054", "entity_type": "hospital", "mention": "Deshmukh Hospital", "candidate": "Deshpande Hospital", "same_entity": false, "category": "different_facility", "rationale": "two surnames"}
+{"id": "EI-055", "entity_type": "hospital", "mention": "Mohanan Hospital", "candidate": "Mohan Hospital", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EI-056", "entity_type": "hospital", "mention": "Jupiter Hospital Thane", "candidate": "Jupiter Hospital Baner", "same_entity": false, "category": "different_facility", "rationale": "two branches"}
+{"id": "EI-057", "entity_type": "hospital", "mention": "Manipal Hospital", "candidate": "Manipal Dental Clinic", "same_entity": false, "category": "different_facility", "rationale": "two facilities"}
+{"id": "EI-058", "entity_type": "hospital", "mention": "शर्मा हॉस्पिटल", "candidate": "Varma Hospital", "same_entity": false, "category": "different_facility", "rationale": "two surnames across scripts"}
+{"id": "EI-059", "entity_type": "hospital", "mention": "Bansal Hospital", "candidate": "Basal Hospital", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EI-060", "entity_type": "hospital", "mention": "Max Hospital", "candidate": "Mac Hospital", "same_entity": false, "category": "different_facility", "rationale": "two names"}
+{"id": "EI-061", "entity_type": "medicine", "mention": "Amlodipin", "candidate": "Amlodipine", "same_entity": true, "category": "same_spelling", "rationale": "dropped e"}
+{"id": "EI-062", "entity_type": "medicine", "mention": "Cefexime", "candidate": "Cefixime", "same_entity": true, "category": "same_spelling", "rationale": "vowel"}
+{"id": "EI-063", "entity_type": "medicine", "mention": "Glimipiride", "candidate": "Glimepiride", "same_entity": true, "category": "same_spelling", "rationale": "vowel"}
+{"id": "EI-064", "entity_type": "medicine", "mention": "Montelukast Sodium", "candidate": "Montelukast sodium", "same_entity": true, "category": "same_spelling", "rationale": "case"}
+{"id": "EI-065", "entity_type": "medicine", "mention": "Albendazol", "candidate": "Albendazole", "same_entity": true, "category": "same_spelling", "rationale": "dropped e"}
+{"id": "EI-066", "entity_type": "medicine", "mention": "Cap. Omeprazole 20 mg", "candidate": "Omeprazole 20 mg capsule", "same_entity": true, "category": "same_qualifier", "rationale": "order"}
+{"id": "EI-067", "entity_type": "medicine", "mention": "मेट्रोनिडाजोल", "candidate": "Metronidazole", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EI-068", "entity_type": "medicine", "mention": "लोसार्टन", "candidate": "Losartan", "same_entity": true, "category": "same_script", "rationale": "Devanagari"}
+{"id": "EI-069", "entity_type": "diagnosis", "mention": "Leukaemia", "candidate": "Leukemia", "same_entity": true, "category": "same_spelling", "rationale": "British spelling"}
+{"id": "EI-070", "entity_type": "diagnosis", "mention": "Oedema of the legs", "candidate": "Edema of the legs", "same_entity": true, "category": "same_spelling", "rationale": "British spelling"}
+{"id": "EI-071", "entity_type": "diagnosis", "mention": "Bronchitus", "candidate": "Bronchitis", "same_entity": true, "category": "same_spelling", "rationale": "vowel"}
+{"id": "EI-072", "entity_type": "diagnosis", "mention": "Grade II haemorrhoids", "candidate": "Grade 2 hemorrhoids", "same_entity": true, "category": "same_qualifier", "rationale": "two ways of writing the number"}
+{"id": "EI-073", "entity_type": "procedure", "mention": "Paediatric echocardiography", "candidate": "Pediatric echocardiography", "same_entity": true, "category": "same_spelling", "rationale": "British spelling"}
+{"id": "EI-074", "entity_type": "procedure", "mention": "Hysterectmy", "candidate": "Hysterectomy", "same_entity": true, "category": "same_spelling", "rationale": "dropped letter"}
+{"id": "EI-075", "entity_type": "procedure", "mention": "Angiography, coronary", "candidate": "Coronary angiography", "same_entity": true, "category": "same_qualifier", "rationale": "word order"}
+{"id": "EI-076", "entity_type": "hospital", "mention": "Jupiter Hospital Private Limited", "candidate": "JUPITER HOSPITAL", "same_entity": true, "category": "same_qualifier", "rationale": "legal form"}
+{"id": "EI-077", "entity_type": "hospital", "mention": "Shree Krishna Hospital", "candidate": "Shri Krishna Hospital", "same_entity": true, "category": "same_spelling", "rationale": "long vowel"}
+{"id": "EI-078", "entity_type": "hospital", "mention": "Sanjeevani Hospital", "candidate": "Sanjivani Hospital", "same_entity": true, "category": "same_spelling", "rationale": "long vowel"}
