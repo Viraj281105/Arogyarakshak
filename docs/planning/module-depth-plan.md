@@ -184,7 +184,7 @@ authenticity or pill-identification models (issues 75, 77): no dataset exists, a
 | K5b | Names the rules cannot know: try a small name-finding model on our own server (needs approval of the download), with a new unseen set | M | Missed at most 5%, lost at most 2% |
 | K6 | One case, one set of facts: a fact confirmed once is reused by all five modules | M | Nothing is typed twice. **Done 2027-01-01 (ADR-084), merged as PR 290**; DawaCheck already asked for nothing the case holds |
 | K7 | Entity matching on harder name pairs; keep zero false merges. Issues 29, 62, 63, 85 stay as experiments | S | False merges zero. **Done 2027-01-02 (ADR-086)**: 0 of 60 on a second unseen set; the first unseen half had 1 of 65, since fixed |
-| K8 | Simplify the most complex functions when they are touched (the FHIR import, the PDF text check, plausibility, the price-basis resolver) | S | Tests unchanged and green |
+| K8 | Simplify the most complex functions when they are touched (the FHIR import, the PDF text check, plausibility, the price-basis resolver) | S | Tests unchanged and green. **Done 2027-01-02**, with the rejection check as well; the largest left are `double_metaphone` (a published algorithm) and two scripts |
 
 ---
 

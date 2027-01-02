@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The five most complex functions were taken apart into small ones, with the same answers: the rejection check, the health-record import, the plausibility check, the medicine price basis and the PDF text check (K8).
+
 ### Fixed
+- **A number such as `1e999` or `NaN` in a request is refused as invalid input.** The medicine and scheme checks answered with a server error, or went on without the number.
 - **Two different things with alike names are no longer joined in a case** (ADR-086). Dysphagia and dysphasia, colostomy and colotomy, Type 1 and Type II diabetes, or Patil and Patel Hospital were taken for one. Such pairs are asked about now, so there are a few more questions.
 - "Paracetamol 500 mg" no longer disappears into an entry that already holds "Paracetamol 650 mg", and "Dolo 650" finds "Dolo 650 mg" also when "Dolo 500" is in the case.
 

@@ -603,3 +603,8 @@ volume with `docker compose -f docker-compose.yml -f docker-compose.testdata.yml
 The table-row reader (`kadi/line_items.py`, `_SERIAL`) drops a serial only when a word follows it, so that
 "2 D Echo" keeps its number. A word that opens with a single letter has to be listed there (X-ray, C-arm,
 C-section are). Lines already stored keep the old name; upload the bill to a new case to re-read it.
+
+### A request with `1e999` or `NaN` gave a server error
+- **Symptom:** 500 from `/dawacheck/benchmark`, `/dawacheck/check-bill` and the SchemeSetu eligibility and income routes. Found on 2027-01-02, before any report.
+- **Cause:** Python's JSON reader takes `1e999` as infinity and accepts `NaN`. Counting with them fails, and so does the 422 answer, because it repeats the input and JSON cannot write it.
+- **Fix:** use `Number` from `app/api/contract.py` for every number in a request; it refuses both. The 422 handler in `app/main.py` writes them as text. Test: `test_infinity_and_nan_are_refused_not_a_server_error`.
