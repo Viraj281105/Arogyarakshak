@@ -66,7 +66,7 @@ export function deskText(household: Household, check: HouseholdCheckResult, date
       say(BECAUSE, s.because),
       ...(s.warning ? [say(WARNING, s.warning)] : []),
       ...(s.step ? [[say(STEP, s.step), s.step_link?.url].filter(Boolean).join(' ')] : []),
-      `${tr('Source:')} ${s.sources.map((source) => `${source.url}${source.pages ? ` (${tr('page {pages}', { pages: source.pages })})` : ''}`).join(' , ')}`,
+      `${tr('Source:')} ${s.sources.map((source) => `${source.url}${source.pages ? ` (${tr('page {pages}', { pages: source.pages })})` : ''}${source.page_warning ? ` (${tr('May be out of date')})` : ''}`).join(' , ')}`,
     ].join('\n  ')))}`,
     `${tr('What the family answered')}\n${list(QUESTION_ORDER.map((key) => `${tr(QUESTIONS[key].short)}: ${answerWords(household, key, tr)}`))}`,
     ...(check.carry.length > 0 ? [`${tr('What to carry')}\n${list(check.carry.map((c) => tr(wordFor(CARRY, c.key)?.what ?? NEWER_THAN_APP)))}`] : []),

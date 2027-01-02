@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **SchemeSetu shows where each answer comes from** (ADR-085), on web and phone: what the official page says in plain words, the link with its page, and the day we last looked.
+  When a page has changed since we read it, is gone, or was not looked at for 180 days, the answer says so and tells you to ask the desk. The mark is on the page for the help desk too.
+- For maintainers: `scripts/check_scheme_pages.py` compares the cited pages with how they were when they were read. It runs only by hand. A changed page stops a release. Steps in `docs/operations/scheme-pages.md`. Not yet run against the real sites.
+- API: `page_warning`, `last_looked_on` and `in_our_words` in the sources of the `/schemesetu` answers.
 - **What you told one module is not asked again by another** (ADR-084), on web and phone. Your state, the day you sent the complaint, the insurer, the letter's date and reason, the policy limit, the day of admission and the answer about an accident now stand in the next form, marked "from your case". You can change each of them, and remove them from the case.
 - The day of the complaint and the state are now kept with the open case. The texts that said otherwise are changed.
 - API: the case facts `complaint_sent_on` and `home_state`.

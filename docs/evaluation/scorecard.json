@@ -1423,10 +1423,10 @@
    "place": "link to the page",
    "expires_on": null,
    "review_by": "2027-03-12",
-   "review_reason": "Our own choice: 180 days after the pages were read",
+   "review_reason": "Our own choice: 180 days after the last look at a page, or at once when a page was found changed",
    "due": "2027-03-12",
    "reviewed_by": "nobody yet",
-   "note": "1 scheme has an open gap: its order does not say whether a family living in another state is covered"
+   "note": "3 of 7 pages have a fingerprint to compare with. 1 scheme has an open gap: its order does not say whether a family living in another state is covered"
   },
   {
    "key": "mjpjay_treatments",
@@ -1439,7 +1439,7 @@
    "place": "serial number and page",
    "expires_on": null,
    "review_by": "2027-06-27",
-   "review_reason": "Our own choice: 180 days after the order was read",
+   "review_reason": "Our own choice: 180 days after the last look at the order, or at once when it was found changed",
    "due": "2027-06-27",
    "reviewed_by": "nobody yet",
    "note": "156 rows were compared with the page inside the team: no error. The press reported a newer order in October 2026 that nobody here has found"

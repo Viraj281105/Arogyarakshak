@@ -29,7 +29,7 @@ Sources were retrieved on 2026-09-13 (the two PIB releases and the Jalna page) a
 read from the page images. What the MJPJAY order leaves open is in `verification_gaps`.
 """
 
-from typing import FrozenSet, List, Literal, Optional
+from typing import Dict, FrozenSet, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field
 # whose text was not retrieved; no scheme rests on one now.
 CriteriaProvenance = Literal["OFFICIAL_SOURCE_CITED", "OFFICIAL_RESTATEMENT_CITED"]
 IncomeRole = Literal["NON_DETERMINATIVE"]
+PageWarning = Literal["CHANGED", "GONE", "LONG_AGO"]
 
 RETRIEVED_ON = "2026-09-13"  # the earliest reading; a citation with a later one says so
 ORDERS_READ_ON = "2026-12-29"
@@ -51,6 +52,12 @@ class Citation(BaseModel):
     retrieved_on: str = RETRIEVED_ON
     pages: Optional[str] = Field(None, description="Page of the PDF, where the source is one")
     supports: str
+    # Filled in for an answer, never in the records below (`source_pages`, `source_words`).
+    page_warning: Optional[PageWarning] = Field(
+        None, description="CHANGED or GONE: so the page was found at last_looked_on, after we read it. LONG_AGO: nobody has looked at it since that day"
+    )
+    last_looked_on: Optional[str] = Field(None, description="Day of the last look at the page: the reading, or a later comparison with it")
+    in_our_words: Optional[Dict[str, str]] = Field(None, description="What the source says, in plain words, by language (en, hi, mr). Our summary, not a quotation")
 
     def on(self, pages: str, supports: str) -> "Citation":
         """The same document, for another page."""

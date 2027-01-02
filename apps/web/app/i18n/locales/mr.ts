@@ -2788,6 +2788,13 @@ const mr: Record<string, string> = {
   "The policy does not say that this limit is for one day. We took it so.": "ही मर्यादा एका दिवसासाठी आहे असे पॉलिसीत लिहिलेले नाही. आम्ही तसे मानले आहे.",
   "The limit is for one eye, knee or session.": "ही मर्यादा एका डोळ्यासाठी, एका गुडघ्यासाठी किंवा एका सत्रासाठी आहे.",
   "To settle this, answer: {names}": "हे ठरवण्यासाठी उत्तर द्या: {names}",
+  "An official page behind this answer has changed since we read it. We saw this on {date}. What we say here may be out of date, so ask the desk.": "या उत्तरामागचे एक अधिकृत पान आम्ही वाचल्यानंतर बदलले आहे. हे आम्ही {date} रोजी पाहिले. इथे लिहिलेले जुने असू शकते, म्हणून डेस्कवर विचारा.",
+  "An official page behind this answer was no longer there when we looked on {date}. What we say here may be out of date, so ask the desk.": "या उत्तरामागचे एक अधिकृत पान {date} रोजी पाहिले तेव्हा तिथे नव्हते. इथे लिहिलेले जुने असू शकते, म्हणून डेस्कवर विचारा.",
+  "Nobody here has looked at an official page behind this answer since {date}. It may have changed, so ask the desk.": "या उत्तरामागचे एक अधिकृत पान आम्ही {date} नंतर पाहिलेले नाही. ते बदललेले असू शकते, म्हणून डेस्कवर विचारा.",
+  "May be out of date": "जुने असू शकते",
+  "Where this answer comes from": "हे उत्तर कुठून आले आहे",
+  "We last looked at this page on {date}.": "हे पान आम्ही शेवटचे {date} रोजी पाहिले.",
+  "This is our summary in plain words, not a quotation. The official page decides.": "हा सोप्या शब्दांतील आमचा सारांश आहे, जसाच्या तसा उतारा नाही. अधिकृत पानच ग्राह्य आहे.",
 };
 
 export default mr;

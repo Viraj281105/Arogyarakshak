@@ -15,7 +15,7 @@ export const SourceLink: React.FC<{ source: Source }> = ({ source }) => {
       accessibilityRole="link"
       style={{ minHeight: 44, justifyContent: 'center' }}
     >
-      <Text style={[font('sans', '600'), { fontSize: 13, lineHeight: 19, color: colors.textLink }]}>{name}</Text>
+      <Text style={[font('sans', '600'), { fontSize: 13, lineHeight: 19, color: colors.textLink }]}>{name}{source.page_warning ? ` (${tr('May be out of date')})` : ''}</Text>
     </Pressable>
   );
 };

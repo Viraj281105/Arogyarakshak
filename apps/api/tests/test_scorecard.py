@@ -286,3 +286,16 @@ def test_building_twice_changes_nothing(card):
     kept = copy.deepcopy(card)
     scorecard.render(card)
     assert card == kept
+
+
+@pytest.mark.parametrize("address, late", [("MJPJAY_ORDER_2025", {"scheme_criteria", "mjpjay_treatments"}), ("SENIOR_CARD_FAQ", {"scheme_criteria"})])
+def test_a_scheme_page_found_changed_stops_a_release_at_once(monkeypatch, address, late):
+    """ADR-085: the release check reads these dates, so a changed page is due on the day it was found."""
+    from schemesetu import source_pages, thresholds
+
+    citation = getattr(thresholds, address)
+    day = date.fromisoformat(citation.retrieved_on)
+    assert not late & {one.key for one in overdue(reference_sets(), day)}
+    page = source_pages.PAGES[citation.url].model_copy(update={"compared": source_pages.Comparison(on=day, of=day, result="CHANGED")})
+    monkeypatch.setitem(source_pages.PAGES, citation.url, page)
+    assert late <= {one.key for one in overdue(reference_sets(), day)}

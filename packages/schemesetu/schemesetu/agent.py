@@ -7,12 +7,14 @@ but never decides a verdict: neither scheme defines an income ceiling in those s
 """
 
 import logging
+from datetime import date
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 from schemesetu import rules
 from schemesetu.dialect_normalizer import normalize_state_name
 from schemesetu.places import place_of, takes_part_in_pmjay
+from schemesetu.source_pages import as_of
 from schemesetu.thresholds import MJPJAY, PMJAY, PMJAY_ANTYODAYA, Citation, format_inr
 
 logger = logging.getLogger("SchemeSetu.Agent")
@@ -253,8 +255,11 @@ def _mjpjay_result(request: EligibilityRequest, income_note: str) -> SchemeResul
     )
 
 
-def check_eligibility(request: EligibilityRequest) -> List[SchemeResult]:
+def check_eligibility(request: EligibilityRequest, today: Optional[date] = None) -> List[SchemeResult]:
     """Both schemes, by the same rules as the household check."""
     logger.info("[SchemeSetu] Assessing eligibility")
     income_note = _income_note(request.income)
-    return [_pmjay_result(request, income_note), _mjpjay_result(request, income_note)]
+    results = [_pmjay_result(request, income_note), _mjpjay_result(request, income_note)]
+    for result in results:
+        result.sources = [as_of(source, today or date.today()) for source in result.sources]
+    return results

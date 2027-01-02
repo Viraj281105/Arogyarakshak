@@ -2,11 +2,12 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Badge, Card, Notice } from '../../components';
 import { CardTitle } from '../../components/Notice';
-import { sourceKey, type SchemeAnswer } from '../../services/household';
+import { type SchemeAnswer } from '../../services/household';
 import { BECAUSE, NEWER_THAN_APP, OUTCOME, SCHEME, STEP, WARNING, wordFor } from '../../services/schemeWords';
 import { useTheme, font } from '../../theme';
 import { tr, useTranslation } from '../../translations/tr';
 import { SourceLink } from './SourceLink';
+import { PageWarnings, SourceTrace } from './SourceTrace';
 
 /** One card for each scheme: the answer, why, and for an open one the single step that can decide it. */
 export const SchemeAnswers: React.FC<{ schemes: SchemeAnswer[] }> = ({ schemes }) => {
@@ -34,8 +35,8 @@ export const SchemeAnswers: React.FC<{ schemes: SchemeAnswer[] }> = ({ schemes }
                 {s.step_link && <SourceLink source={s.step_link} />}
               </View>
             )}
-            <Text style={[font('sans', '400'), { fontSize: 13, lineHeight: 19, color: colors.textSecondary, marginTop: spacing.sm }]}>{tr('Source:')}</Text>
-            {s.sources.map((source) => <SourceLink key={sourceKey(source)} source={source} />)}
+            <PageWarnings pages={[...s.sources, s.step_link]} />
+            <SourceTrace sources={s.sources} />
           </Card>
         );
       })}

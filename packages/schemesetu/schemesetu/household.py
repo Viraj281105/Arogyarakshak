@@ -5,6 +5,7 @@ The result holds keys, not sentences: the apps have the wording in each language
 nothing is stored.
 """
 
+from datetime import date
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -14,6 +15,8 @@ from schemesetu.desk_visit import CarryItem, DeskQuestion, IfRefused, carry_list
 from schemesetu.household_questions import QuestionKey, open_questions
 from schemesetu.official_check import OFFICIAL_LIST_CHECK
 from schemesetu.places import place_of, takes_part_in_pmjay
+from schemesetu.source_pages import as_of
+from schemesetu.source_words import with_words
 from schemesetu.thresholds import MJPJAY, PMJAY, PMJAY_ANTYODAYA, PMJAY_STATE_NOT_IN, RETRIEVED_ON, Citation
 
 SchemeKey = Literal["PMJAY_FAMILY", "PMJAY_AGED_70", "MJPJAY_FAMILY"]
@@ -128,12 +131,25 @@ def _outcomes(answers: HouseholdAnswers) -> tuple:
     return tuple((s.key, s.outcome) for s in _scheme_answers(answers))
 
 
-def check_household(answers: HouseholdAnswers) -> HouseholdCheck:
+def _dated(check: HouseholdCheck, today: date) -> HouseholdCheck:
+    """Every source named in the answer, with what is known about its page today. Only the sources of the answers bring their words."""
+    for scheme in check.schemes:
+        scheme.sources = [with_words(as_of(source, today)) for source in scheme.sources]
+        scheme.step_link = as_of(scheme.step_link, today) if scheme.step_link else None
+    for item in check.carry + check.if_refused.rules_to_show:
+        item.source = as_of(item.source, today)
+    for place in check.if_refused.where_to_go:
+        place.link = as_of(place.link, today) if place.link else None
+    return check
+
+
+def check_household(answers: HouseholdAnswers, today: Optional[date] = None) -> HouseholdCheck:
     schemes = _scheme_answers(answers)
-    return HouseholdCheck(
+    check = HouseholdCheck(
         schemes=schemes,
         open_questions=open_questions(answers, _outcomes),
         carry=carry_list(answers, schemes),
         ask_at_desk=desk_questions(answers, schemes),
         if_refused=if_refused(schemes),
     )
+    return _dated(check, today or date.today())
