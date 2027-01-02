@@ -51,3 +51,23 @@ def test_an_error_that_names_the_medicine_does_not_put_it_in_the_log(client, cap
     assert response.status_code == 404 and "Zqxmedicine" in response.json()["detail"]["message"]
     assert "HTTP 404 error on /api/v1/dawacheck/benchmark" in caplog.text
     assert "Zqxmedicine" not in caplog.text
+
+
+# --- Numbers that are not numbers ------------------------------------------------------------------------------------
+# JSON readers accept 1e999 (infinity) and NaN. No amount, count or income is either, and the 422 answer repeats the
+# input, which JSON cannot write.
+@pytest.mark.parametrize("number", ["1e999", "-1e999", "NaN"])
+@pytest.mark.parametrize("method,path,body", [
+    ("POST", "/api/v1/dawacheck/benchmark", '{"brand_name": "Dolo 650", "mrp": %s}'),
+    ("POST", "/api/v1/dawacheck/benchmark", '{"brand_name": "Dolo 650", "mrp": 30, "price_basis": "PER_STRIP", "units_per_pack": %s}'),
+    ("POST", "/api/v1/dawacheck/benchmark", '{"brand_name": "Dolo 650", "mrp": 30, "price_basis": "LINE_TOTAL", "quantity": %s}'),
+    ("POST", "/api/v1/dawacheck/check-bill",
+     '{"lines": [{"name": "Dolo 650", "form": "tablet", "release": "PLAIN", "quantity": %s, "quantity_unit": "tablet", "amount_paid": "40"}]}'),
+    ("POST", "/api/v1/schemesetu/eligibility", '{"income": %s, "location_state": "Maharashtra", "medical_need": "checkup"}'),
+    ("PUT", "/api/v1/schemesetu/cases/{case}/income-profile", '{"annual_income_inr": %s, "state": "Maharashtra"}'),
+])
+def test_infinity_and_nan_are_refused_not_a_server_error(client, method, path, body, number):
+    case_id = client.post("/api/v1/kadi/cases", json={"consent_opt_in": True}).json()["id"]
+    res = client.request(method, path.replace("{case}", case_id), content=body % number, headers={"Content-Type": "application/json"})
+    assert res.status_code == 422, res.text
+    assert res.json()["message"] == "Request validation failed"

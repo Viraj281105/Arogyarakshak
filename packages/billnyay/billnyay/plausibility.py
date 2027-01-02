@@ -12,7 +12,8 @@ human reviewer, not guessed.
 """
 
 import re
-from typing import Any, Dict, List, Literal, Optional, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Literal, Optional, Sequence, Set
 
 from pydantic import BaseModel, Field
 
@@ -149,6 +150,172 @@ def _registered_citations(
     return citations
 
 
+_SAFETY_CHECK_MISSING = "The clinical safety check could not be run for this case (safety check unavailable)."
+_NOT_COVERED = ("code_not_found", "code_not_in_reference")
+
+
+@dataclass(frozen=True)
+class _Compared:
+    """The supplied documents next to the curated reference, before anything is concluded."""
+
+    procedures: List[str]
+    administrative: List[str]
+    statuses: Set[str]
+    documented_codes: Set[str]
+    conflicting: List[str]
+    references: List[ReferenceUsed]
+    diagnoses_not_covered: List[str]
+
+    @property
+    def not_in_reference(self) -> List[str]:
+        keywords = [k for r in self.references for k in r.expected_procedure_keywords]
+        return [p for p in self.procedures if not names_operation(p, keywords)]
+
+    @property
+    def procedures_text(self) -> str:
+        return ", ".join(self.procedures) or "none documented"
+
+
+@dataclass(frozen=True)
+class _Verdict:
+    status: PlausibilityStatus
+    summary: str
+    reasons: List[str] = field(default_factory=list)
+
+
+def _reference_used(code: Optional[str]) -> Optional[ReferenceUsed]:
+    entry = get_reference_entry(code) if code else None
+    if not entry:
+        return None
+    return ReferenceUsed(
+        name=ICD_REFERENCE_SOURCE["name"],
+        type=ICD_REFERENCE_SOURCE["type"],
+        version=ICD_REFERENCE_SOURCE["version"],
+        note=ICD_REFERENCE_SOURCE["note"],
+        icd10_code=code,
+        diagnosis_label=entry["diagnosis_label"],
+        expected_procedure_keywords=list(entry["expected_procedure_keywords"]),
+    )
+
+
+def _compare(diagnoses: Sequence[EvidenceRef], procedures: List[str], administrative: List[str]) -> _Compared:
+    results = [audit_icd_procedure_consistency(d.value, procedures) for d in diagnoses]
+    documented_codes = {r.icd10_code for r in results if r.icd10_code}
+    return _Compared(
+        procedures=procedures,
+        administrative=administrative,
+        # "mixed" (a match plus a procedure expected for another diagnosis) counts as "consistent" here, because
+        # `conflicting` finds the other procedure across all diagnoses.
+        statuses={"consistent" if r.status == "mixed" else r.status for r in results},
+        documented_codes=documented_codes,
+        # A billed intervention the curated table expects for a DIFFERENT diagnosis that is not
+        # documented here is a conflict, not an unassessed extra: "appendectomy + cholecystectomy"
+        # with only appendicitis documented must not read as plausible.
+        conflicting=[
+            p for p in procedures
+            if _expected_for_other_diagnoses(p, documented_codes) and not _expected_for(p, documented_codes)
+        ],
+        references=[used for used in (_reference_used(r.icd10_code) for r in results) if used],
+        diagnoses_not_covered=[d.value for d, r in zip(diagnoses, results) if r.status in _NOT_COVERED],
+    )
+
+
+def _conflicting_diagnoses(found: _Compared) -> _Verdict:
+    return _Verdict(
+        "CLINICAL_REVIEW_RECOMMENDED",
+        "The documents contain more than one diagnosis and the automated check gives "
+        "conflicting results across them. A clinician should look at how the documented "
+        f"procedures ({found.procedures_text}) relate to each diagnosis.",
+        ["Conflicting automated results across diagnoses (ambiguity)."],
+    )
+
+
+def _mixed(found: _Compared) -> _Verdict:
+    matched = [p for p in found.procedures if p not in found.conflicting and _expected_for(p, found.documented_codes)]
+    return _Verdict(
+        "CLINICAL_REVIEW_RECOMMENDED",
+        f"Some documented interventions ({', '.join(matched) or 'none'}) appear broadly consistent with "
+        f"the documented diagnosis, but others ({', '.join(found.conflicting)}) are ones the curated reference "
+        "associates with a different diagnosis that is not documented here. The result is mixed, so it is "
+        "not reported as plausible. This may reflect a missing diagnosis in the documents or a coding "
+        "error; it is not evidence of wrongdoing and not a necessity determination.",
+        ["Mixed result: an intervention matches a diagnosis that is not documented (ambiguity)."],
+    )
+
+
+def _plausible(found: _Compared) -> _Verdict:
+    ref = found.references[0] if found.references else None
+    label = f"{ref.icd10_code} — {ref.diagnosis_label}" if ref else "the documented diagnosis"
+    not_assessed = found.not_in_reference
+    matched = [p for p in found.procedures if p not in not_assessed]
+    summary = (
+        f"Based on the supplied documentation, the documented intervention ({', '.join(matched)}) "
+        f"appears broadly consistent with the documented diagnosis ({label}) according to "
+        "the curated reference named below."
+    )
+    if not_assessed:
+        summary += (
+            f" Other billed item(s) ({', '.join(not_assessed)}) are outside that reference and "
+            "were NOT assessed — this check does not say they were appropriate."
+        )
+    if found.diagnoses_not_covered:
+        summary += (
+            f" Diagnosis(es) {', '.join(found.diagnoses_not_covered)} could not be assessed by the reference and are "
+            "NOT treated as compatible."
+        )
+    return _Verdict("PLAUSIBLE", summary)
+
+
+def _inconsistent(found: _Compared) -> _Verdict:
+    ref = found.references[0] if found.references else None
+    label = f"{ref.icd10_code} ({ref.diagnosis_label})" if ref else "the documented diagnosis"
+    return _Verdict(
+        "POTENTIAL_INCONSISTENCY",
+        f"The documented intervention(s) ({found.procedures_text}) do not match the procedures the "
+        f"curated reference lists for {label}. This may reflect a coding error, an "
+        "additional indication not captured in the documents, or a documentation gap. "
+        "It is not evidence of wrongdoing and not a necessity determination.",
+        ["Documented diagnosis and documented intervention appear inconsistent."],
+    )
+
+
+def _insufficient(found: _Compared) -> _Verdict:
+    if not found.statuses:
+        detail = "no diagnosis was found in the supplied documents"
+    elif found.statuses == {"no_procedure_billed"}:
+        detail = "no clinical procedure was found to compare against the diagnosis"
+        if found.administrative:
+            detail += " (only administrative charges such as room or nursing were billed)"
+    elif "code_not_in_reference" in found.statuses:
+        detail = "the diagnosis code is not covered by the curated reference (not evidence of a mismatch)"
+    else:
+        detail = "no ICD-10 code could be read from the documented diagnosis"
+    return _Verdict(
+        "INSUFFICIENT_INFORMATION",
+        f"Insufficient evidence for assessment: {detail}.",
+        ["Evidence is incomplete for an automated check."],
+    )
+
+
+def _verdict(found: _Compared) -> _Verdict:
+    if "consistent" in found.statuses:
+        if "mismatched" in found.statuses:
+            return _conflicting_diagnoses(found)
+        return _mixed(found) if found.conflicting else _plausible(found)
+    return _inconsistent(found) if "mismatched" in found.statuses else _insufficient(found)
+
+
+def _not_assessed(found: _Compared, status: PlausibilityStatus) -> List[str]:
+    items: List[str] = []
+    if status == "PLAUSIBLE" or (status == "CLINICAL_REVIEW_RECOMMENDED" and "consistent" in found.statuses):
+        items = [p for p in found.not_in_reference if p not in found.conflicting]
+    if found.statuses & {"consistent", "mismatched"}:
+        # A diagnosis the reference could not read or does not cover was not assessed
+        # either; "FULL" coverage must never hide it behind another diagnosis's result.
+        items += [f"{value} (diagnosis not covered by the reference)" for value in found.diagnoses_not_covered]
+    return items
+
+
 def assess_clinical_plausibility(
     diagnoses: Sequence[EvidenceRef],
     procedures: Sequence[EvidenceRef],
@@ -157,169 +324,51 @@ def assess_clinical_plausibility(
     guideline_registry: Optional[Sequence[Dict[str, Any]]] = None,
     safety_check_available: bool = True,
 ) -> PlausibilityAssessment:
-    evidence = list(diagnoses) + list(procedures)
     # Bill lines extracted as "procedures" include room, nursing, consultation, etc. Those
     # are not interventions and must never be read as inconsistent with a diagnosis.
     administrative = [p.value for p in procedures if p.value and is_administrative_charge(p.value)]
     procedure_names = [p.value for p in procedures if p.value and not is_administrative_charge(p.value)]
+    # Unknown is not safe: a failed safety check can never read like "nothing fired".
+    safety_reasons = [] if safety_check_available else [_SAFETY_CHECK_MISSING]
 
     if not diagnoses and not procedure_names:
-        early_reasons = (
-            [] if safety_check_available
-            else ["The clinical safety check could not be run for this case (safety check unavailable)."]
-        )
         return PlausibilityAssessment(
             status="INSUFFICIENT_INFORMATION",
             summary=(
                 "Insufficient evidence for assessment: no diagnosis or clinical procedure was found "
                 "in the supplied documents. Upload the discharge summary or clinical notes."
             ),
-            clinical_review_required=bool(early_reasons),
-            review_reasons=early_reasons,
+            clinical_review_required=bool(safety_reasons),
+            review_reasons=safety_reasons,
             evidence_used=[],
             excluded_administrative_items=administrative,
             coverage="NONE",
             safety_check_status="EVALUATED" if safety_check_available else "UNAVAILABLE",
         )
 
-    results = [audit_icd_procedure_consistency(d.value, procedure_names) for d in diagnoses]
-    # "mixed" (a match plus a procedure expected for another diagnosis) is handled below as
-    # "consistent" + `conflicting`, which this function computes itself across all diagnoses.
-    statuses = {"consistent" if r.status == "mixed" else r.status for r in results}
-    # A billed intervention the curated table expects for a DIFFERENT diagnosis that is not
-    # documented here is a conflict, not an unassessed extra: "appendectomy + cholecystectomy"
-    # with only appendicitis documented must not read as plausible.
-    documented_codes = {r.icd10_code for r in results if r.icd10_code}
-    conflicting = [
-        p for p in procedure_names
-        if _expected_for_other_diagnoses(p, documented_codes) and not _expected_for(p, documented_codes)
-    ]
-    references: List[ReferenceUsed] = []
-    for r in results:
-        if r.icd10_code:
-            entry = get_reference_entry(r.icd10_code)
-            if entry:
-                references.append(
-                    ReferenceUsed(
-                        name=ICD_REFERENCE_SOURCE["name"],
-                        type=ICD_REFERENCE_SOURCE["type"],
-                        version=ICD_REFERENCE_SOURCE["version"],
-                        note=ICD_REFERENCE_SOURCE["note"],
-                        icd10_code=r.icd10_code,
-                        diagnosis_label=entry["diagnosis_label"],
-                        expected_procedure_keywords=list(entry["expected_procedure_keywords"]),
-                    )
-                )
-
-    codes = [c for c in (extract_icd10_code(d.value) for d in diagnoses) if c]
-    citations = _registered_citations(codes, guideline_registry)
-    reasons: List[str] = []
-    proc_text = ", ".join(procedure_names) or "none documented"
-
-    if "consistent" in statuses and "mismatched" in statuses:
-        status: PlausibilityStatus = "CLINICAL_REVIEW_RECOMMENDED"
-        summary = (
-            "The documents contain more than one diagnosis and the automated check gives "
-            "conflicting results across them. A clinician should look at how the documented "
-            f"procedures ({proc_text}) relate to each diagnosis."
-        )
-        reasons.append("Conflicting automated results across diagnoses (ambiguity).")
-    elif "consistent" in statuses and conflicting:
-        status = "CLINICAL_REVIEW_RECOMMENDED"
-        matched = [p for p in procedure_names if p not in conflicting and _expected_for(p, documented_codes)]
-        summary = (
-            f"Some documented interventions ({', '.join(matched) or 'none'}) appear broadly consistent with "
-            f"the documented diagnosis, but others ({', '.join(conflicting)}) are ones the curated reference "
-            "associates with a different diagnosis that is not documented here. The result is mixed, so it is "
-            "not reported as plausible. This may reflect a missing diagnosis in the documents or a coding "
-            "error; it is not evidence of wrongdoing and not a necessity determination."
-        )
-        reasons.append("Mixed result: an intervention matches a diagnosis that is not documented (ambiguity).")
-    elif "consistent" in statuses:
-        ref = references[0] if references else None
-        label = f"{ref.icd10_code} — {ref.diagnosis_label}" if ref else "the documented diagnosis"
-        keywords = [k for r in references for k in r.expected_procedure_keywords]
-        matched = [p for p in procedure_names if names_operation(p, keywords)]
-        not_assessed = [p for p in procedure_names if p not in matched]
-        status = "PLAUSIBLE"
-        summary = (
-            f"Based on the supplied documentation, the documented intervention ({', '.join(matched)}) "
-            f"appears broadly consistent with the documented diagnosis ({label}) according to "
-            "the curated reference named below."
-        )
-        if not_assessed:
-            summary += (
-                f" Other billed item(s) ({', '.join(not_assessed)}) are outside that reference and "
-                "were NOT assessed — this check does not say they were appropriate."
-            )
-        unassessed_dx = [d.value for d, r in zip(diagnoses, results) if r.status in ("code_not_found", "code_not_in_reference")]
-        if unassessed_dx:
-            summary += (
-                f" Diagnosis(es) {', '.join(unassessed_dx)} could not be assessed by the reference and are "
-                "NOT treated as compatible."
-            )
-    elif "mismatched" in statuses:
-        ref = next((x for x in references), None)
-        label = f"{ref.icd10_code} ({ref.diagnosis_label})" if ref else "the documented diagnosis"
-        status = "POTENTIAL_INCONSISTENCY"
-        summary = (
-            f"The documented intervention(s) ({proc_text}) do not match the procedures the "
-            f"curated reference lists for {label}. This may reflect a coding error, an "
-            "additional indication not captured in the documents, or a documentation gap. "
-            "It is not evidence of wrongdoing and not a necessity determination."
-        )
-        reasons.append("Documented diagnosis and documented intervention appear inconsistent.")
-    else:
-        status = "INSUFFICIENT_INFORMATION"
-        if not diagnoses:
-            detail = "no diagnosis was found in the supplied documents"
-        elif statuses == {"no_procedure_billed"}:
-            detail = "no clinical procedure was found to compare against the diagnosis"
-            if administrative:
-                detail += " (only administrative charges such as room or nursing were billed)"
-        elif "code_not_in_reference" in statuses:
-            detail = "the diagnosis code is not covered by the curated reference (not evidence of a mismatch)"
-        else:
-            detail = "no ICD-10 code could be read from the documented diagnosis"
-        summary = f"Insufficient evidence for assessment: {detail}."
-        reasons.append("Evidence is incomplete for an automated check.")
-
-    if not safety_check_available:
-        # Unknown is not safe: a failed safety check can never read like "nothing fired".
-        reasons.append("The clinical safety check could not be run for this case (safety check unavailable).")
+    found = _compare(diagnoses, procedure_names, administrative)
+    verdict = _verdict(found)
+    status, reasons = verdict.status, verdict.reasons + safety_reasons
     if safety_escalations > 0:
         reasons.append("An active clinical safety rule fired for this case (high-risk signal).")
         if status in ("PLAUSIBLE", "INSUFFICIENT_INFORMATION"):
             status = "CLINICAL_REVIEW_RECOMMENDED"
 
-    not_assessed_items: List[str] = []
-    if status == "PLAUSIBLE" or (status == "CLINICAL_REVIEW_RECOMMENDED" and "consistent" in statuses):
-        keywords = [k for r in references for k in r.expected_procedure_keywords]
-        not_assessed_items = [
-            p for p in procedure_names if not names_operation(p, keywords) and p not in conflicting
-        ]
-    if statuses & {"consistent", "mismatched"}:
-        # A diagnosis the reference could not read or does not cover was not assessed
-        # either; "FULL" coverage must never hide it behind another diagnosis's result.
-        not_assessed_items += [
-            f"{d.value} (diagnosis not covered by the reference)"
-            for d, r in zip(diagnoses, results)
-            if r.status in ("code_not_found", "code_not_in_reference")
-        ]
-    coverage = "PARTIAL" if not_assessed_items else ("NONE" if status == "INSUFFICIENT_INFORMATION" else "FULL")
-
+    not_assessed_items = _not_assessed(found, status)
+    codes = [c for c in (extract_icd10_code(d.value) for d in diagnoses) if c]
+    citations = _registered_citations(codes, guideline_registry)
     return PlausibilityAssessment(
         safety_check_status="EVALUATED" if safety_check_available else "UNAVAILABLE",
         excluded_administrative_items=administrative,
-        conflicting_items=conflicting,
+        conflicting_items=found.conflicting,
         not_assessed_items=not_assessed_items,
-        coverage=coverage,
+        coverage="PARTIAL" if not_assessed_items else ("NONE" if status == "INSUFFICIENT_INFORMATION" else "FULL"),
         status=status,
-        summary=summary,
+        summary=verdict.summary,
         clinical_review_required=bool(reasons),
         review_reasons=reasons,
-        evidence_used=evidence,
-        references=references,
+        evidence_used=[*diagnoses, *procedures],
+        references=found.references,
         guideline_citations=citations,
         guideline_note=NO_GUIDELINE_NOTE if not citations else "Citations are from registered guideline records.",
     )

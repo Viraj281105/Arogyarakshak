@@ -9,7 +9,7 @@ stored behind it (/ActualText) and, separately, how wide the glyphs that were dr
 import io
 import re
 from dataclasses import dataclass, field
-from typing import Any, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
@@ -111,45 +111,76 @@ class _Reader:
         self.here = end
 
     def do(self, op: bytes, args: List[Any]) -> None:
-        if op == b"q":
-            self.saved.append((self.ctm, self.font, self.size, self.leading))
-        elif op == b"Q" and self.saved:
+        """One step of the page. Operators that are not listed draw nothing this module looks at."""
+        operator = self._OPERATORS.get(op)
+        if operator is not None:
+            operator(self, args)
+
+    def _save(self, args: List[Any]) -> None:
+        self.saved.append((self.ctm, self.font, self.size, self.leading))
+
+    def _restore(self, args: List[Any]) -> None:
+        if self.saved:
             self.ctm, self.font, self.size, self.leading = self.saved.pop()
-        elif op == b"cm":
-            self.ctm = _times(tuple(float(a) for a in args), self.ctm)  # type: ignore[arg-type]
-        elif op == b"BT":
-            self.line = self.here = _IDENTITY
-            inside = next((run for run in reversed(self.marked) if run), None)
-            self.run = inside or TextRun("")
-            if not inside:
-                self.page.runs.append(self.run)
-        elif op == b"ET":
-            self.run = None
-        elif op == b"Tf":
-            self.font, self.size = self.fonts.get(args[0]), float(args[1])
-        elif op == b"TL":
-            self.leading = float(args[0])
-        elif op == b"Tm":
-            self.line = self.here = tuple(float(a) for a in args)  # type: ignore[assignment]
-        elif op == b"Td":
-            self.move(float(args[0]), float(args[1]))
-        elif op == b"T*":
-            self.move(0, -self.leading)
-        elif op == b"Tj":
-            self.show([args[0]])
-        elif op == b"TJ":
-            self.show(list(args[0]))
-        elif op in (b"BDC", b"BMC"):
-            behind = args[1].get("/ActualText") if len(args) > 1 and hasattr(args[1], "get") else None
-            self.marked.append(TextRun("", behind=str(behind)) if behind is not None else None)
-            if behind is not None:
-                self.page.runs.append(self.marked[-1])
-        elif op == b"EMC" and self.marked:
+
+    def _transform(self, args: List[Any]) -> None:
+        self.ctm = _times(tuple(float(a) for a in args), self.ctm)  # type: ignore[arg-type]
+
+    def _begin_text(self, args: List[Any]) -> None:
+        self.line = self.here = _IDENTITY
+        inside = next((run for run in reversed(self.marked) if run), None)
+        self.run = inside or TextRun("")
+        if not inside:
+            self.page.runs.append(self.run)
+
+    def _end_text(self, args: List[Any]) -> None:
+        self.run = None
+
+    def _set_font(self, args: List[Any]) -> None:
+        self.font, self.size = self.fonts.get(args[0]), float(args[1])
+
+    def _set_leading(self, args: List[Any]) -> None:
+        self.leading = float(args[0])
+
+    def _set_position(self, args: List[Any]) -> None:
+        self.line = self.here = tuple(float(a) for a in args)  # type: ignore[assignment]
+
+    def _begin_marked(self, args: List[Any]) -> None:
+        behind = args[1].get("/ActualText") if len(args) > 1 and hasattr(args[1], "get") else None
+        self.marked.append(TextRun("", behind=str(behind)) if behind is not None else None)
+        if behind is not None:
+            self.page.runs.append(self.marked[-1])
+
+    def _end_marked(self, args: List[Any]) -> None:
+        if self.marked:
             self.marked.pop()
-        elif op == b"m":
-            self.start = _at(self.ctm, float(args[0]), float(args[1]))
-        elif op == b"l" and self.start:
+
+    def _start_line(self, args: List[Any]) -> None:
+        self.start = _at(self.ctm, float(args[0]), float(args[1]))
+
+    def _draw_line(self, args: List[Any]) -> None:
+        if self.start:
             self.page.lines.append((*self.start, *_at(self.ctm, float(args[0]), float(args[1]))))
+
+    _OPERATORS: Dict[bytes, Callable[["_Reader", List[Any]], None]] = {
+        b"q": _save,
+        b"Q": _restore,
+        b"cm": _transform,
+        b"BT": _begin_text,
+        b"ET": _end_text,
+        b"Tf": _set_font,
+        b"TL": _set_leading,
+        b"Tm": _set_position,
+        b"Td": lambda self, args: self.move(float(args[0]), float(args[1])),
+        b"T*": lambda self, args: self.move(0, -self.leading),
+        b"Tj": lambda self, args: self.show([args[0]]),
+        b"TJ": lambda self, args: self.show(list(args[0])),
+        b"BDC": _begin_marked,
+        b"BMC": _begin_marked,
+        b"EMC": _end_marked,
+        b"m": _start_line,
+        b"l": _draw_line,
+    }
 
 
 def read_pages(pdf: bytes) -> List[DrawnPage]:

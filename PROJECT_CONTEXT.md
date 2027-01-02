@@ -20,7 +20,8 @@
 - **Current Phase:** Phase 4 (Multilingual, QA & Production Hardening) in progress, with the post-foundation roadmap ("Wave 1": WS1 observability, WS2 LLM reliability, WS4-shell web shell, WS5-shell mobile shell) merged on branch `wave1/integration` (2026-11-19, not yet merged to `main`; see the 2026-11-20 bullet below and section 18). WS0 Foundation was merged to `main` via PR #161 (2026-11-15). Phases 1–3 complete: all assigned Phase-1/2/3 GitHub issues closed as of 2026-09-13; see `docs/academic/presentations/ArogyaRakshak_Current_State_Audit.md` for the full audit trail.
 - **Overall Status:** Production Engineering & System Hardening.
 - **System Stability:** Functional Production Alpha (All 5 user-facing domain modules wired to real backend endpoints on both Web and Mobile — with the disclosed exception that `POST /billnyay/.../appeal` and `/grievance` are not yet called by either client, tracked separately as #20; figures as of 2026-10-20 were 1,119 backend pytest tests passing, 7 skipped; 126 mobile; 133 web; those are superseded by the totals measured on `wave1/integration` on 2026-11-20, in the bullet below: apps/api 609 passed / 1 failed / 3 skipped, packages 709 passed / 6 skipped, web 233, mobile 194, import-linter 5/5 kept, guardrails passing).
-- **Newest (2027-01-02, plan item K7, alike names — branch `feat/kadi-harder-name-pairs`, on top of PR 291):** two names in a case are joined only when every word and number has its partner; anything else is asked (ADR-086). Details in section 8.
+- **Newest (2027-01-02, plan item K8, simpler functions — branch `refactor/simplify-complex-functions`, on top of PR 292):** five complex functions taken apart with the same answers, and endless numbers in a request are refused. Details in section 8.
+- **Before that (2027-01-02, plan item K7, alike names, PR 292):** two names in a case are joined only when every word and number has its partner; anything else is asked (ADR-086). Details in section 8.
 - **Before that (2027-01-01, plan item S8, sources, PR 291):** each scheme answer shows what its official page says and when we last looked, and warns when the page changed, is gone or was not looked at for 180 days (ADR-085). Details in section 8.
 - **Before that (2027-01-01, plan item K6, one set of facts, merged as PR 290):** a fact confirmed in one module stands in the forms of the others, and the state and the day of the complaint are kept with the case (ADR-084). Details in section 8.
 - **Before that (2026-12-31, plan item P5, coverage warnings — branch `feat/daavisetu-coverage-warnings`, PR 289):** before admission, DaaviSetu compares the ticked values of the policy schedule with the planned stay, and every warning quotes the policy (ADR-083).
@@ -273,6 +274,21 @@ arogyarakshak/
 ---
 
 ## 8. Current Work
+
+### Task (2027-01-02) — Simpler functions (K8, branch `refactor/simplify-complex-functions`)
+Cyclomatic complexity by ruff (C901) before; each of the five, and every function made from them, is at 9 or less now:
+
+| Function | Before | Where to look now |
+|---|---|---|
+| `audit_claim_denial` | 43 | one rule for each type of decision in `_RULE_BY_WORD` and `_RULE_BY_NAME` (`bimanyay/clause_auditor.py`). A new type is one function and one line there |
+| `parse_fhir_bundle` | 33 | `_BundleReader`, one method for each resource (`kadi/fhir_import.py`) |
+| `resolve_billed_price` | 27 | `_declared_price` and `_stated_price` (`dawacheck/price_basis.py`) |
+| `assess_clinical_plausibility` | 20 | `_compare`, then one function for each verdict (`billnyay/plausibility.py`) |
+| `_Reader.do` | 19 | `_OPERATORS`, one method for each PDF operator (`daavisetu/drawn_text.py`) |
+
+- **How it was checked:** old and new code ran on 410,008 made-up inputs that reach every line of both, and gave the same answer or the same error. Eleven mistakes put in on purpose were all noticed. No existing test was changed.
+- **Found on the way:** `1e999` and `NaN` in a request gave a server error; see `docs/development/troubleshooting.md`.
+- **Left alone:** `double_metaphone` (47, a published algorithm), two scripts (36 and 25), and readers with a score on the scorecard, whose score would then count as older than the code.
 
 ### Task (2027-01-02) — Telling alike names apart (K7, branch `feat/kadi-harder-name-pairs`)
 - **Where:** `kadi/resolution/same_name.py` (the doubts), the choice between candidates in `resolver.py`, `_NUMBERED` in `similarity.py`, `joined_names` in `evaluation.py`, `scripts/evaluate_entity_resolution.py --official-lists`. Decision: ADR-086.
