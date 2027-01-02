@@ -770,20 +770,39 @@
      "note": "English only. The bills come from scripts/synthetic_corpus/bill_formats.py. The commit holds the reader together with its result."
     },
     {
+     "key": "entity_matching_hard",
+     "what": "Telling alike names apart, harder pairs (no language model)",
+     "standing": "unseen, scored once",
+     "figures": [
+      "different things joined 0 of 60",
+      "one thing joined without asking 17 of 18"
+     ],
+     "items": "78 pairs",
+     "origin": "invented",
+     "data_set": "data/evaluation/entity_pairs_hard_heldout2_synthetic.jsonl",
+     "scored": "2027-01-02",
+     "reader": "252a955",
+     "changed_since_score": false,
+     "pass_mark": "no two different things joined",
+     "met": true,
+     "result_file": "docs/evaluation/entity-resolution.md",
+     "note": "A first unseen half had 1 of 65 and led to a fix; this set was written before that fix. One author wrote the pairs, the labels and the matcher. 0 of 60 still allows a true rate of up to about 5%."
+    },
+    {
      "key": "entity_matching",
      "what": "Matching two names of one thing (no language model)",
      "standing": "known data, not an unseen score",
      "figures": [
       "merges that were right 100.0%",
-      "true pairs merged 72.9%",
+      "true pairs merged 67.8%",
       "false merges 0"
      ],
      "items": "100 pairs",
      "origin": "invented",
      "data_set": "packages/kadi/tests/fixtures/entity_pairs_curated_synthetic.jsonl",
-     "scored": "2026-09-13",
-     "reader": "be4fa5a",
-     "changed_since_score": true,
+     "scored": "2027-01-02",
+     "reader": "252a955",
+     "changed_since_score": false,
      "pass_mark": null,
      "met": null,
      "result_file": "docs/evaluation/entity-resolution.md",

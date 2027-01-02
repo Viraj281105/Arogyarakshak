@@ -290,22 +290,6 @@
    "packages/bimanyay/bimanyay/settlement.py": "a4cd3e675a8b"
   }
  },
- "entity_matching@be4fa5a": {
-  "paths": [
-   "packages/kadi/kadi/resolution"
-  ],
-  "files": {
-   "packages/kadi/kadi/resolution/__init__.py": "b287421b2721",
-   "packages/kadi/kadi/resolution/calibration.py": "fcab6924fbc9",
-   "packages/kadi/kadi/resolution/evaluation.py": "a6729db1adca",
-   "packages/kadi/kadi/resolution/phonetic.py": "07e7c0cd0e54",
-   "packages/kadi/kadi/resolution/resolver.py": "cfd1a3474c85",
-   "packages/kadi/kadi/resolution/semantic.py": "a15369138829",
-   "packages/kadi/kadi/resolution/similarity.py": "edafc60cccb9",
-   "packages/kadi/kadi/resolution/transliteration.py": "d71dcd57d489",
-   "packages/kadi/kadi/resolution/types.py": "b65a6058599e"
-  }
- },
  "case_papers@486ea01": {
   "paths": [
    "packages/kadi/kadi/case_documents"
@@ -368,6 +352,23 @@
    "packages/kadi/kadi/medicine_pack/price.py": "bd31b6629dba",
    "packages/kadi/kadi/medicine_pack/reader.py": "e75b222f671a",
    "packages/kadi/kadi/medicine_pack/words.py": "c701dc6cfe22"
+  }
+ },
+ "entity_matching@252a955": {
+  "paths": [
+   "packages/kadi/kadi/resolution"
+  ],
+  "files": {
+   "packages/kadi/kadi/resolution/__init__.py": "fce202d15f2b",
+   "packages/kadi/kadi/resolution/calibration.py": "324e75927fda",
+   "packages/kadi/kadi/resolution/evaluation.py": "e1ef96c58a4e",
+   "packages/kadi/kadi/resolution/phonetic.py": "07e7c0cd0e54",
+   "packages/kadi/kadi/resolution/resolver.py": "3f2fcd5f8d40",
+   "packages/kadi/kadi/resolution/same_name.py": "507bbedd49a6",
+   "packages/kadi/kadi/resolution/semantic.py": "a15369138829",
+   "packages/kadi/kadi/resolution/similarity.py": "96f97b3fc071",
+   "packages/kadi/kadi/resolution/transliteration.py": "d71dcd57d489",
+   "packages/kadi/kadi/resolution/types.py": "b65a6058599e"
   }
  }
 }

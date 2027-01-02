@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Two different things with alike names are no longer joined in a case** (ADR-086). Dysphagia and dysphasia, colostomy and colotomy, Type 1 and Type II diabetes, or Patil and Patel Hospital were taken for one. Such pairs are asked about now, so there are a few more questions.
+- "Paracetamol 500 mg" no longer disappears into an entry that already holds "Paracetamol 650 mg", and "Dolo 650" finds "Dolo 650 mg" also when "Dolo 500" is in the case.
+
 ### Added
 - **SchemeSetu shows where each answer comes from** (ADR-085), on web and phone: what the official page says in plain words, the link with its page, and the day we last looked.
   When a page has changed since we read it, is gone, or was not looked at for 180 days, the answer says so and tells you to ask the desk. The mark is on the page for the help desk too.

@@ -256,10 +256,20 @@ def _kadi() -> List[Measurement]:
         _bill_reading("codes", "2026-12-26", "6517897", _DOCS + "bill-reading-codes-result.json", "second set (item codes)"),
         _bill_reading("first", "2026-12-26", "2a65ea4", _DOCS + "bill-reading-result.json", "first set (scans, columns, photos)"),
         Measurement(
+            key="entity_matching_hard", module="kadi", what="Telling alike names apart, harder pairs (no language model)", standing=UNSEEN_ONCE,
+            figures=("different things joined 0 of 60", "one thing joined without asking 17 of 18"), items="78 pairs", origin="invented",
+            data_set=_DATA + "entity_pairs_hard_heldout2_synthetic.jsonl", scored="2027-01-02", reader="252a955", reader_key="entity_matching@252a955",
+            limits=(Limit("different things joined", 0 / 60, at_most=0),), pass_mark="no two different things joined", result_file=page,
+            quotes=((page, "| **second unseen set, scored once** | 60 | 8 | **0** | 18 | 18 | 17 | 1 | 0 |"),
+                    (page, "**The first unseen half missed it by one**")),
+            note="A first unseen half had 1 of 65 and led to a fix; this set was written before that fix. One author wrote the pairs, the labels and the matcher. "
+                 "0 of 60 still allows a true rate of up to about 5%.",
+        ),
+        Measurement(
             key="entity_matching", module="kadi", what="Matching two names of one thing (no language model)", standing=KNOWN,
-            figures=("merges that were right 100.0%", "true pairs merged 72.9%", "false merges 0"), items="100 pairs", origin="invented",
-            data_set="packages/kadi/tests/fixtures/entity_pairs_curated_synthetic.jsonl", scored="2026-09-13", reader="be4fa5a", reader_key="entity_matching@be4fa5a", result_file=page,
-            quotes=((page, "| lexical + phonetic | 1.000 | 0.729 | 0.843 | 0.780 | 0 | 13 |"),), note="The matcher was built on these pairs.",
+            figures=("merges that were right 100.0%", "true pairs merged 67.8%", "false merges 0"), items="100 pairs", origin="invented",
+            data_set="packages/kadi/tests/fixtures/entity_pairs_curated_synthetic.jsonl", scored="2027-01-02", reader="252a955", reader_key="entity_matching@252a955", result_file=page,
+            quotes=((page, "| lexical + phonetic, 2027-01-02 | 1.000 | 0.678 | 0.808 | 0.780 | 0 | 13 |"),), note="The matcher was built on these pairs.",
         ),
         _baseline("kadi", "bill_items_offline", "Bill lines in plain text, without a language model", (("lines F1", "pea.all_items.f1"),), (("bills", "pea.bills"),), "pea_synthetic.jsonl"),
         _baseline("kadi", "retrieval", "Finding the right passage", (("right passage among the first three", "retrieval.at_k.3.hit_rate"),), (("questions", "retrieval.queries"),),

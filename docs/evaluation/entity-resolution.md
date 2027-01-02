@@ -5,6 +5,43 @@
 > it is a development set, not a held-out test set. The numbers describe how the resolver behaves
 > on known hard cases. They are **not** a measure of real-world accuracy.
 
+## Harder pairs (K7, 2 January 2027)
+Decision: ADR-086. The table compares the matcher before and after it, without the optional model. All pairs are invented, and one author (Claude) wrote the pairs, the labels and the matcher. No clinician or pharmacist has
+checked the labels. The pairs were chosen to be hard, so the figures say nothing about how often it happens in real papers.
+
+| Set | Two different things | joined by mistake, before | after | One thing, two spellings | joined, before | after | asked, after | lost silently |
+|---|---|---|---|---|---|---|---|---|
+| development half | 66 | 10 | **0** | 27 | 26 | 26 | 1 | 0 |
+| **first unseen half, scored once** | 65 | 10 | **1** | 28 | 27 | 25 | 3 | 0 |
+| the same half after the last fix | 65 | 10 | 0 | 28 | 27 | 25 | 3 | 0 |
+| **second unseen set, scored once** | 60 | 8 | **0** | 18 | 18 | 17 | 1 | 0 |
+
+- The pass mark of the plan was no false merge. **The first unseen half missed it by one** (Krishna / Krishnan Hospital: a doubled letter was folded at the wrong moment). The second set was written before that fix and scored once after it.
+- After that score only the speed was changed (commit 252a955). A repeat gave the same figures on all sets.
+- 0 of 60 still allows a true rate of up to about 5% on pairs like these.
+- Sets: `data/evaluation/entity_pairs_hard_{dev,heldout,heldout2}_synthetic.jsonl`. They are floors in the tests now, so none of them is unseen any more.
+
+### The official lists, each compared with itself
+Every entry of an official list stands for something else. So each pair the matcher would join is a mistake, or one thing listed twice.
+
+| List | Names | Pairs | Joined, before | after |
+|---|---|---|---|---|
+| NPPA ceiling prices (medicines) | 385 | 73,920 | 0 | 0 |
+| CGHS rates | 1,998 | 1,995,003 | 24 | 1 |
+| Maharashtra treatments | 2,265 | 2,563,980 | 51 | 18 |
+
+Claude read the 19 that are left: 12 are one treatment written twice ("Mesenteric Cyst – Excision" / "Mesentric cyst excision"). Seven are entries whose name is incomplete by itself ("Lap" / "Left- Lap", "Biopsy" / "With biopsy").
+The rules were changed while looking at these lists, so this is not an unseen score.
+
+Run it again: `python scripts/evaluate_entity_resolution.py --official-lists` (about a minute).
+
+### The old set of 100 pairs, after the change
+| Configuration | Merge precision | Merge recall | Merge F1 | Review recall | False merges | Silent misses |
+|---|---|---|---|---|---|---|
+| lexical + phonetic, 2027-01-02 | 1.000 | 0.678 | 0.808 | 0.780 | 0 | 13 |
+
+Three true pairs that were joined are asked about now: Typhoid Fevar / Typhoid fever, न्यूमोनिया / Pneumonia, and Lifeline Multispeciality Hospital in Devanagari. The sections below describe the matcher of September 2026.
+
 ## Dataset
 `packages/kadi/tests/fixtures/entity_pairs_curated_synthetic.jsonl` contains 100 pairs: 96 labelled and 4 deliberately ambiguous. The ambiguous pairs (`same_entity: null`) are excluded from precision and recall.
 
