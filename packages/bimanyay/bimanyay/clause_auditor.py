@@ -11,7 +11,7 @@ force for; without the letter's date no ground that depends on it is claimed (AD
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from bimanyay import catalogue, letter_facts
 from bimanyay.dated_rules import (
@@ -22,6 +22,7 @@ from bimanyay.dated_rules import (
     WAITING_36_MONTHS,
     WAITING_WORDING_2019,
     DatedRule,
+    RuleStatus,
     status,
 )
 from bimanyay.models import ClaimDenialInput, DenialOutcome, RegulatoryViolation
@@ -30,6 +31,7 @@ from bimanyay.models import ClaimDenialInput, DenialOutcome, RegulatoryViolation
 MORATORIUM_YEARS = 5.0
 # The longest waiting period for a disease: 36 months.
 LONGEST_WAITING_YEARS = 3.0
+CASHLESS_REFUSED = "CASHLESS_REFUSED"
 
 
 @dataclass
@@ -133,6 +135,207 @@ def _policy_limit(data: ClaimDenialInput, settlement: str) -> Tuple[Optional[str
     return None, needed, figures
 
 
+@dataclass(frozen=True)
+class _Letter:
+    """The decision to contest, with what every rule asks of it worked out once."""
+
+    data: ClaimDenialInput
+    category: str
+    letter_date: Optional[date]
+    settlement: RuleStatus  # the 2024 circular on settling claims
+    late_or_papers: RuleStatus  # the 2024 rule on late claims and missing papers
+    amounts_disagree: bool
+
+    @property
+    def is_claim(self) -> bool:
+        return self.category != CASHLESS_REFUSED  # paragraph 17 is about claims; a cashless request is not one yet (ADR-046)
+
+    @property
+    def asks_2024(self) -> bool:
+        # A question is a request, so one about the 2024 circular is left out only when the letter is known to be older.
+        return self.settlement != "not_yet"
+
+    @property
+    def refused_in_full(self) -> bool:
+        # "Rejected or closed" is not "reduced", so a rule about it gives a ground only when nothing was paid (ADR-058).
+        return self.data.denied_or_deducted_amount >= self.data.claimed_amount and not self.data.paid_amount
+
+
+@dataclass
+class _Answer:
+    """What the rules found so far, by key. The words are added at the end."""
+
+    grounds: List[Tuple[str, Dict[str, Any]]] = field(default_factory=list)
+    needed: List[str] = field(default_factory=list)
+    questions: List[str] = field(default_factory=list)
+    figures: Dict[str, str] = field(default_factory=dict)
+
+    def ground(self, key: str, **values: Any) -> None:
+        self.grounds.append((key, values))
+
+    def need_once(self, *keys: str) -> None:
+        self.needed += [key for key in keys if key not in self.needed]
+
+
+_Rule = Callable[[_Letter, _Answer], None]
+
+
+# --- One rule for each type of decision ---------------------------------------------------------------------------------
+def _asks(*needed: str, question: Optional[str] = None) -> _Rule:
+    """A type without a ground: the rule only says what to find out."""
+
+    def rule(letter: _Letter, answer: _Answer) -> None:
+        answer.needed += needed
+        if question:
+            answer.questions.append(question)
+
+    return rule
+
+
+def _non_disclosure(letter: _Letter, answer: _Answer) -> None:
+    years, fraud = letter.data.policy_age_years, letter.data.fraud_alleged
+    if years < MORATORIUM_YEARS:
+        answer.needed.append("coverage_unknown" if years <= 0 else "pre_existing")
+        return
+    if fraud is not False:
+        answer.needed.append("fraud")
+    moratorium = status(MORATORIUM_60_MONTHS, letter.letter_date)
+    if moratorium == "unknown_date":
+        answer.needed.append("letter_date")
+    elif moratorium != "in_force":
+        answer.needed.append("older_moratorium")
+    elif fraud is False:
+        answer.ground("moratorium", policy_age_years=years)
+        answer.needed.append("moratorium_limits")
+
+
+def _delay(letter: _Letter, answer: _Answer) -> None:
+    answer.needed.append("delay")
+    if letter.refused_in_full and letter.late_or_papers == "in_force":
+        answer.ground("late_claim")
+        answer.needed.append("other_reason")
+    elif letter.refused_in_full and letter.late_or_papers == "unknown_date":
+        answer.needed.append("letter_date")
+    if letter.late_or_papers != "not_yet":
+        answer.questions.append("late_or_papers")
+    elif status(DELAY_2017, letter.letter_date) == "in_force":
+        answer.questions.append("delay_guidance")
+    if letter.asks_2024:
+        answer.questions.append("documents")
+
+
+def _waiting(letter: _Letter, answer: _Answer) -> None:
+    found, missing = _waiting_period(letter.data, letter.letter_date)
+    for key in found:
+        answer.ground(key, policy_age_years=letter.data.policy_age_years)
+    answer.needed += missing
+    answer.questions.append("waiting_terms")
+
+
+def _missing_documents(letter: _Letter, answer: _Answer) -> None:
+    from_hospital = letter.data.missing_papers_from_hospital
+    if from_hospital and letter.settlement == "in_force":
+        answer.ground("hospital_papers")
+        answer.needed.append("papers_limits")
+    else:
+        answer.needed.append("papers_which")
+        if (from_hospital or letter.refused_in_full) and letter.settlement == "unknown_date":
+            answer.needed.append("letter_date")
+    if letter.refused_in_full and letter.late_or_papers == "in_force":
+        answer.ground("missing_papers")
+        answer.need_once("papers_limits", "other_reason")
+    answer.questions.append("papers_list")
+    if letter.late_or_papers != "not_yet":
+        answer.questions.append("late_or_papers")
+    if letter.asks_2024:
+        answer.questions.append("documents")
+
+
+def _sub_limit_or_copay(letter: _Letter, answer: _Answer) -> None:
+    ground, missing, answer.figures = _policy_limit(letter.data, letter.settlement)
+    if not ground:
+        answer.needed += missing
+    elif not letter.amounts_disagree:  # the ground is a sum over the same amounts
+        answer.ground(ground, **answer.figures)
+        answer.needed += missing
+    answer.questions.append("limit_working")
+
+
+def _cashless_refused(letter: _Letter, answer: _Answer) -> None:
+    answer.needed += ["repay_answer" if letter.data.repayment_claim_sent else "repay_claim", "cashless_network"]
+    answer.questions = ["cashless_reason", "cashless_repay"] + (["cashless_times"] if letter.asks_2024 else [])
+
+
+# These types are known by a word in the name, and the first that fits counts; the others by the whole name.
+_RULE_BY_WORD: Tuple[Tuple[str, _Rule], ...] = (
+    ("INVESTIGATION", _asks("investigation")),
+    ("ROOM_RENT", _asks("room_rent")),
+    # No ground is stated: no official source on medical necessity has been read (ADR-033). The rule asks for the
+    # insurer's clinical basis, and the clinical-review trigger routes the dispute to a named clinician.
+    ("NECESSAR", _asks("medical_necessity", question="necessity_basis")),
+    # The rules cannot read the exclusion's wording or judge whether it describes the treatment, so they never
+    # report "no ground" here: they ask for the clause and how it applies.
+    ("EXCLUSION", _asks("exclusion", question="exclusion_text")),
+    ("DELAY", _delay),
+)
+_RULE_BY_NAME: Dict[str, _Rule] = {
+    "WAITING_PERIOD": _waiting,
+    "MISSING_DOCUMENTS": _missing_documents,
+    # No ground: no list of non-payable items that is still in force was read (ADR-045).
+    "NON_PAYABLE_ITEMS": _asks("non_payable", question="non_payable_list"),
+    # No ground: IRDAI's definition was in a circular replaced in 2024, and no newer one was found (ADR-046).
+    "REASONABLE_CHARGES": _asks("charges_compared", "charges_agreed", question="charges_basis"),
+    "SUB_LIMIT_OR_COPAY": _sub_limit_or_copay,
+    CASHLESS_REFUSED: _cashless_refused,
+}
+
+
+def _rule_for(category: str) -> Optional[_Rule]:
+    """The rule that speaks to this type of decision. None when no rule here does."""
+    if is_non_disclosure(category):
+        return _non_disclosure
+    by_word = next((rule for word, rule in _RULE_BY_WORD if word in category), None)
+    return by_word or _RULE_BY_NAME.get(category)
+
+
+def _policy_terms(letter: _Letter, answer: _Answer, covered: bool) -> None:
+    """Paragraph 17(b) applies to any repudiation or partial disallowance since the circular."""
+    named = letter_facts.names_policy_terms(letter.data)
+    if letter.is_claim and named is False:
+        if letter.settlement == "in_force":
+            answer.ground("unnamed_terms")
+        elif letter.settlement == "unknown_date":
+            answer.need_once("letter_date")
+        else:
+            answer.needed.append("policy_terms")
+    if letter.is_claim and named is not True:
+        answer.questions.append("terms" if letter.asks_2024 else "terms_before_2024")
+    if named is None and not covered:
+        answer.needed.append("policy_terms")
+
+
+def _in_words(answer: _Answer, language: str) -> Finding:
+    if answer.grounds:
+        outcome: DenialOutcome = "GROUNDS_FOUND"
+        summary = " ".join(catalogue.grounds(key, language, **values) for key, values in answer.grounds)
+    elif answer.needed:
+        outcome = "NEEDS_MORE_INFORMATION"
+        summary = catalogue.grounds("needs_information", language)
+    else:
+        outcome = "NO_GROUNDS_FOUND"
+        summary = catalogue.grounds("none_found", language)
+    violations = tuple(key for key, _ in answer.grounds)
+    return Finding(
+        outcome=outcome,
+        grounds=summary,
+        violations=[RegulatoryViolation(**catalogue.violation(key, language)) for key in violations],
+        information_needed=[catalogue.information(key, language, **answer.figures) for key in answer.needed],
+        questions_for_insurer=[catalogue.question(key, language) for key in answer.questions],
+        violation_keys=violations,
+        needed_keys=tuple(answer.needed),
+    )
+
+
 def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Finding:
     """Evaluates a claim repudiation or deduction.
 
@@ -140,167 +343,30 @@ def audit_claim_denial(input_data: ClaimDenialInput, language: str = "en") -> Fi
     never depends on it. Hindi/Marathi wording is NEEDS NATIVE-SPEAKER QA.
     """
     category = category_key(input_data.denial_category)
-    grounds: List[str] = []
-    violations: List[str] = []
-    needed: List[str] = []
     letter_date = date.fromisoformat(input_data.insurer_letter_date) if input_data.insurer_letter_date else None
-    settlement = status(SETTLEMENT_2024, letter_date)
-    # A question is a request, so one about the 2024 circular is left out only when the letter is known to be older.
-    asks_2024 = settlement != "not_yet"
-    questions = ["committee"] if asks_2024 else []
-    # "Rejected or closed" is not "reduced", so this rule gives a ground only when nothing was paid (ADR-058).
-    late_or_papers = status(CLAIMS_2024, letter_date)
-    refused_in_full = input_data.denied_or_deducted_amount >= input_data.claimed_amount and not input_data.paid_amount
-    covered = False  # whether any rule here speaks to this category
-    is_claim = category != "CASHLESS_REFUSED"  # paragraph 17 is about claims; a cashless request is not one yet (ADR-046)
-    figures: Dict[str, str] = {}
-    disagree = is_claim and letter_facts.amounts_disagree(input_data)
-    terms_named = letter_facts.names_policy_terms(input_data)
-    if disagree:
-        needed.append("amounts_disagree")
+    letter = _Letter(
+        data=input_data,
+        category=category,
+        letter_date=letter_date,
+        settlement=status(SETTLEMENT_2024, letter_date),
+        late_or_papers=status(CLAIMS_2024, letter_date),
+        amounts_disagree=category != CASHLESS_REFUSED and letter_facts.amounts_disagree(input_data),
+    )
+    answer = _Answer(questions=["committee"] if letter.asks_2024 else [])
+    if letter.amounts_disagree:
+        answer.needed.append("amounts_disagree")
     other_types = letter_facts.types_the_reason_names(input_data, category)
     if other_types:
-        needed.append("reason_type")
+        answer.needed.append("reason_type")
 
-    if is_non_disclosure(category):
-        covered = True
-        if input_data.policy_age_years <= 0:
-            needed.append("coverage_unknown")
-        elif input_data.policy_age_years < MORATORIUM_YEARS:
-            needed.append("pre_existing")
-        else:
-            moratorium = status(MORATORIUM_60_MONTHS, letter_date)
-            if input_data.fraud_alleged is not False:
-                needed.append("fraud")
-            if moratorium == "unknown_date":
-                needed.append("letter_date")
-            elif moratorium != "in_force":
-                needed.append("older_moratorium")
-            elif input_data.fraud_alleged is False:
-                grounds.append(catalogue.grounds("moratorium", language, policy_age_years=input_data.policy_age_years))
-                violations.append("moratorium")
-                needed.append("moratorium_limits")
-    elif "INVESTIGATION" in category:
-        covered = True
-        needed.append("investigation")
-    elif "ROOM_RENT" in category:
-        covered = True
-        needed.append("room_rent")
-    elif "NECESSAR" in category:
-        # No ground is stated: no official source on medical necessity has been read (ADR-033). The rules ask for the
-        # insurer's clinical basis, and the clinical-review trigger routes the dispute to a named clinician.
-        covered = True
-        needed.append("medical_necessity")
-        questions.append("necessity_basis")
-    elif "EXCLUSION" in category:
-        # The rules cannot read the exclusion's wording or judge whether it describes the treatment, so they never
-        # report "no ground" here: they ask for the clause and how it applies.
-        covered = True
-        needed.append("exclusion")
-        questions.append("exclusion_text")
-    elif "DELAY" in category:
-        covered = True
-        needed.append("delay")
-        if refused_in_full and late_or_papers == "in_force":
-            grounds.append(catalogue.grounds("late_claim", language))
-            violations.append("late_claim")
-            needed.append("other_reason")
-        elif refused_in_full and late_or_papers == "unknown_date":
-            needed.append("letter_date")
-        if late_or_papers != "not_yet":
-            questions.append("late_or_papers")
-        elif status(DELAY_2017, letter_date) == "in_force":
-            questions.append("delay_guidance")
-        if asks_2024:
-            questions.append("documents")
+    rule = _rule_for(category)
+    if rule:
+        rule(letter, answer)
+    _policy_terms(letter, answer, covered=rule is not None)
 
-    elif category == "WAITING_PERIOD":
-        covered = True
-        found, missing = _waiting_period(input_data, letter_date)
-        grounds.extend(catalogue.grounds(key, language, policy_age_years=input_data.policy_age_years) for key in found)
-        violations.extend(found)
-        needed.extend(missing)
-        questions.append("waiting_terms")
-    elif category == "MISSING_DOCUMENTS":
-        covered = True
-        if input_data.missing_papers_from_hospital and settlement == "in_force":
-            grounds.append(catalogue.grounds("hospital_papers", language))
-            violations.append("hospital_papers")
-            needed.append("papers_limits")
-        else:
-            needed.append("papers_which")
-            if (input_data.missing_papers_from_hospital or refused_in_full) and settlement == "unknown_date":
-                needed.append("letter_date")
-        if refused_in_full and late_or_papers == "in_force":
-            grounds.append(catalogue.grounds("missing_papers", language))
-            violations.append("missing_papers")
-            needed += [key for key in ("papers_limits", "other_reason") if key not in needed]
-        questions.append("papers_list")
-        if late_or_papers != "not_yet":
-            questions.append("late_or_papers")
-        if asks_2024:
-            questions.append("documents")
-    elif category == "NON_PAYABLE_ITEMS":
-        # No ground: no list of non-payable items that is still in force was read (ADR-045).
-        covered = True
-        needed.append("non_payable")
-        questions.append("non_payable_list")
-    elif category == "REASONABLE_CHARGES":
-        # No ground: IRDAI's definition was in a circular replaced in 2024, and no newer one was found (ADR-046).
-        covered = True
-        needed += ["charges_compared", "charges_agreed"]
-        questions.append("charges_basis")
-    elif category == "SUB_LIMIT_OR_COPAY":
-        covered = True
-        ground, missing, figures = _policy_limit(input_data, settlement)
-        if ground and not disagree:  # the ground is a sum over the same amounts
-            grounds.append(catalogue.grounds(ground, language, **figures))
-            violations.append(ground)
-        if not (ground and disagree):
-            needed += missing
-        questions.append("limit_working")
-    elif not is_claim:
-        covered = True
-        needed += ["repay_answer" if input_data.repayment_claim_sent else "repay_claim", "cashless_network"]
-        questions = ["cashless_reason", "cashless_repay"] + (["cashless_times"] if asks_2024 else [])
-
-    # Paragraph 17(b) applies to any repudiation or partial disallowance since the circular.
-    if is_claim and terms_named is False:
-        if settlement == "in_force":
-            grounds.append(catalogue.grounds("unnamed_terms", language))
-            violations.append("unnamed_terms")
-        elif settlement == "unknown_date":
-            if "letter_date" not in needed:
-                needed.append("letter_date")
-        else:
-            needed.append("policy_terms")
-    if is_claim and terms_named is not True:
-        questions.append("terms" if asks_2024 else "terms_before_2024")
-    if terms_named is None and not covered:
-        needed.append("policy_terms")
-
-    if disagree:
+    if letter.amounts_disagree:
         amounts = {"claimed": input_data.claimed_amount, "denied": input_data.denied_or_deducted_amount, "paid": input_data.paid_amount or 0.0}
-        figures = {**figures, **{name: f"{value:,.2f}" for name, value in amounts.items()}}
+        answer.figures = {**answer.figures, **{name: f"{value:,.2f}" for name, value in amounts.items()}}
     if other_types:
-        figures = {**figures, "types": catalogue.type_names(other_types, language)}
-
-    if grounds:
-        outcome: DenialOutcome = "GROUNDS_FOUND"
-        summary = " ".join(grounds)
-    elif needed:
-        outcome = "NEEDS_MORE_INFORMATION"
-        summary = catalogue.grounds("needs_information", language)
-    else:
-        outcome = "NO_GROUNDS_FOUND"
-        summary = catalogue.grounds("none_found", language)
-
-    return Finding(
-        outcome=outcome,
-        grounds=summary,
-        violations=[RegulatoryViolation(**catalogue.violation(key, language)) for key in violations],
-        information_needed=[catalogue.information(key, language, **figures) for key in needed],
-        questions_for_insurer=[catalogue.question(key, language) for key in questions],
-        violation_keys=tuple(violations),
-        needed_keys=tuple(needed),
-    )
+        answer.figures = {**answer.figures, "types": catalogue.type_names(other_types, language)}
+    return _in_words(answer, language)

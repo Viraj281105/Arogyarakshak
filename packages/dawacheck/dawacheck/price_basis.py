@@ -19,6 +19,7 @@ Rules (no rule ever guesses):
 """
 
 import re
+from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal
 from enum import Enum
 from typing import Any, Dict, FrozenSet, Iterable, List, Mapping, Optional, Tuple
@@ -276,6 +277,86 @@ def _coerce_basis(value: Any) -> Optional[PriceBasis]:
         return PriceBasis.UNKNOWN
 
 
+def _number(value: Any) -> Optional[float]:
+    """None when nothing was given, NaN when it is not a number."""
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def _whole_above_zero(n: float) -> bool:
+    return n == n and n > 0 and n == int(n)
+
+
+@dataclass(frozen=True)
+class _Billed:
+    """What was given about one amount, and the two ways its reading can end."""
+
+    amount: float
+    units_per_pack: Optional[float]
+    quantity: Optional[float]
+    forms: List[str]
+
+    def problem(
+        self, code: str, reason: str, basis: PriceBasis = PriceBasis.UNKNOWN, source: str = "NONE", evidence: Optional[str] = None
+    ) -> BilledPrice:
+        return BilledPrice(
+            amount=self.amount, basis=basis, basis_source=source, units_per_pack=self.units_per_pack, quantity=self.quantity,
+            forms=self.forms, evidence=evidence, problem=reason, problem_code=code,
+        )
+
+    def price(self, basis: PriceBasis, source: str, **stated: Any) -> BilledPrice:
+        return BilledPrice(amount=self.amount, basis=basis, basis_source=source, forms=self.forms, **stated)
+
+
+def _declared_price(billed: _Billed, basis: PriceBasis, name: QuantityFacts) -> BilledPrice:
+    """The person said what the amount is for. The name they typed may fill in a number, but must not contradict them."""
+    if name.conflict:
+        return billed.problem("CONFLICTING_QUANTITY", name.conflict, basis, "DECLARED", name.evidence)
+    if basis == PriceBasis.PER_UNIT:
+        if name.basis not in (None, PriceBasis.PER_UNIT):
+            return billed.problem(
+                "BASIS_CONTRADICTS_NAME",
+                f"You entered a price per tablet/unit, but the name mentions a quantity or pack ('{name.evidence}'). "
+                "Check whether the amount is for one unit or for the whole strip/pack.",
+                basis, "DECLARED", name.evidence,
+            )
+        return billed.price(basis, "DECLARED")
+    if basis == PriceBasis.LINE_TOTAL:
+        count = billed.quantity if billed.quantity is not None else name.quantity
+        if count is None:
+            return billed.problem("QUANTITY_MISSING", "The number of units billed was not stated, so the price per unit cannot be worked out.", basis, "DECLARED")
+        if not _whole_above_zero(count):
+            return billed.problem("INVALID_QUANTITY", "The number of units billed must be a whole number above zero.", basis, "DECLARED")
+        return billed.price(basis, "DECLARED", quantity=count)
+    size = billed.units_per_pack if billed.units_per_pack is not None else name.units_per_pack
+    if size is None:
+        return billed.problem("PACK_SIZE_MISSING", "The number of units in the strip/pack was not stated, so the price per unit cannot be worked out.", basis, "DECLARED")
+    if not _whole_above_zero(size):
+        return billed.problem("INVALID_QUANTITY", "The number of units in the strip/pack must be a whole number above zero.", basis, "DECLARED")
+    return billed.price(basis, "DECLARED", units_per_pack=size, evidence=name.evidence)
+
+
+def _stated_price(billed: _Billed, stated: QuantityFacts) -> BilledPrice:
+    """Nobody said what the amount is for, but the name or the document does."""
+    basis, source = stated.basis, _SOURCE_BY_FACT.get(stated.source, "DOCUMENT_LINE")
+    if basis in (PriceBasis.PER_STRIP, PriceBasis.PER_PACK):
+        if stated.units_per_pack is None:
+            return billed.problem(
+                "PACK_SIZE_MISSING",
+                "The document prices this medicine per strip/pack but does not say how many units the strip/pack holds.",
+                basis, source, stated.evidence,
+            )
+        if stated.units_per_pack <= 0:
+            return billed.problem("INVALID_QUANTITY", "The stated pack size is zero.", basis, source, stated.evidence)
+    if basis == PriceBasis.LINE_TOTAL and (stated.quantity is None or not _whole_above_zero(stated.quantity)):
+        return billed.problem("INVALID_QUANTITY", "The stated quantity is not a whole number above zero.", basis, source, stated.evidence)
+    return billed.price(basis, source, units_per_pack=stated.units_per_pack, quantity=stated.quantity, evidence=stated.evidence)
+
+
 def resolve_billed_price(
     amount: Any,
     *,
@@ -292,96 +373,32 @@ def resolve_billed_price(
     from the document (stored `price_facts`). `name_text` is read too, so "Dolo 650
     (15s)" entered as "per tablet" is caught as a contradiction rather than compared.
     """
-    try:
-        amount_f = float(amount)
-    except (TypeError, ValueError):
-        amount_f = float("nan")
+    name = parse_quantity_text(name_text) if name_text else QuantityFacts()
+    document = QuantityFacts.model_validate(dict(facts)) if isinstance(facts, Mapping) and facts else QuantityFacts()
+    given = _number(amount)
+    billed = _Billed(
+        amount=float("nan") if given is None else given,
+        units_per_pack=_number(units_per_pack),
+        quantity=_number(quantity),
+        forms=sorted({*name.forms, *document.forms}),
+    )
+    if not billed.amount > 0:  # NaN too
+        return billed.problem("INVALID_AMOUNT", "No valid billed amount was recorded for this medicine.")
 
-    name_facts = parse_quantity_text(name_text) if name_text else QuantityFacts()
-    doc = QuantityFacts.model_validate(dict(facts)) if isinstance(facts, Mapping) and facts else None
     declared = _coerce_basis(declared_basis)
+    if declared not in (None, PriceBasis.UNKNOWN):
+        return _declared_price(billed, declared, name)
 
-    forms = sorted(set(name_facts.forms) | set(doc.forms if doc else []))
-
-    def _num(v: Any) -> Optional[float]:
-        if v is None or v == "":
-            return None
-        try:
-            return float(v)
-        except (TypeError, ValueError):
-            return float("nan")
-
-    upp = _num(units_per_pack)
-    qty = _num(quantity)
-
-    def fail(code: str, reason: str, basis: PriceBasis = PriceBasis.UNKNOWN, source: str = "NONE", evidence: Optional[str] = None) -> BilledPrice:
-        return BilledPrice(
-            amount=amount_f, basis=basis, basis_source=source, units_per_pack=upp, quantity=qty,
-            forms=forms, evidence=evidence, problem=reason, problem_code=code,
-        )
-
-    if not (amount_f == amount_f) or amount_f <= 0:  # NaN or non-positive
-        return fail("INVALID_AMOUNT", "No valid billed amount was recorded for this medicine.")
-
-    if declared is not None and declared != PriceBasis.UNKNOWN:
-        if name_facts.conflict:
-            return fail("CONFLICTING_QUANTITY", name_facts.conflict, declared, "DECLARED", name_facts.evidence)
-        # The name the person typed must not contradict the basis they chose.
-        if declared == PriceBasis.PER_UNIT and name_facts.basis not in (None, PriceBasis.PER_UNIT):
-            return fail(
-                "BASIS_CONTRADICTS_NAME",
-                f"You entered a price per tablet/unit, but the name mentions a quantity or pack ('{name_facts.evidence}'). "
-                "Check whether the amount is for one unit or for the whole strip/pack.",
-                declared, "DECLARED", name_facts.evidence,
-            )
-        if declared in (PriceBasis.PER_STRIP, PriceBasis.PER_PACK):
-            size = upp if upp is not None else name_facts.units_per_pack
-            if size is None:
-                return fail("PACK_SIZE_MISSING", "The number of units in the strip/pack was not stated, so the price per unit cannot be worked out.", declared, "DECLARED")
-            if not (size == size) or size <= 0 or size != int(size):
-                return fail("INVALID_QUANTITY", "The number of units in the strip/pack must be a whole number above zero.", declared, "DECLARED")
-            return BilledPrice(amount=amount_f, basis=declared, basis_source="DECLARED", units_per_pack=size, forms=forms, evidence=name_facts.evidence)
-        if declared == PriceBasis.LINE_TOTAL:
-            count = qty if qty is not None else name_facts.quantity
-            if count is None:
-                return fail("QUANTITY_MISSING", "The number of units billed was not stated, so the price per unit cannot be worked out.", declared, "DECLARED")
-            if not (count == count) or count <= 0 or count != int(count):
-                return fail("INVALID_QUANTITY", "The number of units billed must be a whole number above zero.", declared, "DECLARED")
-            return BilledPrice(amount=amount_f, basis=declared, basis_source="DECLARED", quantity=count, forms=forms)
-        return BilledPrice(amount=amount_f, basis=PriceBasis.PER_UNIT, basis_source="DECLARED", forms=forms)
-
-    # No declaration: use what the text/document states.
-    for f in (name_facts if name_text else None, doc):
-        if f is None:
-            continue
-        if f.conflict:
-            return fail("CONFLICTING_QUANTITY", f.conflict, source=_SOURCE_BY_FACT.get(f.source, "NONE"), evidence=f.evidence)
-    chosen = None
-    if name_text and name_facts.basis is not None:
-        chosen = name_facts
-    elif doc is not None and doc.basis is not None:
-        chosen = doc
-    if chosen is not None:
-        source = _SOURCE_BY_FACT.get(chosen.source, "DOCUMENT_LINE")
-        if chosen.basis in (PriceBasis.PER_STRIP, PriceBasis.PER_PACK):
-            if chosen.units_per_pack is None:
-                return fail(
-                    "PACK_SIZE_MISSING",
-                    "The document prices this medicine per strip/pack but does not say how many units the strip/pack holds.",
-                    chosen.basis, source, chosen.evidence,
-                )
-            if chosen.units_per_pack <= 0:
-                return fail("INVALID_QUANTITY", "The stated pack size is zero.", chosen.basis, source, chosen.evidence)
-        if chosen.basis == PriceBasis.LINE_TOTAL and (chosen.quantity is None or chosen.quantity <= 0 or chosen.quantity != int(chosen.quantity)):
-            return fail("INVALID_QUANTITY", "The stated quantity is not a whole number above zero.", chosen.basis, source, chosen.evidence)
-        return BilledPrice(
-            amount=amount_f, basis=chosen.basis, basis_source=source,
-            units_per_pack=chosen.units_per_pack, quantity=chosen.quantity, forms=forms, evidence=chosen.evidence,
-        )
-
+    # No declaration: use what the text states, then what the document states.
+    for stated in (name, document):
+        if stated.conflict:
+            return billed.problem("CONFLICTING_QUANTITY", stated.conflict, source=_SOURCE_BY_FACT.get(stated.source, "NONE"), evidence=stated.evidence)
+    for stated in (name, document):
+        if stated.basis is not None:
+            return _stated_price(billed, stated)
     if allow_api_default:
-        return BilledPrice(amount=amount_f, basis=PriceBasis.PER_UNIT, basis_source="API_DEFAULT", forms=forms)
-    return fail(
+        return billed.price(PriceBasis.PER_UNIT, "API_DEFAULT")
+    return billed.problem(
         "BASIS_UNKNOWN",
         "The document does not say whether this amount is for one tablet, a strip, a pack or several units, "
         "so it cannot be compared with a per-unit ceiling price.",
