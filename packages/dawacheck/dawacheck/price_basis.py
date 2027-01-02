@@ -18,6 +18,7 @@ Rules (no rule ever guesses):
     such (`basis_source = API_DEFAULT`), never as a document fact.
 """
 
+import math
 import re
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal
@@ -288,7 +289,7 @@ def _number(value: Any) -> Optional[float]:
 
 
 def _whole_above_zero(n: float) -> bool:
-    return n == n and n > 0 and n == int(n)
+    return math.isfinite(n) and n > 0 and n == int(n)
 
 
 @dataclass(frozen=True)
@@ -382,7 +383,7 @@ def resolve_billed_price(
         quantity=_number(quantity),
         forms=sorted({*name.forms, *document.forms}),
     )
-    if not billed.amount > 0:  # NaN too
+    if not (math.isfinite(billed.amount) and billed.amount > 0):
         return billed.problem("INVALID_AMOUNT", "No valid billed amount was recorded for this medicine.")
 
     declared = _coerce_basis(declared_basis)

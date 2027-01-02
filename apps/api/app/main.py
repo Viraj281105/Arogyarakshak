@@ -8,6 +8,7 @@ lifespan hooks, and versioned routing.
 import asyncio
 import errno
 import logging
+import math
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request, status
@@ -305,11 +306,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in errors]
     # `input` can be the raw request body (bytes) when the body is not the declared media type;
     # the plain JSON encoder cannot serialise that, which turned a client error into a 500.
+    # The same goes for infinity and NaN, which JSON readers accept and JSON cannot write.
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content=jsonable_encoder(
             {"detail": errors, "message": "Request validation failed"},
-            custom_encoder={bytes: lambda b: b.decode("utf-8", "replace")},
+            custom_encoder={
+                bytes: lambda b: b.decode("utf-8", "replace"),
+                float: lambda f: f if math.isfinite(f) else str(f),
+            },
         ),
     )
 

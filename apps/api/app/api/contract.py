@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Any, Dict
 
 from fastapi import FastAPI
-from pydantic import BeforeValidator, PlainSerializer
+from pydantic import BeforeValidator, Field, PlainSerializer
 
 _METHODS = {"get", "post", "put", "patch", "delete"}
 
@@ -29,7 +29,8 @@ def _reject_bool(value: Any) -> Any:
     return value
 
 
-Number = Annotated[float, BeforeValidator(_reject_bool, json_schema_input_type=float)]
+# JSON readers take 1e999 as infinity, and NaN as it stands; no amount, count or income is either.
+Number = Annotated[float, BeforeValidator(_reject_bool, json_schema_input_type=float), Field(allow_inf_nan=False)]
 WholeNumber = Annotated[int, BeforeValidator(_reject_bool, json_schema_input_type=int)]
 
 

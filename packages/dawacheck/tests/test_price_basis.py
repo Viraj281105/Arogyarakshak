@@ -230,3 +230,10 @@ def test_compare_with_ceiling_never_mixes_bases():
     out = compare_with_ceiling(billed, 3.20, "tablet")
     assert out.status == ComparisonStatus.CANNOT_COMPARE
     assert out.deviation_percentage is None
+
+
+def test_an_endless_number_is_not_an_amount_or_a_count():
+    endless = float("inf")
+    assert resolve_billed_price(endless).problem_code == "INVALID_AMOUNT"
+    assert resolve_billed_price(30.0, declared_basis="PER_STRIP", units_per_pack=endless).problem_code == "INVALID_QUANTITY"
+    assert resolve_billed_price(30.0, declared_basis="LINE_TOTAL", quantity=endless).problem_code == "INVALID_QUANTITY"
