@@ -30,6 +30,11 @@ GENERIC_STOPWORDS: FrozenSet[str] = frozenset(
 )
 
 _ROMAN_NUMERAL_MARKERS = frozenset({"i", "ii", "iii", "iv", "v", "vi"})
+# "Type II" is "Type 2". Only after such a word: elsewhere "iv" is a drip and "v" a letter.
+_NUMBERED = frozenset({"type", "grade", "stage", "class", "phase", "factor"})
+_ROMAN_NUMBERS = {
+    "i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10",
+}
 _LATERALITY_ALIASES = {"left": "left", "lt": "left", "right": "right", "rt": "right", "bilateral": "bilateral"}
 
 # Words that name the *kind* of facility rather than the facility itself. "Lifeline
@@ -39,7 +44,7 @@ FACILITY_STOPWORDS: FrozenSet[str] = frozenset(
         "hospital", "hospitals", "clinic", "clinics", "nursing", "home", "centre", "center",
         "multispeciality", "multispecialty", "multi", "speciality", "specialty", "super",
         "superspeciality", "medical", "institute", "pvt", "ltd", "private", "limited",
-        "llp", "trust", "healthcare", "health", "care",
+        "llp", "trust",
     }
 )
 
@@ -85,7 +90,7 @@ def _char_class(ch: str) -> str:
 
 def tokenize(text: str) -> List[str]:
     """NFKC-normalized, casefolded tokens. Digits and letters are split ("650mg" -> "650",
-    "mg"); a decimal point between digits is kept; "%" is its own token."""
+    "mg"); a decimal point between digits is kept; "%" is its own token; "type II" gives "type", "2"."""
     s = unicodedata.normalize("NFKC", text or "").casefold()
     tokens: List[str] = []
     buf: List[str] = []
@@ -113,6 +118,9 @@ def tokenize(text: str) -> List[str]:
         buf.append(ch)
         current = cls
     flush()
+    for i in range(1, len(tokens)):
+        if tokens[i - 1] in _NUMBERED:
+            tokens[i] = _ROMAN_NUMBERS.get(tokens[i], tokens[i])
     return tokens
 
 

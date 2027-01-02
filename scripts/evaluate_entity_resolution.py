@@ -4,6 +4,7 @@ Evaluate Kadi entity resolution against a labeled pair dataset.
     python scripts/evaluate_entity_resolution.py                 # lexical, +phonetic, Soundex baseline
     python scripts/evaluate_entity_resolution.py --semantic      # also +semantic (IndicSBERT)
     python scripts/evaluate_entity_resolution.py --json out.json # full report as JSON
+    python scripts/evaluate_entity_resolution.py --official-lists # which entries of the official lists it would join
 
 --semantic loads l3cube-pune/indic-sentence-similarity-sbert (needs packages/kadi[semantic],
 torch >= 2.6 and the model in the Hugging Face cache or network access). If it cannot load,
@@ -15,16 +16,42 @@ known hard cases, not real-world accuracy.
 
 import argparse
 import json
+import multiprocessing
 import sys
 from pathlib import Path
 
-from kadi.resolution.evaluation import evaluate_pairs, evaluate_soundex_baseline, load_labeled_pairs
+from kadi.resolution.evaluation import evaluate_pairs, evaluate_soundex_baseline, joined_names, load_labeled_pairs
 from kadi.resolution.semantic import IndicSBERTEncoder
 
 DEFAULT_DATASET = (
     Path(__file__).resolve().parent.parent
     / "packages" / "kadi" / "tests" / "fixtures" / "entity_pairs_curated_synthetic.jsonl"
 )
+
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKERS, SHARES = 4, 16
+# file, type of entity, how a row gives its name (at most 512 letters, as in a case)
+OFFICIAL_LISTS = {
+    "NPPA ceiling prices": (
+        "packages/dawacheck/dawacheck/data/nppa_ceilings.json", "medicine", lambda r: r.get("ingredient") or r["name"]
+    ),
+    "CGHS rates": ("packages/billnyay/billnyay/data/cghs_full_tier1.json", "procedure", lambda r: r[1]),
+    "Maharashtra treatments": ("packages/schemesetu/schemesetu/data/mjpjay_treatments.json", "procedure", lambda r: r[3]),
+}
+
+
+def official_lists() -> int:
+    for title, (path, entity_type, name_of) in OFFICIAL_LISTS.items():
+        rows = json.loads((ROOT / path).read_text(encoding="utf-8"))["rows"]
+        names = sorted({name_of(r) for r in rows if len(name_of(r)) <= 512})
+        with multiprocessing.Pool(WORKERS) as pool:
+            shares = pool.starmap(joined_names, [(names, entity_type, n, SHARES) for n in range(SHARES)], chunksize=1)
+        joined = [pair for share in shares for pair in share]
+        print(f"{title}: {len(names)} names, {len(names) * (len(names) - 1) // 2} pairs, {len(joined)} joined")
+        for a, b in joined:
+            print(f"  {a} || {b}")
+    return 0
 
 
 def _fmt(value):
@@ -36,7 +63,10 @@ def main() -> int:
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--semantic", action="store_true", help="include the IndicSBERT signal")
     parser.add_argument("--json", type=Path, help="write the full reports to this file")
+    parser.add_argument("--official-lists", action="store_true", help="compare each official list with itself")
     args = parser.parse_args()
+    if args.official_lists:
+        return official_lists()
 
     meta, pairs = load_labeled_pairs(args.dataset)
     configurations = [

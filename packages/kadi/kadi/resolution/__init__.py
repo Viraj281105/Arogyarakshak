@@ -13,6 +13,7 @@ from kadi.resolution.calibration import (
 )
 from kadi.resolution.phonetic import indic_phonetic_key, phonetic_normalize, phonetic_similarity, soundex
 from kadi.resolution.resolver import (
+    DOUBT_REASON,
     RESOLVABLE_ENTITY_TYPES,
     CandidateEntity,
     EntityMention,
@@ -35,6 +36,7 @@ from kadi.resolution.types import SignalScore
 __all__ = [
     "CalibrationResult",
     "CandidateEntity",
+    "DOUBT_REASON",
     "EntityMention",
     "IndicSBERTEncoder",
     "LabeledOutcome",

@@ -3,6 +3,8 @@
 ## Status
 Accepted (2026-09-13). Implements #28, #30, #31, #88 and #89. Records why #29 (IndicXlit) is not adopted.
 
+> **Changed by ADR-086 (2027-01-02):** the score alone joins nothing any more. Words or numbers without a partner in the other name are asked about.
+
 ## Context
 Until Phase 3, Kadi had no entity resolution. The upload pipeline de-duplicated by exact name within a single upload only, so:
 

@@ -18,7 +18,7 @@ from app.api.v1.endpoints.kadi import processing_status
 from app.background import get_background_session
 from app.config import settings
 from app.main import app, redact_database_url
-from app.models import KadiModuleInsight, KadiResolutionDecision, SchemeSetuCaseProfile
+from app.models import KadiModuleInsight, KadiResolutionDecision, KadiThresholdCalibration, SchemeSetuCaseProfile
 from tests.auth_test_client import AuthAwareTestClient
 
 # ADR-009: see tests/auth_test_client.py — carries each case's access token to this
@@ -242,6 +242,25 @@ def _seed_labeled_decisions(case_ids, samples):
         await session.commit()
 
     _with_session(seed)
+
+
+def test_a_look_alike_is_asked_however_alike_and_the_answer_moves_no_threshold():
+    """Such a pair is never joined on its score, so its answer says nothing about where the score should lie (K7)."""
+    case_id, decision = _ask_case(b"Lifeline Hospital\nDiagnosis: Dysphagia\n", b"Lifeline Hospital\nDiagnosis: Dysphasia\n")
+    assert decision["confidence"] >= 0.90 and len(_entities(case_id, "diagnosis")) == 2
+    assert _feedback(case_id, decision["id"], False).json()["decision"]["status"] == "rejected"
+
+    async def counted(session):
+        return [row.sample_count for row in (await session.execute(select(KadiThresholdCalibration))).scalars()]
+
+    assert set(_with_session(counted)) == {0}
+
+
+def test_two_strengths_do_not_meet_in_a_name_without_one():
+    case_id = _case()
+    for n, line in enumerate((b"Paracetamol 650 mg: 20\n", b"Paracetamol: 20\n", b"Paracetamol 500 mg: 15\n")):
+        _upload(case_id, line, f"{n}.txt")
+    assert sorted(e["name"] for e in _entities(case_id, "medicine")) == ["Paracetamol 500 mg", "Paracetamol 650 mg"]
 
 
 def test_default_thresholds_merge_a_close_spelling_variant():

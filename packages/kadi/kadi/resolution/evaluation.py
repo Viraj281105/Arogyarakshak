@@ -25,15 +25,17 @@ from typing import Dict, FrozenSet, List, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, Field
 
-from kadi.resolution.phonetic import soundex
+from kadi.resolution.phonetic import core_phonetic_keys, soundex
 from kadi.resolution.resolver import (
     ALL_SIGNALS,
     CandidateEntity,
     EntityMention,
     ResolutionThresholds,
     resolve_mention,
+    stopwords_for,
 )
 from kadi.resolution.semantic import SemanticEncoder
+from kadi.resolution.similarity import core_tokens, normalize_surface, tokenize
 
 
 class DatasetMeta(BaseModel):
@@ -88,6 +90,49 @@ class CategoryBreakdown(BaseModel):
     new: int = 0
     false_merges: int = 0
     silent_misses: int = 0
+
+
+def joined_names(names: Sequence[str], entity_type: str, start: int = 0, step: int = 1) -> List[Tuple[str, str]]:
+    """Every two names of a list that the matcher would join without asking. In an official list each entry stands for
+    something else, so each pair returned is a mistake or the same thing listed twice.
+
+    ``start`` and ``step`` share the work between processes. Two names far apart in length or letters are left out
+    beforehand: they cannot reach the merge threshold unless all their words sound the same."""
+    stops = stopwords_for(entity_type)
+    letters = "abcdefghijklmnopqrstuvwxyz"
+
+    def shape(text: str) -> Tuple[List[int], int]:
+        return [text.count(c) for c in letters], len(text)
+
+    def near(a: Tuple[List[int], int], b: Tuple[List[int], int]) -> bool:
+        longest = max(a[1], b[1])
+        if not longest or min(a[1], b[1]) < 0.8 * longest:
+            return False
+        return sum(x - y for x, y in zip(a[0], b[0]) if x > y) <= 0.2 * longest
+
+    shapes = []
+    for name in names:
+        tokens = tokenize(name)
+        shapes.append(
+            (shape("".join(tokens)), shape("".join(core_tokens(tokens, stops))), core_phonetic_keys(name, stops))
+        )
+    found = []
+    for i in range(start, len(names), step):
+        full, core, keys = shapes[i]
+        for j in range(i + 1, len(names)):
+            other_full, other_core, other_keys = shapes[j]
+            if not (keys == other_keys or near(full, other_full) or near(core, other_core)):
+                continue
+            if normalize_surface(names[i]) == normalize_surface(names[j]):
+                continue
+            decision = resolve_mention(
+                EntityMention(name=names[i], entity_type=entity_type),
+                [CandidateEntity(id="other", name=names[j], entity_type=entity_type)],
+                enabled_signals=frozenset({"lexical", "phonetic"}),
+            )
+            if decision.action == "MERGE":
+                found.append((names[i], names[j]))
+    return found
 
 
 class EvaluationReport(BaseModel):
